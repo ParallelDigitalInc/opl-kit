@@ -78,10 +78,14 @@ export function tabs({ items, selected, label = 'Sections', state = {} } = {}) {
   }).join('')}</div>`;
 }
 
-/** Avatar: initials or image. kind: person|logo|tonal. */
-export function avatar({ name = '', src, size = 'md', kind = 'person' } = {}) {
+export const AVATAR_ACCENTS = ['blue', 'navy', 'teal', 'blueStrong', 'navyStrong', 'tealStrong'];
+const hashName = (str) => [...str].reduce((h, ch) => (h * 31 + ch.charCodeAt(0)) >>> 0, 7);
+/** Avatar: a photo/logo (src) or initials on a brand accent. Never plain white, never a shadow.
+ *  accent: 'auto' (stable pick from the name) or one of AVATAR_ACCENTS. */
+export function avatar({ name = '', src, size = 'md', accent = 'auto' } = {}) {
   const initials = name.split(/\s+/).filter(Boolean).slice(0, 2).map((w) => w[0]).join('').toUpperCase();
-  const c = cls('avatar', size !== 'md' && `avatar--${size}`, kind !== 'person' && `avatar--${kind}`);
+  const tone = accent === 'auto' ? AVATAR_ACCENTS[hashName(name) % AVATAR_ACCENTS.length] : accent;
+  const c = cls('avatar', size !== 'md' && `avatar--${size}`, src ? 'avatar--photo' : `avatar--${tone}`);
   return `<span class="${c}"${src ? '' : ` aria-label="${esc(name)}" role="img"`}>${src ? `<img src="${esc(src)}" alt="${esc(name)}">` : esc(initials)}</span>`;
 }
 

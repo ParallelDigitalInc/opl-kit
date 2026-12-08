@@ -61,6 +61,7 @@ A feedback loop that turns each review round into rules, so the same note never 
 | 8 Dec | Shreya | elevation | Off-scale VD shadows: "Keep them as drawn" | per-element finish beats a tidy scale; don't normalise the VD for the sake of the system | rule | DESIGN.md §3 elevation table |
 | 8 Dec | Shreya | chips | "Keep a black / charcoal variation for chips also" | charcoal selected tone on inverseSurface, next to blue; one tone per row | rule | DESIGN.md §2, `.chip--charcoal` |
 | 8 Dec | Shreya | card | "These cards should also have a subtle stroke" | hairline outlineVariant inside the shape, on top of the VD shadow; shadow alone was too soft on the light page | rule | DESIGN.md §2, `--stroke-card` |
+| 8 Dec | Shreya | avatar | "photo or accent colour in the BG, never plain white… shouldn't have a random shadow" | two looks: photo/logo or initials on a brand accent (stable per name); shadow-avatar removed. Overrides the "keep VD shadows as drawn" row for avatars | rule | DESIGN.md §2, §3 elevation |
 | 8 Dec | Shreya | process | "None, start the kit" | no exceptions to the ten rulings | rule | DESIGN.md §3 |
 
 ## Kit baseline, 8 Dec 2026 (kit v0.1)

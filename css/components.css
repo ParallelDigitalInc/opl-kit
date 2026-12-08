@@ -240,18 +240,25 @@ html:not(.review) .proposed { display: none; }
 .tab:focus-visible, .tab.is-focus { box-shadow: inset 0 -1px 0 var(--colorScheme-outlineVariant), var(--focusRing); }
 .tab__count { font: var(--textTheme-labelSmall); font-weight: 500; letter-spacing: var(--textTheme-labelSmall-tracking); color: var(--colorScheme-onSurfaceVariant); }
 
-/* ================= Avatar / logo ================= */
+/* ================= Avatar / logo =================
+   Two looks only: a photo or logo, or initials on a brand accent. Never plain white, never a shadow (Shreya, 8 Dec).
+   Accents come from the brand families only (blue, navy, teal). Status colours stay for status. */
 .avatar {
   --_s: 36px;
   display: inline-grid; place-items: center; flex: none; overflow: hidden;
   width: var(--_s); height: var(--_s); border-radius: var(--radius-full);
-  background: var(--colorScheme-secondary); color: var(--colorScheme-onSecondary);
-  font: var(--textTheme-labelMedium); box-shadow: var(--shadow-avatar);
+  background: var(--colorScheme-primaryContainer); color: var(--colorScheme-onPrimaryContainer);
+  font: var(--textTheme-labelMedium);
 }
 .avatar img { width: 100%; height: 100%; object-fit: cover; }
+.avatar--photo { background: var(--colorScheme-surfaceContainer); }
 .avatar--sm { --_s: 32px; } .avatar--lg { --_s: 48px; font: var(--textTheme-titleSmall); } .avatar--xl { --_s: 64px; font: var(--textTheme-titleMedium); }
-.avatar--logo { background: var(--colorScheme-surface); color: var(--colorScheme-onSurface); }
-.avatar--tonal { background: var(--colorScheme-secondaryContainer); color: var(--colorScheme-onSecondaryContainer); box-shadow: none; }
+.avatar--blue { background: var(--colorScheme-primaryContainer); color: var(--colorScheme-onPrimaryContainer); }
+.avatar--navy { background: var(--colorScheme-secondaryContainer); color: var(--colorScheme-onSecondaryContainer); }
+.avatar--teal { background: var(--colorScheme-tertiaryContainer); color: var(--colorScheme-onTertiaryContainer); }
+.avatar--blueStrong { background: var(--colorScheme-primary); color: var(--colorScheme-onPrimary); }
+.avatar--navyStrong { background: var(--colorScheme-secondary); color: var(--colorScheme-onSecondary); }
+.avatar--tealStrong { background: var(--colorScheme-tertiary); color: var(--colorScheme-onTertiary); }
 
 /* ================= Feedback: banner, toast, skeleton, empty ================= */
 .banner {

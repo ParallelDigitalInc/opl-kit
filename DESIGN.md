@@ -36,6 +36,7 @@ When two sources disagree, the higher one wins. Flag the conflict in LEARNING.md
 
 - **Hygiene and logic beat novelty.** Check the micro elements first, then the zoomed-out screen, then decide whether each element earns its place on this page.
 - **Remove before adding.** Boxed or tinted hierarchy passes "look worse". One bounded white card per object: hairline, no nested fills.
+- **Avatars are a photo/logo or initials on a brand accent.** Never plain white and never a shadow. Accents come only from the blue, navy and teal families, picked from the name so a business keeps the same colour everywhere. (Shreya, 8 Dec)
 - **Cards get a subtle stroke as well as the shadow.** Every white card has a 1px `outlineVariant` hairline inside the shape (`--stroke-card`) on top of `shadow-card`. Inset panels and flat rows get no stroke. (Shreya, 8 Dec)
 - **Hygiene must not strip the signature.** The sky gradient and clouds with a white inner panel, light Stack Sans titles, 20px cards and depth on the navy primary button all survive every cleanup.
 - **Depth comes from the elevation scale, never from ad-hoc shadows.** Raised white objects on the page get a soft ink-tinted shadow from `elevation/level1–4`. A shadow is "in the wrong place" when it's ad-hoc, heavier than its level, or on something flat (text, dividers, inset panels, table rows). The VD has shadows; it isn't flat.
@@ -90,7 +91,7 @@ All shadows are ink `#0C1416` with negative spread: a soft key shadow plus a 1�
 | Card (loan, subsidy; r20, drawn at 24 in the VD) | 0 1 2 @3% + 0 6 20 −8 @5% |
 | Quick-action tile (62, round) | 0 1 2 @3% + 0 6 16 −6 @5% (= level2) |
 | Header icon button (44, round) | 0 1 2 @3% + 0 4 12 −4 @5% |
-| Small round: logo ring 32, dark avatar 36 | 0 1 2 @4% + 0 2 8 @5% |
+| Avatars and logo rings | **none** (ruled 8 Dec: no shadow; photo/logo or initials on a brand accent, never plain white) |
 | Filter chip | 0 1 3 @4% |
 | Floating nav | 0 1 3 @4% + 0 8 24 −6 @8% (= level3) + glass 100, white @90% |
 | Trust seal | 0 2 4 `#1F3F75` @5% + 0 14 30 −10 `#1F3F75` @10% |

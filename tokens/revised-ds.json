@@ -322,7 +322,6 @@
       "card": "0 1px 2px rgba(12,20,22,0.03), 0 6px 20px -8px rgba(12,20,22,0.05)",
       "tile": "0 1px 2px rgba(12,20,22,0.03), 0 6px 16px -6px rgba(12,20,22,0.05)",
       "iconButton": "0 1px 2px rgba(12,20,22,0.03), 0 4px 12px -4px rgba(12,20,22,0.05)",
-      "avatar": "0 1px 2px rgba(12,20,22,0.04), 0 2px 8px rgba(12,20,22,0.05)",
       "chip": "0 1px 3px rgba(12,20,22,0.04)",
       "trustSeal": "0 2px 4px rgba(31,63,117,0.05), 0 14px 30px -10px rgba(31,63,117,0.10)",
       "primaryButton": "0 8px 18px -6px rgba(12,20,22,0.22), inset 0 1px 0 rgba(255,255,255,0.18)",
