@@ -59,6 +59,7 @@ A feedback loop that turns each review round into rules, so the same note never 
 | 8 Dec | Shreya | ruling 5 | "Shadows is incorrect… AI Mitra was glassy and nowhere near flat" | the VD has an elevation scale plus glass signatures | rule | DESIGN.md §2, §3 |
 | 8 Dec | Shreya | radius | Cards: one value everywhere, 20 (not the VD's 24) | the card radius is an identity token shared across platforms; the VD's finish wins on depth but not on this | rule | DESIGN.md §3 ruling 4 |
 | 8 Dec | Shreya | elevation | Off-scale VD shadows: "Keep them as drawn" | per-element finish beats a tidy scale; don't normalise the VD for the sake of the system | rule | DESIGN.md §3 elevation table |
+| 8 Dec | Shreya | chips | "Keep a black / charcoal variation for chips also" | charcoal selected tone on inverseSurface, next to blue; one tone per row | rule | DESIGN.md §2, `.chip--charcoal` |
 | 8 Dec | Shreya | process | "None, start the kit" | no exceptions to the ten rulings | rule | DESIGN.md §3 |
 
 ## Kit baseline, 8 Dec 2026 (kit v0.1)

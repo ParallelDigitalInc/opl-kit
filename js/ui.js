@@ -27,9 +27,9 @@ export function iconButton({ name, label, variant = 'ghost', size = 'md', disabl
   return `<button type="button" class="${c}"${attrs({ 'aria-label': label, title: label, disabled: !!disabled, 'aria-pressed': selected == null ? null : String(!!selected), ...a })}>${icon(name, size === 'sm' ? 16 : 20)}${dot ? '<span class="dot" aria-hidden="true"></span>' : ''}</button>`;
 }
 
-/** Chip (filter / toggle). */
-export function chip({ label, selected = false, size = 'md', iconLeft, count, disabled, state, attrs: a = {}, className } = {}) {
-  const c = cls('chip', size === 'sm' && 'chip--sm', selected && 'is-selected', state && `is-${state}`, className);
+/** Chip (filter / toggle). tone: blue (default, primaryContainer) | charcoal (inverseSurface). */
+export function chip({ label, selected = false, size = 'md', tone = 'blue', iconLeft, count, disabled, state, attrs: a = {}, className } = {}) {
+  const c = cls('chip', size === 'sm' && 'chip--sm', tone === 'charcoal' && 'chip--charcoal', selected && 'is-selected', state && `is-${state}`, className);
   return `<button type="button" class="${c}"${attrs({ 'aria-pressed': String(selected), disabled: !!disabled, ...a })}>${iconLeft ? icon(iconLeft, 16) : ''}<span>${esc(label)}</span>${count != null ? `<span class="chip__count">${esc(count)}</span>` : ''}</button>`;
 }
 

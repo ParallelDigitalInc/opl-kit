@@ -10,9 +10,10 @@ export function init(root = document) {
     const tab = e.target.closest('[role="tab"]');
     if (tab) selectTab(tab);
     const chip = e.target.closest('.chip[aria-pressed]:not([data-static])');
-    if (chip && !chip.disabled && !chip.closest('[data-single]')) chip.setAttribute('aria-pressed', String(chip.getAttribute('aria-pressed') !== 'true'));
-    if (chip && chip.closest('[data-single]')) {
-      $$('.chip', chip.closest('[data-single]')).forEach((c) => c.setAttribute('aria-pressed', String(c === chip)));
+    const press = (c, on) => { c.setAttribute('aria-pressed', String(on)); c.classList.toggle('is-selected', on); };
+    if (chip && !chip.disabled && !chip.closest('[data-single]')) press(chip, chip.getAttribute('aria-pressed') !== 'true');
+    if (chip && !chip.disabled && chip.closest('[data-single]')) {
+      $$('.chip', chip.closest('[data-single]')).forEach((c) => press(c, c === chip));
     }
     if (chip) chip.dispatchEvent(new CustomEvent('chipchange', { bubbles: true, detail: { pressed: chip.getAttribute('aria-pressed') === 'true' } }));
     if (e.target.closest('[data-dismiss]')) e.target.closest('.banner')?.remove();

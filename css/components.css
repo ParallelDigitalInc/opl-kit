@@ -113,6 +113,13 @@
 .chip:focus-visible, .chip.is-focus { box-shadow: inset 0 0 0 1px var(--colorScheme-outlineVariant), var(--focusRing); }
 .chip:disabled, .chip.is-disabled { color: var(--appColors-onSurfaceSubtle); background: var(--colorScheme-surface); box-shadow: inset 0 0 0 1px var(--appColors-outlineSubtle); cursor: not-allowed; }
 .chip.is-selected:disabled, .chip.is-selected.is-disabled { background: var(--colorScheme-surfaceContainerHigh); color: var(--appColors-onSurfaceSubtle); box-shadow: none; }
+/* Charcoal: selected state on inverseSurface, for filter rows that need more weight (Shreya, 8 Dec). */
+.chip--charcoal.is-selected, .chip--charcoal[aria-pressed="true"] { background: var(--colorScheme-inverseSurface); color: var(--colorScheme-onInverseSurface); box-shadow: var(--shadow-chip); }
+.chip--charcoal.is-selected:hover, .chip--charcoal[aria-pressed="true"]:hover, .chip--charcoal.is-selected.is-hover {
+  background: color-mix(in srgb, var(--colorScheme-onInverseSurface) 12%, var(--colorScheme-inverseSurface));
+}
+.chip--charcoal.is-selected:focus-visible, .chip--charcoal.is-selected.is-focus { box-shadow: var(--focusRing); }
+.chip--charcoal.is-selected:disabled, .chip--charcoal.is-selected.is-disabled { background: var(--colorScheme-surfaceContainerHigh); color: var(--appColors-onSurfaceSubtle); box-shadow: none; }
 .chip .chip__count { font: var(--textTheme-labelSmall); letter-spacing: var(--textTheme-labelSmall-tracking); color: inherit; opacity: .8; }
 
 /* ================= Badge ================= */

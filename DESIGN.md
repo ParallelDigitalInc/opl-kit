@@ -41,6 +41,7 @@ When two sources disagree, the higher one wins. Flag the conflict in LEARNING.md
 - **No glows or halos in motion.** A reveal changes the object itself: faded mono → soft colour fill → shine, with feathered edges.
 - **Controls are 36px in toolbars.** 40–48 reads as bulky.
 - **Secondary and tonal buttons are neutral grey** (`surfaceContainer`), never navy-tinted.
+- **Chips have two selected tones.** Blue (`primaryContainer`) is the default. Charcoal (`inverseSurface` with `onInverseSurface`) is for filter rows that need more weight. Use one tone per row. Unselected chips look the same in both. (Shreya, 8 Dec)
 - **A secondary action that adds something is a button**, not bare blue text.
 - **Hierarchy order:** where am I (page title) → navigation (tabs) → content. Section titles stay small; group by proximity.
 - **AI is subtle:** no background, and a clear rule for when it appears.
