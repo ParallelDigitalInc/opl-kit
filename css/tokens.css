@@ -65,18 +65,18 @@
   --palette-basewhite: #FFFFFF;
   --palette-baseblack: #000000;
   --palette-baseshadow: #0C1416;
-  --palette-mutedemerald600: #2F7A5C;
-  --palette-mutedemerald50: #EEF5F0;
-  --palette-mutedemerald800: #1F5640;
-  --palette-mutedamber600: #B07A24;
-  --palette-mutedamber50: #FAF3E4;
-  --palette-mutedamber800: #744B17;
-  --palette-mutedred600: #C0463E;
-  --palette-mutedred50: #FBF0EF;
-  --palette-mutedred800: #8A2E28;
-  --palette-mutedviolet600: #7A5FC4;
-  --palette-mutedviolet50: #F3F1F9;
-  --palette-mutedviolet800: #5A4296;
+  --palette-mutedEmerald600: #2F7A5C;
+  --palette-mutedEmerald50: #EEF5F0;
+  --palette-mutedEmerald800: #1F5640;
+  --palette-mutedAmber600: #B07A24;
+  --palette-mutedAmber50: #FAF3E4;
+  --palette-mutedAmber800: #744B17;
+  --palette-mutedRed600: #C0463E;
+  --palette-mutedRed50: #FBF0EF;
+  --palette-mutedRed800: #8A2E28;
+  --palette-mutedViolet600: #7A5FC4;
+  --palette-mutedViolet50: #F3F1F9;
+  --palette-mutedViolet800: #5A4296;
 
   /* colorScheme */
   --colorScheme-primary: #2F7FE0;

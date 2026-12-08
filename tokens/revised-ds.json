@@ -84,18 +84,18 @@
       "shadow": "#0C1416"
     },
     "muted": {
-      "emerald600": "#2F7A5C",
-      "emerald50": "#EEF5F0",
-      "emerald800": "#1F5640",
-      "amber600": "#B07A24",
-      "amber50": "#FAF3E4",
-      "amber800": "#744B17",
-      "red600": "#C0463E",
-      "red50": "#FBF0EF",
-      "red800": "#8A2E28",
-      "violet600": "#7A5FC4",
-      "violet50": "#F3F1F9",
-      "violet800": "#5A4296"
+      "Emerald600": "#2F7A5C",
+      "Emerald50": "#EEF5F0",
+      "Emerald800": "#1F5640",
+      "Amber600": "#B07A24",
+      "Amber50": "#FAF3E4",
+      "Amber800": "#744B17",
+      "Red600": "#C0463E",
+      "Red50": "#FBF0EF",
+      "Red800": "#8A2E28",
+      "Violet600": "#7A5FC4",
+      "Violet50": "#F3F1F9",
+      "Violet800": "#5A4296"
     }
   },
   "colorScheme": {
