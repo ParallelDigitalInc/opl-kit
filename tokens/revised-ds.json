@@ -82,6 +82,20 @@
       "white": "#FFFFFF",
       "black": "#000000",
       "shadow": "#0C1416"
+    },
+    "muted": {
+      "emerald600": "#2F7A5C",
+      "emerald50": "#EEF5F0",
+      "emerald800": "#1F5640",
+      "amber600": "#B07A24",
+      "amber50": "#FAF3E4",
+      "amber800": "#744B17",
+      "red600": "#C0463E",
+      "red50": "#FBF0EF",
+      "red800": "#8A2E28",
+      "violet600": "#7A5FC4",
+      "violet50": "#F3F1F9",
+      "violet800": "#5A4296"
     }
   },
   "colorScheme": {
@@ -97,10 +111,10 @@
     "onTertiary": "#FFFFFF",
     "tertiaryContainer": "#E4F2F0",
     "onTertiaryContainer": "#104842",
-    "error": "#DC2626",
+    "error": "#C0463E",
     "onError": "#FFFFFF",
-    "errorContainer": "#FEF2F2",
-    "onErrorContainer": "#991B1B",
+    "errorContainer": "#FBF0EF",
+    "onErrorContainer": "#8A2E28",
     "surface": "#FFFFFF",
     "onSurface": "#171717",
     "onSurfaceVariant": "#525252",
@@ -122,18 +136,18 @@
     "onSurfaceSubtle": "#737373",
     "outlineSubtle": "#F5F5F5",
     "link": "#2F7FE0",
-    "success": "#047857",
-    "successContainer": "#ECFDF5",
-    "onSuccessContainer": "#065F46",
-    "warning": "#D97706",
-    "warningContainer": "#FEF3C7",
-    "onWarningContainer": "#92400E",
+    "success": "#2F7A5C",
+    "successContainer": "#EEF5F0",
+    "onSuccessContainer": "#1F5640",
+    "warning": "#B07A24",
+    "warningContainer": "#FAF3E4",
+    "onWarningContainer": "#744B17",
     "info": "#2F7FE0",
     "infoContainer": "#EAF1FC",
     "onInfoContainer": "#1F5FBF",
-    "highlight": "#7C3AED",
-    "highlightContainer": "#F5F3FF",
-    "onHighlightContainer": "#6D28D9"
+    "highlight": "#7A5FC4",
+    "highlightContainer": "#F3F1F9",
+    "onHighlightContainer": "#5A4296"
   },
   "spacing": {
     "s0": 0,
@@ -324,7 +338,7 @@
       "iconButton": "0 1px 2px rgba(12,20,22,0.03), 0 4px 12px -4px rgba(12,20,22,0.05)",
       "chip": "0 1px 3px rgba(12,20,22,0.04)",
       "trustSeal": "0 2px 4px rgba(31,63,117,0.05), 0 14px 30px -10px rgba(31,63,117,0.10)",
-      "primaryButton": "0 8px 18px -6px rgba(12,20,22,0.22), inset 0 1px 0 rgba(255,255,255,0.18)",
+      "primaryButton": "0 8px 18px -6px rgba(12,20,22,0.22), inset 0 1px 0 rgba(255,255,255,0.10)",
       "aiMitra": "0 7px 16px -5px rgba(31,95,191,0.24), inset 0 4px 4px #FFFFFF, inset 0 -7px 14px #EAF1FC"
     },
     "blur": {
@@ -347,19 +361,8 @@
       "card": "inset 0 0 0 1px var(--colorScheme-outlineVariant)"
     },
     "overrides": {
-      "$note": "Calmer status colours (Shreya, 8 Dec: 'oversaturated… looks neon'). Same hues, lower saturation; every on/container pair ≥ 6.8:1. Proposed DS change: update the Revised DS to match, then delete these.",
-      "appColors.success": "#2F7A5C",
-      "appColors.successContainer": "#EEF5F0",
-      "appColors.onSuccessContainer": "#1F5640",
-      "appColors.warning": "#B07A24",
-      "appColors.warningContainer": "#FAF3E4",
-      "appColors.onWarningContainer": "#744B17",
-      "colorScheme.error": "#C0463E",
-      "colorScheme.errorContainer": "#FBF0EF",
-      "colorScheme.onErrorContainer": "#8A2E28",
-      "appColors.highlight": "#7A5FC4",
-      "appColors.highlightContainer": "#F3F1F9",
-      "appColors.onHighlightContainer": "#5A4296"
+      "$note": "Kit values that differ from the Revised DS, pending a DS update. Delete each once Figma matches.",
+      "gradients.primaryButton": "linear-gradient(180deg, #1E2A3F 0%, #141B28 100%)"
     }
   }
 }

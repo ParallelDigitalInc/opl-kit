@@ -65,6 +65,18 @@
   --palette-basewhite: #FFFFFF;
   --palette-baseblack: #000000;
   --palette-baseshadow: #0C1416;
+  --palette-mutedemerald600: #2F7A5C;
+  --palette-mutedemerald50: #EEF5F0;
+  --palette-mutedemerald800: #1F5640;
+  --palette-mutedamber600: #B07A24;
+  --palette-mutedamber50: #FAF3E4;
+  --palette-mutedamber800: #744B17;
+  --palette-mutedred600: #C0463E;
+  --palette-mutedred50: #FBF0EF;
+  --palette-mutedred800: #8A2E28;
+  --palette-mutedviolet600: #7A5FC4;
+  --palette-mutedviolet50: #F3F1F9;
+  --palette-mutedviolet800: #5A4296;
 
   /* colorScheme */
   --colorScheme-primary: #2F7FE0;
@@ -79,10 +91,10 @@
   --colorScheme-onTertiary: #FFFFFF;
   --colorScheme-tertiaryContainer: #E4F2F0;
   --colorScheme-onTertiaryContainer: #104842;
-  --colorScheme-error: #C0463E /* kit override, DS #DC2626 */;
+  --colorScheme-error: #C0463E;
   --colorScheme-onError: #FFFFFF;
-  --colorScheme-errorContainer: #FBF0EF /* kit override, DS #FEF2F2 */;
-  --colorScheme-onErrorContainer: #8A2E28 /* kit override, DS #991B1B */;
+  --colorScheme-errorContainer: #FBF0EF;
+  --colorScheme-onErrorContainer: #8A2E28;
   --colorScheme-surface: #FFFFFF;
   --colorScheme-onSurface: #171717;
   --colorScheme-onSurfaceVariant: #525252;
@@ -104,18 +116,18 @@
   --appColors-onSurfaceSubtle: #737373;
   --appColors-outlineSubtle: #F5F5F5;
   --appColors-link: #2F7FE0;
-  --appColors-success: #2F7A5C /* kit override, DS #047857 */;
-  --appColors-successContainer: #EEF5F0 /* kit override, DS #ECFDF5 */;
-  --appColors-onSuccessContainer: #1F5640 /* kit override, DS #065F46 */;
-  --appColors-warning: #B07A24 /* kit override, DS #D97706 */;
-  --appColors-warningContainer: #FAF3E4 /* kit override, DS #FEF3C7 */;
-  --appColors-onWarningContainer: #744B17 /* kit override, DS #92400E */;
+  --appColors-success: #2F7A5C;
+  --appColors-successContainer: #EEF5F0;
+  --appColors-onSuccessContainer: #1F5640;
+  --appColors-warning: #B07A24;
+  --appColors-warningContainer: #FAF3E4;
+  --appColors-onWarningContainer: #744B17;
   --appColors-info: #2F7FE0;
   --appColors-infoContainer: #EAF1FC;
   --appColors-onInfoContainer: #1F5FBF;
-  --appColors-highlight: #7A5FC4 /* kit override, DS #7C3AED */;
-  --appColors-highlightContainer: #F3F1F9 /* kit override, DS #F5F3FF */;
-  --appColors-onHighlightContainer: #5A4296 /* kit override, DS #6D28D9 */;
+  --appColors-highlight: #7A5FC4;
+  --appColors-highlightContainer: #F3F1F9;
+  --appColors-onHighlightContainer: #5A4296;
 
   /* spacing */
   --spacing-s0: 0px;
@@ -184,7 +196,7 @@
 
   /* gradients */
   --gradients-skyHero: linear-gradient(180deg, #98C0FB 0%, #E6F0FF 49%, #FFFFFF 100%);
-  --gradients-primaryButton: linear-gradient(180deg, #263A59 0%, #10151E 100%);
+  --gradients-primaryButton: linear-gradient(180deg, #1E2A3F 0%, #141B28 100%) /* kit override, DS linear-gradient(180deg, #263A59 0%, #10151E 100%) */;
   --gradients-aiTeal: linear-gradient(180deg, #165550 0%, #277571 100%);
   --gradients-tealBright: linear-gradient(180deg, #2DD0BB 0%, #077160 100%);
   --gradients-blueBright: linear-gradient(135deg, #2F7FE0 0%, #3858E5 100%);
@@ -216,7 +228,7 @@
   --shadow-iconButton: 0 1px 2px rgba(12,20,22,0.03), 0 4px 12px -4px rgba(12,20,22,0.05);
   --shadow-chip: 0 1px 3px rgba(12,20,22,0.04);
   --shadow-trustSeal: 0 2px 4px rgba(31,63,117,0.05), 0 14px 30px -10px rgba(31,63,117,0.10);
-  --shadow-primaryButton: 0 8px 18px -6px rgba(12,20,22,0.22), inset 0 1px 0 rgba(255,255,255,0.18);
+  --shadow-primaryButton: 0 8px 18px -6px rgba(12,20,22,0.22), inset 0 1px 0 rgba(255,255,255,0.10);
   --shadow-aiMitra: 0 7px 16px -5px rgba(31,95,191,0.24), inset 0 4px 4px #FFFFFF, inset 0 -7px 14px #EAF1FC;
   --stroke-card: inset 0 0 0 1px var(--colorScheme-outlineVariant);
   --blur-floatingNav: 100px;

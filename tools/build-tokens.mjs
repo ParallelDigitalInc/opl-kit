@@ -46,7 +46,7 @@ group('appText');
 for (const [k, s] of Object.entries(t.appText)) text(`appText-${k}`, s);
 
 group('gradients');
-for (const [k, v] of Object.entries(t.gradients)) line(`gradients-${k}`, v);
+for (const [k, v] of Object.entries(t.gradients)) { const o = OV[`gradients.${k}`]; line(`gradients-${k}`, o ? `${o} /* kit override, DS ${v} */` : v); }
 group('elevation');
 for (const [k, v] of Object.entries(t.elevation)) line(`elevation-${k}`, v);
 group('effects');
