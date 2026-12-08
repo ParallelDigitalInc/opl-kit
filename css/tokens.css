@@ -219,6 +219,7 @@
   --shadow-trustSeal: 0 2px 4px rgba(31,63,117,0.05), 0 14px 30px -10px rgba(31,63,117,0.10);
   --shadow-primaryButton: 0 8px 18px -6px rgba(12,20,22,0.22), inset 0 1px 0 rgba(255,255,255,0.18);
   --shadow-aiMitra: 0 7px 16px -5px rgba(31,95,191,0.24), inset 0 4px 4px #FFFFFF, inset 0 -7px 14px #EAF1FC;
+  --stroke-card: inset 0 0 0 1px var(--colorScheme-outlineVariant);
   --blur-floatingNav: 100px;
   --blur-aiMitra: 17px;
   --radius-card: var(--radius-xl);

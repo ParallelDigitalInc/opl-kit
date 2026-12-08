@@ -1,97 +1,351 @@
 {
   "$source": "Figma Revised DS ikHa4xRWz4IL9P6JEt9Srh, pulled 8 Dec 2026. Do not hand-edit values: re-pull from Figma. kitOnly entries are ruled in opl-kit/DESIGN.md and are not yet DS styles.",
   "palette": {
-    "neutral": {"50":"#FAFAFA","100":"#F5F5F5","200":"#E5E5E5","300":"#D4D4D4","400":"#A3A3A3","500":"#737373","600":"#525252","700":"#404040","800":"#262626","900":"#171717","950":"#0A0A0A"},
-    "navy": {"50":"#F2F5F9","100":"#E1E7F0","200":"#C3CEDF","300":"#9AABC6","400":"#6E84A6","500":"#4D6488","600":"#3A4F70","700":"#263A59","800":"#1E2A44","900":"#141C2D","950":"#10151E"},
-    "blue": {"50":"#EAF1FC","100":"#D2E6FE","200":"#A1C8FD","300":"#81B4FF","400":"#5A9AF0","500":"#4A8DE8","600":"#2F7FE0","700":"#1F5FBF","800":"#1D4A8F","900":"#1A3A6B","950":"#102544"},
-    "teal": {"50":"#EEF7F5","100":"#E4F2F0","200":"#BFE3DD","300":"#8ED2C6","400":"#2DD0BB","500":"#14A08C","600":"#077160","700":"#165F54","800":"#165550","900":"#104842","950":"#0A2F2B"},
-    "emerald": {"50":"#ECFDF5","100":"#D1FAE5","600":"#059669","700":"#047857","800":"#065F46"},
-    "amber": {"50":"#FFFBEB","100":"#FEF3C7","600":"#D97706","800":"#92400E"},
-    "red": {"50":"#FEF2F2","100":"#FEE2E2","600":"#DC2626","800":"#991B1B"},
-    "violet": {"50":"#F5F3FF","100":"#EDE9FE","600":"#7C3AED","700":"#6D28D9"},
-    "base": {"white":"#FFFFFF","black":"#000000","shadow":"#0C1416"}
+    "neutral": {
+      "50": "#FAFAFA",
+      "100": "#F5F5F5",
+      "200": "#E5E5E5",
+      "300": "#D4D4D4",
+      "400": "#A3A3A3",
+      "500": "#737373",
+      "600": "#525252",
+      "700": "#404040",
+      "800": "#262626",
+      "900": "#171717",
+      "950": "#0A0A0A"
+    },
+    "navy": {
+      "50": "#F2F5F9",
+      "100": "#E1E7F0",
+      "200": "#C3CEDF",
+      "300": "#9AABC6",
+      "400": "#6E84A6",
+      "500": "#4D6488",
+      "600": "#3A4F70",
+      "700": "#263A59",
+      "800": "#1E2A44",
+      "900": "#141C2D",
+      "950": "#10151E"
+    },
+    "blue": {
+      "50": "#EAF1FC",
+      "100": "#D2E6FE",
+      "200": "#A1C8FD",
+      "300": "#81B4FF",
+      "400": "#5A9AF0",
+      "500": "#4A8DE8",
+      "600": "#2F7FE0",
+      "700": "#1F5FBF",
+      "800": "#1D4A8F",
+      "900": "#1A3A6B",
+      "950": "#102544"
+    },
+    "teal": {
+      "50": "#EEF7F5",
+      "100": "#E4F2F0",
+      "200": "#BFE3DD",
+      "300": "#8ED2C6",
+      "400": "#2DD0BB",
+      "500": "#14A08C",
+      "600": "#077160",
+      "700": "#165F54",
+      "800": "#165550",
+      "900": "#104842",
+      "950": "#0A2F2B"
+    },
+    "emerald": {
+      "50": "#ECFDF5",
+      "100": "#D1FAE5",
+      "600": "#059669",
+      "700": "#047857",
+      "800": "#065F46"
+    },
+    "amber": {
+      "50": "#FFFBEB",
+      "100": "#FEF3C7",
+      "600": "#D97706",
+      "800": "#92400E"
+    },
+    "red": {
+      "50": "#FEF2F2",
+      "100": "#FEE2E2",
+      "600": "#DC2626",
+      "800": "#991B1B"
+    },
+    "violet": {
+      "50": "#F5F3FF",
+      "100": "#EDE9FE",
+      "600": "#7C3AED",
+      "700": "#6D28D9"
+    },
+    "base": {
+      "white": "#FFFFFF",
+      "black": "#000000",
+      "shadow": "#0C1416"
+    }
   },
   "colorScheme": {
-    "primary":"#2F7FE0","onPrimary":"#FFFFFF","primaryContainer":"#EAF1FC","onPrimaryContainer":"#1F5FBF",
-    "secondary":"#1E2A44","onSecondary":"#FFFFFF","secondaryContainer":"#E1E7F0","onSecondaryContainer":"#141C2D",
-    "tertiary":"#165550","onTertiary":"#FFFFFF","tertiaryContainer":"#E4F2F0","onTertiaryContainer":"#104842",
-    "error":"#DC2626","onError":"#FFFFFF","errorContainer":"#FEF2F2","onErrorContainer":"#991B1B",
-    "surface":"#FFFFFF","onSurface":"#171717","onSurfaceVariant":"#525252","surfaceDim":"#E5E5E5",
-    "surfaceContainerLowest":"#FFFFFF","surfaceContainerLow":"#FAFAFA","surfaceContainer":"#F5F5F5","surfaceContainerHigh":"#E5E5E5","surfaceContainerHighest":"#D4D4D4",
-    "outline":"#D4D4D4","outlineVariant":"#E5E5E5",
-    "inverseSurface":"#262626","onInverseSurface":"#FAFAFA","inversePrimary":"#81B4FF",
-    "shadow":"#0C1416","scrim":"#000000"
+    "primary": "#2F7FE0",
+    "onPrimary": "#FFFFFF",
+    "primaryContainer": "#EAF1FC",
+    "onPrimaryContainer": "#1F5FBF",
+    "secondary": "#1E2A44",
+    "onSecondary": "#FFFFFF",
+    "secondaryContainer": "#E1E7F0",
+    "onSecondaryContainer": "#141C2D",
+    "tertiary": "#165550",
+    "onTertiary": "#FFFFFF",
+    "tertiaryContainer": "#E4F2F0",
+    "onTertiaryContainer": "#104842",
+    "error": "#DC2626",
+    "onError": "#FFFFFF",
+    "errorContainer": "#FEF2F2",
+    "onErrorContainer": "#991B1B",
+    "surface": "#FFFFFF",
+    "onSurface": "#171717",
+    "onSurfaceVariant": "#525252",
+    "surfaceDim": "#E5E5E5",
+    "surfaceContainerLowest": "#FFFFFF",
+    "surfaceContainerLow": "#FAFAFA",
+    "surfaceContainer": "#F5F5F5",
+    "surfaceContainerHigh": "#E5E5E5",
+    "surfaceContainerHighest": "#D4D4D4",
+    "outline": "#D4D4D4",
+    "outlineVariant": "#E5E5E5",
+    "inverseSurface": "#262626",
+    "onInverseSurface": "#FAFAFA",
+    "inversePrimary": "#81B4FF",
+    "shadow": "#0C1416",
+    "scrim": "#000000"
   },
   "appColors": {
-    "onSurfaceSubtle":"#737373","outlineSubtle":"#F5F5F5","link":"#2F7FE0",
-    "success":"#047857","successContainer":"#ECFDF5","onSuccessContainer":"#065F46",
-    "warning":"#D97706","warningContainer":"#FEF3C7","onWarningContainer":"#92400E",
-    "info":"#2F7FE0","infoContainer":"#EAF1FC","onInfoContainer":"#1F5FBF",
-    "highlight":"#7C3AED","highlightContainer":"#F5F3FF","onHighlightContainer":"#6D28D9"
+    "onSurfaceSubtle": "#737373",
+    "outlineSubtle": "#F5F5F5",
+    "link": "#2F7FE0",
+    "success": "#047857",
+    "successContainer": "#ECFDF5",
+    "onSuccessContainer": "#065F46",
+    "warning": "#D97706",
+    "warningContainer": "#FEF3C7",
+    "onWarningContainer": "#92400E",
+    "info": "#2F7FE0",
+    "infoContainer": "#EAF1FC",
+    "onInfoContainer": "#1F5FBF",
+    "highlight": "#7C3AED",
+    "highlightContainer": "#F5F3FF",
+    "onHighlightContainer": "#6D28D9"
   },
-  "spacing": {"s0":0,"s2":2,"s4":4,"s6":6,"s8":8,"s10":10,"s12":12,"s16":16,"s20":20,"s24":24,"s32":32,"s40":40,"s48":48},
-  "radius": {"none":0,"xs":4,"sm":8,"md":12,"lg":16,"xl":20,"xxl":24,"full":999},
-  "fonts": {"display":"Stack Sans Text","ui":"Manrope"},
-  "weights": {"light":300,"regular":400,"medium":500,"semiBold":600,"bold":700},
+  "spacing": {
+    "s0": 0,
+    "s2": 2,
+    "s4": 4,
+    "s6": 6,
+    "s8": 8,
+    "s10": 10,
+    "s12": 12,
+    "s16": 16,
+    "s20": 20,
+    "s24": 24,
+    "s32": 32,
+    "s40": 40,
+    "s48": 48
+  },
+  "radius": {
+    "none": 0,
+    "xs": 4,
+    "sm": 8,
+    "md": 12,
+    "lg": 16,
+    "xl": 20,
+    "xxl": 24,
+    "full": 999
+  },
+  "fonts": {
+    "display": "Stack Sans Text",
+    "ui": "Manrope"
+  },
+  "weights": {
+    "light": 300,
+    "regular": 400,
+    "medium": 500,
+    "semiBold": 600,
+    "bold": 700
+  },
   "textTheme": {
-    "displayLarge":{"font":"display","size":40,"line":48,"tracking":-0.01,"weight":"light"},
-    "displayMedium":{"font":"display","size":30,"line":36,"tracking":-0.01,"weight":"medium"},
-    "displaySmall":{"font":"display","size":24,"line":32,"tracking":-0.01,"weight":"medium"},
-    "headlineLarge":{"font":"display","size":22,"line":28,"tracking":-0.01,"weight":"medium"},
-    "headlineMedium":{"font":"display","size":20,"line":28,"tracking":0,"weight":"regular"},
-    "headlineSmall":{"font":"display","size":18,"line":24,"tracking":0,"weight":"regular"},
-    "titleLarge":{"font":"display","size":16,"line":22,"tracking":0,"weight":"medium"},
-    "titleMedium":{"font":"ui","size":16,"line":24,"tracking":0,"weight":"semiBold"},
-    "titleSmall":{"font":"ui","size":14,"line":20,"tracking":0,"weight":"semiBold"},
-    "bodyLarge":{"font":"ui","size":16,"line":24,"tracking":0,"weight":"medium"},
-    "bodyMedium":{"font":"ui","size":14,"line":20,"tracking":0,"weight":"medium"},
-    "bodySmall":{"font":"ui","size":12,"line":16,"tracking":0,"weight":"medium"},
-    "labelLarge":{"font":"ui","size":14,"line":20,"tracking":0,"weight":"semiBold"},
-    "labelMedium":{"font":"ui","size":12,"line":16,"tracking":0,"weight":"semiBold"},
-    "labelSmall":{"font":"ui","size":11,"line":16,"tracking":0.02,"weight":"semiBold"}
+    "displayLarge": {
+      "font": "display",
+      "size": 40,
+      "line": 48,
+      "tracking": -0.01,
+      "weight": "light"
+    },
+    "displayMedium": {
+      "font": "display",
+      "size": 30,
+      "line": 36,
+      "tracking": -0.01,
+      "weight": "medium"
+    },
+    "displaySmall": {
+      "font": "display",
+      "size": 24,
+      "line": 32,
+      "tracking": -0.01,
+      "weight": "medium"
+    },
+    "headlineLarge": {
+      "font": "display",
+      "size": 22,
+      "line": 28,
+      "tracking": -0.01,
+      "weight": "medium"
+    },
+    "headlineMedium": {
+      "font": "display",
+      "size": 20,
+      "line": 28,
+      "tracking": 0,
+      "weight": "regular"
+    },
+    "headlineSmall": {
+      "font": "display",
+      "size": 18,
+      "line": 24,
+      "tracking": 0,
+      "weight": "regular"
+    },
+    "titleLarge": {
+      "font": "display",
+      "size": 16,
+      "line": 22,
+      "tracking": 0,
+      "weight": "medium"
+    },
+    "titleMedium": {
+      "font": "ui",
+      "size": 16,
+      "line": 24,
+      "tracking": 0,
+      "weight": "semiBold"
+    },
+    "titleSmall": {
+      "font": "ui",
+      "size": 14,
+      "line": 20,
+      "tracking": 0,
+      "weight": "semiBold"
+    },
+    "bodyLarge": {
+      "font": "ui",
+      "size": 16,
+      "line": 24,
+      "tracking": 0,
+      "weight": "medium"
+    },
+    "bodyMedium": {
+      "font": "ui",
+      "size": 14,
+      "line": 20,
+      "tracking": 0,
+      "weight": "medium"
+    },
+    "bodySmall": {
+      "font": "ui",
+      "size": 12,
+      "line": 16,
+      "tracking": 0,
+      "weight": "medium"
+    },
+    "labelLarge": {
+      "font": "ui",
+      "size": 14,
+      "line": 20,
+      "tracking": 0,
+      "weight": "semiBold"
+    },
+    "labelMedium": {
+      "font": "ui",
+      "size": 12,
+      "line": 16,
+      "tracking": 0,
+      "weight": "semiBold"
+    },
+    "labelSmall": {
+      "font": "ui",
+      "size": 11,
+      "line": 16,
+      "tracking": 0.02,
+      "weight": "semiBold"
+    }
   },
-  "appText": {"buttonCaps":{"font":"ui","size":14,"line":20,"tracking":0.11,"weight":"semiBold","transform":"uppercase"}},
+  "appText": {
+    "buttonCaps": {
+      "font": "ui",
+      "size": 14,
+      "line": 20,
+      "tracking": 0.11,
+      "weight": "semiBold",
+      "transform": "uppercase"
+    }
+  },
   "gradients": {
-    "skyHero":"linear-gradient(180deg, #98C0FB 0%, #E6F0FF 49%, #FFFFFF 100%)",
-    "primaryButton":"linear-gradient(180deg, #263A59 0%, #10151E 100%)",
-    "aiTeal":"linear-gradient(180deg, #165550 0%, #277571 100%)",
-    "tealBright":"linear-gradient(180deg, #2DD0BB 0%, #077160 100%)",
-    "blueBright":"linear-gradient(135deg, #2F7FE0 0%, #3858E5 100%)",
-    "schemesBand":"linear-gradient(180deg, #D3E8DA 0%, #EEF6F1 100%)",
-    "schemesFade":"linear-gradient(180deg, #EEF6F1 0%, #FFFFFF 100%)",
-    "surfaceSubtle":"linear-gradient(180deg, #F1F5F9 0%, #FFFFFF 100%)",
-    "trustFooter":"linear-gradient(180deg, #FFFFFF 0%, #EDF4FF 28%, #C9DEFD 100%)",
-    "navFade":"linear-gradient(180deg, rgba(201,222,253,0) 0%, #C9DEFD 100%)",
-    "cardBlueLight":"linear-gradient(180deg, #FFFFFF 0%, #D2E6FE 100%)",
-    "cardBlue":"linear-gradient(180deg, #A1C8FD 0%, #D9E9FE 100%)",
-    "loanCardTint":"linear-gradient(180deg, #FFFFFF 0%, #9ECAFF 100%)",
-    "aiGlow":"radial-gradient(circle, #C9DEFD 25%, #FFFFFF 100%)",
-    "glassSheen":"linear-gradient(180deg, rgba(255,255,255,0.22) 0%, rgba(255,255,255,0) 60%)",
-    "textInkTeal":"linear-gradient(90deg, #243652 0%, #165F54 100%)",
-    "textSkyBlue":"linear-gradient(90deg, #5F86C4 0%, #8EAEE0 100%)"
+    "skyHero": "linear-gradient(180deg, #98C0FB 0%, #E6F0FF 49%, #FFFFFF 100%)",
+    "primaryButton": "linear-gradient(180deg, #263A59 0%, #10151E 100%)",
+    "aiTeal": "linear-gradient(180deg, #165550 0%, #277571 100%)",
+    "tealBright": "linear-gradient(180deg, #2DD0BB 0%, #077160 100%)",
+    "blueBright": "linear-gradient(135deg, #2F7FE0 0%, #3858E5 100%)",
+    "schemesBand": "linear-gradient(180deg, #D3E8DA 0%, #EEF6F1 100%)",
+    "schemesFade": "linear-gradient(180deg, #EEF6F1 0%, #FFFFFF 100%)",
+    "surfaceSubtle": "linear-gradient(180deg, #F1F5F9 0%, #FFFFFF 100%)",
+    "trustFooter": "linear-gradient(180deg, #FFFFFF 0%, #EDF4FF 28%, #C9DEFD 100%)",
+    "navFade": "linear-gradient(180deg, rgba(201,222,253,0) 0%, #C9DEFD 100%)",
+    "cardBlueLight": "linear-gradient(180deg, #FFFFFF 0%, #D2E6FE 100%)",
+    "cardBlue": "linear-gradient(180deg, #A1C8FD 0%, #D9E9FE 100%)",
+    "loanCardTint": "linear-gradient(180deg, #FFFFFF 0%, #9ECAFF 100%)",
+    "aiGlow": "radial-gradient(circle, #C9DEFD 25%, #FFFFFF 100%)",
+    "glassSheen": "linear-gradient(180deg, rgba(255,255,255,0.22) 0%, rgba(255,255,255,0) 60%)",
+    "textInkTeal": "linear-gradient(90deg, #243652 0%, #165F54 100%)",
+    "textSkyBlue": "linear-gradient(90deg, #5F86C4 0%, #8EAEE0 100%)"
   },
   "elevation": {
-    "level1":"0 1px 2px rgba(12,20,22,0.03)",
-    "level2":"0 1px 2px rgba(12,20,22,0.03), 0 6px 16px -6px rgba(12,20,22,0.05)",
-    "level3":"0 1px 3px rgba(12,20,22,0.04), 0 8px 24px -6px rgba(12,20,22,0.08)",
-    "level4":"0 2px 4px rgba(12,20,22,0.05), 0 14px 30px -10px rgba(12,20,22,0.12)"
+    "level1": "0 1px 2px rgba(12,20,22,0.03)",
+    "level2": "0 1px 2px rgba(12,20,22,0.03), 0 6px 16px -6px rgba(12,20,22,0.05)",
+    "level3": "0 1px 3px rgba(12,20,22,0.04), 0 8px 24px -6px rgba(12,20,22,0.08)",
+    "level4": "0 2px 4px rgba(12,20,22,0.05), 0 14px 30px -10px rgba(12,20,22,0.12)"
   },
-  "effects": {"innerHighlight":"inset 0 1px 0 rgba(255,255,255,0.18)"},
+  "effects": {
+    "innerHighlight": "inset 0 1px 0 rgba(255,255,255,0.18)"
+  },
   "kitOnly": {
     "$note": "Per-element shadows kept as drawn in finalized VD 2448:85526 (ruled 8 Dec). Promote to DS effect styles only with Shreya's approval.",
     "shadow": {
-      "card":"0 1px 2px rgba(12,20,22,0.03), 0 6px 20px -8px rgba(12,20,22,0.05)",
-      "tile":"0 1px 2px rgba(12,20,22,0.03), 0 6px 16px -6px rgba(12,20,22,0.05)",
-      "iconButton":"0 1px 2px rgba(12,20,22,0.03), 0 4px 12px -4px rgba(12,20,22,0.05)",
-      "avatar":"0 1px 2px rgba(12,20,22,0.04), 0 2px 8px rgba(12,20,22,0.05)",
-      "chip":"0 1px 3px rgba(12,20,22,0.04)",
-      "trustSeal":"0 2px 4px rgba(31,63,117,0.05), 0 14px 30px -10px rgba(31,63,117,0.10)",
-      "primaryButton":"0 8px 18px -6px rgba(12,20,22,0.22), inset 0 1px 0 rgba(255,255,255,0.18)",
-      "aiMitra":"0 7px 16px -5px rgba(31,95,191,0.24), inset 0 4px 4px #FFFFFF, inset 0 -7px 14px #EAF1FC"
+      "card": "0 1px 2px rgba(12,20,22,0.03), 0 6px 20px -8px rgba(12,20,22,0.05)",
+      "tile": "0 1px 2px rgba(12,20,22,0.03), 0 6px 16px -6px rgba(12,20,22,0.05)",
+      "iconButton": "0 1px 2px rgba(12,20,22,0.03), 0 4px 12px -4px rgba(12,20,22,0.05)",
+      "avatar": "0 1px 2px rgba(12,20,22,0.04), 0 2px 8px rgba(12,20,22,0.05)",
+      "chip": "0 1px 3px rgba(12,20,22,0.04)",
+      "trustSeal": "0 2px 4px rgba(31,63,117,0.05), 0 14px 30px -10px rgba(31,63,117,0.10)",
+      "primaryButton": "0 8px 18px -6px rgba(12,20,22,0.22), inset 0 1px 0 rgba(255,255,255,0.18)",
+      "aiMitra": "0 7px 16px -5px rgba(31,95,191,0.24), inset 0 4px 4px #FFFFFF, inset 0 -7px 14px #EAF1FC"
     },
-    "blur": {"floatingNav":"100px","aiMitra":"17px"},
-    "radius": {"card":"xl","panel":"md"},
-    "motion": {"fast":"120ms","base":"200ms","slow":"320ms","ease":"cubic-bezier(0.2, 0, 0, 1)"},
-    "focusRing":"0 0 0 3px rgba(47,127,224,0.28)"
+    "blur": {
+      "floatingNav": "100px",
+      "aiMitra": "17px"
+    },
+    "radius": {
+      "card": "xl",
+      "panel": "md"
+    },
+    "motion": {
+      "fast": "120ms",
+      "base": "200ms",
+      "slow": "320ms",
+      "ease": "cubic-bezier(0.2, 0, 0, 1)"
+    },
+    "focusRing": "0 0 0 3px rgba(47,127,224,0.28)",
+    "stroke": {
+      "$note": "Hairline on white cards (Shreya, 8 Dec). Drawn inside the shape so nothing shifts.",
+      "card": "inset 0 0 0 1px var(--colorScheme-outlineVariant)"
+    }
   }
 }

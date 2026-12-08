@@ -36,6 +36,7 @@ When two sources disagree, the higher one wins. Flag the conflict in LEARNING.md
 
 - **Hygiene and logic beat novelty.** Check the micro elements first, then the zoomed-out screen, then decide whether each element earns its place on this page.
 - **Remove before adding.** Boxed or tinted hierarchy passes "look worse". One bounded white card per object: hairline, no nested fills.
+- **Cards get a subtle stroke as well as the shadow.** Every white card has a 1px `outlineVariant` hairline inside the shape (`--stroke-card`) on top of `shadow-card`. Inset panels and flat rows get no stroke. (Shreya, 8 Dec)
 - **Hygiene must not strip the signature.** The sky gradient and clouds with a white inner panel, light Stack Sans titles, 20px cards and depth on the navy primary button all survive every cleanup.
 - **Depth comes from the elevation scale, never from ad-hoc shadows.** Raised white objects on the page get a soft ink-tinted shadow from `elevation/level1–4`. A shadow is "in the wrong place" when it's ad-hoc, heavier than its level, or on something flat (text, dividers, inset panels, table rows). The VD has shadows; it isn't flat.
 - **No glows or halos in motion.** A reveal changes the object itself: faded mono → soft colour fill → shine, with feathered edges.

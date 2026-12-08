@@ -3,7 +3,7 @@
 //   colour      no raw hex/rgb/hsl outside tokens.css: use colorScheme/appColors roles
 //   palette     no --palette-* in components or screens: go through a role
 //   radius      only var(--radius-*), 0, inherit or 50%
-//   shadow      only named shadows (elevation/shadow/effects/focusRing); bare shadows must be 0-blur strokes
+//   shadow      only named shadows (elevation/shadow/effects/stroke/focusRing); bare shadows must be 0-blur strokes
 //   type        font / font-family / font-size only through textTheme, appText or --font-*
 //   spacing     padding/margin/gap/inset in px must sit on the DS spacing scale
 // Run: node tools/lint.mjs [extra files...]   Exit code 1 on errors.
@@ -43,7 +43,7 @@ function lintCss(file, css, lineOffset = 0) {
         report(file, ln, 'radius', `border-radius: ${value.trim()}. Use the radius scale (cards: --radius-card).`);
       if (prop === 'box-shadow' && value.trim() !== 'none') {
         for (const part of splitTop(value)) {
-          if (/^var\(--(elevation|shadow|effects)-[a-zA-Z0-9]+\)$|^var\(--focusRing\)$/.test(part)) continue;
+          if (/^var\(--(elevation|shadow|effects|stroke)-[a-zA-Z0-9]+\)$|^var\(--focusRing\)$/.test(part)) continue;
           const nums = stripVars(part).replace('inset', '').trim().split(/\s+/).filter(Boolean).map(parseFloat);
           if (nums.length >= 3 && nums[2] > 0) report(file, ln, 'shadow', `box-shadow part "${part}" is an ad-hoc shadow. Use elevation or a named shadow-* token.`);
         }

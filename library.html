@@ -39,7 +39,7 @@
   .lib-jump { display: flex; flex-wrap: wrap; gap: var(--spacing-s8); margin-top: var(--spacing-s4); }
 
   /* Section = one white panel */
-  .lib-sec { background: var(--colorScheme-surface); border-radius: var(--radius-card); box-shadow: var(--shadow-card); padding: var(--spacing-s32); display: flex; flex-direction: column; gap: var(--spacing-s24); scroll-margin-top: var(--spacing-s24); }
+  .lib-sec { background: var(--colorScheme-surface); border-radius: var(--radius-card); box-shadow: var(--stroke-card), var(--shadow-card); padding: var(--spacing-s32); display: flex; flex-direction: column; gap: var(--spacing-s24); scroll-margin-top: var(--spacing-s24); }
   .lib-sec__head { display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 1fr); gap: var(--spacing-s32); align-items: start; padding-bottom: var(--spacing-s20); box-shadow: inset 0 -1px 0 var(--colorScheme-outlineVariant); }
   .lib-sec__head--single { grid-template-columns: minmax(0, 1fr); }
   .lib-sec__title { display: flex; flex-direction: column; gap: var(--spacing-s6); }
@@ -73,7 +73,7 @@
   .cmatrix__row { display: flex; flex-direction: column; gap: var(--spacing-s4); padding-top: var(--spacing-s8); }
   .cmatrix__row b { font: var(--textTheme-titleSmall); color: var(--colorScheme-onSurface); }
   .cmatrix__row span { font: var(--textTheme-bodySmall); font-weight: 400; color: var(--colorScheme-onSurfaceVariant); }
-  .pcard { background: var(--colorScheme-surface); border-radius: var(--radius-card); box-shadow: var(--elevation-level2), inset 0 0 0 1px var(--appColors-outlineSubtle); padding: var(--spacing-s8); display: flex; flex-direction: column; min-width: 0; }
+  .pcard { background: var(--colorScheme-surface); border-radius: var(--radius-card); box-shadow: var(--stroke-card), var(--shadow-card); padding: var(--spacing-s8); display: flex; flex-direction: column; min-width: 0; }
   .pcard__chip { height: 88px; border-radius: var(--radius-md); box-shadow: inset 0 0 0 1px rgba(12,20,22,.06); display: flex; align-items: flex-end; padding: var(--spacing-s8) var(--spacing-s12); }
   .pcard__aa { font: var(--textTheme-headlineMedium); }
   .pcard__body { display: flex; flex-direction: column; gap: var(--spacing-s2); padding: var(--spacing-s10) var(--spacing-s8) var(--spacing-s6); }
@@ -89,7 +89,7 @@
   .ramp__head { display: flex; flex-direction: column; gap: var(--spacing-s2); }
   .ramp__head b { font: var(--textTheme-titleSmall); }
   .ramp__head span { font: var(--textTheme-bodySmall); font-weight: 400; color: var(--colorScheme-onSurfaceVariant); }
-  .ramp__list { display: flex; flex-direction: column; border-radius: var(--radius-card); box-shadow: var(--elevation-level2), inset 0 0 0 1px var(--appColors-outlineSubtle); padding: var(--spacing-s8); background: var(--colorScheme-surface); }
+  .ramp__list { display: flex; flex-direction: column; border-radius: var(--radius-card); box-shadow: var(--stroke-card), var(--shadow-card); padding: var(--spacing-s8); background: var(--colorScheme-surface); }
   .ramp__item { display: grid; grid-template-columns: 48px minmax(0, 1fr); gap: var(--spacing-s12); align-items: center; padding: var(--spacing-s8); }
   .ramp__item + .ramp__item { box-shadow: inset 0 1px 0 var(--appColors-outlineSubtle); }
   .ramp__sw { width: 48px; height: 48px; border-radius: var(--radius-md); box-shadow: inset 0 0 0 1px rgba(12,20,22,.08); display: grid; place-items: center; font: var(--textTheme-labelLarge); }
@@ -180,10 +180,10 @@ const typeRows = slots.map((s) => `<div class="type-row"><span class="sw__val">$
 const spacing = ['s2','s4','s6','s8','s10','s12','s16','s20','s24','s32','s40','s48'].map((s) => `<div class="sw" style="width:56px"><span style="display:block;height:24px;width:var(--spacing-${s});background:var(--colorScheme-primary);border-radius:var(--radius-xs)"></span><span class="sw__val">${s}</span></div>`).join('');
 const radii = [['xs','4'],['sm','8'],['md','12 · panel'],['lg','16'],['xl','20 · card'],['xxl','24 · dialog'],['full','pill']].map(([r, l]) => `<div class="sw"><span style="display:block;width:72px;height:56px;background:var(--colorScheme-surface);box-shadow:inset 0 0 0 1px var(--colorScheme-outline);border-radius:var(--radius-${r})"></span><span class="sw__val">${r} · ${l}</span></div>`).join('');
 
-const shadowDemo = (v, label, note = '') => `<div class="sw"><span style="display:block;width:140px;height:88px;background:var(--colorScheme-surface);border-radius:var(--radius-card);box-shadow:var(--${v})"></span><span class="sw__name">${label}</span><span class="sw__val">${note || v}</span></div>`;
+const shadowDemo = (v, label, note = '') => `<div class="sw"><span style="display:block;width:140px;height:88px;background:var(--colorScheme-surface);border-radius:var(--radius-card);box-shadow:${v === 'shadow-card' ? 'var(--stroke-card), ' : ''}var(--${v})"></span><span class="sw__name">${label}</span><span class="sw__val">${note || v}</span></div>`;
 const depth = `<div class="lib-row gap-32">${['level1','level2','level3','level4'].map((l) => shadowDemo(`elevation-${l}`, l)).join('')}</div>
 <p class="note">DS elevation. Per-element shadows below are kept as drawn in the finalized VD (ruled 8 Dec) and stay kit-only until approved as DS styles.</p>
-<div class="lib-row gap-32">${shadowDemo('shadow-card','Card','shadow-card')}${shadowDemo('shadow-tile','Quick-action tile','shadow-tile')}${shadowDemo('shadow-iconButton','Header icon button','shadow-iconButton')}${shadowDemo('shadow-trustSeal','Trust seal','shadow-trustSeal')}</div>
+<div class="lib-row gap-32">${shadowDemo('shadow-card','Card','stroke-card + shadow-card')}${shadowDemo('shadow-tile','Quick-action tile','shadow-tile')}${shadowDemo('shadow-iconButton','Header icon button','shadow-iconButton')}${shadowDemo('shadow-trustSeal','Trust seal','shadow-trustSeal')}</div>
 <div class="demo-sky sky">${ui.button({ label: 'Explore loans', variant: 'primary', size: 'lg', iconRight: 'alt-arrow-right' })}${ui.iconButton({ name: 'bell', label: 'Notifications', variant: 'raised', size: 'lg', dot: true })}${ui.avatar({ name: 'Ravi Sharma', size: 'md' })}${ui.chip({ label: 'Manufacturing' })}${ui.aiMitra()}<span class="note">Sky, primary-button depth, raised header controls and glassy AI Mitra together, as in the VD.</span></div>`;
 
 const grads = ['skyHero','primaryButton','aiTeal','tealBright','blueBright','schemesBand','surfaceSubtle','trustFooter','cardBlueLight','cardBlue','loanCardTint','aiGlow'].map((g) => `<div class="sw"><span class="sw__chip" style="background:var(--gradients-${g})"></span><span class="sw__name">${g}</span></div>`).join('');

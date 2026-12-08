@@ -43,16 +43,16 @@ a:hover { color: var(--colorScheme-onPrimaryContainer); }
 
 /* ---------- Surfaces ---------- */
 
-/* Card: one radius everywhere (20, ruled 8 Dec), shadow kept as drawn in the VD. */
+/* Card: one radius everywhere (20), shadow kept as drawn in the VD, plus a hairline stroke (all ruled 8 Dec). */
 .card {
   background: var(--colorScheme-surface);
   border-radius: var(--radius-card);
-  box-shadow: var(--shadow-card);
+  box-shadow: var(--stroke-card), var(--shadow-card);
   padding: var(--spacing-s20);
 }
 .card--flat { box-shadow: none; outline: 1px solid var(--colorScheme-outlineVariant); outline-offset: -1px; }
 .card--link { transition: box-shadow var(--motion-base) var(--motion-ease), transform var(--motion-base) var(--motion-ease); }
-.card--link:hover { box-shadow: var(--elevation-level3); }
+.card--link:hover { box-shadow: var(--stroke-card), var(--elevation-level3); }
 
 /* Inset panel inside a card: 12, never a second shadow. Two levels max. */
 .panel {
