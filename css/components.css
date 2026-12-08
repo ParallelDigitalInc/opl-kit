@@ -168,6 +168,8 @@ html:not(.review) .proposed { display: none; }
   font: var(--textTheme-bodyMedium); font-weight: 400; color: var(--colorScheme-onSurface);
 }
 .field--lg .field__input { font: var(--textTheme-bodyLarge); font-weight: 400; }
+/* The box draws focus (2px primary stroke); the input itself never gets the global ring. */
+.field__input:focus, .field__input:focus-visible { outline: none; box-shadow: none; }
 .field__input::placeholder { color: var(--appColors-onSurfaceSubtle); opacity: 1; }
 .field__box:hover, .field.is-hover .field__box { box-shadow: inset 0 0 0 1px var(--colorScheme-outline); }
 .field__box:focus-within, .field.is-focus .field__box { box-shadow: inset 0 0 0 2px var(--colorScheme-primary); }
