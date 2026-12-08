@@ -55,5 +55,4 @@ To review a screen, add `?review` to the URL or press Shift+R. This shows the st
   - text field helper and error line
   - multiline box (r12)
   - Bold icons for on-states
-- Avatar and the clouded sky are kit-only until they are built as DS components.
 - The `appColors/link` contrast question is open; see LEARNING.md.
