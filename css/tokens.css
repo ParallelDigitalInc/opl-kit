@@ -196,7 +196,7 @@
 
   /* gradients */
   --gradients-skyHero: linear-gradient(180deg, #98C0FB 0%, #E6F0FF 49%, #FFFFFF 100%);
-  --gradients-primaryButton: linear-gradient(180deg, #1E2A3F 0%, #141B28 100%) /* kit override, DS linear-gradient(180deg, #263A59 0%, #10151E 100%) */;
+  --gradients-primaryButton: linear-gradient(180deg, #1E2A3F 0%, #141B28 100%);
   --gradients-aiTeal: linear-gradient(180deg, #165550 0%, #277571 100%);
   --gradients-tealBright: linear-gradient(180deg, #2DD0BB 0%, #077160 100%);
   --gradients-blueBright: linear-gradient(135deg, #2F7FE0 0%, #3858E5 100%);
@@ -220,9 +220,9 @@
   --elevation-level4: 0 2px 4px rgba(12,20,22,0.05), 0 14px 30px -10px rgba(12,20,22,0.12);
 
   /* effects */
-  --effects-innerHighlight: inset 0 1px 0 rgba(255,255,255,0.18);
+  --effects-innerHighlight: inset 0 1px 0 rgba(255,255,255,0.10);
 
-  /* kit-only: per-element shadows kept as drawn in the finalized VD (DESIGN.md §3) */
+  /* per-element shadows kept as drawn in the finalized VD; DS effect styles shadow/* (DESIGN.md §3) */
   --shadow-card: 0 1px 2px rgba(12,20,22,0.03), 0 6px 20px -8px rgba(12,20,22,0.05);
   --shadow-tile: 0 1px 2px rgba(12,20,22,0.03), 0 6px 16px -6px rgba(12,20,22,0.05);
   --shadow-iconButton: 0 1px 2px rgba(12,20,22,0.03), 0 4px 12px -4px rgba(12,20,22,0.05);

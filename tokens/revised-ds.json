@@ -304,7 +304,7 @@
   },
   "gradients": {
     "skyHero": "linear-gradient(180deg, #98C0FB 0%, #E6F0FF 49%, #FFFFFF 100%)",
-    "primaryButton": "linear-gradient(180deg, #263A59 0%, #10151E 100%)",
+    "primaryButton": "linear-gradient(180deg, #1E2A3F 0%, #141B28 100%)",
     "aiTeal": "linear-gradient(180deg, #165550 0%, #277571 100%)",
     "tealBright": "linear-gradient(180deg, #2DD0BB 0%, #077160 100%)",
     "blueBright": "linear-gradient(135deg, #2F7FE0 0%, #3858E5 100%)",
@@ -328,7 +328,7 @@
     "level4": "0 2px 4px rgba(12,20,22,0.05), 0 14px 30px -10px rgba(12,20,22,0.12)"
   },
   "effects": {
-    "innerHighlight": "inset 0 1px 0 rgba(255,255,255,0.18)"
+    "innerHighlight": "inset 0 1px 0 rgba(255,255,255,0.10)"
   },
   "kitOnly": {
     "$note": "Per-element shadows kept as drawn in finalized VD 2448:85526 (ruled 8 Dec). Promote to DS effect styles only with Shreya's approval.",
@@ -339,7 +339,8 @@
       "chip": "0 1px 3px rgba(12,20,22,0.04)",
       "trustSeal": "0 2px 4px rgba(31,63,117,0.05), 0 14px 30px -10px rgba(31,63,117,0.10)",
       "primaryButton": "0 8px 18px -6px rgba(12,20,22,0.22), inset 0 1px 0 rgba(255,255,255,0.10)",
-      "aiMitra": "0 7px 16px -5px rgba(31,95,191,0.24), inset 0 4px 4px #FFFFFF, inset 0 -7px 14px #EAF1FC"
+      "aiMitra": "0 7px 16px -5px rgba(31,95,191,0.24), inset 0 4px 4px #FFFFFF, inset 0 -7px 14px #EAF1FC",
+      "$note": "In the Revised DS as effect styles shadow/* (Elevation page, 8 Dec 2026). Kept here because the snapshot predates them; values match Figma."
     },
     "blur": {
       "floatingNav": "100px",
@@ -357,12 +358,11 @@
     },
     "focusRing": "0 0 0 3px rgba(47,127,224,0.28)",
     "stroke": {
-      "$note": "Hairline on white cards (Shreya, 8 Dec). Drawn inside the shape so nothing shifts.",
+      "$note": "Hairline on white cards (Shreya, 8 Dec). Drawn inside the shape so nothing shifts. Documented on the DS Elevation page (Card stroke).",
       "card": "inset 0 0 0 1px var(--colorScheme-outlineVariant)"
     },
     "overrides": {
-      "$note": "Kit values that differ from the Revised DS, pending a DS update. Delete each once Figma matches.",
-      "gradients.primaryButton": "linear-gradient(180deg, #1E2A3F 0%, #141B28 100%)"
+      "$note": "Kit values that differ from the Revised DS, pending a DS update. Delete each once Figma matches. None right now."
     }
   }
 }

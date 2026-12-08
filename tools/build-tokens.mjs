@@ -53,8 +53,8 @@ group('effects');
 for (const [k, v] of Object.entries(t.effects)) line(`effects-${k}`, v);
 
 const k = t.kitOnly;
-group('kit-only: per-element shadows kept as drawn in the finalized VD (DESIGN.md §3)');
-for (const [n, v] of Object.entries(k.shadow)) line(`shadow-${n}`, v);
+group('per-element shadows kept as drawn in the finalized VD; DS effect styles shadow/* (DESIGN.md §3)');
+for (const [n, v] of Object.entries(k.shadow)) if (!n.startsWith('$')) line(`shadow-${n}`, v);
 for (const [n, v] of Object.entries(k.stroke)) if (!n.startsWith('$')) line(`stroke-${n}`, v);
 for (const [n, v] of Object.entries(k.blur)) line(`blur-${n}`, v);
 line('radius-card', `var(--radius-${k.radius.card})`);

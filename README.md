@@ -55,6 +55,5 @@ To review a screen, add `?review` to the URL or press Shift+R. This shows the st
   - text field helper and error line
   - multiline box (r12)
   - Bold icons for on-states
-- The softer primary button gradient is a kit override in `tokens/revised-ds.json` → `kitOnly.overrides`, until the DS paint style is updated.
-- Per-element VD shadows (`--shadow-*`) are kit-only until they are added to the DS as effect styles.
+- Avatar and the clouded sky are kit-only until they are built as DS components.
 - The `appColors/link` contrast question is open; see LEARNING.md.
