@@ -4,7 +4,7 @@ The shared kit for OPL's hand-off prototypes. It is built from the Revised DS (F
 
 - **Rules:** [DESIGN.md](DESIGN.md) says which source wins, the standing rulings, client product rules, and what every screen ships with.
 - **Loop:** [LEARNING.md](LEARNING.md) holds the signal log, baselines and open questions.
-- **Library:** `library.html` shows every token, component and state. Run the `opl-kit` server in `.claude/launch.json` (port 4860).
+- **Library:** [paralleldigitalinc.github.io/opl-kit](https://paralleldigitalinc.github.io/opl-kit/) shows every token, component and state. It rebuilds on every push to `main`. Add `?review` to see the Proposed tags. To run it locally, use the `opl-kit` server in `.claude/launch.json` (port 4860).
 
 ## Layout
 
