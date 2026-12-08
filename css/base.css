@@ -1,0 +1,96 @@
+/* OPL kit · base. Fonts, reset, surfaces, signature treatments.
+   Every value comes from tokens.css. No raw hex, no ad-hoc shadows (tools/lint.mjs enforces this). */
+
+@font-face {
+  font-family: "Manrope"; /* lint-ignore */
+  src: url("../assets/fonts/manrope-latin.woff2") format("woff2");
+  font-weight: 200 800;
+  font-display: swap;
+}
+@font-face {
+  font-family: "Stack Sans Text"; /* lint-ignore */
+  src: url("../assets/fonts/stack-sans-text-latin.woff2") format("woff2");
+  font-weight: 200 700;
+  font-display: swap;
+}
+
+*, *::before, *::after { box-sizing: border-box; }
+html { -webkit-text-size-adjust: 100%; text-rendering: optimizeLegibility; -webkit-font-smoothing: antialiased; }
+body {
+  margin: 0;
+  font: var(--textTheme-bodyMedium);
+  color: var(--colorScheme-onSurface);
+  background: var(--colorScheme-surface);
+  font-variant-numeric: tabular-nums;
+}
+h1, h2, h3, h4, p, ul, ol, figure { margin: 0; }
+ul, ol { padding: 0; list-style: none; }
+img, svg { display: block; max-width: 100%; }
+button, input, select, textarea { font: inherit; color: inherit; }
+button { cursor: pointer; background: none; border: 0; padding: 0; }
+a { color: var(--appColors-link); text-decoration: none; }
+a:hover { color: var(--colorScheme-onPrimaryContainer); }
+.icon { flex: none; }
+
+/* Focus: one ring everywhere (Proposed: DS has no focus style yet). */
+:focus-visible { outline: none; box-shadow: var(--focusRing); }
+
+.sr-only { position: absolute; width: 1px; height: 1px; overflow: hidden; clip: rect(0 0 0 0); white-space: nowrap; }
+
+@media (prefers-reduced-motion: reduce) {
+  *, *::before, *::after { transition-duration: 0ms !important; animation-duration: 0ms !important; }
+}
+
+/* ---------- Surfaces ---------- */
+
+/* Card: one radius everywhere (20, ruled 8 Dec), shadow kept as drawn in the VD. */
+.card {
+  background: var(--colorScheme-surface);
+  border-radius: var(--radius-card);
+  box-shadow: var(--shadow-card);
+  padding: var(--spacing-s20);
+}
+.card--flat { box-shadow: none; outline: 1px solid var(--colorScheme-outlineVariant); outline-offset: -1px; }
+.card--link { transition: box-shadow var(--motion-base) var(--motion-ease), transform var(--motion-base) var(--motion-ease); }
+.card--link:hover { box-shadow: var(--elevation-level3); }
+
+/* Inset panel inside a card: 12, never a second shadow. Two levels max. */
+.panel {
+  background: var(--colorScheme-surfaceContainerLow);
+  border-radius: var(--radius-panel);
+  padding: var(--spacing-s12) var(--spacing-s16);
+}
+
+.divider { height: 1px; background: var(--colorScheme-outlineVariant); border: 0; margin: 0; }
+
+/* ---------- Signature treatments (DESIGN.md §2) ---------- */
+
+/* Sky: hero, profile card, go-live rail only. */
+.sky { background: var(--gradients-skyHero); }
+
+/* Glass: floating nav and AI Mitra only. */
+.glass-nav {
+  background: color-mix(in srgb, var(--colorScheme-surface) 90%, transparent);
+  backdrop-filter: blur(var(--blur-floatingNav));
+  -webkit-backdrop-filter: blur(var(--blur-floatingNav));
+  box-shadow: var(--elevation-level3);
+}
+
+/* ---------- Layout helpers ---------- */
+.stack { display: flex; flex-direction: column; }
+.row { display: flex; align-items: center; }
+.wrap { flex-wrap: wrap; }
+.grow { flex: 1 1 auto; min-width: 0; }
+.gap-4 { gap: var(--spacing-s4); } .gap-6 { gap: var(--spacing-s6); } .gap-8 { gap: var(--spacing-s8); }
+.gap-12 { gap: var(--spacing-s12); } .gap-16 { gap: var(--spacing-s16); } .gap-20 { gap: var(--spacing-s20); }
+.gap-24 { gap: var(--spacing-s24); } .gap-32 { gap: var(--spacing-s32); }
+.truncate { overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.clamp-2 { display: -webkit-box; -webkit-line-clamp: 2; -webkit-box-orient: vertical; overflow: hidden; }
+
+/* Text colour roles */
+.c-onSurface { color: var(--colorScheme-onSurface); }
+.c-variant { color: var(--colorScheme-onSurfaceVariant); }
+.c-subtle { color: var(--appColors-onSurfaceSubtle); }
+.c-link { color: var(--appColors-link); }
+.c-error { color: var(--colorScheme-error); }
+.c-success { color: var(--appColors-success); }

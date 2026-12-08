@@ -1,0 +1,70 @@
+# How Claude learns on OPL
+
+A feedback loop that turns each review round into rules, so the same note never has to be given twice.
+
+## The loop, every round
+
+1. **Load.** Read DESIGN.md, the open items below, and Claude's memory. Re-read any Figma frame Shreya may have edited since the last round.
+2. **Build.** Follow DESIGN.md, in impeccable's Operate mode. Run `harden` for states.
+3. **Self-check before showing anything.**
+   - kit lint: tokens only, the radius scale (cards 20), Solar icons, shadows only from the named per-element tokens
+   - `impeccable detect`
+   - the team skill's checklist (section 10)
+   - screenshots at the sizes the screen ships at
+   - fix everything that check finds, then look once more
+4. **Capture.** Log every piece of feedback in the signal log: what, where, Claude's read of the reason, and its class.
+5. **Diff.** When Shreya edits a frame Claude made, compare the two and log each change as a signal. Edits teach more than comments.
+6. **Promote.**
+   - A signal seen twice, or one Shreya states as a rule → DESIGN.md
+   - A taste preference → Claude's memory
+   - A client product decision → DESIGN.md, section 4
+   - Anything else stays in the log as a one-off
+7. **Weekly.** Re-run the Figma consistency audit and compare it with the last baseline. Sort new client comments. Tidy up memory. Propose updates to the team skill.
+
+## Signal classes
+
+- **rule**: applies everywhere ("no shadows on controls")
+- **taste**: direction that needs judgement ("finesse", "breathe some life")
+- **client**: a product or content constraint from the client
+- **one-off**: specific to one screen
+
+## Audit baseline, 8 Dec 2026 (Figma `IdGuAqOhQwFqqAOKz3mUI5`, page `211:14671`)
+
+| Metric | FTUE | Discovery Hub |
+|---|---|---|
+| Text on a `textTheme` style | 19% (411/2,166) | 83% (568/686) |
+| Font size/weight combinations | 42 | 23 |
+| Distinct radii | 14+ | 9 |
+| Icon families | 4 | 2 |
+
+## Open conflicts
+
+- The team skill's visual sections (20 Oct) contradict the Revised DS. Anyone using that skill gets indigo, Geist/Figtree and Phosphor. The team skill needs a v2 of sections 2 to 5, approved by Shreya and published by the skill's owner.
+- Discovery Hub is desktop only. The mobile pattern is still to be decided.
+
+- **Link colour fails AA at body size (8 Dec).** `appColors/link` = blue600 is 4.0:1 on white. Options: point link at blue700 (#1F5FBF, 6.1:1, same as onPrimaryContainer) in the DS, or keep blue600 for 16px+ semibold only. The kit keeps the DS value until ruled.
+- **Solar `sidebar-minimalistic` is not in the npm Solar set.** The kit aliases it to `panel-left`. Swap it for the Figma export if the difference shows.
+
+## Lessons about how Claude learns
+
+- **8 Dec · overgeneralised from one note.** One note about a primary-button shadow on 4 Dec ("shadows in wrong places") became a rule of "no shadows except overlays", and the AI Mitra orb lost its glass. The finalized VD shows a full elevation system and a glassy Mitra. **Fix: before promoting a signal to a rule, check it against the finalized VD and the DS. A note about one element is not a rule about a whole category.** This also means the FTUE audit's "137 small shadows" are mostly the elevation scale, applied unevenly. They're not a defect in themselves.
+
+## Signal log
+
+| Date | Source | Where | Signal | Read | Class | Promoted |
+|---|---|---|---|---|---|---|
+| 8 Dec | Shreya | process | "Ten rulings: yes, with exceptions" | defaults accepted | rule | DESIGN.md §3 |
+| 8 Dec | Dishika | 229:9185 | BMR visibility options differ from everything else | product rule | client | DESIGN.md §4 |
+| 8 Dec | Dishika | 219:1676 | "page feels too heavy" | expandable sections | client | DESIGN.md §4 |
+| 8 Dec | Shreya | ruling 5 | "Shadows is incorrect… AI Mitra was glassy and nowhere near flat" | the VD has an elevation scale plus glass signatures | rule | DESIGN.md §2, §3 |
+| 8 Dec | Shreya | radius | Cards: one value everywhere, 20 (not the VD's 24) | the card radius is an identity token shared across platforms; the VD's finish wins on depth but not on this | rule | DESIGN.md §3 ruling 4 |
+| 8 Dec | Shreya | elevation | Off-scale VD shadows: "Keep them as drawn" | per-element finish beats a tidy scale; don't normalise the VD for the sake of the system | rule | DESIGN.md §3 elevation table |
+| 8 Dec | Shreya | process | "None, start the kit" | no exceptions to the ten rulings | rule | DESIGN.md §3 |
+
+## Kit baseline, 8 Dec 2026 (kit v0.1)
+
+- `node tools/lint.mjs`: kit CSS 0 findings. Planted-violation test catches colour, palette, radius, shadow, type and spacing.
+- `impeccable detect` on library.html: 3 findings.
+  - Cyan gradient ×2: these are the DS `aiTeal` and `tealBright` swatches on the library page. Not product UI. No action.
+  - Low contrast: `appColors/link` #2F7FE0 is 4.0:1 on white and 3.8:1 on surfaceContainerLow. That fails AA for 14px text. **Open: needs Shreya's call** (see Open conflicts).
+- Other ratios checked: onPrimaryContainer #1F5FBF on white 6.1:1; onSurfaceSubtle #737373 on white 4.7:1; error #DC2626 on white 4.8:1; warning #D97706 on white 3.2:1, so it is icon-only and text uses onWarningContainer.

@@ -1,0 +1,205 @@
+<!doctype html>
+<html lang="en" class="review">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>OPL kit · library</title>
+<link rel="preload" href="assets/fonts/manrope-latin.woff2" as="font" type="font/woff2" crossorigin>
+<link rel="preload" href="assets/fonts/stack-sans-text-latin.woff2" as="font" type="font/woff2" crossorigin>
+<link rel="stylesheet" href="css/tokens.css">
+<link rel="stylesheet" href="css/base.css">
+<link rel="stylesheet" href="css/components.css">
+<style>
+  /* Library page layout only. */
+  body { background: var(--colorScheme-surfaceContainerLow); }
+  .lib { display: grid; grid-template-columns: 220px minmax(0, 1fr); min-height: 100vh; }
+  .lib-nav { position: sticky; top: 0; height: 100vh; padding: var(--spacing-s32) var(--spacing-s20); background: var(--colorScheme-surface); box-shadow: inset -1px 0 0 var(--colorScheme-outlineVariant); display: flex; flex-direction: column; gap: var(--spacing-s4); }
+  .lib-nav a { padding: var(--spacing-s6) var(--spacing-s12); border-radius: var(--radius-sm); color: var(--colorScheme-onSurfaceVariant); font: var(--textTheme-labelLarge); font-weight: 500; }
+  .lib-nav a:hover { background: var(--colorScheme-surfaceContainer); color: var(--colorScheme-onSurface); }
+  .lib-nav .t-titleLarge { padding: 0 var(--spacing-s12) var(--spacing-s16); }
+  .lib-main { padding: var(--spacing-s40) var(--spacing-s48) 120px; display: flex; flex-direction: column; gap: var(--spacing-s48); max-width: 1180px; }
+  .lib-sec { display: flex; flex-direction: column; gap: var(--spacing-s20); scroll-margin-top: var(--spacing-s24); }
+  .lib-sec > header { display: flex; flex-direction: column; gap: var(--spacing-s4); }
+  .lib-grid { display: grid; gap: var(--spacing-s16); }
+  .lib-row { display: flex; flex-wrap: wrap; align-items: center; gap: var(--spacing-s12); }
+  .lib-label { font: var(--textTheme-labelSmall); letter-spacing: var(--textTheme-labelSmall-tracking); text-transform: uppercase; color: var(--appColors-onSurfaceSubtle); min-width: 96px; }
+  .lib-table { display: grid; grid-template-columns: 110px repeat(var(--cols), max-content); gap: var(--spacing-s12) var(--spacing-s20); align-items: center; }
+  .sw { display: flex; flex-direction: column; gap: var(--spacing-s6); }
+  .sw__chip { height: 56px; border-radius: var(--radius-md); box-shadow: inset 0 0 0 1px var(--colorScheme-outlineVariant); }
+  .sw__name { font: var(--textTheme-labelMedium); }
+  .sw__val { font: var(--textTheme-bodySmall); color: var(--colorScheme-onSurfaceVariant); font-family: ui-monospace, Menlo, monospace; }
+  .type-row { display: grid; grid-template-columns: 200px 1fr; gap: var(--spacing-s16); align-items: baseline; padding: var(--spacing-s10) 0; box-shadow: inset 0 -1px 0 var(--colorScheme-outlineVariant); }
+  .demo-sky { border-radius: var(--radius-card); padding: var(--spacing-s32); display: flex; gap: var(--spacing-s20); align-items: center; flex-wrap: wrap; }
+  .gap-40 { gap: var(--spacing-s40); }
+  .pgrid { display: flex; flex-wrap: wrap; gap: var(--spacing-s16); }
+  .pcard { width: 184px; background: var(--colorScheme-surface); border-radius: var(--radius-xs); box-shadow: var(--elevation-level2), inset 0 0 0 1px var(--appColors-outlineSubtle); padding: var(--spacing-s8); display: flex; flex-direction: column; }
+  .pcard__chip { height: 136px; border-radius: 2px; box-shadow: inset 0 0 0 1px rgba(12,20,22,.06); display: flex; align-items: flex-end; padding: var(--spacing-s10) var(--spacing-s12); }
+  .pcard__aa { font: var(--textTheme-headlineLarge); }
+  .pcard__body { display: flex; flex-direction: column; gap: var(--spacing-s2); padding: var(--spacing-s12) var(--spacing-s4) var(--spacing-s6); }
+  .pcard__name { overflow-wrap: anywhere; font: var(--textTheme-titleSmall); color: var(--colorScheme-onSurface); }
+  .pcard__hex { font: 500 12px/16px ui-monospace, Menlo, monospace; color: var(--colorScheme-onSurface); }
+  .pcard__group { font: var(--textTheme-labelSmall); letter-spacing: var(--textTheme-labelSmall-tracking); text-transform: uppercase; color: var(--appColors-onSurfaceSubtle); }
+  .pcard__use { font: var(--textTheme-bodySmall); font-weight: 400; color: var(--colorScheme-onSurfaceVariant); margin-top: var(--spacing-s6); }
+  .pcard__twin { color: var(--appColors-onSurfaceSubtle); }
+  .note { font: var(--textTheme-bodySmall); font-weight: 400; color: var(--colorScheme-onSurfaceVariant); }
+</style>
+</head>
+<body>
+<div class="lib">
+  <nav class="lib-nav" aria-label="Library sections">
+    <p class="t-titleLarge">OPL kit</p>
+    <a href="#colour">Colour roles</a><a href="#type">Type</a><a href="#space">Spacing &amp; radius</a><a href="#depth">Depth &amp; glass</a><a href="#gradients">Gradients</a>
+    <a href="#buttons">Button</a><a href="#iconbuttons">Icon button</a><a href="#chips">Chip</a><a href="#badges">Badge</a><a href="#fields">Text field</a><a href="#controls">Checkbox · radio · switch</a><a href="#tabs">Tabs</a>
+    <a href="#feedback">Banner · toast · dialog</a><a href="#loading">Loading &amp; empty</a><a href="#cards">Card &amp; avatar</a><a href="#icons">Icons</a>
+  </nav>
+  <main class="lib-main" id="main"></main>
+</div>
+<script type="module">
+import * as ui from './js/ui.js';
+import { icon, ICONS } from './js/icons.js';
+import { init, openDialog, toast } from './js/core.js';
+
+const sec = (id, title, sub, body) => `<section class="lib-sec" id="${id}"><header><h2 class="t-displaySmall">${title}</h2>${sub ? `<p class="t-bodyMedium c-variant w-regular">${sub}</p>` : ''}</header>${body}</section>`;
+const row = (label, items) => `<div class="lib-row"><span class="lib-label">${label}</span>${items}</div>`;
+const table = (cols, rows) => `<div class="lib-table" style="--cols:${cols.length}"><span></span>${cols.map((c) => `<span class="lib-label">${c}</span>`).join('')}${rows.map(([l, cells]) => `<span class="lib-label">${l}</span>${cells.join('')}`).join('')}</div>`;
+
+const cs = getComputedStyle(document.documentElement);
+// Colour roles, grouped by job. [token, on-colour for the "Aa" sample, usage]
+const C = (g, n) => `${g}-${n}`;
+const families = [
+  { title: 'Brand & actions', rule: 'Blue says “you can act on this”. Navy carries weight. Teal is OPL’s own voice: verified, AI, brand moments. Each strong colour pairs with a soft container and a readable “on” colour.', rows: [
+    [[C('colorScheme','primary'), C('colorScheme','onPrimary'), 'Selected controls: checkbox, radio, switch on, focus stroke on fields.'],
+     [C('colorScheme','primaryContainer'), C('colorScheme','onPrimaryContainer'), 'Selected chip, soft blue tint behind info.'],
+     [C('colorScheme','onPrimaryContainer'), C('colorScheme','primaryContainer'), 'Text and icons on primaryContainer. Link hover.'],
+     [C('appColors','link'), C('colorScheme','surface'), 'Links and link buttons. 4.0:1 on white: open question, see LEARNING.md.']],
+    [[C('colorScheme','secondary'), C('colorScheme','onSecondary'), 'Navy. Base of the primary button gradient, dark avatars.'],
+     [C('colorScheme','secondaryContainer'), C('colorScheme','onSecondaryContainer'), 'Tonal avatars, quiet navy tint.'],
+     [C('colorScheme','onSecondaryContainer'), C('colorScheme','secondaryContainer'), 'Text on secondaryContainer.']],
+    [[C('colorScheme','tertiary'), C('colorScheme','onTertiary'), 'Teal. AI Mitra and brand accents.'],
+     [C('colorScheme','tertiaryContainer'), C('colorScheme','onTertiaryContainer'), 'Brand badge: Udyam verified, OPL-certified.'],
+     [C('colorScheme','onTertiaryContainer'), C('colorScheme','tertiaryContainer'), 'Text on tertiaryContainer.']],
+  ]},
+  { title: 'Status', rule: 'Status only, never decoration. The strong colour is for icons; text sits on the container in the “on” colour, which always passes contrast.', rows: [
+    [[C('appColors','success'), C('colorScheme','onPrimary'), 'Success icons: connected, approved, saved.'], [C('appColors','successContainer'), C('appColors','onSuccessContainer'), 'Success badge and banner fill.'], [C('appColors','onSuccessContainer'), C('appColors','successContainer'), 'Text on success fills.']],
+    [[C('appColors','warning'), C('colorScheme','onPrimary'), 'Warning icons only: 3.2:1, too light for text.'], [C('appColors','warningContainer'), C('appColors','onWarningContainer'), 'Pending, requested, needs a look.'], [C('appColors','onWarningContainer'), C('appColors','warningContainer'), 'Text on warning fills.']],
+    [[C('colorScheme','error'), C('colorScheme','onError'), 'Error icons, field error stroke, destructive button.'], [C('colorScheme','errorContainer'), C('colorScheme','onErrorContainer'), 'Error banner and badge fill.'], [C('colorScheme','onErrorContainer'), C('colorScheme','errorContainer'), 'Text on error fills.']],
+    [[C('appColors','info'), C('colorScheme','onPrimary'), 'Info icons. Same blue as primary.'], [C('appColors','infoContainer'), C('appColors','onInfoContainer'), 'Info banner, “New” badge.'], [C('appColors','onInfoContainer'), C('appColors','infoContainer'), 'Text on info fills.']],
+    [[C('appColors','highlight'), C('colorScheme','onPrimary'), 'Highlight icons: top match, recommended.'], [C('appColors','highlightContainer'), C('appColors','onHighlightContainer'), 'Highlight badge. Also the kit’s “Proposed” tag.'], [C('appColors','onHighlightContainer'), C('appColors','highlightContainer'), 'Text on highlight fills.']],
+  ]},
+  { title: 'Greys · surfaces', rule: 'Backgrounds, lightest to darkest. Step up one level for hover. Same neutral ramp as the lines below, but a different job: never use a line grey as a fill.', rows: [
+    [[C('colorScheme','surface'), C('colorScheme','onSurface'), 'Page and card background.'],
+     [C('colorScheme','surfaceContainerLow'), C('colorScheme','onSurface'), 'Inset panel in a card. Hover on outline controls.'],
+     [C('colorScheme','surfaceContainer'), C('colorScheme','onSurface'), 'Secondary button, tonal icon button, neutral badge, disabled fill.'],
+     [C('colorScheme','surfaceContainerHigh'), C('colorScheme','onSurface'), 'Hover on secondary and tonal. Disabled selected chip.'],
+     [C('colorScheme','surfaceContainerHighest'), C('colorScheme','onSurface'), 'Switch track off. Disabled checked box.']],
+  ]},
+  { title: 'Greys · text & icons', rule: 'Three steps of emphasis. If it must be read, it is onSurface or onSurfaceVariant. Subtle is for things you can skip.', rows: [
+    [[C('colorScheme','onSurface'), C('colorScheme','surface'), 'Titles, body, values, icons. The default.'],
+     [C('colorScheme','onSurfaceVariant'), C('colorScheme','surface'), 'Supporting text: sub-lines, labels, inactive tabs, helper text.'],
+     [C('appColors','onSurfaceSubtle'), C('colorScheme','surface'), 'Placeholders, meta, disabled text. 4.7:1, so still legible.']],
+  ]},
+  { title: 'Greys · lines', rule: 'Strokes and dividers only, drawn as 1px inside the shape so nothing shifts.', rows: [
+    [[C('colorScheme','outline'), C('colorScheme','onSurface'), 'Checkbox and radio stroke. Field stroke on hover.'],
+     [C('colorScheme','outlineVariant'), C('colorScheme','onSurface'), 'Default stroke: fields, outline buttons, chips, dividers, tab rule.'],
+     [C('appColors','outlineSubtle'), C('colorScheme','onSurface'), 'Disabled strokes.']],
+  ]},
+  { title: 'Inverse', rule: 'Dark surfaces that sit above the page, briefly.', rows: [
+    [[C('colorScheme','inverseSurface'), C('colorScheme','onInverseSurface'), 'Toast, review state bar.'],
+     [C('colorScheme','onInverseSurface'), C('colorScheme','inverseSurface'), 'Text on inverseSurface.'],
+     [C('colorScheme','inversePrimary'), C('colorScheme','inverseSurface'), 'Links on inverseSurface (toast “Undo”). Sky glow.']],
+  ]},
+];
+const sameAs = (tok, val) => families.flatMap((f) => f.rows.flat()).map(([t]) => t).filter((t) => t !== tok && cs.getPropertyValue(`--${t}`).trim().toUpperCase() === val);
+const pcard = ([tok, on, use]) => {
+  const val = cs.getPropertyValue(`--${tok}`).trim().toUpperCase();
+  const [g, n] = tok.split('-');
+  const twins = sameAs(tok, val).map((t) => t.split('-')[1]);
+  return `<figure class="pcard"><div class="pcard__chip" style="background:var(--${tok});color:var(--${on})"><span class="pcard__aa">Aa</span></div><figcaption class="pcard__body"><span class="pcard__name">${n}</span><span class="pcard__hex">${val}</span><span class="pcard__group">${g}</span><span class="pcard__use">${use}${twins.length ? ` <span class="pcard__twin">Same value as ${twins.join(', ')}.</span>` : ''}</span></figcaption></figure>`;
+};
+const swatches = `<div class="stack gap-40">${families.map((f) => `<div class="stack gap-16"><div class="stack gap-4"><h3 class="t-headlineSmall">${f.title}</h3><p class="t-bodyMedium c-variant w-regular" style="max-width:72ch">${f.rule}</p></div>${f.rows.map((r) => `<div class="pgrid">${r.map(pcard).join('')}</div>`).join('')}</div>`).join('')}</div>`;
+
+const slots = ['displayLarge','displayMedium','displaySmall','headlineLarge','headlineMedium','headlineSmall','titleLarge','titleMedium','titleSmall','bodyLarge','bodyMedium','bodySmall','labelLarge','labelMedium','labelSmall','buttonCaps'];
+const typeRows = slots.map((s) => `<div class="type-row"><span class="sw__val">${s}<br>${cs.getPropertyValue(`--${s === 'buttonCaps' ? 'appText' : 'textTheme'}-${s}`).trim().replace(/ var\(--font-(\w+)\)/, ' · $1')}</span><span class="t-${s}">${s.startsWith('display') || s.startsWith('headline') ? '₹12,40,000 sanctioned' : 'Sharma Textiles · Udyam-verified seller'}</span></div>`).join('');
+
+const spacing = ['s2','s4','s6','s8','s10','s12','s16','s20','s24','s32','s40','s48'].map((s) => `<div class="sw" style="width:56px"><span style="display:block;height:24px;width:var(--spacing-${s});background:var(--colorScheme-primary);border-radius:var(--radius-xs)"></span><span class="sw__val">${s}</span></div>`).join('');
+const radii = [['xs','4'],['sm','8'],['md','12 · panel'],['lg','16'],['xl','20 · card'],['xxl','24 · dialog'],['full','pill']].map(([r, l]) => `<div class="sw"><span style="display:block;width:72px;height:56px;background:var(--colorScheme-surface);box-shadow:inset 0 0 0 1px var(--colorScheme-outline);border-radius:var(--radius-${r})"></span><span class="sw__val">${r} · ${l}</span></div>`).join('');
+
+const shadowDemo = (v, label, note = '') => `<div class="sw"><span style="display:block;width:140px;height:88px;background:var(--colorScheme-surface);border-radius:var(--radius-card);box-shadow:var(--${v})"></span><span class="sw__name">${label}</span><span class="sw__val">${note || v}</span></div>`;
+const depth = `<div class="lib-row gap-32">${['level1','level2','level3','level4'].map((l) => shadowDemo(`elevation-${l}`, l)).join('')}</div>
+<p class="note">DS elevation. Per-element shadows below are kept as drawn in the finalized VD (ruled 8 Dec) and stay kit-only until approved as DS styles.</p>
+<div class="lib-row gap-32">${shadowDemo('shadow-card','Card','shadow-card')}${shadowDemo('shadow-tile','Quick-action tile','shadow-tile')}${shadowDemo('shadow-iconButton','Header icon button','shadow-iconButton')}${shadowDemo('shadow-trustSeal','Trust seal','shadow-trustSeal')}</div>
+<div class="demo-sky sky">${ui.button({ label: 'Explore loans', variant: 'primary', size: 'lg', iconRight: 'alt-arrow-right' })}${ui.iconButton({ name: 'bell', label: 'Notifications', variant: 'raised', size: 'lg', dot: true })}${ui.avatar({ name: 'Ravi Sharma', size: 'md' })}${ui.chip({ label: 'Manufacturing' })}${ui.aiMitra()}<span class="note">Sky, primary-button depth, raised header controls and glassy AI Mitra together, as in the VD.</span></div>`;
+
+const grads = ['skyHero','primaryButton','aiTeal','tealBright','blueBright','schemesBand','surfaceSubtle','trustFooter','cardBlueLight','cardBlue','loanCardTint','aiGlow'].map((g) => `<div class="sw"><span class="sw__chip" style="background:var(--gradients-${g})"></span><span class="sw__name">${g}</span></div>`).join('');
+
+const variants = ['primary','secondary','outline','ghost','link','destructive'];
+const states = [['default'],['hover','hover'],['focus','focus'],['pressed','pressed', true],['disabled', null],['loading', null, true]];
+const btnTable = table(states.map(([s, , p]) => s + (p ? ' *' : '')), variants.map((v) => [v, states.map(([s, st]) => ui.button({ label: v === 'destructive' ? 'Remove' : 'Connect', variant: v, state: st, disabled: s === 'disabled', loading: s === 'loading' && v !== 'link' }))]));
+const btnSizes = row('sizes', ['lg','md','sm'].map((s) => ui.button({ label: s === 'lg' ? 'Explore loans' : 'Send request', size: s, iconLeft: s !== 'lg' ? 'user-plus-rounded' : null, iconRight: s === 'lg' ? 'alt-arrow-right' : null })).join('') + ['lg','md','sm'].map((s) => ui.button({ label: 'Message', size: s, variant: 'outline', iconLeft: 'chat-round-dots' })).join(''));
+
+const ibVariants = ['outline','tonal','ghost','primary','raised'];
+const ibTable = table(['default','hover','focus','disabled','selected'], ibVariants.map((v) => [v + (v === 'raised' ? ' (VD)' : ''), [ui.iconButton({ name: 'bookmark', label: 'Save', variant: v }), ui.iconButton({ name: 'bookmark', label: 'Save', variant: v, state: 'hover' }), ui.iconButton({ name: 'bookmark', label: 'Save', variant: v, state: 'focus' }), ui.iconButton({ name: 'bookmark', label: 'Save', variant: v, disabled: true }), ui.iconButton({ name: 'bookmark-bold', label: 'Saved', variant: v, selected: true })]]));
+
+const chipTable = table(['default','hover','focus','disabled'], [
+  ['unselected', [ui.chip({ label: 'Manufacturing' }), ui.chip({ label: 'Manufacturing', state: 'hover' }), ui.chip({ label: 'Manufacturing', state: 'focus' }), ui.chip({ label: 'Manufacturing', disabled: true })]],
+  ['selected', [ui.chip({ label: 'Gujarat', selected: true }), ui.chip({ label: 'Gujarat', selected: true, state: 'hover' }), ui.chip({ label: 'Gujarat', selected: true, state: 'focus' }), ui.chip({ label: 'Gujarat', selected: true, disabled: true })]],
+  ['sm + icon', [ui.chip({ label: 'Filters', size: 'sm', iconLeft: 'filter', count: 3 }), ui.chip({ label: 'Verified', size: 'sm', iconLeft: 'verified-check', selected: true }), '', '']],
+]);
+
+const badges = row('tones', [['Neutral','neutral'],['Connected','success','check-circle'],['Requested','warning','clock-circle'],['Rejected','error'],['New','info'],['Top match','highlight','star'],['Udyam verified','brand','verified-check']].map(([l, t, i]) => ui.badge({ label: l, tone: t, iconLeft: i })).join(''));
+
+const fieldStates = [['Default', {}], ['Hover', { state: 'hover' }], ['Focused', { state: 'focus', value: 'Sharma Tex' }], ['Filled', { value: 'Sharma Textiles' }], ['Error', { value: 'ABC', error: 'Enter a valid 15-character GSTIN' }], ['Disabled', { value: 'Private limited', disabled: true }]];
+const fields = `<div class="lib-grid" style="grid-template-columns:repeat(3,minmax(0,1fr))">${fieldStates.map(([l, p]) => ui.textField({ label: l === 'Error' ? 'GSTIN' : 'Business name', placeholder: 'e.g. Sharma Textiles', ...p, help: p.error ? null : l === 'Default' ? 'As on your Udyam certificate' : null })).join('')}</div>
+<div class="lib-grid" style="grid-template-columns:repeat(3,minmax(0,1fr))">${ui.textField({ label: 'Search (sm)', size: 'sm', placeholder: 'Search businesses, products', iconLeft: 'magnifer' })}${ui.textField({ label: 'Mobile (lg)', size: 'lg', placeholder: '98765 43210', type: 'tel', required: true })}${ui.textField({ label: 'Message', multiline: true, placeholder: 'Introduce your business…' })}</div>
+<p class="note">${ui.proposed()} helper/error line and multiline box are not in the DS component yet.</p>`;
+
+const controls = `<div class="lib-grid" style="grid-template-columns:repeat(3,minmax(0,1fr))">
+<div class="stack gap-12">${ui.check({ label: 'Show my BMR score' })}${ui.check({ label: 'Show my BMR score', checked: true })}${ui.check({ label: 'Hover', state: 'hover' })}${ui.check({ label: 'Disabled', disabled: true })}${ui.check({ label: 'Disabled, checked', disabled: true, checked: true })}</div>
+<div class="stack gap-12" role="radiogroup" aria-label="BMR visibility">${ui.check({ type: 'radio', name: 'vis', label: 'Public', sub: 'Anyone on OPL' })}${ui.check({ type: 'radio', name: 'vis', label: 'Connections', sub: 'Only businesses you are connected with', checked: true })}${ui.check({ type: 'radio', name: 'vis', label: 'On request', sub: 'You approve each request' })}${ui.check({ type: 'radio', name: 'vis2', label: 'Disabled', disabled: true, checked: true })}</div>
+<div class="stack gap-12">${ui.toggle({ label: 'Show catalogue' })}${ui.toggle({ label: 'Show catalogue', checked: true })}${ui.toggle({ label: 'Disabled', disabled: true })}${ui.toggle({ label: 'Disabled, on', disabled: true, checked: true })}</div></div>`;
+
+const tabsDemo = ui.tabs({ items: [{ id: 'all', label: 'All', count: 248 }, { id: 'sellers', label: 'Sellers', count: 132 }, { id: 'buyers', label: 'Buyers', count: 86 }, { id: 'services', label: 'Services', count: 30 }], selected: 'all', state: { buyers: 'hover' } });
+
+const feedback = `<div class="stack gap-12">${ui.banner({ title: 'You’re offline', body: 'Showing businesses saved on this device. We’ll refresh when you reconnect.', tone: 'neutral', action: ui.button({ label: 'Retry', variant: 'outline', size: 'sm' }) })}
+${ui.banner({ title: 'Connection request sent', body: 'Sharma Textiles usually replies within 2 days.', tone: 'success', dismissible: true })}
+${ui.banner({ title: 'Couldn’t load businesses', body: 'Something went wrong on our side. Your filters are kept.', tone: 'error', action: ui.button({ label: 'Try again', variant: 'outline', size: 'sm', iconLeft: 'refresh' }) })}
+${ui.banner({ body: 'Add your GSTIN to appear in buyer searches.', tone: 'warning' })}</div>
+<div class="lib-row">${ui.toast({ text: 'Saved to your list', action: 'Undo' })}${ui.button({ label: 'Show toast', variant: 'secondary', size: 'sm', attrs: { id: 'demo-toast' } })}${ui.button({ label: 'Open dialog', variant: 'secondary', size: 'sm', attrs: { id: 'demo-dialog' } })}</div>`;
+
+const loading = `<div class="lib-grid" style="grid-template-columns:repeat(2,minmax(0,1fr))"><div class="card stack gap-12"><div class="row gap-12"><span class="skel skel--circle" style="width:48px;height:48px"></span><div class="stack gap-8 grow">${ui.skeleton([50, 80])}</div></div>${ui.skeleton([0, 95, 70]).replace('skel--title', 'skel--text')}</div>
+<div class="card">${ui.empty({ title: 'No businesses match these filters', body: 'Try removing a filter or searching a nearby city.', action: ui.button({ label: 'Clear filters', variant: 'outline', size: 'sm' }) })}</div></div>`;
+
+const cards = `<div class="lib-grid" style="grid-template-columns:repeat(3,minmax(0,1fr))">
+<article class="card stack gap-16"><div class="row gap-12">${ui.avatar({ name: 'Sharma Textiles', kind: 'logo', size: 'lg' })}<div class="stack grow"><p class="t-titleMedium truncate">Sharma Textiles</p><p class="t-bodySmall c-variant w-regular">Surat, Gujarat · Manufacturer</p></div>${ui.iconButton({ name: 'bookmark', label: 'Save', size: 'sm' })}</div><div class="panel row gap-16"><div class="stack"><span class="t-labelSmall c-subtle">BMR</span><span class="t-headlineMedium">7.8</span></div><div class="stack"><span class="t-labelSmall c-subtle">Since</span><span class="t-headlineMedium">2014</span></div></div><div class="row gap-8">${ui.button({ label: 'Connect', size: 'sm', iconLeft: 'user-plus-rounded' })}${ui.button({ label: 'Message', size: 'sm', variant: 'outline' })}</div></article>
+<article class="card card--flat stack gap-8"><p class="t-titleMedium">card--flat</p><p class="t-bodySmall c-variant w-regular">Outline instead of shadow, for cards inside another surface.</p></article>
+<div class="stack gap-12"><div class="row gap-8">${['sm','md','lg','xl'].map((s) => ui.avatar({ name: 'Ravi Sharma', size: s })).join('')}${ui.avatar({ name: 'Anjali Mehta', kind: 'tonal' })}</div><p class="note">Avatar / logo ring: shadow-avatar, as drawn.</p></div></div>`;
+
+const iconGrid = `<div class="lib-grid" style="grid-template-columns:repeat(auto-fill,minmax(96px,1fr))">${Object.keys(ICONS).map((n) => `<div class="sw" style="align-items:center;padding:var(--spacing-s12) 0">${icon(n, 24)}<span class="sw__val" style="text-align:center">${n}</span></div>`).join('')}</div>
+<p class="note">Solar Linear. ${ui.proposed()} Bold variants only for on-states (saved, active nav), pending a ruling.</p>`;
+
+document.getElementById('main').innerHTML = [
+  `<header class="stack gap-8"><p class="t-labelSmall c-subtle">REVISED DS · KIT v0.1 · 8 DEC 2026</p><h1 class="t-displayLarge">OPL prototype kit</h1><p class="t-bodyLarge c-variant w-regular" style="max-width:62ch">Every token, component and state the prototypes use, built from the Revised DS. Purple <em>Proposed</em> tags mark anything invented here that still needs approval. Columns marked * are proposed states.</p></header>`,
+  sec('colour', 'Colour roles', 'Pick a colour by its job, never by its shade. Each card says where it is used; “Aa” shows the colour that sits on it. Palette steps stay behind the roles and never appear in screens.', swatches),
+  sec('type', 'Type', 'Stack Sans Text for display and headlines, Manrope for everything read or tapped. Classes: .t-&lt;slot&gt; plus .w-&lt;weight&gt;.', `<div>${typeRows}</div>`),
+  sec('space', 'Spacing & radius', 'Cards are 20 on every platform. Inset panels 12. Anything tapped is a pill.', `${row('spacing', spacing)}${row('radius', radii)}`),
+  sec('depth', 'Depth & glass', 'Not flat: raised objects use elevation, the primary button has depth, AI Mitra and the floating nav are glass.', depth),
+  sec('gradients', 'Gradients', 'Sky stays on the hero, profile card and go-live rail.', `<div class="lib-grid" style="grid-template-columns:repeat(auto-fill,minmax(150px,1fr))">${grads}</div>`),
+  sec('buttons', 'Button', 'lg uses buttonCaps. Primary is the navy gradient with depth. * Pressed and loading are proposed.', btnSizes + btnTable),
+  sec('iconbuttons', 'Icon button', 'Always labelled for screen readers. Raised is the VD header control on the sky.', ibTable),
+  sec('chips', 'Chip', 'Filters and toggles. Raised by the VD chip shadow when unselected.', chipTable),
+  sec('badges', 'Badge', 'Status only. Brand tone for verification.', badges),
+  sec('fields', 'Text field', 'Pill box. Focus is a 2px primary stroke; error 1.5px.', fields),
+  sec('controls', 'Checkbox · radio · switch', 'Visibility options follow the client rule: BMR is Public / Connections / On request.', controls),
+  sec('tabs', 'Tabs', 'Arrow keys move between tabs. Selected: 2px onSurface underline.', tabsDemo),
+  sec('feedback', 'Banner · toast · dialog', 'Offline, success, error and warning. Copy says what happened and what to do.', feedback),
+  sec('loading', 'Loading & empty', 'Skeletons match the shape they replace. Empty states offer the way out.', loading),
+  sec('cards', 'Card & avatar', 'Two levels max: card, then inset panel.', cards),
+  sec('icons', 'Icons', `${Object.keys(ICONS).length} icons, currentColor, 24 grid.`, iconGrid),
+].join('');
+
+init();
+document.getElementById('demo-toast').addEventListener('click', () => toast('Connection request sent to Sharma Textiles', { action: 'Undo' }));
+document.getElementById('demo-dialog').addEventListener('click', () => openDialog(ui.dialog({ title: 'Request BMR score', body: `<p class="t-bodyMedium c-variant w-regular">Sharma Textiles shares its BMR score on request. We’ll tell you when they respond.</p>${ui.textField({ label: 'Add a note (optional)', multiline: true, placeholder: 'Why you’d like to see it' })}`, actions: ui.button({ label: 'Cancel', variant: 'ghost', attrs: { 'data-close': '' } }) + ui.button({ label: 'Send request', variant: 'primary' }) })));
+</script>
+</body>
+</html>

@@ -1,0 +1,116 @@
+# OPL · Design rules for prototypes
+
+The living rulebook for every OPL prototype built in this kit. Read it before you build anything. LEARNING.md explains how this file changes.
+
+Status: draft 0.1, 8 Dec 2026. The ten foundation rulings (section 3) are accepted as defaults. Shreya's exceptions are still to come.
+
+---
+
+## 1. Which source wins
+
+When two sources disagree, the higher one wins. Flag the conflict in LEARNING.md; don't settle it silently.
+
+1. **Shreya's rulings**: this file and the decision log in LEARNING.md.
+2. **Revised DS, Figma `ikHa4xRWz4IL9P6JEt9Srh`**: tokens, type, components and elevation. Flutter-style names. Approved 1 Dec 2026.
+   **The finalized VD is the visual reference**: Figma `U4qbHETO3ayJTZyUeuVmnq`, page "Refreshed VD // 27 Nov", frame `25` (`2448:85526`, mobile Finance Hub). When a screen and the VD differ on finish (depth, glass, sky, type colour), the VD wins.
+3. **OPL MSME Hub skill (team plugin), product truth only**: personas, copy rules, compliance (RBI, DPDP), platform depth, state copy, review checklist. Its visual sections (2 to 5: indigo, Geist/Figtree, Phosphor, slate, 24px cards, card shadows) date from 20 Oct and are **superseded** by the Revised DS.
+4. **impeccable, for process**: Operate mode (precision and restraint over expression), plus `critique`, `audit`, `harden`, `polish`, and the detector.
+5. **minimalist-ui, as a taste check only where it agrees with 1 and 2**: flat surfaces, hairline borders, no heavy shadows, pale status fills, no slop words, realistic content.
+6. **design-taste-frontend, its "one system" checks only**: one button pair, one card style, one radius scale, one link look, at most two boxes deep, no fade-in on scroll, tap sizes, contrast, verb-and-object buttons. The rest of that skill is for marketing sites, and OPL screens are app UI.
+
+### Where the lower skills are overruled
+| Skill says | OPL does | Why |
+|---|---|---|
+| Serif display headings (minimalist-ui) | Stack Sans Text Light for display and headline | Revised DS type decision |
+| Phosphor icons (minimalist-ui, team skill) | Solar, Style=Linear, one stroke, one colour | Shreya's ruling, 4 Dec |
+| No gradients (minimalist-ui) | The sky gradient and clouds stay, on the hero, the profile card and the go-live rail | "The sky accent was elevating the experience" (4 Dec); the finalized VD |
+| No glassmorphism, shadows under 5% (minimalist-ui) | Glass on the AI Mitra button and the floating nav; depth on the primary button; elevation scale on cards and controls | The finalized VD (8 Dec correction) |
+| Card radius at most 12 (minimalist-ui) | Cards use 20 | Part of the visual identity |
+| #111 CTA, 4–6px radius (minimalist-ui) | `colorScheme/secondary` (navy) with `gradients/primaryButton` | Revised DS |
+| Scroll-entry fade-ins on every block (minimalist-ui) | None. Motion only for state changes and reveals | Operate mode; taste skill ban |
+| Indigo primary, slate content greys (team skill) | Blue `#2F7FE0` primary, neutral greys only | Revised DS, 1 Dec |
+
+---
+
+## 2. Standing taste rules (from Shreya's feedback)
+
+- **Hygiene and logic beat novelty.** Check the micro elements first, then the zoomed-out screen, then decide whether each element earns its place on this page.
+- **Remove before adding.** Boxed or tinted hierarchy passes "look worse". One bounded white card per object: hairline, no nested fills.
+- **Hygiene must not strip the signature.** The sky gradient and clouds with a white inner panel, light Stack Sans titles, 20px cards and depth on the navy primary button all survive every cleanup.
+- **Depth comes from the elevation scale, never from ad-hoc shadows.** Raised white objects on the page get a soft ink-tinted shadow from `elevation/level1–4`. A shadow is "in the wrong place" when it's ad-hoc, heavier than its level, or on something flat (text, dividers, inset panels, table rows). The VD has shadows; it isn't flat.
+- **No glows or halos in motion.** A reveal changes the object itself: faded mono → soft colour fill → shine, with feathered edges.
+- **Controls are 36px in toolbars.** 40–48 reads as bulky.
+- **Secondary and tonal buttons are neutral grey** (`surfaceContainer`), never navy-tinted.
+- **A secondary action that adds something is a button**, not bare blue text.
+- **Hierarchy order:** where am I (page title) → navigation (tabs) → content. Section titles stay small; group by proximity.
+- **AI is subtle:** no background, and a clear rule for when it appears.
+- **One BMR representation everywhere.** BMR is the key trust marker. No "GST verified" in phase 1.
+
+---
+
+## 3. Foundation rulings (audit of 8 Dec, defaults accepted)
+
+| # | Area | Ruling |
+|---|---|---|
+| 1 | Type | Every text on `textTheme/<slot>/<weight>`. No scaled or fractional sizes. |
+| 2 | Greys | Neutral only, always on a token. No slate, no teal-greys. |
+| 3 | Legacy variables | No `base/*`, `sidebar/*` or `tailwind colors/*`. Use `colorScheme/*` and `appColors/*`. |
+| 4 | Radius | Pill for pills; the DS radius steps for everything else. **Cards are 20 on every platform** (ruled 8 Dec), including the mobile VD cards drawn at 24. A child's radius is smaller than its parent's: inset panels in a card use 12. Never 5 or 10. |
+| 5 | Elevation | Only the DS effect styles (table below). No raw shadows. The AI Mitra button stays glassy, as in the VD. _Corrected 8 Dec: the first version said "overlays only, flat orb", which was wrong._ |
+| 6 | Icons | Solar Linear only, colour from a token. |
+| 7 | Status pills | The DS Badge (success or warning), never hand-built. |
+| 8 | Success green | `appColors/success` only. |
+| 9 | Dark CTA | `colorScheme/secondary`. |
+| 10 | Blues | `appColors/link`, `primary`, `primaryContainer`. The sky glow `#81B4FF` stays as part of the visual identity. |
+
+Exceptions: none (Shreya, 8 Dec).
+
+### Elevation (ruling 5 in detail)
+
+All shadows are ink `#0C1416` with negative spread: a soft key shadow plus a 1–2px contact shadow.
+
+| Style | Value | In the VD |
+|---|---|---|
+| `elevation/level1` | 0 1 2 @3% | filter chips (drawn as 0 1 3 @4%) |
+| `elevation/level2` | 0 1 2 @3% + 0 6 16 −6 @5% | quick-action tiles (exact); cards (drawn as 0 6 20 −8); header icon buttons (drawn as 0 4 12 −4); logo rings (drawn as 0 2 8) |
+| `elevation/level3` | 0 1 3 @4% + 0 8 24 −6 @8% | floating bottom nav (exact, plus glass) |
+| `elevation/level4` | 0 2 4 @5% + 0 14 30 −10 @12% | trust seal (drawn blue-tinted `#1F3F75` @10%) |
+| `effects/innerHighlight` | inner 0 1 white @18% | primary button top edge |
+
+**Two signature treatments, kept on purpose:**
+- **Primary button depth:** navy gradient pill, drop 0 8 18 −6 @22% plus `innerHighlight`.
+- **AI Mitra button:** radial gradient, blue-tinted drop 0 7 16 −5 `#1F5FBF` @24%, a white inner highlight on top, an inner `#EAF1FC` glow at the bottom, glass 17. The floating nav is white @90% with glass 100 and level3.
+
+**Ruled 8 Dec: keep the VD shadows as drawn.** Each element keeps its own tuned value; nothing snaps to the four levels. These are the canonical values per element:
+
+| Element | Shadow |
+|---|---|
+| Card (loan, subsidy; r20, drawn at 24 in the VD) | 0 1 2 @3% + 0 6 20 −8 @5% |
+| Quick-action tile (62, round) | 0 1 2 @3% + 0 6 16 −6 @5% (= level2) |
+| Header icon button (44, round) | 0 1 2 @3% + 0 4 12 −4 @5% |
+| Small round: logo ring 32, dark avatar 36 | 0 1 2 @4% + 0 2 8 @5% |
+| Filter chip | 0 1 3 @4% |
+| Floating nav | 0 1 3 @4% + 0 8 24 −6 @8% (= level3) + glass 100, white @90% |
+| Trust seal | 0 2 4 `#1F3F75` @5% + 0 14 30 −10 `#1F3F75` @10% |
+| Primary button | 0 8 18 −6 @22% + `effects/innerHighlight` |
+| AI Mitra button | 0 7 16 −5 `#1F5FBF` @24% + inner 0 4 4 white + inner 0 −7 14 `#EAF1FC` + glass 17 |
+
+Ink is `#0C1416` unless a colour is given. In the kit each row becomes a named token (`shadow-card`, `shadow-iconButton`, …) so developers get names instead of raw values. Adding matching effect styles to the Revised DS file is a separate step for Shreya to approve.
+
+---
+
+## 4. Product rules from the client (Dishika, 7–8 Dec)
+
+- **Visibility options.** BMR: Public / Connections / On request. Everything else, badges included: Public / Connections / No one.
+- **Mandatory profile fields:** Experience, Enterprise type, Sector, Constitution.
+- **Certificates and licences** need an upload with privacy settings.
+- **The business catalogue** needs privacy and visibility settings.
+- **Heavy pages** are broken into expandable sections.
+
+---
+
+## 5. Every screen ships with
+
+- **States:** default, loading or skeleton, empty, error, offline, disabled, long text, Hindi, and success where it applies. A state Claude invented carries a "Proposed" marker until Shreya approves it.
+- **A 1440 desktop layout**, checked at 1280 with the nav open. Mobile at 360, working at 320, when the flow has a mobile version.
+- **The team skill's review checklist (section 10)** run before sharing.
