@@ -345,6 +345,21 @@
     "stroke": {
       "$note": "Hairline on white cards (Shreya, 8 Dec). Drawn inside the shape so nothing shifts.",
       "card": "inset 0 0 0 1px var(--colorScheme-outlineVariant)"
+    },
+    "overrides": {
+      "$note": "Calmer status colours (Shreya, 8 Dec: 'oversaturated… looks neon'). Same hues, lower saturation; every on/container pair ≥ 6.8:1. Proposed DS change: update the Revised DS to match, then delete these.",
+      "appColors.success": "#2F7A5C",
+      "appColors.successContainer": "#EEF5F0",
+      "appColors.onSuccessContainer": "#1F5640",
+      "appColors.warning": "#B07A24",
+      "appColors.warningContainer": "#FAF3E4",
+      "appColors.onWarningContainer": "#744B17",
+      "colorScheme.error": "#C0463E",
+      "colorScheme.errorContainer": "#FBF0EF",
+      "colorScheme.onErrorContainer": "#8A2E28",
+      "appColors.highlight": "#7A5FC4",
+      "appColors.highlightContainer": "#F3F1F9",
+      "appColors.onHighlightContainer": "#5A4296"
     }
   }
 }

@@ -65,8 +65,17 @@ a:hover { color: var(--colorScheme-onPrimaryContainer); }
 
 /* ---------- Signature treatments (DESIGN.md §2) ---------- */
 
-/* Sky: hero, profile card, go-live rail only. */
+/* Sky: hero, profile card, go-live rail only. Always with clouds, as in the VD (Shreya, 8 Dec).
+   Two copies of one cloud, hard-light blended so they brighten the blue rather than sit on it.
+   Static: no drifting clouds (motion stays on the object, never the background). */
 .sky { background: var(--gradients-skyHero); }
+.sky--clouds {
+  background:
+    url("../assets/img/cloud.webp") right -10% top 6% / clamp(320px, 52%, 720px) auto no-repeat,
+    url("../assets/img/cloud.webp") left -14% top 44% / clamp(240px, 36%, 500px) auto no-repeat,
+    var(--gradients-skyHero);
+  background-blend-mode: hard-light, hard-light, normal;
+}
 
 /* Glass: floating nav and AI Mitra only. */
 .glass-nav {

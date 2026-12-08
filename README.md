@@ -55,5 +55,6 @@ To review a screen, add `?review` to the URL or press Shift+R. This shows the st
   - text field helper and error line
   - multiline box (r12)
   - Bold icons for on-states
+- Calmer status colours (success, warning, error, highlight) are kit overrides in `tokens/revised-ds.json` → `kitOnly.overrides`, until the Revised DS is updated.
 - Per-element VD shadows (`--shadow-*`) are kit-only until they are added to the DS as effect styles.
 - The `appColors/link` contrast question is open; see LEARNING.md.

@@ -18,10 +18,13 @@ group('palette (use only through colorScheme/appColors; lint flags direct use in
 for (const [ramp, shades] of Object.entries(t.palette))
   for (const [s, v] of Object.entries(shades)) line(`palette-${ramp}${s}`, v);
 
+// Kit overrides of DS colour values (ruled in DESIGN.md, flagged as proposed DS changes).
+const OV = Object.fromEntries(Object.entries(t.kitOnly.overrides || {}).filter(([k]) => !k.startsWith('$')));
+const colour = (g, k, v) => { const o = OV[`${g}.${k}`]; line(`${g}-${k}`, o ? `${o} /* kit override, DS ${v} */` : v); };
 group('colorScheme');
-for (const [k, v] of Object.entries(t.colorScheme)) line(`colorScheme-${k}`, v);
+for (const [k, v] of Object.entries(t.colorScheme)) colour('colorScheme', k, v);
 group('appColors');
-for (const [k, v] of Object.entries(t.appColors)) line(`appColors-${k}`, v);
+for (const [k, v] of Object.entries(t.appColors)) colour('appColors', k, v);
 
 group('spacing');
 for (const [k, v] of Object.entries(t.spacing)) line(`spacing-${k}`, `${v}px`);

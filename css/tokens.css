@@ -79,10 +79,10 @@
   --colorScheme-onTertiary: #FFFFFF;
   --colorScheme-tertiaryContainer: #E4F2F0;
   --colorScheme-onTertiaryContainer: #104842;
-  --colorScheme-error: #DC2626;
+  --colorScheme-error: #C0463E /* kit override, DS #DC2626 */;
   --colorScheme-onError: #FFFFFF;
-  --colorScheme-errorContainer: #FEF2F2;
-  --colorScheme-onErrorContainer: #991B1B;
+  --colorScheme-errorContainer: #FBF0EF /* kit override, DS #FEF2F2 */;
+  --colorScheme-onErrorContainer: #8A2E28 /* kit override, DS #991B1B */;
   --colorScheme-surface: #FFFFFF;
   --colorScheme-onSurface: #171717;
   --colorScheme-onSurfaceVariant: #525252;
@@ -104,18 +104,18 @@
   --appColors-onSurfaceSubtle: #737373;
   --appColors-outlineSubtle: #F5F5F5;
   --appColors-link: #2F7FE0;
-  --appColors-success: #047857;
-  --appColors-successContainer: #ECFDF5;
-  --appColors-onSuccessContainer: #065F46;
-  --appColors-warning: #D97706;
-  --appColors-warningContainer: #FEF3C7;
-  --appColors-onWarningContainer: #92400E;
+  --appColors-success: #2F7A5C /* kit override, DS #047857 */;
+  --appColors-successContainer: #EEF5F0 /* kit override, DS #ECFDF5 */;
+  --appColors-onSuccessContainer: #1F5640 /* kit override, DS #065F46 */;
+  --appColors-warning: #B07A24 /* kit override, DS #D97706 */;
+  --appColors-warningContainer: #FAF3E4 /* kit override, DS #FEF3C7 */;
+  --appColors-onWarningContainer: #744B17 /* kit override, DS #92400E */;
   --appColors-info: #2F7FE0;
   --appColors-infoContainer: #EAF1FC;
   --appColors-onInfoContainer: #1F5FBF;
-  --appColors-highlight: #7C3AED;
-  --appColors-highlightContainer: #F5F3FF;
-  --appColors-onHighlightContainer: #6D28D9;
+  --appColors-highlight: #7A5FC4 /* kit override, DS #7C3AED */;
+  --appColors-highlightContainer: #F3F1F9 /* kit override, DS #F5F3FF */;
+  --appColors-onHighlightContainer: #5A4296 /* kit override, DS #6D28D9 */;
 
   /* spacing */
   --spacing-s0: 0px;
