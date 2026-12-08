@@ -29,14 +29,10 @@
 
   /* Intro */
   .lib-intro { display: flex; flex-direction: column; gap: var(--spacing-s20); }
-  .lib-howto { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: var(--spacing-s16); }
-  .lib-howto .card { display: flex; flex-direction: column; gap: var(--spacing-s6); }
 
   /* Part = Foundations / Components / Patterns */
   .lib-part { display: flex; flex-direction: column; gap: var(--spacing-s24); }
   .lib-part__head { display: flex; flex-direction: column; gap: var(--spacing-s8); padding-top: var(--spacing-s16); box-shadow: inset 0 1px 0 var(--colorScheme-outline); }
-  .lib-part__eyebrow { font: var(--textTheme-labelSmall); letter-spacing: var(--textTheme-labelSmall-tracking); text-transform: uppercase; color: var(--colorScheme-onPrimaryContainer); }
-  .lib-jump { display: flex; flex-wrap: wrap; gap: var(--spacing-s8); margin-top: var(--spacing-s4); }
 
   /* Section = one white panel */
   .lib-sec { background: var(--colorScheme-surface); border-radius: var(--radius-card); box-shadow: var(--stroke-card), var(--shadow-card); padding: var(--spacing-s32); display: flex; flex-direction: column; gap: var(--spacing-s24); scroll-margin-top: var(--spacing-s24); }
@@ -69,7 +65,6 @@
   /* Colour: family matrix of Pantone cards */
   .cmatrix { display: grid; grid-template-columns: 188px repeat(3, minmax(0, 1fr)); gap: var(--spacing-s12) var(--spacing-s16); align-items: stretch; }
   .cmatrix__col { font: var(--textTheme-labelSmall); letter-spacing: var(--textTheme-labelSmall-tracking); text-transform: uppercase; color: var(--appColors-onSurfaceSubtle); display: flex; flex-direction: column; gap: var(--spacing-s2); }
-  .cmatrix__col span { text-transform: none; letter-spacing: 0; font: var(--textTheme-bodySmall); font-weight: 400; color: var(--colorScheme-onSurfaceVariant); }
   .cmatrix__row { display: flex; flex-direction: column; gap: var(--spacing-s4); padding-top: var(--spacing-s8); }
   .cmatrix__row b { font: var(--textTheme-titleSmall); color: var(--colorScheme-onSurface); }
   .cmatrix__row span { font: var(--textTheme-bodySmall); font-weight: 400; color: var(--colorScheme-onSurfaceVariant); }
@@ -95,7 +90,7 @@
   .ramp__sw { width: 48px; height: 48px; border-radius: var(--radius-md); box-shadow: inset 0 0 0 1px rgba(12,20,22,.08); display: grid; place-items: center; font: var(--textTheme-labelLarge); }
   .ramp__txt { display: flex; flex-direction: column; gap: var(--spacing-s2); min-width: 0; }
 
-  @media (max-width: 1100px) { .lib-sec__head, .lib-howto, .greys { grid-template-columns: minmax(0, 1fr); } }
+  @media (max-width: 1100px) { .lib-sec__head, .greys { grid-template-columns: minmax(0, 1fr); } }
 </style>
 </head>
 <body>
@@ -112,7 +107,7 @@ const RULE_ICON = { do: 'check-circle', dont: 'close-circle' };
 // sec(id, title, purpose, body, rules?) — rules: [['do'|'dont', text]]
 const sec = (id, title, sub, body, rules) => `<section class="lib-sec" id="${id}" data-spy><header class="lib-sec__head${rules ? '' : ' lib-sec__head--single'}"><div class="lib-sec__title"><h3 class="t-headlineLarge">${title}</h3>${sub ? `<p class="t-bodyMedium c-variant w-regular" style="max-width:60ch">${sub}</p>` : ''}</div>${rules ? `<div class="lib-rules"><span class="lib-rules__label">Rules</span><ul class="stack gap-8">${rules.map(([k, t]) => `<li class="${k}">${icon(RULE_ICON[k], 16)}<span>${t}</span></li>`).join('')}</ul></div>` : ''}</header>${body}</section>`;
 const sub = (id, title, text, body) => `<div class="lib-sub" id="${id}"><div class="lib-sub__head"><h4 class="lib-sub__title">${title}</h4>${text ? `<p class="t-bodySmall c-variant w-regular" style="max-width:72ch">${text}</p>` : ''}</div>${body}</div>`;
-const part = (id, n, title, text, sections) => `<section class="lib-part" id="${id}"><header class="lib-part__head"><span class="lib-part__eyebrow">${n}</span><h2 class="t-displaySmall">${title}</h2><p class="t-bodyMedium c-variant w-regular" style="max-width:68ch">${text}</p><div class="lib-jump">${sections.map(([sid, t]) => `<a class="chip chip--sm" href="#${sid}">${t}</a>`).join('')}</div></header>${sections.map(([, , html]) => html).join('')}</section>`;
+const part = (id, title, sections) => `<section class="lib-part" id="${id}"><header class="lib-part__head"><h2 class="t-displaySmall">${title}</h2></header>${sections.map(([, , html]) => html).join('')}</section>`;
 const row = (label, items) => `<div class="lib-row"><span class="lib-label">${label}</span>${items}</div>`;
 const table = (cols, rows) => `<div class="lib-table" style="--cols:${cols.length}"><span></span>${cols.map((c) => `<span class="lib-label">${c}</span>`).join('')}${rows.map(([l, cells]) => `<span class="lib-label">${l}</span>${cells.join('')}`).join('')}</div>`;
 
@@ -123,55 +118,55 @@ const val = (tok) => cs.getPropertyValue(`--${tok}`).trim().toUpperCase();
 const ALL = [];
 const reg = (tok) => (ALL.push(tok), tok);
 const pcard = (tok, on, note = '') => `<figure class="pcard"><div class="pcard__chip" style="background:var(--${tok});color:var(--${on})"><span class="pcard__aa">Aa</span></div><figcaption class="pcard__body"><span class="pcard__top"><span class="pcard__name">${tok.split('-')[1]}</span><span class="pcard__hex">${val(tok)}</span></span>${note ? `<span class="pcard__use">${note}</span>` : ''}<span class="pcard__twin" data-twin="${tok}"></span></figcaption></figure>`;
-const matrix = (cols, rows) => `<div class="cmatrix"><span></span>${cols.map(([t, d]) => `<span class="cmatrix__col">${t}<span>${d}</span></span>`).join('')}${rows.map(([name, use, cells]) => `<div class="cmatrix__row"><b>${name}</b><span>${use}</span></div>${cells.map(([g, n, on, note]) => pcard(reg(C(g, n)), C(on[0], on[1]), note)).join('')}`).join('')}</div>`;
+const matrix = (cols, rows) => `<div class="cmatrix"><span></span>${cols.map((t) => `<span class="cmatrix__col">${t}</span>`).join('')}${rows.map(([name, use, cells]) => `<div class="cmatrix__row"><b>${name}</b><span>${use}</span></div>${cells.map(([g, n, on, note]) => pcard(reg(C(g, n)), C(on[0], on[1]), note)).join('')}`).join('')}</div>`;
 
 const brand = matrix(
-  [['Strong', 'Fills and controls'], ['Container', 'Soft tinted fill'], ['On container', 'Text and icons on the fill']],
+  ['Strong', 'Container', 'On container'],
   [
-    ['Blue · primary', 'Says “you can act on this”: selected controls, focus, selected chips.', [['colorScheme','primary',['colorScheme','onPrimary']], ['colorScheme','primaryContainer',['colorScheme','onPrimaryContainer']], ['colorScheme','onPrimaryContainer',['colorScheme','primaryContainer'], 'Also link hover.']]],
-    ['Navy · secondary', 'Carries weight: the primary button gradient, dark avatars.', [['colorScheme','secondary',['colorScheme','onSecondary']], ['colorScheme','secondaryContainer',['colorScheme','onSecondaryContainer']], ['colorScheme','onSecondaryContainer',['colorScheme','secondaryContainer']]]],
-    ['Teal · tertiary', 'OPL’s own voice: verified, AI Mitra, brand moments.', [['colorScheme','tertiary',['colorScheme','onTertiary']], ['colorScheme','tertiaryContainer',['colorScheme','onTertiaryContainer'], 'Udyam verified badge.'], ['colorScheme','onTertiaryContainer',['colorScheme','tertiaryContainer']]]],
+    ['Blue · primary', 'Actions, selection, focus.', [['colorScheme','primary',['colorScheme','onPrimary']], ['colorScheme','primaryContainer',['colorScheme','onPrimaryContainer']], ['colorScheme','onPrimaryContainer',['colorScheme','primaryContainer']]]],
+    ['Navy · secondary', 'Primary button, weight.', [['colorScheme','secondary',['colorScheme','onSecondary']], ['colorScheme','secondaryContainer',['colorScheme','onSecondaryContainer']], ['colorScheme','onSecondaryContainer',['colorScheme','secondaryContainer']]]],
+    ['Teal · tertiary', 'Verified, AI Mitra.', [['colorScheme','tertiary',['colorScheme','onTertiary']], ['colorScheme','tertiaryContainer',['colorScheme','onTertiaryContainer']], ['colorScheme','onTertiaryContainer',['colorScheme','tertiaryContainer']]]],
   ]);
 
 const status = matrix(
-  [['Strong', 'Icons only'], ['Container', 'Badge and banner fill'], ['On container', 'Text on the fill, passes AA']],
+  ['Strong', 'Container', 'On container'],
   [
-    ['Success', 'Connected, approved, saved.', [['appColors','success',['colorScheme','onPrimary']], ['appColors','successContainer',['appColors','onSuccessContainer']], ['appColors','onSuccessContainer',['appColors','successContainer']]]],
-    ['Warning', 'Pending, requested, needs a look.', [['appColors','warning',['colorScheme','onPrimary'], '3.7:1: icons only, never for text.'], ['appColors','warningContainer',['appColors','onWarningContainer']], ['appColors','onWarningContainer',['appColors','warningContainer']]]],
-    ['Error', 'Something broke, or input is wrong. Destructive button.', [['colorScheme','error',['colorScheme','onError'], 'Also field error stroke.'], ['colorScheme','errorContainer',['colorScheme','onErrorContainer']], ['colorScheme','onErrorContainer',['colorScheme','errorContainer']]]],
-    ['Info', 'Tips and neutral notices, “New”.', [['appColors','info',['colorScheme','onPrimary']], ['appColors','infoContainer',['appColors','onInfoContainer']], ['appColors','onInfoContainer',['appColors','infoContainer']]]],
-    ['Highlight', 'Top match, recommended. Also the kit’s Proposed tag.', [['appColors','highlight',['colorScheme','onPrimary']], ['appColors','highlightContainer',['appColors','onHighlightContainer']], ['appColors','onHighlightContainer',['appColors','highlightContainer']]]],
+    ['Success', 'Connected, approved.', [['appColors','success',['colorScheme','onPrimary']], ['appColors','successContainer',['appColors','onSuccessContainer']], ['appColors','onSuccessContainer',['appColors','successContainer']]]],
+    ['Warning', 'Pending, needs a look.', [['appColors','warning',['colorScheme','onPrimary'], 'Icons only · 3.7:1'], ['appColors','warningContainer',['appColors','onWarningContainer']], ['appColors','onWarningContainer',['appColors','warningContainer']]]],
+    ['Error', 'Errors, destructive.', [['colorScheme','error',['colorScheme','onError']], ['colorScheme','errorContainer',['colorScheme','onErrorContainer']], ['colorScheme','onErrorContainer',['colorScheme','errorContainer']]]],
+    ['Info', 'Tips, “New”.', [['appColors','info',['colorScheme','onPrimary']], ['appColors','infoContainer',['appColors','onInfoContainer']], ['appColors','onInfoContainer',['appColors','infoContainer']]]],
+    ['Highlight', 'Top match, Proposed tag.', [['appColors','highlight',['colorScheme','onPrimary']], ['appColors','highlightContainer',['appColors','onHighlightContainer']], ['appColors','onHighlightContainer',['appColors','highlightContainer']]]],
   ]);
 
-const ramp = (title, text, items) => `<div class="ramp">${title ? `<div class="ramp__head"><b>${title}</b><span>${text}</span></div>` : ''}<div class="ramp__list">${items.map(([g, n, use, on]) => { const tok = reg(C(g, n)); return `<div class="ramp__item"><span class="ramp__sw" style="background:var(--${tok});color:var(--${on || 'colorScheme-onSurface'})">Aa</span><span class="ramp__txt"><span class="pcard__top"><span class="pcard__name">${n}</span><span class="pcard__hex">${val(tok)}</span></span><span class="pcard__use">${use}</span><span class="pcard__twin" data-twin="${tok}"></span></span></div>`; }).join('')}</div></div>`;
+const ramp = (title, text, items) => `<div class="ramp">${title ? `<div class="ramp__head"><b>${title}</b></div>` : ''}<div class="ramp__list">${items.map(([g, n, use, on]) => { const tok = reg(C(g, n)); return `<div class="ramp__item"><span class="ramp__sw" style="background:var(--${tok});color:var(--${on || 'colorScheme-onSurface'})">Aa</span><span class="ramp__txt"><span class="pcard__top"><span class="pcard__name">${n}</span><span class="pcard__hex">${val(tok)}</span></span><span class="pcard__use">${use}</span><span class="pcard__twin" data-twin="${tok}"></span></span></div>`; }).join('')}</div></div>`;
 const greys = `<div class="greys">
-${ramp('Surfaces', 'Backgrounds, lightest to darkest. Step up one level for hover.', [
-  ['colorScheme','surface','Page and card background.'],
-  ['colorScheme','surfaceContainerLow','Inset panel. Hover on outline controls.'],
-  ['colorScheme','surfaceContainer','Secondary button, tonal icon button, neutral badge.'],
-  ['colorScheme','surfaceContainerHigh','Hover on secondary and tonal.'],
-  ['colorScheme','surfaceContainerHighest','Switch track off, disabled checked box.']])}
-${ramp('Text & icons', 'Three steps of emphasis. If it must be read, use the first two.', [
-  ['colorScheme','onSurface','Titles, body, values, icons. The default.','colorScheme-surface'],
-  ['colorScheme','onSurfaceVariant','Sub-lines, labels, inactive tabs, helper text.','colorScheme-surface'],
-  ['appColors','onSurfaceSubtle','Placeholders, meta, disabled text. 4.7:1.','colorScheme-surface'],
-  ['appColors','link','Links. 4.0:1 on white: open question.','colorScheme-surface']])}
-${ramp('Lines', 'Strokes and dividers only, 1px inside the shape so nothing shifts.', [
-  ['colorScheme','outline','Checkbox and radio stroke, field hover.'],
-  ['colorScheme','outlineVariant','Default stroke: fields, chips, outline buttons, dividers.'],
-  ['appColors','outlineSubtle','Disabled strokes.']])}
+${ramp('Surfaces', '', [
+  ['colorScheme','surface','Page, cards.'],
+  ['colorScheme','surfaceContainerLow','Inset panel.'],
+  ['colorScheme','surfaceContainer','Secondary button, neutral badge.'],
+  ['colorScheme','surfaceContainerHigh','Hover.'],
+  ['colorScheme','surfaceContainerHighest','Switch track, off.']])}
+${ramp('Text & icons', '', [
+  ['colorScheme','onSurface','Default text.','colorScheme-surface'],
+  ['colorScheme','onSurfaceVariant','Labels, helper text.','colorScheme-surface'],
+  ['appColors','onSurfaceSubtle','Placeholder, meta · 4.7:1','colorScheme-surface'],
+  ['appColors','link','Links · 4.0:1, open question','colorScheme-surface']])}
+${ramp('Lines', '', [
+  ['colorScheme','outline','Checkbox, radio.'],
+  ['colorScheme','outlineVariant','Default stroke, dividers.'],
+  ['appColors','outlineSubtle','Disabled stroke.']])}
 </div>`;
 
 const inverse = `<div class="greys">${ramp('', '', [
-  ['colorScheme','inverseSurface','Toast and review bar background.','colorScheme-onInverseSurface'],
-  ['colorScheme','onInverseSurface','Text on inverseSurface.','colorScheme-inverseSurface'],
-  ['colorScheme','inversePrimary','Links on inverseSurface, sky glow.','colorScheme-inverseSurface']])}</div>`;
+  ['colorScheme','inverseSurface','Toast, review bar.','colorScheme-onInverseSurface'],
+  ['colorScheme','onInverseSurface','Text on inverse.','colorScheme-inverseSurface'],
+  ['colorScheme','inversePrimary','Links on inverse.','colorScheme-inverseSurface']])}</div>`;
 
 const colourBody = [
-  sub('colour-brand', 'Brand & actions', 'Read across: each hue has a strong colour, a soft container and a readable colour that sits on the container.', brand),
-  sub('colour-status', 'Status', 'Status only, never decoration. The strong colour is for icons; text goes on the container in the “on” colour.', status),
-  sub('colour-greys', 'Greys', 'One neutral ramp with three separate jobs. Never use a line grey as a fill, or a surface grey as text.', greys),
-  sub('colour-inverse', 'Inverse', 'Dark surfaces that sit above the page briefly: toast, review bar.', inverse),
+  sub('colour-brand', 'Brand & actions', '', brand),
+  sub('colour-status', 'Status', '', status),
+  sub('colour-greys', 'Greys', '', greys),
+  sub('colour-inverse', 'Inverse', '', inverse),
 ].join('');
 
 const slots = ['displayLarge','displayMedium','displaySmall','headlineLarge','headlineMedium','headlineSmall','titleLarge','titleMedium','titleSmall','bodyLarge','bodyMedium','bodySmall','labelLarge','labelMedium','labelSmall','buttonCaps'];
@@ -181,12 +176,11 @@ const spacing = ['s2','s4','s6','s8','s10','s12','s16','s20','s24','s32','s40','
 const radii = [['xs','4'],['sm','8'],['md','12 · panel'],['lg','16'],['xl','20 · card'],['xxl','24 · dialog'],['full','pill']].map(([r, l]) => `<div class="sw"><span style="display:block;width:72px;height:56px;background:var(--colorScheme-surface);box-shadow:inset 0 0 0 1px var(--colorScheme-outline);border-radius:var(--radius-${r})"></span><span class="sw__val">${r} · ${l}</span></div>`).join('');
 
 const shadowDemo = (v, label, note = '') => `<div class="sw"><span style="display:block;width:140px;height:88px;background:var(--colorScheme-surface);border-radius:var(--radius-card);box-shadow:${v === 'shadow-card' ? 'var(--stroke-card), ' : ''}var(--${v})"></span><span class="sw__name">${label}</span><span class="sw__val">${note || v}</span></div>`;
-const depth = `<div class="lib-row gap-32">${['level1','level2','level3','level4'].map((l) => shadowDemo(`elevation-${l}`, l)).join('')}</div>
-<p class="note">DS elevation. Per-element shadows below are kept as drawn in the finalized VD (ruled 8 Dec) and stay kit-only until approved as DS styles.</p>
-<div class="lib-row gap-32">${shadowDemo('shadow-card','Card','stroke-card + shadow-card')}${shadowDemo('shadow-tile','Quick-action tile','shadow-tile')}${shadowDemo('shadow-iconButton','Header icon button','shadow-iconButton')}${shadowDemo('shadow-trustSeal','Trust seal','shadow-trustSeal')}</div>
-<div class="demo-sky sky sky--clouds">${ui.button({ label: 'Explore loans', variant: 'primary', size: 'lg', iconRight: 'alt-arrow-right' })}${ui.iconButton({ name: 'bell', label: 'Notifications', variant: 'raised', size: 'lg', dot: true })}${ui.avatar({ name: 'Ravi Sharma', size: 'md' })}${ui.chip({ label: 'Manufacturing' })}${ui.aiMitra()}<span class="note">Sky, primary-button depth, raised header controls and glassy AI Mitra together, as in the VD.</span></div>`;
+const depth = `<span class="lib-label">Elevation</span><div class="lib-row gap-32">${['level1','level2','level3','level4'].map((l) => shadowDemo(`elevation-${l}`, l)).join('')}</div>
+<span class="lib-label">Per element</span><div class="lib-row gap-32">${shadowDemo('shadow-card','Card','stroke-card + shadow-card')}${shadowDemo('shadow-tile','Quick-action tile','shadow-tile')}${shadowDemo('shadow-iconButton','Header icon button','shadow-iconButton')}${shadowDemo('shadow-trustSeal','Trust seal','shadow-trustSeal')}</div>
+<div class="demo-sky sky sky--clouds">${ui.button({ label: 'Explore loans', variant: 'primary', size: 'lg', iconRight: 'alt-arrow-right' })}${ui.iconButton({ name: 'bell', label: 'Notifications', variant: 'raised', size: 'lg', dot: true })}${ui.avatar({ name: 'Ravi Sharma', size: 'md' })}${ui.chip({ label: 'Manufacturing' })}${ui.aiMitra()}</div>`;
 
-const skyDemo = `<div class="lib-grid" style="grid-template-columns:2fr 1fr"><div class="stack gap-8"><div class="sky sky--clouds" style="height:240px;border-radius:var(--radius-card);padding:var(--spacing-s32);display:flex;flex-direction:column;justify-content:flex-end;gap:var(--spacing-s4)"><span class="t-labelSmall c-variant">LOANS AVAILABLE</span><span class="t-displayLarge">₹12,40,000</span></div><span class="sw__val">.sky .sky--clouds · desktop hero</span></div><div class="stack gap-8"><div class="sky sky--clouds" style="height:240px;border-radius:var(--radius-card)"></div><span class="sw__val">narrow container: clouds scale down</span></div></div>`;
+const skyDemo = `<div class="lib-grid" style="grid-template-columns:2fr 1fr"><div class="stack gap-8"><div class="sky sky--clouds" style="height:240px;border-radius:var(--radius-card);padding:var(--spacing-s32);display:flex;flex-direction:column;justify-content:flex-end;gap:var(--spacing-s4)"><span class="t-labelSmall c-variant">LOANS AVAILABLE</span><span class="t-displayLarge">₹12,40,000</span></div><span class="sw__val">.sky .sky--clouds</span></div><div class="sky sky--clouds" style="height:240px;border-radius:var(--radius-card)"></div></div>`;
 const grads = ['skyHero','primaryButton','aiTeal','tealBright','blueBright','schemesBand','surfaceSubtle','trustFooter','cardBlueLight','cardBlue','loanCardTint','aiGlow'].map((g) => `<div class="sw"><span class="sw__chip" style="background:var(--gradients-${g})"></span><span class="sw__name">${g}</span></div>`).join('');
 
 const variants = ['primary','secondary','outline','ghost','link','destructive'];
@@ -209,7 +203,7 @@ const badges = row('tones', [['Neutral','neutral'],['Connected','success','check
 const fieldStates = [['Default', {}], ['Hover', { state: 'hover' }], ['Focused', { state: 'focus', value: 'Sharma Tex' }], ['Filled', { value: 'Sharma Textiles' }], ['Error', { value: 'ABC', error: 'Enter a valid 15-character GSTIN' }], ['Disabled', { value: 'Private limited', disabled: true }]];
 const fields = `<div class="lib-grid" style="grid-template-columns:repeat(3,minmax(0,1fr))">${fieldStates.map(([l, p]) => ui.textField({ label: l === 'Error' ? 'GSTIN' : 'Business name', placeholder: 'e.g. Sharma Textiles', ...p, help: p.error ? null : l === 'Default' ? 'As on your Udyam certificate' : null })).join('')}</div>
 <div class="lib-grid" style="grid-template-columns:repeat(3,minmax(0,1fr))">${ui.textField({ label: 'Search (sm)', size: 'sm', placeholder: 'Search businesses, products', iconLeft: 'magnifer' })}${ui.textField({ label: 'Mobile (lg)', size: 'lg', placeholder: '98765 43210', type: 'tel', required: true })}${ui.textField({ label: 'Message', multiline: true, placeholder: 'Introduce your business…' })}</div>
-<p class="note">${ui.proposed()} helper/error line and multiline box are not in the DS component yet.</p>`;
+<p class="note">${ui.proposed()} Helper/error line, multiline box.</p>`;
 
 const controls = `<div class="lib-grid" style="grid-template-columns:repeat(3,minmax(0,1fr))">
 <div class="stack gap-12">${ui.check({ label: 'Show my BMR score' })}${ui.check({ label: 'Show my BMR score', checked: true })}${ui.check({ label: 'Hover', state: 'hover' })}${ui.check({ label: 'Disabled', disabled: true })}${ui.check({ label: 'Disabled, checked', disabled: true, checked: true })}</div>
@@ -229,53 +223,48 @@ const loading = `<div class="lib-grid" style="grid-template-columns:repeat(2,min
 
 const cards = `<div class="lib-grid" style="grid-template-columns:repeat(3,minmax(0,1fr))">
 <article class="card stack gap-16"><div class="row gap-12">${ui.avatar({ name: 'Sharma Textiles', size: 'lg' })}<div class="stack grow"><p class="t-titleMedium truncate">Sharma Textiles</p><p class="t-bodySmall c-variant w-regular">Surat, Gujarat · Manufacturer</p></div>${ui.iconButton({ name: 'bookmark', label: 'Save', size: 'sm' })}</div><div class="panel row gap-16"><div class="stack"><span class="t-labelSmall c-subtle">BMR</span><span class="t-headlineMedium">7.8</span></div><div class="stack"><span class="t-labelSmall c-subtle">Since</span><span class="t-headlineMedium">2014</span></div></div><div class="row gap-8">${ui.button({ label: 'Connect', size: 'sm', iconLeft: 'user-plus-rounded' })}${ui.button({ label: 'Message', size: 'sm', variant: 'outline' })}</div></article>
-<article class="card card--flat stack gap-8"><p class="t-titleMedium">card--flat</p><p class="t-bodySmall c-variant w-regular">Outline instead of shadow, for cards inside another surface.</p></article>
-<div class="stack gap-16"><div class="stack gap-8"><span class="lib-label">Photo or logo</span><div class="row gap-8">${['sm','md','lg','xl'].map((s) => ui.avatar({ name: 'Ravi Sharma', src: 'assets/img/sample-avatar.jpg', size: s })).join('')}</div></div><div class="stack gap-8"><span class="lib-label">Initials on an accent</span><div class="row gap-8 wrap">${ui.AVATAR_ACCENTS.map((a) => ui.avatar({ name: 'Anjali Mehta', accent: a, size: 'lg' })).join('')}</div></div><div class="stack gap-8"><span class="lib-label">Auto: same name, same colour</span><div class="row gap-8 wrap">${['Sharma Textiles', 'Patel Agro', 'Kaveri Foods', 'Ravi Sharma', 'Mehta & Sons', 'Nirmal Steel'].map((n) => ui.avatar({ name: n })).join('')}</div></div><p class="note">Never plain white, never a shadow. Accents come from blue, navy and teal only.</p></div></div>`;
+<article class="card card--flat stack gap-8"><p class="t-titleMedium">card--flat</p><p class="t-bodySmall c-variant w-regular">Outline, no shadow.</p></article>
+<div class="stack gap-16"><div class="stack gap-8"><span class="lib-label">Photo or logo</span><div class="row gap-8">${['sm','md','lg','xl'].map((s) => ui.avatar({ name: 'Ravi Sharma', src: 'assets/img/sample-avatar.jpg', size: s })).join('')}</div></div><div class="stack gap-8"><span class="lib-label">Initials on an accent</span><div class="row gap-8 wrap">${ui.AVATAR_ACCENTS.map((a) => ui.avatar({ name: 'Anjali Mehta', accent: a, size: 'lg' })).join('')}</div></div><div class="stack gap-8"><span class="lib-label">Auto from name</span><div class="row gap-8 wrap">${['Sharma Textiles', 'Patel Agro', 'Kaveri Foods', 'Ravi Sharma', 'Mehta & Sons', 'Nirmal Steel'].map((n) => ui.avatar({ name: n })).join('')}</div></div></div></div>`;
 
 const iconGrid = `<div class="lib-grid" style="grid-template-columns:repeat(auto-fill,minmax(96px,1fr))">${Object.keys(ICONS).map((n) => `<div class="sw" style="align-items:center;padding:var(--spacing-s12) 0">${icon(n, 24)}<span class="sw__val" style="text-align:center">${n}</span></div>`).join('')}</div>
-<p class="note">Solar Linear. ${ui.proposed()} Bold variants only for on-states (saved, active nav), pending a ruling.</p>`;
+<p class="note">${ui.proposed()} Bold for on-states.</p>`;
 
 const FOUND = [
-  ['colour', 'Colour', sec('colour', 'Colour', 'Pick a colour by its job, never by its shade. “Aa” shows the colour that sits on it.', colourBody, [['do', 'Use a role (colorScheme / appColors) every time.'], ['dont', 'Never use a palette step or a raw hex in a screen. The lint flags it.'], ['dont', 'Same hex, different job: don’t swap surfaceContainerHigh for outlineVariant.']])],
-  ['type', 'Type', sec('type', 'Type', 'Stack Sans Text for display and headlines, Manrope for everything read or tapped.', `<div>${typeRows}</div>`, [['do', 'Use a .t-&lt;slot&gt; class; switch weight with .w-&lt;weight&gt;.'], ['do', 'Big numbers in Stack Sans Light, like the VD.'], ['dont', 'No font-size or font-family by hand.']])],
-  ['space', 'Spacing & radius', sec('space', 'Spacing & radius', 'One spacing scale and one radius scale.', `${row('spacing', spacing)}${row('radius', radii)}`, [['do', 'Cards 20 on every platform. Inset panels 12.'], ['do', 'Anything tapped is a pill.'], ['dont', 'Never 5, 10 or a one-off radius.']])],
-  ['depth', 'Depth & glass', sec('depth', 'Depth & glass', 'Not flat. Raised objects use elevation; the VD’s per-element shadows are kept as drawn.', depth, [['do', 'Use elevation-level* or a named shadow-* token.'], ['do', 'Glass only on AI Mitra and the floating nav.'], ['dont', 'No ad-hoc box-shadows.']])],
-  ['gradients', 'Sky & gradients', sec('gradients', 'Sky & gradients', 'The sky is OPL’s signature background: the skyHero gradient with clouds. Other gradients are named DS fills.', skyDemo + `<div class="lib-grid" style="grid-template-columns:repeat(auto-fill,minmax(150px,1fr))">${grads}</div>`, [['do', 'Sky always comes with clouds: use .sky .sky--clouds.'], ['do', 'Sky only on the hero, profile card and go-live rail.'], ['dont', 'No drifting clouds, no gradient as decoration on cards or text.']])],
-  ['icons', 'Icons', sec('icons', 'Icons', `Solar Linear, ${Object.keys(ICONS).length} icons, currentColor on a 24 grid.`, iconGrid, [['do', 'Use icon(name, size) from js/icons.js. Sizes 16, 20, 24.'], ['dont', 'No Phosphor, Streamline or Duotone.']])],
+  ['colour', 'Colour', sec('colour', 'Colour', '', colourBody, [['do', 'Use a role (colorScheme / appColors) every time.'], ['dont', 'No palette steps or raw hex. Lint flags it.'], ['dont', 'Don’t swap roles that share a hex.']])],
+  ['type', 'Type', sec('type', 'Type', '', `<div>${typeRows}</div>`, [['do', 'Use a .t-&lt;slot&gt; class; switch weight with .w-&lt;weight&gt;.'], ['do', 'Big numbers in Stack Sans Light, like the VD.'], ['dont', 'No font-size or font-family by hand.']])],
+  ['space', 'Spacing & radius', sec('space', 'Spacing & radius', '', `${row('spacing', spacing)}${row('radius', radii)}`, [['do', 'Cards 20 on every platform. Inset panels 12.'], ['do', 'Anything tapped is a pill.'], ['dont', 'Never 5, 10 or a one-off radius.']])],
+  ['depth', 'Depth & glass', sec('depth', 'Depth & glass', '', depth, [['do', 'Use elevation-level* or a named shadow-* token.'], ['do', 'Glass only on AI Mitra and the floating nav.'], ['dont', 'No ad-hoc box-shadows.']])],
+  ['gradients', 'Sky & gradients', sec('gradients', 'Sky & gradients', '', skyDemo + `<div class="lib-grid" style="grid-template-columns:repeat(auto-fill,minmax(150px,1fr))">${grads}</div>`, [['do', 'Sky always comes with clouds: use .sky .sky--clouds.'], ['do', 'Sky only on the hero, profile card and go-live rail.'], ['dont', 'No drifting clouds, no gradient as decoration on cards or text.']])],
+  ['icons', 'Icons', sec('icons', 'Icons', '', iconGrid, [['do', 'Solar Linear via icon(name, size). 16, 20, 24.'], ['dont', 'No Phosphor, Streamline or Duotone.']])],
 ];
 const COMP = [
-  ['buttons', 'Button', sec('buttons', 'Button', 'Primary is the navy gradient with depth; lg uses buttonCaps. * Pressed and loading are proposed.', btnSizes + btnTable, [['do', 'One primary per view.'], ['do', 'Additive actions are buttons, not links.'], ['dont', 'No solid #10151e; use the primaryButton gradient.']])],
-  ['iconbuttons', 'Icon button', sec('iconbuttons', 'Icon button', 'Always labelled for screen readers. Raised is the VD header control on the sky.', ibTable, [['do', '36 in toolbars, 44–48 on the mobile header.'], ['dont', 'Never without an aria-label.']])],
-  ['chips', 'Chip', sec('chips', 'Chip', 'Filters and toggles. Two selected tones: blue (default) and charcoal. Unselected is the same for both.', chipTable + `<div class="stack gap-8"><span class="lib-label">Live: charcoal filter row</span><div class="lib-row" data-single>${['All', 'Sellers', 'Buyers', 'Services'].map((l, i) => ui.chip({ label: l, tone: 'charcoal', selected: i === 0 })).join('')}</div></div>`, [['do', 'Blue for filters inside content; charcoal for top-level filter rows that need more weight.'], ['do', 'One tone per row. Never mix blue and charcoal in the same set.'], ['dont', 'Not for status: use a badge.']])],
-  ['badges', 'Badge', sec('badges', 'Badge', 'Status only. Brand tone for verification.', badges, [['do', 'Pair the tone with an icon so colour isn’t the only signal.'], ['dont', 'No hand-built pills.']])],
-  ['fields', 'Text field', sec('fields', 'Text field', 'Pill box. Focus is a 2px primary stroke; error 1.5px.', fields, [['do', 'Errors say what to fix, under the field.'], ['do', 'Mark mandatory fields: Experience, Enterprise type, Sector, Constitution.']])],
-  ['controls', 'Selection', sec('controls', 'Checkbox · radio · switch', 'Switch acts now; checkbox and radio wait for Save.', controls, [['do', 'BMR visibility: Public / Connections / On request.'], ['do', 'Everything else: Public / Connections / No one.']])],
-  ['tabs', 'Tabs', sec('tabs', 'Tabs', 'Arrow keys move between tabs. Selected: 2px onSurface underline.', tabsDemo, [['do', 'Order: page title → tabs → content.']])],
+  ['buttons', 'Button', sec('buttons', 'Button', '* Proposed', btnSizes + btnTable, [['do', 'One primary per view.'], ['do', 'Additive actions are buttons, not links.'], ['dont', 'No solid #10151e; use the primaryButton gradient.']])],
+  ['iconbuttons', 'Icon button', sec('iconbuttons', 'Icon button', '', ibTable, [['do', '36 in toolbars, 44–48 on the mobile header.'], ['dont', 'Never without an aria-label.']])],
+  ['chips', 'Chip', sec('chips', 'Chip', '', chipTable + `<div class="stack gap-8"><span class="lib-label">Live</span><div class="lib-row" data-single>${['All', 'Sellers', 'Buyers', 'Services'].map((l, i) => ui.chip({ label: l, tone: 'charcoal', selected: i === 0 })).join('')}</div></div>`, [['do', 'Blue in content; charcoal for top-level filter rows.'], ['do', 'One tone per row.'], ['dont', 'Not for status: use a badge.']])],
+  ['badges', 'Badge', sec('badges', 'Badge', '', badges, [['do', 'Pair the tone with an icon.'], ['dont', 'No hand-built pills.']])],
+  ['fields', 'Text field', sec('fields', 'Text field', '', fields, [['do', 'Errors say what to fix, under the field.'], ['do', 'Mark mandatory fields: Experience, Enterprise type, Sector, Constitution.']])],
+  ['controls', 'Selection', sec('controls', 'Checkbox · radio · switch', '', controls, [['do', 'Switch acts at once; checkbox and radio wait for Save.'], ['do', 'BMR visibility: Public / Connections / On request.'], ['do', 'Everything else: Public / Connections / No one.']])],
+  ['tabs', 'Tabs', sec('tabs', 'Tabs', '', tabsDemo, [['do', 'Arrow keys move between tabs.'], ['do', 'Order: page title → tabs → content.']])],
 ];
 const PATT = [
-  ['feedback', 'Feedback', sec('feedback', 'Banner · toast · dialog', 'Offline, success, error and warning. Copy says what happened and what to do next.', feedback, [['do', 'Banner for page state, toast for a finished action with Undo.'], ['dont', 'Never blame the user in error copy.']])],
-  ['loading', 'Loading & empty', sec('loading', 'Loading & empty', 'Skeletons match the shape they replace. Empty states offer the way out.', loading)],
-  ['cards', 'Card & avatar', sec('cards', 'Card & avatar', 'Two levels max: card, then inset panel. Cards carry a hairline stroke and the VD shadow.', cards, [['do', 'Heavy content goes in expandable sections.'], ['do', 'Avatar: photo/logo, else initials on a brand accent.'], ['dont', 'No card inside a card. No white or shadowed avatars.']])],
+  ['feedback', 'Feedback', sec('feedback', 'Banner · toast · dialog', '', feedback, [['do', 'Banner for page state; toast for a done action, with Undo.'], ['dont', 'Never blame the user in error copy.']])],
+  ['loading', 'Loading & empty', sec('loading', 'Loading & empty', '', loading, [['do', 'Skeletons match the shape they replace.'], ['do', 'Empty states offer a way out.']])],
+  ['cards', 'Card & avatar', sec('cards', 'Card & avatar', '', cards, [['do', 'Heavy content goes in expandable sections.'], ['do', 'Avatar: photo/logo, else initials on a brand accent.'], ['dont', 'No card inside a card. No white or shadowed avatars.']])],
 ];
 
-const howto = [
-  ['Designers', 'Check a role, size or state here before drawing it. Anything not here is new: flag it.'],
-  ['Developers', 'Every name matches the DS: --colorScheme-primary, .t-bodyMedium, ui.button(). Source: css/ and js/ui.js.'],
-  ['Reviewers', 'Purple Proposed tags and columns marked * are invented states that still need approval.'],
-];
 
 document.getElementById('main').innerHTML = [
-  `<header class="lib-intro"><div class="stack gap-8"><p class="t-labelSmall c-subtle">REVISED DS · KIT v0.1 · 8 DEC 2026</p><h1 class="t-displayLarge">OPL prototype kit</h1><p class="t-bodyLarge c-variant w-regular" style="max-width:62ch">Every token, component and state the OPL prototypes use, built from the Revised DS.</p></div><div class="lib-howto">${howto.map(([t, d]) => `<div class="card card--flat"><p class="t-titleSmall">${t}</p><p class="t-bodySmall c-variant w-regular">${d}</p></div>`).join('')}</div></header>`,
-  part('foundations', '01', 'Foundations', 'The values everything else is made of. Change these only in the Revised DS, then re-pull.', FOUND),
-  part('components', '02', 'Components', 'Built to the DS component specs, with every state. Use them through js/ui.js.', COMP),
-  part('patterns', '03', 'Patterns', 'Components combined for screen-level states.', PATT),
+  `<header class="lib-intro"><h1 class="t-displayLarge">OPL prototype kit</h1><p class="t-bodyMedium c-variant w-regular">${ui.proposed()} and * mark states awaiting approval.</p></header>`,
+  part('foundations', 'Foundations', FOUND),
+  part('components', 'Components', COMP),
+  part('patterns', 'Patterns', PATT),
 ].join('');
 
 // Twins: say when two roles share a hex, so nobody swaps them.
 document.querySelectorAll('[data-twin]').forEach((el) => {
   const t = el.dataset.twin; const v = val(t);
   const twins = [...new Set(ALL)].filter((x) => x !== t && val(x) === v).map((x) => x.split('-')[1]);
-  if (twins.length) el.textContent = `Same hex as ${twins.join(', ')}`; else el.remove();
+  if (twins.length) el.textContent = `Same hex: ${twins.join(', ')}`; else el.remove();
 });
 
 // Nav, grouped, with scroll-spy.
