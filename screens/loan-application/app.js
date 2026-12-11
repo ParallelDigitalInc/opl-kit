@@ -31,8 +31,9 @@ const ALL = ['sidbi', 'citi', 'bob', 'sbi', 'axis'];
 // Loan amount (Nehal, 11 Dec review): after Apply now the user picks how much to ask for, up to the offer limit
 // ("approved for ₹10 Lakh but needs ₹5 Lakh"). S.amount is the draft on the amount page; S.asked is what was sent.
 const AMT = { min: 1e5, step: 5e4 };
-// The amount sheet serves two places: Offers (S.amtFor 'offers', every lender, sets S.need, "your amount") and the
-// apply flow ('apply', the lenders being applied to). Sanchari, 11 Dec: compare at the amount you need, not at maximums.
+// The amount sheet serves three places: Offers (S.amtFor 'offers', every lender, sets S.need, "your amount"), the step
+// before Compare ('compare', the lenders being compared; Shreya: ask before comparing so it's never asked again), and
+// the apply flow ('apply', the lenders being applied to). Sanchari, 11 Dec: compare at the amount you need, not at maximums.
 const scope = () => (S.amtFor === 'offers' ? ALL : S.applyTo);
 const amtMax = () => Math.max(...scope().map((id) => L[id].upto));
 const want = (id, n = S.amount) => Math.min(n, L[id].upto); // a lender is asked for no more than its limit
@@ -346,7 +347,7 @@ const lenderRows = (n) => S.applyTo.map((id) => lenderRow(id, n)).join('');
 // Cut as repeats: the limit line (the slider's end says it), the Lakh echo, the pen, rate and fee, the KFS note.
 // The EMI comes back as one card per lender (second round).
 function amountSheet() {
-  const max = amtMax(); const n = S.amount; const offers = S.amtFor === 'offers';
+  const max = amtMax(); const n = S.amount; const offers = S.amtFor === 'offers'; const toCompare = S.amtFor === 'compare';
   return `<div class="sheet__sky" aria-hidden="true"></div>
     <div class="sheet__grab sheet__grab--sky"></div>
     <div class="apply__head"><h2 class="sheet__title sheet__title--sm">How much do you need?</h2></div>
@@ -357,7 +358,7 @@ function amountSheet() {
       <div class="range__ends"><span class="meta">${lakh(AMT.min)}</span><span class="meta">${lakh(max)}</span></div>
     </div>
     ${offers ? `<p class="amt__elig" id="amt-elig">${eligLine(clampAmt(n))}</p>` : `<div class="lenders" id="amt-est" aria-live="off">${lenderRows(clampAmt(n))}</div>`}
-    <div class="sheet__actions">${btn(offers ? 'Show offers' : 'Continue', 'amount-next', { iconRight: offers ? null : 'alt-arrow-right', disabled: !!S.amtErr, attrs: { id: 'amt-next' } })}${ui.button(offers && S.need ? { label: 'Clear amount', variant: 'ghost', size: 'md', attrs: { 'data-act': 'need-clear' } } : { label: 'Cancel', variant: 'ghost', size: 'md', attrs: { 'data-act': 'close-sheet' } })}</div>`;
+    <div class="sheet__actions">${btn(offers ? 'Show offers' : toCompare ? 'Compare loans' : 'Continue', 'amount-next', { iconRight: offers ? null : 'alt-arrow-right', disabled: !!S.amtErr, attrs: { id: 'amt-next' } })}${ui.button(offers && S.need ? { label: 'Clear amount', variant: 'ghost', size: 'md', attrs: { 'data-act': 'need-clear' } } : { label: 'Cancel', variant: 'ghost', size: 'md', attrs: { 'data-act': 'close-sheet' } })}</div>`;
 }
 // Updates in place while dragging or typing, so the slider keeps its grip and the field keeps focus.
 function paintAmount({ typing = false } = {}) {
@@ -735,7 +736,11 @@ app.addEventListener('click', (e) => {
     case 'compare-add': app.querySelector('.section--after-picks')?.scrollIntoView({ behavior: reduced ? 'auto' : 'smooth' }); break;
     case 'cat': S.cats.has(id) ? S.cats.delete(id) : S.cats.add(id); render(false); break;
     case 'clear-compare': S.compare.clear(); render(false); break;
-    case 'go-compare': S.picked = new Set(S.compare); go('compare'); break;
+    // Compare asks for the amount first when it isn't set, scoped to the lenders being compared, so Compare and Apply
+    // both run at it and nobody chooses it twice.
+    case 'go-compare': S.picked = new Set(S.compare);
+      if (S.need) go('compare'); else { S.applyTo = [...S.compare]; S.amtFor = 'compare'; startAmount(); openSheet('amount'); }
+      break;
     case 'uncompare': S.compare.delete(id); S.picked.delete(id); if (S.compare.size < 2) back(); else render(false); break;
     case 'pick': S.picked.has(id) ? S.picked.delete(id) : S.picked.add(id); render(false); break;
     case 'diff': S.diffOnly = !S.diffOnly; render(false); break;
@@ -745,6 +750,7 @@ app.addEventListener('click', (e) => {
     case 'need-clear': closeSheet(() => { S.need = null; render(false); }); break;
     case 'amount-next': if (S.amtErr) break;
       if (S.amtFor === 'offers') { closeSheet(() => { S.need = S.amount; render(false); }); break; }
+      if (S.amtFor === 'compare') { closeSheet(() => { S.need = S.amount; go('compare'); }); break; }
       S.need = S.amount; S.consent = false; S.sheet = 'proceed'; S.swap = true; render(false); break; // same sheet, next step
     case 'amount-back': S.amount = Math.min(S.amount, amtMax()); S.sheet = 'amount'; S.swap = true; render(false); break; // back a step, the amount kept
     case 'consent': e.preventDefault(); S.consent = !S.consent; render(false); break;
