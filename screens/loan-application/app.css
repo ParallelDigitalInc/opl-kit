@@ -331,14 +331,28 @@ img.logo { background: var(--colorScheme-surface); outline: 1px solid var(--colo
 .amt__help { min-height: 16px; margin-top: calc(var(--spacing-s8) * -1); text-align: center; font: var(--textTheme-bodySmall); font-weight: 500; color: var(--colorScheme-error); }
 .amt__slide { display: flex; flex-direction: column; gap: var(--spacing-s8); }
 .range__ends { display: flex; justify-content: space-between; }
-/* Amount nudge above the filters while unset, in the VD: the ruled cloud panel (.skypanel), a Stack Sans Light
-   question, and a white pill raised like the header buttons on the sky. One button; it presses as a whole. */
-.nudge { flex-direction: row; align-items: center; justify-content: space-between; gap: var(--spacing-s12); width: 100%; text-align: left; cursor: pointer; box-shadow: inset 0 0 0 1px var(--colorScheme-outlineVariant); transition: transform var(--motion-fast) var(--motion-ease); }
+/* Amount nudge above the filters while unset. Shared: one button, the copy and hierarchy Shreya liked. */
+.nudge { position: relative; display: flex; flex-direction: row; align-items: center; justify-content: space-between; gap: var(--spacing-s12); width: 100%; text-align: left; cursor: pointer; border-radius: var(--radius-lg); box-shadow: inset 0 0 0 1px var(--colorScheme-outlineVariant); transition: transform var(--motion-fast) var(--motion-ease); }
 .nudge:active { transform: scale(.985); }
 .nudge__text { display: flex; flex-direction: column; gap: var(--spacing-s2); min-width: 0; }
 .nudge__t { font: var(--textTheme-titleLarge); font-weight: 300; color: var(--colorScheme-onSurface); }
 .nudge__s { font: var(--textTheme-bodySmall); font-weight: 400; color: var(--colorScheme-onSurface); }
+/* A · refined (Figma 57:996): primaryContainer, a Solar arrow in a 24px raised dot, the money bag bleeding at the corner */
+.nudge--a { padding: var(--spacing-s16); overflow: hidden; background: var(--colorScheme-primaryContainer); }
+.nudge--a .nudge__text { max-width: calc(100% - 80px); }
+.nudge--a .nudge__t { white-space: nowrap; }
+.nudge--a .nudge__s { color: var(--colorScheme-onSurfaceVariant); }
+.nudge__row { display: flex; align-items: center; gap: var(--spacing-s8); }
+.nudge__go { flex: none; width: 24px; height: 24px; border-radius: var(--radius-full); display: grid; place-items: center; background: var(--colorScheme-surface); color: var(--colorScheme-onSurface); box-shadow: var(--elevation-level1); }
+.nudge__art { position: absolute; right: var(--spacing-s10); bottom: calc(var(--spacing-s4) * -1); width: 88px; height: auto; pointer-events: none; }
+/* B · sky + button (Figma 57:1191): the ruled cloud panel and a white pill raised like the header buttons */
+.nudge--b { padding: var(--spacing-s16) var(--spacing-s12) var(--spacing-s16) var(--spacing-s16); }
 .nudge__btn { flex: none; display: inline-flex; align-items: center; height: 36px; padding: 0 var(--spacing-s16); border-radius: var(--radius-full); background: var(--colorScheme-surface); box-shadow: inset 0 0 0 1px var(--colorScheme-outlineVariant), var(--shadow-iconButton); font: var(--textTheme-labelLarge); font-weight: 500; color: var(--colorScheme-onSurface); }
+/* Presenter switch for the nudge options */
+.jump__label { margin-top: var(--spacing-s16); }
+.jump__opts { display: flex; flex-direction: column; gap: var(--spacing-s4); }
+.jump__opts button { text-align: left; font: var(--textTheme-bodySmall); font-weight: 400; color: var(--colorScheme-onSurfaceVariant); }
+.jump__opts button[aria-pressed="true"] { color: var(--appColors-link); font-weight: 500; }
 /* "Your amount" chip, first in the sort-and-filter row: the row's own chip treatment (white + hairline, soft blue once set) */
 .chiprow .chip--amount[aria-pressed="true"] .icon { color: var(--colorScheme-onPrimaryContainer); }
 .device .is-short { color: var(--appColors-onWarningContainer); }

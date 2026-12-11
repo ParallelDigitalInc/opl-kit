@@ -192,10 +192,23 @@ function offerCard(id) {
 }
 // "Your amount" is the first chip of the Figma sort-and-filter row (Shreya chose it over a card bar and a heading
 // pill; ref Tripadvisor's dates chip). White with a hairline until set, then soft blue like any chosen chip.
-// Unset, a nudge sits above the filters (Shreya: "a nudge… above filters"; the info-banner look was "the VD that's
-// bad"). Drawn in the VD instead: the ruled sky-and-cloud panel, a Stack Sans Light question, and a white raised pill
-// like the header buttons on the sky. The whole nudge is one button. Once set, the chip takes over.
-const amountNudge = () => `<button type="button" class="nudge skypanel" data-act="need"><span class="nudge__text"><span class="nudge__t">How much do you need?</span><span class="nudge__s">See your EMI with each lender</span></span><span class="nudge__btn">Set amount</span></button>`;
+// Unset, a nudge sits above the filters (Shreya: "a nudge… above filters"). Two options stay switchable from the
+// presenter panel until one is ruled (Shreya, 11 Dec: "keep options for now"); both share the copy and hierarchy she
+// liked: "How much do you need?" over "See your EMI with each lender". The whole nudge is one button.
+//   A · refined (Figma Hand-Offs 57:996): her composition on primaryContainer, a Solar arrow in a raised dot, her money bag.
+//   B · sky + button (57:1191): the ruled cloud panel and a white raised "Set amount" pill.
+const NUDGE_OPTS = ['a', 'b'];
+let nudgeOpt = new URLSearchParams(location.search).get('nudge') || localStorage.getItem('opl-nudge') || 'a';
+if (!NUDGE_OPTS.includes(nudgeOpt)) nudgeOpt = 'a';
+const amountNudge = () => (nudgeOpt === 'a'
+  ? `<button type="button" class="nudge nudge--a" data-act="need"><span class="nudge__text"><span class="nudge__row"><span class="nudge__t">How much do you need?</span><span class="nudge__go" aria-hidden="true">${icon('alt-arrow-right', 16)}</span></span><span class="nudge__s">See your EMI with each lender</span></span><img class="nudge__art" src="img/money-bag.png" alt=""></button>`
+  : `<button type="button" class="nudge nudge--b skypanel" data-act="need"><span class="nudge__text"><span class="nudge__t">How much do you need?</span><span class="nudge__s">See your EMI with each lender</span></span><span class="nudge__btn">Set amount</span></button>`);
+function setNudge(opt) {
+  nudgeOpt = opt; localStorage.setItem('opl-nudge', opt);
+  document.querySelectorAll('[data-nudge]').forEach((b) => b.setAttribute('aria-pressed', String(b.dataset.nudge === opt)));
+  if (S.route === 'offers') render(false);
+}
+document.addEventListener('click', (e) => { const b = e.target.closest('[data-nudge]'); if (b) setNudge(b.dataset.nudge); });
 const amountChip = () => `<button type="button" class="chip chip--amount" data-static data-act="need" aria-pressed="${S.need ? 'true' : 'false'}" aria-label="${S.need ? `Your amount, ${lakh(S.need)}. Change it` : 'Set the amount you need'}">${icon('hand-money', 16)}<span>${S.need ? lakh(S.need) : 'Set amount'}</span></button>`;
 const byFit = (ids) => (S.need ? [...ids].sort((x, y) => (L[x].upto < S.need) - (L[y].upto < S.need)) : ids); // lenders that can't lend it go last
 
@@ -773,4 +786,5 @@ mountStates([
   { id: 'error', label: 'Error', proposed: true }, { id: 'offline', label: 'Offline', proposed: true },
 ], (st) => { S.ui = st; if (prevRoute) render(false); });
 
+setNudge(nudgeOpt);
 if (location.hash.slice(1) && PRESETS[location.hash.slice(1)]) fromHash(); else render();
