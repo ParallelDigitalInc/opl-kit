@@ -518,7 +518,7 @@ img.logo { background: var(--colorScheme-surface); outline: 1px solid var(--colo
 /* ---------------- Subsidies (11 Dec) ----------------
    Measured from Figma "Subsidies home" 596:10010, snapped to kit tokens: two weights, card radius 20,
    13px text to bodyMedium 14. The sky and the glass Mitra are the shared ones. */
-.sub-hero { text-align: center; padding: var(--spacing-s12) var(--spacing-s20) 0; }
+.sub-hero { text-align: center; padding: var(--spacing-s40) var(--spacing-s20) 0; } /* breathing room under the header (Shreya, 11 Dec): 40 (was 12) */
 .sub-hero__lbl { font: var(--textTheme-bodyLarge); font-weight: 500; color: var(--colorScheme-onSurfaceVariant); }
 .sub-hero__fig { font: var(--textTheme-displayMedium); font-weight: 300; color: var(--colorScheme-onSurface); margin-top: var(--spacing-s8); letter-spacing: -0.01em; }
 .sub-bens { display: flex; flex-wrap: wrap; justify-content: center; gap: var(--spacing-s12); padding: var(--spacing-s24) var(--spacing-s32) 0; }
@@ -573,8 +573,10 @@ img.logo { background: var(--colorScheme-surface); outline: 1px solid var(--colo
 @keyframes sub-pop { 0% { transform: scale(.6); opacity: 0; } 70% { transform: scale(1.08); opacity: 1; } 100% { transform: scale(1); } }
 @keyframes sub-float { 0%, 100% { transform: translateY(0); } 50% { transform: translateY(-4px); } }
 @keyframes sub-in { from { opacity: 0; transform: scale(.97); } to { opacity: 1; transform: none; } }
-.sub:not(.is-still) .sub-hero__lbl { animation: sub-rise 420ms var(--motion-ease) 80ms both; }
-.sub:not(.is-still) .sub-hero__fig { animation: sub-rise 480ms var(--motion-ease) 140ms both; }
+@keyframes sub-lift { from { transform: translateY(8px); } to { transform: none; } }
+/* the hero text only rises, never starts transparent: a throttled or frozen animation can't leave it invisible */
+.sub:not(.is-still) .sub-hero__lbl { animation: sub-lift 420ms var(--motion-ease) 80ms both; }
+.sub:not(.is-still) .sub-hero__fig { animation: sub-lift 480ms var(--motion-ease) 140ms both; }
 .sub:not(.is-still) .sub-ben { animation: sub-rise 420ms var(--motion-ease) calc(260ms + var(--i) * 70ms) both; }
 .sub:not(.is-still) .sub-ben__n { animation: sub-pop 420ms var(--motion-ease) calc(520ms + var(--i) * 70ms) both; }
 .sub:not(.is-still) .sub-key { animation: sub-rise 420ms var(--motion-ease) 420ms both; }
