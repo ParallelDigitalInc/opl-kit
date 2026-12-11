@@ -53,6 +53,7 @@ A feedback loop that turns each review round into rules, so the same note never 
 
 | Date | Source | Where | Signal | Read | Class | Promoted |
 |---|---|---|---|---|---|---|
+| 11 Dec | Shreya | loan stepper (Track, detail timeline) | "these colors aren't working well… The warning tag color is still ok, but this is too dark-ish" | status nodes follow the tag scheme: light container fill, dark mark, faint ring. Never 30%+ mixes of the strong status colour, which read muddy. Progress lines are softened too (success at 55%) | rule | LEARNING.md |
 | 8 Dec | Shreya | process | "Ten rulings: yes, with exceptions" | defaults accepted | rule | DESIGN.md §3 |
 | 8 Dec | Dishika | 229:9185 | BMR visibility options differ from everything else | product rule | client | DESIGN.md §4 |
 | 8 Dec | Dishika | 219:1676 | "page feels too heavy" | expandable sections | client | DESIGN.md §4 |
