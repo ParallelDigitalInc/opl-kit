@@ -529,11 +529,11 @@ img.logo { background: var(--colorScheme-surface); outline: 1px solid var(--colo
   transition: transform var(--motion-fast) var(--motion-ease), box-shadow var(--motion-base) var(--motion-ease); }
 .sub-ben > .icon:first-child { color: var(--colorScheme-onSurface); }
 /* Icon colour only (Shreya, 11 Dec: "Color on the icon should do"); the same benefit colour code as the scheme detail
-   tiles: Capital blue, Interest green, Other amber. Solar Linear draws in currentColor strokes, so only strokes change.
-   Contrast on the white pill: primary 3.9:1, success 5.3:1, warning 3.4:1 (graphics need 3:1). */
+   tiles: Capital blue, Interest green, Other purple (highlight). Solar Linear draws in currentColor strokes, so only strokes change.
+   Contrast on the white pill: primary 3.9:1, success 5.3:1, highlight 4.9:1 (graphics need 3:1). */
 .sub-ben[data-id="Capital"] > .icon:first-child { color: var(--colorScheme-primary); }
 .sub-ben[data-id="Interest"] > .icon:first-child { color: var(--appColors-success); }
-.sub-ben[data-id="Other benefits"] > .icon:first-child { color: var(--appColors-warning); }
+.sub-ben[data-id="Other benefits"] > .icon:first-child { color: var(--appColors-highlight); } /* purple, Shreya's call (11 Dec) */
 .sub-ben > .icon:last-child { width: 16px; height: 16px; color: var(--colorScheme-onSurfaceVariant); transition: transform var(--motion-base) var(--motion-ease); }
 .sub-ben:active { transform: scale(.96); }
 @media (hover: hover) { .sub-ben:hover { box-shadow: inset 0 0 0 1px var(--colorScheme-outline), var(--elevation-level2); } .sub-ben:hover > .icon:last-child { transform: translateX(2px); } }
