@@ -176,7 +176,7 @@ const confetti = () => `<div class="confetti" aria-hidden="true">${[[18, 22, -20
 const hero = (inner) => `<div class="hero">${confetti()}<div class="hero__ring"><div class="hero__core">${inner}<span class="hero__tick">${icon('check-circle', 16)}</span></div></div></div>`;
 const kv = (pairs) => pairs.map(([a, b]) => `<div class="kv"><span>${a}</span><b>${b}</b></div>`).join('');
 const sk = (w, h = 12, c = '') => `<span class="sk ${c}" style="width:${w};height:${h}px"></span>`;
-const hdr = ({ title, lender, sub, actions = help(), plain = false }) => `<header class="hdr ${plain ? 'hdr--plain' : 'on-sky'}">${backBtn()}${lender
+const hdr = ({ title, lender, sub, actions = help(), plain = false, compact = false }) => `<header class="hdr ${plain ? 'hdr--plain' : 'on-sky'} ${compact ? 'hdr--compact' : ''}">${backBtn()}${lender
   ? `<div class="hdr__lender">${logo(lender, 'md')}<div><b>${L[lender].name}</b><span>${L[lender].type}</span></div></div>`
   : `<div class="grow" style="min-width:0"><h1 class="hdr__title">${title}</h1>${sub ? `<span class="hdr__sub">${sub}</span>` : ''}</div>`}${actions}</header>`;
 
@@ -558,12 +558,12 @@ const page = (n, inner, id = 'citi') => `<div class="page" data-page="${n}"><div
 SCREENS['kfs-doc'] = () => {
   const d = S.docFor || 'citi'; const O = OFFER[d]; const nm = L[d].name;
   const ro = (d === 'citi' ? S.citi : S.sidbi) !== 'kfs';
-  if (!S.kfsReady && !ro) return `<section class="screen">${status()}${hdr({ title: `${nm} Key Fact Statement`, sub: 'Accept by 13 Dec', plain: true, actions: '' })}<div class="wait" style="top:112px"><div class="wait__mid"><span class="wait__icon">${icon('document-text', 28)}</span><h1>Getting your KFS</h1><p>Fetching it from ${nm}. This can take a few seconds.</p></div></div></section>`;
+  if (!S.kfsReady && !ro) return `<section class="screen">${status()}${hdr({ title: 'Key Fact Statement', sub: `${nm} · Accept by 13 Dec`, plain: true, compact: true, actions: '' })}<div class="wait" style="top:112px"><div class="wait__mid"><span class="wait__icon">${icon('document-text', 28)}</span><h1>Getting your KFS</h1><p>Fetching it from ${nm}. This can take a few seconds.</p></div></div></section>`;
   const tbl = (r) => `<table>${r.map((x, i) => `<tr><td>${i + 1}</td><td>${x[0]}</td><td>${x[1]}</td></tr>`).join('')}</table>`;
   const sched = (a, b) => `<table><tr><td>#</td><td>EMI</td><td>Principal</td><td>Interest</td><td>Balance</td></tr>${schedule(a, b, O).map((r) => `<tr>${r.map((x) => `<td>${x}</td>`).join('')}</tr>`).join('')}</table>`;
   return `
   <section class="screen ${S.back ? 'is-back' : ''}">
-    ${status()}${hdr({ title: `${nm} Key Fact Statement`, sub: ro ? 'Accepted on 11 Dec' : 'Accept by 13 Dec', plain: true, actions: hbtn('download-minimalistic', 'Download KFS', 'noop') })}
+    ${status()}${hdr({ title: 'Key Fact Statement', sub: `${nm} · ${ro ? 'Accepted on 11 Dec' : 'Accept by 13 Dec'}`, plain: true, compact: true, actions: hbtn('download-minimalistic', 'Download KFS', 'noop') })}
     <div class="body" id="docbody">
       <div class="doc">
         ${page(1, `<h3>Key Fact Statement</h3><p>Loan no. ${DOCS[d].no} · Issued 11 Dec 2026 · Valid till 13 Dec 2026</p><h4>Part 1 · Interest rate and fees/charges</h4>${tbl(kfsRows(d))}<p>APR is the yearly cost of credit to the borrower, including the interest rate and all fees and charges.</p>`, d)}

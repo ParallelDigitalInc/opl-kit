@@ -75,6 +75,10 @@ body { background: var(--colorScheme-surfaceContainer); }
 .hbtn { flex: none; width: 44px; height: 44px; border-radius: var(--radius-full); display: grid; place-items: center; background: var(--colorScheme-surface); color: var(--colorScheme-onSurface); box-shadow: inset 0 0 0 1px var(--colorScheme-outlineVariant), var(--shadow-iconButton); transition: transform var(--motion-fast) var(--motion-ease); }
 .hbtn:active, .hdr__back:active { transform: scale(.94); }
 .hdr--plain { box-shadow: 0 1px 0 var(--colorScheme-outlineVariant); }
+/* Document headers (KFS) are compact (Shreya: "make this smaller, it's huge"): one-line 16px title, the lender in the subtitle */
+.hdr--compact { min-height: 56px; padding-top: var(--spacing-s8); padding-bottom: var(--spacing-s8); }
+.hdr--compact .hdr__title { font: var(--textTheme-titleLarge); font-weight: 300; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+.hdr--compact .hbtn { width: 40px; height: 40px; }
 
 /* Sky: Loans overview geometry (137:9669: 411px skyHero, clouds at 242/30 460w and −110/162 292w), lighter than the 600px
    Offers sky. Fades to white as the page scrolls (--fade, set in app.js); the clouds drift slowly one way, left to right (Shreya, 11 Dec: "it's a sky"). */
