@@ -190,10 +190,9 @@ function offerCard(id) {
     <div class="lcard__acts">${ui.check({ label: 'Compare', checked: on, attrs: { 'data-act': 'compare', 'data-id': id } })}${ui.button({ label: 'Apply now', variant: 'secondary', size: 'sm', iconRight: 'alt-arrow-right', attrs: { 'data-act': 'apply-one', 'data-id': id } })}</div>
   </article>`;
 }
-// "Your amount" lives in the heading as a tappable pill, not as an extra card (Shreya: the card bar "looks tacky").
-// Refs: Booking, Trip.com (search context in the heading, tap to edit), Natural AI (the query as a sentence with pills).
-// Unset, the pill reads "any amount" in soft blue with one quiet hint; it opens the amount sheet either way.
-const amountToken = () => `<button type="button" class="atoken ${S.need ? '' : 'atoken--empty'}" data-act="need" aria-label="${S.need ? `Your amount, ${lakh(S.need)}. Change it` : 'Set the amount you need'}">${S.need ? lakh(S.need) : 'any amount'}${icon('alt-arrow-down', 16)}</button>`;
+// "Your amount" is the first chip of the Figma sort-and-filter row (Shreya chose it over a card bar and a heading
+// pill; ref Tripadvisor's dates chip). White with a hairline until set, then soft blue like any chosen chip.
+const amountChip = () => `<button type="button" class="chip chip--amount" data-static data-act="need" aria-pressed="${S.need ? 'true' : 'false'}" aria-label="${S.need ? `Your amount, ${lakh(S.need)}. Change it` : 'Set the amount you need'}">${icon('hand-money', 16)}<span>${S.need ? lakh(S.need) : 'Set amount'}</span></button>`;
 const byFit = (ids) => (S.need ? [...ids].sort((x, y) => (L[x].upto < S.need) - (L[y].upto < S.need)) : ids); // lenders that can't lend it go last
 
 
@@ -249,12 +248,12 @@ SCREENS.offers = () => `
     ${sky()}${status()}
     ${hdr({ title: 'Loan offers', actions: hbtn('bell', 'Notifications') + help() })}
     <div class="body on-sky">
-      <h2 class="section__title section__title--page picks__title">Top 3 picks for ${amountToken()}</h2>
-      ${S.need ? '' : '<p class="picks__hint">Set your amount to see your real EMI with each lender</p>'}
+      <h2 class="section__title section__title--page">Top 3 picks</h2>
       <div class="picks">${PICKS.map(offerCard).join('')}</div>
       <div class="section section--after-picks">
         <h2 class="section__title section__title--page">All offers (${ALL.length})</h2>
         <div class="chiprow" aria-label="Sort and filter">
+          ${amountChip()}
           <button type="button" class="chip" data-static data-act="noop">${icon('tuning-2', 16)}<span>Filters</span></button>
           <button type="button" class="chip" data-static data-act="noop" aria-haspopup="listbox">${icon('sort', 16)}<span>Lowest interest</span>${icon('alt-arrow-down', 16)}</button>
           <span class="chiprow__div" aria-hidden="true"></span>

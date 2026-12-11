@@ -331,15 +331,8 @@ img.logo { background: var(--colorScheme-surface); outline: 1px solid var(--colo
 .amt__help { min-height: 16px; margin-top: calc(var(--spacing-s8) * -1); text-align: center; font: var(--textTheme-bodySmall); font-weight: 500; color: var(--colorScheme-error); }
 .amt__slide { display: flex; flex-direction: column; gap: var(--spacing-s8); }
 .range__ends { display: flex; justify-content: space-between; }
-/* "Your amount" pill in the Top picks heading (Sanchari, 11 Dec; Shreya: no card bar). Same type as the heading,
-   on a white pill with a hairline; soft blue while unset so it reads as the thing to tap first. */
-.picks__title { display: flex; align-items: center; flex-wrap: wrap; gap: var(--spacing-s8); }
-.atoken { display: inline-flex; align-items: center; gap: var(--spacing-s4); height: 36px; padding: 0 var(--spacing-s10) 0 var(--spacing-s12); border-radius: var(--radius-full); background: var(--colorScheme-surface); box-shadow: inset 0 0 0 1px var(--colorScheme-outlineVariant), var(--elevation-level1); font: var(--textTheme-headlineSmall); font-weight: 300; color: var(--colorScheme-onSurface); transition: transform var(--motion-fast) var(--motion-ease), background-color var(--motion-base) var(--motion-ease); }
-.atoken .icon { color: var(--colorScheme-onSurfaceVariant); }
-.atoken:active { transform: scale(.96); }
-.atoken--empty { background: var(--colorScheme-primaryContainer); color: var(--colorScheme-onPrimaryContainer); box-shadow: inset 0 0 0 1px color-mix(in srgb, var(--colorScheme-primary) 24%, transparent); }
-.atoken--empty .icon { color: var(--colorScheme-onPrimaryContainer); }
-.picks__hint { padding: 0 var(--spacing-s20); margin-top: var(--spacing-s4); font: var(--textTheme-bodySmall); font-weight: 400; color: var(--colorScheme-onSurfaceVariant); }
+/* "Your amount" chip, first in the sort-and-filter row: the row's own chip treatment (white + hairline, soft blue once set) */
+.chiprow .chip--amount[aria-pressed="true"] .icon { color: var(--colorScheme-onPrimaryContainer); }
 .device .is-short { color: var(--appColors-onWarningContainer); }
 .amt__elig { text-align: center; font: var(--textTheme-bodySmall); font-weight: 400; color: var(--colorScheme-onSurfaceVariant); }
 /* The lender list sits under the slider with the same rows as the confirm step */
