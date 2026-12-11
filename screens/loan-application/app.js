@@ -289,17 +289,19 @@ SCREENS.compare = () => {
 const figW = (v) => `${Math.max((v.match(/\d/g) || []).length, 1) + (v.match(/,/g) || []).length * 0.4 + 0.1}ch`; // commas are narrow
 function startAmount() { S.amount = amtMax(); S.amtLast = S.amount; S.amtErr = ''; }
 const pctOf = (n) => ((clampAmt(n) - AMT.min) / (amtMax() - AMT.min)) * 100;
-// EMI per lender, the payoff of asking for less (Zopa, Shopee). Logos only when there is more than one lender;
-// a lender whose limit is below the ask shows the amount its EMI is worked out on.
-function estLine(n) {
-  const many = S.applyTo.length > 1;
+// One card per lender with the EMI it would charge, the payoff of asking for less (Shreya: "I liked the two cards").
+// Side by side for 2–3 lenders; one lender gets a single row card. A lender whose limit is below the ask shows
+// the amount its EMI is worked out on.
+function estCards(n) {
   return S.applyTo.map((id) => {
     const l = L[id]; const a = want(id, n);
-    return `<span class="est__item">${many ? logo(id, 'xs') : ''}<span class="est__emi">${inr(emiOf(a, l.rate, l.tenure))}<small>/mo</small></span>${n > l.upto ? `<span class="meta">at ${lakh(l.upto)}</span>` : ''}</span>`;
+    return `<div class="est__card"><div class="est__who">${logo(id, 'sm')}<span class="est__name">${l.name}</span></div>
+      <div class="est__fig"><p class="lbl">Est. EMI</p><p class="est__emi">${inr(emiOf(a, l.rate, l.tenure))}<small>/mo</small></p>${n > l.upto ? `<p class="meta">at ${lakh(l.upto)}, its limit</p>` : ''}</div></div>`;
   }).join('');
 }
 // Minimal pass (Shreya, 11 Dec: "a bit minimal… centre align"): the question, the figure, the slider, the EMI, the action.
 // Cut as repeats: the limit line (the slider's end says it), the Lakh echo, the pen, rate and fee, the KFS note.
+// The EMI comes back as one card per lender (second round).
 function amountSheet() {
   const max = amtMax(); const n = S.amount;
   return `<div class="sheet__sky" aria-hidden="true"></div>
@@ -311,7 +313,7 @@ function amountSheet() {
       <input type="range" id="amt-range" class="range" min="${AMT.min}" max="${max}" step="${AMT.step}" value="${clampAmt(n)}" style="--p:${pctOf(n)}%" aria-label="Loan amount" aria-valuetext="${lakh(clampAmt(n))}">
       <div class="range__ends"><span class="meta">${lakh(AMT.min)}</span><span class="meta">${lakh(max)}</span></div>
     </div>
-    <div class="est"><p class="lbl">Estimated EMI</p><div class="est__line" id="amt-est">${estLine(clampAmt(n))}</div></div>
+    <div class="est ${['', 'est--one', '', 'est--three'][S.applyTo.length] || ''}" id="amt-est" style="--n:${S.applyTo.length}">${estCards(clampAmt(n))}</div>
     <div class="sheet__actions">${btn('Continue', 'amount-next', { iconRight: 'alt-arrow-right', disabled: !!S.amtErr, attrs: { id: 'amt-next' } })}${ui.button({ label: 'Cancel', variant: 'ghost', size: 'md', attrs: { 'data-act': 'close-sheet' } })}</div>`;
 }
 // Updates in place while dragging or typing, so the slider keeps its grip and the field keeps focus.
@@ -321,7 +323,7 @@ function paintAmount({ typing = false } = {}) {
   if (inp) { if (!typing) inp.value = digits(n); inp.style.width = figW(inp.value); }
   if (rng) { rng.value = c; rng.style.setProperty('--p', `${pctOf(c)}%`); rng.setAttribute('aria-valuetext', lakh(c)); }
   const help = app.querySelector('#amt-help'); if (help) help.textContent = S.amtErr;
-  const est = app.querySelector('#amt-est'); if (est) est.innerHTML = estLine(c);
+  const est = app.querySelector('#amt-est'); if (est) est.innerHTML = estCards(c);
   const next = app.querySelector('#amt-next'); if (next) next.disabled = !!S.amtErr;
 }
 app.addEventListener('input', (e) => {

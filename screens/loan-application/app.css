@@ -328,12 +328,22 @@ img.logo { background: var(--colorScheme-surface); outline: 1px solid var(--colo
 .amt__help { min-height: 16px; margin-top: calc(var(--spacing-s8) * -1); text-align: center; font: var(--textTheme-bodySmall); font-weight: 500; color: var(--colorScheme-error); }
 .amt__slide { display: flex; flex-direction: column; gap: var(--spacing-s8); }
 .range__ends { display: flex; justify-content: space-between; }
-.est { display: flex; flex-direction: column; align-items: center; gap: var(--spacing-s4); margin: var(--spacing-s8) 0; }
-.est__line { display: flex; justify-content: center; flex-wrap: wrap; gap: var(--spacing-s8) var(--spacing-s24); }
-.est__item { display: inline-flex; align-items: center; gap: var(--spacing-s6); }
+.est { display: grid; grid-template-columns: repeat(var(--n, 1), minmax(0, 1fr)); gap: var(--spacing-s12); margin-top: var(--spacing-s8); }
+.est__card { display: flex; flex-direction: column; gap: var(--spacing-s12); padding: var(--spacing-s16); background: var(--colorScheme-surface); border-radius: var(--radius-card); box-shadow: inset 0 0 0 1px var(--colorScheme-outlineVariant), var(--elevation-level1); }
+.est__who { display: flex; align-items: center; gap: var(--spacing-s10); min-width: 0; }
+.est__name { font: var(--textTheme-titleLarge); font-weight: 300; color: var(--colorScheme-onSurface); }
+.est__fig { display: flex; flex-direction: column; gap: var(--spacing-s2); padding-top: var(--spacing-s12); border-top: 1px solid var(--colorScheme-surfaceContainer); }
 .est__emi { font: var(--textTheme-titleMedium); font-weight: 500; color: var(--colorScheme-onSurface); white-space: nowrap; }
 .est__emi small { font: var(--textTheme-bodySmall); font-weight: 400; color: var(--colorScheme-onSurfaceVariant); }
-.logo--xs { width: 20px; height: 20px; }
+/* Two or three lenders: logo above the name, EMIs lined up along the bottom */
+.est:not(.est--one) .est__who { flex-direction: column; align-items: flex-start; gap: var(--spacing-s8); }
+.est:not(.est--one) .est__fig { margin-top: auto; }
+.est--three { gap: var(--spacing-s8); }
+.est--three .est__card { padding: var(--spacing-s12); }
+.est--three .est__name { font: var(--textTheme-bodyMedium); font-weight: 500; }
+/* One lender: a single row card, the EMI on the right */
+.est--one .est__card { flex-direction: row; align-items: center; justify-content: space-between; }
+.est--one .est__fig { padding-top: 0; border-top: 0; align-items: flex-end; text-align: right; }
 .sheet.is-swap > * { animation: fade-in var(--motion-base) var(--motion-ease); }
 
 .range { -webkit-appearance: none; appearance: none; display: block; width: 100%; height: 28px; margin: 0; background: transparent; cursor: pointer; touch-action: pan-y; }
