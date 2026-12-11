@@ -673,8 +673,13 @@ SCREENS.subsidies = () => {
       <div class="picks sub-picks ${S.subFiltered ? 'is-filtered' : ''}">${loading ? subCardSk() + subCardSk() : SUB.schemes.map((x, i) => subCard(x, i)).join('')}</div>
       <div class="section">
         <div class="sub-refine sub-reveal ${S.subSeen.has('refine') ? 'is-in' : ''}" data-reveal="refine"><div class="sub-refine__text"><h3>Refine your matches</h3><p>Answer a few questions to get more accurate subsidy matches</p>${btn('Try now', 'sub-refine', { size: 'sm', variant: 'secondary', iconRight: 'alt-arrow-right' })}</div><img class="sub-refine__art" src="img/sub/refine.png" alt=""></div>
-        <div class="sub-explore sub-reveal ${S.subSeen.has('explore') ? 'is-in' : ''}" data-reveal="explore"><img class="sub-explore__art" src="img/sub/explore.png" alt=""><h3>Planning a new unit in another state, or a new product line?</h3>${btn('Explore now', 'sub-explore', { size: 'sm', variant: 'secondary', iconRight: 'alt-arrow-right' })}</div>
-      </div>`;
+      </div>
+      <footer class="sub-foot sub-reveal ${S.subSeen.has('explore') ? 'is-in' : ''}" data-reveal="explore">
+        <h3>Planning a new unit in another state, or a new product line?</h3>
+        ${btn('Explore now', 'sub-explore', { size: 'sm', variant: 'secondary', iconRight: 'alt-arrow-right' })}
+        <div class="sub-foot__art" aria-hidden="true"><img src="img/sub/explore.png" alt=""></div>
+        <div class="sub-foot__ground"></div>
+      </footer>`;
   return `
   <section class="screen sub ${S.back ? 'is-back' : ''}">
     ${sky()}${status()}
