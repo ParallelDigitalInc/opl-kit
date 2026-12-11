@@ -34,11 +34,13 @@ When two sources disagree, the higher one wins. Flag the conflict in LEARNING.md
 
 ## 2. Standing taste rules (from Shreya's feedback)
 
+- **Two weights only (Shreya, 9 Dec).** Stack Sans Text is always Light. Manrope is Regular or Medium. No SemiBold or Bold anywhere, buttons and badges included. Show emphasis with size, colour and position, not weight.
 - **Hygiene and logic beat novelty.** Check the micro elements first, then the zoomed-out screen, then decide whether each element earns its place on this page.
 - **Remove before adding.** Boxed or tinted hierarchy passes "look worse". One bounded white card per object: hairline, no nested fills.
 - **Avatars are a photo/logo or initials on a brand accent.** Never plain white and never a shadow. Accents come only from the blue, navy and teal families, picked from the name so a business keeps the same colour everywhere. (Shreya, 8 Dec)
 - **Cards get a subtle stroke as well as the shadow.** Every white card has a 1px `outlineVariant` hairline inside the shape (`--stroke-card`) on top of `shadow-card`. Inset panels and flat rows get no stroke. (Shreya, 8 Dec)
 - **The sky always has clouds.** `.sky .sky--clouds`: the skyHero gradient with two static cloud layers in hard-light. Only on the hero, the profile card and the go-live rail. No drifting clouds, never the gradient alone. (Shreya, 8 Dec)
+- **Sky on listings, not on task screens (Shreya, 9 Dec).** The top sky and the sky-band trust footer belong to browse and listing pages: Finance Hub home, Loans overview and Loan offers ("it can be there on loan offers"), along with the sheets that open over them. Task screens deeper in, like Compare loans, sit on plain `surface` with Ghost header icons and no footer ("we don't need these blue blue patches on screens which're deep inside").
 - **Status colours are calm, not neon.** Success, warning, error and highlight alias the `palette/muted/*` steps in the Revised DS (updated in Figma, 8 Dec), not the Tailwind ramps. Strong roles stay 4.5:1 on white except warning (icons only), containers are near-white tints, text on fills is 7:1+. (Shreya, 8 Dec)
 - **The primary button gradient is barely there.** Navy #1E2A3F → #141B28 with a 10% top highlight (`gradients/primaryButton`, `effects/innerHighlight`, both updated in the Revised DS); the depth comes from the shadow, not a visible sheen. (Shreya, 8 Dec)
 - **Hygiene must not strip the signature.** The sky gradient and clouds with a white inner panel, light Stack Sans titles, 20px cards and depth on the navy primary button all survive every cleanup.
@@ -51,6 +53,8 @@ When two sources disagree, the higher one wins. Flag the conflict in LEARNING.md
 - **Hierarchy order:** where am I (page title) → navigation (tabs) → content. Section titles stay small; group by proximity.
 - **AI is subtle:** no background, and a clear rule for when it appears.
 - **One BMR representation everywhere.** BMR is the key trust marker. No "GST verified" in phase 1.
+- **Badge is not BMR.** The RANK BADGES mark on a logo is the business's badge; BMR is the "BMR 2" pill, as in the profile snippet (Business card · Connect 1306:118793). Never label the badge as BMR.
+- **Presence:** a green `appColors/success` dot (surface ring) on avatars marks an active profile, in message lists and the chat header.
 
 ---
 
