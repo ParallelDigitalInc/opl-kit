@@ -192,9 +192,10 @@ function offerCard(id) {
 }
 // "Your amount" is the first chip of the Figma sort-and-filter row (Shreya chose it over a card bar and a heading
 // pill; ref Tripadvisor's dates chip). White with a hairline until set, then soft blue like any chosen chip.
-// Unset, a nudge sits above the filters instead (Shreya: "a nudge… above filters"): the kit's info banner with the
-// hand-money mark, copy, then 'Set amount' underneath; the whole nudge is one button. Once set, the chip takes over.
-const amountNudge = () => `<button type="button" class="banner nudge" data-act="need">${icon('hand-money', 20)}<span class="banner__body"><span class="banner__title">Compare at your amount</span><span>See each lender’s EMI and fee for the amount you need.</span><span class="nudge__cta">Set amount${icon('alt-arrow-right', 16)}</span></span></button>`;
+// Unset, a nudge sits above the filters (Shreya: "a nudge… above filters"; the info-banner look was "the VD that's
+// bad"). Drawn in the VD instead: the ruled sky-and-cloud panel, a Stack Sans Light question, and a white raised pill
+// like the header buttons on the sky. The whole nudge is one button. Once set, the chip takes over.
+const amountNudge = () => `<button type="button" class="nudge skypanel" data-act="need"><span class="nudge__text"><span class="nudge__t">How much do you need?</span><span class="nudge__s">See your EMI with each lender</span></span><span class="nudge__btn">Set amount</span></button>`;
 const amountChip = () => `<button type="button" class="chip chip--amount" data-static data-act="need" aria-pressed="${S.need ? 'true' : 'false'}" aria-label="${S.need ? `Your amount, ${lakh(S.need)}. Change it` : 'Set the amount you need'}">${icon('hand-money', 16)}<span>${S.need ? lakh(S.need) : 'Set amount'}</span></button>`;
 const byFit = (ids) => (S.need ? [...ids].sort((x, y) => (L[x].upto < S.need) - (L[y].upto < S.need)) : ids); // lenders that can't lend it go last
 
