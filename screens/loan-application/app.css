@@ -185,12 +185,13 @@ img.logo { background: var(--colorScheme-surface); outline: 1px solid var(--colo
 
 /* Hero figure panel inside a card: the cloud pattern (Shreya, 11 Dec) */
 .figcard { padding: var(--spacing-s4); gap: 0; }
-.skypanel { border-radius: var(--radius-lg); padding: var(--spacing-s16); display: flex; flex-direction: column; gap: var(--spacing-s4);
-  background: url("../../assets/img/cloud.webp") right -60px top -24px / 230px auto no-repeat, url("../../assets/img/cloud.webp") left -70px bottom -40px / 170px auto no-repeat, var(--gradients-skyHero);
-  background-blend-mode: hard-light, hard-light, normal; }
+.skypanel { border-radius: var(--radius-lg); padding: var(--spacing-s14, 14px) var(--spacing-s16) var(--spacing-s12); display: flex; flex-direction: column; gap: var(--spacing-s2);
+  background: url("../../assets/img/cloud.webp") right -60px top -24px / 230px auto no-repeat, url("../../assets/img/cloud.webp") left -70px bottom -40px / 170px auto no-repeat,
+    linear-gradient(rgb(255 255 255 / .5), rgb(255 255 255 / .5)), var(--gradients-skyHero); /* a white veil softens the sky (Shreya: lower the intensity) */
+  background-blend-mode: hard-light, hard-light, normal, normal; }
 .skypanel .lbl { color: var(--colorScheme-onSurface); }
 .figgrid { display: grid; grid-template-columns: 1fr 1fr; }
-.figgrid > div { padding: var(--spacing-s12) var(--spacing-s16); display: flex; flex-direction: column; gap: var(--spacing-s4); }
+.figgrid > div { padding: var(--spacing-s10) var(--spacing-s16); display: flex; flex-direction: column; gap: var(--spacing-s2); }
 .figgrid > div:nth-child(odd) { box-shadow: inset -1px 0 0 var(--colorScheme-outlineVariant); }
 .figgrid > div:nth-child(n+3) { border-top: 1px solid var(--colorScheme-outlineVariant); }
 .bar { display: flex; height: 8px; border-radius: var(--radius-full); overflow: hidden; gap: 2px; }
