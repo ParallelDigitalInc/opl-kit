@@ -128,7 +128,11 @@ const itile = (name, tone = '') => `<span class="itile ${tone ? `itile--${tone}`
 const fnav = (cur) => `<nav class="fnav glass-nav" aria-label="Loans">${[
   ['overview', 'Overview', 'widget'], ['offers', 'Offers', 'hand-money'], ['track', 'Applications', 'clipboard-list'], ['loans', 'My loans', 'wallet-money'],
 ].map(([r, l, i]) => `<button type="button" data-act="nav" data-to="${r}"${r === cur ? ' aria-current="page"' : ''}>${icon(r === cur ? `${i}-bold` : i, 20)}<span>${l}</span></button>`).join('')}</nav>`;
-const sky = (subtle = false) => `<div class="skytop ${subtle ? 'skytop--subtle' : ''}" aria-hidden="true"><i class="cloud cloud--r"></i><i class="cloud cloud--l"></i></div>`;
+// Clouds drift one way and loop. Each starts at its Figma position (p0 of the way across), and the
+// negative delay also carries the elapsed time, so re-renders resume the drift instead of restarting it.
+const T0 = performance.now();
+const drift = (period, p0) => `animation-delay:-${((p0 * period + (performance.now() - T0) / 1000) % period).toFixed(2)}s`;
+const sky = (subtle = false) => `<div class="skytop ${subtle ? 'skytop--subtle' : ''}" aria-hidden="true"><i class="cloud cloud--r" style="${drift(106, 702 / 850)}"></i><i class="cloud cloud--l" style="${drift(85, 182 / 682)}"></i></div>`;
 const trust = () => `<footer class="trust"><span class="trust__seal">${icon('shield-check', 28)}</span><p class="trust__line">Built for the MSMEs of Bharat</p><p class="meta">Made with care in India</p></footer>`;
 const confetti = () => `<div class="confetti" aria-hidden="true">${[[18, 22, -20], [72, 12, 25], [84, 58, -35], [12, 70, 40], [26, 46, 10], [78, 80, -15], [62, 30, 50], [36, 84, -45], [90, 34, 15]].map(([x, y, r], i) => `<i style="left:${x}%;top:${y}%;transform:rotate(${r}deg);animation-delay:${120 + i * 40}ms"></i>`).join('')}</div>`;
 const hero = (inner) => `<div class="hero">${confetti()}<div class="hero__ring"><div class="hero__core">${inner}<span class="hero__tick">${icon('check-circle', 16)}</span></div></div></div>`;

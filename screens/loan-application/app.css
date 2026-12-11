@@ -59,15 +59,16 @@ body { background: var(--colorScheme-surfaceContainer); }
 .hdr--plain { box-shadow: 0 1px 0 var(--colorScheme-outlineVariant); }
 
 /* Sky: Loans overview geometry (137:9669: 411px skyHero, clouds at 242/30 460w and −110/162 292w), lighter than the 600px
-   Offers sky. Fades to white as the page scrolls (--fade, set in app.js); the clouds drift very slowly (Shreya, 11 Dec). */
+   Offers sky. Fades to white as the page scrolls (--fade, set in app.js); the clouds drift slowly one way, left to right (Shreya, 11 Dec: "it's a sky"). */
 .skytop { position: absolute; left: 0; right: 0; top: 0; height: 411px; z-index: 0; pointer-events: none; isolation: isolate; overflow: hidden;
   background: var(--gradients-skyHero); opacity: calc(var(--sky-base, 1) * var(--fade, 1)); }
 .skytop--subtle { --sky-base: .42; height: 360px; }
 .cloud { position: absolute; display: block; background: url("../../assets/img/cloud.webp") center / contain no-repeat; mix-blend-mode: hard-light; will-change: transform; }
-.cloud--r { left: 242px; top: 30px; width: 460px; height: 198px; animation: drift-r 42s ease-in-out infinite alternate; }
-.cloud--l { left: -110px; top: 162px; width: 292px; height: 126px; animation: drift-l 54s ease-in-out infinite alternate; }
-@keyframes drift-r { from { transform: translate3d(0, 0, 0); } to { transform: translate3d(-24px, 4px, 0); } }
-@keyframes drift-l { from { transform: translate3d(0, 0, 0); } to { transform: translate3d(20px, -3px, 0); } }
+.cloud--r { left: 242px; top: 30px; width: 460px; height: 198px; animation: drift-r 106s linear infinite; }
+.cloud--l { left: -110px; top: 162px; width: 292px; height: 126px; animation: drift-l 85s linear infinite; }
+/* One way, like wind: each cloud enters fully off the left edge and leaves fully off the right (390px frame), about 8px/s. */
+@keyframes drift-r { from { transform: translate3d(-702px, 0, 0); } to { transform: translate3d(148px, 0, 0); } }
+@keyframes drift-l { from { transform: translate3d(-182px, 0, 0); } to { transform: translate3d(500px, 0, 0); } }
 .on-sky { position: relative; z-index: 1; }
 
 /* ---------- Type helpers ---------- */
