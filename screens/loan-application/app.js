@@ -417,8 +417,8 @@ function citiCard() {
     <div class="lcard__head">${logo('citi')}${tag(c.tag)}</div>
     <div class="lcard__id"><p class="name">Citi Bank</p><p class="sub">${L.citi.type}</p></div>
     <div class="lcard__figs"><div><p class="lbl">${pre ? 'Applied for' : c.at >= 3 ? 'Sanctioned' : 'Offer'}</p><p class="fig">${pre ? lakh(want('citi', S.asked)) : lakh(K.amount)}</p></div><div><p class="lbl">Interest</p><p class="fig">9.45%<small>p.a.</small></p></div></div>
-    ${S.citi === 'waiting' && sending() ? sendBlock('citi') : `<div class="lcard__cta">${cta}</div>
-    ${kstep('citi', states)}`}
+    ${S.citi === 'waiting' && sending() ? sendBlock('citi') : `${kstep('citi', states)}
+    <div class="lcard__cta">${cta}</div>`}
   </article>`;
 }
 function closedCard(id, why, amount, rate) {
@@ -426,8 +426,8 @@ function closedCard(id, why, amount, rate) {
     <div class="lcard__head">${logo(id)}${tag(['Closed', ''])}</div>
     <div class="lcard__id"><p class="name">${L[id].name}</p><p class="sub">${why}</p></div>
     <div class="lcard__figs"><div><p class="lbl">Offer</p><p class="fig">${amount}</p></div><div><p class="lbl">Interest</p><p class="fig">${rate}<small>p.a.</small></p></div></div>
-    <div class="lcard__cta">${ui.button({ label: 'View details', variant: 'secondary', size: 'md', iconRight: 'alt-arrow-right', attrs: { 'data-act': `open-${id}` } })}</div>
     ${kstep(id, ['todo', 'todo', 'todo'])}
+    <div class="lcard__cta">${ui.button({ label: 'View details', variant: 'secondary', size: 'md', iconRight: 'alt-arrow-right', attrs: { 'data-act': `open-${id}` } })}</div>
   </article>`;
 }
 function sidbiCard() {
@@ -442,8 +442,8 @@ function sidbiCard() {
     <div class="lcard__head">${logo('sidbi')}${tag(c.tag)}</div>
     <div class="lcard__id"><p class="name">SIDBI</p><p class="sub">${L.sidbi.type}</p></div>
     <div class="lcard__figs"><div><p class="lbl">${c.lbl}</p><p class="fig">${c.fig}</p></div><div><p class="lbl">Interest</p><p class="fig">8.90%<small>p.a.</small></p></div></div>
-    ${S.sidbi === 'waiting' && sending() ? sendBlock('sidbi') : `<div class="lcard__cta">${cta}</div>
-    ${kstep('sidbi', c.states)}`}
+    ${S.sidbi === 'waiting' && sending() ? sendBlock('sidbi') : `${kstep('sidbi', c.states)}
+    <div class="lcard__cta">${cta}</div>`}
   </article>`;
 }
 const trackSkeleton = () => [0, 1].map(() => `<div class="skcard"><div class="row" style="justify-content:space-between">${sk('48px', 48, 'sk--c')}${sk('88px', 24, 'sk--c')}</div>${sk('40%', 16)}${sk('60%', 12)}<div class="row gap-32" style="margin-top:var(--spacing-s8)">${sk('30%', 24)}${sk('30%', 24)}</div>${sk('100%', 40, 'sk--c')}<div class="row" style="justify-content:space-between">${sk('30px', 30, 'sk--c')}${sk('30px', 30, 'sk--c')}${sk('30px', 30, 'sk--c')}</div></div>`).join('');
