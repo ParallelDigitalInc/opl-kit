@@ -163,7 +163,7 @@ const mitra = (cls = '') => ui.aiMitra().replace('class="ai-mitra"', `class="ai-
 const btn = (label, act, o = {}) => ui.button({ label, size: 'md', ...o, attrs: { 'data-act': act, ...(o.attrs || {}) } });
 const tag = ([label, tone]) => `<span class="tag ${tone ? `tag--${tone}` : ''}">${label}</span>`;
 const itile = (name, tone = '') => `<span class="itile ${tone ? `itile--${tone}` : ''}">${icon(name, 16)}</span>`;
-const fnav = (cur) => `<nav class="fnav glass-nav" aria-label="Loans">${[
+const fnav = (cur) => `<div class="fnav-fade" aria-hidden="true"></div><nav class="fnav glass-nav" aria-label="Loans">${[
   ['overview', 'Overview', 'widget'], ['offers', 'Offers', 'banknote-2'], ['track', 'Applications', 'clipboard-list'], ['loans', 'My loans', 'wallet-money'],
 ].map(([r, l, i]) => `<button type="button" data-act="nav" data-to="${r}"${r === cur ? ' aria-current="page"' : ''}>${icon(r === cur ? `${i}-bold` : i, 20)}<span>${l}</span></button>`).join('')}</nav>`;
 // Clouds drift one way and loop. Each starts at its Figma position (p0 of the way across), and the
