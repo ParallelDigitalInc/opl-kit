@@ -21,6 +21,7 @@ wi-fi-router wi-fi-off refresh share download-minimalistic document-text phone l
 user-rounded users-group-rounded link copy box question-circle hourglass user-check-rounded incognito
 shield-check forbidden-circle tuning-2 close sidebar-minimalistic
 widget hand-money clipboard-list wallet-money pen-2
+sale gift calendar medal-ribbon
 `.trim().split(/\s+/);
 
 // On-state variants (saved bookmark, active nav). Proposed: pending Shreya's ruling on Bold for on-states.

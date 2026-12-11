@@ -135,6 +135,7 @@ const PRESETS = {
   nesl: () => { S.citi = 'sanctioned'; S.sidbi = 'closed'; S.nesl = 0; },
   disbursal: () => { S.citi = 'disbursing'; S.sidbi = 'closed'; return ['citi', null]; },
   sidbi: () => { S.sidbi = 'lsp'; S.citi = 'closed'; },
+  subsidies: () => { S.subFilter = null; },
 };
 window.addEventListener('hashchange', fromHash);
 function fromHash() {
@@ -206,7 +207,7 @@ const amountNudge = () => (nudgeOpt !== 'b'
 function setNudge(opt) {
   nudgeOpt = opt; localStorage.setItem('opl-nudge', opt);
   document.querySelectorAll('[data-nudge]').forEach((b) => b.setAttribute('aria-pressed', String(b.dataset.nudge === opt)));
-  if (S.route === 'offers') render(false);
+  if (S.route === 'offers' && prevRoute) render(false); // not on boot: rendering here first replaced a deep-link hash with #offers
 }
 document.addEventListener('click', (e) => { const b = e.target.closest('[data-nudge]'); if (b) setNudge(b.dataset.nudge); });
 const amountChip = () => `<button type="button" class="chip chip--amount" data-static data-act="need" aria-pressed="${S.need ? 'true' : 'false'}" aria-label="${S.need ? `Your amount, ${lakh(S.need)}. Change it` : 'Set the amount you need'}">${icon('hand-money', 16)}<span>${S.need ? lakh(S.need) : 'Set amount'}</span></button>`;
@@ -333,12 +334,14 @@ const eligLine = (n) => { const k = ALL.filter((id) => L[id].upto >= n).length; 
 const pctOf = (n) => ((clampAmt(n) - AMT.min) / (amtMax() - AMT.min)) * 100;
 // One lender row, shared by both apply steps so Continue changes only what is around the list (Shreya: vertical over
 // side-by-side cards; no carousel, since a sideways swipe would fight the slider and hide the comparison).
-// Hierarchy: the EMI leads (display face, 18), then the name (16), then amount and tenure (12, muted), then the label (11).
-// A lender whose limit is below the ask says so in its amount line.
+// Hierarchy (Shreya, 11 Dec: the row "deprioritised the original amount"): the amount and the EMI are equal figures
+// (display face, 18 light), the amount under the lender name, the EMI under "Est. EMI · 36 months". A lender asked for
+// less than your amount (its limit) shows that figure in the warning colour only, read out for screen readers.
 function lenderRow(id, n) {
-  const l = L[id]; const a = want(id, n);
-  return `<div class="lenders__row">${logo(id, 'sm')}<div class="grow"><p class="lenders__name">${l.name}</p><p class="meta">${n > l.upto ? `Up to ${lakh(l.upto)}` : lakh(a)} · ${l.tenure} months</p></div>
-    <div class="lenders__emi"><p class="lenders__lbl">Est. EMI</p><p class="lenders__fig">${inr(emiOf(a, l.rate, l.tenure))}<small>/mo</small></p></div></div>`;
+  const l = L[id]; const a = want(id, n); const capped = n > l.upto;
+  const amt = capped ? `<span class="is-short">${lakh(a)}<span class="sr-only">, its limit, less than your ${lakh(n)}</span></span>` : lakh(a);
+  return `<div class="lenders__row">${logo(id, 'sm')}<div class="grow"><p class="lenders__name">${l.name}</p><p class="lenders__fig">${amt}</p></div>
+    <div class="lenders__emi"><p class="lenders__lbl">Est. EMI · ${l.tenure} months</p><p class="lenders__fig">${inr(emiOf(a, l.rate, l.tenure))}<small>/mo</small></p></div></div>`;
 }
 const lenderRows = (n) => S.applyTo.map((id) => lenderRow(id, n)).join('');
 // Minimal pass (Shreya, 11 Dec: "a bit minimal… centre align"): the question, the figure, the slider, the EMI, the action.
@@ -621,6 +624,61 @@ SHEETS.withdraw = () => { const who = S.withdrawWho || 'citi'; return `<div clas
   <p class="body-m body-m--v">${L[who].name} will stop processing it. You can apply again next month.</p>
   ${ui.button({ label: 'Withdraw application', variant: 'destructive', size: 'md', attrs: { 'data-act': 'confirm-withdraw' } })}${ui.button({ label: 'Keep application', variant: 'link', attrs: { 'data-act': 'close-sheet' } })}`; };
 
+
+/* ---------------- Subsidies (added 11 Dec) ----------------
+   Same prototype, its own presenter group. Built from the team's Figma "Subsidies Home" 594:11668 (data fixed 11 Dec)
+   and the flow completion section 676:4398, on kit tokens (two weights, 20 card radius, Solar Linear).
+   Home → Explore listing → Scheme detail → benefit sheets → calculate (2 sheets) → your estimate → detail after estimate. */
+const SUB = {
+  schemes: [
+    { id: 'lean', name: 'MSME Competitive Lean Scheme', gov: 'Central Government', upto: 2.4e5, photo: 'photo-lean.jpg', logo: 'logo-msme.png' },
+    { id: 'textile', name: 'Gujarat Textile Policy 2024', gov: 'State Government', upto: 1.2e7, photo: 'photo-textile.jpg', logo: 'logo-gujarat.png' },
+    // Stand-in: the Figma's third key scheme repeats MSME Lean. ZED (₹5 Lakh, from the 9 Dec data) until OPL confirms; photo mirrored until it has its own.
+    { id: 'zed', name: 'ZED Certification Scheme', gov: 'Central Government', upto: 5e5, photo: 'photo-lean.jpg', logo: 'logo-msme.png', mirror: true },
+  ],
+  benefits: [['settings', 'Capital', 2], ['sale', 'Interest', 1], ['gift', 'Other benefits', 6]],
+  filters: ['Central', 'State', 'Sector', 'Import & Export'],
+};
+const crore = (n) => (n >= 1e7 ? `₹${+(n / 1e7).toFixed(2)} Crore` : lakh(n));
+const subTotal = () => SUB.schemes.reduce((a, s) => a + s.upto, 0); // the hero is the sum of what's beneath it (ruled 9 Dec)
+const subCard = (s) => `<article class="scard" role="button" tabindex="0" data-act="sub-scheme" data-id="${s.id}" aria-label="${s.name}, up to ${crore(s.upto)}">
+    <div class="scard__media"><img class="scard__photo ${s.mirror ? 'is-mirror' : ''}" src="img/sub/${s.photo}" alt=""><span class="scard__gov">${s.gov}</span></div>
+    <div class="scard__body"><img class="scard__logo" src="img/sub/${s.logo}" alt=""><h3 class="scard__name">${s.name}</h3></div>
+    <div class="scard__foot"><div><p class="scard__lbl">Estimated assistance</p><p class="scard__fig">Up to ${crore(s.upto)}</p></div><span class="scard__go" aria-hidden="true">${icon('alt-arrow-right', 16)}</span></div>
+  </article>`;
+const subCardSk = () => `<div class="scard scard--sk" aria-hidden="true"><div class="scard__media">${sk('100%', 128)}</div><div class="scard__body">${sk('40px', 40, 'sk--c')}${sk('80%', 16)}${sk('55%', 16)}</div><div class="scard__foot"><div class="stack gap-6">${sk('90px', 10)}${sk('120px', 18)}</div></div></div>`;
+const subError = () => `<div class="state"><span class="state__icon state__icon--err">${icon('danger-circle', 28)}</span><h2>Couldn’t load your subsidies</h2><p>Check your connection and try again.</p>${btn('Try again', 'sub-retry', { variant: 'secondary' })}</div>`;
+const subEmpty = () => `<div class="state"><span class="state__icon">${icon('document-text', 28)}</span><h2>No schemes match yet</h2><p>Answer a few questions about your business and we’ll match the schemes you can use.</p>${btn('Refine your matches', 'sub-refine')}</div>`;
+
+SCREENS.subsidies = () => {
+  const loading = S.ui === 'loading';
+  const n = SUB.schemes.length;
+  let main;
+  if (S.ui === 'error') main = subError();
+  else if (S.ui === 'empty') main = subEmpty();
+  else main = `
+      <div class="sub-hero">${loading ? `<div class="stack gap-8" style="align-items:center">${sk('180px', 16)}${sk('220px', 32)}</div>`
+        : `<p class="sub-hero__lbl">Across your ${n} key schemes</p><p class="sub-hero__fig">Up to ${crore(subTotal())}</p>`}</div>
+      <div class="sub-bens" aria-label="Benefits by type">${SUB.benefits.map(([ic, l, c]) => `<button type="button" class="sub-ben" data-act="sub-benefit" data-id="${l}">${icon(ic, 20)}<span>${l}</span><span class="sub-ben__n">${c}</span>${icon('alt-arrow-right', 16)}</button>`).join('')}</div>
+      <div class="section sub-key">
+        <div class="sub-key__head"><h2 class="section__title">Key schemes</h2>${ui.button({ label: 'View all', variant: 'link', iconRight: 'alt-arrow-right', attrs: { 'data-act': 'sub-all' } })}</div>
+        <p class="sub-loc">${icon('map-point', 16)}<span>Based on your unit in</span><button type="button" data-act="sub-loc">Gujarat${icon('pen-2', 14)}</button></p>
+        <div class="chiprow sub-filters" aria-label="Filter key schemes">${SUB.filters.map((t) => ui.chip({ label: t, selected: S.subFilter === t, attrs: { 'data-act': 'sub-filter', 'data-id': t, 'data-static': '' } })).join('')}</div>
+      </div>
+      <div class="picks sub-picks">${loading ? subCardSk() + subCardSk() : SUB.schemes.filter((s) => !S.subFilter || ['Central', 'State'].indexOf(S.subFilter) < 0 || s.gov.startsWith(S.subFilter)).map(subCard).join('')}</div>
+      <div class="section">
+        <div class="sub-refine"><div class="sub-refine__text"><h3>Refine your matches</h3><p>Answer a few questions to get more accurate subsidy matches</p>${btn('Try now', 'sub-refine', { size: 'sm', iconRight: 'alt-arrow-right' })}</div><img class="sub-refine__art" src="img/sub/refine.png" alt=""></div>
+        <div class="sub-explore"><img class="sub-explore__art" src="img/sub/explore.png" alt=""><h3>Planning a new unit in another state, or a new product line?</h3>${btn('Explore now', 'sub-explore', { size: 'sm', iconRight: 'alt-arrow-right' })}</div>
+      </div>`;
+  return `
+  <section class="screen sub ${S.back ? 'is-back' : ''}">
+    ${sky()}${status()}
+    <header class="hdr on-sky"><button type="button" class="hdr__back" data-act="sub-exit" aria-label="Back">${icon('arrow-left', 24)}</button><div class="grow" style="min-width:0"><h1 class="hdr__title">Subsidies</h1></div>${hbtn('bell', 'Notifications')}${help()}</header>
+    <div class="body on-sky">${offline()}${main}<div class="spacer-nav"></div></div>
+    ${mitra('is-low')}
+  </section>`;
+};
+
 /* ---------------- Render ---------------- */
 let prevRoute = null; let prevSheet = null; let prevToast = null;
 function render(resetTimers = true) {
@@ -769,6 +827,11 @@ app.addEventListener('click', (e) => {
     case 'withdraw': S.withdrawWho = id; openSheet('withdraw'); break;
     case 'confirm-withdraw': closeSheet(() => toast('Withdraw isn’t part of this demo, so nothing changed')); break;
     case 'help': toast('Calling an OPL expert is outside this prototype'); break;
+    case 'sub-exit': toast('Finance Hub home is outside this prototype'); break;
+    case 'sub-filter': S.subFilter = S.subFilter === id ? null : id; render(false); break;
+    case 'sub-retry': S.ui = 'loading'; render(false); setTimeout(() => { S.ui = 'default'; render(false); }, 900); break;
+    case 'sub-benefit': case 'sub-all': case 'sub-scheme': case 'sub-refine': case 'sub-explore': case 'sub-loc':
+      toast({ 'sub-scheme': 'Scheme detail is the next screen in the build', 'sub-refine': 'Refine your matches comes with the sheets', 'sub-explore': 'Explore for a new unit comes with the sheets', 'sub-loc': 'Changing your unit comes with the sheets' }[act] || 'The Explore listing is the next screen in the build'); break;
     case 'mitra': toast('AI Mitra is outside this prototype'); break;
     case 'scrim': case 'close-sheet': {
       const was = S.sheet;
