@@ -139,9 +139,11 @@ const PRESETS = {
   nesl: () => { S.citi = 'sanctioned'; S.sidbi = 'closed'; S.nesl = 0; },
   disbursal: () => { S.citi = 'disbursing'; S.sidbi = 'closed'; return ['citi', null]; },
   sidbi: () => { S.sidbi = 'lsp'; S.citi = 'closed'; },
-  subsidies: () => { S.subFilter = null; S.subCounted = false; S.subSeen = new Set(); },
+  subsidies: () => { S.subFilter = null; S.subCounted = false; S.subSeen = new Set(); S.singleGst = false; },
+  // One GST registration: the state is plain text, there is nothing to pick (Shreya, 11 Dec)
+  'sub-single': () => { S.subFilter = null; S.subCounted = false; S.subSeen = new Set(); S.singleGst = true; S.subState = 'Gujarat'; return ['subsidies', null]; },
   'sub-list': () => { S.listFor = null; S.listFilter = null; },
-  'sub-units': () => { S.subCounted = false; S.statePick = S.subState || 'Gujarat'; return ['subsidies', 'subState']; },
+  'sub-units': () => { S.subCounted = false; S.singleGst = false; S.statePick = S.subState || 'Gujarat'; return ['subsidies', 'subState']; },
   'sub-explore-sheet': () => { S.exploreDraft = null; return ['subsidies', 'subExplore']; },
   home: () => { S.homeSlide = 0; S.homeEntered = false; S.homeNudged = false; },
 };
@@ -698,7 +700,7 @@ SCREENS.subsidies = () => {
       <div class="sub-bens" aria-label="Benefits by type">${SUB.benefits.map(([ic, l, c], i) => `<button type="button" class="sub-ben" style="--i:${i}" data-act="sub-benefit" data-id="${l}">${icon(ic, 20)}<span>${l}</span><span class="sub-ben__n">${c}</span>${icon('alt-arrow-right', 16)}</button>`).join('')}</div>
       <div class="section sub-key">
         <div class="sub-key__head"><h2 class="section__title">Key schemes</h2>${ui.button({ label: 'View all', variant: 'link', iconRight: 'alt-arrow-right', className: 'btn--link-dark', attrs: { 'data-act': 'sub-all' } })}</div>
-        <p class="sub-key__loc">${icon('map-point', 16)}<span>Based on your unit in <button type="button" class="sub-key__state" data-act="sub-loc" aria-label="${S.subState || 'Gujarat'}. Change your unit's state">${S.subState || 'Gujarat'}</button></span></p>
+        <p class="sub-key__loc">${icon('map-point', 16)}<span>Based on your unit in ${S.singleGst ? `<b class="sub-key__state is-plain">Gujarat</b>` : `<button type="button" class="sub-key__state" data-act="sub-loc" aria-label="${S.subState || 'Gujarat'}. Change your unit's state">${S.subState || 'Gujarat'}</button>`}</span></p>
       </div>
       <div class="picks sub-picks ${S.subFiltered ? 'is-filtered' : ''}">${loading ? subCardSk() + subCardSk() : SUB.schemes.map((x, i) => subCard(x, i)).join('')}</div>
       <div class="section">
@@ -759,7 +761,8 @@ SHEETS.subExplore = () => { const f = S.exploreDraft || { state: 'Maharashtra', 
   return `<div class="sheet__grab"></div><div class="sheet__head"><h2 class="sheet__title sheet__title--sm">Explore subsidies for a new unit</h2>${ui.iconButton({ name: 'close', label: 'Close', attrs: { 'data-act': 'close-sheet' } })}</div>
   <div class="prefill">${[['State', f.state, 'sub-soon'], ['Sector', f.sector, 'sub-soon'], ['Activity', f.activity, 'sub-soon'], ['Enterprise size', f.size, 'sub-soon']].map(([l, v, a]) => `<button type="button" class="prefill__row" data-act="${a}"><span>${l}</span><b>${v}</b>${icon('alt-arrow-right', 18)}</button>`).join('')}</div>
   ${btn('Find subsidies', 'sub-find', { iconRight: 'alt-arrow-right' })}`; };
-/* Unit location: the states where the business has a GST registration (Shreya, 11 Dec). Selection-sheet rules: the
+/* Unit location: the states where the business has a GST registration (Shreya, 11 Dec). Only for 2+ GSTINs;
+   with one, the state is plain text and no sheet opens. Selection-sheet rules: the
    question is the title, hairline rows, no icon tiles; it scrolls past ~8 units. Picking one re-matches the schemes. */
 SHEETS.subState = () => { const cur = S.statePick || S.subState || 'Gujarat'; const names = Object.keys(STATES);
   return `<div class="sheet__grab"></div><div class="sheet__head"><h2 class="sheet__title sheet__title--sm">Which unit should we match schemes to?</h2>${ui.iconButton({ name: 'close', label: 'Close', attrs: { 'data-act': 'close-sheet' } })}</div>
@@ -971,7 +974,7 @@ function subAfter() {
 // Presenter panel: mark the step on screen (the jump list follows the flow, not only the last link clicked).
 function currentJump() {
   if (S.route === 'offers') return S.sheet === 'amount' ? 'amount' : S.need ? 'your-amount' : 'offers';
-  if (S.route === 'subsidies') return S.sheet === 'subState' ? 'sub-units' : S.sheet === 'subExplore' ? 'sub-explore-sheet' : 'subsidies';
+  if (S.route === 'subsidies') return S.sheet === 'subState' ? 'sub-units' : S.sheet === 'subExplore' ? 'sub-explore-sheet' : S.singleGst ? 'sub-single' : 'subsidies';
   if (S.route === 'citi') return { kfs: 'kfs', verifying: 'verifying', sanctioned: 'sanctioned', disbursing: 'disbursal', disbursed: 'disbursal' }[S.citi] || 'track';
   if (['nesl', 'nesl-handoff', 'confirming'].includes(S.route)) return 'nesl';
   if (S.route === 'track') return sending() ? 'sending' : 'track';

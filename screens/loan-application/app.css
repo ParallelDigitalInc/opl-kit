@@ -545,6 +545,7 @@ img.logo { background: var(--colorScheme-surface); outline: 1px solid var(--colo
 .sub-key__loc { display: flex; align-items: center; gap: var(--spacing-s6); margin-top: var(--spacing-s4); font: var(--textTheme-bodyMedium); font-weight: 400; color: var(--colorScheme-onSurfaceVariant); } /* one quiet line, no filter row (Shreya, 11 Dec) */
 .sub-key__loc > .icon { flex: none; color: var(--colorScheme-onSurfaceVariant); }
 .sub-key__state { font-weight: 500; color: var(--colorScheme-onSurface); text-decoration: underline; text-decoration-color: var(--colorScheme-outline); text-underline-offset: 3px; } /* tappable to change the state; quiet, not a blue link */
+.sub-key__state.is-plain { text-decoration: none; cursor: default; } /* one GSTIN: nothing to change (11 Dec) */
 .sub-picks { gap: var(--spacing-s12); padding-top: var(--spacing-s16); }
 .picks .scard { flex: 0 0 280px; scroll-snap-align: start; }
 .scard { position: relative; display: flex; flex-direction: column; padding: var(--spacing-s6); background: var(--colorScheme-surface); border-radius: var(--radius-card);
