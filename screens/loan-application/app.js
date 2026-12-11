@@ -60,7 +60,7 @@ const STAGES = [
   { label: 'Disbursal', done: 'Disbursed', icon: 'banknote-2', kind: 'progress' },
 ];
 const CITI = {
-  waiting: { at: 0, now: 'Waiting for Citi Bank’s offer', title: 'Citi Bank is preparing your offer', sub: 'Usually under a minute', tag: ['Applied', ''] },
+  waiting: { at: 0, now: 'Waiting for Citi Bank’s offer', title: 'Citi Bank is preparing your offer', sub: 'Usually under a minute', tag: ['Sending', 'info'] },
   kfs: { at: 1, now: 'Accept by 13 Dec', title: 'Your offer is ready', sub: 'Read the KFS and accept it by 13 Dec', tag: ['Accept by 13 Dec', 'warning'], cta: 'Review KFS' },
   verifying: { at: 2, now: 'In progress · about 5 to 7 working days', title: 'Citi Bank is verifying your application', sub: 'They may call you or visit your unit', tag: ['In verification', 'info'] },
   sanctioned: { at: 3, now: 'Sign on NeSL by 13 Dec', title: 'Citi Bank sanctioned your loan', sub: 'Sign the sanction letter to get the money', tag: ['Sign by 13 Dec', 'warning'], cta: 'Sign sanction letter' },
@@ -126,8 +126,8 @@ const PRESETS = {
   'your-amount': () => { S.compare = new Set(); S.need = 25e5; return ['offers', null]; },
   compare: () => { S.compare = new Set(['citi', 'sidbi']); S.picked = new Set(['citi', 'sidbi']); },
   amount: () => { S.compare = new Set(); S.need = null; S.amtFor = 'apply'; S.applyTo = ['citi']; startAmount(); return ['offers', 'amount']; },
-  sending: () => { S.applyTo = ['citi', 'sidbi']; S.sending = 0; },
-  track: () => { S.citi = 'waiting'; S.sidbi = 'waiting'; S.trackReady = true; },
+  sending: () => { S.applyTo = ['citi', 'sidbi']; S.sending = 0; S.citi = 'waiting'; S.sidbi = 'waiting'; S.trackReady = true; return ['track', null]; },
+  track: () => { S.sending = SEND_STEPS; S.citi = 'kfs'; S.sidbi = 'kfs'; S.trackReady = true; },
   kfs: () => { S.citi = 'kfs'; S.sidbi = 'kfs'; return ['citi', null]; },
   'kfs-doc': () => { S.citi = 'kfs'; S.sidbi = 'kfs'; S.docFor = 'citi'; S.kfsRead = false; S.kfsAgree = false; S.kfsReady = true; },
   verifying: () => { S.citi = 'verifying'; S.sidbi = 'closed'; return ['citi', null]; },
@@ -166,7 +166,6 @@ const sky = (subtle = false) => `<div class="skytop ${subtle ? 'skytop--subtle' 
 const trust = () => `<footer class="trust"><span class="trust__seal">${icon('shield-check', 28)}</span><p class="trust__line">Built for the MSMEs of Bharat</p><p class="meta">Made with care in India</p></footer>`;
 const confetti = () => `<div class="confetti" aria-hidden="true">${[[18, 22, -20], [72, 12, 25], [84, 58, -35], [12, 70, 40], [26, 46, 10], [78, 80, -15], [62, 30, 50], [36, 84, -45], [90, 34, 15]].map(([x, y, r], i) => `<i style="left:${x}%;top:${y}%;transform:rotate(${r}deg);animation-delay:${120 + i * 40}ms"></i>`).join('')}</div>`;
 const hero = (inner) => `<div class="hero">${confetti()}<div class="hero__ring"><div class="hero__core">${inner}<span class="hero__tick">${icon('check-circle', 16)}</span></div></div></div>`;
-const TICK = '<svg width="14" height="14" viewBox="0 0 24 24" fill="none" aria-hidden="true"><path d="M5 12.5l4.5 4.5L19 7.5" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round"/></svg>';
 const kv = (pairs) => pairs.map(([a, b]) => `<div class="kv"><span>${a}</span><b>${b}</b></div>`).join('');
 const sk = (w, h = 12, c = '') => `<span class="sk ${c}" style="width:${w};height:${h}px"></span>`;
 const hdr = ({ title, lender, sub, actions = help(), plain = false }) => `<header class="hdr ${plain ? 'hdr--plain' : 'on-sky'}">${backBtn()}${lender
@@ -388,58 +387,25 @@ app.addEventListener('focusout', (e) => { // leaving the field settles it inside
 });
 app.addEventListener('focusin', (e) => { if (e.target.id === 'amt-input') setTimeout(() => e.target.select(), 0); });
 
-/* Sending: one live progress screen that finishes. Lenders reply in seconds (under a minute; Shreya, 11 Dec),
-   so the steps run to the end and land on "offers ready", never on a wait. */
-const SEND_STEPS = [
-  ['Creating your applications', 'With your consent, one per lender'],
-  ['Sharing your details securely', 'Business, GST, bank and bureau details'],
-  ['Lenders are checking your profile', 'Each lender runs its own credit check'],
-  ['Getting your offers and KFS', 'Each lender sends its final offer and KFS'],
-];
-const RING = 2 * Math.PI * 52;
+/* Sending lives on Track (Shreya, 11 Dec: "this step is supposed to directly take you to loan applications… it's
+   basically the track loan applications page"). Submit lands on Track; each card shows the live step and a bar in place
+   of its stepper, then flips to its offer and KFS. Lenders reply in under a minute, so it always finishes, never waits. */
+// Loader (Shreya: "we can do a better job with the loader… please reference"): a lender-voiced line (Glovo), a bar with one
+// segment per step whose current segment fills over the step (Superpower, DoorDash), and "Usually under a minute". No spinner.
+const SEND_STEPS = 4;
 const SEND_STEP_MS = 1500;
-function sendState(i) { // i: steps done (0–4)
-  const n = S.applyTo.length; const ready = i >= SEND_STEPS.length;
-  return {
-    title: ready ? (n > 1 ? 'Your offers are ready' : 'Your offer is ready') : `Sending your application${n > 1 ? 's' : ''}`,
-    body: ready ? 'Review the KFS and accept one offer by 13 Dec.' : 'This takes under a minute. You can leave this page. We’ll notify you by SMS and email.',
-    offset: RING * (1 - (ready ? 1 : (i + 0.4) / SEND_STEPS.length)), ready,
-  };
-}
-SCREENS.sending = () => {
-  const st = sendState(S.sending);
-  return `
-  <section class="screen">
-    <div class="prog">${sky()}${status()}
-      <div class="prog__mid">
-        <div class="prog__orb ${st.ready ? 'is-ready' : ''}" id="orb">
-          <svg class="ring" viewBox="0 0 112 112" aria-hidden="true"><circle class="ring__track" cx="56" cy="56" r="52" fill="none" stroke-width="3"/><circle class="ring__fill" id="ringfill" cx="56" cy="56" r="52" fill="none" stroke-width="3" stroke-dasharray="${RING}" stroke-dashoffset="${st.offset}"/></svg>
-          <div class="logo-pair">${S.applyTo.map((id) => logo(id, 'md')).join('')}</div>
-        </div>
-        <div class="prog__head" aria-live="polite"><h1 id="ptitle">${st.title}</h1><p id="pbody">${st.body}</p></div>
-        <div class="ccard prog__list" id="plist">${SEND_STEPS.map((s, i) => progRow(s, i, S.sending, true)).join('')}</div>
-      </div>
-      <div class="foot" id="pfoot" style="box-shadow:none;background:transparent">${sendFoot(st.ready)}</div>
-    </div>
-  </section>`;
-};
-const sendFoot = (ready) => (ready ? btn(S.applyTo.length > 1 ? 'Review your offers' : 'Review your offer', 'to-track', { iconRight: 'alt-arrow-right' })
-  : ui.button({ label: 'Go to loan applications', variant: 'secondary', size: 'md', block: true, attrs: { 'data-act': 'to-track' } }));
-function progRow([t, s], i, done, still = false) {
-  const st = i < done ? 'done' : i === done ? 'now' : 'todo';
-  const mark = st === 'done' ? `<span class="pmark pmark--done ${still ? 'is-old' : ''}">${TICK}</span>` : `<span class="pmark pmark--${st}"></span>`;
-  return `<div class="prow is-${st}" data-i="${i}">${mark}<div><p class="prow__t">${t}</p><p class="prow__s">${st === 'done' ? 'Done' : s}</p></div></div>`;
-}
-function advanceSending() { // update in place so the ring and ticks animate
-  if (S.route !== 'sending' || S.sending >= SEND_STEPS.length) return;
-  S.sending++; const st = sendState(S.sending);
-  app.querySelector('#ringfill')?.setAttribute('stroke-dashoffset', st.offset);
-  app.querySelector('#orb')?.classList.toggle('is-ready', st.ready);
-  const t = app.querySelector('#ptitle'); if (t && t.textContent !== st.title) t.textContent = st.title;
-  const b = app.querySelector('#pbody'); if (b) b.textContent = st.body;
-  const list = app.querySelector('#plist'); if (list) list.innerHTML = SEND_STEPS.map((s, i) => progRow(s, i, S.sending, i < S.sending - 1)).join('');
-  if (st.ready) { if (S.applyTo.includes('citi')) S.citi = 'kfs'; if (S.applyTo.includes('sidbi')) S.sidbi = 'kfs'; S.trackReady = true; const f = app.querySelector('#pfoot'); if (f) f.innerHTML = sendFoot(true); }
-  else later(advanceSending, SEND_STEP_MS);
+const sendLine = (id, i) => { const n = L[id].name; return [`Creating your application`, `Sharing your details with ${n}`, `${n} is checking your profile`, `${n} is preparing your offer and KFS`][i]; };
+const sendSegs = (i) => Array.from({ length: SEND_STEPS }, (_, k) => `<i class="${k < i ? 'is-done' : k === i ? 'is-now' : ''}"></i>`).join('');
+const sendBlock = (id) => { const i = Math.min(S.sending, SEND_STEPS - 1);
+  return `<div class="send" data-send="${id}" role="status"><p class="send__t">${sendLine(id, i)}</p><div class="send__bar" aria-hidden="true">${sendSegs(i)}</div><p class="send__s">Usually under a minute</p></div>`; };
+const sending = () => S.citi === 'waiting' && S.sending < SEND_STEPS;
+function stepSend() { // advance in place so segments fill; at the end both offers arrive together
+  if (S.route !== 'track' || !sending() || S.ui !== 'default') return;
+  S.sending++;
+  if (S.sending >= SEND_STEPS) { app.querySelectorAll('.send__bar i').forEach((seg) => { seg.className = 'is-done'; }); later(() => { S.citi = 'kfs'; if (S.sidbi === 'waiting') S.sidbi = 'kfs'; toast('Citi Bank and SIDBI sent their offers and KFS'); }, 320); return; }
+  const i = S.sending;
+  app.querySelectorAll('[data-send]').forEach((el) => { el.querySelector('.send__t').textContent = sendLine(el.dataset.send, i); el.querySelector('.send__bar').innerHTML = sendSegs(i); });
+  later(stepSend, SEND_STEP_MS);
 }
 
 /* Track */
@@ -451,8 +417,8 @@ function citiCard() {
     <div class="lcard__head">${logo('citi')}${tag(c.tag)}</div>
     <div class="lcard__id"><p class="name">Citi Bank</p><p class="sub">${L.citi.type}</p></div>
     <div class="lcard__figs"><div><p class="lbl">${pre ? 'Applied for' : c.at >= 3 ? 'Sanctioned' : 'Offer'}</p><p class="fig">${pre ? lakh(want('citi', S.asked)) : lakh(K.amount)}</p></div><div><p class="lbl">Interest</p><p class="fig">9.45%<small>p.a.</small></p></div></div>
-    <div class="lcard__cta">${cta}</div>
-    ${kstep('citi', states)}
+    ${S.citi === 'waiting' && sending() ? sendBlock('citi') : `<div class="lcard__cta">${cta}</div>
+    ${kstep('citi', states)}`}
   </article>`;
 }
 function closedCard(id, why, amount, rate) {
@@ -467,7 +433,7 @@ function closedCard(id, why, amount, rate) {
 function sidbiCard() {
   if (S.sidbi === 'closed') return closedCard('sidbi', 'Closed when you accepted Citi Bank’s KFS', lakh(KS.amount), '8.90%');
   const c = {
-    waiting: { tag: ['Applied', ''], lbl: 'Applied for', fig: lakh(want('sidbi', S.asked)), states: ['todo', 'todo', 'todo'] },
+    waiting: { tag: ['Sending', 'info'], lbl: 'Applied for', fig: lakh(want('sidbi', S.asked)), states: ['todo', 'todo', 'todo'] },
     kfs: { tag: ['Accept by 13 Dec', 'warning'], lbl: 'Offer', fig: lakh(KS.amount), states: keyStates(1), cta: 'Review KFS' },
     lsp: { tag: ['In verification', 'info'], lbl: 'Offer', fig: lakh(KS.amount), states: keyStates(2) },
   }[S.sidbi];
@@ -476,8 +442,8 @@ function sidbiCard() {
     <div class="lcard__head">${logo('sidbi')}${tag(c.tag)}</div>
     <div class="lcard__id"><p class="name">SIDBI</p><p class="sub">${L.sidbi.type}</p></div>
     <div class="lcard__figs"><div><p class="lbl">${c.lbl}</p><p class="fig">${c.fig}</p></div><div><p class="lbl">Interest</p><p class="fig">8.90%<small>p.a.</small></p></div></div>
-    <div class="lcard__cta">${cta}</div>
-    ${kstep('sidbi', c.states)}
+    ${S.sidbi === 'waiting' && sending() ? sendBlock('sidbi') : `<div class="lcard__cta">${cta}</div>
+    ${kstep('sidbi', c.states)}`}
   </article>`;
 }
 const trackSkeleton = () => [0, 1].map(() => `<div class="skcard"><div class="row" style="justify-content:space-between">${sk('48px', 48, 'sk--c')}${sk('88px', 24, 'sk--c')}</div>${sk('40%', 16)}${sk('60%', 12)}<div class="row gap-32" style="margin-top:var(--spacing-s8)">${sk('30%', 24)}${sk('30%', 24)}</div>${sk('100%', 40, 'sk--c')}<div class="row" style="justify-content:space-between">${sk('30px', 30, 'sk--c')}${sk('30px', 30, 'sk--c')}${sk('30px', 30, 'sk--c')}</div></div>`).join('');
@@ -486,7 +452,7 @@ SCREENS.track = () => {
   let content;
   if (S.ui === 'error') content = errorBlock('your applications');
   else if (S.ui === 'empty') content = `<div class="state"><span class="state__icon">${icon('document-text', 28)}</span><h2>No applications yet</h2><p>Compare offers from up to 3 lenders and apply in one go.</p>${btn('See loan offers', 'to-offers')}</div>`;
-  else content = `<div class="section">${loading ? trackSkeleton() : citiCard() + sidbiCard()}</div>`;
+  else content = `<div class="section">${!loading && sending() ? `<p class="apply__note track__note">${icon('bell', 16)}<span>You can leave this page. We’ll notify you by SMS and email.</span></p>` : ''}${loading ? trackSkeleton() : citiCard() + sidbiCard()}</div>`;
   const ellipsis = S.ui === 'empty' ? '' : ' (2)';
   return `
   <section class="screen ${S.back ? 'is-back' : ''}">
@@ -690,6 +656,7 @@ function currentJump() {
   if (S.route === 'offers') return S.sheet === 'amount' ? 'amount' : S.need ? 'your-amount' : 'offers';
   if (S.route === 'citi') return { kfs: 'kfs', verifying: 'verifying', sanctioned: 'sanctioned', disbursing: 'disbursal', disbursed: 'disbursal' }[S.citi] || 'track';
   if (['nesl', 'nesl-handoff', 'confirming'].includes(S.route)) return 'nesl';
+  if (S.route === 'track') return sending() ? 'sending' : 'track';
   return S.route;
 }
 function markJump() {
@@ -706,7 +673,6 @@ function countUp() {
 
 // Demo timing: lender events arrive on their own, so the flow can be presented without a back office.
 function after() {
-  if (S.route === 'sending') later(advanceSending, SEND_STEP_MS);
   if (S.route === 'track' && !S.trackReady && S.ui === 'default') later(() => { S.trackReady = true; render(false); scheduleOffer(); }, 700);
   else if (S.route === 'track') scheduleOffer();
   if (S.route === 'kfs-doc' && !S.kfsReady && S.citi === 'kfs') later(() => { S.kfsReady = true; prevRoute = null; render(false); }, 1100);
@@ -715,9 +681,7 @@ function after() {
   if (S.route === 'compare') comparePeek();
   if (S.route === 'confirming') later(() => { S.citi = 'disbursing'; S.route = 'citi'; S.sheet = 'signed'; S.toast = null; render(); }, 2200);
 }
-function scheduleOffer() {
-  if (S.citi === 'waiting' && S.ui === 'default') later(() => { S.citi = 'kfs'; if (S.sidbi === 'waiting') S.sidbi = 'kfs'; toast('Citi Bank and SIDBI sent their offers and KFS'); }, 3000);
-}
+function scheduleOffer() { if (sending() && S.ui === 'default') later(stepSend, SEND_STEP_MS); }
 
 // Compare: the fixed column casts its edge shadow once lenders scroll under it, and a right fade shows there's more.
 // The first time a table overflows, the columns peek left and back once so the sideways scroll is discoverable.
@@ -785,8 +749,7 @@ app.addEventListener('click', (e) => {
       S.need = S.amount; S.consent = false; S.sheet = 'proceed'; S.swap = true; render(false); break; // same sheet, next step
     case 'amount-back': S.amount = Math.min(S.amount, amtMax()); S.sheet = 'amount'; S.swap = true; render(false); break; // back a step, the amount kept
     case 'consent': e.preventDefault(); S.consent = !S.consent; render(false); break;
-    case 'submit': busy(el, 700, () => { S.asked = S.amount; price(); S.sending = 0; S.citi = 'waiting'; S.sidbi = 'waiting'; S.trackReady = false; S.sheet = null; go('sending'); }); break;
-    case 'to-track': go('track'); break;
+    case 'submit': busy(el, 700, () => { S.asked = S.amount; price(); S.sending = 0; S.citi = 'waiting'; S.sidbi = 'waiting'; S.trackReady = true; S.sheet = null; stack.length = 0; stack.push('offers'); go('track', { replace: true }); }); break;
     case 'toast-citi': S.toast = null; go('citi'); break;
     case 'open-citi': if (S.citi === 'sanctioned' && S.route === 'track') go('citi', { sheet: 'sanctioned' }); else go('citi'); break;
     case 'open-sidbi': go('sidbi'); break;

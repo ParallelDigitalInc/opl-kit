@@ -415,31 +415,18 @@ img.logo { background: var(--colorScheme-surface); outline: 1px solid var(--colo
 .device .range:focus-visible::-moz-range-thumb { box-shadow: var(--focusRing), var(--elevation-level2); }
 
 
-/* ---------- Sending: live progress (no carousel) ---------- */
-.prog { position: absolute; inset: 0; display: flex; flex-direction: column; }
-.prog__mid { flex: 1 1 auto; display: flex; flex-direction: column; align-items: center; gap: var(--spacing-s24); padding: var(--spacing-s32) var(--spacing-s20) 0; position: relative; z-index: 1; }
-.prog__orb { position: relative; width: 112px; height: 112px; display: grid; place-items: center; }
-.prog__orb svg.ring { position: absolute; inset: 0; width: 100%; height: 100%; transform: rotate(-90deg); }
-.prog__orb .ring__track { stroke: color-mix(in srgb, var(--colorScheme-primary) 14%, transparent); }
-.prog__orb .ring__fill { stroke: var(--colorScheme-primary); stroke-linecap: round; transition: stroke-dashoffset 900ms var(--motion-ease); }
-.prog__head { text-align: center; display: flex; flex-direction: column; gap: var(--spacing-s8); align-items: center; }
-.prog__head h1 { font: var(--textTheme-headlineMedium); font-weight: 300; color: var(--colorScheme-onSurface); }
-.prog__head p { font: var(--textTheme-bodyMedium); font-weight: 400; color: var(--colorScheme-onSurfaceVariant); max-width: 300px; }
-.prog__list { width: 100%; display: flex; flex-direction: column; padding: var(--spacing-s8) var(--spacing-s16); }
-.prow { display: flex; align-items: center; gap: var(--spacing-s12); padding: var(--spacing-s10) 0; transition: opacity var(--motion-base) var(--motion-ease); }
-.prow > div { flex: 1 1 auto; display: flex; flex-direction: column; gap: var(--spacing-s2); }
-.prow__t { font: var(--textTheme-bodyMedium); font-weight: 500; color: var(--colorScheme-onSurface); }
-.prow__s { font: var(--textTheme-bodySmall); font-weight: 400; color: var(--colorScheme-onSurfaceVariant); }
-.prow.is-todo { opacity: .5; }
-.prow.is-todo .prow__t { font-weight: 400; }
-.pmark { width: 24px; height: 24px; flex: none; border-radius: var(--radius-full); display: grid; place-items: center; }
-.pmark--todo { box-shadow: inset 0 0 0 1.5px var(--colorScheme-outlineVariant); }
-.pmark--now { border: 2px solid color-mix(in srgb, var(--colorScheme-primary) 20%, transparent); border-top-color: var(--colorScheme-primary); animation: spin2 .9s linear infinite; }
+/* ---------- Sending, in place on Track cards (no separate screen) ----------
+   A lender-voiced line, a four-segment bar (done solid, current filling over its step), "Usually under a minute". */
+.send { margin-top: var(--spacing-s20); padding-top: var(--spacing-s16); border-top: 1px solid var(--colorScheme-surfaceContainer); display: flex; flex-direction: column; gap: var(--spacing-s10); }
+.send__t { font: var(--textTheme-bodyMedium); font-weight: 500; color: var(--colorScheme-onSurface); }
+.send__s { font: var(--textTheme-bodySmall); font-weight: 400; color: var(--colorScheme-onSurfaceVariant); }
+.send__bar { display: grid; grid-template-columns: repeat(4, 1fr); gap: var(--spacing-s4); }
+.send__bar i { position: relative; height: 4px; border-radius: var(--radius-full); background: var(--colorScheme-primaryContainer); overflow: hidden; transition: background-color var(--motion-base) var(--motion-ease); }
+.send__bar i.is-done { background: var(--colorScheme-primary); }
+.send__bar i.is-now::after { content: ""; position: absolute; inset: 0; border-radius: inherit; background: var(--colorScheme-primary); transform: scaleX(0); transform-origin: left; animation: seg-fill 1500ms var(--motion-ease) forwards; }
+@keyframes seg-fill { to { transform: scaleX(.92); } }
 @keyframes spin2 { to { transform: rotate(360deg); } }
-.pmark--done { background: var(--appColors-success); color: var(--colorScheme-onPrimary); animation: pop 360ms var(--motion-ease); }
-.pmark--done path { stroke-dasharray: 20; stroke-dashoffset: 20; animation: draw 320ms var(--motion-ease) 120ms forwards; }
-.pmark--done.is-old, .pmark--done.is-old path { animation: none; stroke-dashoffset: 0; }
-@keyframes draw { to { stroke-dashoffset: 0; } }
+@media (prefers-reduced-motion: reduce) { .send__bar i.is-now::after { animation: none; transform: scaleX(.5); } }
 
 /* Interstitials (KFS fetch, NeSL hand-off, signature check) */
 .wait { position: absolute; inset: 0; display: flex; flex-direction: column; }
@@ -493,4 +480,4 @@ img.logo { background: var(--colorScheme-surface); outline: 1px solid var(--colo
 .toast-app .itile { width: 24px; height: 24px; background: var(--appColors-success); color: var(--colorScheme-onPrimary); }
 .toast-app button { margin-left: auto; color: var(--colorScheme-inversePrimary); font: var(--textTheme-labelLarge); font-weight: 500; padding: var(--spacing-s4) var(--spacing-s8); }
 
-@media (prefers-reduced-motion: reduce) { .cloud, .pmark--now, .wait__icon::after, .sk { animation: none; } }
+@media (prefers-reduced-motion: reduce) { .cloud, .wait__icon::after, .sk { animation: none; } }
