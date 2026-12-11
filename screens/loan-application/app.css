@@ -117,7 +117,11 @@ img.logo { background: var(--colorScheme-surface); outline: 1px solid var(--colo
 .picks .lcard { flex: 0 0 300px; scroll-snap-align: start; }
 .chiprow { display: flex; gap: var(--spacing-s8); overflow-x: auto; scrollbar-width: none; padding: var(--spacing-s2) var(--spacing-s20); margin: 0 calc(var(--spacing-s20) * -1); }
 .chiprow::-webkit-scrollbar { display: none; }
-.chiprow .chip { box-shadow: var(--shadow-chip); flex: none; }
+.chiprow { align-items: center; }
+/* Figma "Sort and filter" (137:9883): 36px chips, white + outlineVariant hairline, no shadow; soft blue only when selected */
+.chiprow .chip { flex: none; --_h: 36px; --_px: var(--spacing-s12); gap: var(--spacing-s6); background: var(--colorScheme-surface); box-shadow: inset 0 0 0 1px var(--colorScheme-outlineVariant); font: var(--textTheme-bodyMedium); font-weight: 500; color: var(--colorScheme-onSurface); }
+.chiprow .chip[aria-pressed="true"] { background: var(--colorScheme-primaryContainer); color: var(--colorScheme-onPrimaryContainer); box-shadow: none; }
+.chiprow__div { flex: none; width: 1px; height: 24px; background: var(--colorScheme-outlineVariant); }
 
 /* Trust footer (browse listings only) */
 .trust { margin-top: var(--spacing-s40); padding: var(--spacing-s48) var(--spacing-s20) var(--spacing-s32); text-align: center; background: var(--gradients-trustFooter); display: flex; flex-direction: column; align-items: center; gap: var(--spacing-s8); }
@@ -261,6 +265,25 @@ img.logo { background: var(--colorScheme-surface); outline: 1px solid var(--colo
 @keyframes sheet-out { to { transform: translateY(100%); } }
 .sheet__grab { width: 36px; height: 4px; border-radius: var(--radius-full); background: var(--colorScheme-outlineVariant); align-self: center; margin-bottom: var(--spacing-s4); }
 .sheet__title { font: var(--textTheme-headlineMedium); font-weight: 300; color: var(--colorScheme-onSurface); }
+.sheet { position: relative; isolation: isolate; }
+/* Sky band (Figma proceed sheet): 154px skyHero behind handle and title, two small clouds, fading into white */
+.sheet__sky { position: absolute; left: 0; right: 0; top: 0; height: 154px; z-index: -1; overflow: hidden; isolation: isolate; border-radius: var(--radius-xxl) var(--radius-xxl) 0 0; background: var(--gradients-skyHero); pointer-events: none; }
+.cloud--sheet-r { left: 214px; top: -18px; width: 267px; height: 115px; }
+.cloud--sheet-l { left: -96px; top: 56px; width: 292px; height: 126px; opacity: .8; }
+.sheet__grab--sky { background: var(--colorScheme-surface); }
+.sheet__title--sm { font: var(--textTheme-headlineSmall); font-weight: 300; }
+.lenders { background: var(--colorScheme-surface); border-radius: var(--radius-lg); box-shadow: inset 0 0 0 1px var(--colorScheme-outlineVariant), var(--elevation-level2); }
+.lenders__row { display: flex; align-items: center; gap: var(--spacing-s12); padding: var(--spacing-s12) var(--spacing-s16); }
+.lenders__row + .lenders__row { box-shadow: inset 0 1px 0 var(--colorScheme-surfaceContainer); }
+.lenders__name { font: var(--textTheme-titleLarge); font-weight: 300; color: var(--colorScheme-onSurface); }
+.lenders__amt { font: var(--textTheme-bodyMedium); font-weight: 500; color: var(--colorScheme-onSurface); white-space: nowrap; align-self: flex-start; padding-top: var(--spacing-s2); }
+.sheet__notes { display: flex; flex-direction: column; gap: var(--spacing-s16); margin-top: var(--spacing-s16); }
+.sheet__notes .note .itile { width: 32px; height: 32px; background: var(--colorScheme-surfaceContainerLow); }
+.sheet__notes .note > span:last-child { padding-top: var(--spacing-s6); }
+.sheet__consent { padding-top: var(--spacing-s20); box-shadow: inset 0 1px 0 var(--colorScheme-outlineVariant); }
+.sheet__actions { display: flex; flex-direction: column; gap: var(--spacing-s4); margin-top: var(--spacing-s4); }
+.sheet__actions .btn--primary { height: 44px; }
+.sheet__actions .btn--ghost { color: var(--colorScheme-onSurface); }
 .sheet__center { text-align: center; display: flex; flex-direction: column; gap: var(--spacing-s6); align-items: center; }
 .sheet .btn { width: 100%; }
 .sheet .btn--link { align-self: center; width: auto; }

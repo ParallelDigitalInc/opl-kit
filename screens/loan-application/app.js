@@ -58,7 +58,7 @@ const stageState = (i, at) => (i < at ? 'done' : i === at ? STAGES[i].kind : 'to
 const S = {
   route: 'offers', back: false, sheet: null, toast: null, ui: 'default',
   compare: new Set(), applyTo: ['citi', 'sidbi'], picked: new Set(['citi', 'sidbi']), diffOnly: false,
-  consent: false, sending: 0, trackReady: false, kfsReady: false,
+  consent: false, sending: 0, trackReady: false, kfsReady: false, cats: new Set(),
   citi: 'waiting', sidbi: 'waiting', // sidbi: waiting | closed | lsp
   kfsRead: false, kfsAgree: false, nesl: 0,
 };
@@ -211,7 +211,12 @@ SCREENS.offers = () => `
       <div class="picks">${PICKS.map(offerCard).join('')}</div>
       <div class="section section--after-picks">
         <h2 class="section__title section__title--page">All offers (${ALL.length})</h2>
-        <div class="chiprow">${ui.chip({ label: 'Filters', iconLeft: 'tuning-2', size: 'sm', attrs: { 'data-static': '' } })}${ui.chip({ label: 'Lowest interest', iconLeft: 'sort', size: 'sm', selected: true, attrs: { 'data-static': '' } })}${ui.chip({ label: 'Working capital', size: 'sm', attrs: { 'data-static': '' } })}${ui.chip({ label: 'Collateral-free', size: 'sm', attrs: { 'data-static': '' } })}</div>
+        <div class="chiprow" aria-label="Sort and filter">
+          <button type="button" class="chip" data-static data-act="noop">${icon('tuning-2', 16)}<span>Filters</span></button>
+          <button type="button" class="chip" data-static data-act="noop" aria-haspopup="listbox">${icon('sort', 16)}<span>Lowest interest</span>${icon('alt-arrow-down', 16)}</button>
+          <span class="chiprow__div" aria-hidden="true"></span>
+          ${['Working capital', 'Term loan', 'Cash credit'].map((t) => ui.chip({ label: t, selected: S.cats.has(t), attrs: { 'data-act': 'cat', 'data-id': t, 'data-static': '' } })).join('')}
+        </div>
         ${ALL.map(offerCard).join('')}
       </div>
       <div class="${S.compare.size ? 'spacer-tray' : 'spacer-nav'}"></div>
@@ -448,14 +453,16 @@ SCREENS.confirming = () => `<section class="screen">${status()}<div class="wait"
 /* ---------------- Sheets ---------------- */
 const SHEETS = {};
 SHEETS.proceed = () => {
+  // Figma "Proceed applying" sheet (137:10563): sky band behind handle and title, one elevated lender list,
+  // quiet notes, consent set apart by a hairline, a 44px primary and a quiet Cancel.
   const ids = S.applyTo; const n = ids.length;
-  return `<div class="sheet__grab"></div><h2 class="sheet__title">Apply to ${n} lender${n > 1 ? 's' : ''}?</h2>
-    <div class="boxed list" style="padding-top:0;padding-bottom:0">${ids.map((id) => `<div class="lrow">${logo(id, 'sm')}<div class="grow"><p class="body-m">${L[id].name}</p><p class="meta">${L[id].type}</p></div><p class="body-m">Up to ${lakh(L[id].upto)}</p></div>`).join('')}</div>
-    <div class="stack gap-12"><div class="note">${itile('info-circle', 'neutral')}<span>Each lender runs its own credit check and verification.</span></div>${n > 1 ? `<div class="note">${itile('info-circle', 'neutral')}<span>You can accept the KFS of only one lender this month. Your other applications close when you do.</span></div>` : ''}</div>
-    <div class="divider"></div>
-    ${ui.check({ label: `I agree to share my business, GST, bank and bureau details with ${ids.map((i) => L[i].name).join(' and ')} for this application.`, checked: S.consent, attrs: { 'data-act': 'consent' } })}
-    ${btn(`Submit ${n} application${n > 1 ? 's' : ''}`, 'submit', { iconRight: 'alt-arrow-right', disabled: !S.consent })}
-    ${ui.button({ label: 'Cancel', variant: 'link', attrs: { 'data-act': 'close-sheet' } })}`;
+  return `<div class="sheet__sky" aria-hidden="true"><i class="cloud cloud--sheet-r"></i><i class="cloud cloud--sheet-l"></i></div>
+    <div class="sheet__grab sheet__grab--sky"></div>
+    <h2 class="sheet__title sheet__title--sm">Apply to ${n} lender${n > 1 ? 's' : ''}?</h2>
+    <div class="lenders">${ids.map((id) => `<div class="lenders__row">${logo(id, 'sm')}<div class="grow"><p class="lenders__name">${L[id].name}</p><p class="meta">${L[id].type}</p></div><p class="lenders__amt">Up to ${lakh(L[id].upto)}</p></div>`).join('')}</div>
+    <div class="sheet__notes">${[['Each lender runs its own credit check and verification.'], ...(n > 1 ? [['You can accept the KFS of only one lender this month. Your other applications close when you do.']] : [])].map(([t]) => `<div class="note">${itile('info-circle', 'neutral')}<span>${t}</span></div>`).join('')}</div>
+    <div class="sheet__consent">${ui.check({ label: `I agree to share my business, GST, bank and bureau details with ${ids.map((i) => L[i].name).join(' and ')} for this application.`, checked: S.consent, attrs: { 'data-act': 'consent' } })}</div>
+    <div class="sheet__actions">${btn(`Submit ${n} application${n > 1 ? 's' : ''}`, 'submit', { iconRight: 'alt-arrow-right', disabled: !S.consent })}${ui.button({ label: 'Cancel', variant: 'ghost', size: 'md', attrs: { 'data-act': 'close-sheet' } })}</div>`;
 };
 SHEETS.sanctioned = () => `<div class="sheet__grab"></div>${hero(logo('citi', 'xl'))}
   <div class="sheet__center"><h2 class="sheet__title">Citi Bank sanctioned your loan</h2><p class="body-m body-m--v">Sign the sanction letter on NeSL to get the money. The terms are the same as your KFS.</p></div>
@@ -550,6 +557,7 @@ app.addEventListener('click', (e) => {
       S.compare.has(id) ? S.compare.delete(id) : S.compare.add(id); render(false); break;
     case 'compare-x': S.compare.delete(id); render(false); break;
     case 'compare-add': app.querySelector('.section--after-picks')?.scrollIntoView({ behavior: reduced ? 'auto' : 'smooth' }); break;
+    case 'cat': S.cats.has(id) ? S.cats.delete(id) : S.cats.add(id); render(false); break;
     case 'clear-compare': S.compare.clear(); render(false); break;
     case 'go-compare': S.picked = new Set(S.compare); go('compare'); break;
     case 'uncompare': S.compare.delete(id); S.picked.delete(id); if (S.compare.size < 2) back(); else render(false); break;
