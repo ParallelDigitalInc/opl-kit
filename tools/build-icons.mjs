@@ -20,10 +20,12 @@ close-circle check-circle danger-triangle danger-circle info-circle eye eye-clos
 wi-fi-router wi-fi-off refresh share download-minimalistic document-text phone letter star map-point case
 user-rounded users-group-rounded link copy box question-circle hourglass user-check-rounded incognito
 shield-check forbidden-circle tuning-2 close sidebar-minimalistic
+widget hand-money clipboard-list wallet-money pen-2
 `.trim().split(/\s+/);
 
 // On-state variants (saved bookmark, active nav). Proposed: pending Shreya's ruling on Bold for on-states.
-const BOLD = ['bookmark', 'home-angle', 'star', 'verified-check', 'check-circle', 'danger-triangle', 'info-circle', 'close-circle'];
+// Active nav tabs use the filled (Bold) style (Shreya, 11 Dec: "footer needs to be fill icon").
+const BOLD = ['bookmark', 'home-angle', 'star', 'verified-check', 'check-circle', 'danger-triangle', 'info-circle', 'close-circle', 'widget', 'hand-money', 'clipboard-list', 'wallet-money'];
 
 // Figma name -> Solar package name, where the package spells it differently.
 const ALIAS = { magnifer: 'magnifier', 'sidebar-minimalistic': 'panel-left' };

@@ -12,6 +12,9 @@ body { background: var(--colorScheme-surfaceContainer); }
 .jump a:hover { color: var(--appColors-link); }
 @media (max-width: 640px) { .stage { padding: 0; display: block; } .device { width: 100%; height: 100dvh; border-radius: var(--radius-none); box-shadow: none; } .jump { display: none; } }
 
+.device ::selection { background: var(--colorScheme-primaryContainer); color: var(--colorScheme-onPrimaryContainer); }
+.device :focus-visible { outline: none; box-shadow: var(--focusRing); }
+
 /* Two weights only: the kit's 600 roles render as Medium here. */
 .device .btn, .device .chip, .device .badge, .device .check, .device .tab { font-weight: 500; }
 .device .btn--lg { text-transform: none; letter-spacing: 0; font: var(--textTheme-labelLarge); font-weight: 500; }
@@ -28,8 +31,12 @@ body { background: var(--colorScheme-surfaceContainer); }
 .section + .section { margin-top: var(--spacing-s24); }
 .section__title { font: var(--textTheme-headlineSmall); font-weight: 300; color: var(--colorScheme-onSurface); padding: 0 var(--spacing-s20); }
 .section .section__title { padding: 0; }
+.section__title--page { margin-top: var(--spacing-s24); }
+.section--after-picks { margin-top: var(--spacing-s16); }
+.section--after-picks .section__title--page { margin-top: var(--spacing-s16); }
 .spacer-nav { height: 112px; }
 .spacer-foot { height: 24px; }
+.spacer-tray { height: 184px; }
 
 /* Status bar, as drawn */
 .status { height: 44px; flex: none; display: flex; align-items: center; justify-content: space-between; padding: 0 var(--spacing-s24); font: var(--textTheme-labelLarge); font-weight: 500; color: var(--colorScheme-onSurface); position: relative; z-index: 2; }
@@ -51,15 +58,16 @@ body { background: var(--colorScheme-surfaceContainer); }
 .hbtn:active, .hdr__back:active { transform: scale(.94); }
 .hdr--plain { box-shadow: 0 1px 0 var(--colorScheme-outlineVariant); }
 
-/* Sky: the VD's 600px skyHero with the two clouds where Figma places them. Listings only. */
-.skytop { position: absolute; left: 0; right: 0; top: 0; height: 600px; z-index: 0; pointer-events: none;
-  background:
-    url("../../assets/img/cloud.webp") 240px 30px / 460px auto no-repeat,
-    url("../../assets/img/cloud.webp") -112px 162px / 292px auto no-repeat,
-    var(--gradients-skyHero);
-  background-blend-mode: hard-light, hard-light, normal; }
-/* Application detail: a wash, so data stays easy to read (Shreya, 11 Dec) */
-.skytop--subtle { height: 440px; opacity: .42; }
+/* Sky: Loans overview geometry (137:9669: 411px skyHero, clouds at 242/30 460w and −110/162 292w), lighter than the 600px
+   Offers sky. Fades to white as the page scrolls (--fade, set in app.js); the clouds drift very slowly (Shreya, 11 Dec). */
+.skytop { position: absolute; left: 0; right: 0; top: 0; height: 411px; z-index: 0; pointer-events: none; isolation: isolate; overflow: hidden;
+  background: var(--gradients-skyHero); opacity: calc(var(--sky-base, 1) * var(--fade, 1)); }
+.skytop--subtle { --sky-base: .42; height: 360px; }
+.cloud { position: absolute; display: block; background: url("../../assets/img/cloud.webp") center / contain no-repeat; mix-blend-mode: hard-light; will-change: transform; }
+.cloud--r { left: 242px; top: 30px; width: 460px; height: 198px; animation: drift-r 42s ease-in-out infinite alternate; }
+.cloud--l { left: -110px; top: 162px; width: 292px; height: 126px; animation: drift-l 54s ease-in-out infinite alternate; }
+@keyframes drift-r { from { transform: translate3d(0, 0, 0); } to { transform: translate3d(-24px, 4px, 0); } }
+@keyframes drift-l { from { transform: translate3d(0, 0, 0); } to { transform: translate3d(20px, -3px, 0); } }
 .on-sky { position: relative; z-index: 1; }
 
 /* ---------- Type helpers ---------- */
@@ -89,7 +97,7 @@ body { background: var(--colorScheme-surfaceContainer); }
 .lcard[role="button"]:active { transform: scale(.985); }
 .lcard__head { display: flex; align-items: flex-start; justify-content: space-between; }
 .lcard__id { display: flex; flex-direction: column; gap: var(--spacing-s2); margin-top: var(--spacing-s16); }
-.lcard__figs { display: flex; gap: var(--spacing-s32); margin-top: var(--spacing-s16); padding-top: var(--spacing-s16); border-top: 1px solid var(--colorScheme-outlineVariant); }
+.lcard__figs { display: flex; gap: var(--spacing-s32); margin-top: var(--spacing-s16); padding-top: var(--spacing-s16); border-top: 1px solid var(--colorScheme-surfaceContainer); }
 .lcard__figs > div { display: flex; flex-direction: column; gap: var(--spacing-s4); }
 .lcard__rows { display: flex; flex-direction: column; gap: var(--spacing-s12); margin-top: var(--spacing-s16); }
 .lcard__acts { display: flex; align-items: center; justify-content: space-between; margin-top: var(--spacing-s20); }
@@ -102,7 +110,7 @@ body { background: var(--colorScheme-surfaceContainer); }
 .tag--warning { background: var(--appColors-warningContainer); color: var(--appColors-onWarningContainer); }
 .tag--info { background: var(--colorScheme-primaryContainer); color: var(--colorScheme-onPrimaryContainer); }
 
-.picks { display: flex; gap: var(--spacing-s12); overflow-x: auto; padding: var(--spacing-s4) var(--spacing-s20) var(--spacing-s20); scroll-snap-type: x mandatory; scroll-padding: var(--spacing-s20); scrollbar-width: none; }
+.picks { display: flex; gap: var(--spacing-s12); overflow-x: auto; padding: var(--spacing-s12) var(--spacing-s20) var(--spacing-s20); scroll-snap-type: x mandatory; scroll-padding: var(--spacing-s20); scrollbar-width: none; }
 .picks::-webkit-scrollbar { display: none; }
 .picks .lcard { flex: 0 0 300px; scroll-snap-align: start; }
 .chiprow { display: flex; gap: var(--spacing-s8); overflow-x: auto; scrollbar-width: none; padding: var(--spacing-s2) var(--spacing-s20); margin: 0 calc(var(--spacing-s20) * -1); }
@@ -208,6 +216,22 @@ body { background: var(--colorScheme-surfaceContainer); }
 .foot__note { font: var(--textTheme-bodySmall); font-weight: 400; color: var(--colorScheme-onSurfaceVariant); text-align: center; }
 @keyframes rise { from { transform: translateY(16px); opacity: 0; } }
 @keyframes fade-in { from { opacity: 0; } }
+
+/* Compare tray: selected lenders' logos (old prototype 382:35963), white in the new VD */
+.ctray { position: absolute; left: var(--spacing-s12); right: var(--spacing-s12); bottom: var(--spacing-s16); z-index: 6; background: var(--colorScheme-surface); border-radius: var(--radius-xxl); box-shadow: inset 0 0 0 1px var(--colorScheme-outlineVariant), var(--elevation-level3); padding: var(--spacing-s12) var(--spacing-s16) var(--spacing-s16); display: flex; flex-direction: column; gap: var(--spacing-s12); animation: rise var(--motion-slow) var(--motion-ease); }
+.ctray.is-full { animation: shake 360ms var(--motion-ease); }
+@keyframes shake { 20%, 60% { transform: translateX(-4px); } 40%, 80% { transform: translateX(4px); } }
+.ctray__head { display: flex; align-items: center; justify-content: space-between; }
+.ctray__title { font: var(--textTheme-bodyMedium); font-weight: 500; color: var(--colorScheme-onSurface); }
+.ctray__clear { font: var(--textTheme-bodyMedium); font-weight: 500; color: var(--appColors-link); padding: var(--spacing-s4) 0; }
+.ctray__row { display: flex; align-items: center; justify-content: space-between; gap: var(--spacing-s12); }
+.ctray__logos { display: flex; gap: var(--spacing-s10); }
+.ctray__slot { position: relative; animation: pop 320ms var(--motion-ease); }
+.logo--tray { width: 44px; height: 44px; box-shadow: inset 0 0 0 1px var(--colorScheme-outlineVariant); }
+.ctray__x { position: absolute; top: -4px; right: -4px; width: 20px; height: 20px; border-radius: var(--radius-full); display: grid; place-items: center; background: var(--colorScheme-surface); color: var(--colorScheme-onSurfaceVariant); box-shadow: inset 0 0 0 1px var(--colorScheme-outlineVariant), var(--elevation-level1); }
+.ctray__add { width: 44px; height: 44px; border-radius: var(--radius-full); display: grid; place-items: center; color: var(--appColors-onSurfaceSubtle); box-shadow: inset 0 0 0 1.5px var(--colorScheme-outlineVariant); background: var(--colorScheme-surfaceContainerLow); }
+.ctray__add:active { transform: scale(.94); }
+.ctray .btn { flex: none; }
 
 /* ---------- Compare table ---------- */
 .diffrow { display: flex; align-items: center; justify-content: space-between; padding: var(--spacing-s12) var(--spacing-s20); box-shadow: 0 1px 0 var(--colorScheme-outlineVariant); }
@@ -338,4 +362,4 @@ body { background: var(--colorScheme-surfaceContainer); }
 .toast-app .itile { width: 24px; height: 24px; background: var(--appColors-success); color: var(--colorScheme-onPrimary); }
 .toast-app button { margin-left: auto; color: var(--colorScheme-inversePrimary); font: var(--textTheme-labelLarge); font-weight: 500; padding: var(--spacing-s4) var(--spacing-s8); }
 
-@media (prefers-reduced-motion: reduce) { .pmark--now, .prog__orb.is-waiting svg.ring, .wait__icon::after, .sk { animation: none; } }
+@media (prefers-reduced-motion: reduce) { .cloud, .pmark--now, .prog__orb.is-waiting svg.ring, .wait__icon::after, .sk { animation: none; } }

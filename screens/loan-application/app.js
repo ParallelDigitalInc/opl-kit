@@ -126,9 +126,9 @@ const btn = (label, act, o = {}) => ui.button({ label, size: 'md', ...o, attrs: 
 const tag = ([label, tone]) => `<span class="tag ${tone ? `tag--${tone}` : ''}">${label}</span>`;
 const itile = (name, tone = '') => `<span class="itile ${tone ? `itile--${tone}` : ''}">${icon(name, 16)}</span>`;
 const fnav = (cur) => `<nav class="fnav glass-nav" aria-label="Loans">${[
-  ['overview', 'Overview', 'widget-6'], ['offers', 'Offers', 'sale-square'], ['track', 'Applications', 'document-text'], ['loans', 'My loans', 'banknote-2'],
-].map(([r, l, i]) => `<button type="button" data-act="nav" data-to="${r}"${r === cur ? ' aria-current="page"' : ''}>${icon(i, 20)}<span>${l}</span></button>`).join('')}</nav>`;
-const sky = (subtle = false) => `<div class="skytop ${subtle ? 'skytop--subtle' : ''}" aria-hidden="true"></div>`;
+  ['overview', 'Overview', 'widget'], ['offers', 'Offers', 'hand-money'], ['track', 'Applications', 'clipboard-list'], ['loans', 'My loans', 'wallet-money'],
+].map(([r, l, i]) => `<button type="button" data-act="nav" data-to="${r}"${r === cur ? ' aria-current="page"' : ''}>${icon(r === cur ? `${i}-bold` : i, 20)}<span>${l}</span></button>`).join('')}</nav>`;
+const sky = (subtle = false) => `<div class="skytop ${subtle ? 'skytop--subtle' : ''}" aria-hidden="true"><i class="cloud cloud--r"></i><i class="cloud cloud--l"></i></div>`;
 const trust = () => `<footer class="trust"><span class="trust__seal">${icon('shield-check', 28)}</span><p class="trust__line">Built for the MSMEs of Bharat</p><p class="meta">Made with care in India</p></footer>`;
 const confetti = () => `<div class="confetti" aria-hidden="true">${[[18, 22, -20], [72, 12, 25], [84, 58, -35], [12, 70, 40], [26, 46, 10], [78, 80, -15], [62, 30, 50], [36, 84, -45], [90, 34, 15]].map(([x, y, r], i) => `<i style="left:${x}%;top:${y}%;transform:rotate(${r}deg);animation-delay:${120 + i * 40}ms"></i>`).join('')}</div>`;
 const hero = (inner) => `<div class="hero">${confetti()}<div class="hero__ring"><div class="hero__core">${inner}<span class="hero__tick">${icon('check-circle', 16)}</span></div></div></div>`;
@@ -148,6 +148,17 @@ function offerCard(id) {
     <div class="lcard__rows">${kv([['Tenure', `${l.tenure / 12} years`], ['Est. EMI', `${inr(l.emi)}/mo`], ['Processing fee', `${l.fee}%`]])}</div>
     <div class="lcard__acts">${ui.check({ label: 'Compare', checked: on, attrs: { 'data-act': 'compare', 'data-id': id } })}${ui.button({ label: 'Apply now', variant: 'secondary', size: 'sm', iconRight: 'alt-arrow-right', attrs: { 'data-act': 'apply-one', 'data-id': id } })}</div>
   </article>`;
+}
+
+
+/* Compare tray: the selected lenders' logos, removable, up to 3 (old prototype 382:35963, in the new VD) */
+const MAX_COMPARE = 3;
+function compareTray() {
+  const ids = [...S.compare];
+  const slots = ids.map((id) => `<span class="ctray__slot">${logo(id, 'tray')}<button type="button" class="ctray__x" data-act="compare-x" data-id="${id}" aria-label="Remove ${L[id].name}">${icon('close', 12)}</button></span>`).join('')
+    + Array.from({ length: MAX_COMPARE - ids.length }, () => `<button type="button" class="ctray__add" data-act="compare-add" aria-label="Add a loan to compare">${icon('add-circle', 20)}</button>`).join('');
+  return `<div class="ctray" id="ctray"><div class="ctray__head"><p class="ctray__title">Comparing ${ids.length} of ${MAX_COMPARE} loans</p><button type="button" class="ctray__clear" data-act="clear-compare">Clear all</button></div>
+    <div class="ctray__row"><div class="ctray__logos">${slots}</div>${btn('Compare', 'go-compare', { iconRight: 'alt-arrow-right', disabled: ids.length < 2 })}</div></div>`;
 }
 
 /* Key-step stepper (Track): Accept KFS → Lender verification → Sign sanction letter */
@@ -192,16 +203,16 @@ SCREENS.offers = () => `
     ${sky()}${status()}
     ${hdr({ title: 'Loan offers', actions: hbtn('bell', 'Notifications') + help() })}
     <div class="body on-sky">
-      <h2 class="section__title">Top 3 picks</h2>
-      <div class="picks" style="margin-top:var(--spacing-s12)">${PICKS.map(offerCard).join('')}</div>
-      <div class="section" style="margin-top:var(--spacing-s12)">
-        <h2 class="section__title">All offers (${ALL.length})</h2>
+      <h2 class="section__title section__title--page">Top 3 picks</h2>
+      <div class="picks">${PICKS.map(offerCard).join('')}</div>
+      <div class="section section--after-picks">
+        <h2 class="section__title section__title--page">All offers (${ALL.length})</h2>
         <div class="chiprow">${ui.chip({ label: 'Filters', iconLeft: 'tuning-2', size: 'sm', attrs: { 'data-static': '' } })}${ui.chip({ label: 'Lowest interest', iconLeft: 'sort', size: 'sm', selected: true, attrs: { 'data-static': '' } })}${ui.chip({ label: 'Working capital', size: 'sm', attrs: { 'data-static': '' } })}${ui.chip({ label: 'Collateral-free', size: 'sm', attrs: { 'data-static': '' } })}</div>
         ${ALL.map(offerCard).join('')}
       </div>
-      ${trust()}<div class="spacer-nav"></div>
+      <div class="${S.compare.size ? 'spacer-tray' : 'spacer-nav'}"></div>
     </div>
-    ${S.compare.size ? `<div class="tray"><div class="grow"><p class="body-m">${S.compare.size} selected</p><button type="button" class="meta c-link" data-act="clear-compare">Clear</button></div>${btn(S.compare.size < 2 ? 'Pick one more' : `Compare ${S.compare.size}`, 'go-compare', { disabled: S.compare.size < 2 })}</div>` : `${mitra()}${fnav('offers')}`}
+    ${S.compare.size ? compareTray() : `${mitra()}${fnav('offers')}`}
   </section>`;
 
 SCREENS.compare = () => {
@@ -478,7 +489,7 @@ function render(resetTimers = true) {
   const t = S.toast ? `<div class="toast-app ${prevToast === S.toast.id ? 'is-still' : ''}" role="status">${itile('check-circle')}<span>${S.toast.text}</span>${S.toast.act ? `<button type="button" data-act="${S.toast.act}">View</button>` : ''}</div>` : '';
   const sh = S.sheet ? `<div class="sheet-scrim ${prevSheet === S.sheet ? 'is-still' : ''}" data-act="scrim"><div class="sheet" role="dialog" aria-modal="true">${SHEETS[S.sheet]()}</div></div>` : '';
   app.innerHTML = html + t + sh;
-  if (scroll) app.querySelector('.body').scrollTop = scroll;
+  if (scroll) { const bd = app.querySelector('.body'); bd.scrollTop = scroll; fadeSky(bd); }
   prevRoute = S.route; prevSheet = S.sheet; prevToast = S.toast?.id ?? null;
   if (PRESETS[S.route] && location.hash.slice(1) !== S.route) window.history.replaceState(null, '', `${location.search}#${S.route}`);
   if (resetTimers) after();
@@ -505,6 +516,10 @@ function scheduleOffer() {
   if (S.citi === 'waiting' && S.ui === 'default') later(() => { S.citi = 'kfs'; toast('Citi Bank’s offer and KFS are ready', 'toast-citi'); }, 2000);
 }
 
+// Sky fades to white as a listing scrolls (Shreya, 11 Dec).
+function fadeSky(body) { const sky = body?.parentElement?.querySelector(':scope > .skytop'); if (sky) sky.style.setProperty('--fade', Math.max(0, 1 - body.scrollTop / 260).toFixed(3)); }
+app.addEventListener('scroll', (e) => { if (e.target.classList?.contains('body')) fadeSky(e.target); }, { capture: true, passive: true });
+
 // KFS reading progress: delegated, so it survives re-renders.
 app.addEventListener('scroll', (e) => {
   const body = e.target; if (body.id !== 'docbody') return;
@@ -526,7 +541,11 @@ app.addEventListener('click', (e) => {
     case 'nav': if (el.dataset.to === 'offers') go('offers'); else if (el.dataset.to === 'track') go('track'); else toast('Outside this prototype'); break;
     case 'to-offers': S.ui = 'default'; go('offers'); break;
     case 'retry': S.ui = 'loading'; render(false); setTimeout(() => { S.ui = 'default'; S.trackReady = true; render(false); }, 900); break;
-    case 'compare': e.preventDefault(); S.compare.has(id) ? S.compare.delete(id) : S.compare.add(id); render(false); break;
+    case 'compare': e.preventDefault();
+      if (!S.compare.has(id) && S.compare.size >= MAX_COMPARE) { const t = app.querySelector('#ctray'); t?.classList.remove('is-full'); void t?.offsetWidth; t?.classList.add('is-full'); toast('You can compare up to 3 loans'); break; }
+      S.compare.has(id) ? S.compare.delete(id) : S.compare.add(id); render(false); break;
+    case 'compare-x': S.compare.delete(id); render(false); break;
+    case 'compare-add': app.querySelector('.section--after-picks')?.scrollIntoView({ behavior: reduced ? 'auto' : 'smooth' }); break;
     case 'clear-compare': S.compare.clear(); render(false); break;
     case 'go-compare': S.picked = new Set(S.compare); go('compare'); break;
     case 'uncompare': S.compare.delete(id); S.picked.delete(id); if (S.compare.size < 2) back(); else render(false); break;
