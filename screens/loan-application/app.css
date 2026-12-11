@@ -585,13 +585,13 @@ img.logo { background: var(--colorScheme-surface); outline: 1px solid var(--colo
 .hdr__avatar { flex: none; width: 36px; height: 36px; border-radius: var(--radius-full); overflow: hidden; margin-left: var(--spacing-s10); box-shadow: 0 0 0 1px var(--colorScheme-surface), var(--elevation-level1); }
 .hdr__avatar img { width: 100%; height: 100%; object-fit: cover; display: block; }
 .home .hdr { min-height: 60px; padding-bottom: var(--spacing-s4); }
-.htrack { display: flex; overflow-x: auto; scroll-snap-type: x mandatory; scrollbar-width: none; padding-top: 48px; }
+.htrack { display: flex; overflow-x: auto; scroll-snap-type: x mandatory; scrollbar-width: none; padding-top: 48px; overscroll-behavior-x: contain; -webkit-overflow-scrolling: touch; }
 .htrack::-webkit-scrollbar { display: none; }
-.hslide { --p: 0; flex: 0 0 100%; scroll-snap-align: start; display: flex; flex-direction: column; align-items: center; padding: 0 var(--spacing-s24); }
-.hslide__head { text-align: center; translate: calc(var(--p) * 40px) 0; }
+.hslide { --p: 0; --ap: 0; flex: 0 0 100%; scroll-snap-align: start; scroll-snap-stop: always; display: flex; flex-direction: column; align-items: center; padding: 0 var(--spacing-s24); }
+.hslide__head { text-align: center; translate: calc(var(--p) * 72px) 0; opacity: calc(1 - var(--ap) * .9); will-change: translate, opacity; }
 .hslide__lbl { font: var(--textTheme-bodyLarge); font-weight: 500; color: var(--colorScheme-onSurfaceVariant); }
 .hslide__fig { font: var(--textTheme-displayLarge); font-weight: 300; color: var(--colorScheme-onSurface); margin-top: var(--spacing-s4); min-height: 48px; display: grid; place-items: center; }
-.hstack { position: relative; isolation: isolate; width: 289px; height: 104px; margin-top: 28px; }
+.hstack { position: relative; isolation: isolate; width: 289px; height: 104px; margin-top: 28px; opacity: calc(1 - var(--ap) * .75); scale: calc(1 - var(--ap) * .06); will-change: opacity, scale; }
 .hstack__item { position: absolute; left: 0; right: 0; top: 0; transform-origin: 50% 0; transition: transform 680ms var(--motion-ease), opacity 420ms var(--motion-ease); will-change: transform, opacity; }
 .hstack__item[data-pos="front"] { z-index: 3; transform: translateY(30px) translateX(calc(var(--p) * 16px)); }
 .hstack__item[data-pos="back"] { z-index: 2; transform: scale(.806) translateX(calc(var(--p) * 56px)); }
@@ -610,9 +610,9 @@ img.logo { background: var(--colorScheme-surface); outline: 1px solid var(--colo
 .hcard__txt { min-width: 0; display: flex; flex-direction: column; gap: var(--spacing-s4); padding-top: 1px; }
 .hcard__txt b { font: var(--textTheme-titleLarge); font-weight: 400; color: var(--colorScheme-onSurface); white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
 .hcard__txt span { font: var(--textTheme-bodySmall); font-weight: 400; color: var(--colorScheme-onSurfaceVariant); white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
-.hslide__cta { position: relative; z-index: 4; width: 100%; }
+.hslide__cta { position: relative; z-index: 4; width: 100%; opacity: calc(1 - var(--ap) * .35); }
 .hdots { display: flex; justify-content: center; gap: var(--spacing-s6); margin-top: var(--spacing-s24); }
-.hdots__dot { width: 6px; height: 6px; border-radius: 3px; background: var(--colorScheme-outline); transition: width var(--motion-base) var(--motion-ease), background-color var(--motion-base) var(--motion-ease); }
+.hdots__dot { width: 6px; height: 6px; border-radius: 3px; background: var(--colorScheme-outline); } /* width and colour follow the swipe (JS) */
 .hdots__dot[aria-selected="true"] { width: 20px; background: var(--colorScheme-onSurface); }
 .quick { display: grid; grid-template-columns: repeat(4, 1fr); gap: var(--spacing-s2); padding: var(--spacing-s32) var(--spacing-s20) 0; }
 .quick__item { display: flex; flex-direction: column; align-items: center; gap: var(--spacing-s10); font: var(--textTheme-bodySmall); font-weight: 500; color: var(--colorScheme-onSurface); }
@@ -671,5 +671,6 @@ img.logo { background: var(--colorScheme-surface); outline: 1px solid var(--colo
 @media (prefers-reduced-motion: reduce) {
   .home.is-entering * { animation: none !important; }
   .hstack__item, .hslide__head { transition: none; translate: none !important; }
+  .hslide__head, .hstack, .hslide__cta { opacity: 1 !important; scale: none !important; }
   .mitra-nudge, .mitra-nudge span { transition: none; }
 }

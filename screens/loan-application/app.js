@@ -762,14 +762,20 @@ function homeAfter(fresh) {
     setTimeout(() => { const t0 = performance.now(); const step = (t) => { const p = Math.min(1, (t - t0) / 1000); const v = from + (to - from) * (1 - (1 - p) ** 3);
       el.textContent = big ? `₹${(v / 1e7).toFixed(2)} Crore` : `₹${Math.round(v / 1e5)} Lakh`; if (p < 1) requestAnimationFrame(step); else el.textContent = homeFig(to); }; requestAnimationFrame(step); }, delay);
   };
-  const onScroll = () => {
-    const w = track.clientWidth || 1;
-    slides.forEach((sl, k) => sl.style.setProperty('--p', ((k * w - track.scrollLeft) / w).toFixed(3)));
-    const i = Math.max(0, Math.min(slides.length - 1, Math.round(track.scrollLeft / w)));
+  // Smooth carousel: every frame of the swipe drives depth (parallax, fade, a little scale) and the dots stretch with
+  // the finger, so slides cross-fade instead of sliding as flat panels. Work is batched to one update per frame.
+  let raf = 0;
+  const paint = () => {
+    raf = 0; const w = track.clientWidth || 1; const x = track.scrollLeft / w;
+    slides.forEach((sl, k) => { const p = k - x; sl.style.setProperty('--p', p.toFixed(3)); sl.style.setProperty('--ap', Math.min(1, Math.abs(p)).toFixed(3)); });
+    dots.forEach((d, k) => { const f = Math.max(0, 1 - Math.abs(x - k)); d.style.width = `${(6 + 14 * f).toFixed(1)}px`; d.style.background = `color-mix(in srgb, var(--colorScheme-onSurface) ${Math.round(f * 100)}%, var(--colorScheme-outline))`; });
+    const i = Math.max(0, Math.min(slides.length - 1, Math.round(x)));
     if (i !== S.homeSlide) { S.homeSlide = i; dots.forEach((d, k) => d.setAttribute('aria-selected', String(k === i))); count(i); }
   };
-  track.scrollLeft = S.homeSlide * track.clientWidth; onScroll();
+  const onScroll = () => { if (!raf) raf = requestAnimationFrame(paint); };
+  track.scrollLeft = S.homeSlide * track.clientWidth; paint();
   track.addEventListener('scroll', onScroll, { passive: true });
+  track.addEventListener('scrollend', paint, { passive: true }); // settle exactly on the snapped slide
   dragScroll(track); app.querySelectorAll('.picks').forEach(dragScroll);
   count(S.homeSlide, fresh ? 300 : 0);
   if (!S.homeEntered) later(() => { S.homeEntered = true; app.querySelector('.home')?.classList.remove('is-entering'); }, 2600);
@@ -981,7 +987,13 @@ app.addEventListener('click', (e) => {
     case 'home-cmr': toast('The CMR score sheet comes in a later build'); break;
     case 'home-soon': toast('Outside this prototype'); break;
     case 'home-retry': S.ui = 'loading'; render(false); setTimeout(() => { S.ui = 'default'; render(false); }, 900); break;
-    case 'home-dot': { const t = app.querySelector('.htrack'); t?.scrollTo({ left: +id * t.clientWidth, behavior: reduced ? 'auto' : 'smooth' }); break; }
+    case 'home-dot': { // tween with ease-in-out rather than the browser's abrupt smooth scroll
+      const t = app.querySelector('.htrack'); if (!t) break; const to = +id * t.clientWidth; const from = t.scrollLeft;
+      if (reduced || from === to) { t.scrollLeft = to; break; }
+      t.style.scrollSnapType = 'none'; const t0 = performance.now(); const dur = 620;
+      const step = (now) => { const q = Math.min(1, (now - t0) / dur); const e = q < 0.5 ? 4 * q * q * q : 1 - (-2 * q + 2) ** 3 / 2; t.scrollLeft = from + (to - from) * e;
+        if (q < 1) requestAnimationFrame(step); else t.style.scrollSnapType = ''; };
+      requestAnimationFrame(step); break; }
     case 'sub-exit': if (stack.includes('home')) back(); else go('home'); break;
     case 'sub-filter': S.subFilter = S.subFilter === id ? null : id; S.subFiltered = true; render(false); S.subFiltered = false; break;
     case 'sub-retry': S.ui = 'loading'; render(false); setTimeout(() => { S.ui = 'default'; render(false); }, 900); break;
