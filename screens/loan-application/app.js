@@ -461,11 +461,11 @@ SCREENS.track = () => {
   let content;
   if (S.ui === 'error') content = errorBlock('your applications');
   else if (S.ui === 'empty') content = `<div class="state"><span class="state__icon">${icon('document-text', 28)}</span><h2>No applications yet</h2><p>Compare offers from up to 3 lenders and apply in one go.</p>${btn('See loan offers', 'to-offers')}</div>`;
-  else content = `<div class="section">${!loading && sending() ? `<p class="apply__note track__note">${icon('bell', 16)}<span>You can leave this page. We’ll notify you by SMS and email.</span></p>` : ''}${loading ? trackSkeleton() : citiCard() + sidbiCard()}</div>`;
+  else content = `<div class="section">${loading ? trackSkeleton() : citiCard() + sidbiCard()}</div>`;
   const ellipsis = S.ui === 'empty' ? '' : ' (2)';
   return `
   <section class="screen ${S.back ? 'is-back' : ''}">
-    ${sky()}${status()}${hdr({ title: `Track applications${ellipsis}` })}
+    ${sky()}${status()}${hdr({ title: `Track applications${ellipsis}`, sub: sending() && S.ui === 'default' ? 'We’ll SMS and email you when offers arrive' : '' })}
     <div class="body on-sky">${offline()}${content}<div class="spacer-nav"></div></div>
     ${mitra()}${fnav('track')}
   </section>`;
