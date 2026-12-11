@@ -703,5 +703,5 @@ img.logo { background: var(--colorScheme-surface); outline: 1px solid var(--colo
 .sub-foot__art { position: relative; align-self: stretch; height: 140px; margin: var(--spacing-s8) calc(var(--spacing-s24) * -1) 0;
   background: radial-gradient(ellipse 420px 245px at 50% 340px, var(--hill) 99.6%, transparent 100%); } /* crest under the factory, edges ~28px lower, full width at the bottom */
 .sub-foot__art img { pointer-events: none; position: absolute; left: 50%; bottom: 0; width: 350px; height: auto; translate: -50% 0; transform-origin: 50% 100%; }
-.sub-foot__ground { align-self: stretch; height: var(--spacing-s120, 120px); margin: calc(var(--spacing-s16) * -1) calc(var(--spacing-s24) * -1) 0; background: var(--hill); } /* flush with the hill: cancels the band gap */
+.sub-foot__ground { align-self: stretch; height: var(--spacing-s120, 120px); margin: calc(var(--spacing-s16) * -1) calc(var(--spacing-s24) * -1) 0; background: linear-gradient(180deg, var(--hill) 0%, color-mix(in srgb, var(--hill) 45%, var(--colorScheme-surface)) 55%, var(--colorScheme-surface) 100%); } /* flush with the hill, then a soft white fade to the page end (Shreya, 11 Dec) */
 .screen.sub:has(.sub-foot) .body > .spacer-nav { display: none; } /* the ground is the page's end */
