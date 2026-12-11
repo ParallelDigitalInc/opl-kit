@@ -187,11 +187,10 @@ function offerCard(id) {
     <div class="lcard__acts">${ui.check({ label: 'Compare', checked: on, attrs: { 'data-act': 'compare', 'data-id': id } })}${ui.button({ label: 'Apply now', variant: 'secondary', size: 'sm', iconRight: 'alt-arrow-right', attrs: { 'data-act': 'apply-one', 'data-id': id } })}</div>
   </article>`;
 }
-// Amount bar at the top of Offers: a nudge until the amount is set, then "your amount" with Change. A compact bar that
-// opens the amount sheet, not a slider on the page (dragging would fight scrolling and re-render every card).
-const amountBar = () => `<div class="section abar-wrap"><div class="abar">${S.need
-  ? `<div class="grow"><p class="lbl">Your amount</p><p class="abar__fig">${lakh(S.need)}</p></div>${ui.button({ label: 'Change', variant: 'secondary', size: 'sm', attrs: { 'data-act': 'need' } })}`
-  : `<div class="grow"><p class="abar__t">How much do you need?</p><p class="meta">See your EMI with each lender</p></div>${ui.button({ label: 'Set amount', variant: 'secondary', size: 'sm', attrs: { 'data-act': 'need' } })}`}</div></div>`;
+// "Your amount" lives in the heading as a tappable pill, not as an extra card (Shreya: the card bar "looks tacky").
+// Refs: Booking, Trip.com (search context in the heading, tap to edit), Natural AI (the query as a sentence with pills).
+// Unset, the pill reads "any amount" in soft blue with one quiet hint; it opens the amount sheet either way.
+const amountToken = () => `<button type="button" class="atoken ${S.need ? '' : 'atoken--empty'}" data-act="need" aria-label="${S.need ? `Your amount, ${lakh(S.need)}. Change it` : 'Set the amount you need'}">${S.need ? lakh(S.need) : 'any amount'}${icon('alt-arrow-down', 16)}</button>`;
 const byFit = (ids) => (S.need ? [...ids].sort((x, y) => (L[x].upto < S.need) - (L[y].upto < S.need)) : ids); // lenders that can't lend it go last
 
 
@@ -247,8 +246,8 @@ SCREENS.offers = () => `
     ${sky()}${status()}
     ${hdr({ title: 'Loan offers', actions: hbtn('bell', 'Notifications') + help() })}
     <div class="body on-sky">
-      ${amountBar()}
-      <h2 class="section__title section__title--page">Top 3 picks</h2>
+      <h2 class="section__title section__title--page picks__title">Top 3 picks for ${amountToken()}</h2>
+      ${S.need ? '' : '<p class="picks__hint">Set your amount to see your real EMI with each lender</p>'}
       <div class="picks">${PICKS.map(offerCard).join('')}</div>
       <div class="section section--after-picks">
         <h2 class="section__title section__title--page">All offers (${ALL.length})</h2>
