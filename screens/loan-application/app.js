@@ -611,8 +611,8 @@ SHEETS.proceed = () => {
     <div class="sheet__actions">${btn(n > 1 ? `Submit ${n} applications` : 'Submit application', 'submit', { iconRight: 'alt-arrow-right', disabled: !S.consent })}${ui.button({ label: 'Cancel', variant: 'ghost', size: 'md', attrs: { 'data-act': 'close-sheet' } })}</div>`;
 };
 SHEETS.sanctioned = () => `<div class="sheet__grab"></div>${hero(logo('citi', 'xl'))}
-  <div class="sheet__center ms__copy"><h2 class="sheet__title">Citi Bank sanctioned your loan</h2><p class="ms__amt" data-count="${K.amount}" data-fmt="lakh">${lakh(K.amount)}</p></div>
-  <div class="mfacts"><div><p class="lbl">Interest</p><p class="fig">${K.rate}%<small>p.a.</small></p></div><div><p class="lbl">APR</p><p class="fig">${K.apr}%</p></div><div><p class="lbl">Terms</p><p class="fig fig--txt">Same as KFS</p></div></div>
+  <div class="sheet__center ms__copy"><h2 class="sheet__title">Citi Bank sanctioned your loan</h2><p class="ms__amt" data-count="${K.amount}" data-fmt="lakh">${lakh(K.amount)}</p><p class="meta">Same terms as your KFS</p></div>
+  <div class="mfacts"><div><p class="lbl">Interest</p><p class="fig">${K.rate}%<small>p.a.</small></p></div><div><p class="lbl">APR</p><p class="fig">${K.apr}%</p></div></div>
   <div class="note">${itile('danger-circle', 'warn')}<span>Sign the sanction letter on NeSL by 13 Dec 2026 to get the money.</span></div>
   ${btn('Sign sanction letter', 'sanction-sheet')}${ui.button({ label: 'Later', variant: 'link', attrs: { 'data-act': 'close-sheet' } })}`;
 SHEETS.sanction = () => `<div class="sheet__grab"></div><h2 class="sheet__title">Sign your sanction letter on NeSL</h2>

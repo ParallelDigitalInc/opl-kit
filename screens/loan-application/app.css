@@ -371,10 +371,9 @@ img.logo { background: var(--colorScheme-surface); outline: 1px solid var(--colo
 .ms__copy { gap: var(--spacing-s4); }
 .ms__amt { font: var(--textTheme-displayMedium); font-weight: 300; color: var(--colorScheme-onSurface); letter-spacing: -0.01em; }
 /* Interest, APR and terms: three facts with room, on a soft panel, no box lines (Shreya: "a bit crammed") */
-.mfacts { display: grid; grid-template-columns: repeat(3, 1fr); gap: var(--spacing-s8); padding: var(--spacing-s16); border-radius: var(--radius-lg); background: var(--colorScheme-surfaceContainerLow); text-align: center; }
+.mfacts { display: grid; grid-template-columns: repeat(2, 1fr); gap: var(--spacing-s8); padding: var(--spacing-s16); border-radius: var(--radius-lg); background: var(--colorScheme-surfaceContainerLow); text-align: center; }
 .mfacts > div { display: flex; flex-direction: column; gap: var(--spacing-s4); align-items: center; }
 .mfacts .fig { font: var(--textTheme-titleLarge); font-weight: 300; }
-.fig--txt { white-space: nowrap; }
 @media (prefers-reduced-motion: reduce) { .ms__disc, .ms__disc > *, .ms__shine, .ms__tick { animation: none !important; } .ms__shine { display: none; } .ms__tick svg { stroke-dashoffset: 0; animation: none; } .ms__burst { display: none; } }
 
 /* ---------- Loan amount sheet (Nehal, 11 Dec review; Shreya: "a straightforward bottom sheet", then "minimal, centre align") ----------
