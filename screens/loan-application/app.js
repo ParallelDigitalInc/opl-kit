@@ -642,10 +642,10 @@ const SUB = {
 };
 const crore = (n) => (n >= 1e7 ? `₹${+(n / 1e7).toFixed(2)} Crore` : lakh(n));
 const subTotal = () => SUB.schemes.reduce((a, s) => a + s.upto, 0); // the hero is the sum of what's beneath it (ruled 9 Dec)
-const subCard = (s, i = 0) => `<article class="scard" style="--i:${i}" role="button" tabindex="0" data-act="sub-scheme" data-id="${s.id}" aria-label="${s.name}, up to ${crore(s.upto)}">
+const subCard = (s, i = 0) => `<article class="scard" style="--i:${i}" role="button" tabindex="0" data-act="sub-scheme" data-id="${s.id}" aria-label="${s.name}, assistance up to ${crore(s.upto)}">
     <div class="scard__media"><img class="scard__photo ${s.mirror ? 'is-mirror' : ''}" src="img/sub/${s.photo}" alt=""><span class="scard__gov">${s.gov}</span></div>
     <div class="scard__body"><img class="scard__logo" src="img/sub/${s.logo}" alt=""><h3 class="scard__name">${s.name}</h3></div>
-    <div class="scard__foot"><div><p class="scard__lbl">Estimated assistance</p><p class="scard__fig">Up to ${crore(s.upto)}</p></div><span class="scard__go" aria-hidden="true">${icon('alt-arrow-right', 16)}</span></div>
+    <div class="scard__foot"><div><p class="scard__lbl">Assistance up to</p><p class="scard__fig">${crore(s.upto)}</p></div><span class="scard__go" aria-hidden="true">${icon('alt-arrow-right', 20)}</span></div>
   </article>`;
 const subCardSk = () => `<div class="scard scard--sk" aria-hidden="true"><div class="scard__media">${sk('100%', 128)}</div><div class="scard__body">${sk('40px', 40, 'sk--c')}${sk('80%', 16)}${sk('55%', 16)}</div><div class="scard__foot"><div class="stack gap-6">${sk('90px', 10)}${sk('120px', 18)}</div></div></div>`;
 const subError = () => `<div class="state"><span class="state__icon state__icon--err">${icon('danger-circle', 28)}</span><h2>Couldn’t load your subsidies</h2><p>Check your connection and try again.</p>${btn('Try again', 'sub-retry', { variant: 'secondary' })}</div>`;
@@ -662,9 +662,13 @@ SCREENS.subsidies = () => {
         : `<p class="sub-hero__lbl">Across your ${n} key schemes</p><p class="sub-hero__fig" data-crore="${subTotal()}">Up to ${crore(subTotal())}</p>`}</div>
       <div class="sub-bens" aria-label="Benefits by type">${SUB.benefits.map(([ic, l, c], i) => `<button type="button" class="sub-ben" style="--i:${i}" data-act="sub-benefit" data-id="${l}">${icon(ic, 20)}<span>${l}</span><span class="sub-ben__n">${c}</span>${icon('alt-arrow-right', 16)}</button>`).join('')}</div>
       <div class="section sub-key">
-        <div class="sub-key__head"><h2 class="section__title">Key schemes</h2>${ui.button({ label: 'View all', variant: 'link', iconRight: 'alt-arrow-right', attrs: { 'data-act': 'sub-all' } })}</div>
-        <p class="sub-loc">${icon('map-point', 16)}<span>Based on your unit in</span><button type="button" data-act="sub-loc">Gujarat${icon('pen-2', 14)}</button></p>
-        <div class="chiprow sub-filters" aria-label="Filter key schemes">${SUB.filters.map((t) => ui.chip({ label: t, selected: S.subFilter === t, attrs: { 'data-act': 'sub-filter', 'data-id': t, 'data-static': '' } })).join('')}</div>
+        <button type="button" class="sub-key__head" data-act="sub-all"><h2 class="section__title">Key schemes</h2>${icon('alt-arrow-right', 20)}</button>
+        <p class="sub-key__why">Matched to your unit’s location and sector</p>
+        <div class="chiprow sub-filters" aria-label="Filter key schemes">
+          <button type="button" class="chip sub-locchip" data-static data-act="sub-loc" aria-label="Unit location, ${S.subState || 'Gujarat'}. Change it">${icon('map-point', 16)}<span>${S.subState || 'Gujarat'}</span>${icon('alt-arrow-down', 16)}</button>
+          <span class="chiprow__div" aria-hidden="true"></span>
+          ${SUB.filters.map((t) => ui.chip({ label: t, selected: S.subFilter === t, attrs: { 'data-act': 'sub-filter', 'data-id': t, 'data-static': '' } })).join('')}
+        </div>
       </div>
       <div class="picks sub-picks ${S.subFiltered ? 'is-filtered' : ''}">${loading ? subCardSk() + subCardSk() : SUB.schemes.filter((s) => !S.subFilter || ['Central', 'State'].indexOf(S.subFilter) < 0 || s.gov.startsWith(S.subFilter)).map((x, i) => subCard(x, i)).join('')}</div>
       <div class="section">
