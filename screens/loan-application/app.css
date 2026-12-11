@@ -343,19 +343,39 @@ img.logo { background: var(--colorScheme-surface); outline: 1px solid var(--colo
 .boxed { border-radius: var(--radius-lg); box-shadow: inset 0 0 0 1px var(--colorScheme-outlineVariant); padding: var(--spacing-s12) var(--spacing-s16); }
 .numstep { width: 24px; height: 24px; border-radius: var(--radius-full); display: grid; place-items: center; background: var(--colorScheme-primaryContainer); color: var(--colorScheme-onPrimaryContainer); font: var(--textTheme-labelSmall); font-weight: 500; flex: none; }
 
-/* Milestone hero: faded mono → soft colour → tick. No glows. */
-.hero { position: relative; height: 164px; display: grid; place-items: center; }
-.hero__ring { position: relative; width: 132px; height: 132px; border-radius: var(--radius-full); display: grid; place-items: center; box-shadow: inset 0 0 0 1px color-mix(in srgb, var(--colorScheme-primary) 30%, transparent); background: color-mix(in srgb, var(--colorScheme-primary) 5%, transparent); animation: ring-in 520ms var(--motion-ease) both; }
-.hero__ring::before { content: ""; position: absolute; inset: 16px; border-radius: inherit; background: color-mix(in srgb, var(--colorScheme-primary) 9%, transparent); }
-.hero__core { position: relative; width: 72px; height: 72px; border-radius: var(--radius-full); background: var(--colorScheme-surface); box-shadow: var(--stroke-card); display: grid; place-items: center; color: var(--colorScheme-primary); }
-.hero__tick { position: absolute; right: -4px; bottom: -4px; width: 24px; height: 24px; border-radius: var(--radius-full); background: var(--appColors-success); color: var(--colorScheme-onPrimary); display: grid; place-items: center; box-shadow: 0 0 0 2px var(--colorScheme-surface); animation: pop 420ms var(--motion-ease) 260ms both; }
-@keyframes ring-in { from { opacity: 0; transform: scale(.9); filter: grayscale(1); } }
+/* Milestone moment (sanctioned, signed, received). Sky band behind; the mark fades in from grey to colour, a check
+   draws itself, one shine sweeps the disc, a small burst of brand-colour pieces fires once. No rings, no glow. */
+.sheet:has(.ms) .sheet__grab { background: var(--colorScheme-surface); }
+.ms { position: relative; height: 136px; display: grid; place-items: center; margin-top: var(--spacing-s4); }
+.ms__disc { position: relative; width: 84px; height: 84px; border-radius: var(--radius-full); overflow: hidden; display: grid; place-items: center; color: var(--colorScheme-primary);
+  background: var(--colorScheme-surface); box-shadow: inset 0 0 0 1px var(--colorScheme-outlineVariant), var(--elevation-level2); animation: ms-land 520ms var(--motion-ease) both; }
+.ms__disc .logo { width: 60px; height: 60px; }
+.ms__disc > .logo, .ms__disc > .icon { animation: ms-colour 760ms var(--motion-ease) 160ms both; }
+.ms__shine { position: absolute; inset: 0; pointer-events: none; transform: translateX(-130%);
+  background: linear-gradient(115deg, transparent 30%, color-mix(in srgb, var(--colorScheme-surface) 80%, transparent) 50%, transparent 70%); animation: ms-shine 900ms var(--motion-ease) 900ms both; }
+.ms__tick { position: absolute; left: calc(50% + 22px); top: calc(50% + 20px); width: 28px; height: 28px; border-radius: var(--radius-full); display: grid; place-items: center;
+  background: var(--appColors-success); box-shadow: 0 0 0 3px var(--colorScheme-surface); animation: pop 420ms var(--motion-ease) 560ms both; }
+.ms__tick svg { width: 16px; height: 16px; fill: none; stroke: var(--colorScheme-onPrimary); stroke-width: 2.4; stroke-linecap: round; stroke-linejoin: round; stroke-dasharray: 20; stroke-dashoffset: 20; animation: ms-draw 360ms var(--motion-ease) 760ms forwards; }
+.ms__burst { position: absolute; left: 50%; top: 50%; width: 0; height: 0; pointer-events: none; }
+.ms__burst i { position: absolute; left: -3px; top: -5px; width: 6px; height: 10px; border-radius: var(--radius-xs); opacity: 0; animation: ms-burst 1100ms cubic-bezier(.2, .7, .2, 1) both; }
+.ms__burst i:nth-child(4n) { background: var(--colorScheme-primary); }
+.ms__burst i:nth-child(4n+1) { background: var(--appColors-success); }
+.ms__burst i:nth-child(4n+2) { background: var(--colorScheme-secondary); width: 6px; height: 6px; border-radius: var(--radius-full); }
+.ms__burst i:nth-child(4n+3) { background: var(--appColors-warning); }
+@keyframes ms-land { from { opacity: 0; transform: translateY(8px) scale(.92); } }
+@keyframes ms-colour { from { filter: grayscale(1); opacity: .45; transform: scale(.9); } }
+@keyframes ms-shine { to { transform: translateX(130%); } }
+@keyframes ms-draw { to { stroke-dashoffset: 0; } }
+@keyframes ms-burst { 0% { opacity: 0; transform: translate(0, 0) scale(.4) rotate(0); } 18% { opacity: 1; } 100% { opacity: 0; transform: translate(var(--x), calc(var(--y) + 28px)) scale(1) rotate(var(--r)); } }
 @keyframes pop { from { transform: scale(0); } 70% { transform: scale(1.12); } }
-.confetti i { position: absolute; width: 4px; height: 10px; border-radius: var(--radius-xs); animation: drop 640ms var(--motion-ease) both; }
-.confetti i:nth-child(3n) { background: var(--colorScheme-primary); }
-.confetti i:nth-child(3n+1) { background: var(--appColors-highlight); }
-.confetti i:nth-child(3n+2) { background: var(--appColors-success); }
-@keyframes drop { from { opacity: 0; transform: translateY(-12px) rotate(0); } }
+.ms__copy { gap: var(--spacing-s4); }
+.ms__amt { font: var(--textTheme-displayMedium); font-weight: 300; color: var(--colorScheme-onSurface); letter-spacing: -0.01em; }
+/* Interest, APR and terms: three facts with room, on a soft panel, no box lines (Shreya: "a bit crammed") */
+.mfacts { display: grid; grid-template-columns: repeat(3, 1fr); gap: var(--spacing-s8); padding: var(--spacing-s16); border-radius: var(--radius-lg); background: var(--colorScheme-surfaceContainerLow); text-align: center; }
+.mfacts > div { display: flex; flex-direction: column; gap: var(--spacing-s4); align-items: center; }
+.mfacts .fig { font: var(--textTheme-titleLarge); font-weight: 300; }
+.fig--txt { white-space: nowrap; }
+@media (prefers-reduced-motion: reduce) { .ms__disc, .ms__disc > *, .ms__shine, .ms__tick { animation: none !important; } .ms__shine { display: none; } .ms__tick svg { stroke-dashoffset: 0; animation: none; } .ms__burst { display: none; } }
 
 /* ---------- Loan amount sheet (Nehal, 11 Dec review; Shreya: "a straightforward bottom sheet", then "minimal, centre align") ----------
    The apply sheet's frame (sky band, small title, 44px primary, quiet Cancel), centred: the question, one figure

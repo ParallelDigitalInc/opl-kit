@@ -172,8 +172,13 @@ const T0 = performance.now();
 const drift = (period, p0) => `animation-delay:-${((p0 * period + (performance.now() - T0) / 1000) % period).toFixed(2)}s`;
 const sky = (subtle = false) => `<div class="skytop ${subtle ? 'skytop--subtle' : ''}" aria-hidden="true"><i class="cloud cloud--r" style="${drift(106, 702 / 850)}"></i><i class="cloud cloud--l" style="${drift(85, 182 / 682)}"></i></div>`;
 const trust = () => `<footer class="trust"><span class="trust__seal">${icon('shield-check', 28)}</span><p class="trust__line">Built for the MSMEs of Bharat</p><p class="meta">Made with care in India</p></footer>`;
-const confetti = () => `<div class="confetti" aria-hidden="true">${[[18, 22, -20], [72, 12, 25], [84, 58, -35], [12, 70, 40], [26, 46, 10], [78, 80, -15], [62, 30, 50], [36, 84, -45], [90, 34, 15]].map(([x, y, r], i) => `<i style="left:${x}%;top:${y}%;transform:rotate(${r}deg);animation-delay:${120 + i * 40}ms"></i>`).join('')}</div>`;
-const hero = (inner) => `<div class="hero">${confetti()}<div class="hero__ring"><div class="hero__core">${inner}<span class="hero__tick">${icon('check-circle', 16)}</span></div></div></div>`;
+// Milestone moment (Shreya, 11 Dec: "explore better delight… tacky and not modern"): a sky band, the mark fades in from
+// grey to colour, a check draws itself, one shine sweeps the disc, and a small burst of brand-colour pieces fires once.
+// No rings, no glow, no violet; everything rests under reduced motion.
+const BURST = [[-118, -54, -40], [-96, 18, 25], [-70, -86, 60], [-40, 44, -20], [-20, -100, 35], [24, -96, -30], [48, 40, 15], [74, -78, -55], [98, 14, 40], [120, -46, -15], [-132, -10, 80], [134, -6, -70], [-58, 70, 45], [62, 72, -35]];
+const confetti = () => `<div class="ms__burst" aria-hidden="true">${BURST.map(([x, y, r], i) => `<i style="--x:${x}px;--y:${y}px;--r:${r}deg;animation-delay:${420 + (i % 5) * 30}ms"></i>`).join('')}</div>`;
+const hero = (inner) => `<div class="sheet__sky" aria-hidden="true"><i class="cloud cloud--sheet-r"></i><i class="cloud cloud--sheet-l"></i></div>
+  <div class="ms">${confetti()}<div class="ms__disc">${inner}<span class="ms__shine" aria-hidden="true"></span></div><span class="ms__tick" aria-hidden="true"><svg viewBox="0 0 24 24"><path d="M6.5 12.5l3.6 3.6 7.4-8.2"/></svg></span></div>`;
 const kv = (pairs) => pairs.map(([a, b]) => `<div class="kv"><span>${a}</span><b>${b}</b></div>`).join('');
 const sk = (w, h = 12, c = '') => `<span class="sk ${c}" style="width:${w};height:${h}px"></span>`;
 const hdr = ({ title, lender, sub, actions = help(), plain = false, compact = false }) => `<header class="hdr ${plain ? 'hdr--plain' : 'on-sky'} ${compact ? 'hdr--compact' : ''}">${backBtn()}${lender
@@ -606,9 +611,9 @@ SHEETS.proceed = () => {
     <div class="sheet__actions">${btn(n > 1 ? `Submit ${n} applications` : 'Submit application', 'submit', { iconRight: 'alt-arrow-right', disabled: !S.consent })}${ui.button({ label: 'Cancel', variant: 'ghost', size: 'md', attrs: { 'data-act': 'close-sheet' } })}</div>`;
 };
 SHEETS.sanctioned = () => `<div class="sheet__grab"></div>${hero(logo('citi', 'xl'))}
-  <div class="sheet__center"><h2 class="sheet__title">Citi Bank sanctioned your loan</h2><p class="body-m body-m--v">Sign the sanction letter on NeSL to get the money. The terms are the same as your KFS.</p></div>
-  <div class="boxed"><div class="lcard__figs" style="margin:0;padding:0;border:0;justify-content:space-between"><div><p class="lbl">Sanctioned</p><p class="fig">${lakh(K.amount)}</p></div><div><p class="lbl">Interest</p><p class="fig">9.45%<small>p.a.</small></p></div><div><p class="lbl">APR</p><p class="fig">10.54%</p></div></div></div>
-  <div class="note">${itile('danger-circle', 'warn')}<span>Sign by 13 Dec 2026.</span></div>
+  <div class="sheet__center ms__copy"><h2 class="sheet__title">Citi Bank sanctioned your loan</h2><p class="ms__amt" data-count="${K.amount}" data-fmt="lakh">${lakh(K.amount)}</p></div>
+  <div class="mfacts"><div><p class="lbl">Interest</p><p class="fig">${K.rate}%<small>p.a.</small></p></div><div><p class="lbl">APR</p><p class="fig">${K.apr}%</p></div><div><p class="lbl">Terms</p><p class="fig fig--txt">Same as KFS</p></div></div>
+  <div class="note">${itile('danger-circle', 'warn')}<span>Sign the sanction letter on NeSL by 13 Dec 2026 to get the money.</span></div>
   ${btn('Sign sanction letter', 'sanction-sheet')}${ui.button({ label: 'Later', variant: 'link', attrs: { 'data-act': 'close-sheet' } })}`;
 SHEETS.sanction = () => `<div class="sheet__grab"></div><h2 class="sheet__title">Sign your sanction letter on NeSL</h2>
   <p class="body-m body-m--v">NeSL is the government’s e-signing portal. It takes about 5 minutes.</p>
@@ -907,7 +912,8 @@ document.querySelector('[data-reset]')?.addEventListener('click', () => { locati
 function countUp() {
   const el = app.querySelector('[data-count]:not([data-done])'); if (!el || reduced) return;
   el.dataset.done = '1'; const to = +el.dataset.count; const t0 = performance.now(); const dur = 900;
-  const step = (t) => { const p = Math.min(1, (t - t0) / dur); el.textContent = inr(to * (1 - (1 - p) ** 3)); if (p < 1) requestAnimationFrame(step); };
+  const fmt = el.dataset.fmt === 'lakh' ? (v) => `₹${Math.round(v / 1e5)} Lakh` : inr; const from = el.dataset.fmt === 'lakh' ? to * 0.4 : 0;
+  const step = (t) => { const p = Math.min(1, (t - t0) / dur); el.textContent = fmt(from + (to - from) * (1 - (1 - p) ** 3)); if (p < 1) requestAnimationFrame(step); else el.textContent = el.dataset.fmt === 'lakh' ? lakh(to) : inr(to); };
   requestAnimationFrame(step);
 }
 
