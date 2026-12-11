@@ -209,15 +209,16 @@ SCREENS.sending = () => {
   </section>`;
 };
 
-/* Track card: five bars + one line (labels don't fit five-up at 360px) */
-function bars(at, lineHtml) {
-  return `<div class="stack gap-8"><div class="bars" aria-hidden="true">${STAGES.map((_, i) => `<i class="${i < at ? 'is-done' : i === at ? 'is-now' : ''}"></i>`).join('')}</div><p class="meta">${lineHtml}</p></div>`;
+/* Track card: the 3-step stepper as designed. Key steps only: Accept KFS → Lender verification → Sign sanction letter (ruled 11 Dec). */
+const KEY = ['Accept KFS', 'Lender verification', 'Sign sanction letter'];
+function hstep(states) {
+  const ic = { done: ['check-circle', 'ok'], now: ['clock-circle', 'now'], todo: ['hourglass', ''] };
+  const line = (i) => `<span class="hstep__line ${states[i] !== 'todo' ? 'is-done' : ''}"></span>`;
+  return `<div class="hstep"><div class="hstep__track">${tile(...ic[states[0]])}${line(1)}${tile(...ic[states[1]])}${line(2)}${tile(...ic[states[2]])}</div>
+    <div class="hstep__labels">${KEY.map((l) => `<span>${l}</span>`).join('')}</div></div>`;
 }
-function citiLine() {
-  const c = CITI[S.citi];
-  if (c.at >= 5) return `<b class="c-onSurface w-medium">Disbursed</b> · ${DONE_SUB[4]}`;
-  return `<b class="c-onSurface w-medium">Step ${c.at + 1} of 5 · ${STAGES[c.at].label}</b> · ${c.now}`;
-}
+// stage index (0..5) → the three key steps (stages 1..3)
+const keyStates = (at) => [1, 2, 3].map((k) => (at > k ? 'done' : at === k ? 'now' : 'todo'));
 function trackCard(id) {
   if (id === 'citi') {
     const c = CITI[S.citi]; const pre = c.at < 1;
@@ -225,7 +226,7 @@ function trackCard(id) {
       <div class="offer__top">${logo('citi')}${c.badge ? ui.badge({ label: c.badge[0], tone: c.badge[1] }) : ui.badge({ label: 'Applied' })}</div>
       <div><p class="name">Citi Bank</p><p class="meta">${L.citi.type} · LA-2026-12-2231</p></div>
       <div class="offer__figs"><div><p class="lbl">${pre ? 'Applied for up to' : c.at >= 3 ? 'Sanctioned' : 'Offer'}</p><p class="fig">${pre ? '₹50 Lakh' : '₹45 Lakh'}</p></div><div><p class="lbl">Interest</p><p class="fig">9.45%<small>p.a.</small></p></div></div>
-      ${bars(c.at, citiLine())}
+      ${hstep(keyStates(c.at))}
       ${c.cta ? btn(c.cta, 'open-citi', { iconRight: 'alt-arrow-right', block: true }) : ui.button({ label: 'View details', variant: 'secondary', size: 'md', block: true, iconRight: 'alt-arrow-right', attrs: { 'data-act': 'open-citi' } })}
     </article>`;
   }
@@ -240,7 +241,7 @@ function trackCard(id) {
     <div class="offer__top">${logo('sidbi')}${ui.badge({ label: 'Applied' })}</div>
     <div><p class="name">SIDBI</p><p class="meta">${L.sidbi.type} · LA-2026-12-2232</p></div>
     <div class="offer__figs"><div><p class="lbl">Applied for up to</p><p class="fig">₹48 Lakh</p></div><div><p class="lbl">Interest</p><p class="fig">8.90%<small>p.a.</small></p></div></div>
-    ${bars(0, `<b class="c-onSurface w-medium">Step 1 of 5 · Application sent</b> · Waiting for SIDBI’s offer`)}
+    ${hstep(keyStates(0))}
     ${ui.button({ label: 'View details', variant: 'secondary', size: 'md', block: true, iconRight: 'alt-arrow-right', attrs: { 'data-act': 'open-sidbi' } })}
   </article>`;
 }
