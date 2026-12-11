@@ -11,29 +11,50 @@
 </head>
 <body>
   <div class="stage">
-    <main class="device" id="app" aria-live="polite"></main>
-    <aside class="jump" aria-label="Jump to a step (presenter)">
-      <p class="t-labelSmall w-medium c-variant">Jump to</p>
-      <a href="#offers">Loan offers</a>
-      <a href="#your-amount">Offers at your amount</a>
-      <a href="#compare">Compare</a>
-      <a href="#amount">Loan amount</a>
-      <a href="#sending">Sending</a>
-      <a href="#track">Track applications</a>
-      <a href="#kfs">1 · Offer ready (KFS)</a>
-      <a href="#kfs-doc">KFS document</a>
-      <a href="#verifying">2 · Lender verification</a>
-      <a href="#sanctioned">3 · Sanctioned</a>
-      <a href="#nesl">Sign on NeSL</a>
-      <a href="#disbursal">4 · Disbursal</a>
-      <a href="#sidbi">If you accept SIDBI instead</a>
-      <p class="t-labelSmall w-medium c-variant jump__label">Amount nudge (Offers, before an amount is set)</p>
-      <div class="jump__opts" role="group" aria-label="Amount nudge option">
-        <button type="button" data-nudge="a" aria-pressed="true">A · Refined, blue</button>
-        <button type="button" data-nudge="a2" aria-pressed="false">A · Refined, soft secondary</button>
-        <button type="button" data-nudge="b" aria-pressed="false">B · Sky + button</button>
+    <!-- Presenter panel, the pattern from the Finance Hub mobile prototype: title, grouped jump list with the current
+         step marked, option switches as pills, reset. Hidden on phones. -->
+    <aside class="pres" aria-label="Presenter panel">
+      <div class="pres__head">
+        <h1 class="pres__title">Loan application</h1>
+        <p class="pres__sub">Finance Hub, mobile. Tap through the phone, or jump to a step.</p>
       </div>
+      <nav class="pres__group" aria-label="Browse and compare">
+        <p class="pres__label">Browse and compare</p>
+        <a class="pres__link" href="#offers" data-jump="offers">Loan offers</a>
+        <a class="pres__link" href="#your-amount" data-jump="your-amount">Offers at your amount</a>
+        <a class="pres__link" href="#compare" data-jump="compare">Compare</a>
+        <a class="pres__link" href="#amount" data-jump="amount">Loan amount</a>
+      </nav>
+      <nav class="pres__group" aria-label="Apply">
+        <p class="pres__label">Apply</p>
+        <a class="pres__link" href="#sending" data-jump="sending">Sending</a>
+        <a class="pres__link" href="#track" data-jump="track">Track applications</a>
+      </nav>
+      <nav class="pres__group" aria-label="After applying">
+        <p class="pres__label">After applying</p>
+        <a class="pres__link" href="#kfs" data-jump="kfs"><span class="pres__n">1</span>Offer ready (KFS)</a>
+        <a class="pres__link pres__link--sub" href="#kfs-doc" data-jump="kfs-doc">KFS document</a>
+        <a class="pres__link" href="#verifying" data-jump="verifying"><span class="pres__n">2</span>Lender verification</a>
+        <a class="pres__link" href="#sanctioned" data-jump="sanctioned"><span class="pres__n">3</span>Sanctioned</a>
+        <a class="pres__link pres__link--sub" href="#nesl" data-jump="nesl">Sign on NeSL</a>
+        <a class="pres__link" href="#disbursal" data-jump="disbursal"><span class="pres__n">4</span>Disbursal</a>
+      </nav>
+      <nav class="pres__group" aria-label="Other scenario">
+        <p class="pres__label">Other scenario</p>
+        <a class="pres__link" href="#sidbi" data-jump="sidbi">If you accept SIDBI instead</a>
+      </nav>
+      <div class="pres__group">
+        <p class="pres__label">Amount nudge</p>
+        <div class="pres__seg" role="group" aria-label="Amount nudge option">
+          <button type="button" data-nudge="a" aria-pressed="true">A · Blue</button>
+          <button type="button" data-nudge="a2" aria-pressed="false">A · Soft secondary</button>
+          <button type="button" data-nudge="b" aria-pressed="false">B · Sky + button</button>
+        </div>
+        <p class="pres__note">Shows on Loan offers until an amount is set.</p>
+      </div>
+      <button type="button" class="pres__reset" data-reset>Reset prototype</button>
     </aside>
+    <main class="device" id="app" aria-live="polite"></main>
   </div>
   <script type="module" src="app.js"></script>
 </body>

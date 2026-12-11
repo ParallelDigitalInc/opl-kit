@@ -683,7 +683,20 @@ function render(resetTimers = true) {
   if (resetTimers) after();
   countUp();
   if (S.route === 'compare') compareEdges();
+  markJump();
 }
+// Presenter panel: mark the step on screen (the jump list follows the flow, not only the last link clicked).
+function currentJump() {
+  if (S.route === 'offers') return S.sheet === 'amount' ? 'amount' : S.need ? 'your-amount' : 'offers';
+  if (S.route === 'citi') return { kfs: 'kfs', verifying: 'verifying', sanctioned: 'sanctioned', disbursing: 'disbursal', disbursed: 'disbursal' }[S.citi] || 'track';
+  if (['nesl', 'nesl-handoff', 'confirming'].includes(S.route)) return 'nesl';
+  return S.route;
+}
+function markJump() {
+  const cur = currentJump();
+  document.querySelectorAll('[data-jump]').forEach((a) => { if (a.dataset.jump === cur) a.setAttribute('aria-current', 'step'); else a.removeAttribute('aria-current'); });
+}
+document.querySelector('[data-reset]')?.addEventListener('click', () => { location.hash = '#offers'; location.reload(); });
 function countUp() {
   const el = app.querySelector('[data-count]:not([data-done])'); if (!el || reduced) return;
   el.dataset.done = '1'; const to = +el.dataset.count; const t0 = performance.now(); const dur = 900;

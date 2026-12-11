@@ -7,10 +7,28 @@
 body { background: var(--colorScheme-surfaceContainer); }
 .stage { min-height: 100dvh; display: flex; justify-content: center; align-items: center; gap: var(--spacing-s32); padding: var(--spacing-s24); }
 .device { position: relative; width: 390px; height: min(844px, calc(100dvh - 48px)); background: var(--colorScheme-surface); border-radius: var(--radius-xxl); box-shadow: var(--stroke-card), var(--elevation-level4); overflow: hidden; isolation: isolate; }
-.jump { display: flex; flex-direction: column; gap: var(--spacing-s6); width: 180px; }
-.jump a { font: var(--textTheme-bodySmall); font-weight: 400; color: var(--colorScheme-onSurfaceVariant); }
-.jump a:hover { color: var(--appColors-link); }
-@media (max-width: 640px) { .stage { padding: 0; display: block; } .device { width: 100%; height: 100dvh; border-radius: var(--radius-none); box-shadow: none; } .jump { display: none; } }
+/* Presenter panel (Shreya: "you did better in other prototypes"): the Finance Hub mobile prototype's pattern in kit tokens.
+   Title and one line; small caps group labels; padded rows with a soft hover and the current step on primaryContainer;
+   option switches as pills, the chosen one in navy (secondary); a reset link. */
+.pres { width: 256px; flex: none; align-self: stretch; display: flex; flex-direction: column; gap: var(--spacing-s20); max-height: calc(100dvh - 48px); overflow-y: auto; padding: var(--spacing-s8) 0; scrollbar-width: none; }
+.pres::-webkit-scrollbar { display: none; }
+.pres__head { display: flex; flex-direction: column; gap: var(--spacing-s4); padding: 0 var(--spacing-s10); }
+.pres__title { font: var(--textTheme-headlineSmall); font-weight: 300; color: var(--colorScheme-onSurface); }
+.pres__sub { font: var(--textTheme-bodySmall); font-weight: 400; color: var(--colorScheme-onSurfaceVariant); }
+.pres__group { display: flex; flex-direction: column; gap: var(--spacing-s2); }
+.pres__label { font: var(--textTheme-labelSmall); font-weight: 500; letter-spacing: .06em; text-transform: uppercase; color: var(--colorScheme-onSurfaceVariant); padding: 0 var(--spacing-s10); margin-bottom: var(--spacing-s4); }
+.pres__link { display: flex; align-items: center; gap: var(--spacing-s8); padding: var(--spacing-s6) var(--spacing-s10); border-radius: var(--radius-md); font: var(--textTheme-bodyMedium); font-weight: 400; color: var(--colorScheme-onSurface); text-decoration: none; transition: background-color var(--motion-fast) var(--motion-ease), color var(--motion-fast) var(--motion-ease); }
+.pres__link:hover { background: var(--colorScheme-surfaceContainerLow); }
+.pres__link[aria-current="step"] { background: var(--colorScheme-primaryContainer); color: var(--colorScheme-onPrimaryContainer); font-weight: 500; }
+.pres__link--sub { padding-left: var(--spacing-s32); color: var(--colorScheme-onSurfaceVariant); }
+.pres__n { flex: none; width: 18px; height: 18px; border-radius: var(--radius-full); display: grid; place-items: center; font: var(--textTheme-labelSmall); font-weight: 500; background: var(--colorScheme-surface); color: var(--colorScheme-onSurfaceVariant); box-shadow: inset 0 0 0 1px var(--colorScheme-outlineVariant); }
+.pres__link[aria-current="step"] .pres__n { background: var(--colorScheme-primary); color: var(--colorScheme-onPrimary); box-shadow: none; }
+.pres__seg { display: flex; flex-wrap: wrap; gap: var(--spacing-s4); padding: 0 var(--spacing-s10); }
+.pres__seg button { padding: var(--spacing-s6) var(--spacing-s10); border-radius: var(--radius-full); font: var(--textTheme-labelMedium); font-weight: 500; color: var(--colorScheme-onSurfaceVariant); background: var(--colorScheme-surface); box-shadow: inset 0 0 0 1px var(--colorScheme-outlineVariant); transition: background-color var(--motion-fast) var(--motion-ease), color var(--motion-fast) var(--motion-ease); }
+.pres__seg button[aria-pressed="true"] { background: var(--colorScheme-secondary); color: var(--colorScheme-onSecondary); box-shadow: none; }
+.pres__note { font: var(--textTheme-bodySmall); font-weight: 400; color: var(--colorScheme-onSurfaceVariant); padding: 0 var(--spacing-s10); margin-top: var(--spacing-s4); }
+.pres__reset { align-self: flex-start; margin: 0 var(--spacing-s10); font: var(--textTheme-labelLarge); font-weight: 500; color: var(--appColors-link); }
+@media (max-width: 640px) { .stage { padding: 0; display: block; } .device { width: 100%; height: 100dvh; border-radius: var(--radius-none); box-shadow: none; } .pres { display: none; } }
 
 .device ::selection { background: var(--colorScheme-primaryContainer); color: var(--colorScheme-onPrimaryContainer); }
 .device :focus-visible { outline: none; box-shadow: var(--focusRing); }
@@ -357,11 +375,6 @@ img.logo { background: var(--colorScheme-surface); outline: 1px solid var(--colo
 /* B · sky + button (Figma 57:1191): the ruled cloud panel and a white pill raised like the header buttons */
 .nudge--b { padding: var(--spacing-s16) var(--spacing-s12) var(--spacing-s16) var(--spacing-s16); }
 .nudge__btn { flex: none; display: inline-flex; align-items: center; height: 36px; padding: 0 var(--spacing-s16); border-radius: var(--radius-full); background: var(--colorScheme-surface); box-shadow: inset 0 0 0 1px var(--colorScheme-outlineVariant), var(--shadow-iconButton); font: var(--textTheme-labelLarge); font-weight: 500; color: var(--colorScheme-onSurface); }
-/* Presenter switch for the nudge options */
-.jump__label { margin-top: var(--spacing-s16); }
-.jump__opts { display: flex; flex-direction: column; gap: var(--spacing-s4); }
-.jump__opts button { text-align: left; font: var(--textTheme-bodySmall); font-weight: 400; color: var(--colorScheme-onSurfaceVariant); }
-.jump__opts button[aria-pressed="true"] { color: var(--appColors-link); font-weight: 500; }
 /* "Your amount" chip, first in the sort-and-filter row: the row's own chip treatment (white + hairline, soft blue once set) */
 .chiprow .chip--amount[aria-pressed="true"] .icon { color: var(--colorScheme-onPrimaryContainer); }
 .device .is-short { color: var(--appColors-onWarningContainer); }
