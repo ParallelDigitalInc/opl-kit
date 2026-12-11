@@ -31,7 +31,10 @@ const ALL = ['sidbi', 'citi', 'bob', 'sbi', 'axis'];
 // Loan amount (Nehal, 11 Dec review): after Apply now the user picks how much to ask for, up to the offer limit
 // ("approved for ₹10 Lakh but needs ₹5 Lakh"). S.amount is the draft on the amount page; S.asked is what was sent.
 const AMT = { min: 1e5, step: 5e4 };
-const amtMax = () => Math.max(...S.applyTo.map((id) => L[id].upto));
+// The amount sheet serves two places: Offers (S.amtFor 'offers', every lender, sets S.need, "your amount") and the
+// apply flow ('apply', the lenders being applied to). Sanchari, 11 Dec: compare at the amount you need, not at maximums.
+const scope = () => (S.amtFor === 'offers' ? ALL : S.applyTo);
+const amtMax = () => Math.max(...scope().map((id) => L[id].upto));
 const want = (id, n = S.amount) => Math.min(n, L[id].upto); // a lender is asked for no more than its limit
 const digits = (n) => Math.round(n).toLocaleString('en-IN');
 const clampAmt = (n) => Math.min(Math.max(n, AMT.min), amtMax());
@@ -73,7 +76,7 @@ const S = {
   consent: false, sending: 0, trackReady: false, kfsReady: false, cats: new Set(),
   citi: 'waiting', sidbi: 'waiting', // sidbi: waiting | closed | lsp
   kfsRead: false, kfsAgree: false, nesl: 0,
-  amount: 50e5, asked: 50e5, amtLast: 50e5, amtErr: '',
+  amount: 50e5, asked: 50e5, amtLast: 50e5, amtErr: '', need: null, amtFor: 'apply',
 };
 function price() { // offer figures follow the amount asked
   for (const O of [K, KS]) {
@@ -118,9 +121,10 @@ function busy(el, ms, then) { // button loading state, then continue
 
 // Presenter jump links (#route) set up the state each step needs.
 const PRESETS = {
-  offers: () => { S.compare = new Set(); },
+  offers: () => { S.compare = new Set(); S.need = null; },
+  'your-amount': () => { S.compare = new Set(); S.need = 25e5; return ['offers', null]; },
   compare: () => { S.compare = new Set(['citi', 'sidbi']); S.picked = new Set(['citi', 'sidbi']); },
-  amount: () => { S.compare = new Set(); S.applyTo = ['citi']; startAmount(); return ['offers', 'amount']; },
+  amount: () => { S.compare = new Set(); S.need = null; S.amtFor = 'apply'; S.applyTo = ['citi']; startAmount(); return ['offers', 'amount']; },
   sending: () => { S.applyTo = ['citi', 'sidbi']; S.sending = 0; },
   track: () => { S.citi = 'waiting'; S.sidbi = 'waiting'; S.trackReady = true; },
   kfs: () => { S.citi = 'kfs'; S.sidbi = 'kfs'; return ['citi', null]; },
@@ -169,15 +173,26 @@ const hdr = ({ title, lender, sub, actions = help(), plain = false }) => `<heade
   : `<div class="grow" style="min-width:0"><h1 class="hdr__title">${title}</h1>${sub ? `<span class="hdr__sub">${sub}</span>` : ''}</div>`}${actions}</header>`;
 
 function offerCard(id) {
-  const l = L[id]; const on = S.compare.has(id);
+  // With "your amount" set, the card quotes what this lender would lend at it: amount, EMI, fee in rupees. A lender
+  // that can't lend that much says so (Sanchari, 11 Dec). Without it, the card shows the lender's maximum as before.
+  const l = L[id]; const on = S.compare.has(id); const need = S.need;
+  const a = need ? want(id, need) : l.upto; const short = need && l.upto < need;
+  const emi = need ? emiOf(a, l.rate, l.tenure) : l.emi;
   return `<article class="lcard ${on ? 'is-picked' : ''}">
     <div class="lcard__head">${logo(id)}${l.badge ? tag(l.badge) : ''}</div>
     <div class="lcard__id"><p class="name">${l.name}</p><p class="sub">${l.type}</p></div>
-    <div class="lcard__figs"><div><p class="lbl">Loan up to</p><p class="fig">${lakh(l.upto)}</p></div><div><p class="lbl">Interest</p><p class="fig">${l.rate.toFixed(2)}%<small>p.a.</small></p></div></div>
-    <div class="lcard__rows">${kv([['Tenure', `${l.tenure / 12} years`], ['Est. EMI', `${inr(l.emi)}/mo`], ['Processing fee', `${l.fee}%`]])}</div>
+    <div class="lcard__figs"><div><p class="lbl">${need ? 'Loan amount' : 'Loan up to'}</p><p class="fig">${lakh(a)}</p></div><div><p class="lbl">Interest</p><p class="fig">${l.rate.toFixed(2)}%<small>p.a.</small></p></div></div>
+    ${short ? `<p class="apply__note lcard__short">${icon('info-circle', 16)}<span>Lends up to ${lakh(l.upto)}, less than your ${lakh(need)}</span></p>` : ''}
+    <div class="lcard__rows">${kv([['Tenure', `${l.tenure / 12} years`], ['Est. EMI', `${inr(emi)}/mo`], ['Processing fee', need ? `${inr((a * l.fee) / 100)} · ${l.fee}%` : `${l.fee}%`]])}</div>
     <div class="lcard__acts">${ui.check({ label: 'Compare', checked: on, attrs: { 'data-act': 'compare', 'data-id': id } })}${ui.button({ label: 'Apply now', variant: 'secondary', size: 'sm', iconRight: 'alt-arrow-right', attrs: { 'data-act': 'apply-one', 'data-id': id } })}</div>
   </article>`;
 }
+// Amount bar at the top of Offers: a nudge until the amount is set, then "your amount" with Change. A compact bar that
+// opens the amount sheet, not a slider on the page (dragging would fight scrolling and re-render every card).
+const amountBar = () => `<div class="section abar-wrap"><div class="abar">${S.need
+  ? `<div class="grow"><p class="lbl">Your amount</p><p class="abar__fig">${lakh(S.need)}</p></div>${ui.button({ label: 'Change', variant: 'secondary', size: 'sm', attrs: { 'data-act': 'need' } })}`
+  : `<div class="grow"><p class="abar__t">How much do you need?</p><p class="meta">See your EMI with each lender</p></div>${ui.button({ label: 'Set amount', variant: 'secondary', size: 'sm', attrs: { 'data-act': 'need' } })}`}</div></div>`;
+const byFit = (ids) => (S.need ? [...ids].sort((x, y) => (L[x].upto < S.need) - (L[y].upto < S.need)) : ids); // lenders that can't lend it go last
 
 
 /* Compare tray: the selected lenders' logos, removable, up to 3 (old prototype 382:35963, in the new VD) */
@@ -232,6 +247,7 @@ SCREENS.offers = () => `
     ${sky()}${status()}
     ${hdr({ title: 'Loan offers', actions: hbtn('bell', 'Notifications') + help() })}
     <div class="body on-sky">
+      ${amountBar()}
       <h2 class="section__title section__title--page">Top 3 picks</h2>
       <div class="picks">${PICKS.map(offerCard).join('')}</div>
       <div class="section section--after-picks">
@@ -242,7 +258,7 @@ SCREENS.offers = () => `
           <span class="chiprow__div" aria-hidden="true"></span>
           ${['Working capital', 'Term loan', 'Cash credit'].map((t) => ui.chip({ label: t, selected: S.cats.has(t), attrs: { 'data-act': 'cat', 'data-id': t, 'data-static': '' } })).join('')}
         </div>
-        ${ALL.map(offerCard).join('')}
+        ${byFit(ALL).map(offerCard).join('')}
       </div>
       <div class="${S.compare.size ? 'spacer-tray' : 'spacer-nav'}"></div>
     </div>
@@ -252,16 +268,21 @@ SCREENS.offers = () => `
 SCREENS.compare = () => {
   const ids = [...S.compare].length >= 2 ? [...S.compare] : ['citi', 'sidbi'];
   const colw = ids.length <= 2 ? 131 : 112;
-  const best = (key, low = true) => { const v = ids.map((i) => L[i][key]); const t = low ? Math.min(...v) : Math.max(...v); return new Set(v.every((x) => x === v[0]) ? [] : ids.filter((i) => L[i][key] === t)); };
+  const need = S.need;
+  // With "your amount" set, only lenders that can lend it compete for best: a smaller loan's lower EMI isn't a better deal.
+  const fair = need ? ids.filter((i) => L[i].upto >= need) : ids;
+  const bestBy = (f, low = true) => { if (fair.length < 2) return new Set(); const v = fair.map(f); const t = low ? Math.min(...v) : Math.max(...v); return new Set(v.every((x) => x === v[0]) ? [] : fair.filter((i, k) => v[k] === t)); };
+  const best = (key, low = true) => bestBy((i) => L[i][key], low); const at = (id) => (need ? want(id, need) : L[id].upto); // compare at "your amount" when set
+  const emiFor = (id) => (need ? emiOf(at(id), L[id].rate, L[id].tenure) : L[id].emi);
   const rows = [
     { label: 'Lender', h: 76, cell: (id) => `<div class="stack gap-6">${logo(id, 'sm')}<span>${L[id].name}</span></div><button type="button" class="cell-x" aria-label="Remove ${L[id].name}" data-act="uncompare" data-id="${id}">${icon('close-circle', 16)}</button>`, cls: 'cell--lender' },
     { label: 'Loan type', cell: (id) => L[id].type, same: ids.every((i) => L[i].type === L[ids[0]].type) },
-    { label: 'Loan amount', cell: (id) => `Up to ${lakh(L[id].upto)}`, best: best('upto', false) },
+    { label: 'Loan amount', cell: (id) => (need ? `${lakh(at(id))}${L[id].upto < need ? '<small>Less than you need</small>' : ''}` : `Up to ${lakh(L[id].upto)}`), best: need ? new Set() : best('upto', false) },
     { label: 'Interest', sub: 'Floating, RBLR-linked', cell: (id) => `${L[id].rate.toFixed(2)}% p.a.`, best: best('rate') },
     { label: 'APR', sub: 'Yearly cost incl. fees', cell: (id) => `${L[id].apr.toFixed(2)}%`, best: best('apr') },
     { label: 'Tenure', cell: (id) => `${L[id].tenure / 12} years`, same: true },
-    { label: 'Est. EMI', sub: 'Per month, at the full amount', cell: (id) => inr(L[id].emi), best: best('emi') },
-    { label: 'Processing fee', sub: 'One time, incl. GST', cell: (id) => `${L[id].fee}%`, best: best('fee') },
+    { label: 'Est. EMI', sub: need ? `Per month, at ${lakh(need)}` : 'Per month, at the full amount', cell: (id) => inr(emiFor(id)), best: bestBy(emiFor) },
+    { label: 'Processing fee', sub: 'One time, incl. GST', cell: (id) => (need ? `${inr((at(id) * L[id].fee) / 100)}<small>${L[id].fee}%</small>` : `${L[id].fee}%`), best: bestBy((id) => (need ? at(id) * L[id].fee : L[id].fee)) },
     { label: 'Collateral', cell: (id) => `${L[id].collateral}<small>${L[id].cover}</small>` },
     { label: 'Money in', sub: 'Estimate, after signing', cell: (id) => L[id].days },
     { label: 'Pick your loan', cell: (id) => ui.chip({ label: S.picked.has(id) ? 'Selected' : 'Select', size: 'sm', tone: 'charcoal', selected: S.picked.has(id), attrs: { 'data-act': 'pick', 'data-id': id, 'data-static': '' } }) },
@@ -269,7 +290,7 @@ SCREENS.compare = () => {
   const picked = ids.filter((i) => S.picked.has(i));
   return `
   <section class="screen ${S.back ? 'is-back' : ''}">
-    ${status()}${hdr({ title: 'Compare loans', plain: true })}
+    ${status()}${hdr({ title: 'Compare loans', sub: S.need ? `At ${lakh(S.need)}, your amount` : '', plain: true })}
     <div class="body">
       <div class="diffrow"><span class="body-m">Show differences only</span>${ui.toggle({ checked: S.diffOnly, attrs: { 'data-act': 'diff', 'aria-label': 'Show differences only' } })}</div>
       <div class="ctable">
@@ -287,7 +308,8 @@ SCREENS.compare = () => {
    (Aave), a slider, and the EMI moving with it. One ask for every lender picked; a lender whose limit is lower is
    asked for its limit. */
 const figW = (v) => `${Math.max((v.match(/\d/g) || []).length, 1) + (v.match(/,/g) || []).length * 0.4 + 0.1}ch`; // commas are narrow
-function startAmount() { S.amount = amtMax(); S.amtLast = S.amount; S.amtErr = ''; }
+function startAmount() { S.amount = S.need ? Math.min(S.need, amtMax()) : amtMax(); S.amtLast = S.amount; S.amtErr = ''; }
+const eligLine = (n) => { const k = ALL.filter((id) => L[id].upto >= n).length; return k === ALL.length ? `All ${k} lenders lend this much` : `${k} of ${ALL.length} lenders lend this much`; };
 const pctOf = (n) => ((clampAmt(n) - AMT.min) / (amtMax() - AMT.min)) * 100;
 // One lender row, shared by both apply steps so Continue changes only what is around the list (Shreya: vertical over
 // side-by-side cards; no carousel, since a sideways swipe would fight the slider and hide the comparison).
@@ -295,7 +317,7 @@ const pctOf = (n) => ((clampAmt(n) - AMT.min) / (amtMax() - AMT.min)) * 100;
 // A lender whose limit is below the ask says so in its amount line.
 function lenderRow(id, n) {
   const l = L[id]; const a = want(id, n);
-  return `<div class="lenders__row">${logo(id, 'sm')}<div class="grow"><p class="lenders__name">${l.name}</p><p class="meta">${lakh(a)}${n > l.upto ? ', its limit' : ''} · ${l.tenure} months</p></div>
+  return `<div class="lenders__row">${logo(id, 'sm')}<div class="grow"><p class="lenders__name">${l.name}</p><p class="meta">${n > l.upto ? `Up to ${lakh(l.upto)}` : lakh(a)} · ${l.tenure} months</p></div>
     <div class="lenders__emi"><p class="lenders__lbl">Est. EMI</p><p class="lenders__fig">${inr(emiOf(a, l.rate, l.tenure))}<small>/mo</small></p></div></div>`;
 }
 const lenderRows = (n) => S.applyTo.map((id) => lenderRow(id, n)).join('');
@@ -303,7 +325,7 @@ const lenderRows = (n) => S.applyTo.map((id) => lenderRow(id, n)).join('');
 // Cut as repeats: the limit line (the slider's end says it), the Lakh echo, the pen, rate and fee, the KFS note.
 // The EMI comes back as one card per lender (second round).
 function amountSheet() {
-  const max = amtMax(); const n = S.amount;
+  const max = amtMax(); const n = S.amount; const offers = S.amtFor === 'offers';
   return `<div class="sheet__sky" aria-hidden="true"></div>
     <div class="sheet__grab sheet__grab--sky"></div>
     <div class="apply__head"><h2 class="sheet__title sheet__title--sm">How much do you need?</h2></div>
@@ -313,8 +335,8 @@ function amountSheet() {
       <input type="range" id="amt-range" class="range" min="${AMT.min}" max="${max}" step="${AMT.step}" value="${clampAmt(n)}" style="--p:${pctOf(n)}%" aria-label="Loan amount" aria-valuetext="${lakh(clampAmt(n))}">
       <div class="range__ends"><span class="meta">${lakh(AMT.min)}</span><span class="meta">${lakh(max)}</span></div>
     </div>
-    <div class="lenders" id="amt-est" aria-live="off">${lenderRows(clampAmt(n))}</div>
-    <div class="sheet__actions">${btn('Continue', 'amount-next', { iconRight: 'alt-arrow-right', disabled: !!S.amtErr, attrs: { id: 'amt-next' } })}${ui.button({ label: 'Cancel', variant: 'ghost', size: 'md', attrs: { 'data-act': 'close-sheet' } })}</div>`;
+    ${offers ? `<p class="amt__elig" id="amt-elig">${eligLine(clampAmt(n))}</p>` : `<div class="lenders" id="amt-est" aria-live="off">${lenderRows(clampAmt(n))}</div>`}
+    <div class="sheet__actions">${btn(offers ? 'Show offers' : 'Continue', 'amount-next', { iconRight: offers ? null : 'alt-arrow-right', disabled: !!S.amtErr, attrs: { id: 'amt-next' } })}${ui.button(offers && S.need ? { label: 'Clear amount', variant: 'ghost', size: 'md', attrs: { 'data-act': 'need-clear' } } : { label: 'Cancel', variant: 'ghost', size: 'md', attrs: { 'data-act': 'close-sheet' } })}</div>`;
 }
 // Updates in place while dragging or typing, so the slider keeps its grip and the field keeps focus.
 function paintAmount({ typing = false } = {}) {
@@ -324,6 +346,7 @@ function paintAmount({ typing = false } = {}) {
   if (rng) { rng.value = c; rng.style.setProperty('--p', `${pctOf(c)}%`); rng.setAttribute('aria-valuetext', lakh(c)); }
   const help = app.querySelector('#amt-help'); if (help) help.textContent = S.amtErr;
   const est = app.querySelector('#amt-est'); if (est) est.innerHTML = lenderRows(c);
+  const elig = app.querySelector('#amt-elig'); if (elig) elig.textContent = eligLine(c);
   const next = app.querySelector('#amt-next'); if (next) next.disabled = !!S.amtErr;
 }
 app.addEventListener('input', (e) => {
@@ -695,10 +718,14 @@ app.addEventListener('click', (e) => {
     case 'uncompare': S.compare.delete(id); S.picked.delete(id); if (S.compare.size < 2) back(); else render(false); break;
     case 'pick': S.picked.has(id) ? S.picked.delete(id) : S.picked.add(id); render(false); break;
     case 'diff': S.diffOnly = !S.diffOnly; render(false); break;
-    case 'proceed': S.applyTo = [...S.picked]; startAmount(); openSheet('amount'); break;
-    case 'apply-one': S.applyTo = [id]; startAmount(); openSheet('amount'); break;
-    case 'amount-next': if (!S.amtErr) { S.consent = false; S.sheet = 'proceed'; S.swap = true; render(false); } break; // same sheet, next step
-    case 'amount-back': S.sheet = 'amount'; S.swap = true; render(false); break; // back a step, the amount kept
+    // Apply: with "your amount" set it goes straight to the confirm step (Change amount is there); otherwise amount first.
+    case 'proceed': case 'apply-one': S.applyTo = act === 'proceed' ? [...S.picked] : [id]; S.amtFor = 'apply'; startAmount(); S.consent = false; openSheet(S.need ? 'proceed' : 'amount'); break;
+    case 'need': S.amtFor = 'offers'; startAmount(); openSheet('amount'); break;
+    case 'need-clear': closeSheet(() => { S.need = null; render(false); }); break;
+    case 'amount-next': if (S.amtErr) break;
+      if (S.amtFor === 'offers') { closeSheet(() => { S.need = S.amount; render(false); }); break; }
+      S.need = S.amount; S.consent = false; S.sheet = 'proceed'; S.swap = true; render(false); break; // same sheet, next step
+    case 'amount-back': S.amount = Math.min(S.amount, amtMax()); S.sheet = 'amount'; S.swap = true; render(false); break; // back a step, the amount kept
     case 'consent': e.preventDefault(); S.consent = !S.consent; render(false); break;
     case 'submit': busy(el, 700, () => { S.asked = S.amount; price(); S.sending = 0; S.citi = 'waiting'; S.sidbi = 'waiting'; S.trackReady = false; S.sheet = null; go('sending'); }); break;
     case 'to-track': go('track'); break;
