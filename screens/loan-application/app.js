@@ -99,7 +99,8 @@ const clearTimers = () => { timers.forEach(clearTimeout); timers = []; };
 const lastKey = {}; // previous stepper states per card, to animate only what changed
 
 function go(route, { sheet = null, replace = false } = {}) {
-  if (route === 'home' && S.route !== 'home') { S.homeEntered = false; S.homeNudged = false; S.homeCounted = new Set(); }
+  if (route === 'home' && S.route !== 'home') { S.homeEntered = false; S.homeNudged = false; S.homeNudgeUntil = 0; S.homeCounted = new Set(); }
+  if (route !== 'home') S.homeNudgeUntil = 0;
   if (!replace && S.route !== route) stack.push(S.route);
   S.route = route; S.sheet = sheet; S.back = false;
   render();
@@ -746,7 +747,7 @@ SCREENS.home = () => {
     ${sky()}${status()}
     <header class="hdr on-sky"><div class="grow" style="min-width:0"><h1 class="hdr__title">Finance Hub</h1></div>${hbtn('bell', 'Notifications')}${help()}<button type="button" class="hdr__avatar" data-act="home-soon" aria-label="Your profile"><img src="img/home/avatar.png" alt=""></button></header>
     <div class="body on-sky">${offline()}${main}<div class="spacer-nav"></div></div>
-    <div class="mitra-wrap ${S.homeNudging ? 'is-nudging' : ''}"><button type="button" class="mitra-nudge" data-act="mitra" tabindex="-1"><span>Ask anything about <b>loans and subsidies</b></span></button>${mitra()}</div>
+    <div class="mitra-wrap ${Date.now() < (S.homeNudgeUntil || 0) ? 'is-nudging' : ''}"><button type="button" class="mitra-nudge" data-act="mitra" tabindex="-1"><span>Ask anything about <b>loans and subsidies</b></span></button>${mitra()}</div>
     ${fnav('overview')}
   </section>`;
 };
@@ -812,12 +813,17 @@ function homeAfter(fresh) {
     };
     later(tick, fresh ? 3400 : 3200);
   }
-  // AI Mitra nudge: slides out once after the entrance, tucks back after ~4 s or when you scroll
+  // AI Mitra nudge: slides out once after the entrance and tucks back after ~4 s, or as soon as you scroll or tap.
+  // Visibility is a deadline, not a flag, so a re-render or a cleared timer can never leave it stuck open.
+  const hideNudge = () => { S.homeNudgeUntil = 0; app.querySelector('.mitra-wrap')?.classList.remove('is-nudging'); };
+  app.querySelector('.body')?.addEventListener('scroll', hideNudge, { passive: true });
+  app.querySelector('.body')?.addEventListener('pointerdown', hideNudge, { passive: true });
+  const left = (S.homeNudgeUntil || 0) - Date.now();
+  if (left > 0) setTimeout(() => { if (Date.now() >= S.homeNudgeUntil) hideNudge(); }, left + 20);
   if (!S.homeNudged && !reduced && S.ui === 'default') {
-    S.homeNudged = true; const body = app.querySelector('.body');
-    later(() => { S.homeNudging = true; app.querySelector('.mitra-wrap')?.classList.add('is-nudging');
-      const hide = () => { S.homeNudging = false; app.querySelector('.mitra-wrap')?.classList.remove('is-nudging'); };
-      later(hide, 4200); body?.addEventListener('scroll', hide, { once: true, passive: true }); }, 2000);
+    S.homeNudged = true;
+    setTimeout(() => { if (S.route !== 'home') return; S.homeNudgeUntil = Date.now() + 4200; app.querySelector('.mitra-wrap')?.classList.add('is-nudging');
+      setTimeout(() => { if (Date.now() >= S.homeNudgeUntil) hideNudge(); }, 4220); }, 2000);
   }
 }
 function homeGlide(i) { // tween with ease-in-out rather than the browser's abrupt smooth scroll
