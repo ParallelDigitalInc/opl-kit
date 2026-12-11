@@ -72,13 +72,14 @@ const stageState = (i, at) => (i < at ? 'done' : i === at ? STAGES[i].kind : 'to
 
 /* ---------------- State and routing ---------------- */
 const S = {
-  route: 'offers', back: false, sheet: null, toast: null, ui: 'default',
+  route: 'home', back: false, sheet: null, toast: null, ui: 'default',
   compare: new Set(), applyTo: ['citi', 'sidbi'], picked: new Set(['citi', 'sidbi']), diffOnly: false,
   consent: false, sending: 0, trackReady: false, kfsReady: false, cats: new Set(),
   citi: 'waiting', sidbi: 'waiting', // sidbi: waiting | closed | lsp
   kfsRead: false, kfsAgree: false, nesl: 0,
   amount: 50e5, asked: 50e5, amtLast: 50e5, amtErr: '', need: null, amtFor: 'apply',
   subFilter: null, subFiltered: false, subCounted: false, subSeen: new Set(),
+  homeSlide: 0, homeEntered: false, homeNudged: false, homeCounted: new Set(), homeStack: {},
 };
 function price() { // offer figures follow the amount asked
   for (const O of [K, KS]) {
@@ -98,11 +99,12 @@ const clearTimers = () => { timers.forEach(clearTimeout); timers = []; };
 const lastKey = {}; // previous stepper states per card, to animate only what changed
 
 function go(route, { sheet = null, replace = false } = {}) {
+  if (route === 'home' && S.route !== 'home') { S.homeEntered = false; S.homeNudged = false; S.homeCounted = new Set(); }
   if (!replace && S.route !== route) stack.push(S.route);
   S.route = route; S.sheet = sheet; S.back = false;
   render();
 }
-function back() { S.route = stack.pop() || 'offers'; S.sheet = null; S.back = true; S.toast = null; render(); }
+function back() { S.route = stack.pop() || 'home'; S.sheet = null; S.back = true; S.toast = null; render(); }
 function openSheet(name) { S.sheet = name; render(false); }
 function closeSheet(then) {
   const scrim = app.querySelector('.sheet-scrim');
@@ -137,12 +139,15 @@ const PRESETS = {
   disbursal: () => { S.citi = 'disbursing'; S.sidbi = 'closed'; return ['citi', null]; },
   sidbi: () => { S.sidbi = 'lsp'; S.citi = 'closed'; },
   subsidies: () => { S.subFilter = null; S.subCounted = false; S.subSeen = new Set(); },
+  home: () => { S.homeSlide = 0; S.homeEntered = false; S.homeNudged = false; },
 };
 window.addEventListener('hashchange', fromHash);
 function fromHash() {
   const h = location.hash.slice(1); if (!PRESETS[h]) return;
   const r = PRESETS[h]() || [h, null];
-  stack.length = 0; if (r[0] !== 'offers') stack.push('offers');
+  stack.length = 0; // Finance Hub home is the root; loan steps sit under Loan offers
+  if (r[0] !== 'home') stack.push('home');
+  if (!['home', 'offers', 'subsidies'].includes(r[0])) stack.push('offers');
   if (['citi', 'kfs-doc', 'nesl'].includes(r[0])) stack.push('track');
   S.route = r[0]; S.sheet = r[1]; S.back = false; S.toast = null; render();
 }
@@ -158,7 +163,7 @@ const btn = (label, act, o = {}) => ui.button({ label, size: 'md', ...o, attrs: 
 const tag = ([label, tone]) => `<span class="tag ${tone ? `tag--${tone}` : ''}">${label}</span>`;
 const itile = (name, tone = '') => `<span class="itile ${tone ? `itile--${tone}` : ''}">${icon(name, 16)}</span>`;
 const fnav = (cur) => `<nav class="fnav glass-nav" aria-label="Loans">${[
-  ['overview', 'Overview', 'widget'], ['offers', 'Offers', 'hand-money'], ['track', 'Applications', 'clipboard-list'], ['loans', 'My loans', 'wallet-money'],
+  ['overview', 'Overview', 'widget'], ['offers', 'Offers', 'banknote-2'], ['track', 'Applications', 'clipboard-list'], ['loans', 'My loans', 'wallet-money'],
 ].map(([r, l, i]) => `<button type="button" data-act="nav" data-to="${r}"${r === cur ? ' aria-current="page"' : ''}>${icon(r === cur ? `${i}-bold` : i, 20)}<span>${l}</span></button>`).join('')}</nav>`;
 // Clouds drift one way and loop. Each starts at its Figma position (p0 of the way across), and the
 // negative delay also carries the elapsed time, so re-renders resume the drift instead of restarting it.
@@ -684,6 +689,116 @@ SCREENS.subsidies = () => {
   </section>`;
 };
 
+
+/* ---------------- Finance Hub home (11 Dec) ----------------
+   Hand-off Figma P4g3c7eKfuXTdtQRCUhghp 46:1676 (new VD), with the interactions of the old Finance Hub prototype
+   (opl-finance-hub-prototype, js/screens/home.js): a swipeable hero (Loans, Subsidies) with dots, the figure counting
+   up per slide, the offer cards behind the CTA cycling, a one-time entrance, the AI Mitra nudge, and rails you can drag.
+   It's the root: Explore loans → Loan offers, Explore subsidies → Subsidies home, the nav's Overview comes back here. */
+const HOME_QUICK = [['round-graph', 'CMR score', 'home-cmr'], ['hand-money', 'Track loans', 'home-track'], ['bill-list', 'Debt snapshot', 'home-soon'], ['chart-2', 'View EMIs', 'home-soon']];
+const HOME_LOANS = ['citi', 'sidbi', 'bob'];
+const homeSlides = () => [
+  { key: 'loans', lbl: 'Get a loan up to', amt: Math.max(...ALL.map((i) => L[i].upto)), cta: 'Explore loans', act: 'home-loans',
+    cards: ['citi', 'bob'].map((id) => `<div class="hcard hcard--${id}">${logo(id, id === 'bob' ? 'lg' : 'sm')}<div class="hcard__txt"><b>${L[id].name}</b><span>${L[id].type}</span></div></div>`) },
+  { key: 'subsidies', lbl: 'Get assistance up to', amt: subTotal(), cta: 'Explore subsidies', act: 'home-subsidies',
+    cards: ['lean', 'textile'].map((id) => { const x = SUB.schemes.find((v) => v.id === id); return `<div class="hcard hcard--sub"><img class="logo logo--${id === 'textile' ? 'lg' : 'sm'}" src="img/sub/${x.logo}" alt=""><div class="hcard__txt"><b>${x.name}</b><span>Up to ${crore(x.upto)}</span></div></div>`; }) },
+];
+const homeFig = (n) => (n >= 1e7 ? crore(n) : `₹${+(n / 1e5).toFixed(2)} Lakh`);
+const homeLoanCard = (id, i) => `<article class="mcard" style="--i:${i}" role="button" tabindex="0" data-act="home-loan" data-id="${id}" aria-label="${L[id].name}, loan up to ${lakh(L[id].upto)} at ${L[id].rate.toFixed(2)}%">
+    <div class="mcard__top">${logo(id)}${L[id].badge ? tag(L[id].badge) : ''}</div>
+    <div class="mcard__name"><h3>${L[id].name}</h3><p>${L[id].type}</p></div>
+    <div class="mcard__figs"><div><p class="scard__lbl">Loan up to</p><p class="scard__fig">${lakh(L[id].upto)}</p></div><div><p class="scard__lbl">Interest</p><p class="scard__fig">${L[id].rate.toFixed(2)}%<small>p.a.</small></p></div></div>
+  </article>`;
+
+SCREENS.home = () => {
+  const slides = homeSlides(); const enter = !S.homeEntered; const loading = S.ui === 'loading';
+  const stackOf = (k, n) => S.homeStack[k] || [...Array(n).keys()]; // order[0] is the front card
+  const pos = (k, j, n) => { const o = stackOf(k, n); const r = o.indexOf(j); return r === 0 ? 'front' : r === 1 ? 'back' : 'queue'; };
+  const hero = slides.map((sl, k) => `<div class="hslide" data-slide="${k}">
+      <div class="hslide__head"><p class="hslide__lbl">${sl.lbl}</p><p class="hslide__fig" data-fig="${sl.amt}">${loading ? sk('180px', 36) : homeFig(sl.amt)}</p></div>
+      <div class="hstack" data-stack="${sl.key}">${sl.cards.map((c, j) => `<div class="hstack__item" data-pos="${pos(sl.key, j, sl.cards.length)}">${c}</div>`).join('')}</div>
+      <div class="hslide__cta">${btn(sl.cta, sl.act, { block: true, iconRight: 'alt-arrow-right' })}</div>
+    </div>`).join('');
+  const main = S.ui === 'error' ? `<div class="state"><span class="state__icon state__icon--err">${icon('danger-circle', 28)}</span><h2>Couldn’t load Finance Hub</h2><p>Check your connection and try again.</p>${btn('Try again', 'home-retry', { variant: 'secondary' })}</div>` : `
+      <div class="htrack" aria-roledescription="carousel" aria-label="Loans and subsidies">${hero}</div>
+      <div class="hdots" role="tablist" aria-label="Choose a slide">${slides.map((sl, k) => `<button type="button" role="tab" class="hdots__dot" data-act="home-dot" data-id="${k}" aria-selected="${k === S.homeSlide}" aria-label="${sl.key}"></button>`).join('')}</div>
+      <div class="quick">${HOME_QUICK.map(([ic, l, a], i) => `<button type="button" class="quick__item" style="--i:${i}" data-act="${a}"><span class="quick__tile">${icon(ic, 24)}</span><span>${l}</span></button>`).join('')}</div>
+      <div class="section home-sec">
+        <div class="sub-key__head"><h2 class="section__title">Top loan matches</h2>${ui.button({ label: `View all ${ALL.length}`, variant: 'link', iconRight: 'alt-arrow-right', className: 'btn--link-dark', attrs: { 'data-act': 'home-loans' } })}</div>
+      </div>
+      <div class="picks home-picks">${loading ? subCardSk() + subCardSk() : HOME_LOANS.map(homeLoanCard).join('')}</div>
+      <div class="home-subs">
+        <img class="home-subs__art" src="img/home/schemes.png" alt="">
+        <div class="home-subs__band">
+          <h2 class="home-subs__title">${SUB.schemes.length} key schemes matched</h2>
+          <div class="picks sub-picks">${loading ? subCardSk() + subCardSk() : SUB.schemes.map((x, i) => subCard(x, i)).join('')}</div>
+          <div class="home-subs__all">${ui.button({ label: 'View all 8', variant: 'link', iconRight: 'alt-arrow-right', className: 'btn--link-dark', attrs: { 'data-act': 'home-subsidies' } })}</div>
+        </div>
+      </div>
+      <div class="section"><div class="home-help"><div class="home-help__txt"><h3>Need help?<br>We’re here for you</h3>${btn('Request a call', 'help', { size: 'sm', iconLeft: 'phone' })}</div><img class="home-help__art" src="img/home/help.png" alt=""></div></div>
+      ${trust()}`;
+  return `
+  <section class="screen home ${enter ? 'is-entering' : ''} ${S.back ? 'is-back' : ''}">
+    ${sky()}${status()}
+    <header class="hdr on-sky"><div class="grow" style="min-width:0"><h1 class="hdr__title">Finance Hub</h1></div>${hbtn('bell', 'Notifications')}${help()}<button type="button" class="hdr__avatar" data-act="home-soon" aria-label="Your profile"><img src="img/home/avatar.png" alt=""></button></header>
+    <div class="body on-sky">${offline()}${main}<div class="spacer-nav"></div></div>
+    <div class="mitra-wrap ${S.homeNudging ? 'is-nudging' : ''}"><button type="button" class="mitra-nudge" data-act="mitra" tabindex="-1"><span>Ask anything about <b>loans and subsidies</b></span></button>${mitra()}</div>
+    ${fnav('overview')}
+  </section>`;
+};
+
+/* Home behaviour (from the old prototype): carousel dots + parallax, count-up per slide, stack cycle, nudge, mouse drag */
+function homeAfter(fresh) {
+  const track = app.querySelector('.htrack'); if (!track) return;
+  const slides = [...track.children]; const dots = [...app.querySelectorAll('.hdots__dot')];
+  const count = (k, delay = 0) => {
+    const el = slides[k]?.querySelector('[data-fig]'); if (!el || S.homeCounted.has(k) || S.ui !== 'default') return;
+    S.homeCounted.add(k); if (reduced) return;
+    const to = +el.dataset.fig; const big = to >= 1e7; const from = to * 0.5;
+    setTimeout(() => { const t0 = performance.now(); const step = (t) => { const p = Math.min(1, (t - t0) / 1000); const v = from + (to - from) * (1 - (1 - p) ** 3);
+      el.textContent = big ? `₹${(v / 1e7).toFixed(2)} Crore` : `₹${Math.round(v / 1e5)} Lakh`; if (p < 1) requestAnimationFrame(step); else el.textContent = homeFig(to); }; requestAnimationFrame(step); }, delay);
+  };
+  const onScroll = () => {
+    const w = track.clientWidth || 1;
+    slides.forEach((sl, k) => sl.style.setProperty('--p', ((k * w - track.scrollLeft) / w).toFixed(3)));
+    const i = Math.max(0, Math.min(slides.length - 1, Math.round(track.scrollLeft / w)));
+    if (i !== S.homeSlide) { S.homeSlide = i; dots.forEach((d, k) => d.setAttribute('aria-selected', String(k === i))); count(i); }
+  };
+  track.scrollLeft = S.homeSlide * track.clientWidth; onScroll();
+  track.addEventListener('scroll', onScroll, { passive: true });
+  dragScroll(track); app.querySelectorAll('.picks').forEach(dragScroll);
+  count(S.homeSlide, fresh ? 300 : 0);
+  if (!S.homeEntered) later(() => { S.homeEntered = true; app.querySelector('.home')?.classList.remove('is-entering'); }, 2600);
+  // Offer cards behind the CTA trade places every 3.2 s on the visible slide, paused while a finger is down
+  let held = false; track.addEventListener('pointerdown', () => { held = true; }); ['pointerup', 'pointercancel', 'pointerleave'].forEach((t) => track.addEventListener(t, () => { held = false; }));
+  if (!reduced) {
+    const tick = () => {
+      if (held || document.hidden || S.route !== 'home' || S.sheet) return later(tick, 3200);
+      const k = S.homeSlide; const key = ['loans', 'subsidies'][k]; const box = app.querySelectorAll('.hstack')[k]; if (!box) return;
+      const items = [...box.children]; const order = S.homeStack[key] || items.map((_, j) => j);
+      const leaving = items[order[0]]; leaving.dataset.pos = 'leave'; order.push(order.shift()); S.homeStack[key] = order;
+      items[order[0]].dataset.pos = 'front';
+      setTimeout(() => { leaving.classList.add('is-instant'); leaving.dataset.pos = 'queue'; void leaving.offsetWidth; leaving.classList.remove('is-instant'); leaving.dataset.pos = 'back'; }, 700); // the old front re-enters as the back card
+      later(tick, 3200);
+    };
+    later(tick, fresh ? 3400 : 3200);
+  }
+  // AI Mitra nudge: slides out once after the entrance, tucks back after ~4 s or when you scroll
+  if (!S.homeNudged && !reduced && S.ui === 'default') {
+    S.homeNudged = true; const body = app.querySelector('.body');
+    later(() => { S.homeNudging = true; app.querySelector('.mitra-wrap')?.classList.add('is-nudging');
+      const hide = () => { S.homeNudging = false; app.querySelector('.mitra-wrap')?.classList.remove('is-nudging'); };
+      later(hide, 4200); body?.addEventListener('scroll', hide, { once: true, passive: true }); }, 2000);
+  }
+}
+function dragScroll(el) { // drag rails with a mouse when presenting on a laptop; a drag doesn't count as a tap
+  if (el.dataset.drag) return; el.dataset.drag = '1';
+  let down = false; let sx = 0; let sl = 0; let moved = false;
+  el.addEventListener('pointerdown', (e) => { if (e.pointerType !== 'mouse') return; down = true; moved = false; sx = e.clientX; sl = el.scrollLeft; el.style.scrollSnapType = 'none'; });
+  window.addEventListener('pointermove', (e) => { if (!down) return; const dx = e.clientX - sx; if (Math.abs(dx) > 4) moved = true; el.scrollLeft = sl - dx; });
+  window.addEventListener('pointerup', () => { if (!down) return; down = false; el.style.scrollSnapType = ''; if (moved) el.addEventListener('click', (e) => { e.stopPropagation(); e.preventDefault(); }, { capture: true, once: true }); });
+}
+
 /* ---------------- Render ---------------- */
 let prevRoute = null; let prevSheet = null; let prevToast = null;
 function render(resetTimers = true) {
@@ -712,6 +827,7 @@ function render(resetTimers = true) {
   countUp();
   if (S.route === 'compare') compareEdges();
   if (S.route === 'subsidies') subAfter();
+  if (S.route === 'home') homeAfter(resetTimers);
   markJump();
 }
 
@@ -745,7 +861,7 @@ function markJump() {
   const cur = currentJump();
   document.querySelectorAll('[data-jump]').forEach((a) => { if (a.dataset.jump === cur) a.setAttribute('aria-current', 'step'); else a.removeAttribute('aria-current'); });
 }
-document.querySelector('[data-reset]')?.addEventListener('click', () => { location.hash = '#offers'; location.reload(); });
+document.querySelector('[data-reset]')?.addEventListener('click', () => { location.hash = '#home'; location.reload(); });
 function countUp() {
   const el = app.querySelector('[data-count]:not([data-done])'); if (!el || reduced) return;
   el.dataset.done = '1'; const to = +el.dataset.count; const t0 = performance.now(); const dur = 900;
@@ -803,7 +919,7 @@ app.addEventListener('click', (e) => {
   if (el.closest('.lcard') && el.matches('.lcard') && e.target.closest('button, .check, a')) return; // inner controls handle themselves
   switch (act) {
     case 'back': back(); break;
-    case 'nav': if (el.dataset.to === 'offers') go('offers'); else if (el.dataset.to === 'track') go('track'); else toast('Outside this prototype'); break;
+    case 'nav': if (el.dataset.to === 'offers') go('offers'); else if (el.dataset.to === 'track') go('track'); else if (el.dataset.to === 'overview') { if (S.route !== 'home') go('home'); } else toast('My loans is outside this prototype'); break;
     case 'to-offers': S.ui = 'default'; go('offers'); break;
     case 'retry': S.ui = 'loading'; render(false); setTimeout(() => { S.ui = 'default'; S.trackReady = true; render(false); }, 900); break;
     case 'compare': e.preventDefault();
@@ -852,7 +968,15 @@ app.addEventListener('click', (e) => {
     case 'withdraw': S.withdrawWho = id; openSheet('withdraw'); break;
     case 'confirm-withdraw': closeSheet(() => toast('Withdraw isn’t part of this demo, so nothing changed')); break;
     case 'help': toast('Calling an OPL expert is outside this prototype'); break;
-    case 'sub-exit': toast('Finance Hub home is outside this prototype'); break;
+    case 'home-loans': go('offers'); break;
+    case 'home-subsidies': S.subCounted = false; S.subSeen = new Set(); go('subsidies'); break;
+    case 'home-loan': go('offers'); break;
+    case 'home-track': PRESETS.track(); go('track'); break;
+    case 'home-cmr': toast('The CMR score sheet comes in a later build'); break;
+    case 'home-soon': toast('Outside this prototype'); break;
+    case 'home-retry': S.ui = 'loading'; render(false); setTimeout(() => { S.ui = 'default'; render(false); }, 900); break;
+    case 'home-dot': { const t = app.querySelector('.htrack'); t?.scrollTo({ left: +id * t.clientWidth, behavior: reduced ? 'auto' : 'smooth' }); break; }
+    case 'sub-exit': if (stack.includes('home')) back(); else go('home'); break;
     case 'sub-filter': S.subFilter = S.subFilter === id ? null : id; S.subFiltered = true; render(false); S.subFiltered = false; break;
     case 'sub-retry': S.ui = 'loading'; render(false); setTimeout(() => { S.ui = 'default'; render(false); }, 900); break;
     case 'sub-benefit': case 'sub-all': case 'sub-scheme': case 'sub-refine': case 'sub-explore': case 'sub-loc':

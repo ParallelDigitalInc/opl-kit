@@ -578,3 +578,95 @@ img.logo { background: var(--colorScheme-surface); outline: 1px solid var(--colo
   .sub-reveal .sub-refine__art, .sub-reveal .sub-explore__art { opacity: 1; transform: none; transition: none; }
   .scard__photo, .scard__go, .sub-ben, .sub-ben > .icon { transition: none; }
 }
+
+/* ---------------- Finance Hub home (11 Dec) ----------------
+   Measured from hand-off Figma 46:1676, snapped to kit tokens (two weights, card radius 20, Lakh). Interactions from the
+   old prototype: carousel + dots, count-up, the cycling offer stack, one-time entrance, Mitra nudge. */
+.hdr__avatar { flex: none; width: 36px; height: 36px; border-radius: var(--radius-full); overflow: hidden; margin-left: var(--spacing-s10); box-shadow: 0 0 0 1px var(--colorScheme-surface), var(--elevation-level1); }
+.hdr__avatar img { width: 100%; height: 100%; object-fit: cover; display: block; }
+.home .hdr { min-height: 60px; padding-bottom: var(--spacing-s4); }
+.htrack { display: flex; overflow-x: auto; scroll-snap-type: x mandatory; scrollbar-width: none; padding-top: 48px; }
+.htrack::-webkit-scrollbar { display: none; }
+.hslide { --p: 0; flex: 0 0 100%; scroll-snap-align: start; display: flex; flex-direction: column; align-items: center; padding: 0 var(--spacing-s24); }
+.hslide__head { text-align: center; translate: calc(var(--p) * 40px) 0; }
+.hslide__lbl { font: var(--textTheme-bodyLarge); font-weight: 500; color: var(--colorScheme-onSurfaceVariant); }
+.hslide__fig { font: var(--textTheme-displayLarge); font-weight: 300; color: var(--colorScheme-onSurface); margin-top: var(--spacing-s4); min-height: 48px; display: grid; place-items: center; }
+.hstack { position: relative; isolation: isolate; width: 289px; height: 103px; margin-top: 22px; }
+.hstack__item { position: absolute; left: 0; right: 0; top: 0; transform-origin: 50% 0; transition: transform 680ms var(--motion-ease), opacity 420ms var(--motion-ease); will-change: transform, opacity; }
+.hstack__item[data-pos="front"] { z-index: 3; transform: translateY(27px) translateX(calc(var(--p) * 16px)); }
+.hstack__item[data-pos="back"] { z-index: 2; transform: scale(.806) translateX(calc(var(--p) * 56px)); opacity: .9; }
+.hstack__item[data-pos="queue"] { z-index: 1; transform: translateY(-6px) scale(.6); opacity: 0; }
+.hstack__item[data-pos="leave"] { z-index: 1; transform: translateY(61px) scale(.94); opacity: 0; }
+.hstack__item.is-instant { transition: none; }
+.hcard { display: flex; align-items: center; gap: var(--spacing-s8); height: 76px; padding: 0 var(--spacing-s14, 14px); border-radius: var(--radius-lg, 16px);
+  background: linear-gradient(90deg, var(--colorScheme-surface), color-mix(in srgb, var(--colorScheme-primaryContainer) 80%, var(--colorScheme-surface)));
+  box-shadow: inset 0 0 0 1px color-mix(in srgb, var(--colorScheme-primary) 28%, var(--colorScheme-surface)), var(--elevation-level1); }
+.hcard--bob { background: linear-gradient(90deg, #FEEEE7, var(--colorScheme-surface)); box-shadow: inset 0 0 0 1px rgb(242 101 34 / .28), var(--elevation-level1); } /* tint from the BoB logo, as drawn */
+.hcard--sub { background: linear-gradient(90deg, var(--colorScheme-surface), var(--appColors-successContainer)); box-shadow: inset 0 0 0 1px color-mix(in srgb, var(--appColors-success) 24%, var(--colorScheme-surface)), var(--elevation-level1); }
+.hcard .logo { width: 44px; height: 44px; }
+.hcard__txt { min-width: 0; display: flex; flex-direction: column; gap: 1px; }
+.hcard__txt b { font: var(--textTheme-titleLarge); font-weight: 400; color: var(--colorScheme-onSurface); white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+.hcard__txt span { font: var(--textTheme-bodySmall); font-weight: 400; color: var(--colorScheme-onSurfaceVariant); white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+.hslide__cta { position: relative; z-index: 4; width: 100%; margin-top: 0; }
+.hdots { display: flex; justify-content: center; gap: var(--spacing-s6); margin-top: 22px; }
+.hdots__dot { width: 6px; height: 6px; border-radius: 3px; background: var(--colorScheme-outline); transition: width var(--motion-base) var(--motion-ease), background-color var(--motion-base) var(--motion-ease); }
+.hdots__dot[aria-selected="true"] { width: 20px; background: var(--colorScheme-onSurface); }
+.quick { display: grid; grid-template-columns: repeat(4, 1fr); gap: var(--spacing-s2); padding: var(--spacing-s32) var(--spacing-s20) 0; }
+.quick__item { display: flex; flex-direction: column; align-items: center; gap: var(--spacing-s10); font: var(--textTheme-bodySmall); font-weight: 500; color: var(--colorScheme-onSurface); }
+.quick__tile { width: 62px; height: 62px; border-radius: var(--radius-full); display: grid; place-items: center; background: var(--colorScheme-surface); color: var(--colorScheme-onSurface);
+  box-shadow: inset 0 0 0 1px var(--colorScheme-outlineVariant), var(--elevation-level2); transition: transform var(--motion-fast) var(--motion-ease), box-shadow var(--motion-base) var(--motion-ease); }
+.quick__item:active .quick__tile { transform: scale(.94); }
+@media (hover: hover) { .quick__item:hover .quick__tile { box-shadow: inset 0 0 0 1px var(--colorScheme-outline), var(--elevation-level3); } }
+.home-sec { margin-top: 48px; }
+.home-picks { gap: 14px; padding-top: var(--spacing-s20); }
+.picks .mcard { flex: 0 0 280px; scroll-snap-align: start; }
+.mcard { display: flex; flex-direction: column; padding: var(--spacing-s20) var(--spacing-s20) var(--spacing-s16); background: var(--colorScheme-surface); border-radius: var(--radius-card);
+  box-shadow: inset 0 0 0 1px var(--colorScheme-outlineVariant), var(--elevation-level2); cursor: pointer; transition: transform var(--motion-fast) var(--motion-ease), box-shadow var(--motion-base) var(--motion-ease); }
+.mcard:active { transform: scale(.985); }
+@media (hover: hover) { .mcard:hover { box-shadow: inset 0 0 0 1px var(--colorScheme-outlineVariant), var(--elevation-level3); } }
+.mcard__top { display: flex; align-items: center; justify-content: space-between; }
+.mcard__name { margin-top: var(--spacing-s16); }
+.mcard__name h3 { font: var(--textTheme-headlineSmall); font-weight: 300; color: var(--colorScheme-onSurface); }
+.mcard__name p { font: var(--textTheme-bodyMedium); font-weight: 400; color: var(--colorScheme-onSurfaceVariant); margin-top: var(--spacing-s2); }
+.mcard__figs { display: flex; gap: 36px; margin-top: var(--spacing-s20); } /* no divider, as on the scheme cards */
+.mcard__figs small { font: var(--textTheme-bodySmall); font-weight: 500; color: var(--colorScheme-onSurfaceVariant); margin-left: var(--spacing-s2); }
+.home-subs { position: relative; margin-top: var(--spacing-s32); padding-top: 34px; }
+.home-subs__art { position: absolute; left: 50%; top: 0; width: 79px; height: auto; translate: -50% 0; z-index: 1; }
+.home-subs__band { padding: 58px 0 var(--spacing-s48); background: linear-gradient(180deg, var(--appColors-successContainer) 0, color-mix(in srgb, var(--appColors-successContainer) 45%, var(--colorScheme-surface)) 90px, var(--colorScheme-surface) 100%);
+  border-radius: 50% 50% 0 0 / 42px 42px 0 0; display: flex; flex-direction: column; } /* the mint arc, as drawn */
+.home-subs__title { text-align: center; font: var(--textTheme-headlineMedium); font-weight: 300; color: var(--colorScheme-secondary); padding: 0 var(--spacing-s20); }
+.home-subs .sub-picks { padding-top: var(--spacing-s20); }
+.home-subs__all { display: flex; justify-content: center; margin-top: var(--spacing-s4); }
+.home-help { position: relative; display: flex; align-items: center; min-height: 136px; padding: var(--spacing-s20) var(--spacing-s24); border-radius: var(--radius-card); overflow: hidden;
+  background: linear-gradient(90deg, var(--colorScheme-surfaceContainerLow), var(--colorScheme-surface)); box-shadow: inset 0 0 0 1px var(--colorScheme-outlineVariant); }
+.home-help__txt { position: relative; z-index: 1; display: flex; flex-direction: column; align-items: flex-start; gap: var(--spacing-s16); }
+.home-help__txt h3 { font: var(--textTheme-titleLarge); font-weight: 400; color: var(--colorScheme-onSurface); }
+.home-help__art { position: absolute; right: 20px; top: 7px; width: 104px; height: auto; }
+.home .trust { margin-top: var(--spacing-s40); }
+/* AI Mitra with its one-time nudge (old prototype): the pill unrolls from behind the button, then tucks back */
+.mitra-wrap { position: absolute; right: var(--spacing-s16); bottom: 96px; z-index: 6; }
+.device .mitra-wrap .ai-mitra { position: relative; right: auto; bottom: auto; }
+.mitra-nudge { position: absolute; right: 30px; top: 50%; height: 44px; margin-top: -22px; display: flex; align-items: center; padding: 0 42px 0 var(--spacing-s16); border-radius: var(--radius-full); white-space: nowrap;
+  background: var(--colorScheme-surface); box-shadow: inset 0 0 0 1px var(--colorScheme-outlineVariant), var(--elevation-level2); clip-path: inset(0 0 0 100% round 22px); pointer-events: none; transition: clip-path 560ms var(--motion-ease); }
+.mitra-nudge span { font: var(--textTheme-bodyMedium); font-weight: 400; color: var(--colorScheme-onSurfaceVariant); opacity: 0; translate: 10px 0; transition: opacity 260ms var(--motion-ease), translate 420ms var(--motion-ease); }
+.mitra-nudge b { font-weight: 500; color: var(--colorScheme-onSurface); }
+.mitra-wrap.is-nudging .mitra-nudge { clip-path: inset(0 0 0 0 round 22px); pointer-events: auto; }
+.mitra-wrap.is-nudging .mitra-nudge span { opacity: 1; translate: 0 0; transition-delay: 200ms; }
+.mitra-wrap.is-nudging .ai-mitra { animation: mitra-nod 560ms var(--motion-ease); }
+@keyframes mitra-nod { 40% { transform: scale(1.08); } }
+/* One-time entrance: headline → back card → front card → CTA → dots → quick actions → sections */
+@keyframes home-up { from { opacity: 0; transform: translateY(12px); } to { opacity: 1; transform: none; } }
+@keyframes home-left { from { opacity: 0; transform: translateX(28px); } to { opacity: 1; transform: none; } }
+.home.is-entering .hslide__head { animation: home-up 480ms var(--motion-ease) 80ms both; }
+.home.is-entering .hstack__item[data-pos="back"] .hcard { animation: home-up 520ms var(--motion-ease) 200ms both; }
+.home.is-entering .hstack__item[data-pos="front"] .hcard { animation: home-up 520ms var(--motion-ease) 300ms both; }
+.home.is-entering .hslide__cta { animation: home-up 480ms var(--motion-ease) 400ms both; }
+.home.is-entering .hdots { animation: home-up 420ms var(--motion-ease) 480ms both; }
+.home.is-entering .quick__item { animation: home-up 420ms var(--motion-ease) calc(540ms + var(--i) * 60ms) both; }
+.home.is-entering .home-sec { animation: home-up 420ms var(--motion-ease) 780ms both; }
+.home.is-entering .mcard { animation: home-left 520ms var(--motion-ease) calc(840ms + var(--i) * 90ms) both; }
+@media (prefers-reduced-motion: reduce) {
+  .home.is-entering * { animation: none !important; }
+  .hstack__item, .hslide__head { transition: none; translate: none !important; }
+  .mitra-nudge, .mitra-nudge span { transition: none; }
+}
