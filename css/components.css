@@ -306,13 +306,14 @@ html:not(.review) .proposed { display: none; }
 /* ================= AI Mitra (glassy, as drawn in VD 2448:85526) ================= */
 .ai-mitra {
   position: relative; display: inline-grid; place-items: center; flex: none;
-  width: 56px; height: 56px; border-radius: var(--radius-full);
+  width: 60px; height: 60px; border-radius: var(--radius-full);
   background: var(--gradients-aiGlow);
   backdrop-filter: blur(var(--blur-aiMitra)); -webkit-backdrop-filter: blur(var(--blur-aiMitra));
-  box-shadow: var(--shadow-aiMitra);
+  box-shadow: inset 0 0 0 1px var(--colorScheme-surface), var(--shadow-aiMitra); /* VD: 60, white hairline */
   color: var(--colorScheme-onPrimaryContainer);
 }
 .ai-mitra::before { content: ""; position: absolute; inset: 0; border-radius: inherit; background: var(--gradients-glassSheen); pointer-events: none; }
+.ai-mitra__mark { position: relative; z-index: 1; width: 24px; height: 24px; } /* the four-petal mark from Figma, never a Solar icon */
 
 /* ================= Modal / sheet ================= */
 .scrim { position: fixed; inset: 0; z-index: 40; background: color-mix(in srgb, var(--colorScheme-scrim) 40%, transparent); display: grid; place-items: center; padding: var(--spacing-s24); }

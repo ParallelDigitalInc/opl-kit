@@ -106,8 +106,10 @@ export function empty({ iconName = 'magnifer', title, body, action = '' } = {}) 
 /** Skeleton line set: widths in %, e.g. [60, 90, 40]. */
 export const skeleton = (widths = [60, 90, 40]) => widths.map((w, i) => `<span class="skel ${i === 0 ? 'skel--title' : 'skel--text'}" style="width:${w}%"></span>`).join('');
 
+// The AI Mitra mark (four petals) exported from Figma "AI Mitra mark", Offers 137:9883. Not a Solar icon.
+const MITRA_MARK = new URL('../assets/img/ai-mitra.svg', import.meta.url).href;
 export function aiMitra({ label = 'Ask AI Mitra' } = {}) {
-  return `<button type="button" class="ai-mitra" aria-label="${esc(label)}">${icon('hand-stars', 24)}</button>`;
+  return `<button type="button" class="ai-mitra" aria-label="${esc(label)}"><img class="ai-mitra__mark" src="${MITRA_MARK}" width="24" height="24" alt=""></button>`;
 }
 
 export function dialog({ title, body, actions = '', id = 'dlg' } = {}) {
