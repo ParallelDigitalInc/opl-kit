@@ -602,7 +602,8 @@ img.logo { background: var(--colorScheme-surface); outline: 1px solid var(--colo
 /* The preview cards sit on the CTA: square bottom, the last 20px tucked behind the button, the edge fading out downwards */
 .hcard { position: relative; display: flex; align-items: flex-start; gap: var(--spacing-s12); height: 94px; padding: var(--spacing-s16) var(--spacing-s20) 0 var(--spacing-s16);
   border-radius: var(--radius-lg) var(--radius-lg) 0 0; background: linear-gradient(180deg, var(--hc-top, var(--colorScheme-primaryContainer)) 0%, var(--colorScheme-surface) 78%);
-  box-shadow: 0 -1px 2px rgb(12 20 22 / .04), 0 4px 14px -6px rgb(12 20 22 / .10); }
+  box-shadow: 0 -1px 2px rgb(12 20 22 / .04);
+  -webkit-mask-image: linear-gradient(180deg, #000 0, #000 62%, transparent 100%); mask-image: linear-gradient(180deg, #000 0, #000 62%, transparent 100%); } /* the square bottom fades out, so no hard line shows while cards trade places */
 .hcard::before { content: ""; position: absolute; inset: 0; border-radius: inherit; padding: 1px; pointer-events: none;
   background: linear-gradient(180deg, var(--hc-edge, var(--colorScheme-primary)) 0%, transparent 70%);
   -webkit-mask: linear-gradient(#000 0 0) content-box, linear-gradient(#000 0 0); -webkit-mask-composite: xor; mask: linear-gradient(#000 0 0) content-box exclude, linear-gradient(#000 0 0); opacity: .32; } /* a whisper of the logo colour (Shreya: border too dark) */
