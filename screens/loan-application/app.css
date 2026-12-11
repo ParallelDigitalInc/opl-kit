@@ -261,3 +261,11 @@ body { background: var(--colorScheme-surfaceContainer); }
 /* Application detail cards: hairline outlineVariant + elevation/level1 (Shreya, 11 Dec) */
 .screen--detail .card { box-shadow: inset 0 0 0 1px var(--colorScheme-outlineVariant), var(--elevation-level1); }
 .screen--detail .vstep__item:not(.is-done)::before { background: var(--colorScheme-outlineVariant); }
+
+/* Five-stage tracker (ruled 11 Dec): bars on the Track card, full stepper on the detail page */
+.bars { display: grid; grid-template-columns: repeat(5, 1fr); gap: var(--spacing-s4); }
+.bars i { height: 4px; border-radius: var(--radius-full); background: var(--colorScheme-outlineVariant); }
+.bars i.is-done { background: var(--appColors-success); }
+.bars i.is-now { background: var(--colorScheme-primary); }
+.offer.is-muted { background: var(--colorScheme-surfaceContainerLow); box-shadow: inset 0 0 0 1px var(--colorScheme-outlineVariant); }
+.vstep__item.is-todo .vstep__t { color: var(--colorScheme-onSurfaceVariant); font-weight: 400; }

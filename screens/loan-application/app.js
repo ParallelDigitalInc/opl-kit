@@ -1,8 +1,9 @@
 // Finance Hub · Loan application flow (mobile prototype).
-// Flow (Figma "Loan Application Process", refreshed 11 Dec):
-// offers → compare → proceed sheet → sending (4 states) → track applications
-// → Citi approved (sheet) → review KFS → KFS document → sanction steps (sheet) → NeSL (6, third party)
-// → confirming → signed (sheet) → disbursal → money received (sheet).  Side path: SIDBI verifying + updates.
+// Flow (Figma "Loan Application Process"), five stages ruled 11 Dec:
+// Application sent → Accept KFS → Lender verification → Sign sanction letter → Disbursal.
+// offers → compare → apply sheet → sending (4) → track → Citi offer ready → KFS document → verifying
+// → sanctioned (sheet) → NeSL steps (sheet) → NeSL (6, third party) → confirming → signed (sheet) → disbursal → disbursed (sheet).
+// SIDBI closes when the Citi KFS is accepted. #sidbi shows a separate example: a lender verifying on its own platform.
 import * as ui from '../../js/ui.js';
 import { icon } from '../../js/icons.js';
 import { init } from '../../js/core.js';
@@ -34,11 +35,30 @@ K.net = K.amount - K.fee; // 44,32,500
 K.repay = K.amount + K.interest; // 51,85,548
 
 /* ---------------- State and routing ---------------- */
+// One stage model for every surface (ruled 11 Dec): the step order follows the Figma flow.
+const STAGES = [
+  { label: 'Application sent', done: 'Application sent', icon: 'plain' },
+  { label: 'Accept KFS', done: 'KFS accepted', icon: 'document-text' },
+  { label: 'Lender verification', done: 'Lender verification', icon: 'buildings' },
+  { label: 'Sign sanction letter', done: 'Sanction letter signed', icon: 'pen-2' },
+  { label: 'Disbursal', done: 'Disbursed', icon: 'banknote-2' },
+];
+// Citi: waiting → kfs → verifying → sanctioned → disbursing → disbursed
+const CITI = {
+  waiting: { at: 0, now: 'Waiting for Citi Bank’s offer', title: 'Citi Bank is preparing your offer' },
+  kfs: { at: 1, now: 'Accept by 13 Dec', title: 'Your offer is ready', badge: ['Accept by 13 Dec', 'warning'], cta: 'Review KFS' },
+  verifying: { at: 2, now: 'In progress · about 5 to 7 working days', title: 'Citi Bank is verifying your application', badge: ['In verification', 'info'] },
+  sanctioned: { at: 3, now: 'Sign on NeSL by 13 Dec', title: 'Citi Bank sanctioned your loan', badge: ['Sign by 13 Dec', 'warning'], cta: 'Sign sanction letter' },
+  disbursing: { at: 4, now: 'Expected by 16 Dec', title: 'Money on its way', badge: ['Disbursal in progress', 'info'] },
+  disbursed: { at: 5, now: '', title: 'Loan disbursed', badge: ['Disbursed', 'success'], cta: 'View loan' },
+};
+const DONE_SUB = ['9 Dec, 11:40 am', 'Accepted on 11 Dec', 'Completed on 11 Dec', 'Signed on NeSL, 11 Dec', '₹44,32,500 on 11 Dec'];
+
 const S = {
   route: 'offers', back: false, sheet: null,
   compare: new Set(), applyTo: ['citi', 'sidbi'], picked: new Set(['citi', 'sidbi']), diffOnly: false,
   consent: false, sending: 0,
-  citi: 'verifying', // verifying → approved → kfs-accepted → signed → disbursing → received
+  citi: 'waiting', sidbi: 'waiting', // sidbi: waiting | closed | lsp (separate example: a lender that works on its own platform)
   kfsRead: false, kfsAgree: false, nesl: 0, toast: null,
 };
 const stack = [];
@@ -48,31 +68,34 @@ const clearTimers = () => { timers.forEach(clearTimeout); timers = []; };
 
 function go(route, { sheet = null, replace = false } = {}) {
   if (!replace && S.route !== route) stack.push(S.route);
-  S.route = route; S.sheet = sheet; S.back = false; S.toast = null;
+  S.route = route; S.sheet = sheet; S.back = false;
   render();
 }
 function back() { S.route = stack.pop() || 'offers'; S.sheet = null; S.back = true; S.toast = null; render(); }
 function sheet(name) { S.sheet = name; render(false); }
+function toast(text, act = null) { S.toast = { text, act }; render(false); later(() => { S.toast = null; render(false); }, 5000); }
 
 // Presenter jump links (#route) set up the state each step needs.
 const PRESETS = {
   offers: () => { S.compare = new Set(); },
   compare: () => { S.compare = new Set(['citi', 'sidbi']); },
-  sending: () => { S.applyTo = ['citi', 'sidbi']; },
-  track: () => { S.citi = 'verifying'; },
-  approved: () => { S.citi = 'approved'; return ['track', 'approved']; },
-  kfs: () => { S.citi = 'approved'; },
-  'kfs-doc': () => { S.citi = 'approved'; S.kfsRead = false; S.kfsAgree = false; },
-  nesl: () => { S.citi = 'kfs-accepted'; S.nesl = 0; },
-  disbursal: () => { S.citi = 'disbursing'; },
-  sidbi: () => {},
+  sending: () => { S.applyTo = ['citi', 'sidbi']; S.sending = 0; },
+  track: () => { S.citi = 'waiting'; S.sidbi = 'waiting'; },
+  kfs: () => { S.citi = 'kfs'; S.sidbi = 'waiting'; return ['citi', null]; },
+  'kfs-doc': () => { S.citi = 'kfs'; S.kfsRead = false; S.kfsAgree = false; },
+  verifying: () => { S.citi = 'verifying'; S.sidbi = 'closed'; return ['citi', null]; },
+  sanctioned: () => { S.citi = 'sanctioned'; S.sidbi = 'closed'; return ['citi', 'sanctioned']; },
+  nesl: () => { S.citi = 'sanctioned'; S.sidbi = 'closed'; S.nesl = 0; },
+  disbursal: () => { S.citi = 'disbursing'; S.sidbi = 'closed'; return ['citi', null]; },
+  sidbi: () => { S.sidbi = 'lsp'; },
 };
 window.addEventListener('hashchange', fromHash);
 function fromHash() {
   const h = location.hash.slice(1); if (!PRESETS[h]) return;
   const r = PRESETS[h]() || [h, null];
   stack.length = 0; if (r[0] !== 'offers') stack.push('offers');
-  S.route = r[0]; S.sheet = r[1]; S.back = false; render();
+  if (['citi', 'kfs-doc', 'nesl'].includes(r[0])) stack.push('track');
+  S.route = r[0]; S.sheet = r[1]; S.back = false; S.toast = null; render();
 }
 
 /* ---------------- Building blocks ---------------- */
@@ -163,10 +186,10 @@ SCREENS.compare = () => {
 
 SCREENS.sending = () => {
   const steps = [
-    ['Sending your applications', `${S.applyTo.length} applications are being created with your consent.`],
+    ['Sending your applications', `${S.applyTo.length} application${S.applyTo.length > 1 ? 's are' : ' is'} being created with your consent.`],
     ['Sharing your details securely', 'Your business, GST, bank and bureau details go to each lender.'],
-    ['Lenders are checking your profile', 'Each lender runs its own credit check to prepare an offer.'],
-    ['Waiting for final offer', 'We will tell you as soon as a final offer and KFS is ready.'],
+    ['Lenders are checking your profile', 'Each lender runs its own credit check before it makes an offer.'],
+    ['Waiting for your offer and KFS', 'We’ll tell you as soon as a lender sends its offer and KFS.'],
   ];
   const [t, p] = steps[S.sending];
   return `
@@ -179,39 +202,45 @@ SCREENS.sending = () => {
         <div class="wait__steps" aria-label="Step ${S.sending + 1} of 4">${steps.map((_, i) => `<i class="${i <= S.sending ? 'is-on' : ''}"></i>`).join('')}</div>
       </div>
       <div class="foot" style="border-top:0">
-        <p class="foot__note">Usually done in about 2 minutes. You can leave this page; we will notify you by SMS and email.</p>
+        <p class="foot__note">Usually done in about 2 minutes. You can leave this page. We’ll notify you by SMS and email.</p>
         ${btn('Go to loan applications', 'to-track', { iconRight: 'alt-arrow-right' })}
       </div>
     </div>
   </section>`;
 };
 
-function hstep(states, labels) {
-  // states: 'done' | 'now' | 'todo'. Track row (tile — line — tile — line — tile), labels underneath.
-  const ic = { done: ['check-circle', 'ok'], now: ['clock-circle', 'now'], todo: ['hourglass', ''] };
-  const line = (i) => `<span class="hstep__line ${states[i] !== 'todo' ? 'is-done' : ''}"></span>`;
-  return `<div class="hstep"><div class="hstep__track">${tile(...ic[states[0]])}${line(1)}${tile(...ic[states[1]])}${line(2)}${tile(...ic[states[2]])}</div>
-    <div class="hstep__labels">${labels.map((l) => `<span>${l}</span>`).join('')}</div></div>`;
+/* Track card: five bars + one line (labels don't fit five-up at 360px) */
+function bars(at, lineHtml) {
+  return `<div class="stack gap-8"><div class="bars" aria-hidden="true">${STAGES.map((_, i) => `<i class="${i < at ? 'is-done' : i === at ? 'is-now' : ''}"></i>`).join('')}</div><p class="meta">${lineHtml}</p></div>`;
+}
+function citiLine() {
+  const c = CITI[S.citi];
+  if (c.at >= 5) return `<b class="c-onSurface w-medium">Disbursed</b> · ${DONE_SUB[4]}`;
+  return `<b class="c-onSurface w-medium">Step ${c.at + 1} of 5 · ${STAGES[c.at].label}</b> · ${c.now}`;
 }
 function trackCard(id) {
-  const l = L[id];
   if (id === 'citi') {
-    const ap = S.citi !== 'verifying';
-    const st = { verifying: ['done', 'now', 'todo'], approved: ['done', 'done', 'now'], 'kfs-accepted': ['done', 'done', 'now'] }[S.citi] || ['done', 'done', 'done'];
-    const cta = { approved: 'Review KFS', 'kfs-accepted': 'Sign sanction letter', signed: 'View application', disbursing: 'Track disbursal', received: 'View loan' }[S.citi];
+    const c = CITI[S.citi]; const pre = c.at < 1;
     return `<article class="card offer" data-act="open-citi" role="button" tabindex="0">
-      <div class="offer__top">${logo(id)}${ap && S.citi !== 'received' ? ui.badge({ label: S.citi === 'approved' ? '2 days left' : 'Approved', tone: S.citi === 'approved' ? 'warning' : 'success' }) : ''}</div>
-      <div><p class="name">${l.name}</p><p class="meta">${l.type}</p></div>
-      <div class="offer__figs"><div><p class="lbl">${ap ? 'Final offer' : 'Applied for up to'}</p><p class="fig">${ap ? '₹45 Lakh' : '₹50 Lakh'}</p></div><div><p class="lbl">Interest</p><p class="fig">9.45%<small>p.a.</small></p></div></div>
-      ${hstep(st, ['Application sent', 'Lender verification', 'Review and sign KFS'])}
-      ${cta ? btn(cta, 'open-citi', { iconRight: 'alt-arrow-right', block: true }) : ''}
+      <div class="offer__top">${logo('citi')}${c.badge ? ui.badge({ label: c.badge[0], tone: c.badge[1] }) : ui.badge({ label: 'Applied' })}</div>
+      <div><p class="name">Citi Bank</p><p class="meta">${L.citi.type} · LA-2026-12-2231</p></div>
+      <div class="offer__figs"><div><p class="lbl">${pre ? 'Applied for up to' : c.at >= 3 ? 'Sanctioned' : 'Offer'}</p><p class="fig">${pre ? '₹50 Lakh' : '₹45 Lakh'}</p></div><div><p class="lbl">Interest</p><p class="fig">9.45%<small>p.a.</small></p></div></div>
+      ${bars(c.at, citiLine())}
+      ${c.cta ? btn(c.cta, 'open-citi', { iconRight: 'alt-arrow-right', block: true }) : ui.button({ label: 'View details', variant: 'secondary', size: 'md', block: true, iconRight: 'alt-arrow-right', attrs: { 'data-act': 'open-citi' } })}
+    </article>`;
+  }
+  if (S.sidbi === 'closed') {
+    return `<article class="card offer is-muted" data-act="open-sidbi" role="button" tabindex="0">
+      <div class="offer__top">${logo('sidbi')}${ui.badge({ label: 'Closed' })}</div>
+      <div><p class="name">SIDBI</p><p class="meta">${L.sidbi.type} · LA-2026-12-2232</p></div>
+      <p class="body-m body-m--v">Closed because you accepted Citi Bank’s KFS. You can apply again next month.</p>
     </article>`;
   }
   return `<article class="card offer" data-act="open-sidbi" role="button" tabindex="0">
-    <div class="offer__top">${logo(id)}${ui.badge({ label: 'In verification', tone: 'info' })}</div>
-    <div><p class="name">${l.name}</p><p class="meta">${l.type}</p></div>
+    <div class="offer__top">${logo('sidbi')}${ui.badge({ label: 'Applied' })}</div>
+    <div><p class="name">SIDBI</p><p class="meta">${L.sidbi.type} · LA-2026-12-2232</p></div>
     <div class="offer__figs"><div><p class="lbl">Applied for up to</p><p class="fig">₹48 Lakh</p></div><div><p class="lbl">Interest</p><p class="fig">8.90%<small>p.a.</small></p></div></div>
-    ${hstep(['done', 'done', 'now'], ['Application sent', 'Review and sign KFS', 'Lender verification'])}
+    ${bars(0, `<b class="c-onSurface w-medium">Step 1 of 5 · Application sent</b> · Waiting for SIDBI’s offer`)}
     ${ui.button({ label: 'View details', variant: 'secondary', size: 'md', block: true, iconRight: 'alt-arrow-right', attrs: { 'data-act': 'open-sidbi' } })}
   </article>`;
 }
@@ -220,62 +249,75 @@ SCREENS.track = () => `
     ${sky()}${status()}
     <header class="hdr on-sky">${back$('raised')}<h1 class="hdr__title">Track applications (2)</h1>${help$('raised')}</header>
     <div class="body on-sky"><div class="section">${trackCard('citi')}${trackCard('sidbi')}</div><div class="spacer-nav"></div></div>
-    ${S.toast ? `<div class="toast-app" role="status">${tile('check-circle')}<span>${S.toast}</span><button type="button" data-act="toast-view">View</button></div>` : ''}
     ${mitra()}${fnav('track')}
   </section>`;
 
-// Citi application detail: one screen whose status card follows the application.
-function citiStatus() {
-  const done = (t, s, ic) => `<div class="vstep__item is-done">${tile(ic, 'ok')}<div><p class="vstep__t">${t}</p><p class="vstep__s">${s}</p></div></div>`;
-  const now = (t, s, ic) => `<div class="vstep__item">${tile(ic, 'now')}<div><p class="vstep__t">${t}</p><p class="vstep__s">${s}</p></div></div>`;
-  const a = done('Sent to Citi Bank', '9 Dec, 11:40 am', 'plain');
-  const b = done('Lender verification', 'Verified on 11 Dec', 'buildings');
-  if (['approved', 'kfs-accepted'].includes(S.citi)) return ['Review KFS and sanction letter', `${a}${b}${now('Review KFS and sanction letter', S.citi === 'approved' ? 'Accept by 13 Dec 2026' : 'KFS accepted · sign on NeSL next', 'document-text')}`];
-  const c = done('Review KFS and sanction letter', 'Signed on NeSL, 11 Dec', 'document-text');
-  if (S.citi === 'received') return ['Money received', `${a}${b}${c}${done('Money disbursed', 'Into account •••• 4521, 11 Dec', 'banknote-2')}`];
-  return ['Money on its way', `${a}${b}${c}${now('Money disbursal', 'Citi Bank is processing the disbursal', 'banknote-2')}`];
+/* Detail: full vertical stepper, done → current → upcoming */
+function vstep(at, nowSub, doneSub = DONE_SUB) {
+  return `<div class="vstep">${STAGES.map((s, i) => {
+    const st = i < at ? 'done' : i === at ? 'now' : 'todo';
+    const t = st === 'done' ? s.done : s.label;
+    const sub = st === 'done' ? doneSub[i] : st === 'now' ? nowSub : '';
+    return `<div class="vstep__item ${st === 'done' ? 'is-done' : ''} ${st === 'todo' ? 'is-todo' : ''}">${tile(st === 'done' ? 'check-circle' : s.icon, st === 'done' ? 'ok' : st === 'now' ? 'now' : '')}<div><p class="vstep__t">${t}</p>${sub ? `<p class="vstep__s">${sub}</p>` : ''}</div></div>`;
+  }).join('')}</div>`;
 }
-const contactCard = (domain) => `<details class="card acc" open><summary>Branch details ${icon('alt-arrow-down', 20)}</summary><div class="acc__body">
+const contactCard = (domain) => `<details class="card acc"><summary>Branch details ${icon('alt-arrow-down', 20)}</summary><div class="acc__body">
   <div class="contact">${tile('phone', 'info')}<a href="tel:02612345678">0261 2345 678</a><button type="button" aria-label="Copy phone number" data-act="copy">${icon('copy', 16)}</button></div>
   <div class="contact">${tile('letter', 'info')}<a href="mailto:ringroad.surat@${domain}">ringroad.surat@${domain}</a><button type="button" aria-label="Copy email" data-act="copy">${icon('copy', 16)}</button></div></div></details>`;
 const whatsapp = () => `<div class="card rowcard"><span class="row gap-8 body-m">${tile('chat-round-dots', 'ok')}Get WhatsApp updates</span>${ui.toggle({ checked: true, attrs: { 'aria-label': 'Get WhatsApp updates' } })}</div>`;
+const withdraw = () => ui.button({ label: 'Withdraw application', variant: 'ghost', size: 'md', className: 'danger-link', attrs: { 'data-act': 'withdraw' } });
+const acc = (title, body, open = true) => `<details class="card acc" ${open ? 'open' : ''}><summary>${title} ${icon('alt-arrow-down', 20)}</summary><div class="acc__body">${body}</div></details>`;
+const rows = (pairs) => pairs.map(([a, b]) => `<div class="kv kv--m"><span>${a}</span><b>${b}</b></div>`).join('');
+const notes = (items) => items.map(([ic, t]) => `<div class="note">${tile(ic, 'info')}<span>${t}</span></div>`).join('');
+const docsTile = (items) => items.map((d) => `<div class="note">${tile('document-text')}<span>${d}</span></div>`).join('');
+const figPanel = (label, value, cells) => `<div class="card card--flush">
+  <div class="skypanel sky sky--clouds"><p class="body-m">${label}</p><p class="fig--xl">${value}</p></div>
+  <div class="figgrid">${cells.map(([l, v]) => `<div><p class="lbl">${l}</p><p class="fig">${v}</p></div>`).join('')}</div></div>`;
 
-SCREENS.kfs = () => {
-  const [title, steps] = citiStatus();
-  const disb = ['signed', 'disbursing', 'received'].includes(S.citi);
-  const summary = `
-    <div class="section"><h2 class="section__title">KFS summary</h2>
-      <div class="card card--flush">
-        <div class="skypanel sky sky--clouds"><p class="body-m">APR</p><p class="fig--xl">${K.apr}%</p></div>
-        <div class="figgrid"><div><p class="lbl">Loan amount</p><p class="fig">${inr(K.amount)}</p></div><div><p class="lbl">Tenure</p><p class="fig">${K.months}<small>months</small></p></div><div><p class="lbl">Interest rate</p><p class="fig">${K.rate}%<small>p.a.</small></p></div><div><p class="lbl">Monthly EMI</p><p class="fig">${inr(K.emi)}</p></div></div>
-      </div>
+SCREENS.citi = () => {
+  const c = CITI[S.citi];
+  let content = '';
+  if (S.citi === 'waiting') {
+    content = `<div class="section">
+      ${acc('What to expect', notes([['clock-circle', 'Citi Bank runs a credit check and sends an offer with its KFS. This usually takes 1 to 2 working days.'], ['info-circle', 'You can accept the KFS of only one lender this month. Your other applications close when you do.']]))}
+      ${acc('Loan application details', rows([['Application no.', 'LA-2026-12-2231'], ['Applied for', 'Up to ₹50 Lakh'], ['Loan type', L.citi.type]]), false)}</div>`;
+  } else if (S.citi === 'kfs') {
+    content = `<div class="section"><h2 class="section__title">KFS summary</h2>
+      ${figPanel('APR', `${K.apr}%`, [['Loan amount', inr(K.amount)], ['Tenure', `${K.months}<small>months</small>`], ['Interest rate', `${K.rate}%<small>p.a.</small>`], ['Monthly EMI', inr(K.emi)]])}
       <div class="card stack gap-12"><div><p class="lbl">You repay</p><p class="fig">${inr(K.repay)}</p></div>
         <div class="bar" aria-hidden="true"><span class="c-loan" style="flex:${K.net}"></span><span class="c-int" style="flex:${K.interest}"></span><span class="c-fee" style="flex:${K.fee * 3}"></span></div>
-        <div class="legend"><div class="kv kv--m"><span><i class="dot c-loan"></i>Final loan amount</span><b>${inr(K.net)}</b></div><div class="kv kv--m"><span><i class="dot c-int"></i>Interest</span><b>${inr(K.interest)}</b></div><div class="kv kv--m"><span><i class="dot c-fee"></i>Processing fee</span><b>${inr(K.fee)}</b></div></div>
-      </div>
+        <div class="legend"><div class="kv kv--m"><span><i class="dot c-loan"></i>Final loan amount</span><b>${inr(K.net)}</b></div><div class="kv kv--m"><span><i class="dot c-int"></i>Interest</span><b>${inr(K.interest)}</b></div><div class="kv kv--m"><span><i class="dot c-fee"></i>Processing fee</span><b>${inr(K.fee)}</b></div></div></div>
       <div class="row gap-8 wrap">${['Floating rate', 'No collateral', '3-day cooling-off'].map((t) => ui.badge({ label: t })).join('')}</div>
-    </div>`;
-  const disbursal = `
-    <div class="section"><h2 class="section__title">Disbursal details</h2>
-      <div class="card card--flush">
-        <div class="skypanel sky sky--clouds"><p class="body-m">Final loan amount</p><p class="fig--xl">${inr(K.net)}</p></div>
-        <div class="figgrid"><div><p class="lbl">${S.citi === 'received' ? 'Credited on' : 'Expected by'}</p><p class="fig">${S.citi === 'received' ? '11 Dec' : '16 Dec'}</p></div><div><p class="lbl">Into account</p><p class="fig">•••• 4521</p></div><div><p class="lbl">Monthly EMI</p><p class="fig">${inr(K.emi)}</p></div><div><p class="lbl">First EMI</p><p class="fig">5 Jan 2027</p></div></div>
-      </div>
-      ${S.citi === 'received' ? '' : `<div class="note">${tile('info-circle', 'info')}<span>Citi Bank may call you to confirm details before it disburses the final loan amount.</span></div>`}
-    </div>`;
-  const docs = disb ? `<details class="card acc" open><summary>Documents ${icon('alt-arrow-down', 20)}</summary><div class="acc__body list">${['Signed sanction letter', 'Key Fact Statement'].map((d) => `<button type="button" class="lrow" data-act="${d.startsWith('Key') ? 'open-doc-ro' : 'noop'}">${tile('document-text', 'info')}<span class="grow body-m" style="text-align:left">${d}</span>${icon('alt-arrow-right', 16)}</button>`).join('')}</div></details>` : '';
-  const cta = { approved: btn('Review full KFS and accept', 'open-doc'), 'kfs-accepted': btn('Sign sanction letter on NeSL', 'sanction-sheet', { iconRight: 'arrow-right' }) }[S.citi];
+      <div class="note">${tile('info-circle', 'warn')}<span>You can accept the KFS of only one lender this month. Your SIDBI application closes when you accept this one.</span></div></div>`;
+  } else if (S.citi === 'verifying') {
+    content = `<div class="section">
+      ${acc('What to expect', notes([['phone', 'Citi Bank will call you on •••• 6789.'], ['map-point', 'They may visit your unit on Ring Road, Surat.']]))}
+      ${acc('Keep these documents ready', docsTile(['Latest stock statement', 'Partner KYC (Aadhaar, PAN)', 'Factory rent agreement']))}
+      ${acc('Your accepted KFS', `${rows([['Loan amount', inr(K.amount)], ['Interest rate', `${K.rate}% p.a.`], ['APR', `${K.apr}%`], ['Monthly EMI', inr(K.emi)]])}${ui.button({ label: 'View KFS', variant: 'link', attrs: { 'data-act': 'open-doc-ro' } })}`, false)}</div>`;
+  } else if (S.citi === 'sanctioned') {
+    content = `<div class="section"><h2 class="section__title">Sanction summary</h2>
+      ${figPanel('Sanctioned amount', inr(K.amount), [['Interest rate', `${K.rate}%<small>p.a.</small>`], ['APR', `${K.apr}%`], ['Monthly EMI', inr(K.emi)], ['Tenure', `${K.months}<small>months</small>`]])}
+      <div class="note">${tile('check-circle', 'ok')}<span>Same as your KFS. Nothing has changed since you accepted it.</span></div>
+      ${acc('Sanction letter', rows([['Sanction letter no.', 'SL/SRT/2026/1187'], ['Sanction date', '11 Dec 2026'], ['Security', 'Collateral-free · CGTMSE cover']]), false)}</div>`;
+  } else {
+    content = `<div class="section"><h2 class="section__title">Disbursal details</h2>
+      ${figPanel('Final loan amount', inr(K.net), [[S.citi === 'disbursed' ? 'Disbursed on' : 'Expected by', S.citi === 'disbursed' ? '11 Dec' : '16 Dec'], ['Into account', '•••• 4521'], ['Monthly EMI', inr(K.emi)], ['First EMI', '5 Jan 2027']])}
+      ${S.citi === 'disbursed' ? '' : `<div class="note">${tile('info-circle', 'info')}<span>Citi Bank may call to confirm a few details before it sends the money.</span></div>`}
+      <details class="card acc" open><summary>Documents ${icon('alt-arrow-down', 20)}</summary><div class="acc__body list">${['Signed sanction letter', 'Key Fact Statement'].map((d) => `<button type="button" class="lrow" data-act="${d.startsWith('Key') ? 'open-doc-ro' : 'noop'}">${tile('document-text', 'info')}<span class="grow body-m" style="text-align:left">${d}</span>${icon('alt-arrow-right', 16)}</button>`).join('')}</div></details></div>`;
+  }
+  const foot = { kfs: btn('Review KFS', 'open-doc'), sanctioned: btn('Sign sanction letter', 'sanction-sheet', { iconRight: 'arrow-right' }) }[S.citi];
+  const canWithdraw = CITI[S.citi].at < 4;
   return `
   <section class="screen screen--detail ${S.back ? 'is-back' : ''}">
     ${sky(true)}${status()}
     <header class="hdr on-sky">${back$('raised')}<div class="hdr__lender">${logo('citi')}<div><b>Citi Bank</b><span>${L.citi.type}</span></div></div>${help$('raised')}</header>
     <div class="body on-sky">
-      <div class="section" style="padding-top:var(--spacing-s8)"><div class="card stack gap-16"><h2 class="name">${title}</h2><div class="vstep">${steps}</div></div></div>
-      ${disb ? disbursal : summary}
-      <div class="section">${docs}${contactCard('citi.example')}${whatsapp()}${S.citi === 'received' ? '' : ui.button({ label: 'Withdraw application', variant: 'ghost', size: 'md', className: 'danger-link', attrs: { 'data-act': 'withdraw' } })}</div>
+      <div class="section" style="padding-top:var(--spacing-s8)"><div class="card stack gap-16"><h2 class="name">${c.title}</h2>${vstep(c.at, c.now)}</div></div>
+      ${content}
+      <div class="section">${contactCard('citi.example')}${whatsapp()}${canWithdraw ? withdraw() : ''}</div>
       <div class="spacer-foot"></div>
     </div>
-    ${cta ? `<div class="foot">${cta}</div>${mitra('is-foot')}` : mitra('is-low')}
+    ${foot ? `<div class="foot">${foot}</div>${mitra('is-foot')}` : mitra('is-low')}
   </section>`;
 };
 
@@ -292,19 +334,19 @@ function schedule(from, to) {
 }
 const page = (n, inner) => `<div class="page" data-page="${n}"><div class="page__head"><span>${logo('citi', 'sm')}Citi Bank N.A. · Commercial Bank</span><span>Page ${n} of 4</span></div>${inner}</div>`;
 SCREENS['kfs-doc'] = () => {
-  const ro = S.citi !== 'approved';
-  const tbl = (rows) => `<table>${rows.map((r, i) => `<tr><td>${i + 1}</td><td>${r[0]}</td><td>${r[1]}</td></tr>`).join('')}</table>`;
-  const sched = (a, b) => `<table><tr><td>#</td><td>EMI</td><td>Principal</td><td>Interest</td><td>Balance</td></tr>${schedule(a, b).map((r) => `<tr>${r.map((c) => `<td>${c}</td>`).join('')}</tr>`).join('')}</table>`;
+  const ro = S.citi !== 'kfs';
+  const tbl = (r) => `<table>${r.map((x, i) => `<tr><td>${i + 1}</td><td>${x[0]}</td><td>${x[1]}</td></tr>`).join('')}</table>`;
+  const sched = (a, b) => `<table><tr><td>#</td><td>EMI</td><td>Principal</td><td>Interest</td><td>Balance</td></tr>${schedule(a, b).map((r) => `<tr>${r.map((x) => `<td>${x}</td>`).join('')}</tr>`).join('')}</table>`;
   return `
   <section class="screen ${S.back ? 'is-back' : ''}">
     ${status()}
-    <header class="hdr hdr--task">${back$()}<div class="grow"><h1 class="name">Citi Bank Key Fact Statement</h1><span class="hdr__sub">${ro ? 'Accepted on 11 Dec' : 'Step 1 of 2 · Accept KFS'}</span></div>${ui.iconButton({ name: 'download-minimalistic', label: 'Download KFS' })}</header>
+    <header class="hdr hdr--task">${back$()}<div class="grow"><h1 class="name">Citi Bank Key Fact Statement</h1><span class="hdr__sub">${ro ? 'Accepted on 11 Dec' : 'Accept by 13 Dec'}</span></div>${ui.iconButton({ name: 'download-minimalistic', label: 'Download KFS' })}</header>
     <div class="body" id="docbody">
       <div class="doc">
         ${page(1, `<h3>Key Fact Statement</h3><p>Loan no. LA-2026-12-2231 · Issued 11 Dec 2026 · Valid till 13 Dec 2026</p><h4>Part 1 · Interest rate and fees/charges</h4>${tbl(KFS_ROWS)}<p>APR is the yearly cost of credit to the borrower, including the interest rate and all fees and charges. Figures are computed on the sanctioned amount.</p>`)}
         ${page(2, `<h4>Part 2 · Other qualitative information</h4>${tbl(KFS_PART2)}<h4>Borrower acknowledgement</h4><p>I confirm that I have read and understood this Key Fact Statement, and that its contents were explained to me in a language I understand.</p>`)}
-        ${page(3, `<h4>Annex A · Repayment schedule (months 1–18)</h4>${sched(1, 18)}`)}
-        ${page(4, `<h4>Annex A · Repayment schedule (months 19–36)</h4>${sched(19, 36)}<p>End of Key Fact Statement.</p>`)}
+        ${page(3, `<h4>Annex A · Repayment schedule (months 1 to 18)</h4>${sched(1, 18)}`)}
+        ${page(4, `<h4>Annex A · Repayment schedule (months 19 to 36)</h4>${sched(19, 36)}<p>End of Key Fact Statement.</p>`)}
         <span class="counter" id="counter">1 / 4</span>
       </div>
     </div>
@@ -317,88 +359,97 @@ SCREENS['kfs-doc'] = () => {
 
 SCREENS.nesl = () => `<section class="screen"><div class="nesl" data-act="nesl-next" role="button" aria-label="Continue on NeSL (prototype)"><img src="img/nesl-${S.nesl + 1}.png" alt="NeSL portal, step ${S.nesl + 1} of 6"><span class="nesl__hint">NeSL portal · tap to continue (${S.nesl + 1}/6)</span></div></section>`;
 
-SCREENS.confirming = () => `<section class="screen">${status()}<div class="wait"><div class="wait__mid"><span class="spinner" aria-hidden="true"></span><h1>Confirming your signature</h1><p>Checking with NeSL. This takes a few seconds.</p></div><div class="foot" style="border-top:0"><p class="foot__note">Do not press back or close the app</p></div></div></section>`;
+SCREENS.confirming = () => `<section class="screen">${status()}<div class="wait"><div class="wait__mid"><span class="spinner" aria-hidden="true"></span><h1>Confirming your signature</h1><p>Checking with NeSL. This takes a few seconds.</p></div><div class="foot" style="border-top:0"><p class="foot__note">Don’t go back or close the app</p></div></div></section>`;
 
-SCREENS.sidbi = () => `
+SCREENS.sidbi = () => {
+  let title; let steps; let content;
+  if (S.sidbi === 'lsp') {
+    // Separate example: a lender that runs verification on its own platform (LSP).
+    title = 'SIDBI is verifying your application';
+    steps = vstep(2, 'In progress · about 5 to 7 working days', ['9 Dec, 11:40 am', 'Accepted on 10 Dec']).replace('</div></div></div>', `</div><div class="vstep__extra panel stack gap-4"><p class="body-m">You continued on SIDBI’s Udyam Credit Line platform</p><p class="meta">Today, 6:01 pm</p></div></div></div>`);
+    content = `${acc('What to expect', notes([['phone', 'SIDBI will call you on •••• 6789.'], ['map-point', 'They may visit your unit on Ring Road, Surat.']]))}
+      ${acc('Keep these documents ready', docsTile(['Latest stock statement', 'Partner KYC (Aadhaar, PAN)', 'Factory rent agreement']))}`;
+  } else if (S.sidbi === 'closed') {
+    title = 'Application closed';
+    steps = `<p class="body-m body-m--v">You accepted Citi Bank’s KFS, so this application closed on 11 Dec. You can apply to SIDBI again next month.</p>`;
+    content = '';
+  } else {
+    title = 'SIDBI is preparing your offer';
+    steps = vstep(0, 'Waiting for SIDBI’s offer');
+    content = acc('What to expect', notes([['clock-circle', 'SIDBI runs a credit check and sends an offer with its KFS. This usually takes 2 to 3 working days.'], ['info-circle', 'You can accept the KFS of only one lender this month. Your other applications close when you do.']]));
+  }
+  return `
   <section class="screen screen--detail ${S.back ? 'is-back' : ''}">
     ${sky(true)}${status()}
     <header class="hdr on-sky">${back$('raised')}<div class="hdr__lender">${logo('sidbi')}<div><b>SIDBI</b><span>${L.sidbi.type}</span></div></div>${help$('raised')}</header>
     <div class="body on-sky">
-      <div class="section" style="padding-top:var(--spacing-s8)"><div class="card stack gap-16"><h2 class="name">SIDBI is verifying your application</h2><div class="vstep">
-        <div class="vstep__item is-done">${tile('plain', 'ok')}<div><p class="vstep__t">Sent to SIDBI</p><p class="vstep__s">9 Dec, 11:40 am</p></div></div>
-        <div class="vstep__item is-done">${tile('document-text', 'ok')}<div><p class="vstep__t">Review and sign KFS</p><p class="vstep__s">10 Dec, 4:12 pm</p></div></div>
-        <div class="vstep__item">${tile('buildings', 'now')}<div><p class="vstep__t">Lender verification</p><p class="vstep__s">In progress · Takes about 5 to 7 working days</p></div>
-          <div class="vstep__extra panel stack gap-4"><p class="body-m">You continued on SIDBI – Udyam Credit Line’s platform</p><p class="meta">Today, 6:01 pm</p></div></div>
-      </div>${ui.button({ label: 'Show 4 earlier updates', variant: 'link', attrs: { 'data-act': 'updates' } })}</div></div>
-      <div class="section">
-        <details class="card acc" open><summary>What to expect ${icon('alt-arrow-down', 20)}</summary><div class="acc__body"><div class="note">${tile('info-circle', 'info')}<span>SIDBI will call you on •••• 6789.</span></div><div class="note">${tile('map-point', 'info')}<span>They may visit your unit on Ring Road, Surat.</span></div></div></details>
-        <details class="card acc" open><summary>Keep these documents ready ${icon('alt-arrow-down', 20)}</summary><div class="acc__body">${['Latest stock statement', 'Partner KYC (Aadhaar, PAN)', 'Factory rent agreement'].map((d) => `<div class="note">${tile('document-text')}<span>${d}</span></div>`).join('')}</div></details>
-        ${contactCard('sidbi.example')}
-        <details class="card acc"><summary>Loan application details ${icon('alt-arrow-down', 20)}</summary><div class="acc__body">${[['Application no.', 'LA-2026-12-2232'], ['Loan amount', 'Up to ₹48 Lakh'], ['Interest rate', 'Floating · 8.90%'], ['Loan type', 'Working capital term loan']].map(([a, b]) => `<div class="kv kv--m"><span>${a}</span><b>${b}</b></div>`).join('')}</div></details>
-        ${whatsapp()}
-        ${ui.button({ label: 'Withdraw application', variant: 'ghost', size: 'md', className: 'danger-link', attrs: { 'data-act': 'withdraw' } })}
+      <div class="section" style="padding-top:var(--spacing-s8)"><div class="card stack gap-16"><h2 class="name">${title}</h2>${steps}${S.sidbi === 'lsp' ? ui.button({ label: 'Show 4 earlier updates', variant: 'link', attrs: { 'data-act': 'updates' } }) : ''}</div></div>
+      <div class="section">${content}
+        ${acc('Loan application details', rows([['Application no.', 'LA-2026-12-2232'], ['Applied for', 'Up to ₹48 Lakh'], ['Interest rate', 'Floating · 8.90% p.a.'], ['Loan type', 'Working capital term loan']]), false)}
+        ${S.sidbi === 'closed' ? '' : `${contactCard('sidbi.example')}${whatsapp()}${withdraw()}`}
       </div>
       <div class="spacer-foot"></div>
     </div>
     ${mitra('is-low')}
   </section>`;
+};
 
 /* ---------------- Sheets ---------------- */
 const SHEETS = {};
 SHEETS.proceed = () => {
   const ids = S.applyTo; const n = ids.length;
-  return `<div class="sheet__grab"></div><h2 class="sheet__title">Proceed applying to ${n} lender${n > 1 ? 's' : ''}?</h2>
+  return `<div class="sheet__grab"></div><h2 class="sheet__title">Apply to ${n} lender${n > 1 ? 's' : ''}?</h2>
     <div class="card card--flat list" style="padding:0 var(--spacing-s16)">${ids.map((id) => `<div class="lrow">${logo(id, 'sm')}<div class="grow"><p class="body-m">${L[id].name}</p><p class="meta">${L[id].type}</p></div><p class="body-m">Up to ${lakh(L[id].upto)}</p></div>`).join('')}</div>
-    <div class="stack gap-12"><div class="note">${tile('info-circle')}<span>Each lender runs a full credit check and verification.</span></div>${n > 1 ? `<div class="note">${tile('info-circle')}<span>A separate application goes to each lender at the same time. You can accept the KFS of only one of them this month.</span></div>` : ''}</div>
+    <div class="stack gap-12"><div class="note">${tile('info-circle')}<span>Each lender runs its own credit check and verification.</span></div>${n > 1 ? `<div class="note">${tile('info-circle')}<span>You can accept the KFS of only one lender this month. Your other applications close when you do.</span></div>` : ''}</div>
     <div class="divider"></div>
     ${ui.check({ label: `I agree to share my business, GST, bank and bureau details with ${ids.map((i) => L[i].name).join(' and ')} for this application.`, checked: S.consent, attrs: { 'data-act': 'consent' } })}
     ${btn(`Submit ${n} application${n > 1 ? 's' : ''}`, 'submit', { iconRight: 'alt-arrow-right', disabled: !S.consent })}
     ${ui.button({ label: 'Cancel', variant: 'link', attrs: { 'data-act': 'close-sheet' } })}`;
 };
-SHEETS.approved = () => `<div class="sheet__grab"></div>${hero(logo('citi', 'xl'))}
-  <div class="sheet__center"><h2 class="sheet__title">Citi Bank approved your loan</h2><p class="body-m body-m--v">Your final offer is ready. Read the Key Fact Statement, then accept the offer to sign.</p></div>
-  <div class="card card--flat stack gap-12"><div class="row gap-12">${logo('citi', 'sm')}<div><p class="body-m">Citi Bank</p><p class="meta">${L.citi.type}</p></div></div><div class="offer__figs" style="grid-template-columns:1fr 1fr 1fr"><div><p class="lbl">Final offer</p><p class="fig">₹45 Lakh</p></div><div><p class="lbl">Interest</p><p class="fig">9.45%<small>p.a.</small></p></div><div><p class="lbl">APR</p><p class="fig">10.54%</p></div></div></div>
-  <div class="note">${tile('danger-circle', 'warn')}<span>Accept and sign before 13 Dec 2026.</span></div>
-  ${btn('Review KFS', 'to-kfs')}${ui.button({ label: 'Later', variant: 'link', attrs: { 'data-act': 'close-sheet' } })}`;
+SHEETS.sanctioned = () => `<div class="sheet__grab"></div>${hero(logo('citi', 'xl'))}
+  <div class="sheet__center"><h2 class="sheet__title">Citi Bank sanctioned your loan</h2><p class="body-m body-m--v">Sign the sanction letter on NeSL to get the money. The terms are the same as your KFS.</p></div>
+  <div class="card card--flat stack gap-12"><div class="offer__figs" style="grid-template-columns:1fr 1fr 1fr;border-top:0;padding-top:0"><div><p class="lbl">Sanctioned</p><p class="fig">₹45 Lakh</p></div><div><p class="lbl">Interest</p><p class="fig">9.45%<small>p.a.</small></p></div><div><p class="lbl">APR</p><p class="fig">10.54%</p></div></div></div>
+  <div class="note">${tile('danger-circle', 'warn')}<span>Sign by 13 Dec 2026.</span></div>
+  ${btn('Sign sanction letter', 'sanction-sheet')}${ui.button({ label: 'Later', variant: 'link', attrs: { 'data-act': 'close-sheet' } })}`;
 SHEETS.sanction = () => `<div class="sheet__grab"></div><h2 class="sheet__title">Sign your sanction letter on NeSL</h2>
-  <p class="body-m body-m--v">KFS accepted. Step 2 of 2 happens on NeSL, the government’s e-signing portal.</p>
+  <p class="body-m body-m--v">NeSL is the government’s e-signing portal. It takes about 5 minutes.</p>
   <div class="stack gap-12">${['Verify OTP', 'Read the sanction letter', 'Confirm e-stamp', 'eSign with Aadhaar'].map((t, i) => `<div class="note"><span class="numstep">${i + 1}</span><span class="body-m">${t}</span></div>`).join('')}</div>
-  <div class="note">${tile('danger-circle', 'warn')}<span>Sign the sanction letter before 13 Dec 2026.</span></div>
-  ${btn('Continue to NeSL', 'to-nesl', { iconRight: 'arrow-right' })}${ui.button({ label: 'I’ll come back later', variant: 'link', attrs: { 'data-act': 'sanction-later' } })}`;
+  <div class="note">${tile('danger-circle', 'warn')}<span>Sign by 13 Dec 2026.</span></div>
+  ${btn('Continue to NeSL', 'to-nesl', { iconRight: 'arrow-right' })}${ui.button({ label: 'I’ll come back later', variant: 'link', attrs: { 'data-act': 'close-sheet' } })}`;
 SHEETS.signed = () => `<div class="sheet__grab"></div>${hero(`<span style="color:var(--colorScheme-primary)">${icon('pen-2', 32)}</span>`)}
-  <div class="sheet__center"><h2 class="sheet__title">Sanction letter signed</h2><p class="body-m body-m--v">Citi Bank will reach out to you about the next steps for disbursal.</p></div>
-  <div class="card card--flat stack gap-8"><div class="kv kv--m"><span>Final loan amount</span><b>${inr(K.net)}</b></div><div class="kv kv--m"><span>Into account</span><b>•••• 4521</b></div><div class="kv kv--m"><span>Money in</span><b>3–4 working days</b></div></div>
-  ${btn('View application', 'to-disbursal')}${ui.button({ label: 'Done', variant: 'link', attrs: { 'data-act': 'done-track' } })}`;
+  <div class="sheet__center"><h2 class="sheet__title">Sanction letter signed</h2><p class="body-m body-m--v">Citi Bank will contact you before it disburses the money.</p></div>
+  <div class="card card--flat stack gap-8"><div class="kv kv--m"><span>Final loan amount</span><b>${inr(K.net)}</b></div><div class="kv kv--m"><span>Into account</span><b>•••• 4521</b></div><div class="kv kv--m"><span>Money in</span><b>3 to 4 working days</b></div></div>
+  ${btn('View application', 'close-sheet')}${ui.button({ label: 'Done', variant: 'link', attrs: { 'data-act': 'done-track' } })}`;
 SHEETS.received = () => `<div class="sheet__grab"></div>${hero(`<span style="color:var(--colorScheme-primary)">${icon('banknote-2', 32)}</span>`)}
-  <div class="sheet__center"><p class="body-m body-m--v">Money disbursed to your account</p><p class="fig--xl">${inr(K.net)}</p></div>
+  <div class="sheet__center"><p class="body-m body-m--v">Citi Bank disbursed your loan</p><p class="fig--xl">${inr(K.net)}</p><p class="meta">Into account •••• 4521</p></div>
   <div class="card card--flat stack gap-8"><div class="kv kv--m"><span>Monthly EMI</span><b>${inr(K.emi)}</b></div><div class="kv kv--m"><span>First EMI</span><b>5 Jan 2027</b></div><div class="kv kv--m"><span>Number of EMIs</span><b>${K.months}</b></div></div>
   ${btn('View my loan', 'close-sheet')}${ui.button({ label: 'Done', variant: 'link', attrs: { 'data-act': 'done-track' } })}`;
 SHEETS.updates = () => `<div class="sheet__grab"></div><h2 class="sheet__title">Updates</h2>
-  <div class="list">${[['6:01 pm', 'You continued on SIDBI – Udyam Credit Line’s platform'], ['4:12 pm', 'SIDBI – Udyam Credit Line asked for 1 more document on its platform'], ['10 Dec', 'You accepted the KFS'], ['9 Dec', 'Application sent to SIDBI']].map(([t, d]) => `<div class="lrow" style="align-items:flex-start"><span class="meta" style="width:56px;flex:none">${t}</span><span class="body-m">${d}</span></div>`).join('')}</div>
+  <div class="list">${[['6:01 pm', 'You continued on SIDBI’s Udyam Credit Line platform'], ['4:12 pm', 'SIDBI asked for 1 more document on its Udyam Credit Line platform'], ['10 Dec', 'You accepted the KFS'], ['9 Dec', 'Application sent to SIDBI']].map(([t, d]) => `<div class="lrow" style="align-items:flex-start"><span class="meta" style="width:56px;flex:none">${t}</span><span class="body-m">${d}</span></div>`).join('')}</div>
   ${ui.button({ label: 'Close', variant: 'secondary', size: 'md', attrs: { 'data-act': 'close-sheet' } })}`;
 
 /* ---------------- Render and behaviour ---------------- */
 function render(resetTimers = true) {
   if (resetTimers) clearTimers();
   const scroll = !resetTimers && app.querySelector('.body')?.scrollTop;
-  app.innerHTML = SCREENS[S.route]() + (S.sheet ? `<div class="sheet-scrim" data-act="scrim"><div class="sheet" role="dialog" aria-modal="true">${SHEETS[S.sheet]()}</div></div>` : '');
+  const t = S.toast ? `<div class="toast-app" role="status">${tile('check-circle')}<span>${S.toast.text}</span>${S.toast.act ? `<button type="button" data-act="${S.toast.act}">View</button>` : ''}</div>` : '';
+  app.innerHTML = SCREENS[S.route]() + t + (S.sheet ? `<div class="sheet-scrim" data-act="scrim"><div class="sheet" role="dialog" aria-modal="true">${SHEETS[S.sheet]()}</div></div>` : '');
   if (scroll) app.querySelector('.body').scrollTop = scroll;
-  if (location.hash.slice(1) !== S.route && PRESETS[S.route]) window.history.replaceState(null, '', `#${S.route}`);
+  if (PRESETS[S.route] && location.hash.slice(1) !== S.route) window.history.replaceState(null, '', `#${S.route}`);
   if (resetTimers) after();
 }
 
+// Demo timing: lender events arrive on their own so the flow can be presented without a back office.
 function after() {
   if (S.route === 'sending') {
     const tick = () => { if (S.route !== 'sending') return; if (S.sending < 3) { S.sending++; render(false); later(tick, 1500); } };
     later(tick, 1500);
   }
-  if (S.route === 'track' && S.citi === 'verifying') {
-    later(() => { S.citi = 'approved'; S.toast = 'Citi Bank has approved your application'; render(false); }, 2200);
-  }
-  if (S.route === 'confirming') later(() => { S.citi = 'signed'; go('kfs', { sheet: 'signed', replace: true }); }, 2400);
-  if (S.route === 'kfs' && S.citi === 'disbursing') later(() => { S.citi = 'received'; S.sheet = 'received'; render(false); }, 3500);
+  if (S.route === 'track' && S.citi === 'waiting') later(() => { S.citi = 'kfs'; toast('Citi Bank’s offer and KFS are ready', 'toast-citi'); }, 2200);
+  if (S.route === 'citi' && S.citi === 'verifying') later(() => { S.citi = 'sanctioned'; S.toast = null; S.sheet = 'sanctioned'; render(false); }, 4000);
+  if (S.route === 'confirming') later(() => { S.citi = 'disbursing'; S.route = 'citi'; S.sheet = 'signed'; S.toast = null; render(); }, 2400);
+  if (S.route === 'citi' && S.citi === 'disbursing' && !S.sheet) later(() => { S.citi = 'disbursed'; S.sheet = 'received'; render(false); }, 4000);
 }
-
 
 // KFS reading progress: delegated, so it survives re-renders.
 app.addEventListener('scroll', (e) => {
@@ -408,7 +459,7 @@ app.addEventListener('scroll', (e) => {
   const cur = pages.findIndex((pg) => pg.offsetTop + pg.offsetHeight > mid);
   app.querySelector('#counter').textContent = `${(cur < 0 ? 3 : cur) + 1} / 4`;
   const bar = app.querySelector('#readbar'); if (bar && !S.kfsRead) bar.style.width = `${Math.round(p * 100)}%`;
-  if (p > 0.98 && !S.kfsRead) { S.kfsRead = true; render(false); const nb = app.querySelector('#docbody'); nb.scrollTop = nb.scrollHeight; }
+  if (p > 0.98 && !S.kfsRead && S.citi === 'kfs') { S.kfsRead = true; render(false); const nb = app.querySelector('#docbody'); nb.scrollTop = nb.scrollHeight; }
 }, { capture: true, passive: true });
 
 app.addEventListener('click', (e) => {
@@ -424,29 +475,31 @@ app.addEventListener('click', (e) => {
     case 'uncompare': S.compare.delete(id); S.picked.delete(id); if (S.compare.size < 2) back(); else render(false); break;
     case 'pick': S.picked.has(id) ? S.picked.delete(id) : S.picked.add(id); render(false); break;
     case 'diff': S.diffOnly = !S.diffOnly; render(false); break;
-    case 'proceed': S.applyTo = [...S.picked].filter((i) => [...S.compare].includes(i) || S.compare.size < 2); S.consent = false; sheet('proceed'); break;
+    case 'proceed': S.applyTo = [...S.picked]; S.consent = false; sheet('proceed'); break;
     case 'apply-one': S.applyTo = [id]; S.consent = false; sheet('proceed'); break;
     case 'consent': e.preventDefault(); S.consent = !S.consent; render(false); break;
-    case 'submit': S.sending = 0; S.citi = 'verifying'; go('sending'); break;
+    case 'submit': S.sending = 0; S.citi = 'waiting'; S.sidbi = 'waiting'; go('sending'); break;
     case 'to-track': go('track'); break;
-    case 'toast-view': case 'open-citi':
-      if (S.citi === 'verifying') break;
-      if (S.citi === 'approved' && S.route === 'track') sheet('approved'); else go('kfs');
-      break;
+    case 'toast-citi': S.toast = null; go('citi'); break;
+    case 'open-citi': if (S.citi === 'sanctioned' && S.route === 'track') { go('citi', { sheet: 'sanctioned' }); } else go('citi'); break;
     case 'open-sidbi': go('sidbi'); break;
-    case 'to-kfs': go('kfs'); break;
     case 'open-doc': S.kfsRead = false; S.kfsAgree = false; go('kfs-doc'); break;
     case 'open-doc-ro': go('kfs-doc'); break;
     case 'kfs-agree': e.preventDefault(); if (S.kfsRead) { S.kfsAgree = !S.kfsAgree; const top = app.querySelector('#docbody').scrollTop; render(false); const nb = app.querySelector('#docbody'); nb.scrollTop = top; nb.dispatchEvent(new Event('scroll')); } break;
-    case 'accept-kfs': S.citi = 'kfs-accepted'; sheet('sanction'); break;
+    case 'accept-kfs':
+      S.citi = 'verifying'; S.sidbi = 'closed'; stack.pop(); S.route = 'citi'; S.sheet = null; S.back = true;
+      render(); toast('KFS accepted. Your SIDBI application is now closed.');
+      break;
     case 'sanction-sheet': sheet('sanction'); break;
-    case 'sanction-later': S.sheet = null; if (S.route === 'kfs-doc') { stack.pop(); S.route = 'kfs'; } render(false); break;
     case 'to-nesl': S.nesl = 0; go('nesl'); break;
     case 'nesl-next': if (S.nesl < 5) { S.nesl++; render(false); } else go('confirming', { replace: true }); break;
-    case 'to-disbursal': S.citi = 'disbursing'; S.sheet = null; render(); break;
-    case 'done-track': stack.length = 0; stack.push('offers'); go('track', { replace: true }); break;
+    case 'done-track': stack.length = 0; stack.push('offers'); S.sheet = null; go('track', { replace: true }); break;
     case 'updates': sheet('updates'); break;
-    case 'scrim': case 'close-sheet': S.sheet = null; render(false); break;
+    case 'scrim': case 'close-sheet': {
+      const was = S.sheet; S.sheet = null; render(false);
+      if (was === 'signed' && S.route === 'citi' && S.citi === 'disbursing') later(() => { S.citi = 'disbursed'; S.sheet = 'received'; render(false); }, 4000);
+      break;
+    }
     default: break;
   }
 });
