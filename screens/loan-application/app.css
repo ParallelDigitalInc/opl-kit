@@ -171,12 +171,12 @@ img.logo { background: var(--colorScheme-surface); outline: 1px solid var(--colo
 .ccard__title { font: var(--textTheme-headlineSmall); font-weight: 300; color: var(--colorScheme-onSurface); }
 .ccard__head { display: flex; flex-direction: column; gap: var(--spacing-s6); }
 .tl { display: flex; flex-direction: column; }
-.tl__row { display: grid; grid-template-columns: 30px 1fr; column-gap: var(--spacing-s14, 14px); position: relative; min-height: 74px; }
+.tl__row { display: grid; grid-template-columns: 30px 1fr; column-gap: var(--spacing-s14, 14px); position: relative; min-height: 52px; } /* rows size to their content, so steps without a subtitle don't leave gaps */
 .tl__row:last-child { min-height: 0; }
 .tl__row::before { content: ""; position: absolute; left: 14px; top: 30px; bottom: 0; width: 2px; background: var(--colorScheme-outlineVariant); } /* runs from this circle straight into the next, no gap */
 .tl__row.is-done::before { background: color-mix(in srgb, var(--appColors-success) 55%, var(--colorScheme-surface)); }
 .tl__row:last-child::before { display: none; }
-.tl__text { padding-top: var(--spacing-s4); display: flex; flex-direction: column; gap: var(--spacing-s2); padding-bottom: var(--spacing-s16); }
+.tl__text { padding-top: var(--spacing-s4); display: flex; flex-direction: column; gap: var(--spacing-s2); padding-bottom: var(--spacing-s20); }
 .tl__row:last-child .tl__text { padding-bottom: 0; }
 .tl__t { font: var(--textTheme-bodyMedium); font-weight: 500; color: var(--colorScheme-onSurface); }
 .tl__row.is-todo .tl__t { color: var(--colorScheme-onSurfaceVariant); font-weight: 400; }
@@ -190,10 +190,9 @@ img.logo { background: var(--colorScheme-surface); outline: 1px solid var(--colo
     linear-gradient(rgb(255 255 255 / .5), rgb(255 255 255 / .5)), var(--gradients-skyHero); /* a white veil softens the sky (Shreya: lower the intensity) */
   background-blend-mode: hard-light, hard-light, normal, normal; }
 .skypanel .lbl { color: var(--colorScheme-onSurface); }
-.figgrid { display: grid; grid-template-columns: 1fr 1fr; }
-.figgrid > div { padding: var(--spacing-s10) var(--spacing-s16); display: flex; flex-direction: column; gap: var(--spacing-s2); }
-.figgrid > div:nth-child(odd) { box-shadow: inset -1px 0 0 var(--colorScheme-outlineVariant); }
-.figgrid > div:nth-child(n+3) { border-top: 1px solid var(--colorScheme-outlineVariant); }
+.figgrid { display: grid; grid-template-columns: 1fr 1fr; gap: var(--spacing-s16) var(--spacing-s12); padding: var(--spacing-s16) var(--spacing-s16) var(--spacing-s12); } /* no hairlines: spacing separates the figures (Shreya: dividers too sharp) */
+.figgrid > div { display: flex; flex-direction: column; gap: var(--spacing-s2); min-width: 0; }
+.figcard__foot { display: flex; flex-wrap: wrap; gap: var(--spacing-s6); padding: 0 var(--spacing-s16) var(--spacing-s12); }
 .bar { display: flex; height: 8px; border-radius: var(--radius-full); overflow: hidden; gap: 2px; }
 .bar span { display: block; transform-origin: left; animation: grow 600ms var(--motion-ease) both; }
 @keyframes grow { from { transform: scaleX(0); } }
@@ -202,15 +201,17 @@ img.logo { background: var(--colorScheme-surface); outline: 1px solid var(--colo
 .legend .kv > span { display: flex; align-items: center; gap: var(--spacing-s8); }
 .c-loan { background: var(--colorScheme-primary); }
 .c-int { background: var(--colorScheme-secondary); }
-.c-fee { background: var(--appColors-highlight); }
+.c-fee { background: var(--appColors-warning); } /* amber, not violet: a cost, and violet is outside the palette */
 
 /* Accordion card (Figma "Keep these ready": pad 16, gap 16, title Manrope 16, 32 accent tiles) */
 .acc { background: var(--colorScheme-surface); border-radius: var(--radius-card); box-shadow: inset 0 0 0 1px var(--colorScheme-outlineVariant), var(--elevation-level1); }
-.acc summary { list-style: none; display: flex; align-items: center; justify-content: space-between; padding: var(--spacing-s16); cursor: pointer; font: var(--textTheme-titleMedium); font-weight: 500; color: var(--colorScheme-onSurface); }
+.acc summary { list-style: none; display: flex; align-items: center; justify-content: space-between; min-height: 48px; padding: var(--spacing-s14, 14px) var(--spacing-s16); cursor: pointer;
+  font: var(--textTheme-bodyMedium); font-weight: 500; color: var(--colorScheme-onSurface); } /* role: collapsible row title = bodyMedium/medium 14/20 in a 48px row (was titleMedium 16, read as a heading) */
+.acc summary .icon { width: 18px; height: 18px; }
 .acc summary::-webkit-details-marker { display: none; }
 .acc summary .icon { transition: transform var(--motion-base) var(--motion-ease); color: var(--colorScheme-onSurfaceVariant); }
 .acc[open] summary .icon { transform: rotate(180deg); }
-.acc__body { padding: 0 var(--spacing-s16) var(--spacing-s16); display: flex; flex-direction: column; gap: var(--spacing-s12); }
+.acc__body { padding: 0 var(--spacing-s16) var(--spacing-s14, 14px); display: flex; flex-direction: column; gap: var(--spacing-s10); }
 .acc[open] .acc__body { animation: fade-in var(--motion-base) var(--motion-ease); }
 .irow { display: flex; align-items: center; gap: var(--spacing-s12); min-height: 40px; font: var(--textTheme-bodyMedium); font-weight: 400; color: var(--colorScheme-onSurface); }
 .irow > span:nth-child(2) { flex: 1 1 auto; }
@@ -224,8 +225,14 @@ img.logo { background: var(--colorScheme-surface); outline: 1px solid var(--colo
 .rowcard { display: flex; flex-direction: row; align-items: center; justify-content: space-between; gap: var(--spacing-s12); padding: var(--spacing-s12) var(--spacing-s16); }
 .danger-link { align-self: center; color: var(--colorScheme-error); }
 .note { display: flex; gap: var(--spacing-s12); align-items: flex-start; font: var(--textTheme-bodyMedium); font-weight: 400; color: var(--colorScheme-onSurface); }
-.note .itile { width: 28px; height: 28px; }
-.note > span:last-child { padding-top: var(--spacing-s4); }
+/* A note with an icon is a soft tinted panel: the icon sits plain on the first line, no circle (Shreya: "so misaligned") */
+.note:has(> .itile) { padding: var(--spacing-s12) var(--spacing-s16); border-radius: var(--radius-lg); background: var(--colorScheme-surfaceContainerLow); gap: var(--spacing-s10); }
+.note:has(> .itile--warn) { background: var(--appColors-warningContainer); }
+.note:has(> .itile--ok) { background: var(--appColors-successContainer); }
+.note:has(> .itile:not(.itile--warn):not(.itile--ok):not(.itile--neutral)) { background: var(--colorScheme-primaryContainer); }
+.note > .itile { width: 20px !important; height: 20px !important; background: none; margin-top: 0; }
+.note > .itile .icon { width: 20px; height: 20px; }
+.note:not(:has(> .itile)) > span:last-child { padding-top: var(--spacing-s4); }
 .panel { background: var(--colorScheme-surfaceContainerLow); border-radius: var(--radius-panel); padding: var(--spacing-s12) var(--spacing-s16); }
 
 /* ---------- Floating nav, AI Mitra, tray, footers ---------- */
