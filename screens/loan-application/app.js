@@ -192,6 +192,9 @@ function offerCard(id) {
 }
 // "Your amount" is the first chip of the Figma sort-and-filter row (Shreya chose it over a card bar and a heading
 // pill; ref Tripadvisor's dates chip). White with a hairline until set, then soft blue like any chosen chip.
+// Unset, a nudge sits above the filters instead (Shreya: "a nudge… above filters"): the kit's info banner with the
+// hand-money mark, copy, then 'Set amount' underneath; the whole nudge is one button. Once set, the chip takes over.
+const amountNudge = () => `<button type="button" class="banner nudge" data-act="need">${icon('hand-money', 20)}<span class="banner__body"><span class="banner__title">Compare at your amount</span><span>See each lender’s EMI and fee for the amount you need.</span><span class="nudge__cta">Set amount${icon('alt-arrow-right', 16)}</span></span></button>`;
 const amountChip = () => `<button type="button" class="chip chip--amount" data-static data-act="need" aria-pressed="${S.need ? 'true' : 'false'}" aria-label="${S.need ? `Your amount, ${lakh(S.need)}. Change it` : 'Set the amount you need'}">${icon('hand-money', 16)}<span>${S.need ? lakh(S.need) : 'Set amount'}</span></button>`;
 const byFit = (ids) => (S.need ? [...ids].sort((x, y) => (L[x].upto < S.need) - (L[y].upto < S.need)) : ids); // lenders that can't lend it go last
 
@@ -252,8 +255,9 @@ SCREENS.offers = () => `
       <div class="picks">${PICKS.map(offerCard).join('')}</div>
       <div class="section section--after-picks">
         <h2 class="section__title section__title--page">All offers (${ALL.length})</h2>
+        ${S.need ? '' : amountNudge()}
         <div class="chiprow" aria-label="Sort and filter">
-          ${amountChip()}
+          ${S.need ? amountChip() : ''}
           <button type="button" class="chip" data-static data-act="noop">${icon('tuning-2', 16)}<span>Filters</span></button>
           <button type="button" class="chip" data-static data-act="noop" aria-haspopup="listbox">${icon('sort', 16)}<span>Lowest interest</span>${icon('alt-arrow-down', 16)}</button>
           <span class="chiprow__div" aria-hidden="true"></span>
