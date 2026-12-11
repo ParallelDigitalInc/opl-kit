@@ -340,7 +340,7 @@ img.logo { background: var(--colorScheme-surface); outline: 1px solid var(--colo
 .atoken--empty { background: var(--colorScheme-primaryContainer); color: var(--colorScheme-onPrimaryContainer); box-shadow: inset 0 0 0 1px color-mix(in srgb, var(--colorScheme-primary) 24%, transparent); }
 .atoken--empty .icon { color: var(--colorScheme-onPrimaryContainer); }
 .picks__hint { padding: 0 var(--spacing-s20); margin-top: var(--spacing-s4); font: var(--textTheme-bodySmall); font-weight: 400; color: var(--colorScheme-onSurfaceVariant); }
-.lcard__short { margin-top: var(--spacing-s12); color: var(--appColors-onWarningContainer); }
+.device .is-short { color: var(--appColors-onWarningContainer); }
 .amt__elig { text-align: center; font: var(--textTheme-bodySmall); font-weight: 400; color: var(--colorScheme-onSurfaceVariant); }
 /* The lender list sits under the slider with the same rows as the confirm step */
 .amt__slide + .lenders { margin-top: var(--spacing-s8); }
