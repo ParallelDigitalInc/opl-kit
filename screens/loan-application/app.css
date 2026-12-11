@@ -279,8 +279,9 @@ img.logo { background: var(--colorScheme-surface); outline: 1px solid var(--colo
 .lenders__row { display: flex; align-items: center; gap: var(--spacing-s12); padding: var(--spacing-s16); }
 .lenders__row + .lenders__row { box-shadow: inset 0 1px 0 var(--colorScheme-surfaceContainer); }
 .lenders__name { font: var(--textTheme-titleLarge); font-weight: 300; color: var(--colorScheme-onSurface); }
-.lenders__amt { font: var(--textTheme-bodyMedium); font-weight: 500; color: var(--colorScheme-onSurface); white-space: nowrap; align-self: flex-start; padding-top: var(--spacing-s2); }
-.sheet__notes { display: flex; flex-direction: column; gap: var(--spacing-s16); margin-top: var(--spacing-s24); }
+.lenders__amt { font: var(--textTheme-titleMedium); font-weight: 500; color: var(--colorScheme-onSurface); white-space: nowrap; }
+.lenders__ask { align-self: flex-start; text-align: right; display: flex; flex-direction: column; gap: var(--spacing-s2); }
+.sheet__notes { display: flex; flex-direction: column; gap: var(--spacing-s16); margin-top: var(--spacing-s8); }
 .sheet__notes .note .itile { width: 32px; height: 32px; background: var(--colorScheme-surfaceContainerLow); }
 .sheet__notes .note > span:last-child { padding-top: var(--spacing-s6); }
 .sheet__consent { margin-top: var(--spacing-s8); padding: var(--spacing-s20) 0 var(--spacing-s4); box-shadow: inset 0 1px 0 var(--colorScheme-outlineVariant); }
@@ -345,6 +346,16 @@ img.logo { background: var(--colorScheme-surface); outline: 1px solid var(--colo
 .est--one .est__card { flex-direction: row; align-items: center; justify-content: space-between; }
 .est--one .est__fig { padding-top: 0; border-top: 0; align-items: flex-end; text-align: right; }
 .sheet.is-swap > * { animation: fade-in var(--motion-base) var(--motion-ease); }
+/* Apply steps: a 540px floor gives one lender room to breathe (Shreya: "slightly bigger… breathing room"), and a
+   step swap never shrinks the sheet (render keeps its height), so Continue and Change amount swap without a jump.
+   The extra room opens above the action: above Continue on the amount step, above consent on the confirm step,
+   so consent stays with Submit. */
+.sheet--apply { min-height: min(540px, 88%); }
+.sheet--apply .sheet__actions { margin-top: auto; padding-top: var(--spacing-s8); }
+.sheet--apply .sheet__consent { margin-top: auto; }
+.sheet--apply .sheet__consent ~ .sheet__actions { margin-top: var(--spacing-s8); }
+.apply__head { display: flex; flex-direction: column; align-items: center; gap: var(--spacing-s2); margin-top: var(--spacing-s8); text-align: center; }
+.apply__head .btn--link { align-self: center; }
 
 .range { -webkit-appearance: none; appearance: none; display: block; width: 100%; height: 28px; margin: 0; background: transparent; cursor: pointer; touch-action: pan-y; }
 .range::-webkit-slider-runnable-track { height: 8px; border-radius: var(--radius-full); background: linear-gradient(90deg, var(--colorScheme-primary) var(--p, 0%), var(--colorScheme-surfaceContainer) var(--p, 0%)); }

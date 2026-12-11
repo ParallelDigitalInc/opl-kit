@@ -569,16 +569,24 @@ SCREENS.confirming = () => `<section class="screen">${status()}<div class="wait"
 const SHEETS = {};
 SHEETS.amount = amountSheet;
 SHEETS.proceed = () => {
-  // Figma "Proceed applying" sheet (137:10563): sky band behind handle and title, one elevated lender list,
-  // quiet notes, consent set apart by a hairline, a 44px primary and a quiet Cancel.
-  const ids = S.applyTo; const n = ids.length;
-  return `<div class="sheet__sky" aria-hidden="true"><i class="cloud cloud--sheet-r"></i><i class="cloud cloud--sheet-l"></i></div>
+  // Confirm step of the apply sheet (started from Figma "Proceed applying" 137:10563; Shreya, 11 Dec: "build context
+  // from the previous screen"). The title states the decision, the lender rows carry the amount and EMI forward,
+  // "Change amount" steps back with the amount kept, and the notes say what happens next. Consent stays unticked (DPDP).
+  const ids = S.applyTo; const n = ids.length; const one = L[ids[0]];
+  const capped = ids.some((id) => S.amount > L[id].upto);
+  const title = n > 1 ? `Apply to ${n} lenders for ${capped ? 'up to ' : ''}${lakh(S.amount)}?` : `Apply to ${one.name} for ${lakh(want(ids[0]))}?`;
+  const rows = ids.map((id) => { const l = L[id]; const a = want(id);
+    return `<div class="lenders__row">${logo(id, 'sm')}<div class="grow"><p class="lenders__name">${l.name}</p><p class="meta">Est. EMI ${inr(emiOf(a, l.rate, l.tenure))}/mo · ${l.tenure} months</p></div>
+      <div class="lenders__ask"><p class="lenders__amt">${lakh(a)}</p>${S.amount > l.upto ? '<p class="meta">its limit</p>' : ''}</div></div>`; }).join('');
+  const notes = [`${n > 1 ? 'Each lender runs a credit check and sends its' : `${one.name} runs a credit check and sends its`} offer with the KFS, usually in under a minute.`,
+    ...(n > 1 ? ['You can accept the KFS of only one lender this month. Your other applications close when you do.'] : [])];
+  return `<div class="sheet__sky" aria-hidden="true"></div>
     <div class="sheet__grab sheet__grab--sky"></div>
-    <h2 class="sheet__title sheet__title--sm">Apply to ${n} lender${n > 1 ? 's' : ''}?</h2>
-    <div class="lenders">${ids.map((id) => `<div class="lenders__row">${logo(id, 'sm')}<div class="grow"><p class="lenders__name">${L[id].name}</p><p class="meta">${L[id].type}</p></div><p class="lenders__amt">${lakh(want(id))}</p></div>`).join('')}</div>
-    <div class="sheet__notes">${[['Each lender runs its own credit check and verification.'], ...(n > 1 ? [['You can accept the KFS of only one lender this month. Your other applications close when you do.']] : [])].map(([t]) => `<div class="note">${itile('info-circle', 'neutral')}<span>${t}</span></div>`).join('')}</div>
+    <div class="apply__head"><h2 class="sheet__title sheet__title--sm">${title}</h2>${ui.button({ label: 'Change amount', variant: 'link', attrs: { 'data-act': 'amount-back' } })}</div>
+    <div class="lenders">${rows}</div>
+    <div class="sheet__notes">${notes.map((t) => `<div class="note">${itile(n > 1 && t.startsWith('You can') ? 'info-circle' : 'clock-circle', 'neutral')}<span>${t}</span></div>`).join('')}</div>
     <div class="sheet__consent">${ui.check({ label: `I agree to share my business, GST, bank and bureau details with ${ids.map((i) => L[i].name).join(' and ')} for this application.`, checked: S.consent, attrs: { 'data-act': 'consent' } })}</div>
-    <div class="sheet__actions">${btn(`Submit ${n} application${n > 1 ? 's' : ''}`, 'submit', { iconRight: 'alt-arrow-right', disabled: !S.consent })}${ui.button({ label: 'Cancel', variant: 'ghost', size: 'md', attrs: { 'data-act': 'close-sheet' } })}</div>`;
+    <div class="sheet__actions">${btn(n > 1 ? `Submit ${n} applications` : 'Submit application', 'submit', { iconRight: 'alt-arrow-right', disabled: !S.consent })}${ui.button({ label: 'Cancel', variant: 'ghost', size: 'md', attrs: { 'data-act': 'close-sheet' } })}</div>`;
 };
 SHEETS.sanctioned = () => `<div class="sheet__grab"></div>${hero(logo('citi', 'xl'))}
   <div class="sheet__center"><h2 class="sheet__title">Citi Bank sanctioned your loan</h2><p class="body-m body-m--v">Sign the sanction letter on NeSL to get the money. The terms are the same as your KFS.</p></div>
@@ -609,14 +617,16 @@ SHEETS.withdraw = () => { const who = S.withdrawWho || 'citi'; return `<div clas
 let prevRoute = null; let prevSheet = null; let prevToast = null;
 function render(resetTimers = true) {
   if (resetTimers) clearTimers();
+  const swapH = S.swap ? app.querySelector('.sheet')?.offsetHeight || 0 : 0; // a step swap keeps the sheet's height
   const still = !resetTimers && prevRoute === S.route;
   const scroll = still && app.querySelector('.body')?.scrollTop;
   let html = SCREENS[S.route]();
   if (still) html = html.replace('class="screen', 'class="screen is-still');
   const t = S.toast ? `<div class="toast-app ${prevToast === S.toast.id ? 'is-still' : ''}" role="status">${itile('check-circle')}<span>${S.toast.text}</span>${S.toast.act ? `<button type="button" data-act="${S.toast.act}">View</button>` : ''}</div>` : '';
-  const sh = S.sheet ? `<div class="sheet-scrim ${prevSheet === S.sheet || S.swap ? 'is-still' : ''}" data-act="scrim"><div class="sheet ${S.swap ? 'is-swap' : ''}" role="dialog" aria-modal="true">${SHEETS[S.sheet]()}</div></div>` : '';
+  const sh = S.sheet ? `<div class="sheet-scrim ${prevSheet === S.sheet || S.swap ? 'is-still' : ''}" data-act="scrim"><div class="sheet ${S.swap ? 'is-swap' : ''} ${['amount', 'proceed'].includes(S.sheet) ? 'sheet--apply' : ''}" role="dialog" aria-modal="true">${SHEETS[S.sheet]()}</div></div>` : '';
   S.swap = false;
   app.innerHTML = html + t + sh;
+  if (swapH) { const el = app.querySelector('.sheet'); if (el) el.style.minHeight = `${swapH}px`; }
   if (scroll) { const bd = app.querySelector('.body'); bd.scrollTop = scroll; fadeSky(bd); }
   prevRoute = S.route; prevSheet = S.sheet; prevToast = S.toast?.id ?? null;
   if (PRESETS[S.route] && location.hash.slice(1) !== S.route) window.history.replaceState(null, '', `${location.search}#${S.route}`);
@@ -683,6 +693,7 @@ app.addEventListener('click', (e) => {
     case 'proceed': S.applyTo = [...S.picked]; startAmount(); openSheet('amount'); break;
     case 'apply-one': S.applyTo = [id]; startAmount(); openSheet('amount'); break;
     case 'amount-next': if (!S.amtErr) { S.consent = false; S.sheet = 'proceed'; S.swap = true; render(false); } break; // same sheet, next step
+    case 'amount-back': S.sheet = 'amount'; S.swap = true; render(false); break; // back a step, the amount kept
     case 'consent': e.preventDefault(); S.consent = !S.consent; render(false); break;
     case 'submit': busy(el, 700, () => { S.asked = S.amount; price(); S.sending = 0; S.citi = 'waiting'; S.sidbi = 'waiting'; S.trackReady = false; S.sheet = null; go('sending'); }); break;
     case 'to-track': go('track'); break;
