@@ -240,13 +240,21 @@ img.logo { background: var(--colorScheme-surface); outline: 1px solid var(--colo
 .ctray .btn { flex: none; }
 
 /* ---------- Compare table ---------- */
-.diffrow { display: flex; align-items: center; justify-content: space-between; padding: var(--spacing-s12) var(--spacing-s20); box-shadow: 0 1px 0 var(--colorScheme-outlineVariant); }
-.ctable { display: flex; }
-.ctable__labels { flex: 0 0 128px; background: var(--colorScheme-surfaceContainerLow); box-shadow: inset -1px 0 0 var(--colorScheme-outlineVariant), var(--elevation-level1); position: relative; z-index: 1; }
+/* Compare polish (Shreya, 11 Dec: "needs visual uplift"): the toggle row sits on a neutral surface; the hairline under it is
+   a real border so the fixed column can't paint over it; row dividers use the lighter card divider (surfaceContainer);
+   the fixed first column casts a soft edge shadow once lenders scroll under it, and a fade on the right says there's more. */
+.diffrow { display: flex; align-items: center; justify-content: space-between; padding: var(--spacing-s12) var(--spacing-s20); background: var(--colorScheme-surfaceContainerLow); border-bottom: 1px solid var(--colorScheme-outlineVariant); }
+.ctable { display: flex; position: relative; }
+.ctable__labels { flex: 0 0 128px; background: var(--colorScheme-surfaceContainerLow); box-shadow: inset -1px 0 0 var(--colorScheme-outlineVariant); position: relative; z-index: 1; }
+.ctable__labels::after { content: ""; position: absolute; top: 0; bottom: 0; left: 100%; width: 12px; pointer-events: none; background: linear-gradient(90deg, color-mix(in srgb, var(--colorScheme-shadow) 12%, transparent), transparent); opacity: 0; transition: opacity var(--motion-base) var(--motion-ease); }
+.ctable.is-scrolled .ctable__labels::after { opacity: 1; }
+.ctable::after { content: ""; position: absolute; top: 0; bottom: 0; right: 0; width: 28px; pointer-events: none; background: linear-gradient(90deg, transparent, var(--colorScheme-surface)); opacity: 0; transition: opacity var(--motion-base) var(--motion-ease); }
+.ctable.has-more::after { opacity: 1; }
 .ctable__cols { flex: 1 1 auto; display: flex; overflow-x: auto; scrollbar-width: none; }
 .ctable__cols::-webkit-scrollbar { display: none; }
 .ccol { flex: 0 0 auto; min-width: 112px; width: var(--colw, 131px); }
-.cell { height: var(--rowh, 56px); padding: var(--spacing-s10) var(--spacing-s12); border-bottom: 1px solid var(--colorScheme-outlineVariant); font: var(--textTheme-bodySmall); font-weight: 400; color: var(--colorScheme-onSurface); display: flex; flex-direction: column; justify-content: center; gap: var(--spacing-s2); }
+.cell { height: var(--rowh, 56px); padding: var(--spacing-s10) var(--spacing-s12); border-bottom: 1px solid var(--colorScheme-surfaceContainer); font: var(--textTheme-bodySmall); font-weight: 400; color: var(--colorScheme-onSurface); display: flex; flex-direction: column; justify-content: center; gap: var(--spacing-s2); }
+.cell--label { border-bottom-color: var(--colorScheme-outlineVariant); }
 .cell--label { font-weight: 500; }
 .cell small { font: var(--textTheme-labelSmall); font-weight: 400; color: var(--colorScheme-onSurfaceVariant); }
 .cell.is-best { color: var(--appColors-success); font-weight: 500; }

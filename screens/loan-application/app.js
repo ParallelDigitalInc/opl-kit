@@ -682,6 +682,7 @@ function render(resetTimers = true) {
   if (PRESETS[S.route] && location.hash.slice(1) !== S.route) window.history.replaceState(null, '', `${location.search}#${S.route}`);
   if (resetTimers) after();
   countUp();
+  if (S.route === 'compare') compareEdges();
 }
 function countUp() {
   const el = app.querySelector('[data-count]:not([data-done])'); if (!el || reduced) return;
@@ -698,10 +699,27 @@ function after() {
   if (S.route === 'kfs-doc' && !S.kfsReady && S.citi === 'kfs') later(() => { S.kfsReady = true; prevRoute = null; render(false); }, 1100);
   if (S.route === 'citi' && S.citi === 'verifying' && S.ui === 'default') later(() => { S.citi = 'sanctioned'; S.toast = null; render(false); later(() => openSheet('sanctioned'), 700); }, 3600);
   if (S.route === 'nesl-handoff') later(() => go('nesl', { replace: true }), 1300);
+  if (S.route === 'compare') comparePeek();
   if (S.route === 'confirming') later(() => { S.citi = 'disbursing'; S.route = 'citi'; S.sheet = 'signed'; S.toast = null; render(); }, 2200);
 }
 function scheduleOffer() {
   if (S.citi === 'waiting' && S.ui === 'default') later(() => { S.citi = 'kfs'; if (S.sidbi === 'waiting') S.sidbi = 'kfs'; toast('Citi Bank and SIDBI sent their offers and KFS'); }, 3000);
+}
+
+// Compare: the fixed column casts its edge shadow once lenders scroll under it, and a right fade shows there's more.
+// The first time a table overflows, the columns peek left and back once so the sideways scroll is discoverable.
+function compareEdges() {
+  const cols = app.querySelector('.ctable__cols'); const t = app.querySelector('.ctable'); if (!cols || !t) return;
+  t.classList.toggle('is-scrolled', cols.scrollLeft > 2);
+  t.classList.toggle('has-more', cols.scrollLeft + cols.clientWidth < cols.scrollWidth - 2);
+}
+app.addEventListener('scroll', (e) => { if (e.target.classList?.contains('ctable__cols')) compareEdges(); }, { capture: true, passive: true });
+let peeked = false;
+function comparePeek() {
+  compareEdges(); const cols = app.querySelector('.ctable__cols');
+  if (peeked || reduced || !cols || cols.scrollWidth <= cols.clientWidth + 2) return;
+  peeked = true;
+  later(() => { cols.scrollTo({ left: 48, behavior: 'smooth' }); later(() => cols.scrollTo({ left: 0, behavior: 'smooth' }), 520); }, 450);
 }
 
 // Sky fades to white as a listing scrolls (Shreya, 11 Dec).
