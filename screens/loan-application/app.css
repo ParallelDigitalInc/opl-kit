@@ -745,7 +745,7 @@ img.logo { background: var(--colorScheme-surface); outline: 1px solid var(--colo
 /* Criteria row (11 Dec, second pass): the answers behind the list as kit chips with a chevron, one row under the header.
    They are context, not the content: own-business answers come from the profile and rarely change, a new unit sets them
    in the Explore sheet. So no card and no art; the results lead. Scrolls sideways if a state name runs long. */
-.crow { display: flex; gap: var(--spacing-s8); margin-top: var(--spacing-s16); padding: 0 var(--spacing-s20); overflow-x: auto; scrollbar-width: none; mask-image: linear-gradient(to right, #000 calc(100% - 32px), transparent); } /* edge fade says it scrolls */
+.crow { display: flex; gap: var(--spacing-s8); margin-top: var(--spacing-s16); padding: 0 var(--spacing-s20); overflow-x: auto; scrollbar-width: none; mask-image: linear-gradient(to right, var(--colorScheme-onSurface) calc(100% - 32px), transparent); } /* edge fade says it scrolls (mask reads alpha only) */
 .crow::-webkit-scrollbar { display: none; }
 .cpill { padding-right: var(--spacing-s8); gap: var(--spacing-s4); background: var(--colorScheme-surface); }
 .cpill > .icon { color: var(--colorScheme-onSurfaceVariant); }
