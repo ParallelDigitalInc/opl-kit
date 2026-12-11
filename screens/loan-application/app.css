@@ -342,6 +342,7 @@ img.logo { background: var(--colorScheme-surface); outline: 1px solid var(--colo
 .nudge--a .nudge__text { max-width: calc(100% - 80px); }
 .nudge--a .nudge__t { white-space: nowrap; }
 .nudge--a .nudge__s { color: var(--colorScheme-onSurfaceVariant); }
+.nudge--sec { background: var(--colorScheme-secondaryContainer); } /* soft secondary: the navy family's container */
 .nudge__row { display: flex; align-items: center; gap: var(--spacing-s8); }
 .nudge__go { flex: none; width: 24px; height: 24px; border-radius: var(--radius-full); display: grid; place-items: center; background: var(--colorScheme-surface); color: var(--colorScheme-onSurface); box-shadow: var(--elevation-level1); }
 .nudge__art { position: absolute; right: var(--spacing-s10); bottom: calc(var(--spacing-s4) * -1); width: 88px; height: auto; pointer-events: none; }

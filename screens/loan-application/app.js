@@ -196,12 +196,13 @@ function offerCard(id) {
 // presenter panel until one is ruled (Shreya, 11 Dec: "keep options for now"); both share the copy and hierarchy she
 // liked: "How much do you need?" over "See your EMI with each lender". The whole nudge is one button.
 //   A · refined (Figma Hand-Offs 57:996): her composition on primaryContainer, a Solar arrow in a raised dot, her money bag.
+//   A · soft secondary ('a2'): the same nudge on secondaryContainer (Shreya: "keep this, but also a soft secondary").
 //   B · sky + button (57:1191): the ruled cloud panel and a white raised "Set amount" pill.
-const NUDGE_OPTS = ['a', 'b'];
+const NUDGE_OPTS = ['a', 'a2', 'b'];
 let nudgeOpt = new URLSearchParams(location.search).get('nudge') || localStorage.getItem('opl-nudge') || 'a';
 if (!NUDGE_OPTS.includes(nudgeOpt)) nudgeOpt = 'a';
-const amountNudge = () => (nudgeOpt === 'a'
-  ? `<button type="button" class="nudge nudge--a" data-act="need"><span class="nudge__text"><span class="nudge__row"><span class="nudge__t">How much do you need?</span><span class="nudge__go" aria-hidden="true">${icon('alt-arrow-right', 16)}</span></span><span class="nudge__s">See your EMI with each lender</span></span><img class="nudge__art" src="img/money-bag.png" alt=""></button>`
+const amountNudge = () => (nudgeOpt !== 'b'
+  ? `<button type="button" class="nudge nudge--a ${nudgeOpt === 'a2' ? 'nudge--sec' : ''}" data-act="need"><span class="nudge__text"><span class="nudge__row"><span class="nudge__t">How much do you need?</span><span class="nudge__go" aria-hidden="true">${icon('alt-arrow-right', 16)}</span></span><span class="nudge__s">See your EMI with each lender</span></span><img class="nudge__art" src="img/money-bag.png" alt=""></button>`
   : `<button type="button" class="nudge nudge--b skypanel" data-act="need"><span class="nudge__text"><span class="nudge__t">How much do you need?</span><span class="nudge__s">See your EMI with each lender</span></span><span class="nudge__btn">Set amount</span></button>`);
 function setNudge(opt) {
   nudgeOpt = opt; localStorage.setItem('opl-nudge', opt);
