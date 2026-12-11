@@ -182,10 +182,9 @@ function offerCard(id) {
     <div class="lcard__head">${logo(id)}${l.badge ? tag(l.badge) : ''}</div>
     <div class="lcard__id"><p class="name">${l.name}</p><p class="sub">${l.type}</p></div>
     <div class="lcard__figs"><div><p class="lbl">${need ? 'Loan amount' : 'Loan up to'}</p><p class="fig">${lakh(a)}</p></div><div><p class="lbl">Interest</p><p class="fig">${l.rate.toFixed(2)}%<small>p.a.</small></p></div></div>
-    <div class="lcard__rows">${kv([
-      // With your amount on the big figure, the lender's ceiling moves to a row (Shreya: "show the upper limit too");
-      // below your amount, the row itself carries the warning.
-      ...(need ? [['Lends up to', short ? `<span class="is-short">${lakh(l.upto)} · less than you need</span>` : lakh(l.upto)]] : []),
+    <div class="lcard__rows">${need ? kv([['Lends up to', short ? `<span class="is-short">${lakh(l.upto)}</span>` : lakh(l.upto)]]) : ''}${short ? `<p class="kv__note is-short">Less than your ${lakh(need)}</p>` : ''}${kv([
+      // With your amount on the big figure, the lender's ceiling moves to a row (Shreya: "show the upper limit too").
+      // Below your amount, the figure turns warning and the reason sits on its own short line ("awkward" when it wrapped).
       ['Tenure', `${l.tenure / 12} years`], ['Est. EMI', `${inr(emi)}/mo`], ['Processing fee', need ? `${inr((a * l.fee) / 100)} · ${l.fee}%` : `${l.fee}%`]])}</div>
     <div class="lcard__acts">${ui.check({ label: 'Compare', checked: on, attrs: { 'data-act': 'compare', 'data-id': id } })}${ui.button({ label: 'Apply now', variant: 'secondary', size: 'sm', iconRight: 'alt-arrow-right', attrs: { 'data-act': 'apply-one', 'data-id': id } })}</div>
   </article>`;
