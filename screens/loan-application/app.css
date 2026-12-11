@@ -641,8 +641,9 @@ img.logo { background: var(--colorScheme-surface); outline: 1px solid var(--colo
 .mcard__figs small { font: var(--textTheme-bodySmall); font-weight: 500; color: var(--colorScheme-onSurfaceVariant); margin-left: var(--spacing-s2); }
 .home-subs { position: relative; margin-top: var(--spacing-s32); padding-top: 34px; }
 .home-subs__art { position: absolute; left: 50%; top: 0; width: 79px; height: auto; translate: -50% 0; z-index: 1; }
-.home-subs__band { padding: 58px 0 var(--spacing-s48); background: linear-gradient(180deg, var(--appColors-successContainer) 0, color-mix(in srgb, var(--appColors-successContainer) 45%, var(--colorScheme-surface)) 90px, var(--colorScheme-surface) 100%);
-  border-radius: 50% 50% 0 0 / 42px 42px 0 0; display: flex; flex-direction: column; } /* the mint arc, as drawn */
+.home-subs__band { --mint-crest: #D3E8DA; --mint: #EEF6F1; /* as drawn in 46:1818 / 46:1820; the calm success token read grey here */
+  padding: 58px 0 var(--spacing-s48); background: linear-gradient(180deg, var(--mint-crest) 0, var(--mint) 42px, var(--mint) 120px, var(--colorScheme-surface) 100%);
+  clip-path: path('M0 42 Q195 -42 390 42 L390 4000 L0 4000 Z'); display: flex; flex-direction: column; } /* a true arc, crest at the centre, 42px down at the edges (46:1818) */
 .home-subs__title { text-align: center; font: var(--textTheme-headlineMedium); font-weight: 300; color: var(--colorScheme-secondary); padding: 0 var(--spacing-s20); }
 .home-subs .sub-picks { padding-top: var(--spacing-s20); }
 .home-subs__all { display: flex; justify-content: center; margin-top: var(--spacing-s4); }
