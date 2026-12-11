@@ -696,3 +696,10 @@ img.logo { background: var(--colorScheme-surface); outline: 1px solid var(--colo
    masked in so its edge never shows. Its own layer under the nav (z 4) and the Mitra button. */
 .fnav-fade { position: absolute; left: 0; right: 0; bottom: 0; height: 104px; z-index: 4; pointer-events: none; /* light touch: no blur, only the strip behind the pill (Shreya: "a big fade and blur") */
   background: linear-gradient(180deg, rgb(255 255 255 / 0) 0%, color-mix(in srgb, var(--colorScheme-surface) 70%, transparent) 50%, var(--colorScheme-surface) 100%); }
+
+/* Continuity (Shreya, 11 Dec): a done connector blends into the colour of the step it leads to,
+   green → blue into an in-progress step, green → amber into a step that needs you. */
+.tl__row.is-done:has(+ .tl__row .node--progress)::before { background: linear-gradient(180deg, color-mix(in srgb, var(--appColors-success) 55%, var(--colorScheme-surface)), color-mix(in srgb, var(--colorScheme-primary) 55%, var(--colorScheme-surface))); }
+.tl__row.is-done:has(+ .tl__row .node--action)::before { background: linear-gradient(180deg, color-mix(in srgb, var(--appColors-success) 55%, var(--colorScheme-surface)), color-mix(in srgb, var(--appColors-warning) 55%, var(--colorScheme-surface))); }
+.kstep__line.is-done:has(+ .node--progress)::after { background: linear-gradient(90deg, color-mix(in srgb, var(--appColors-success) 55%, var(--colorScheme-surface)), color-mix(in srgb, var(--colorScheme-primary) 55%, var(--colorScheme-surface))); }
+.kstep__line.is-done:has(+ .node--action)::after { background: linear-gradient(90deg, color-mix(in srgb, var(--appColors-success) 55%, var(--colorScheme-surface)), color-mix(in srgb, var(--appColors-warning) 55%, var(--colorScheme-surface))); }
