@@ -1,6 +1,6 @@
 // Finance Hub · Loan application flow (mobile prototype).
 // Five stages (ruled 11 Dec): Application sent → Accept KFS → Lender verification → Sign sanction letter → Disbursal.
-// offers → compare → apply sheet → sending (live progress) → track → Citi offer ready → KFS (fetch → read → accept)
+// offers → compare → loan amount → apply sheet → sending (live progress) → track → Citi offer ready → KFS (fetch → read → accept)
 // → verifying → sanctioned (sheet) → NeSL steps (sheet) → hand-off → NeSL ×6 → confirming → signed (sheet) → disbursal → disbursed (sheet).
 // SIDBI closes when the Citi KFS is accepted. #sidbi shows a separate scenario: a lender verifying on its own platform.
 // Review mode (?review or Shift+R) shows the state bar: loading, empty, error and offline (Proposed).
@@ -28,18 +28,19 @@ for (const l of Object.values(L)) l.emi = emiOf(l.upto, l.rate, l.tenure);
 const PICKS = ['sidbi', 'citi', 'bob'];
 const ALL = ['sidbi', 'citi', 'bob', 'sbi', 'axis'];
 
-// Citi final offer (KFS): ₹45 Lakh at 9.45% for 36 months.
-const K = { amount: 45e5, rate: 9.45, apr: 10.54, months: 36, fee: 67500 };
-K.emi = Math.round(emiOf(K.amount, K.rate, K.months)); // 1,44,043
-K.interest = K.emi * K.months - K.amount; // 6,85,548
-K.net = K.amount - K.fee; // 44,32,500
-K.repay = K.amount + K.interest; // 51,85,548
-// SIDBI final offer (KFS): ₹40 Lakh at 8.90% for 36 months, 0.5% fee. Both lenders reply in under a minute.
-const KS = { amount: 40e5, rate: 8.9, apr: 9.24, months: 36, fee: 20000 };
-KS.emi = Math.round(emiOf(KS.amount, KS.rate, KS.months));
-KS.interest = KS.emi * KS.months - KS.amount;
-KS.net = KS.amount - KS.fee;
-KS.repay = KS.amount + KS.interest;
+// Loan amount (Nehal, 11 Dec review): after Apply now the user picks how much to ask for, up to the offer limit
+// ("approved for ₹10 Lakh but needs ₹5 Lakh"). S.amount is the draft on the amount page; S.asked is what was sent.
+const AMT = { min: 1e5, step: 5e4 };
+const amtMax = () => Math.max(...S.applyTo.map((id) => L[id].upto));
+const want = (id, n = S.amount) => Math.min(n, L[id].upto); // a lender is asked for no more than its limit
+const digits = (n) => Math.round(n).toLocaleString('en-IN');
+const clampAmt = (n) => Math.min(Math.max(n, AMT.min), amtMax());
+
+// Final offers (KFS). Each lender offers what was asked, up to its own cap after its credit check:
+// Citi at most ₹45 Lakh at 9.45%, SIDBI at most ₹40 Lakh at 8.90%, both for 36 months, both reply in under a minute.
+// At the default ask (₹50 Lakh) Citi's KFS is ₹45 Lakh, EMI ₹1,44,043, fee ₹67,500, net ₹44,32,500. price() fills the figures.
+const K = { id: 'citi', cap: 45e5, rate: 9.45, apr: 10.54, months: 36 };
+const KS = { id: 'sidbi', cap: 40e5, rate: 8.9, apr: 9.24, months: 36 };
 const OFFER = { citi: K, sidbi: KS };
 const DOCS = {
   citi: { no: 'LA-2026-12-2231', entity: 'Citi Bank N.A. · Commercial Bank', officer: 'Nodal Officer, Citi Bank, Mumbai · nodal.officer@citi.example', lsp: 'Citi Bank (no LSP)', bench: 'RBLR' },
@@ -60,9 +61,9 @@ const CITI = {
   verifying: { at: 2, now: 'In progress · about 5 to 7 working days', title: 'Citi Bank is verifying your application', sub: 'They may call you or visit your unit', tag: ['In verification', 'info'] },
   sanctioned: { at: 3, now: 'Sign on NeSL by 13 Dec', title: 'Citi Bank sanctioned your loan', sub: 'Sign the sanction letter to get the money', tag: ['Sign by 13 Dec', 'warning'], cta: 'Sign sanction letter' },
   disbursing: { at: 4, now: 'Expected by 16 Dec', title: 'Money on its way', sub: 'Into account •••• 4521', tag: ['Disbursal in progress', 'info'] },
-  disbursed: { at: 5, now: '', title: 'Loan disbursed', sub: '₹44,32,500 into account •••• 4521', tag: ['Disbursed', 'success'], cta: 'View loan' },
+  disbursed: { at: 5, now: '', title: 'Loan disbursed', sub: '', tag: ['Disbursed', 'success'], cta: 'View loan' },
 };
-const DONE_SUB = ['9 Dec, 11:40 am', 'Accepted on 11 Dec', 'Completed on 11 Dec', 'Signed on NeSL, 11 Dec', '₹44,32,500 on 11 Dec'];
+const DONE_SUB = ['9 Dec, 11:40 am', 'Accepted on 11 Dec', 'Completed on 11 Dec', 'Signed on NeSL, 11 Dec', ''];
 const stageState = (i, at) => (i < at ? 'done' : i === at ? STAGES[i].kind : 'todo');
 
 /* ---------------- State and routing ---------------- */
@@ -72,7 +73,19 @@ const S = {
   consent: false, sending: 0, trackReady: false, kfsReady: false, cats: new Set(),
   citi: 'waiting', sidbi: 'waiting', // sidbi: waiting | closed | lsp
   kfsRead: false, kfsAgree: false, nesl: 0,
+  amount: 50e5, asked: 50e5, amtLast: 50e5, amtErr: '',
 };
+function price() { // offer figures follow the amount asked
+  for (const O of [K, KS]) {
+    O.amount = Math.min(want(O.id, S.asked), O.cap);
+    O.fee = Math.round((O.amount * L[O.id].fee) / 100);
+    O.emi = Math.round(emiOf(O.amount, O.rate, O.months));
+    O.interest = O.emi * O.months - O.amount; O.net = O.amount - O.fee; O.repay = O.amount + O.interest;
+  }
+  CITI.disbursed.sub = `${inr(K.net)} into account •••• 4521`;
+  DONE_SUB[4] = `${inr(K.net)} on 11 Dec`;
+}
+price();
 const stack = [];
 let timers = [];
 const later = (fn, ms) => timers.push(setTimeout(fn, ms));
@@ -107,6 +120,7 @@ function busy(el, ms, then) { // button loading state, then continue
 const PRESETS = {
   offers: () => { S.compare = new Set(); },
   compare: () => { S.compare = new Set(['citi', 'sidbi']); S.picked = new Set(['citi', 'sidbi']); },
+  amount: () => { S.compare = new Set(['citi', 'sidbi']); S.picked = new Set(['citi', 'sidbi']); S.applyTo = ['citi', 'sidbi']; startAmount(); },
   sending: () => { S.applyTo = ['citi', 'sidbi']; S.sending = 0; },
   track: () => { S.citi = 'waiting'; S.sidbi = 'waiting'; S.trackReady = true; },
   kfs: () => { S.citi = 'kfs'; S.sidbi = 'kfs'; return ['citi', null]; },
@@ -268,6 +282,81 @@ SCREENS.compare = () => {
   </section>`;
 };
 
+/* Loan amount: a page of its own (Cleo, N26), one big figure you can tap to type (Aave), a slider, and the EMI
+   moving with it (Zopa, Shopee). The figure sits in the ruled cloud panel. One ask for every lender picked;
+   a lender whose limit is lower is asked for its limit. */
+const figW = (v) => `${Math.max((v.match(/\d/g) || []).length, 1) + (v.match(/,/g) || []).length * 0.4 + 0.1}ch`; // commas are narrow
+function startAmount() { S.amount = amtMax(); S.amtLast = S.amount; S.amtErr = ''; }
+const pctOf = (n) => ((clampAmt(n) - AMT.min) / (amtMax() - AMT.min)) * 100;
+function amtIntro(ids) {
+  const parts = ids.map((i, k) => `${L[i].name}${k === 0 ? ' offers' : ''} up to ${lakh(L[i].upto)}`);
+  const said = parts.length > 1 ? `${parts.slice(0, -1).join(', ')} and ${parts.at(-1)}` : `${parts[0].replace(' offers', ' offers you')}`;
+  return `${said}. You can ask for less.`;
+}
+function estRows(n) {
+  return S.applyTo.map((id) => {
+    const l = L[id]; const a = want(id, n); const capped = n > l.upto;
+    return `<div class="est__row">${logo(id, 'sm')}<div class="grow"><p class="est__name">${l.name}</p><p class="meta">${capped ? `${lakh(l.upto)}, the most ${l.name} offers` : `${l.rate.toFixed(2)}% p.a. · ${l.tenure} months`}</p></div>
+      <div class="est__fig"><p class="est__emi">${inr(emiOf(a, l.rate, l.tenure))}<small>/mo</small></p><p class="meta">Fee ${inr((a * l.fee) / 100)}</p></div></div>`;
+  }).join('');
+}
+SCREENS.amount = () => {
+  const ids = S.applyTo; const max = amtMax(); const n = S.amount;
+  return `
+  <section class="screen ${S.back ? 'is-back' : ''}">
+    ${sky(true)}${status()}${hdr({ title: 'Loan amount' })}
+    <div class="body on-sky">${offline()}
+      <div class="section amt">
+        <div class="amt__intro"><h2 class="amt__q">How much do you need?</h2><p class="body-m body-m--v">${amtIntro(ids)}</p></div>
+        <section class="ccard figcard">
+          <label class="skypanel amt__panel" for="amt-input">
+            <span class="lbl" id="amt-lbl">Loan amount</span>
+            <span class="amt__fig"><span class="amt__cur" aria-hidden="true">₹</span><input id="amt-input" class="amt__input" inputmode="numeric" autocomplete="off" enterkeyhint="done" value="${digits(n)}" style="width:${figW(digits(n))}" aria-labelledby="amt-lbl" aria-describedby="amt-help">${icon('pen-2', 20)}</span>
+            <span class="amt__help ${S.amtErr ? 'is-error' : ''}" id="amt-help" aria-live="polite">${S.amtErr || lakh(n)}</span>
+          </label>
+          <div class="amt__slide">
+            <input type="range" id="amt-range" class="range" min="${AMT.min}" max="${max}" step="${AMT.step}" value="${clampAmt(n)}" style="--p:${pctOf(n)}%" aria-label="Loan amount" aria-valuetext="${lakh(clampAmt(n))}">
+            <div class="range__ends"><span class="meta">${lakh(AMT.min)}</span><span class="meta">${lakh(max)}</span></div>
+          </div>
+        </section>
+      </div>
+      <div class="section">
+        <h2 class="section__title">Estimated EMI</h2>
+        <div class="ccard est" id="amt-est">${estRows(clampAmt(n))}</div>
+        <div class="note">${itile('info-circle', 'neutral')}<span>Each lender confirms the final amount in its KFS, after its credit check.</span></div>
+      </div>
+      <div class="spacer-foot"></div>
+    </div>
+    <div class="foot">${btn('Continue', 'amount-next', { iconRight: 'alt-arrow-right', disabled: !!S.amtErr, attrs: { id: 'amt-next' } })}</div>
+  </section>`;
+};
+// Updates in place while dragging or typing, so the slider keeps its grip and the field keeps focus.
+function paintAmount({ typing = false } = {}) {
+  const n = S.amount; const c = clampAmt(n);
+  const inp = app.querySelector('#amt-input'); const rng = app.querySelector('#amt-range');
+  if (inp) { if (!typing) inp.value = digits(n); inp.style.width = figW(inp.value); }
+  if (rng) { rng.value = c; rng.style.setProperty('--p', `${pctOf(c)}%`); rng.setAttribute('aria-valuetext', lakh(c)); }
+  const help = app.querySelector('#amt-help'); if (help) { help.textContent = S.amtErr || lakh(n); help.classList.toggle('is-error', !!S.amtErr); }
+  const est = app.querySelector('#amt-est'); if (est) est.innerHTML = estRows(c);
+  const next = app.querySelector('#amt-next'); if (next) next.disabled = !!S.amtErr;
+}
+app.addEventListener('input', (e) => {
+  const t = e.target;
+  if (t.id === 'amt-range') { S.amount = +t.value; S.amtLast = S.amount; S.amtErr = ''; paintAmount(); }
+  if (t.id === 'amt-input') {
+    const raw = t.value.replace(/\D/g, '').replace(/^0+/, '').slice(0, 9); const n = +raw;
+    t.value = raw ? digits(n) : '';
+    S.amtErr = !raw ? 'Enter an amount' : n < AMT.min ? `The least you can ask for is ${lakh(AMT.min)}` : n > amtMax() ? `The most you can ask for is ${lakh(amtMax())}` : '';
+    if (raw) S.amount = n; if (raw && !S.amtErr) S.amtLast = n;
+    paintAmount({ typing: true });
+  }
+});
+app.addEventListener('focusout', (e) => { // leaving the field settles it inside the range
+  if (e.target.id !== 'amt-input' || !S.amtErr) return;
+  S.amount = e.target.value ? clampAmt(S.amount) : S.amtLast; S.amtLast = S.amount; S.amtErr = ''; paintAmount();
+});
+app.addEventListener('focusin', (e) => { if (e.target.id === 'amt-input') setTimeout(() => e.target.select(), 0); });
+
 /* Sending: one live progress screen that finishes. Lenders reply in seconds (under a minute; Shreya, 11 Dec),
    so the steps run to the end and land on "offers ready", never on a wait. */
 const SEND_STEPS = [
@@ -324,13 +413,13 @@ function advanceSending() { // update in place so the ring and ticks animate
 
 /* Track */
 function citiCard() {
-  if (S.citi === 'closed') return closedCard('citi', 'Closed when you accepted SIDBI’s KFS', '₹45 Lakh', '9.45%');
+  if (S.citi === 'closed') return closedCard('citi', 'Closed when you accepted SIDBI’s KFS', lakh(K.amount), '9.45%');
   const c = CITI[S.citi]; const pre = c.at < 1; const states = c.at >= 4 ? ['done', 'done', 'done'] : keyStates(c.at);
   const cta = c.cta ? btn(c.cta, 'open-citi', { iconRight: 'alt-arrow-right' }) : ui.button({ label: 'View details', variant: 'secondary', size: 'md', iconRight: 'alt-arrow-right', attrs: { 'data-act': 'open-citi' } });
   return `<article class="lcard lcard--l1" data-act="open-citi" role="button" tabindex="0" aria-label="Citi Bank application">
     <div class="lcard__head">${logo('citi')}${tag(c.tag)}</div>
     <div class="lcard__id"><p class="name">Citi Bank</p><p class="sub">${L.citi.type}</p></div>
-    <div class="lcard__figs"><div><p class="lbl">${pre ? 'Applied for up to' : c.at >= 3 ? 'Sanctioned' : 'Offer'}</p><p class="fig">${pre ? '₹50 Lakh' : '₹45 Lakh'}</p></div><div><p class="lbl">Interest</p><p class="fig">9.45%<small>p.a.</small></p></div></div>
+    <div class="lcard__figs"><div><p class="lbl">${pre ? 'Applied for' : c.at >= 3 ? 'Sanctioned' : 'Offer'}</p><p class="fig">${pre ? lakh(want('citi', S.asked)) : lakh(K.amount)}</p></div><div><p class="lbl">Interest</p><p class="fig">9.45%<small>p.a.</small></p></div></div>
     <div class="lcard__cta">${cta}</div>
     ${kstep('citi', states)}
   </article>`;
@@ -347,7 +436,7 @@ function closedCard(id, why, amount, rate) {
 function sidbiCard() {
   if (S.sidbi === 'closed') return closedCard('sidbi', 'Closed when you accepted Citi Bank’s KFS', lakh(KS.amount), '8.90%');
   const c = {
-    waiting: { tag: ['Applied', ''], lbl: 'Applied for up to', fig: '₹48 Lakh', states: ['todo', 'todo', 'todo'] },
+    waiting: { tag: ['Applied', ''], lbl: 'Applied for', fig: lakh(want('sidbi', S.asked)), states: ['todo', 'todo', 'todo'] },
     kfs: { tag: ['Accept by 13 Dec', 'warning'], lbl: 'Offer', fig: lakh(KS.amount), states: keyStates(1), cta: 'Review KFS' },
     lsp: { tag: ['In verification', 'info'], lbl: 'Offer', fig: lakh(KS.amount), states: keyStates(2) },
   }[S.sidbi];
@@ -385,7 +474,7 @@ SCREENS.citi = () => {
   let content = '';
   if (S.citi === 'waiting') {
     content = `<div class="section">${acc('What to expect', irows([['clock-circle', 'Citi Bank runs a credit check and sends its offer with the KFS, usually in under a minute.'], ['info-circle', 'You can accept the KFS of only one lender this month. Your other applications close when you do.']]))}
-      ${acc('Loan application details', kv([['Application no.', 'LA-2026-12-2231'], ['Applied for', 'Up to ₹50 Lakh'], ['Loan type', L.citi.type]]), false)}</div>`;
+      ${acc('Loan application details', kv([['Application no.', 'LA-2026-12-2231'], ['Applied for', lakh(want('citi', S.asked))], ['Loan type', L.citi.type]]), false)}</div>`;
   } else if (S.citi === 'kfs') {
     content = `<div class="section"><h2 class="section__title">KFS summary</h2>
       ${figPanel('APR', `${K.apr}%`, [['Loan amount', inr(K.amount)], ['Tenure', `${K.months}<small>months</small>`], ['Interest rate', `${K.rate}%<small>p.a.</small>`], ['Monthly EMI', inr(K.emi)]])}
@@ -443,7 +532,7 @@ SCREENS.sidbi = () => {
     body = statusCard('SIDBI is preparing your offer', 'Usually under a minute', timeline(0, 'Waiting for SIDBI’s offer'))
       + acc('What to expect', irows([['clock-circle', 'SIDBI runs a credit check and sends its offer with the KFS, usually in under a minute.'], ['info-circle', 'You can accept the KFS of only one lender this month. Your other applications close when you do.']]));
   }
-  const details = acc('Loan application details', kv([['Application no.', 'LA-2026-12-2232'], ['Applied for', 'Up to ₹48 Lakh'], ['Interest rate', 'Floating · 8.90% p.a.'], ['Loan type', L.sidbi.type]]), false);
+  const details = acc('Loan application details', kv([['Application no.', 'LA-2026-12-2232'], ['Applied for', lakh(want('sidbi', S.asked))], ['Interest rate', 'Floating · 8.90% p.a.'], ['Loan type', L.sidbi.type]]), false);
   const rest = S.sidbi === 'closed' ? details : details + contact('sidbi.example') + whatsapp() + withdrawBtn('sidbi');
   const foot = S.sidbi === 'kfs' ? btn('Review KFS', 'open-doc', { attrs: { 'data-id': 'sidbi' } }) : '';
   return detailShell('sidbi', `<div class="section" style="padding-top:var(--spacing-s4)">${body}${rest}</div>`, foot);
@@ -499,14 +588,14 @@ SHEETS.proceed = () => {
   return `<div class="sheet__sky" aria-hidden="true"><i class="cloud cloud--sheet-r"></i><i class="cloud cloud--sheet-l"></i></div>
     <div class="sheet__grab sheet__grab--sky"></div>
     <h2 class="sheet__title sheet__title--sm">Apply to ${n} lender${n > 1 ? 's' : ''}?</h2>
-    <div class="lenders">${ids.map((id) => `<div class="lenders__row">${logo(id, 'sm')}<div class="grow"><p class="lenders__name">${L[id].name}</p><p class="meta">${L[id].type}</p></div><p class="lenders__amt">Up to ${lakh(L[id].upto)}</p></div>`).join('')}</div>
+    <div class="lenders">${ids.map((id) => `<div class="lenders__row">${logo(id, 'sm')}<div class="grow"><p class="lenders__name">${L[id].name}</p><p class="meta">${L[id].type}</p></div><p class="lenders__amt">${lakh(want(id))}</p></div>`).join('')}</div>
     <div class="sheet__notes">${[['Each lender runs its own credit check and verification.'], ...(n > 1 ? [['You can accept the KFS of only one lender this month. Your other applications close when you do.']] : [])].map(([t]) => `<div class="note">${itile('info-circle', 'neutral')}<span>${t}</span></div>`).join('')}</div>
     <div class="sheet__consent">${ui.check({ label: `I agree to share my business, GST, bank and bureau details with ${ids.map((i) => L[i].name).join(' and ')} for this application.`, checked: S.consent, attrs: { 'data-act': 'consent' } })}</div>
     <div class="sheet__actions">${btn(`Submit ${n} application${n > 1 ? 's' : ''}`, 'submit', { iconRight: 'alt-arrow-right', disabled: !S.consent })}${ui.button({ label: 'Cancel', variant: 'ghost', size: 'md', attrs: { 'data-act': 'close-sheet' } })}</div>`;
 };
 SHEETS.sanctioned = () => `<div class="sheet__grab"></div>${hero(logo('citi', 'xl'))}
   <div class="sheet__center"><h2 class="sheet__title">Citi Bank sanctioned your loan</h2><p class="body-m body-m--v">Sign the sanction letter on NeSL to get the money. The terms are the same as your KFS.</p></div>
-  <div class="boxed"><div class="lcard__figs" style="margin:0;padding:0;border:0;justify-content:space-between"><div><p class="lbl">Sanctioned</p><p class="fig">₹45 Lakh</p></div><div><p class="lbl">Interest</p><p class="fig">9.45%<small>p.a.</small></p></div><div><p class="lbl">APR</p><p class="fig">10.54%</p></div></div></div>
+  <div class="boxed"><div class="lcard__figs" style="margin:0;padding:0;border:0;justify-content:space-between"><div><p class="lbl">Sanctioned</p><p class="fig">${lakh(K.amount)}</p></div><div><p class="lbl">Interest</p><p class="fig">9.45%<small>p.a.</small></p></div><div><p class="lbl">APR</p><p class="fig">10.54%</p></div></div></div>
   <div class="note">${itile('danger-circle', 'warn')}<span>Sign by 13 Dec 2026.</span></div>
   ${btn('Sign sanction letter', 'sanction-sheet')}${ui.button({ label: 'Later', variant: 'link', attrs: { 'data-act': 'close-sheet' } })}`;
 SHEETS.sanction = () => `<div class="sheet__grab"></div><h2 class="sheet__title">Sign your sanction letter on NeSL</h2>
@@ -603,10 +692,11 @@ app.addEventListener('click', (e) => {
     case 'uncompare': S.compare.delete(id); S.picked.delete(id); if (S.compare.size < 2) back(); else render(false); break;
     case 'pick': S.picked.has(id) ? S.picked.delete(id) : S.picked.add(id); render(false); break;
     case 'diff': S.diffOnly = !S.diffOnly; render(false); break;
-    case 'proceed': S.applyTo = [...S.picked]; S.consent = false; openSheet('proceed'); break;
-    case 'apply-one': S.applyTo = [id]; S.consent = false; openSheet('proceed'); break;
+    case 'proceed': S.applyTo = [...S.picked]; startAmount(); go('amount'); break;
+    case 'apply-one': S.applyTo = [id]; startAmount(); go('amount'); break;
+    case 'amount-next': if (!S.amtErr) { S.consent = false; openSheet('proceed'); } break;
     case 'consent': e.preventDefault(); S.consent = !S.consent; render(false); break;
-    case 'submit': busy(el, 700, () => { S.sending = 0; S.citi = 'waiting'; S.sidbi = 'waiting'; S.trackReady = false; S.sheet = null; go('sending'); }); break;
+    case 'submit': busy(el, 700, () => { S.asked = S.amount; price(); S.sending = 0; S.citi = 'waiting'; S.sidbi = 'waiting'; S.trackReady = false; S.sheet = null; go('sending'); }); break;
     case 'to-track': go('track'); break;
     case 'toast-citi': S.toast = null; go('citi'); break;
     case 'open-citi': if (S.citi === 'sanctioned' && S.route === 'track') go('citi', { sheet: 'sanctioned' }); else go('citi'); break;
@@ -637,7 +727,7 @@ app.addEventListener('click', (e) => {
     default: break;
   }
 });
-app.addEventListener('keydown', (e) => { if ((e.key === 'Enter' || e.key === ' ') && e.target.matches('[role="button"][data-act]')) { e.preventDefault(); e.target.click(); } if (e.key === 'Escape' && S.sheet) closeSheet(); });
+app.addEventListener('keydown', (e) => { if (e.key === 'Enter' && e.target.id === 'amt-input') e.target.blur(); if ((e.key === 'Enter' || e.key === ' ') && e.target.matches('[role="button"][data-act]')) { e.preventDefault(); e.target.click(); } if (e.key === 'Escape' && S.sheet) closeSheet(); });
 
 // Review states (Proposed): only visible with ?review or Shift+R.
 mountStates([
