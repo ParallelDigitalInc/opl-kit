@@ -140,6 +140,9 @@ const PRESETS = {
   disbursal: () => { S.citi = 'disbursing'; S.sidbi = 'closed'; return ['citi', null]; },
   sidbi: () => { S.sidbi = 'lsp'; S.citi = 'closed'; },
   subsidies: () => { S.subFilter = null; S.subCounted = false; S.subSeen = new Set(); },
+  'sub-list': () => { S.listFor = null; S.listFilter = null; },
+  'sub-units': () => { S.subCounted = false; S.statePick = S.subState || 'Gujarat'; return ['subsidies', 'subState']; },
+  'sub-explore-sheet': () => { S.exploreDraft = null; return ['subsidies', 'subExplore']; },
   home: () => { S.homeSlide = 0; S.homeEntered = false; S.homeNudged = false; },
 };
 window.addEventListener('hashchange', fromHash);
@@ -148,7 +151,8 @@ function fromHash() {
   const r = PRESETS[h]() || [h, null];
   stack.length = 0; // Finance Hub home is the root; loan steps sit under Loan offers
   if (r[0] !== 'home') stack.push('home');
-  if (!['home', 'offers', 'subsidies'].includes(r[0])) stack.push('offers');
+  if (r[0].startsWith('sub-')) stack.push('subsidies');
+  else if (!['home', 'offers', 'subsidies'].includes(r[0])) stack.push('offers');
   if (['citi', 'kfs-doc', 'nesl'].includes(r[0])) stack.push('track');
   S.route = r[0]; S.sheet = r[1]; S.back = false; S.toast = null; render();
 }
@@ -640,21 +644,42 @@ SHEETS.withdraw = () => { const who = S.withdrawWho || 'citi'; return `<div clas
    Same prototype, its own presenter group. Built from the team's Figma "Subsidies Home" 594:11668 (data fixed 11 Dec)
    and the flow completion section 676:4398, on kit tokens (two weights, 20 card radius, Solar Linear).
    Home → Explore listing → Scheme detail → benefit sheets → calculate (2 sheets) → your estimate → detail after estimate. */
-const SUB = {
-  schemes: [
-    { id: 'lean', name: 'MSME Competitive Lean Scheme', gov: 'Central Government', upto: 2.4e5, photo: 'photo-lean.jpg', logo: 'logo-msme.png' },
-    { id: 'textile', name: 'Gujarat Textile Policy 2024', gov: 'State Government', upto: 1.2e7, photo: 'photo-textile.jpg', logo: 'logo-gujarat.png' },
-    // Stand-in: the Figma's third key scheme repeats MSME Lean. ZED (₹5 Lakh, from the 9 Dec data) until OPL confirms; photo mirrored until it has its own.
-    { id: 'zed', name: 'ZED Certification Scheme', gov: 'Central Government', upto: 5e5, photo: 'photo-lean.jpg', logo: 'logo-msme.png', mirror: true },
-  ],
-  benefits: [['settings', 'Capital', 2], ['sale', 'Interest', 1], ['gift', 'Other benefits', 6]],
-  filters: ['Central', 'State', 'Sector', 'Import & Export'],
+// Schemes are matched to the GST-registered unit picked in the location sheet. Central schemes apply everywhere; each
+// state adds its own. Key schemes = the two central keys + the state's key scheme. Figures past the 9 Dec set are
+// stand-ins (marked), until OPL shares the scheme data.
+const CENTRAL = [
+  { id: 'lean', name: 'MSME Competitive Lean Scheme', gov: 'Central Government', upto: 2.4e5, photo: 'photo-lean.jpg', logo: 'logo-msme.png', key: true },
+  // Stand-in: the Figma's third key scheme repeats MSME Lean. ZED (₹5 Lakh, 9 Dec data) until OPL confirms; photo mirrored until it has its own.
+  { id: 'zed', name: 'ZED Certification Scheme', gov: 'Central Government', upto: 5e5, photo: 'photo-lean.jpg', logo: 'logo-msme.png', mirror: true, key: true },
+  { id: 'pmegp', name: 'PMEGP · Employment Generation Programme', gov: 'Central Government', upto: 17.5e5, logo: 'logo-msme.png' }, // stand-in figure
+  { id: 'clcss', name: 'Credit Linked Capital Subsidy', gov: 'Central Government', upto: 15e5, logo: 'logo-msme.png' }, // stand-in figure
+  { id: 'ramp', name: 'RAMP Technology Upgradation Support', gov: 'Central Government', upto: 10e5, logo: 'logo-msme.png' }, // stand-in figure
+  { id: 'mas', name: 'Marketing Assistance Scheme', gov: 'Central Government', upto: 3e5, logo: 'logo-msme.png' }, // stand-in figure
+];
+const STATES = {
+  Gujarat: { gstin: '24AAB•••1Z5', primary: true, schemes: [
+    { id: 'textile', name: 'Gujarat Textile Policy 2024', gov: 'State Government', upto: 1.2e7, photo: 'photo-textile.jpg', logo: 'logo-gujarat.png', key: true },
+    { id: 'agujarat', name: 'Aatmanirbhar Gujarat Scheme', gov: 'State Government', upto: 8e6, logo: 'logo-gujarat.png' }, // stand-in figure
+    { id: 'gsolar', name: 'Gujarat Solar Power Policy 2021', gov: 'State Government', upto: 25e5, logo: 'logo-gujarat.png' } ] }, // stand-in figure
+  Maharashtra: { gstin: '27AAB•••1Z3', schemes: [ // stand-in unit, schemes and figures
+    { id: 'mhpsi', name: 'Maharashtra Package Scheme of Incentives 2019', gov: 'State Government', upto: 1e7, photo: 'photo-textile.jpg', initials: 'MH', key: true },
+    { id: 'mhtex', name: 'Maharashtra Textile Policy 2023', gov: 'State Government', upto: 6e6, initials: 'MH' } ] },
+  Rajasthan: { gstin: '08AAB•••1Z9', schemes: [ // stand-in unit, schemes and figures
+    { id: 'rips', name: 'Rajasthan Investment Promotion Scheme 2024', gov: 'State Government', upto: 9e6, photo: 'photo-lean.jpg', mirror: true, initials: 'RJ', key: true },
+    { id: 'rjmsme', name: 'Rajasthan MSME Policy 2022', gov: 'State Government', upto: 2e6, initials: 'RJ' } ] },
 };
+const allFor = (st) => [...CENTRAL, ...(STATES[st] || STATES.Gujarat).schemes];
+const keyFor = (st) => { const all = allFor(st); const k = all.filter((x) => x.key); return [k.find((x) => x.id === 'lean'), k.find((x) => x.gov.startsWith('State')), k.find((x) => x.id === 'zed')].filter(Boolean); };
+const SUB = {
+  get schemes() { return keyFor(S.subState || 'Gujarat'); },
+  benefits: [['settings', 'Capital', 2], ['sale', 'Interest', 1], ['gift', 'Other benefits', 6]],
+};
+const schemeLogo = (x, cls) => (x.logo ? `<img class="${cls}" src="img/sub/${x.logo}" alt="">` : `<span class="${cls} slogo--initials" aria-hidden="true">${x.initials}</span>`);
 const crore = (n) => (n >= 1e7 ? `₹${+(n / 1e7).toFixed(2)} Crore` : lakh(n));
 const subTotal = () => SUB.schemes.reduce((a, s) => a + s.upto, 0); // the hero is the sum of what's beneath it (ruled 9 Dec)
 const subCard = (s, i = 0) => `<article class="scard" style="--i:${i}" role="button" tabindex="0" data-act="sub-scheme" data-id="${s.id}" aria-label="${s.name}, assistance up to ${crore(s.upto)}">
     <div class="scard__media"><img class="scard__photo ${s.mirror ? 'is-mirror' : ''}" src="img/sub/${s.photo}" alt=""><span class="scard__gov">${s.gov}</span></div>
-    <div class="scard__body"><img class="scard__logo" src="img/sub/${s.logo}" alt=""><h3 class="scard__name">${s.name}</h3></div>
+    <div class="scard__body">${schemeLogo(s, 'scard__logo')}<h3 class="scard__name">${s.name}</h3></div>
     <div class="scard__foot"><div><p class="scard__lbl">Assistance up to</p><p class="scard__fig">${crore(s.upto)}</p></div><span class="scard__go" aria-hidden="true">${icon('alt-arrow-right', 20)}</span></div>
   </article>`;
 const subCardSk = () => `<div class="scard scard--sk" aria-hidden="true"><div class="scard__media">${sk('100%', 128)}</div><div class="scard__body">${sk('40px', 40, 'sk--c')}${sk('80%', 16)}${sk('55%', 16)}</div><div class="scard__foot"><div class="stack gap-6">${sk('90px', 10)}${sk('120px', 18)}</div></div></div>`;
@@ -695,6 +720,53 @@ SCREENS.subsidies = () => {
 };
 
 
+/* Explore listing (team Figma "Explore subsidies" 596:10301): the summary of what the list is for, the count, key
+   schemes as photo cards, then other schemes as compact rows (lighter than eight photo cards, and it scales), with
+   Central / State filters. Reached from View all, the benefit chips, and the Explore sheet's Find subsidies. */
+const LIST_DEFAULT = () => ({ state: S.subState || 'Gujarat', sector: 'Manufacturing', activity: 'Textiles', size: 'Medium' });
+const orow = (x, i = 0) => `<article class="orow" style="--i:${i}" role="button" tabindex="0" data-act="sub-scheme" data-id="${x.id}" aria-label="${x.name}, assistance up to ${crore(x.upto)}">
+    ${schemeLogo(x, 'orow__logo')}<div class="orow__txt"><h3>${x.name}</h3><p>${x.gov.replace(' Government', '')} · up to ${crore(x.upto)}</p></div>${icon('alt-arrow-right', 20)}</article>`;
+SCREENS['sub-list'] = () => {
+  const f = S.listFor || LIST_DEFAULT(); const all = allFor(f.state); const keys = keyFor(f.state); const others = all.filter((x) => !keys.includes(x));
+  const shown = others.filter((x) => !S.listFilter || x.gov.startsWith(S.listFilter));
+  const loading = S.ui === 'loading';
+  let main;
+  if (S.ui === 'error') main = subError();
+  else main = `
+      <button type="button" class="lsum" data-act="sub-explore" aria-label="Showing subsidies for ${f.state}, ${f.sector}, ${f.activity}, ${f.size}. Change">
+        <span class="lsum__art"><img src="img/sub/listing-unit.png" alt=""></span>
+        <span class="lsum__txt"><span class="lsum__lbl">Showing subsidies for${icon('pen-2', 16)}</span><span class="lsum__vals">${[f.state, f.sector, f.activity, f.size].map((v) => `<span>${v}</span>`).join('')}</span></span>
+      </button>
+      <div class="section lsec"><h2 class="section__title">${loading ? sk('160px', 20) : `${all.length} subsidies found`}</h2>
+        <p class="lsec__lbl">Key schemes (${keys.length})</p>
+        <div class="lkeys">${loading ? subCardSk() : keys.map((x, i) => subCard(x, i)).join('')}</div>
+      </div>
+      <div class="section lsec"><p class="lsec__lbl">Other schemes (${others.length})</p>
+        <div class="chiprow" aria-label="Filter other schemes">${['Central', 'State'].map((t) => ui.chip({ label: t, selected: S.listFilter === t, attrs: { 'data-act': 'list-filter', 'data-id': t, 'data-static': '' } })).join('')}</div>
+        <div class="lrows ${S.listFiltered ? 'is-filtered' : ''}">${shown.length ? shown.map((x, i) => orow(x, i)).join('') : `<p class="lrows__empty">No ${(S.listFilter || '').toLowerCase()} schemes for this unit yet.</p>`}</div>
+      </div>`;
+  return `
+  <section class="screen sub lst ${S.back ? 'is-back' : ''}">
+    ${sky('soft')}${status()}
+    <header class="hdr on-sky">${backBtn()}<div class="grow" style="min-width:0"><h1 class="hdr__title">Explore subsidies</h1></div>${help()}</header>
+    <div class="body on-sky">${offline()}${main}<div class="spacer-nav"></div></div>
+    ${mitra('is-low')}
+  </section>`;
+};
+/* Explore for a new unit: the four answers prefilled as label/value rows (the Calculate pattern); Find subsidies opens
+   the listing for them. A new unit defaults to another GST state. */
+SHEETS.subExplore = () => { const f = S.exploreDraft || { state: 'Maharashtra', sector: 'Manufacturing', activity: 'Textiles', size: 'Medium' };
+  return `<div class="sheet__grab"></div><div class="sheet__head"><h2 class="sheet__title sheet__title--sm">Explore subsidies for a new unit</h2>${ui.iconButton({ name: 'close', label: 'Close', attrs: { 'data-act': 'close-sheet' } })}</div>
+  <div class="prefill">${[['State', f.state, 'sub-soon'], ['Sector', f.sector, 'sub-soon'], ['Activity', f.activity, 'sub-soon'], ['Enterprise size', f.size, 'sub-soon']].map(([l, v, a]) => `<button type="button" class="prefill__row" data-act="${a}"><span>${l}</span><b>${v}</b>${icon('alt-arrow-right', 18)}</button>`).join('')}</div>
+  ${btn('Find subsidies', 'sub-find', { iconRight: 'alt-arrow-right' })}`; };
+/* Unit location: the states where the business has a GST registration (Shreya, 11 Dec). Selection-sheet rules: the
+   question is the title, hairline rows, no icon tiles; it scrolls past ~8 units. Picking one re-matches the schemes. */
+SHEETS.subState = () => { const cur = S.statePick || S.subState || 'Gujarat'; const names = Object.keys(STATES);
+  return `<div class="sheet__grab"></div><div class="sheet__head"><h2 class="sheet__title sheet__title--sm">Which unit should we match schemes to?</h2>${ui.iconButton({ name: 'close', label: 'Close', attrs: { 'data-act': 'close-sheet' } })}</div>
+  <p class="lsec__lbl">${names.length} GST registrations</p>
+  <div class="pick" role="radiogroup" aria-label="GST-registered units">${names.map((n) => `<button type="button" class="pick__row" role="radio" aria-checked="${n === cur}" data-act="state-pick" data-id="${n}"><span class="pick__txt"><b>${n}${STATES[n].primary ? '<span class="tag">Primary</span>' : ''}</b><span>GSTIN ${STATES[n].gstin}</span></span><span class="pick__radio" aria-hidden="true"></span></button>`).join('')}</div>
+  ${btn(cur === (S.subState || 'Gujarat') ? 'Done' : `Show schemes for ${cur}`, 'state-apply')}`; };
+
 /* ---------------- Finance Hub home (11 Dec) ----------------
    Hand-off Figma P4g3c7eKfuXTdtQRCUhghp 46:1676 (new VD), with the interactions of the old Finance Hub prototype
    (opl-finance-hub-prototype, js/screens/home.js): a swipeable hero (Loans, Subsidies) with dots, the figure counting
@@ -710,7 +782,7 @@ const homeSlides = () => [
   { key: 'loans', lbl: 'Get a loan up to', amt: Math.max(...ALL.map((i) => L[i].upto)), cta: 'Explore loans', act: 'home-loans',
     cards: ['bob', 'citi', 'sidbi', 'sbi', 'axis'].map((id) => `<div class="hcard" style="${HCARD_TINT[id]}">${logo(id)}<div class="hcard__txt"><b>${L[id].name}</b><span>${L[id].type}</span></div></div>`) },
   { key: 'subsidies', lbl: 'Get assistance up to', amt: subTotal(), cta: 'Explore subsidies', act: 'home-subsidies',
-    cards: ['textile', 'lean', 'zed'].map((id) => { const x = SUB.schemes.find((v) => v.id === id); return `<div class="hcard" style="${HCARD_TINT[id]}"><img class="logo" src="img/sub/${x.logo}" alt=""><div class="hcard__txt"><b>${x.name}</b><span>${x.gov}</span></div></div>`; }) },
+    cards: [SUB.schemes[1], SUB.schemes[0], SUB.schemes[2]].filter(Boolean).map((x) => `<div class="hcard" style="${HCARD_TINT[x.id] || HCARD_TINT.textile}">${schemeLogo(x, 'logo')}<div class="hcard__txt"><b>${x.name}</b><span>${x.gov}</span></div></div>`) },
 ];
 const homeFig = (n) => (n >= 1e7 ? crore(n) : `₹${+(n / 1e5).toFixed(2)} Lakh`);
 const homeLoanCard = (id, i) => `<article class="mcard" style="--i:${i}" role="button" tabindex="0" data-act="home-loan" data-id="${id}" aria-label="${L[id].name}, loan up to ${lakh(L[id].upto)} at ${L[id].rate.toFixed(2)}%">
@@ -899,6 +971,7 @@ function subAfter() {
 // Presenter panel: mark the step on screen (the jump list follows the flow, not only the last link clicked).
 function currentJump() {
   if (S.route === 'offers') return S.sheet === 'amount' ? 'amount' : S.need ? 'your-amount' : 'offers';
+  if (S.route === 'subsidies') return S.sheet === 'subState' ? 'sub-units' : S.sheet === 'subExplore' ? 'sub-explore-sheet' : 'subsidies';
   if (S.route === 'citi') return { kfs: 'kfs', verifying: 'verifying', sanctioned: 'sanctioned', disbursing: 'disbursal', disbursed: 'disbursal' }[S.citi] || 'track';
   if (['nesl', 'nesl-handoff', 'confirming'].includes(S.route)) return 'nesl';
   if (S.route === 'track') return sending() ? 'sending' : 'track';
@@ -1038,8 +1111,18 @@ app.addEventListener('click', (e) => {
     case 'sub-exit': if (stack.includes('home')) back(); else go('home'); break;
     case 'sub-filter': S.subFilter = S.subFilter === id ? null : id; S.subFiltered = true; render(false); S.subFiltered = false; break;
     case 'sub-retry': S.ui = 'loading'; render(false); setTimeout(() => { S.ui = 'default'; render(false); }, 900); break;
-    case 'sub-benefit': case 'sub-all': case 'sub-scheme': case 'sub-refine': case 'sub-explore': case 'sub-loc':
-      toast({ 'sub-scheme': 'Scheme detail is the next screen in the build', 'sub-refine': 'Refine your matches comes with the sheets', 'sub-explore': 'Explore for a new unit comes with the sheets', 'sub-loc': 'Changing your unit comes with the sheets' }[act] || 'The Explore listing is the next screen in the build'); break;
+    case 'sub-scheme': case 'sub-refine':
+      toast({ 'sub-scheme': 'Scheme detail is the next screen in the build', 'sub-refine': 'Refine your matches comes with the sheets' }[act]); break;
+    case 'sub-all': case 'sub-benefit': S.listFor = LIST_DEFAULT(); S.listFilter = null; go('sub-list'); break;
+    case 'sub-explore': S.exploreDraft = S.route === 'sub-list' && S.listFor ? { ...S.listFor } : null; openSheet('subExplore'); break;
+    case 'sub-find': { const d = S.exploreDraft || { state: 'Maharashtra', sector: 'Manufacturing', activity: 'Textiles', size: 'Medium' };
+      closeSheet(() => { S.listFor = { ...d }; S.listFilter = null; if (S.route === 'sub-list') render(); else go('sub-list'); }); break; }
+    case 'sub-soon': toast('The pick lists come in a later build'); break;
+    case 'sub-loc': S.statePick = S.subState || 'Gujarat'; openSheet('subState'); break;
+    case 'state-pick': S.statePick = id; render(false); break;
+    case 'state-apply': { const st = S.statePick; const was = S.subState || 'Gujarat';
+      closeSheet(() => { if (st && st !== was) { S.subState = st; S.subCounted = false; S.homeCounted = new Set(); render(); toast(`Matched to your ${st} unit`); } }); break; }
+    case 'list-filter': S.listFilter = S.listFilter === id ? null : id; S.listFiltered = true; render(false); S.listFiltered = false; break;
     case 'mitra': toast('AI Mitra is outside this prototype'); break;
     case 'scrim': case 'close-sheet': {
       const was = S.sheet;

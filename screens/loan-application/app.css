@@ -737,3 +737,57 @@ img.logo { background: var(--colorScheme-surface); outline: 1px solid var(--colo
 .sub-foot__art img { pointer-events: none; position: absolute; left: 50%; bottom: 0; width: 350px; height: auto; translate: -50% 0; transform-origin: 50% 100%; }
 .sub-foot__ground { align-self: stretch; height: var(--spacing-s120, 120px); margin: calc(var(--spacing-s16) * -1) calc(var(--spacing-s24) * -1) 0; background: linear-gradient(180deg, var(--hill) 0%, color-mix(in srgb, var(--hill) 45%, var(--colorScheme-surface)) 55%, var(--colorScheme-surface) 100%); } /* flush with the hill, then a soft white fade to the page end (Shreya, 11 Dec) */
 .screen.sub:has(.sub-foot) .body > .spacer-nav { display: none; } /* the ground is the page's end */
+
+/* ---------------- Subsidies: Explore listing + sheets (11 Dec) ----------------
+   Listing from Figma 596:10301: summary card, count, key schemes as photo cards, other schemes as compact rows.
+   Sheets: Explore for a new unit (prefilled label/value rows) and the GST-unit picker (selection-sheet rules). */
+.lsum { display: flex; align-items: center; gap: var(--spacing-s16); width: calc(100% - var(--spacing-s40)); margin: var(--spacing-s24) var(--spacing-s20) 0; padding: var(--spacing-s16);
+  border-radius: var(--radius-card); background: var(--colorScheme-surface); box-shadow: inset 0 0 0 1px var(--colorScheme-outlineVariant), var(--elevation-level1); text-align: left;
+  transition: transform var(--motion-fast) var(--motion-ease); }
+.lsum:active { transform: scale(.985); }
+.lsum__art { flex: none; width: 64px; height: 64px; border-radius: var(--radius-full); display: grid; place-items: center; background: var(--appColors-successContainer); }
+.lsum__art img { width: 56px; height: auto; }
+.lsum__txt { min-width: 0; flex: 1 1 auto; display: flex; flex-direction: column; gap: var(--spacing-s4); }
+.lsum__lbl { display: flex; align-items: center; justify-content: space-between; font: var(--textTheme-bodySmall); font-weight: 500; color: var(--colorScheme-onSurfaceVariant); }
+.lsum__lbl .icon { color: var(--colorScheme-onSurfaceVariant); }
+.lsum__vals { display: flex; flex-wrap: wrap; gap: var(--spacing-s2) 0; font: var(--textTheme-bodyMedium); font-weight: 500; color: var(--colorScheme-onSurface); }
+.lsum__vals span:not(:last-child)::after { content: "·"; margin: 0 var(--spacing-s6); color: var(--colorScheme-onSurfaceVariant); } /* the dot trails, so a wrapped line never starts with one */
+.lsec { margin-top: var(--spacing-s32); gap: var(--spacing-s12); }
+.lsec .section__title { margin-bottom: var(--spacing-s4); }
+.lsec__lbl { font: var(--textTheme-bodyMedium); font-weight: 500; color: var(--colorScheme-onSurfaceVariant); }
+.lkeys { display: flex; flex-direction: column; gap: var(--spacing-s16); }
+.lkeys .scard { width: 100%; }
+.lrows { display: flex; flex-direction: column; gap: var(--spacing-s10); margin-top: var(--spacing-s4); }
+.lrows.is-filtered .orow { animation: sub-in 260ms var(--motion-ease) calc(var(--i) * 40ms) both; }
+.lrows__empty { font: var(--textTheme-bodyMedium); font-weight: 400; color: var(--colorScheme-onSurfaceVariant); padding: var(--spacing-s12) 0; }
+.orow { display: flex; align-items: center; gap: var(--spacing-s12); padding: var(--spacing-s14, 14px) var(--spacing-s16); border-radius: var(--radius-card); cursor: pointer;
+  background: var(--colorScheme-surface); box-shadow: inset 0 0 0 1px var(--colorScheme-outlineVariant), var(--elevation-level1); transition: transform var(--motion-fast) var(--motion-ease), box-shadow var(--motion-base) var(--motion-ease); }
+.orow:active { transform: scale(.985); }
+@media (hover: hover) { .orow:hover { box-shadow: inset 0 0 0 1px var(--colorScheme-outlineVariant), var(--elevation-level2); } }
+.orow > .icon { flex: none; color: var(--colorScheme-onSurfaceVariant); }
+.orow__logo { flex: none; width: 40px; height: 40px; border-radius: var(--radius-full); object-fit: cover; box-shadow: inset 0 0 0 1px var(--colorScheme-outlineVariant); }
+.orow__txt { min-width: 0; flex: 1 1 auto; display: flex; flex-direction: column; gap: var(--spacing-s2); }
+.orow__txt h3 { font: var(--textTheme-bodyMedium); font-weight: 500; color: var(--colorScheme-onSurface); }
+.orow__txt p { font: var(--textTheme-bodySmall); font-weight: 400; color: var(--colorScheme-onSurfaceVariant); }
+/* Initials stand in for a state's emblem until OPL shares it: solid accent, white letters (DESIGN.md avatars) */
+.slogo--initials { display: grid; place-items: center; background: var(--colorScheme-secondary); color: var(--colorScheme-onSecondary); font: var(--textTheme-labelMedium); font-weight: 500; }
+.scard__logo.slogo--initials { box-shadow: 0 0 0 3px var(--colorScheme-surface); }
+.hcard .slogo--initials { width: 40px; height: 40px; border-radius: var(--radius-full); flex: none; }
+/* Sheet header: title + close on one line */
+.sheet__head { display: flex; align-items: center; justify-content: space-between; gap: var(--spacing-s12); }
+/* Prefilled answers: label left, value right, chevron (the Calculate pattern) */
+.prefill { display: flex; flex-direction: column; }
+.prefill__row { display: flex; align-items: center; gap: var(--spacing-s8); min-height: 52px; text-align: left; box-shadow: inset 0 -1px 0 var(--colorScheme-outlineVariant); font: var(--textTheme-bodyMedium); }
+.prefill__row:first-child { box-shadow: inset 0 1px 0 var(--colorScheme-outlineVariant), inset 0 -1px 0 var(--colorScheme-outlineVariant); }
+.prefill__row > span { flex: 1 1 auto; font-weight: 400; color: var(--colorScheme-onSurfaceVariant); }
+.prefill__row > b { font-weight: 500; color: var(--colorScheme-onSurface); }
+.prefill__row > .icon { color: var(--colorScheme-onSurfaceVariant); }
+/* Unit picker: hairline rows, a radio on the right, no icon tiles; scrolls when the business has many registrations */
+.pick { display: flex; flex-direction: column; max-height: 52vh; overflow-y: auto; }
+.pick__row { display: flex; align-items: center; gap: var(--spacing-s12); min-height: 64px; padding: var(--spacing-s10) 0; text-align: left; box-shadow: inset 0 -1px 0 var(--colorScheme-outlineVariant); }
+.pick__row:last-child { box-shadow: none; }
+.pick__txt { min-width: 0; flex: 1 1 auto; display: flex; flex-direction: column; gap: var(--spacing-s2); }
+.pick__txt b { display: flex; align-items: center; gap: var(--spacing-s8); font: var(--textTheme-bodyLarge); font-weight: 400; color: var(--colorScheme-onSurface); }
+.pick__txt > span { font: var(--textTheme-bodySmall); font-weight: 400; color: var(--colorScheme-onSurfaceVariant); }
+.pick__radio { flex: none; width: 20px; height: 20px; border-radius: var(--radius-full); box-shadow: inset 0 0 0 1.5px var(--colorScheme-outline); transition: box-shadow var(--motion-base) var(--motion-ease); }
+.pick__row[aria-checked="true"] .pick__radio { box-shadow: inset 0 0 0 6px var(--colorScheme-primary); }
