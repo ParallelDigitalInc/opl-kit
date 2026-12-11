@@ -110,9 +110,10 @@ img.logo { background: var(--colorScheme-surface); outline: 1px solid var(--colo
 .logo-pair .logo + .logo { margin-left: -12px; box-shadow: 0 0 0 3px var(--colorScheme-surface); }
 
 /* ---------- Cards (Figma "Loan card") ---------- */
-.lcard { position: relative; background: var(--colorScheme-surface); border-radius: var(--radius-card); box-shadow: inset 0 0 0 1px var(--colorScheme-outlineVariant), var(--elevation-level2); padding: var(--spacing-s20) var(--spacing-s20) var(--spacing-s16); display: flex; flex-direction: column; transition: box-shadow var(--motion-base) var(--motion-ease), transform var(--motion-fast) var(--motion-ease); }
+/* Cards: outlineVariant hairline + elevation/level1 everywhere (Shreya, 11 Dec); hover lifts to level2 */
+.lcard { position: relative; background: var(--colorScheme-surface); border-radius: var(--radius-card); box-shadow: inset 0 0 0 1px var(--colorScheme-outlineVariant), var(--elevation-level1); padding: var(--spacing-s20) var(--spacing-s20) var(--spacing-s16); display: flex; flex-direction: column; transition: box-shadow var(--motion-base) var(--motion-ease), transform var(--motion-fast) var(--motion-ease); }
 .lcard--l1 { box-shadow: inset 0 0 0 1px var(--colorScheme-outlineVariant), var(--elevation-level1); }
-.lcard.is-picked { box-shadow: inset 0 0 0 1.5px var(--colorScheme-primary), var(--elevation-level2); }
+.lcard.is-picked { box-shadow: inset 0 0 0 1.5px var(--colorScheme-primary), var(--elevation-level1); }
 .lcard[role="button"] { cursor: pointer; }
 .lcard[role="button"]:active { transform: scale(.985); }
 .lcard__head { display: flex; align-items: flex-start; justify-content: space-between; }
@@ -150,7 +151,7 @@ img.logo { background: var(--colorScheme-surface); outline: 1px solid var(--colo
 .kstep { display: flex; flex-direction: column; gap: var(--spacing-s8); margin-top: var(--spacing-s20); }
 .kstep__track { display: flex; align-items: center; }
 .kstep__line { flex: 1 1 auto; height: 2px; position: relative; background: var(--colorScheme-outlineVariant); overflow: hidden; }
-.kstep__line::after { content: ""; position: absolute; inset: 0; background: var(--appColors-success); transform: scaleX(0); transform-origin: left; transition: transform 480ms var(--motion-ease) 120ms; }
+.kstep__line::after { content: ""; position: absolute; inset: 0; background: color-mix(in srgb, var(--appColors-success) 55%, var(--colorScheme-surface)); transform: scaleX(0); transform-origin: left; transition: transform 480ms var(--motion-ease) 120ms; }
 .kstep__line.is-done::after { transform: scaleX(1); }
 .kstep__labels { display: grid; grid-template-columns: 1fr 1fr 1fr; font: var(--textTheme-bodySmall); font-weight: 500; color: var(--colorScheme-onSurface); }
 .kstep__labels span:nth-child(2) { text-align: center; }
@@ -159,24 +160,24 @@ img.logo { background: var(--colorScheme-surface); outline: 1px solid var(--colo
 
 /* Node: done (green) · action (you need to act) · progress (lender is working) · todo */
 .node { flex: none; width: 30px; height: 30px; border-radius: var(--radius-full); display: grid; place-items: center; transition: background-color var(--motion-slow) var(--motion-ease), color var(--motion-slow) var(--motion-ease), box-shadow var(--motion-slow) var(--motion-ease); }
-.node--done { background: color-mix(in srgb, var(--appColors-success) 30%, var(--colorScheme-surface)); color: var(--appColors-success); }
-.node--action { background: color-mix(in srgb, var(--appColors-warning) 34%, var(--colorScheme-surface)); color: var(--appColors-onWarningContainer); }
-.node--progress { background: var(--colorScheme-primaryContainer); color: var(--colorScheme-primary); box-shadow: inset 0 0 0 1.5px var(--colorScheme-primary); }
-.node--todo { background: var(--colorScheme-surfaceContainerLow); color: var(--appColors-onSurfaceSubtle); box-shadow: inset 0 0 0 1px var(--colorScheme-outlineVariant); }
+.node--done { background: color-mix(in srgb, var(--appColors-success) 14%, var(--colorScheme-surface)); color: var(--appColors-success); } /* light fill, dark mark, no ring (Shreya, 11 Dec) */
+.node--action { background: color-mix(in srgb, var(--appColors-warning) 18%, var(--colorScheme-surface)); color: var(--appColors-onWarningContainer); }
+.node--progress { background: var(--colorScheme-primaryContainer); color: var(--colorScheme-primary); }
+.node--todo { background: var(--colorScheme-surfaceContainer); color: var(--appColors-onSurfaceSubtle); }
 .node.is-new { animation: node-in 480ms var(--motion-ease); }
 @keyframes node-in { from { transform: scale(.7); filter: grayscale(1); opacity: .4; } }
 
 /* ---------- Detail: status card + timeline (Figma "Status") ---------- */
-.ccard { background: var(--colorScheme-surface); border-radius: var(--radius-card); box-shadow: inset 0 0 0 1px var(--colorScheme-outlineVariant), var(--elevation-level1); padding: var(--spacing-s16); display: flex; flex-direction: column; gap: var(--spacing-s16); }
+.ccard { background: var(--colorScheme-surface); border-radius: var(--radius-card); box-shadow: inset 0 0 0 1px var(--colorScheme-outlineVariant), var(--elevation-level1); padding: var(--spacing-s24) var(--spacing-s20) var(--spacing-s20); display: flex; flex-direction: column; gap: var(--spacing-s24); }
 .ccard__title { font: var(--textTheme-headlineSmall); font-weight: 300; color: var(--colorScheme-onSurface); }
-.ccard__head { display: flex; flex-direction: column; gap: var(--spacing-s4); }
+.ccard__head { display: flex; flex-direction: column; gap: var(--spacing-s6); }
 .tl { display: flex; flex-direction: column; }
-.tl__row { display: grid; grid-template-columns: 30px 1fr; column-gap: var(--spacing-s12); position: relative; min-height: 70px; }
+.tl__row { display: grid; grid-template-columns: 30px 1fr; column-gap: var(--spacing-s14, 14px); position: relative; min-height: 52px; } /* rows size to their content, so steps without a subtitle don't leave gaps */
 .tl__row:last-child { min-height: 0; }
-.tl__row::before { content: ""; position: absolute; left: 14px; top: 34px; bottom: 4px; width: 2px; border-radius: var(--radius-full); background: var(--colorScheme-outlineVariant); }
-.tl__row.is-done::before { background: var(--appColors-success); }
+.tl__row::before { content: ""; position: absolute; left: 14px; top: 30px; bottom: 0; width: 2px; background: var(--colorScheme-outlineVariant); } /* runs from this circle straight into the next, no gap */
+.tl__row.is-done::before { background: color-mix(in srgb, var(--appColors-success) 55%, var(--colorScheme-surface)); }
 .tl__row:last-child::before { display: none; }
-.tl__text { padding-top: var(--spacing-s4); display: flex; flex-direction: column; gap: var(--spacing-s2); padding-bottom: var(--spacing-s16); }
+.tl__text { padding-top: var(--spacing-s4); display: flex; flex-direction: column; gap: var(--spacing-s2); padding-bottom: var(--spacing-s20); }
 .tl__row:last-child .tl__text { padding-bottom: 0; }
 .tl__t { font: var(--textTheme-bodyMedium); font-weight: 500; color: var(--colorScheme-onSurface); }
 .tl__row.is-todo .tl__t { color: var(--colorScheme-onSurfaceVariant); font-weight: 400; }
@@ -185,14 +186,14 @@ img.logo { background: var(--colorScheme-surface); outline: 1px solid var(--colo
 
 /* Hero figure panel inside a card: the cloud pattern (Shreya, 11 Dec) */
 .figcard { padding: var(--spacing-s4); gap: 0; }
-.skypanel { border-radius: var(--radius-lg); padding: var(--spacing-s16); display: flex; flex-direction: column; gap: var(--spacing-s4);
-  background: url("../../assets/img/cloud.webp") right -60px top -24px / 230px auto no-repeat, url("../../assets/img/cloud.webp") left -70px bottom -40px / 170px auto no-repeat, var(--gradients-skyHero);
-  background-blend-mode: hard-light, hard-light, normal; }
+.skypanel { border-radius: var(--radius-lg); padding: var(--spacing-s14, 14px) var(--spacing-s16) var(--spacing-s12); display: flex; flex-direction: column; gap: var(--spacing-s2);
+  background: url("../../assets/img/cloud.webp") right -60px top -24px / 230px auto no-repeat, url("../../assets/img/cloud.webp") left -70px bottom -40px / 170px auto no-repeat,
+    linear-gradient(rgb(255 255 255 / .5), rgb(255 255 255 / .5)), var(--gradients-skyHero); /* a white veil softens the sky (Shreya: lower the intensity) */
+  background-blend-mode: hard-light, hard-light, normal, normal; }
 .skypanel .lbl { color: var(--colorScheme-onSurface); }
-.figgrid { display: grid; grid-template-columns: 1fr 1fr; }
-.figgrid > div { padding: var(--spacing-s12) var(--spacing-s16); display: flex; flex-direction: column; gap: var(--spacing-s4); }
-.figgrid > div:nth-child(odd) { box-shadow: inset -1px 0 0 var(--colorScheme-outlineVariant); }
-.figgrid > div:nth-child(n+3) { border-top: 1px solid var(--colorScheme-outlineVariant); }
+.figgrid { display: grid; grid-template-columns: 1fr 1fr; gap: var(--spacing-s16) var(--spacing-s12); padding: var(--spacing-s16) var(--spacing-s16) var(--spacing-s12); } /* no hairlines: spacing separates the figures (Shreya: dividers too sharp) */
+.figgrid > div { display: flex; flex-direction: column; gap: var(--spacing-s2); min-width: 0; }
+.figcard__foot { display: flex; flex-wrap: wrap; gap: var(--spacing-s6); padding: 0 var(--spacing-s16) var(--spacing-s12); }
 .bar { display: flex; height: 8px; border-radius: var(--radius-full); overflow: hidden; gap: 2px; }
 .bar span { display: block; transform-origin: left; animation: grow 600ms var(--motion-ease) both; }
 @keyframes grow { from { transform: scaleX(0); } }
@@ -201,15 +202,17 @@ img.logo { background: var(--colorScheme-surface); outline: 1px solid var(--colo
 .legend .kv > span { display: flex; align-items: center; gap: var(--spacing-s8); }
 .c-loan { background: var(--colorScheme-primary); }
 .c-int { background: var(--colorScheme-secondary); }
-.c-fee { background: var(--appColors-highlight); }
+.c-fee { background: var(--appColors-warning); } /* amber, not violet: a cost, and violet is outside the palette */
 
 /* Accordion card (Figma "Keep these ready": pad 16, gap 16, title Manrope 16, 32 accent tiles) */
 .acc { background: var(--colorScheme-surface); border-radius: var(--radius-card); box-shadow: inset 0 0 0 1px var(--colorScheme-outlineVariant), var(--elevation-level1); }
-.acc summary { list-style: none; display: flex; align-items: center; justify-content: space-between; padding: var(--spacing-s16); cursor: pointer; font: var(--textTheme-titleMedium); font-weight: 500; color: var(--colorScheme-onSurface); }
+.acc summary { list-style: none; display: flex; align-items: center; justify-content: space-between; min-height: 48px; padding: var(--spacing-s14, 14px) var(--spacing-s16); cursor: pointer;
+  font: var(--textTheme-bodyMedium); font-weight: 500; color: var(--colorScheme-onSurface); } /* role: collapsible row title = bodyMedium/medium 14/20 in a 48px row (was titleMedium 16, read as a heading) */
+.acc summary .icon { width: 18px; height: 18px; }
 .acc summary::-webkit-details-marker { display: none; }
 .acc summary .icon { transition: transform var(--motion-base) var(--motion-ease); color: var(--colorScheme-onSurfaceVariant); }
 .acc[open] summary .icon { transform: rotate(180deg); }
-.acc__body { padding: 0 var(--spacing-s16) var(--spacing-s16); display: flex; flex-direction: column; gap: var(--spacing-s12); }
+.acc__body { padding: 0 var(--spacing-s16) var(--spacing-s14, 14px); display: flex; flex-direction: column; gap: var(--spacing-s10); }
 .acc[open] .acc__body { animation: fade-in var(--motion-base) var(--motion-ease); }
 .irow { display: flex; align-items: center; gap: var(--spacing-s12); min-height: 40px; font: var(--textTheme-bodyMedium); font-weight: 400; color: var(--colorScheme-onSurface); }
 .irow > span:nth-child(2) { flex: 1 1 auto; }
@@ -223,8 +226,14 @@ img.logo { background: var(--colorScheme-surface); outline: 1px solid var(--colo
 .rowcard { display: flex; flex-direction: row; align-items: center; justify-content: space-between; gap: var(--spacing-s12); padding: var(--spacing-s12) var(--spacing-s16); }
 .danger-link { align-self: center; color: var(--colorScheme-error); }
 .note { display: flex; gap: var(--spacing-s12); align-items: flex-start; font: var(--textTheme-bodyMedium); font-weight: 400; color: var(--colorScheme-onSurface); }
-.note .itile { width: 28px; height: 28px; }
-.note > span:last-child { padding-top: var(--spacing-s4); }
+/* A note with an icon is a soft tinted panel: the icon sits plain on the first line, no circle (Shreya: "so misaligned") */
+.note:has(> .itile) { padding: var(--spacing-s12) var(--spacing-s16); border-radius: var(--radius-lg); background: var(--colorScheme-surfaceContainerLow); gap: var(--spacing-s10); }
+.note:has(> .itile--warn) { background: var(--appColors-warningContainer); }
+.note:has(> .itile--ok) { background: var(--appColors-successContainer); }
+.note:has(> .itile:not(.itile--warn):not(.itile--ok):not(.itile--neutral)) { background: var(--colorScheme-primaryContainer); }
+.note > .itile { width: 20px !important; height: 20px !important; background: none; margin-top: 0; }
+.note > .itile .icon { width: 20px; height: 20px; }
+.note:not(:has(> .itile)) > span:last-child { padding-top: var(--spacing-s4); }
 .panel { background: var(--colorScheme-surfaceContainerLow); border-radius: var(--radius-panel); padding: var(--spacing-s12) var(--spacing-s16); }
 
 /* ---------- Floating nav, AI Mitra, tray, footers ---------- */
@@ -301,7 +310,7 @@ img.logo { background: var(--colorScheme-surface); outline: 1px solid var(--colo
 .cloud--sheet-l { left: -99px; top: 116px; width: 292px; height: 126px; }
 .sheet__grab--sky { background: var(--colorScheme-surface); }
 .sheet__title--sm { font: var(--textTheme-headlineSmall); font-weight: 300; }
-.lenders { background: var(--colorScheme-surface); border-radius: var(--radius-lg); box-shadow: inset 0 0 0 1px var(--colorScheme-outlineVariant), var(--elevation-level2); }
+.lenders { background: var(--colorScheme-surface); border-radius: var(--radius-lg); box-shadow: inset 0 0 0 1px var(--colorScheme-outlineVariant), var(--elevation-level1); }
 .lenders__row { display: flex; align-items: center; gap: var(--spacing-s12); padding: var(--spacing-s16); }
 .lenders__row + .lenders__row { box-shadow: inset 0 1px 0 var(--colorScheme-surfaceContainer); }
 .lenders__name { font: var(--textTheme-titleLarge); font-weight: 300; color: var(--colorScheme-onSurface); }
@@ -395,7 +404,7 @@ img.logo { background: var(--colorScheme-surface); outline: 1px solid var(--colo
 .apply__head .btn--link { align-self: center; }
 /* Confirm step, neater (Shreya: "T&C font weight… info treatment is not giving"). Refs: Zopa (a quiet line with a
    small inline icon), Fidelity and Oportun (consent regular and muted, in a soft panel right above the button). */
-.apply__notes { display: flex; flex-direction: column; gap: var(--spacing-s8); padding: 0 var(--spacing-s4); }
+.apply__notes { display: flex; flex-direction: column; gap: var(--spacing-s10); padding: 0 var(--spacing-s16); } /* on the same 16px column as the lender logos above (was a stray 4px) */
 .apply__note { display: flex; align-items: flex-start; gap: var(--spacing-s8); font: var(--textTheme-bodySmall); font-weight: 400; color: var(--colorScheme-onSurfaceVariant); }
 .apply__note .icon { flex: none; width: 16px; height: 16px; }
 .sheet--apply .sheet__consent { padding: var(--spacing-s12) var(--spacing-s16); border-radius: var(--radius-panel); background: var(--colorScheme-surfaceContainerLow); box-shadow: none; }
@@ -512,7 +521,7 @@ img.logo { background: var(--colorScheme-surface); outline: 1px solid var(--colo
 .sub-picks { gap: 14px; padding-top: var(--spacing-s16); }
 .picks .scard { flex: 0 0 280px; scroll-snap-align: start; }
 .scard { position: relative; display: flex; flex-direction: column; padding: var(--spacing-s6); background: var(--colorScheme-surface); border-radius: var(--radius-card);
-  box-shadow: inset 0 0 0 1px var(--colorScheme-outlineVariant), var(--elevation-level2); cursor: pointer; transition: transform var(--motion-fast) var(--motion-ease); }
+  box-shadow: inset 0 0 0 1px var(--colorScheme-outlineVariant), var(--elevation-level1); cursor: pointer; transition: transform var(--motion-fast) var(--motion-ease); }
 .scard:active { transform: scale(.985); }
 .scard__media { position: relative; height: 128px; border-radius: 14px; overflow: hidden; } /* concentric: card 20 − padding 6 */
 .scard__photo { display: block; width: 100%; height: 100%; object-fit: cover; }
@@ -564,7 +573,7 @@ img.logo { background: var(--colorScheme-surface); outline: 1px solid var(--colo
 @media (hover: hover) {
   .scard:hover .scard__photo { transform: scale(1.04); } .scard:hover .scard__photo.is-mirror { transform: scaleX(-1) scale(1.04); }
   .scard:hover .scard__go { color: var(--colorScheme-onSurface); transform: translateX(3px); }
-  .scard:hover { box-shadow: inset 0 0 0 1px var(--colorScheme-outlineVariant), var(--elevation-level3); }
+  .scard:hover { box-shadow: inset 0 0 0 1px var(--colorScheme-outlineVariant), var(--elevation-level2); }
 }
 .scard { transition: transform var(--motion-fast) var(--motion-ease), box-shadow var(--motion-base) var(--motion-ease); }
 .sub .btn .icon:last-child { transition: transform var(--motion-base) var(--motion-ease); }
@@ -630,9 +639,9 @@ img.logo { background: var(--colorScheme-surface); outline: 1px solid var(--colo
 .home-picks { gap: 14px; padding-top: var(--spacing-s20); }
 .picks .mcard { flex: 0 0 280px; scroll-snap-align: start; }
 .mcard { display: flex; flex-direction: column; padding: var(--spacing-s20) var(--spacing-s20) var(--spacing-s16); background: var(--colorScheme-surface); border-radius: var(--radius-card);
-  box-shadow: inset 0 0 0 1px var(--colorScheme-outlineVariant), var(--elevation-level2); cursor: pointer; transition: transform var(--motion-fast) var(--motion-ease), box-shadow var(--motion-base) var(--motion-ease); }
+  box-shadow: inset 0 0 0 1px var(--colorScheme-outlineVariant), var(--elevation-level1); cursor: pointer; transition: transform var(--motion-fast) var(--motion-ease), box-shadow var(--motion-base) var(--motion-ease); }
 .mcard:active { transform: scale(.985); }
-@media (hover: hover) { .mcard:hover { box-shadow: inset 0 0 0 1px var(--colorScheme-outlineVariant), var(--elevation-level3); } }
+@media (hover: hover) { .mcard:hover { box-shadow: inset 0 0 0 1px var(--colorScheme-outlineVariant), var(--elevation-level2); } }
 .mcard__top { display: flex; align-items: center; justify-content: space-between; }
 .mcard__name { margin-top: var(--spacing-s16); }
 .mcard__name h3 { font: var(--textTheme-headlineSmall); font-weight: 300; color: var(--colorScheme-onSurface); }
@@ -688,3 +697,10 @@ img.logo { background: var(--colorScheme-surface); outline: 1px solid var(--colo
    masked in so its edge never shows. Its own layer under the nav (z 4) and the Mitra button. */
 .fnav-fade { position: absolute; left: 0; right: 0; bottom: 0; height: 104px; z-index: 4; pointer-events: none; /* light touch: no blur, only the strip behind the pill (Shreya: "a big fade and blur") */
   background: linear-gradient(180deg, rgb(255 255 255 / 0) 0%, color-mix(in srgb, var(--colorScheme-surface) 70%, transparent) 50%, var(--colorScheme-surface) 100%); }
+
+/* Continuity (Shreya, 11 Dec): a done connector blends into the colour of the step it leads to,
+   green → blue into an in-progress step, green → amber into a step that needs you. */
+.tl__row.is-done:has(+ .tl__row .node--progress)::before { background: linear-gradient(180deg, color-mix(in srgb, var(--appColors-success) 55%, var(--colorScheme-surface)), color-mix(in srgb, var(--colorScheme-primary) 55%, var(--colorScheme-surface))); }
+.tl__row.is-done:has(+ .tl__row .node--action)::before { background: linear-gradient(180deg, color-mix(in srgb, var(--appColors-success) 55%, var(--colorScheme-surface)), color-mix(in srgb, var(--appColors-warning) 55%, var(--colorScheme-surface))); }
+.kstep__line.is-done:has(+ .node--progress)::after { background: linear-gradient(90deg, color-mix(in srgb, var(--appColors-success) 55%, var(--colorScheme-surface)), color-mix(in srgb, var(--colorScheme-primary) 55%, var(--colorScheme-surface))); }
+.kstep__line.is-done:has(+ .node--action)::after { background: linear-gradient(90deg, color-mix(in srgb, var(--appColors-success) 55%, var(--colorScheme-surface)), color-mix(in srgb, var(--appColors-warning) 55%, var(--colorScheme-surface))); }

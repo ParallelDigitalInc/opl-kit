@@ -33,6 +33,17 @@ When two sources disagree, the higher one wins. Flag the conflict in LEARNING.md
 ---
 
 ## 2. Standing taste rules (from Shreya's feedback)
+- **Type roles on detail pages (Shreya, 11 Dec: "font size looks massive… we should define it properly").**
+  - Page section title: `headlineSmall` 18 Light (Stack Sans).
+  - Card title: `headlineSmall` 18 Light.
+  - Collapsible row title (accordion header): `bodyMedium` 14 Medium in a 48px row, never `titleMedium` 16.
+  - Row text: `bodyMedium` 14 Regular.
+  - Labels: `bodySmall` 12 Medium, onSurfaceVariant.
+  - Figures: `headlineMedium` 20 Light (hero figure `displayMedium` 30 Light).
+- **Every card is an outlineVariant hairline plus `elevation/level1` (Shreya, 11 Dec).** That covers status, accordion, loan offer, Track, scheme and loan-match cards. Hover lifts to level2. Quick-action tiles keep `shadow/tile`.
+- **No hairline grids inside figure cards.** Spacing separates the figures. Dividers that run edge to edge read sharp.
+- **A note with an icon is a soft tinted panel** (warning / success / primary container, radius 16, 12/16 padding). The icon sits plain at 20px on the first line, with no circle behind it.
+- **Step circles have no rings.** Connector lines run from circle to circle with no gap.
 
 - **Two weights only (Shreya, 9 Dec).** Stack Sans Text is always Light. Manrope is Regular or Medium. No SemiBold or Bold anywhere, buttons and badges included. Show emphasis with size, colour and position, not weight.
 - **Hygiene and logic beat novelty.** Check the micro elements first, then the zoomed-out screen, then decide whether each element earns its place on this page.

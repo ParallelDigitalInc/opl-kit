@@ -260,8 +260,8 @@ const contact = (domain) => acc('Branch details', `
   <div class="irow">${itile('letter')}<span><a href="mailto:ringroad.surat@${domain}">ringroad.surat@${domain}</a></span><button type="button" aria-label="Copy email" data-act="copy" data-what="Email">${icon('copy', 16)}</button></div>`, false);
 const whatsapp = () => `<div class="ccard rowcard"><span class="row gap-12 body-m">${itile('chat-round-dots', 'ok')}Get WhatsApp updates</span>${ui.toggle({ checked: true, attrs: { 'aria-label': 'Get WhatsApp updates', 'data-act': 'wa' } })}</div>`;
 const withdrawBtn = (who) => ui.button({ label: 'Withdraw application', variant: 'ghost', size: 'md', className: 'danger-link', attrs: { 'data-act': 'withdraw', 'data-id': who } });
-const figPanel = (label, value, cells) => `<section class="ccard figcard"><div class="skypanel"><p class="lbl">${label}</p><p class="fig--xl">${value}</p></div>
-  <div class="figgrid">${cells.map(([l, v]) => `<div><p class="lbl">${l}</p><p class="fig">${v}</p></div>`).join('')}</div></section>`;
+const figPanel = (label, value, cells, foot = '') => `<section class="ccard figcard"><div class="skypanel"><p class="lbl">${label}</p><p class="fig--xl">${value}</p></div>
+  <div class="figgrid">${cells.map(([l, v]) => `<div><p class="lbl">${l}</p><p class="fig">${v}</p></div>`).join('')}</div>${foot ? `<div class="figcard__foot">${foot}</div>` : ''}</section>`;
 const offline = () => (S.ui === 'offline' ? `<div class="section">${ui.banner({ tone: 'warning', title: 'You’re offline', body: 'Showing what we had at 9:41 am. We’ll refresh when you’re back online.' })}</div>` : '');
 const errorBlock = (what) => `<div class="state"><span class="state__icon state__icon--err">${icon('danger-circle', 28)}</span><h2>Couldn’t load ${what}</h2><p>Check your connection and try again. Your applications are safe.</p>${btn('Try again', 'retry', { variant: 'secondary' })}</div>`;
 
@@ -483,11 +483,10 @@ SCREENS.citi = () => {
       ${acc('Loan application details', kv([['Application no.', 'LA-2026-12-2231'], ['Applied for', lakh(want('citi', S.asked))], ['Loan type', L.citi.type]]), false)}</div>`;
   } else if (S.citi === 'kfs') {
     content = `<div class="section"><h2 class="section__title">KFS summary</h2>
-      ${figPanel('APR', `${K.apr}%`, [['Loan amount', inr(K.amount)], ['Tenure', `${K.months}<small>months</small>`], ['Interest rate', `${K.rate}%<small>p.a.</small>`], ['Monthly EMI', inr(K.emi)]])}
+      ${figPanel('APR', `${K.apr}%`, [['Loan amount', inr(K.amount)], ['Tenure', `${K.months}<small>months</small>`], ['Interest rate', `${K.rate}%<small>p.a.</small>`], ['Monthly EMI', inr(K.emi)]], ['Floating rate', 'No collateral', '3-day cooling-off'].map((t) => tag([t, ''])).join(''))}
       <section class="ccard"><div class="stack gap-4"><p class="lbl">You repay</p><p class="fig">${inr(K.repay)}</p></div>
         <div class="bar" aria-hidden="true"><span class="c-loan" style="flex:${K.net}"></span><span class="c-int" style="flex:${K.interest};animation-delay:120ms"></span><span class="c-fee" style="flex:${K.fee * 3};animation-delay:200ms"></span></div>
         <div class="legend"><div class="kv"><span><i class="dot c-loan"></i>Final loan amount</span><b>${inr(K.net)}</b></div><div class="kv"><span><i class="dot c-int"></i>Interest</span><b>${inr(K.interest)}</b></div><div class="kv"><span><i class="dot c-fee"></i>Processing fee</span><b>${inr(K.fee)}</b></div></div></section>
-      <div class="row gap-8 wrap">${['Floating rate', 'No collateral', '3-day cooling-off'].map((t) => tag([t, ''])).join('')}</div>
       <div class="note">${itile('info-circle', 'warn')}<span>You can accept the KFS of only one lender this month. Your SIDBI application closes when you accept this one.</span></div></div>`;
   } else if (S.citi === 'verifying') {
     content = `<div class="section">${acc('What to expect', irows([['phone', 'Citi Bank will call you on •••• 6789.'], ['map-point', 'They may visit your unit on Ring Road, Surat.']]))}
