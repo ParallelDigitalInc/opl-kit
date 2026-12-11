@@ -593,8 +593,8 @@ img.logo { background: var(--colorScheme-surface); outline: 1px solid var(--colo
 .hslide__fig { font: var(--textTheme-displayLarge); font-weight: 300; color: var(--colorScheme-onSurface); margin-top: var(--spacing-s4); min-height: 48px; display: grid; place-items: center; }
 .hstack { position: relative; isolation: isolate; width: 289px; height: 104px; margin-top: 28px; opacity: calc(1 - var(--ap) * .75); scale: calc(1 - var(--ap) * .06); will-change: opacity, scale; }
 .hstack__item { position: absolute; left: 0; right: 0; top: 0; transform-origin: 50% 0; transition: transform 680ms var(--motion-ease), opacity 420ms var(--motion-ease); will-change: transform, opacity; }
-.hstack__item[data-pos="front"] { z-index: 3; transform: translateY(30px) translateX(calc(var(--p) * 16px)); }
-.hstack__item[data-pos="back"] { z-index: 2; transform: scale(.806) translateX(calc(var(--p) * 56px)); }
+.hstack__item[data-pos="front"] { z-index: 3; transform: translateY(30px) translateX(calc(var(--p) * 6px)); }
+.hstack__item[data-pos="back"] { z-index: 2; transform: scale(.806) translateX(calc(var(--p) * 18px)); } /* parallax kept subtle (Shreya, 11 Dec) */
 .hstack__item[data-pos="back"] .hcard > * { opacity: .8; } /* back card's content at 80%, as drawn */
 .hstack__item[data-pos="queue"] { z-index: 1; transform: translateY(-8px) scale(.62); opacity: 0; }
 .hstack__item[data-pos="leave"] { z-index: 1; transform: translateY(70px) scale(.94); opacity: 0; } /* tucks down behind the CTA */
