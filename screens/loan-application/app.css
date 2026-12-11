@@ -379,7 +379,6 @@ img.logo { background: var(--colorScheme-surface); outline: 1px solid var(--colo
 .chiprow .chip--amount[aria-pressed="true"] .icon { color: var(--colorScheme-onPrimaryContainer); }
 .device .is-short { color: var(--appColors-onWarningContainer); }
 .kv > span:first-child { white-space: nowrap; }
-.kv__note { margin-top: calc(var(--spacing-s8) * -1); text-align: right; font: var(--textTheme-bodySmall); font-weight: 400; }
 .amt__elig { text-align: center; font: var(--textTheme-bodySmall); font-weight: 400; color: var(--colorScheme-onSurfaceVariant); }
 /* The lender list sits under the slider with the same rows as the confirm step */
 .amt__slide + .lenders { margin-top: var(--spacing-s8); }
