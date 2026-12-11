@@ -404,7 +404,7 @@ img.logo { background: var(--colorScheme-surface); outline: 1px solid var(--colo
 .apply__head .btn--link { align-self: center; }
 /* Confirm step, neater (Shreya: "T&C font weight… info treatment is not giving"). Refs: Zopa (a quiet line with a
    small inline icon), Fidelity and Oportun (consent regular and muted, in a soft panel right above the button). */
-.apply__notes { display: flex; flex-direction: column; gap: var(--spacing-s8); padding: 0 var(--spacing-s4); }
+.apply__notes { display: flex; flex-direction: column; gap: var(--spacing-s10); padding: 0 var(--spacing-s16); } /* on the same 16px column as the lender logos above (was a stray 4px) */
 .apply__note { display: flex; align-items: flex-start; gap: var(--spacing-s8); font: var(--textTheme-bodySmall); font-weight: 400; color: var(--colorScheme-onSurfaceVariant); }
 .apply__note .icon { flex: none; width: 16px; height: 16px; }
 .sheet--apply .sheet__consent { padding: var(--spacing-s12) var(--spacing-s16); border-radius: var(--radius-panel); background: var(--colorScheme-surfaceContainerLow); box-shadow: none; }
