@@ -808,3 +808,35 @@ img.logo { background: var(--colorScheme-surface); outline: 1px solid var(--colo
 .pick__txt > span { font: var(--textTheme-bodySmall); font-weight: 400; color: var(--colorScheme-onSurfaceVariant); }
 .pick__radio { flex: none; width: 20px; height: 20px; border-radius: var(--radius-full); box-shadow: inset 0 0 0 1.5px var(--colorScheme-outline); transition: box-shadow var(--motion-base) var(--motion-ease); }
 .pick__row[aria-checked="true"] .pick__radio { box-shadow: inset 0 0 0 6px var(--colorScheme-primary); }
+
+/* ---------------- Explore listing: your unit vs a new unit (11 Dec, third pass) ----------------
+   Your unit (View all): one compact context row carrying the listing illustration; it opens what the matches are based
+   on. A new unit (Explore now): the chip row, since those answers are meant to be played with. */
+.lctx { display: flex; align-items: center; gap: var(--spacing-s12); width: calc(100% - var(--spacing-s40)); margin: var(--spacing-s16) var(--spacing-s20) 0; padding: var(--spacing-s12) var(--spacing-s12) var(--spacing-s12) var(--spacing-s12);
+  border-radius: var(--radius-card); background: var(--colorScheme-surface); box-shadow: inset 0 0 0 1px var(--colorScheme-outlineVariant), var(--elevation-level1); text-align: left;
+  transition: transform var(--motion-fast) var(--motion-ease), box-shadow var(--motion-base) var(--motion-ease); }
+.lctx:active { transform: scale(.985); }
+@media (hover: hover) { .lctx:hover { box-shadow: inset 0 0 0 1px var(--colorScheme-outlineVariant), var(--elevation-level2); } }
+.lctx__art { --tile: #E4F2F0; flex: none; width: 48px; height: 48px; border-radius: var(--radius-full); display: grid; place-items: center; background: var(--tile); } /* Figma tile mint */
+.lctx__art img { width: 40px; height: auto; }
+.lctx__txt { min-width: 0; flex: 1 1 auto; display: flex; flex-direction: column; gap: var(--spacing-s2); font: var(--textTheme-bodyMedium); font-weight: 400; color: var(--colorScheme-onSurface); }
+.lctx__txt b { font-weight: 500; }
+.lctx__meta { font: var(--textTheme-bodySmall); font-weight: 400; color: var(--colorScheme-onSurfaceVariant); }
+.lctx > .icon { flex: none; color: var(--colorScheme-onSurfaceVariant); }
+.lctx + .lsec { margin-top: var(--spacing-s24); }
+/* Sheet lead and footnote */
+.sheet__lead { font: var(--textTheme-bodyMedium); font-weight: 400; color: var(--colorScheme-onSurfaceVariant); margin-top: calc(-1 * var(--spacing-s4)); }
+.sheet__foot { font: var(--textTheme-bodySmall); font-weight: 400; color: var(--colorScheme-onSurfaceVariant); text-align: center; }
+/* Match basis: info rows with neutral icon tiles */
+.basis { display: flex; flex-direction: column; gap: var(--spacing-s16); }
+.basis__row { display: flex; align-items: center; gap: var(--spacing-s12); }
+.basis__tile { flex: none; width: 40px; height: 40px; border-radius: var(--radius-md); display: grid; place-items: center; background: var(--colorScheme-surfaceContainerLow); color: var(--colorScheme-onSurfaceVariant); }
+.basis__txt { display: flex; flex-direction: column; gap: var(--spacing-s2); min-width: 0; }
+.basis__txt > span { font: var(--textTheme-bodySmall); font-weight: 400; color: var(--colorScheme-onSurfaceVariant); }
+.basis__txt > b { font: var(--textTheme-bodyLarge); font-weight: 400; color: var(--colorScheme-onSurface); }
+/* Refine questions: legend as the question, kit chips as answers */
+.refq { border: 0; padding: 0; margin: 0; display: flex; flex-direction: column; gap: var(--spacing-s12); }
+.refq legend { padding: 0; margin-bottom: var(--spacing-s12); font: var(--textTheme-bodyLarge); font-weight: 400; color: var(--colorScheme-onSurface); }
+.refq legend span { color: var(--colorScheme-onSurfaceVariant); }
+.refq__opts { display: flex; flex-wrap: wrap; gap: var(--spacing-s8); }
+.refq + .refq, .sheet__lead + .refq { margin-top: var(--spacing-s8); } /* 24 between questions, as the Figma */

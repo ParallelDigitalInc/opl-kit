@@ -143,6 +143,8 @@ const PRESETS = {
   // One GST registration: the state is plain text, there is nothing to pick (Shreya, 11 Dec)
   'sub-single': () => { S.subFilter = null; S.subCounted = false; S.subSeen = new Set(); S.singleGst = true; S.subState = 'Gujarat'; return ['subsidies', null]; },
   'sub-list': () => { S.listFor = null; S.listFilter = null; },
+  'sub-list-new': () => { S.listFor = { state: 'Maharashtra', sector: 'Manufacturing', activity: 'Textiles', size: 'Medium', mine: false }; S.listFilter = null; return ['sub-list', null]; },
+  'sub-refine-sheet': () => { S.refDraft = { invest: 'Yes', into: ['Machinery', 'New building'], loan: 'Planning one' }; return ['subsidies', 'subRefine']; },
   'sub-units': () => { S.subCounted = false; S.singleGst = false; S.statePick = S.subState || 'Gujarat'; return ['subsidies', 'subState']; },
   'sub-explore-sheet': () => { S.exploreDraft = null; return ['subsidies', 'subExplore']; },
   home: () => { S.homeSlide = 0; S.homeEntered = false; S.homeNudged = false; },
@@ -683,7 +685,9 @@ const CRIT = {
 };
 // Stand-in matching rules until OPL shares the eligibility data: textile policies need a textile unit, PMEGP is for
 // micro units, the technology and certification schemes are for manufacturers.
-const fits = (x, f) => !((/Textile/.test(x.name) && f.activity !== 'Textiles') || (x.id === 'pmegp' && f.size !== 'Micro') || (['zed', 'clcss', 'ramp'].includes(x.id) && f.sector !== 'Manufacturing'));
+const refOut = (x) => { const r = S.refine; if (!r) return false; // refine answers narrow the list (stand-in rules, 11 Dec)
+  return (x.id === 'clcss' && r.loan === 'No') || (x.id === 'gsolar' && !(r.into || []).includes('Solar or energy saving')) || (x.id === 'ramp' && r.invest === 'Yes' && !(r.into || []).includes('Technology upgrade')); };
+const fits = (x, f) => !(f.mine && refOut(x)) && !((/Textile/.test(x.name) && f.activity !== 'Textiles') || (x.id === 'pmegp' && f.size !== 'Micro') || (['zed', 'clcss', 'ramp'].includes(x.id) && f.sector !== 'Manufacturing'));
 const showN = (f) => { const n = matchFor(f).all.length; return n ? `Show ${n} ${n === 1 ? 'subsidy' : 'subsidies'}` : 'No subsidies match'; };
 const matchFor = (f) => { const all = allFor(f.state).filter((x) => fits(x, f));
   const st = all.find((x) => x.key && x.gov.startsWith('State')) || all.find((x) => x.gov.startsWith('State'));
@@ -722,7 +726,7 @@ SCREENS.subsidies = () => {
       </div>
       <div class="picks sub-picks ${S.subFiltered ? 'is-filtered' : ''}">${loading ? subCardSk() + subCardSk() : SUB.schemes.map((x, i) => subCard(x, i)).join('')}</div>
       <div class="section">
-        <div class="sub-refine sub-reveal ${S.subSeen.has('refine') ? 'is-in' : ''}" data-reveal="refine"><div class="sub-refine__text"><h3>Refine your matches</h3><p>Answer a few questions to get more accurate subsidy matches</p>${btn('Try now', 'sub-refine', { size: 'sm', variant: 'secondary', iconRight: 'alt-arrow-right' })}</div><img class="sub-refine__art" src="img/sub/refine.png" alt=""></div>
+        <div class="sub-refine sub-reveal ${S.subSeen.has('refine') ? 'is-in' : ''}" data-reveal="refine"><div class="sub-refine__text"><h3>${S.refine ? 'Matched to your plans' : 'Refine your matches'}</h3><p>${S.refine ? 'Your answers narrow these schemes. Change them any time.' : 'Answer a few questions to get more accurate subsidy matches'}</p>${btn(S.refine ? 'Edit answers' : 'Try now', 'sub-refine', { size: 'sm', variant: 'secondary', iconRight: 'alt-arrow-right' })}</div><img class="sub-refine__art" src="img/sub/refine.png" alt=""></div>
       </div>
       <footer class="sub-foot sub-reveal ${S.subSeen.has('explore') ? 'is-in' : ''}" data-reveal="explore">
         <h3>Planning a new unit in another state, or a new product line?</h3>
@@ -743,9 +747,14 @@ SCREENS.subsidies = () => {
 /* Explore listing (team Figma "Explore subsidies" 596:10301): the summary of what the list is for, the count, key
    schemes as photo cards, then other schemes as compact rows (lighter than eight photo cards, and it scales), with
    Central / State filters. Reached from View all, the benefit chips, and the Explore sheet's Find subsidies. */
-const LIST_DEFAULT = () => ({ state: S.subState || 'Gujarat', sector: 'Manufacturing', activity: 'Textiles', size: 'Medium' });
+const LIST_DEFAULT = () => ({ state: S.subState || 'Gujarat', sector: 'Manufacturing', activity: 'Textiles', size: 'Medium', mine: true });
+const UNIT_CITY = { Gujarat: 'Surat', Maharashtra: 'Pune', Rajasthan: 'Jaipur' }; // from the GST registration address
+const isMyUnit = (f) => { const d = LIST_DEFAULT(); return ['state', 'sector', 'activity', 'size'].every((k) => f[k] === d[k]); };
 const orow = (x, i = 0) => `<article class="orow" style="--i:${i}" role="button" tabindex="0" data-act="sub-scheme" data-id="${x.id}" aria-label="${x.name}, assistance up to ${crore(x.upto)}">
     ${schemeLogo(x, 'orow__logo')}<div class="orow__txt"><h3>${x.name}</h3><p>${x.gov.replace(' Government', '')} · up to ${crore(x.upto)}</p></div>${icon('alt-arrow-right', 20)}</article>`;
+const refineCard = () => S.refine
+  ? `<div class="sub-refine is-in"><div class="sub-refine__text"><h3>Matched to your plans</h3><p>Your answers narrow these schemes. Change them any time.</p>${btn('Edit answers', 'sub-refine', { size: 'sm', variant: 'secondary', iconRight: 'alt-arrow-right' })}</div><img class="sub-refine__art" src="img/sub/refine.png" alt=""></div>`
+  : `<div class="sub-refine is-in"><div class="sub-refine__text"><h3>Refine your matches</h3><p>Answer a few questions to get more accurate subsidy matches</p>${btn('Try now', 'sub-refine', { size: 'sm', variant: 'secondary', iconRight: 'alt-arrow-right' })}</div><img class="sub-refine__art" src="img/sub/refine.png" alt=""></div>`;
 SCREENS['sub-list'] = () => {
   const f = S.listFor || LIST_DEFAULT(); const { all, keys, others } = matchFor(f);
   const shown = others.filter((x) => !S.listFilter || x.gov.startsWith(S.listFilter));
@@ -753,7 +762,10 @@ SCREENS['sub-list'] = () => {
   let main;
   if (S.ui === 'error') main = subError();
   else main = `
-      <div class="crow" role="group" aria-label="Showing subsidies for"><button type="button" class="chip cpill cpill--all" data-act="crit-all" aria-label="Edit all four answers">${icon('tuning-2', 18)}</button>${['state', 'sector', 'activity', 'size'].map((k) => `<button type="button" class="chip cpill ${ch && ch.includes(k) ? 'is-changed' : ''}" data-act="crit" data-id="${k}" aria-label="${CRIT[k].label}: ${f[k]}. Change"><span>${f[k]}</span>${icon('alt-arrow-down', 16)}</button>`).join('')}</div>
+      ${f.mine ? `<button type="button" class="lctx" data-act="sub-basis" aria-label="${isMyUnit(f) ? 'Based on your unit' : 'Showing subsidies for'} in ${f.state}, ${f.activity}, ${f.size}. See what your matches are based on">
+        <span class="lctx__art"><img src="img/sub/listing-unit.png" alt=""></span>
+        <span class="lctx__txt"><span>${isMyUnit(f) ? 'Based on your unit in' : 'Showing subsidies for'} <b>${isMyUnit(f) && UNIT_CITY[f.state] ? `${UNIT_CITY[f.state]}, ` : ''}${f.state}</b></span><span class="lctx__meta">${f.activity} · ${f.size} enterprise</span></span>${icon('alt-arrow-right', 20)}
+      </button>` : `<div class="crow" role="group" aria-label="Showing subsidies for"><button type="button" class="chip cpill cpill--all" data-act="crit-all" aria-label="Edit all four answers">${icon('tuning-2', 18)}</button>${['state', 'sector', 'activity', 'size'].map((k) => `<button type="button" class="chip cpill ${ch && ch.includes(k) ? 'is-changed' : ''}" data-act="crit" data-id="${k}" aria-label="${CRIT[k].label}: ${f[k]}. Change"><span>${f[k]}</span>${icon('alt-arrow-down', 16)}</button>`).join('')}</div>`}
       <div class="section lsec"><h2 class="section__title ${ch ? 'is-changed' : ''}" aria-live="polite">${loading ? sk('160px', 20) : all.length ? `${all.length} subsidies found` : 'No subsidies found'}</h2>
         ${all.length ? `<p class="lsec__lbl">Key schemes (${keys.length})</p>
         <div class="lkeys ${ch ? 'is-filtered' : ''}">${loading ? subCardSk() : keys.map((x, i) => subCard(x, i)).join('')}</div>` : `<p class="lrows__empty">Nothing matches this combination yet. Try another activity or enterprise size.</p>`}
@@ -761,7 +773,8 @@ SCREENS['sub-list'] = () => {
       ${others.length ? `<div class="section lsec"><p class="lsec__lbl">Other schemes (${others.length})</p>
         <div class="chiprow" aria-label="Filter other schemes">${['Central', 'State'].map((t) => ui.chip({ label: t, selected: S.listFilter === t, attrs: { 'data-act': 'list-filter', 'data-id': t, 'data-static': '' } })).join('')}</div>
         <div class="lrows ${S.listFiltered || ch ? 'is-filtered' : ''}">${shown.length ? shown.map((x, i) => orow(x, i)).join('') : `<p class="lrows__empty">No ${(S.listFilter || '').toLowerCase()} schemes for this unit yet.</p>`}</div>
-      </div>` : ''}`;
+      </div>` : ''}
+      ${f.mine ? `<div class="section lsec">${refineCard()}</div>` : ''}`;
   return `
   <section class="screen sub lst ${S.back ? 'is-back' : ''}">
     ${sky('soft')}${status()}
@@ -776,6 +789,29 @@ SHEETS.subExplore = () => { const f = S.exploreDraft || (S.exploreDraft = { stat
   return `<div class="sheet__grab"></div><div class="sheet__head"><h2 class="sheet__title sheet__title--sm">Explore subsidies for a new unit</h2>${ui.iconButton({ name: 'close', label: 'Close', attrs: { 'data-act': 'close-sheet' } })}</div>
   <div class="prefill">${['state', 'sector', 'activity', 'size'].map((k) => `<button type="button" class="prefill__row" data-act="crit" data-id="${k}" data-for="explore"><span>${CRIT[k].label}</span><b>${f[k]}</b>${icon('alt-arrow-right', 18)}</button>`).join('')}</div>
   ${btn(showN(f), 'sub-find', { disabled: !matchFor(f).all.length })}`; };
+/* What your matches are based on (team Figma 678:4759): the four facts, where they come from, and Edit details. Info rows
+   with neutral icon tiles; editing changes the matches only, never the business profile. */
+SHEETS.subBasis = () => { const f = S.listFor || LIST_DEFAULT(); const mine = isMyUnit(f);
+  const rows = [['map-point', 'Unit location', `${mine && UNIT_CITY[f.state] ? `${UNIT_CITY[f.state]}, ` : ''}${f.state}`], ['buildings', 'Sector', f.sector], ['layers-minimalistic', 'Activity', f.activity === 'Textiles' && mine ? 'Textiles · garments and apparel' : f.activity], ['users-group-rounded', 'Enterprise size', f.size]];
+  return `<div class="sheet__grab"></div><div class="sheet__head"><h2 class="sheet__title sheet__title--sm">What your matches are based on</h2>${ui.iconButton({ name: 'close', label: 'Close', attrs: { 'data-act': 'close-sheet' } })}</div>
+  <p class="sheet__lead">${mine ? 'Taken from your business profile and GST records. Change any of these and your matches update.' : 'You’ve changed these from your business profile. Your matches follow these answers.'}</p>
+  <div class="basis">${rows.map(([ic, l, v]) => `<div class="basis__row"><span class="basis__tile">${icon(ic, 20)}</span><span class="basis__txt"><span>${l}</span><b>${v}</b></span></div>`).join('')}</div>
+  <div class="stack gap-8">${btn('Edit details', 'crit-all')}${mine ? '' : btn('Go back to my unit', 'basis-reset', { variant: 'secondary' })}</div>
+  <p class="sheet__foot">Editing here changes your matches only. Your business profile stays as it is.</p>`; };
+
+/* Refine your matches (team Figma 678:4983): three quick questions as chips. The second only shows once you say you're
+   investing (progressive, so it reads as three, not four). Answers narrow the list; they never touch the profile. */
+const REF_Q = { invest: ['Yes', 'No', 'Not sure'], into: ['Machinery', 'New building', 'Technology upgrade', 'Solar or energy saving', 'Hiring'], loan: ['Have one', 'Planning one', 'No'] };
+SHEETS.subRefine = () => { const r = S.refDraft; const on = (q, v) => (q === 'into' ? r.into.includes(v) : r[q] === v);
+  const group = (q, label, hint = '') => `<fieldset class="refq"><legend>${label}${hint ? ` <span>${hint}</span>` : ''}</legend><div class="refq__opts">${REF_Q[q].map((v) => ui.chip({ label: v, selected: on(q, v), attrs: { 'data-act': 'ref-pick', 'data-q': q, 'data-id': v, 'data-static': '' } })).join('')}</div></fieldset>`;
+  return `<div class="sheet__grab"></div><div class="sheet__head"><h2 class="sheet__title sheet__title--sm">Refine your matches</h2>${ui.iconButton({ name: 'close', label: 'Close', attrs: { 'data-act': 'close-sheet' } })}</div>
+  <p class="sheet__lead">Three quick questions. Your answers only change which schemes we show you.</p>
+  ${group('invest', 'Are you planning new investment in the next 12 months?')}
+  ${r.invest === 'Yes' ? group('into', 'What will it go into?', 'Pick all that apply') : ''}
+  ${group('loan', 'Do you have a term loan, or plan to take one?')}
+  ${btn('Show my matches', 'ref-apply', { disabled: !r.invest || !r.loan })}
+  <p class="sheet__foot">You can change these answers any time from Explore subsidies.</p>`; };
+
 /* Edit all four at once (11 Dec, from OpenTable / TheFork / Vinted): the leading sliders chip opens the answers as
    prefilled rows; each row opens its question and comes back here. Nothing applies until the button, which shows the
    live count (Woolworths / Thrive Market), so an empty result shows before it is applied. */
@@ -1015,7 +1051,8 @@ function subAfter() {
 // Presenter panel: mark the step on screen (the jump list follows the flow, not only the last link clicked).
 function currentJump() {
   if (S.route === 'offers') return S.sheet === 'amount' ? 'amount' : S.need ? 'your-amount' : 'offers';
-  if (S.route === 'subsidies') return S.sheet === 'subState' ? 'sub-units' : S.sheet === 'subExplore' ? 'sub-explore-sheet' : S.singleGst ? 'sub-single' : 'subsidies';
+  if (S.route === 'sub-list') return S.listFor && !S.listFor.mine ? 'sub-list-new' : 'sub-list';
+  if (S.route === 'subsidies') return S.sheet === 'subRefine' ? 'sub-refine-sheet' : S.sheet === 'subState' ? 'sub-units' : S.sheet === 'subExplore' ? 'sub-explore-sheet' : S.singleGst ? 'sub-single' : 'subsidies';
   if (S.route === 'citi') return { kfs: 'kfs', verifying: 'verifying', sanctioned: 'sanctioned', disbursing: 'disbursal', disbursed: 'disbursal' }[S.citi] || 'track';
   if (['nesl', 'nesl-handoff', 'confirming'].includes(S.route)) return 'nesl';
   if (S.route === 'track') return sending() ? 'sending' : 'track';
@@ -1155,15 +1192,25 @@ app.addEventListener('click', (e) => {
     case 'sub-exit': if (stack.includes('home')) back(); else go('home'); break;
     case 'sub-filter': S.subFilter = S.subFilter === id ? null : id; S.subFiltered = true; render(false); S.subFiltered = false; break;
     case 'sub-retry': S.ui = 'loading'; render(false); setTimeout(() => { S.ui = 'default'; render(false); }, 900); break;
-    case 'sub-scheme': case 'sub-refine':
-      toast({ 'sub-scheme': 'Scheme detail is the next screen in the build', 'sub-refine': 'Refine your matches comes with the sheets' }[act]); break;
-    case 'sub-all': case 'sub-benefit': S.listFor = LIST_DEFAULT(); S.listFilter = null; go('sub-list'); break;
+    case 'sub-scheme': toast('Scheme detail is the next screen in the build'); break;
+    case 'sub-refine': S.refDraft = S.refine ? { ...S.refine, into: [...S.refine.into] } : { invest: null, into: [], loan: null }; openSheet('subRefine'); break;
+    case 'ref-pick': { const q = el.dataset.q; const d = S.refDraft;
+      if (q === 'into') d.into = d.into.includes(id) ? d.into.filter((v) => v !== id) : [...d.into, id]; else d[q] = id;
+      if (q === 'invest' && id !== 'Yes') d.into = []; render(false); break; }
+    case 'ref-apply': { const d = S.refDraft; const before = matchFor(S.listFor || LIST_DEFAULT()).all.length;
+      closeSheet(() => { S.refine = { ...d }; if (!S.listFor || !S.listFor.mine) S.listFor = LIST_DEFAULT(); S.listMode = 'mine';
+        const after = matchFor(S.listFor).all.length; S.critChanged = ['refine'];
+        if (S.route === 'sub-list') render(false); else go('sub-list');
+        toast(after === before ? 'Matched to your plans' : `Matched to your plans · ${after} schemes`); }); break; }
+    case 'sub-basis': openSheet('subBasis'); break;
+    case 'basis-reset': closeSheet(() => { S.listFor = LIST_DEFAULT(); S.critChanged = ['state', 'sector', 'activity', 'size']; render(false); }); break;
+    case 'sub-all': case 'sub-benefit': S.listFor = LIST_DEFAULT(); S.listFilter = null; go('sub-list'); break; // your unit
     case 'sub-explore': S.exploreDraft = S.route === 'sub-list' && S.listFor ? { ...S.listFor } : null; openSheet('subExplore'); break;
     case 'sub-find': { const d = S.exploreDraft || { state: 'Maharashtra', sector: 'Manufacturing', activity: 'Textiles', size: 'Medium' };
-      closeSheet(() => { S.listFor = { ...d }; S.listFilter = null; if (S.route === 'sub-list') render(); else go('sub-list'); }); break; }
+      closeSheet(() => { S.listFor = { ...d, mine: false }; S.listFilter = null; if (S.route === 'sub-list') render(); else go('sub-list'); }); break; }
     case 'crit': S.critKey = id; S.critFor = el.dataset.for || 'list'; if (S.critFor === 'list' && !S.listFor) S.listFor = LIST_DEFAULT(); openSheet('subCrit'); break;
     case 'crit-back': openSheet(S.critFor === 'all' ? 'subCritAll' : 'subExplore'); break;
-    case 'crit-all': if (!S.listFor) S.listFor = LIST_DEFAULT(); S.allDraft = { ...S.listFor }; openSheet('subCritAll'); break;
+    case 'crit-all': if (!S.listFor) S.listFor = LIST_DEFAULT(); S.allDraft = { ...S.listFor }; openSheet('subCritAll'); break; // from the chip row or from Edit details
     case 'crit-apply': { const was = S.listFor; const d = { ...S.allDraft }; const moved = Object.keys(d).filter((k) => d[k] !== was[k]);
       closeSheet(() => { if (moved.length) { S.listFor = d; S.listFilter = null; S.critChanged = moved; render(false); } }); break; }
     case 'crit-pick': { const k = S.critKey; el.setAttribute('aria-checked', 'true'); app.querySelectorAll('.pick__row[aria-checked="true"]').forEach((r) => { if (r !== el) r.setAttribute('aria-checked', 'false'); });
