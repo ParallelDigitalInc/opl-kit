@@ -697,11 +697,15 @@ SCREENS.subsidies = () => {
    It's the root: Explore loans → Loan offers, Explore subsidies → Subsidies home, the nav's Overview comes back here. */
 const HOME_QUICK = [['round-graph', 'CMR score', 'home-cmr'], ['hand-money', 'Track loans', 'home-track'], ['bill-list', 'Debt snapshot', 'home-soon'], ['chart-2', 'View EMIs', 'home-soon']];
 const HOME_LOANS = ['citi', 'sidbi', 'bob'];
+// Hero preview cards take a light tint and a fading edge from each logo, as drawn (BoB orange, Citi blue)
+const tint = (top, edge) => `--hc-top:${top};--hc-edge:${edge}`;
+const HCARD_TINT = { bob: tint('#FEEEE7', '#F26522'), citi: tint('#E3EEFD', '#7FB2F6'), sidbi: tint('#E4EEF9', '#7BA7DA'), sbi: tint('#E3F0FB', '#5FA8E3'), axis: tint('#FBE8EE', '#D9839F'),
+  textile: tint('#EDF2F6', '#9DB0C4'), lean: tint('#FFF1E5', '#F0A35E'), zed: tint('#EAF4EE', '#7FBF98') };
 const homeSlides = () => [
   { key: 'loans', lbl: 'Get a loan up to', amt: Math.max(...ALL.map((i) => L[i].upto)), cta: 'Explore loans', act: 'home-loans',
-    cards: ['citi', 'bob'].map((id) => `<div class="hcard hcard--${id}">${logo(id, id === 'bob' ? 'lg' : 'sm')}<div class="hcard__txt"><b>${L[id].name}</b><span>${L[id].type}</span></div></div>`) },
+    cards: ['bob', 'citi', 'sidbi', 'sbi', 'axis'].map((id) => `<div class="hcard" style="${HCARD_TINT[id]}">${logo(id)}<div class="hcard__txt"><b>${L[id].name}</b><span>${L[id].type} · up to ${lakh(L[id].upto)}</span></div></div>`) },
   { key: 'subsidies', lbl: 'Get assistance up to', amt: subTotal(), cta: 'Explore subsidies', act: 'home-subsidies',
-    cards: ['lean', 'textile'].map((id) => { const x = SUB.schemes.find((v) => v.id === id); return `<div class="hcard hcard--sub"><img class="logo logo--${id === 'textile' ? 'lg' : 'sm'}" src="img/sub/${x.logo}" alt=""><div class="hcard__txt"><b>${x.name}</b><span>Up to ${crore(x.upto)}</span></div></div>`; }) },
+    cards: ['textile', 'lean', 'zed'].map((id) => { const x = SUB.schemes.find((v) => v.id === id); return `<div class="hcard" style="${HCARD_TINT[id]}"><img class="logo" src="img/sub/${x.logo}" alt=""><div class="hcard__txt"><b>${x.name}</b><span>${x.gov} · up to ${crore(x.upto)}</span></div></div>`; }) },
 ];
 const homeFig = (n) => (n >= 1e7 ? crore(n) : `₹${+(n / 1e5).toFixed(2)} Lakh`);
 const homeLoanCard = (id, i) => `<article class="mcard" style="--i:${i}" role="button" tabindex="0" data-act="home-loan" data-id="${id}" aria-label="${L[id].name}, loan up to ${lakh(L[id].upto)} at ${L[id].rate.toFixed(2)}%">
@@ -778,7 +782,9 @@ function homeAfter(fresh) {
       const items = [...box.children]; const order = S.homeStack[key] || items.map((_, j) => j);
       const leaving = items[order[0]]; leaving.dataset.pos = 'leave'; order.push(order.shift()); S.homeStack[key] = order;
       items[order[0]].dataset.pos = 'front';
-      setTimeout(() => { leaving.classList.add('is-instant'); leaving.dataset.pos = 'queue'; void leaving.offsetWidth; leaving.classList.remove('is-instant'); leaving.dataset.pos = 'back'; }, 700); // the old front re-enters as the back card
+      if (items.length > 2) items[order[1]].dataset.pos = 'back'; // the next lender rises in behind
+      setTimeout(() => { leaving.classList.add('is-instant'); leaving.dataset.pos = 'queue'; void leaving.offsetWidth; leaving.classList.remove('is-instant');
+        if (items.length === 2) leaving.dataset.pos = 'back'; }, 700); // with two, the old front re-enters as the back card
       later(tick, 3200);
     };
     later(tick, fresh ? 3400 : 3200);
