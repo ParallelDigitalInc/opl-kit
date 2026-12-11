@@ -684,6 +684,7 @@ const CRIT = {
 // Stand-in matching rules until OPL shares the eligibility data: textile policies need a textile unit, PMEGP is for
 // micro units, the technology and certification schemes are for manufacturers.
 const fits = (x, f) => !((/Textile/.test(x.name) && f.activity !== 'Textiles') || (x.id === 'pmegp' && f.size !== 'Micro') || (['zed', 'clcss', 'ramp'].includes(x.id) && f.sector !== 'Manufacturing'));
+const showN = (f) => { const n = matchFor(f).all.length; return n ? `Show ${n} ${n === 1 ? 'subsidy' : 'subsidies'}` : 'No subsidies match'; };
 const matchFor = (f) => { const all = allFor(f.state).filter((x) => fits(x, f));
   const st = all.find((x) => x.key && x.gov.startsWith('State')) || all.find((x) => x.gov.startsWith('State'));
   const keys = [all.find((x) => x.id === 'lean'), st, all.find((x) => x.id === 'zed')].filter(Boolean);
@@ -697,7 +698,7 @@ const schemeLogo = (x, cls) => (x.logo ? `<img class="${cls}" src="img/sub/${x.l
 const crore = (n) => (n >= 1e7 ? `₹${+(n / 1e7).toFixed(2)} Crore` : lakh(n));
 const subTotal = () => SUB.schemes.reduce((a, s) => a + s.upto, 0); // the hero is the sum of what's beneath it (ruled 9 Dec)
 const subCard = (s, i = 0) => `<article class="scard" style="--i:${i}" role="button" tabindex="0" data-act="sub-scheme" data-id="${s.id}" aria-label="${s.name}, assistance up to ${crore(s.upto)}">
-    <div class="scard__media"><img class="scard__photo ${s.mirror ? 'is-mirror' : ''}" src="img/sub/${s.photo}" alt=""><span class="scard__gov">${s.gov}</span></div>
+    <div class="scard__media"><img class="scard__photo ${s.mirror || !s.photo ? 'is-mirror' : ''}" src="img/sub/${s.photo || (s.gov.startsWith('State') ? 'photo-textile.jpg' : 'photo-lean.jpg')}" alt=""><span class="scard__gov">${s.gov}</span></div>
     <div class="scard__body">${schemeLogo(s, 'scard__logo')}<h3 class="scard__name">${s.name}</h3></div>
     <div class="scard__foot"><div><p class="scard__lbl">Assistance up to</p><p class="scard__fig">${crore(s.upto)}</p></div><span class="scard__go" aria-hidden="true">${icon('alt-arrow-right', 20)}</span></div>
   </article>`;
@@ -752,7 +753,7 @@ SCREENS['sub-list'] = () => {
   let main;
   if (S.ui === 'error') main = subError();
   else main = `
-      <div class="crow" role="group" aria-label="Showing subsidies for">${['state', 'sector', 'activity', 'size'].map((k) => `<button type="button" class="chip cpill ${ch === k ? 'is-changed' : ''}" data-act="crit" data-id="${k}" aria-label="${CRIT[k].label}: ${f[k]}. Change"><span>${f[k]}</span>${icon('alt-arrow-down', 16)}</button>`).join('')}</div>
+      <div class="crow" role="group" aria-label="Showing subsidies for"><button type="button" class="chip cpill cpill--all" data-act="crit-all" aria-label="Edit all four answers">${icon('tuning-2', 18)}</button>${['state', 'sector', 'activity', 'size'].map((k) => `<button type="button" class="chip cpill ${ch && ch.includes(k) ? 'is-changed' : ''}" data-act="crit" data-id="${k}" aria-label="${CRIT[k].label}: ${f[k]}. Change"><span>${f[k]}</span>${icon('alt-arrow-down', 16)}</button>`).join('')}</div>
       <div class="section lsec"><h2 class="section__title ${ch ? 'is-changed' : ''}" aria-live="polite">${loading ? sk('160px', 20) : all.length ? `${all.length} subsidies found` : 'No subsidies found'}</h2>
         ${all.length ? `<p class="lsec__lbl">Key schemes (${keys.length})</p>
         <div class="lkeys ${ch ? 'is-filtered' : ''}">${loading ? subCardSk() : keys.map((x, i) => subCard(x, i)).join('')}</div>` : `<p class="lrows__empty">Nothing matches this combination yet. Try another activity or enterprise size.</p>`}
@@ -774,10 +775,18 @@ SCREENS['sub-list'] = () => {
 SHEETS.subExplore = () => { const f = S.exploreDraft || (S.exploreDraft = { state: 'Maharashtra', sector: 'Manufacturing', activity: 'Textiles', size: 'Medium' });
   return `<div class="sheet__grab"></div><div class="sheet__head"><h2 class="sheet__title sheet__title--sm">Explore subsidies for a new unit</h2>${ui.iconButton({ name: 'close', label: 'Close', attrs: { 'data-act': 'close-sheet' } })}</div>
   <div class="prefill">${['state', 'sector', 'activity', 'size'].map((k) => `<button type="button" class="prefill__row" data-act="crit" data-id="${k}" data-for="explore"><span>${CRIT[k].label}</span><b>${f[k]}</b>${icon('alt-arrow-right', 18)}</button>`).join('')}</div>
-  ${btn('Find subsidies', 'sub-find', { iconRight: 'alt-arrow-right' })}`; };
+  ${btn(showN(f), 'sub-find', { disabled: !matchFor(f).all.length })}`; };
+/* Edit all four at once (11 Dec, from OpenTable / TheFork / Vinted): the leading sliders chip opens the answers as
+   prefilled rows; each row opens its question and comes back here. Nothing applies until the button, which shows the
+   live count (Woolworths / Thrive Market), so an empty result shows before it is applied. */
+SHEETS.subCritAll = () => { const f = S.allDraft;
+  return `<div class="sheet__grab"></div><div class="sheet__head"><h2 class="sheet__title sheet__title--sm">What should we match subsidies to?</h2>${ui.iconButton({ name: 'close', label: 'Close', attrs: { 'data-act': 'close-sheet' } })}</div>
+  <div class="prefill">${['state', 'sector', 'activity', 'size'].map((k) => `<button type="button" class="prefill__row" data-act="crit" data-id="${k}" data-for="all"><span>${CRIT[k].label}</span><b>${f[k]}</b>${icon('alt-arrow-right', 18)}</button>`).join('')}</div>
+  ${btn(showN(f), 'crit-apply', { disabled: !matchFor(f).all.length })}`; };
+
 /* One criterion, one question. State lists the GST registrations first (most likely answers), then every state
    and UT with a search field, since 36 rows is too many to scan. */
-SHEETS.subCrit = () => { const k = S.critKey; const c = CRIT[k]; const src = S.critFor === 'explore' ? S.exploreDraft : (S.listFor || LIST_DEFAULT()); const cur = src[k];
+SHEETS.subCrit = () => { const k = S.critKey; const c = CRIT[k]; const src = S.critFor === 'explore' ? S.exploreDraft : S.critFor === 'all' ? S.allDraft : (S.listFor || LIST_DEFAULT()); const cur = src[k];
   const row = (v, sub = '') => `<button type="button" class="pick__row" role="radio" aria-checked="${v === cur}" data-act="crit-pick" data-id="${v}" data-name="${v.toLowerCase()}"><span class="pick__txt"><b>${v}</b>${sub ? `<span>${sub}</span>` : ''}</span><span class="pick__radio" aria-hidden="true"></span></button>`;
   let body;
   if (k === 'state') { const gst = S.singleGst ? ['Gujarat'] : Object.keys(STATES);
@@ -787,7 +796,7 @@ SHEETS.subCrit = () => { const k = S.critKey; const c = CRIT[k]; const src = S.c
       <p class="pick__grp" data-grp>All states and UTs</p>${IN_STATES.filter((n) => !gst.includes(n)).map((n) => row(n)).join('')}
       <p class="lrows__empty" data-none hidden>No state or UT by that name.</p></div>`; }
   else body = `<div class="pick" role="radiogroup" aria-label="${c.q}">${c.opts.map(([v, sub]) => row(v, sub)).join('')}</div>`;
-  return `<div class="sheet__grab"></div><div class="sheet__head"><h2 class="sheet__title sheet__title--sm">${c.q}</h2>${ui.iconButton({ name: 'close', label: 'Close', attrs: { 'data-act': S.critFor === 'explore' ? 'crit-back' : 'close-sheet' } })}</div>${body}`; };
+  return `<div class="sheet__grab"></div><div class="sheet__head"><h2 class="sheet__title sheet__title--sm">${c.q}</h2>${ui.iconButton({ name: 'close', label: 'Close', attrs: { 'data-act': S.critFor === 'list' ? 'close-sheet' : 'crit-back' } })}</div>${body}`; };
 app.addEventListener('input', (e) => { // state search filters rows in place, so typing never loses focus
   if (!e.target.closest('.csearch')) return; const q = e.target.value.trim().toLowerCase(); const list = app.querySelector('.pick--tall'); let n = 0;
   list.querySelectorAll('.pick__row').forEach((r) => { const on = !q || r.dataset.name.includes(q); r.hidden = !on; n += on; });
@@ -1153,11 +1162,15 @@ app.addEventListener('click', (e) => {
     case 'sub-find': { const d = S.exploreDraft || { state: 'Maharashtra', sector: 'Manufacturing', activity: 'Textiles', size: 'Medium' };
       closeSheet(() => { S.listFor = { ...d }; S.listFilter = null; if (S.route === 'sub-list') render(); else go('sub-list'); }); break; }
     case 'crit': S.critKey = id; S.critFor = el.dataset.for || 'list'; if (S.critFor === 'list' && !S.listFor) S.listFor = LIST_DEFAULT(); openSheet('subCrit'); break;
-    case 'crit-back': openSheet('subExplore'); break;
+    case 'crit-back': openSheet(S.critFor === 'all' ? 'subCritAll' : 'subExplore'); break;
+    case 'crit-all': if (!S.listFor) S.listFor = LIST_DEFAULT(); S.allDraft = { ...S.listFor }; openSheet('subCritAll'); break;
+    case 'crit-apply': { const was = S.listFor; const d = { ...S.allDraft }; const moved = Object.keys(d).filter((k) => d[k] !== was[k]);
+      closeSheet(() => { if (moved.length) { S.listFor = d; S.listFilter = null; S.critChanged = moved; render(false); } }); break; }
     case 'crit-pick': { const k = S.critKey; el.setAttribute('aria-checked', 'true'); app.querySelectorAll('.pick__row[aria-checked="true"]').forEach((r) => { if (r !== el) r.setAttribute('aria-checked', 'false'); });
       setTimeout(() => { // let the radio fill land before the sheet goes
         if (S.critFor === 'explore') { S.exploreDraft[k] = id; openSheet('subExplore'); return; }
-        const was = S.listFor[k]; closeSheet(() => { if (id !== was) { S.listFor = { ...S.listFor, [k]: id }; S.listFilter = null; S.critChanged = k; render(false); } }); }, 180); break; }
+        if (S.critFor === 'all') { S.allDraft[k] = id; openSheet('subCritAll'); return; }
+        const was = S.listFor[k]; closeSheet(() => { if (id !== was) { S.listFor = { ...S.listFor, [k]: id }; S.listFilter = null; S.critChanged = [k]; render(false); } }); }, 180); break; }
     case 'sub-loc': S.statePick = S.subState || 'Gujarat'; openSheet('subState'); break;
     case 'state-pick': S.statePick = id; render(false); break;
     case 'state-apply': { const st = S.statePick; const was = S.subState || 'Gujarat';

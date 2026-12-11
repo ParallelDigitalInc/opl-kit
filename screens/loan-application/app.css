@@ -749,6 +749,9 @@ img.logo { background: var(--colorScheme-surface); outline: 1px solid var(--colo
 .crow::-webkit-scrollbar { display: none; }
 .cpill { padding-right: var(--spacing-s8); gap: var(--spacing-s4); background: var(--colorScheme-surface); }
 .cpill > .icon { color: var(--colorScheme-onSurfaceVariant); }
+/* Edit-all: icon-only, same chip, first in the row so it never scrolls away. No count badge: all four answers are always set */
+.cpill--all { width: 36px; padding: 0; justify-content: center; }
+.cpill--all > .icon { width: 18px; height: 18px; color: var(--colorScheme-onSurface); }
 /* The answer you just changed lights up, then settles: you see what moved the count */
 .cpill.is-changed { animation: cpill-lit 1400ms var(--motion-ease) both; }
 @keyframes cpill-lit { 0%, 35% { background: var(--colorScheme-primaryContainer); } 100% { background: var(--colorScheme-surface); } }
