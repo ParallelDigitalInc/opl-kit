@@ -110,9 +110,10 @@ img.logo { background: var(--colorScheme-surface); outline: 1px solid var(--colo
 .logo-pair .logo + .logo { margin-left: -12px; box-shadow: 0 0 0 3px var(--colorScheme-surface); }
 
 /* ---------- Cards (Figma "Loan card") ---------- */
-.lcard { position: relative; background: var(--colorScheme-surface); border-radius: var(--radius-card); box-shadow: inset 0 0 0 1px var(--colorScheme-outlineVariant), var(--elevation-level2); padding: var(--spacing-s20) var(--spacing-s20) var(--spacing-s16); display: flex; flex-direction: column; transition: box-shadow var(--motion-base) var(--motion-ease), transform var(--motion-fast) var(--motion-ease); }
+/* Cards: outlineVariant hairline + elevation/level1 everywhere (Shreya, 11 Dec); hover lifts to level2 */
+.lcard { position: relative; background: var(--colorScheme-surface); border-radius: var(--radius-card); box-shadow: inset 0 0 0 1px var(--colorScheme-outlineVariant), var(--elevation-level1); padding: var(--spacing-s20) var(--spacing-s20) var(--spacing-s16); display: flex; flex-direction: column; transition: box-shadow var(--motion-base) var(--motion-ease), transform var(--motion-fast) var(--motion-ease); }
 .lcard--l1 { box-shadow: inset 0 0 0 1px var(--colorScheme-outlineVariant), var(--elevation-level1); }
-.lcard.is-picked { box-shadow: inset 0 0 0 1.5px var(--colorScheme-primary), var(--elevation-level2); }
+.lcard.is-picked { box-shadow: inset 0 0 0 1.5px var(--colorScheme-primary), var(--elevation-level1); }
 .lcard[role="button"] { cursor: pointer; }
 .lcard[role="button"]:active { transform: scale(.985); }
 .lcard__head { display: flex; align-items: flex-start; justify-content: space-between; }
@@ -309,7 +310,7 @@ img.logo { background: var(--colorScheme-surface); outline: 1px solid var(--colo
 .cloud--sheet-l { left: -99px; top: 116px; width: 292px; height: 126px; }
 .sheet__grab--sky { background: var(--colorScheme-surface); }
 .sheet__title--sm { font: var(--textTheme-headlineSmall); font-weight: 300; }
-.lenders { background: var(--colorScheme-surface); border-radius: var(--radius-lg); box-shadow: inset 0 0 0 1px var(--colorScheme-outlineVariant), var(--elevation-level2); }
+.lenders { background: var(--colorScheme-surface); border-radius: var(--radius-lg); box-shadow: inset 0 0 0 1px var(--colorScheme-outlineVariant), var(--elevation-level1); }
 .lenders__row { display: flex; align-items: center; gap: var(--spacing-s12); padding: var(--spacing-s16); }
 .lenders__row + .lenders__row { box-shadow: inset 0 1px 0 var(--colorScheme-surfaceContainer); }
 .lenders__name { font: var(--textTheme-titleLarge); font-weight: 300; color: var(--colorScheme-onSurface); }
@@ -520,7 +521,7 @@ img.logo { background: var(--colorScheme-surface); outline: 1px solid var(--colo
 .sub-picks { gap: 14px; padding-top: var(--spacing-s16); }
 .picks .scard { flex: 0 0 280px; scroll-snap-align: start; }
 .scard { position: relative; display: flex; flex-direction: column; padding: var(--spacing-s6); background: var(--colorScheme-surface); border-radius: var(--radius-card);
-  box-shadow: inset 0 0 0 1px var(--colorScheme-outlineVariant), var(--elevation-level2); cursor: pointer; transition: transform var(--motion-fast) var(--motion-ease); }
+  box-shadow: inset 0 0 0 1px var(--colorScheme-outlineVariant), var(--elevation-level1); cursor: pointer; transition: transform var(--motion-fast) var(--motion-ease); }
 .scard:active { transform: scale(.985); }
 .scard__media { position: relative; height: 128px; border-radius: 14px; overflow: hidden; } /* concentric: card 20 − padding 6 */
 .scard__photo { display: block; width: 100%; height: 100%; object-fit: cover; }
@@ -572,7 +573,7 @@ img.logo { background: var(--colorScheme-surface); outline: 1px solid var(--colo
 @media (hover: hover) {
   .scard:hover .scard__photo { transform: scale(1.04); } .scard:hover .scard__photo.is-mirror { transform: scaleX(-1) scale(1.04); }
   .scard:hover .scard__go { color: var(--colorScheme-onSurface); transform: translateX(3px); }
-  .scard:hover { box-shadow: inset 0 0 0 1px var(--colorScheme-outlineVariant), var(--elevation-level3); }
+  .scard:hover { box-shadow: inset 0 0 0 1px var(--colorScheme-outlineVariant), var(--elevation-level2); }
 }
 .scard { transition: transform var(--motion-fast) var(--motion-ease), box-shadow var(--motion-base) var(--motion-ease); }
 .sub .btn .icon:last-child { transition: transform var(--motion-base) var(--motion-ease); }
@@ -638,9 +639,9 @@ img.logo { background: var(--colorScheme-surface); outline: 1px solid var(--colo
 .home-picks { gap: 14px; padding-top: var(--spacing-s20); }
 .picks .mcard { flex: 0 0 280px; scroll-snap-align: start; }
 .mcard { display: flex; flex-direction: column; padding: var(--spacing-s20) var(--spacing-s20) var(--spacing-s16); background: var(--colorScheme-surface); border-radius: var(--radius-card);
-  box-shadow: inset 0 0 0 1px var(--colorScheme-outlineVariant), var(--elevation-level2); cursor: pointer; transition: transform var(--motion-fast) var(--motion-ease), box-shadow var(--motion-base) var(--motion-ease); }
+  box-shadow: inset 0 0 0 1px var(--colorScheme-outlineVariant), var(--elevation-level1); cursor: pointer; transition: transform var(--motion-fast) var(--motion-ease), box-shadow var(--motion-base) var(--motion-ease); }
 .mcard:active { transform: scale(.985); }
-@media (hover: hover) { .mcard:hover { box-shadow: inset 0 0 0 1px var(--colorScheme-outlineVariant), var(--elevation-level3); } }
+@media (hover: hover) { .mcard:hover { box-shadow: inset 0 0 0 1px var(--colorScheme-outlineVariant), var(--elevation-level2); } }
 .mcard__top { display: flex; align-items: center; justify-content: space-between; }
 .mcard__name { margin-top: var(--spacing-s16); }
 .mcard__name h3 { font: var(--textTheme-headlineSmall); font-weight: 300; color: var(--colorScheme-onSurface); }

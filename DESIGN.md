@@ -40,6 +40,7 @@ When two sources disagree, the higher one wins. Flag the conflict in LEARNING.md
   - Row text: `bodyMedium` 14 Regular.
   - Labels: `bodySmall` 12 Medium, onSurfaceVariant.
   - Figures: `headlineMedium` 20 Light (hero figure `displayMedium` 30 Light).
+- **Every card is an outlineVariant hairline plus `elevation/level1` (Shreya, 11 Dec).** That covers status, accordion, loan offer, Track, scheme and loan-match cards. Hover lifts to level2. Quick-action tiles keep `shadow/tile`.
 - **No hairline grids inside figure cards.** Spacing separates the figures. Dividers that run edge to edge read sharp.
 - **A note with an icon is a soft tinted panel** (warning / success / primary container, radius 16, 12/16 padding). The icon sits plain at 20px on the first line, with no circle behind it.
 - **Step circles have no rings.** Connector lines run from circle to circle with no gap.
