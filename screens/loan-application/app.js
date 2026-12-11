@@ -662,7 +662,7 @@ SCREENS.subsidies = () => {
         : `<p class="sub-hero__lbl">Across your ${n} key schemes</p><p class="sub-hero__fig" data-crore="${subTotal()}">Up to ${crore(subTotal())}</p>`}</div>
       <div class="sub-bens" aria-label="Benefits by type">${SUB.benefits.map(([ic, l, c], i) => `<button type="button" class="sub-ben" style="--i:${i}" data-act="sub-benefit" data-id="${l}">${icon(ic, 20)}<span>${l}</span><span class="sub-ben__n">${c}</span>${icon('alt-arrow-right', 16)}</button>`).join('')}</div>
       <div class="section sub-key">
-        <button type="button" class="sub-key__head" data-act="sub-all"><h2 class="section__title">Key schemes</h2>${icon('alt-arrow-right', 20)}</button>
+        <div class="sub-key__head"><h2 class="section__title">Key schemes</h2>${ui.button({ label: 'View all', variant: 'link', iconRight: 'alt-arrow-right', className: 'btn--link-dark', attrs: { 'data-act': 'sub-all' } })}</div>
         <p class="sub-key__why">Matched to your unit’s location and sector</p>
         <div class="chiprow sub-filters" aria-label="Filter key schemes">
           <button type="button" class="chip sub-locchip" data-static data-act="sub-loc" aria-label="Unit location, ${S.subState || 'Gujarat'}. Change it">${icon('map-point', 16)}<span>${S.subState || 'Gujarat'}</span>${icon('alt-arrow-down', 16)}</button>

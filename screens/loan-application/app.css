@@ -500,9 +500,9 @@ img.logo { background: var(--colorScheme-surface); outline: 1px solid var(--colo
 @media (hover: hover) { .sub-ben:hover { box-shadow: inset 0 0 0 1px var(--colorScheme-outline), var(--elevation-level2); } .sub-ben:hover > .icon:last-child { transform: translateX(2px); } }
 .sub-ben__n { min-width: 24px; height: 24px; padding: 0 var(--spacing-s8); border-radius: var(--radius-full); display: grid; place-items: center; background: var(--colorScheme-surfaceContainer); color: var(--colorScheme-onSurface); }
 .sub-key { margin-top: 56px; gap: 0; }
-.sub-key__head { display: inline-flex; align-items: center; gap: var(--spacing-s4); align-self: flex-start; color: var(--colorScheme-onSurface); }
-.sub-key__head .icon { color: var(--colorScheme-onSurfaceVariant); transition: transform var(--motion-base) var(--motion-ease); }
-.sub-key__head:hover .icon, .sub-key__head:active .icon { transform: translateX(2px); }
+.sub-key__head { display: flex; align-items: center; justify-content: space-between; }
+.sub .btn--link-dark { color: var(--colorScheme-secondary); } /* View all in the dark secondary, not the blue link (Shreya, 11 Dec) */
+.sub .btn--link-dark .icon { color: var(--colorScheme-secondary); }
 .sub-key__why { margin-top: var(--spacing-s2); font: var(--textTheme-bodySmall); font-weight: 400; color: var(--colorScheme-onSurfaceVariant); }
 .sub-locchip { max-width: 184px; } /* long state names truncate in the chip; the sheet shows them in full */
 .sub-locchip span { min-width: 0; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
