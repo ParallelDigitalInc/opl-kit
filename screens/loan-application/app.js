@@ -212,9 +212,11 @@ SCREENS.sending = () => {
 /* Track card: the 3-step stepper as designed. Key steps only: Accept KFS → Lender verification → Sign sanction letter (ruled 11 Dec). */
 const KEY = ['Accept KFS', 'Lender verification', 'Sign sanction letter'];
 function hstep(states) {
-  const ic = { done: ['check-circle', 'ok'], now: ['clock-circle', 'now'], todo: ['hourglass', ''] };
+  const KEY_ICONS = ['document-text', 'buildings', 'pen-2'];
+  const tone = { done: 'ok', now: 'now', todo: '' };
+  const ic = states.map((st, i) => [KEY_ICONS[i], tone[st]]);
   const line = (i) => `<span class="hstep__line ${states[i] !== 'todo' ? 'is-done' : ''}"></span>`;
-  return `<div class="hstep"><div class="hstep__track">${tile(...ic[states[0]])}${line(1)}${tile(...ic[states[1]])}${line(2)}${tile(...ic[states[2]])}</div>
+  return `<div class="hstep"><div class="hstep__track">${tile(...ic[0])}${line(1)}${tile(...ic[1])}${line(2)}${tile(...ic[2])}</div>
     <div class="hstep__labels">${KEY.map((l) => `<span>${l}</span>`).join('')}</div></div>`;
 }
 // stage index (0..5) → the three key steps (stages 1..3)
@@ -231,10 +233,13 @@ function trackCard(id) {
     </article>`;
   }
   if (S.sidbi === 'closed') {
-    return `<article class="card offer is-muted" data-act="open-sidbi" role="button" tabindex="0">
+    // Same card and stepper as Figma: neutral "Closed" badge, reason under the name, steps not started.
+    return `<article class="card offer" data-act="open-sidbi" role="button" tabindex="0">
       <div class="offer__top">${logo('sidbi')}${ui.badge({ label: 'Closed' })}</div>
-      <div><p class="name">SIDBI</p><p class="meta">${L.sidbi.type} · LA-2026-12-2232</p></div>
-      <p class="body-m body-m--v">Closed because you accepted Citi Bank’s KFS. You can apply again next month.</p>
+      <div><p class="name">SIDBI</p><p class="meta">Closed when you accepted Citi Bank’s KFS</p></div>
+      <div class="offer__figs"><div><p class="lbl">Applied for up to</p><p class="fig">₹48 Lakh</p></div><div><p class="lbl">Interest</p><p class="fig">8.90%<small>p.a.</small></p></div></div>
+      ${hstep(['todo', 'todo', 'todo'])}
+      ${ui.button({ label: 'View details', variant: 'secondary', size: 'md', block: true, iconRight: 'alt-arrow-right', attrs: { 'data-act': 'open-sidbi' } })}
     </article>`;
   }
   return `<article class="card offer" data-act="open-sidbi" role="button" tabindex="0">
