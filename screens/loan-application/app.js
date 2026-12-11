@@ -21,12 +21,12 @@ const L = {
   sidbi: { name: 'SIDBI', type: 'Working capital term loan', img: 'sidbi.png', upto: 48e5, rate: 8.9, apr: 9.24, fee: 0.5, tenure: 36, collateral: 'Not needed', cover: 'CGTMSE cover', days: '5–7 days', badge: ['Lowest interest', 'success'] },
   citi: { name: 'Citi Bank', type: 'Working capital loan', img: 'citi.png', upto: 50e5, rate: 9.45, apr: 10.54, fee: 1.5, tenure: 36, collateral: 'Not needed', cover: 'CGTMSE cover', days: '3–4 days', badge: ['Collateral-free', 'success'] },
   bob: { name: 'Bank of Baroda', type: 'Term loan', img: 'bob.png', upto: 50e5, rate: 9.8, apr: 10.45, fee: 1, tenure: 36, collateral: 'Needed', cover: 'Property or FD', days: '7–10 days', badge: ['Needs collateral', 'warning'] },
-  ubi: { name: 'Union Bank of India', type: 'Working capital loan', upto: 30e5, rate: 10.1, apr: 10.8, fee: 1, tenure: 36, collateral: 'Not needed', cover: 'CGTMSE cover', days: '5–7 days' },
-  tata: { name: 'Tata Capital', type: 'Business loan', upto: 20e5, rate: 11.25, apr: 12.6, fee: 2, tenure: 36, collateral: 'Not needed', cover: 'Unsecured', days: '2–3 days' },
+  sbi: { name: 'State Bank of India', type: 'Working capital loan', img: 'sbi.png', upto: 30e5, rate: 10.1, apr: 10.8, fee: 1, tenure: 36, collateral: 'Not needed', cover: 'CGTMSE cover', days: '5–7 days' },
+  axis: { name: 'Axis Bank', type: 'Business loan', img: 'axis.png', upto: 20e5, rate: 11.25, apr: 12.6, fee: 2, tenure: 36, collateral: 'Not needed', cover: 'Unsecured', days: '2–3 days' },
 };
 for (const l of Object.values(L)) l.emi = emiOf(l.upto, l.rate, l.tenure);
 const PICKS = ['sidbi', 'citi', 'bob'];
-const ALL = ['sidbi', 'citi', 'bob', 'ubi', 'tata'];
+const ALL = ['sidbi', 'citi', 'bob', 'sbi', 'axis'];
 
 // Citi final offer (KFS): ₹45 Lakh at 9.45% for 36 months.
 const K = { amount: 45e5, rate: 9.45, apr: 10.54, months: 36, fee: 67500 };
