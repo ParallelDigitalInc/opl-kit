@@ -150,7 +150,7 @@ img.logo { background: var(--colorScheme-surface); outline: 1px solid var(--colo
 .kstep { display: flex; flex-direction: column; gap: var(--spacing-s8); margin-top: var(--spacing-s20); }
 .kstep__track { display: flex; align-items: center; }
 .kstep__line { flex: 1 1 auto; height: 2px; position: relative; background: var(--colorScheme-outlineVariant); overflow: hidden; }
-.kstep__line::after { content: ""; position: absolute; inset: 0; background: var(--appColors-success); transform: scaleX(0); transform-origin: left; transition: transform 480ms var(--motion-ease) 120ms; }
+.kstep__line::after { content: ""; position: absolute; inset: 0; background: color-mix(in srgb, var(--appColors-success) 55%, var(--colorScheme-surface)); transform: scaleX(0); transform-origin: left; transition: transform 480ms var(--motion-ease) 120ms; }
 .kstep__line.is-done::after { transform: scaleX(1); }
 .kstep__labels { display: grid; grid-template-columns: 1fr 1fr 1fr; font: var(--textTheme-bodySmall); font-weight: 500; color: var(--colorScheme-onSurface); }
 .kstep__labels span:nth-child(2) { text-align: center; }
@@ -159,8 +159,8 @@ img.logo { background: var(--colorScheme-surface); outline: 1px solid var(--colo
 
 /* Node: done (green) · action (you need to act) · progress (lender is working) · todo */
 .node { flex: none; width: 30px; height: 30px; border-radius: var(--radius-full); display: grid; place-items: center; transition: background-color var(--motion-slow) var(--motion-ease), color var(--motion-slow) var(--motion-ease), box-shadow var(--motion-slow) var(--motion-ease); }
-.node--done { background: color-mix(in srgb, var(--appColors-success) 30%, var(--colorScheme-surface)); color: var(--appColors-success); }
-.node--action { background: color-mix(in srgb, var(--appColors-warning) 34%, var(--colorScheme-surface)); color: var(--appColors-onWarningContainer); }
+.node--done { background: var(--appColors-successContainer); color: var(--appColors-success); box-shadow: inset 0 0 0 1px color-mix(in srgb, var(--appColors-success) 22%, transparent); } /* same scheme as the tags: light container, dark mark (Shreya: nodes read too dark) */
+.node--action { background: var(--appColors-warningContainer); color: var(--appColors-onWarningContainer); box-shadow: inset 0 0 0 1px color-mix(in srgb, var(--appColors-warning) 30%, transparent); }
 .node--progress { background: var(--colorScheme-primaryContainer); color: var(--colorScheme-primary); box-shadow: inset 0 0 0 1.5px var(--colorScheme-primary); }
 .node--todo { background: var(--colorScheme-surfaceContainerLow); color: var(--appColors-onSurfaceSubtle); box-shadow: inset 0 0 0 1px var(--colorScheme-outlineVariant); }
 .node.is-new { animation: node-in 480ms var(--motion-ease); }
@@ -174,7 +174,7 @@ img.logo { background: var(--colorScheme-surface); outline: 1px solid var(--colo
 .tl__row { display: grid; grid-template-columns: 30px 1fr; column-gap: var(--spacing-s12); position: relative; min-height: 70px; }
 .tl__row:last-child { min-height: 0; }
 .tl__row::before { content: ""; position: absolute; left: 14px; top: 34px; bottom: 4px; width: 2px; border-radius: var(--radius-full); background: var(--colorScheme-outlineVariant); }
-.tl__row.is-done::before { background: var(--appColors-success); }
+.tl__row.is-done::before { background: color-mix(in srgb, var(--appColors-success) 55%, var(--colorScheme-surface)); }
 .tl__row:last-child::before { display: none; }
 .tl__text { padding-top: var(--spacing-s4); display: flex; flex-direction: column; gap: var(--spacing-s2); padding-bottom: var(--spacing-s16); }
 .tl__row:last-child .tl__text { padding-bottom: 0; }
