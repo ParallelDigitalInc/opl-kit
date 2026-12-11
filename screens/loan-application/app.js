@@ -670,7 +670,24 @@ const STATES = {
     { id: 'rips', name: 'Rajasthan Investment Promotion Scheme 2024', gov: 'State Government', upto: 9e6, photo: 'photo-lean.jpg', mirror: true, initials: 'RJ', key: true },
     { id: 'rjmsme', name: 'Rajasthan MSME Policy 2022', gov: 'State Government', upto: 2e6, initials: 'RJ' } ] },
 };
-const allFor = (st) => [...CENTRAL, ...(STATES[st] || STATES.Gujarat).schemes];
+const allFor = (st) => [...CENTRAL, ...(STATES[st] ? STATES[st].schemes : [])]; // a state with no data yet: central schemes only
+const IN_STATES = ['Andaman and Nicobar Islands', 'Andhra Pradesh', 'Arunachal Pradesh', 'Assam', 'Bihar', 'Chandigarh', 'Chhattisgarh', 'Dadra and Nagar Haveli and Daman and Diu', 'Delhi', 'Goa', 'Gujarat', 'Haryana', 'Himachal Pradesh', 'Jammu and Kashmir', 'Jharkhand', 'Karnataka', 'Kerala', 'Ladakh', 'Lakshadweep', 'Madhya Pradesh', 'Maharashtra', 'Manipur', 'Meghalaya', 'Mizoram', 'Nagaland', 'Odisha', 'Puducherry', 'Punjab', 'Rajasthan', 'Sikkim', 'Tamil Nadu', 'Telangana', 'Tripura', 'Uttar Pradesh', 'Uttarakhand', 'West Bengal'];
+// The four answers behind a listing. Each is one question in its own sheet (11 Dec): the question is the title,
+// options are hairline rows, picking one applies at once (nothing to confirm for a single choice).
+const CRIT = {
+  state: { q: 'Where is the unit?', label: 'State' },
+  sector: { q: 'Which sector is the unit in?', label: 'Sector', opts: [['Manufacturing', 'Makes or processes goods'], ['Services', 'Provides a service'], ['Trading', 'Buys and sells goods']] },
+  activity: { q: 'What does the unit make?', label: 'Activity', opts: ['Textiles', 'Food processing', 'Engineering goods', 'Auto components', 'Chemicals', 'Pharmaceuticals', 'Electronics', 'Plastics and rubber', 'Leather', 'Furniture', 'Paper and packaging', 'Handicrafts'].map((x) => [x, '']) },
+  // MSME limits as revised in April 2025 (investment in plant and machinery · annual turnover)
+  size: { q: 'What size is the enterprise?', label: 'Enterprise size', opts: [['Micro', 'Investment up to ₹2.5 Crore · turnover up to ₹10 Crore'], ['Small', 'Investment up to ₹25 Crore · turnover up to ₹100 Crore'], ['Medium', 'Investment up to ₹125 Crore · turnover up to ₹500 Crore']] },
+};
+// Stand-in matching rules until OPL shares the eligibility data: textile policies need a textile unit, PMEGP is for
+// micro units, the technology and certification schemes are for manufacturers.
+const fits = (x, f) => !((/Textile/.test(x.name) && f.activity !== 'Textiles') || (x.id === 'pmegp' && f.size !== 'Micro') || (['zed', 'clcss', 'ramp'].includes(x.id) && f.sector !== 'Manufacturing'));
+const matchFor = (f) => { const all = allFor(f.state).filter((x) => fits(x, f));
+  const st = all.find((x) => x.key && x.gov.startsWith('State')) || all.find((x) => x.gov.startsWith('State'));
+  const keys = [all.find((x) => x.id === 'lean'), st, all.find((x) => x.id === 'zed')].filter(Boolean);
+  return { all, keys, others: all.filter((x) => !keys.includes(x)) }; };
 const keyFor = (st) => { const all = allFor(st); const k = all.filter((x) => x.key); return [k.find((x) => x.id === 'lean'), k.find((x) => x.gov.startsWith('State')), k.find((x) => x.id === 'zed')].filter(Boolean); };
 const SUB = {
   get schemes() { return keyFor(S.subState || 'Gujarat'); },
@@ -729,24 +746,21 @@ const LIST_DEFAULT = () => ({ state: S.subState || 'Gujarat', sector: 'Manufactu
 const orow = (x, i = 0) => `<article class="orow" style="--i:${i}" role="button" tabindex="0" data-act="sub-scheme" data-id="${x.id}" aria-label="${x.name}, assistance up to ${crore(x.upto)}">
     ${schemeLogo(x, 'orow__logo')}<div class="orow__txt"><h3>${x.name}</h3><p>${x.gov.replace(' Government', '')} · up to ${crore(x.upto)}</p></div>${icon('alt-arrow-right', 20)}</article>`;
 SCREENS['sub-list'] = () => {
-  const f = S.listFor || LIST_DEFAULT(); const all = allFor(f.state); const keys = keyFor(f.state); const others = all.filter((x) => !keys.includes(x));
+  const f = S.listFor || LIST_DEFAULT(); const { all, keys, others } = matchFor(f);
   const shown = others.filter((x) => !S.listFilter || x.gov.startsWith(S.listFilter));
-  const loading = S.ui === 'loading';
+  const loading = S.ui === 'loading'; const ch = S.critChanged; S.critChanged = null;
   let main;
   if (S.ui === 'error') main = subError();
   else main = `
-      <button type="button" class="lsum" data-act="sub-explore" aria-label="Showing subsidies for ${f.state}, ${f.sector}, ${f.activity}, ${f.size}. Change">
-        <span class="lsum__art"><img src="img/sub/listing-unit.png" alt=""></span>
-        <span class="lsum__txt"><span class="lsum__lbl">Showing subsidies for${icon('pen-2', 16)}</span><span class="lsum__vals">${[f.state, f.sector, f.activity, f.size].map((v) => `<span>${v}</span>`).join('')}</span></span>
-      </button>
-      <div class="section lsec"><h2 class="section__title">${loading ? sk('160px', 20) : `${all.length} subsidies found`}</h2>
-        <p class="lsec__lbl">Key schemes (${keys.length})</p>
-        <div class="lkeys">${loading ? subCardSk() : keys.map((x, i) => subCard(x, i)).join('')}</div>
+      <div class="crow" role="group" aria-label="Showing subsidies for">${['state', 'sector', 'activity', 'size'].map((k) => `<button type="button" class="chip cpill ${ch === k ? 'is-changed' : ''}" data-act="crit" data-id="${k}" aria-label="${CRIT[k].label}: ${f[k]}. Change"><span>${f[k]}</span>${icon('alt-arrow-down', 16)}</button>`).join('')}</div>
+      <div class="section lsec"><h2 class="section__title ${ch ? 'is-changed' : ''}" aria-live="polite">${loading ? sk('160px', 20) : all.length ? `${all.length} subsidies found` : 'No subsidies found'}</h2>
+        ${all.length ? `<p class="lsec__lbl">Key schemes (${keys.length})</p>
+        <div class="lkeys ${ch ? 'is-filtered' : ''}">${loading ? subCardSk() : keys.map((x, i) => subCard(x, i)).join('')}</div>` : `<p class="lrows__empty">Nothing matches this combination yet. Try another activity or enterprise size.</p>`}
       </div>
-      <div class="section lsec"><p class="lsec__lbl">Other schemes (${others.length})</p>
+      ${others.length ? `<div class="section lsec"><p class="lsec__lbl">Other schemes (${others.length})</p>
         <div class="chiprow" aria-label="Filter other schemes">${['Central', 'State'].map((t) => ui.chip({ label: t, selected: S.listFilter === t, attrs: { 'data-act': 'list-filter', 'data-id': t, 'data-static': '' } })).join('')}</div>
-        <div class="lrows ${S.listFiltered ? 'is-filtered' : ''}">${shown.length ? shown.map((x, i) => orow(x, i)).join('') : `<p class="lrows__empty">No ${(S.listFilter || '').toLowerCase()} schemes for this unit yet.</p>`}</div>
-      </div>`;
+        <div class="lrows ${S.listFiltered || ch ? 'is-filtered' : ''}">${shown.length ? shown.map((x, i) => orow(x, i)).join('') : `<p class="lrows__empty">No ${(S.listFilter || '').toLowerCase()} schemes for this unit yet.</p>`}</div>
+      </div>` : ''}`;
   return `
   <section class="screen sub lst ${S.back ? 'is-back' : ''}">
     ${sky('soft')}${status()}
@@ -757,10 +771,28 @@ SCREENS['sub-list'] = () => {
 };
 /* Explore for a new unit: the four answers prefilled as label/value rows (the Calculate pattern); Find subsidies opens
    the listing for them. A new unit defaults to another GST state. */
-SHEETS.subExplore = () => { const f = S.exploreDraft || { state: 'Maharashtra', sector: 'Manufacturing', activity: 'Textiles', size: 'Medium' };
+SHEETS.subExplore = () => { const f = S.exploreDraft || (S.exploreDraft = { state: 'Maharashtra', sector: 'Manufacturing', activity: 'Textiles', size: 'Medium' });
   return `<div class="sheet__grab"></div><div class="sheet__head"><h2 class="sheet__title sheet__title--sm">Explore subsidies for a new unit</h2>${ui.iconButton({ name: 'close', label: 'Close', attrs: { 'data-act': 'close-sheet' } })}</div>
-  <div class="prefill">${[['State', f.state, 'sub-soon'], ['Sector', f.sector, 'sub-soon'], ['Activity', f.activity, 'sub-soon'], ['Enterprise size', f.size, 'sub-soon']].map(([l, v, a]) => `<button type="button" class="prefill__row" data-act="${a}"><span>${l}</span><b>${v}</b>${icon('alt-arrow-right', 18)}</button>`).join('')}</div>
+  <div class="prefill">${['state', 'sector', 'activity', 'size'].map((k) => `<button type="button" class="prefill__row" data-act="crit" data-id="${k}" data-for="explore"><span>${CRIT[k].label}</span><b>${f[k]}</b>${icon('alt-arrow-right', 18)}</button>`).join('')}</div>
   ${btn('Find subsidies', 'sub-find', { iconRight: 'alt-arrow-right' })}`; };
+/* One criterion, one question. State lists the GST registrations first (most likely answers), then every state
+   and UT with a search field, since 36 rows is too many to scan. */
+SHEETS.subCrit = () => { const k = S.critKey; const c = CRIT[k]; const src = S.critFor === 'explore' ? S.exploreDraft : (S.listFor || LIST_DEFAULT()); const cur = src[k];
+  const row = (v, sub = '') => `<button type="button" class="pick__row" role="radio" aria-checked="${v === cur}" data-act="crit-pick" data-id="${v}" data-name="${v.toLowerCase()}"><span class="pick__txt"><b>${v}</b>${sub ? `<span>${sub}</span>` : ''}</span><span class="pick__radio" aria-hidden="true"></span></button>`;
+  let body;
+  if (k === 'state') { const gst = S.singleGst ? ['Gujarat'] : Object.keys(STATES);
+    body = `<label class="csearch">${icon('magnifer', 20)}<input type="search" placeholder="Search states and UTs" aria-label="Search states and UTs" autocomplete="off"></label>
+    <div class="pick pick--tall" role="radiogroup" aria-label="${c.q}">
+      <p class="pick__grp" data-grp>Your GST registrations</p>${gst.map((n) => row(n, `GSTIN ${STATES[n].gstin}`)).join('')}
+      <p class="pick__grp" data-grp>All states and UTs</p>${IN_STATES.filter((n) => !gst.includes(n)).map((n) => row(n)).join('')}
+      <p class="lrows__empty" data-none hidden>No state or UT by that name.</p></div>`; }
+  else body = `<div class="pick" role="radiogroup" aria-label="${c.q}">${c.opts.map(([v, sub]) => row(v, sub)).join('')}</div>`;
+  return `<div class="sheet__grab"></div><div class="sheet__head"><h2 class="sheet__title sheet__title--sm">${c.q}</h2>${ui.iconButton({ name: 'close', label: 'Close', attrs: { 'data-act': S.critFor === 'explore' ? 'crit-back' : 'close-sheet' } })}</div>${body}`; };
+app.addEventListener('input', (e) => { // state search filters rows in place, so typing never loses focus
+  if (!e.target.closest('.csearch')) return; const q = e.target.value.trim().toLowerCase(); const list = app.querySelector('.pick--tall'); let n = 0;
+  list.querySelectorAll('.pick__row').forEach((r) => { const on = !q || r.dataset.name.includes(q); r.hidden = !on; n += on; });
+  list.querySelectorAll('[data-grp]').forEach((g) => { g.hidden = !!q; }); list.querySelector('[data-none]').hidden = n > 0; });
+
 /* Unit location: the states where the business has a GST registration (Shreya, 11 Dec). Only for 2+ GSTINs;
    with one, the state is plain text and no sheet opens. Selection-sheet rules: the
    question is the title, hairline rows, no icon tiles; it scrolls past ~8 units. Picking one re-matches the schemes. */
@@ -1120,7 +1152,12 @@ app.addEventListener('click', (e) => {
     case 'sub-explore': S.exploreDraft = S.route === 'sub-list' && S.listFor ? { ...S.listFor } : null; openSheet('subExplore'); break;
     case 'sub-find': { const d = S.exploreDraft || { state: 'Maharashtra', sector: 'Manufacturing', activity: 'Textiles', size: 'Medium' };
       closeSheet(() => { S.listFor = { ...d }; S.listFilter = null; if (S.route === 'sub-list') render(); else go('sub-list'); }); break; }
-    case 'sub-soon': toast('The pick lists come in a later build'); break;
+    case 'crit': S.critKey = id; S.critFor = el.dataset.for || 'list'; if (S.critFor === 'list' && !S.listFor) S.listFor = LIST_DEFAULT(); openSheet('subCrit'); break;
+    case 'crit-back': openSheet('subExplore'); break;
+    case 'crit-pick': { const k = S.critKey; el.setAttribute('aria-checked', 'true'); app.querySelectorAll('.pick__row[aria-checked="true"]').forEach((r) => { if (r !== el) r.setAttribute('aria-checked', 'false'); });
+      setTimeout(() => { // let the radio fill land before the sheet goes
+        if (S.critFor === 'explore') { S.exploreDraft[k] = id; openSheet('subExplore'); return; }
+        const was = S.listFor[k]; closeSheet(() => { if (id !== was) { S.listFor = { ...S.listFor, [k]: id }; S.listFilter = null; S.critChanged = k; render(false); } }); }, 180); break; }
     case 'sub-loc': S.statePick = S.subState || 'Gujarat'; openSheet('subState'); break;
     case 'state-pick': S.statePick = id; render(false); break;
     case 'state-apply': { const st = S.statePick; const was = S.subState || 'Gujarat';

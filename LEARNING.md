@@ -135,6 +135,7 @@ Decisions on Subsidies, awaiting Shreya's ruling. The paused 25 Nov stakeholder 
 
 | Date | Source | Where | Signal | Read | Class | Promoted |
 |---|---|---|---|---|---|---|
+| 11 Dec | Shreya | Explore listing criteria | "That's huge :s Veryyy tacky. Think UX also no" | Context isn't content: the criteria behind a list sit in one compact chip row, never a card above the results. Per-criterion editing stays, at chip scale | rule | LEARNING.md |
 | 11 Dec | Shreya | Subsidies location line | "they'll see only plain text" (one GSTIN) | A choice with only one option isn't a control: with a single GSTIN the state is plain text and no sheet opens | rule | LEARNING.md |
 | 11 Dec | Shreya | Subsidies hero chips | "Other benefits can use the purple I think" | appColors/highlight (purple) is allowed as an icon accent where Shreya picks it. The design-taste "no violet" check doesn't overrule her | rule | LEARNING.md |
 | 11 Dec | Shreya | sanctioned sheet | "Explore better delight for this. Looks a bit tacky and not modern. And clean up how the sanction, interest and APR thing looks. A bit crammed" | milestone delight is an authored sequence on the object: mono → colour, check draws, one shine, a single brand-colour burst, on a sky band. Not static rings and scattered confetti. The headline figure is the hero, secondary facts get a soft panel with room, and instruction plus deadline merge into one note | rule | LEARNING.md |

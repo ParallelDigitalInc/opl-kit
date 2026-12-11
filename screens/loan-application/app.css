@@ -742,17 +742,30 @@ img.logo { background: var(--colorScheme-surface); outline: 1px solid var(--colo
 /* ---------------- Subsidies: Explore listing + sheets (11 Dec) ----------------
    Listing from Figma 596:10301: summary card, count, key schemes as photo cards, other schemes as compact rows.
    Sheets: Explore for a new unit (prefilled label/value rows) and the GST-unit picker (selection-sheet rules). */
-.lsum { display: flex; align-items: center; gap: var(--spacing-s16); width: calc(100% - var(--spacing-s40)); margin: var(--spacing-s24) var(--spacing-s20) 0; padding: var(--spacing-s16);
-  border-radius: var(--radius-card); background: var(--colorScheme-surface); box-shadow: inset 0 0 0 1px var(--colorScheme-outlineVariant), var(--elevation-level1); text-align: left;
-  transition: transform var(--motion-fast) var(--motion-ease); }
-.lsum:active { transform: scale(.985); }
-.lsum__art { flex: none; width: 64px; height: 64px; border-radius: var(--radius-full); display: grid; place-items: center; background: var(--appColors-successContainer); }
-.lsum__art img { width: 56px; height: auto; }
-.lsum__txt { min-width: 0; flex: 1 1 auto; display: flex; flex-direction: column; gap: var(--spacing-s4); }
-.lsum__lbl { display: flex; align-items: center; justify-content: space-between; font: var(--textTheme-bodySmall); font-weight: 500; color: var(--colorScheme-onSurfaceVariant); }
-.lsum__lbl .icon { color: var(--colorScheme-onSurfaceVariant); }
-.lsum__vals { display: flex; flex-wrap: wrap; gap: var(--spacing-s2) 0; font: var(--textTheme-bodyMedium); font-weight: 500; color: var(--colorScheme-onSurface); }
-.lsum__vals span:not(:last-child)::after { content: "·"; margin: 0 var(--spacing-s6); color: var(--colorScheme-onSurfaceVariant); } /* the dot trails, so a wrapped line never starts with one */
+/* Criteria row (11 Dec, second pass): the answers behind the list as kit chips with a chevron, one row under the header.
+   They are context, not the content: own-business answers come from the profile and rarely change, a new unit sets them
+   in the Explore sheet. So no card and no art; the results lead. Scrolls sideways if a state name runs long. */
+.crow { display: flex; gap: var(--spacing-s8); margin-top: var(--spacing-s16); padding: 0 var(--spacing-s20); overflow-x: auto; scrollbar-width: none; mask-image: linear-gradient(to right, #000 calc(100% - 32px), transparent); } /* edge fade says it scrolls */
+.crow::-webkit-scrollbar { display: none; }
+.cpill { padding-right: var(--spacing-s8); gap: var(--spacing-s4); background: var(--colorScheme-surface); }
+.cpill > .icon { color: var(--colorScheme-onSurfaceVariant); }
+/* The answer you just changed lights up, then settles: you see what moved the count */
+.cpill.is-changed { animation: cpill-lit 1400ms var(--motion-ease) both; }
+@keyframes cpill-lit { 0%, 35% { background: var(--colorScheme-primaryContainer); } 100% { background: var(--colorScheme-surface); } }
+.crow + .lsec { margin-top: var(--spacing-s24); }
+.section__title.is-changed { animation: sub-in 320ms var(--motion-ease) both; }
+.lkeys.is-filtered .scard { animation: sub-in 320ms var(--motion-ease) calc(var(--i) * 50ms) both; }
+/* State search + group labels in the one-question sheet */
+.csearch { display: flex; align-items: center; gap: var(--spacing-s8); min-height: 48px; padding: 0 var(--spacing-s16); border-radius: var(--radius-full);
+  background: var(--colorScheme-surfaceContainerLow); box-shadow: inset 0 0 0 1px var(--colorScheme-outlineVariant); color: var(--colorScheme-onSurfaceVariant); }
+.csearch:focus-within { box-shadow: inset 0 0 0 1.5px var(--colorScheme-primary); }
+.csearch input { flex: 1 1 auto; min-width: 0; border: 0; background: none; outline: none; font: var(--textTheme-bodyLarge); font-weight: 400; color: var(--colorScheme-onSurface); }
+.csearch input::placeholder { color: var(--colorScheme-onSurfaceVariant); }
+.pick--tall { max-height: 56vh; }
+.pick__grp { padding: var(--spacing-s16) 0 var(--spacing-s4); font: var(--textTheme-bodySmall); font-weight: 500; color: var(--colorScheme-onSurfaceVariant); }
+.pick__grp:first-child { padding-top: 0; }
+.pick__row[hidden], .pick__grp[hidden] { display: none; }
+.pick__row:has(+ .pick__grp) { box-shadow: none; }
 .lsec { margin-top: var(--spacing-s32); gap: var(--spacing-s12); }
 .lsec .section__title { margin-bottom: var(--spacing-s4); }
 .lsec__lbl { font: var(--textTheme-bodyMedium); font-weight: 500; color: var(--colorScheme-onSurfaceVariant); }
