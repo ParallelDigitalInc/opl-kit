@@ -1,6 +1,6 @@
 // Finance Hub · Loan application flow (mobile prototype).
 // Five stages (ruled 11 Dec): Application sent → Accept KFS → Lender verification → Sign sanction letter → Disbursal.
-// offers → compare → loan amount → apply sheet → sending (live progress) → track → Citi offer ready → KFS (fetch → read → accept)
+// offers → compare → amount sheet → apply sheet → sending (live progress) → track → Citi offer ready → KFS (fetch → read → accept)
 // → verifying → sanctioned (sheet) → NeSL steps (sheet) → hand-off → NeSL ×6 → confirming → signed (sheet) → disbursal → disbursed (sheet).
 // SIDBI closes when the Citi KFS is accepted. #sidbi shows a separate scenario: a lender verifying on its own platform.
 // Review mode (?review or Shift+R) shows the state bar: loading, empty, error and offline (Proposed).
@@ -120,7 +120,7 @@ function busy(el, ms, then) { // button loading state, then continue
 const PRESETS = {
   offers: () => { S.compare = new Set(); },
   compare: () => { S.compare = new Set(['citi', 'sidbi']); S.picked = new Set(['citi', 'sidbi']); },
-  amount: () => { S.compare = new Set(['citi', 'sidbi']); S.picked = new Set(['citi', 'sidbi']); S.applyTo = ['citi', 'sidbi']; startAmount(); },
+  amount: () => { S.compare = new Set(); S.applyTo = ['citi']; startAmount(); return ['offers', 'amount']; },
   sending: () => { S.applyTo = ['citi', 'sidbi']; S.sending = 0; },
   track: () => { S.citi = 'waiting'; S.sidbi = 'waiting'; S.trackReady = true; },
   kfs: () => { S.citi = 'kfs'; S.sidbi = 'kfs'; return ['citi', null]; },
@@ -282,9 +282,10 @@ SCREENS.compare = () => {
   </section>`;
 };
 
-/* Loan amount: a page of its own (Cleo, N26), one big figure you can tap to type (Aave), a slider, and the EMI
-   moving with it (Zopa, Shopee). The figure sits in the ruled cloud panel. One ask for every lender picked;
-   a lender whose limit is lower is asked for its limit. */
+/* Loan amount sheet (Shreya: "a straightforward bottom sheet"). Opens from Apply now and from Compare, in the
+   apply sheet's frame; Continue turns the same sheet into the confirm step. One big figure you can tap to type (Aave),
+   a slider, and the EMI moving with it (Zopa, Shopee). One ask for every lender picked; a lender whose limit is
+   lower is asked for its limit. */
 const figW = (v) => `${Math.max((v.match(/\d/g) || []).length, 1) + (v.match(/,/g) || []).length * 0.4 + 0.1}ch`; // commas are narrow
 function startAmount() { S.amount = amtMax(); S.amtLast = S.amount; S.amtErr = ''; }
 const pctOf = (n) => ((clampAmt(n) - AMT.min) / (amtMax() - AMT.min)) * 100;
@@ -300,36 +301,23 @@ function estRows(n) {
       <div class="est__fig"><p class="est__emi">${inr(emiOf(a, l.rate, l.tenure))}<small>/mo</small></p><p class="meta">Fee ${inr((a * l.fee) / 100)}</p></div></div>`;
   }).join('');
 }
-SCREENS.amount = () => {
-  const ids = S.applyTo; const max = amtMax(); const n = S.amount;
-  return `
-  <section class="screen ${S.back ? 'is-back' : ''}">
-    ${sky(true)}${status()}${hdr({ title: 'Loan amount' })}
-    <div class="body on-sky">${offline()}
-      <div class="section amt">
-        <div class="amt__intro"><h2 class="amt__q">How much do you need?</h2><p class="body-m body-m--v">${amtIntro(ids)}</p></div>
-        <section class="ccard figcard">
-          <label class="skypanel amt__panel" for="amt-input">
-            <span class="lbl" id="amt-lbl">Loan amount</span>
-            <span class="amt__fig"><span class="amt__cur" aria-hidden="true">₹</span><input id="amt-input" class="amt__input" inputmode="numeric" autocomplete="off" enterkeyhint="done" value="${digits(n)}" style="width:${figW(digits(n))}" aria-labelledby="amt-lbl" aria-describedby="amt-help">${icon('pen-2', 20)}</span>
-            <span class="amt__help ${S.amtErr ? 'is-error' : ''}" id="amt-help" aria-live="polite">${S.amtErr || lakh(n)}</span>
-          </label>
-          <div class="amt__slide">
-            <input type="range" id="amt-range" class="range" min="${AMT.min}" max="${max}" step="${AMT.step}" value="${clampAmt(n)}" style="--p:${pctOf(n)}%" aria-label="Loan amount" aria-valuetext="${lakh(clampAmt(n))}">
-            <div class="range__ends"><span class="meta">${lakh(AMT.min)}</span><span class="meta">${lakh(max)}</span></div>
-          </div>
-        </section>
-      </div>
-      <div class="section">
-        <h2 class="section__title">Estimated EMI</h2>
-        <div class="ccard est" id="amt-est">${estRows(clampAmt(n))}</div>
-        <div class="note">${itile('info-circle', 'neutral')}<span>Each lender confirms the final amount in its KFS, after its credit check.</span></div>
-      </div>
-      <div class="spacer-foot"></div>
+function amountSheet() {
+  const max = amtMax(); const n = S.amount;
+  return `<div class="sheet__sky" aria-hidden="true"></div>
+    <div class="sheet__grab sheet__grab--sky"></div>
+    <div class="amt__head"><h2 class="sheet__title sheet__title--sm" id="amt-title">How much do you need?</h2><p class="body-m body-m--v">${amtIntro(S.applyTo)}</p></div>
+    <label class="amt__field" for="amt-input">
+      <span class="amt__fig"><span class="amt__cur" aria-hidden="true">₹</span><input id="amt-input" class="amt__input" inputmode="numeric" autocomplete="off" enterkeyhint="done" value="${digits(n)}" style="width:${figW(digits(n))}" aria-label="Loan amount in rupees" aria-describedby="amt-help">${icon('pen-2', 20)}</span>
+      <span class="amt__help ${S.amtErr ? 'is-error' : ''}" id="amt-help" aria-live="polite">${S.amtErr || lakh(n)}</span>
+    </label>
+    <div class="amt__slide">
+      <input type="range" id="amt-range" class="range" min="${AMT.min}" max="${max}" step="${AMT.step}" value="${clampAmt(n)}" style="--p:${pctOf(n)}%" aria-label="Loan amount" aria-valuetext="${lakh(clampAmt(n))}">
+      <div class="range__ends"><span class="meta">${lakh(AMT.min)}</span><span class="meta">${lakh(max)}</span></div>
     </div>
-    <div class="foot">${btn('Continue', 'amount-next', { iconRight: 'alt-arrow-right', disabled: !!S.amtErr, attrs: { id: 'amt-next' } })}</div>
-  </section>`;
-};
+    <div class="lenders est" id="amt-est" aria-label="Estimated EMI">${estRows(clampAmt(n))}</div>
+    <div class="note">${itile('info-circle', 'neutral')}<span>Each lender confirms the final amount in its KFS, after its credit check.</span></div>
+    <div class="sheet__actions">${btn('Continue', 'amount-next', { iconRight: 'alt-arrow-right', disabled: !!S.amtErr, attrs: { id: 'amt-next' } })}${ui.button({ label: 'Cancel', variant: 'ghost', size: 'md', attrs: { 'data-act': 'close-sheet' } })}</div>`;
+}
 // Updates in place while dragging or typing, so the slider keeps its grip and the field keeps focus.
 function paintAmount({ typing = false } = {}) {
   const n = S.amount; const c = clampAmt(n);
@@ -581,6 +569,7 @@ SCREENS.confirming = () => `<section class="screen">${status()}<div class="wait"
 
 /* ---------------- Sheets ---------------- */
 const SHEETS = {};
+SHEETS.amount = amountSheet;
 SHEETS.proceed = () => {
   // Figma "Proceed applying" sheet (137:10563): sky band behind handle and title, one elevated lender list,
   // quiet notes, consent set apart by a hairline, a 44px primary and a quiet Cancel.
@@ -627,7 +616,8 @@ function render(resetTimers = true) {
   let html = SCREENS[S.route]();
   if (still) html = html.replace('class="screen', 'class="screen is-still');
   const t = S.toast ? `<div class="toast-app ${prevToast === S.toast.id ? 'is-still' : ''}" role="status">${itile('check-circle')}<span>${S.toast.text}</span>${S.toast.act ? `<button type="button" data-act="${S.toast.act}">View</button>` : ''}</div>` : '';
-  const sh = S.sheet ? `<div class="sheet-scrim ${prevSheet === S.sheet ? 'is-still' : ''}" data-act="scrim"><div class="sheet" role="dialog" aria-modal="true">${SHEETS[S.sheet]()}</div></div>` : '';
+  const sh = S.sheet ? `<div class="sheet-scrim ${prevSheet === S.sheet || S.swap ? 'is-still' : ''}" data-act="scrim"><div class="sheet ${S.swap ? 'is-swap' : ''}" role="dialog" aria-modal="true">${SHEETS[S.sheet]()}</div></div>` : '';
+  S.swap = false;
   app.innerHTML = html + t + sh;
   if (scroll) { const bd = app.querySelector('.body'); bd.scrollTop = scroll; fadeSky(bd); }
   prevRoute = S.route; prevSheet = S.sheet; prevToast = S.toast?.id ?? null;
@@ -692,9 +682,9 @@ app.addEventListener('click', (e) => {
     case 'uncompare': S.compare.delete(id); S.picked.delete(id); if (S.compare.size < 2) back(); else render(false); break;
     case 'pick': S.picked.has(id) ? S.picked.delete(id) : S.picked.add(id); render(false); break;
     case 'diff': S.diffOnly = !S.diffOnly; render(false); break;
-    case 'proceed': S.applyTo = [...S.picked]; startAmount(); go('amount'); break;
-    case 'apply-one': S.applyTo = [id]; startAmount(); go('amount'); break;
-    case 'amount-next': if (!S.amtErr) { S.consent = false; openSheet('proceed'); } break;
+    case 'proceed': S.applyTo = [...S.picked]; startAmount(); openSheet('amount'); break;
+    case 'apply-one': S.applyTo = [id]; startAmount(); openSheet('amount'); break;
+    case 'amount-next': if (!S.amtErr) { S.consent = false; S.sheet = 'proceed'; S.swap = true; render(false); } break; // same sheet, next step
     case 'consent': e.preventDefault(); S.consent = !S.consent; render(false); break;
     case 'submit': busy(el, 700, () => { S.asked = S.amount; price(); S.sending = 0; S.citi = 'waiting'; S.sidbi = 'waiting'; S.trackReady = false; S.sheet = null; go('sending'); }); break;
     case 'to-track': go('track'); break;
