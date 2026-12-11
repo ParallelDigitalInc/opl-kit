@@ -703,9 +703,9 @@ const HCARD_TINT = { bob: tint('#FEEEE7', '#F26522'), citi: tint('#E3EEFD', '#7F
   textile: tint('#EDF2F6', '#9DB0C4'), lean: tint('#FFF1E5', '#F0A35E'), zed: tint('#EAF4EE', '#7FBF98') };
 const homeSlides = () => [
   { key: 'loans', lbl: 'Get a loan up to', amt: Math.max(...ALL.map((i) => L[i].upto)), cta: 'Explore loans', act: 'home-loans',
-    cards: ['bob', 'citi', 'sidbi', 'sbi', 'axis'].map((id) => `<div class="hcard" style="${HCARD_TINT[id]}">${logo(id)}<div class="hcard__txt"><b>${L[id].name}</b><span>${L[id].type} · up to ${lakh(L[id].upto)}</span></div></div>`) },
+    cards: ['bob', 'citi', 'sidbi', 'sbi', 'axis'].map((id) => `<div class="hcard" style="${HCARD_TINT[id]}">${logo(id)}<div class="hcard__txt"><b>${L[id].name}</b><span>${L[id].type}</span></div></div>`) },
   { key: 'subsidies', lbl: 'Get assistance up to', amt: subTotal(), cta: 'Explore subsidies', act: 'home-subsidies',
-    cards: ['textile', 'lean', 'zed'].map((id) => { const x = SUB.schemes.find((v) => v.id === id); return `<div class="hcard" style="${HCARD_TINT[id]}"><img class="logo" src="img/sub/${x.logo}" alt=""><div class="hcard__txt"><b>${x.name}</b><span>${x.gov} · up to ${crore(x.upto)}</span></div></div>`; }) },
+    cards: ['textile', 'lean', 'zed'].map((id) => { const x = SUB.schemes.find((v) => v.id === id); return `<div class="hcard" style="${HCARD_TINT[id]}"><img class="logo" src="img/sub/${x.logo}" alt=""><div class="hcard__txt"><b>${x.name}</b><span>${x.gov}</span></div></div>`; }) },
 ];
 const homeFig = (n) => (n >= 1e7 ? crore(n) : `₹${+(n / 1e5).toFixed(2)} Lakh`);
 const homeLoanCard = (id, i) => `<article class="mcard" style="--i:${i}" role="button" tabindex="0" data-act="home-loan" data-id="${id}" aria-label="${L[id].name}, loan up to ${lakh(L[id].upto)} at ${L[id].rate.toFixed(2)}%">
