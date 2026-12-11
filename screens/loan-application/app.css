@@ -591,27 +591,27 @@ img.logo { background: var(--colorScheme-surface); outline: 1px solid var(--colo
 .hslide__head { text-align: center; translate: calc(var(--p) * 40px) 0; }
 .hslide__lbl { font: var(--textTheme-bodyLarge); font-weight: 500; color: var(--colorScheme-onSurfaceVariant); }
 .hslide__fig { font: var(--textTheme-displayLarge); font-weight: 300; color: var(--colorScheme-onSurface); margin-top: var(--spacing-s4); min-height: 48px; display: grid; place-items: center; }
-.hstack { position: relative; isolation: isolate; width: 289px; height: 91px; margin-top: 22px; }
+.hstack { position: relative; isolation: isolate; width: 289px; height: 104px; margin-top: 28px; }
 .hstack__item { position: absolute; left: 0; right: 0; top: 0; transform-origin: 50% 0; transition: transform 680ms var(--motion-ease), opacity 420ms var(--motion-ease); will-change: transform, opacity; }
-.hstack__item[data-pos="front"] { z-index: 3; transform: translateY(27px) translateX(calc(var(--p) * 16px)); }
+.hstack__item[data-pos="front"] { z-index: 3; transform: translateY(30px) translateX(calc(var(--p) * 16px)); }
 .hstack__item[data-pos="back"] { z-index: 2; transform: scale(.806) translateX(calc(var(--p) * 56px)); }
 .hstack__item[data-pos="back"] .hcard > * { opacity: .8; } /* back card's content at 80%, as drawn */
 .hstack__item[data-pos="queue"] { z-index: 1; transform: translateY(-8px) scale(.62); opacity: 0; }
-.hstack__item[data-pos="leave"] { z-index: 1; transform: translateY(64px) scale(.94); opacity: 0; } /* tucks down behind the CTA */
+.hstack__item[data-pos="leave"] { z-index: 1; transform: translateY(70px) scale(.94); opacity: 0; } /* tucks down behind the CTA */
 .hstack__item.is-instant { transition: none; }
 /* The preview cards sit on the CTA: square bottom, the last 20px tucked behind the button, the edge fading out downwards */
-.hcard { position: relative; display: flex; align-items: flex-start; gap: var(--spacing-s10); height: 84px; padding: var(--spacing-s12) var(--spacing-s16) 0 var(--spacing-s14, 14px);
+.hcard { position: relative; display: flex; align-items: flex-start; gap: var(--spacing-s12); height: 94px; padding: var(--spacing-s16) var(--spacing-s20) 0 var(--spacing-s16);
   border-radius: var(--radius-lg) var(--radius-lg) 0 0; background: linear-gradient(180deg, var(--hc-top, var(--colorScheme-primaryContainer)) 0%, var(--colorScheme-surface) 78%);
   box-shadow: 0 -1px 2px rgb(12 20 22 / .04), 0 4px 14px -6px rgb(12 20 22 / .10); }
 .hcard::before { content: ""; position: absolute; inset: 0; border-radius: inherit; padding: 1px; pointer-events: none;
-  background: linear-gradient(180deg, var(--hc-edge, var(--colorScheme-primary)) 0%, transparent 72%);
-  -webkit-mask: linear-gradient(#000 0 0) content-box, linear-gradient(#000 0 0); -webkit-mask-composite: xor; mask: linear-gradient(#000 0 0) content-box exclude, linear-gradient(#000 0 0); opacity: .7; }
+  background: linear-gradient(180deg, var(--hc-edge, var(--colorScheme-primary)) 0%, transparent 70%);
+  -webkit-mask: linear-gradient(#000 0 0) content-box, linear-gradient(#000 0 0); -webkit-mask-composite: xor; mask: linear-gradient(#000 0 0) content-box exclude, linear-gradient(#000 0 0); opacity: .32; } /* a whisper of the logo colour (Shreya: border too dark) */
 .hcard .logo { width: 40px; height: 40px; box-shadow: 0 0 0 2px var(--colorScheme-surface); }
-.hcard__txt { min-width: 0; display: flex; flex-direction: column; gap: 2px; padding-top: 1px; }
+.hcard__txt { min-width: 0; display: flex; flex-direction: column; gap: var(--spacing-s4); padding-top: 1px; }
 .hcard__txt b { font: var(--textTheme-titleLarge); font-weight: 400; color: var(--colorScheme-onSurface); white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
 .hcard__txt span { font: var(--textTheme-bodySmall); font-weight: 400; color: var(--colorScheme-onSurfaceVariant); white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
 .hslide__cta { position: relative; z-index: 4; width: 100%; }
-.hdots { display: flex; justify-content: center; gap: var(--spacing-s6); margin-top: 22px; }
+.hdots { display: flex; justify-content: center; gap: var(--spacing-s6); margin-top: var(--spacing-s24); }
 .hdots__dot { width: 6px; height: 6px; border-radius: 3px; background: var(--colorScheme-outline); transition: width var(--motion-base) var(--motion-ease), background-color var(--motion-base) var(--motion-ease); }
 .hdots__dot[aria-selected="true"] { width: 20px; background: var(--colorScheme-onSurface); }
 .quick { display: grid; grid-template-columns: repeat(4, 1fr); gap: var(--spacing-s2); padding: var(--spacing-s32) var(--spacing-s20) 0; }
