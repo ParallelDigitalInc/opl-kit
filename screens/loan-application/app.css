@@ -812,18 +812,16 @@ img.logo { background: var(--colorScheme-surface); outline: 1px solid var(--colo
 /* ---------------- Explore listing: your unit vs a new unit (11 Dec, third pass) ----------------
    Your unit (View all): one compact context row carrying the listing illustration; it opens what the matches are based
    on. A new unit (Explore now): the chip row, since those answers are meant to be played with. */
-.lctx { display: flex; align-items: center; gap: var(--spacing-s12); width: calc(100% - var(--spacing-s40)); margin: var(--spacing-s16) var(--spacing-s20) 0; padding: var(--spacing-s12) var(--spacing-s12) var(--spacing-s12) var(--spacing-s12);
-  border-radius: var(--radius-card); background: var(--colorScheme-surface); box-shadow: inset 0 0 0 1px var(--colorScheme-outlineVariant), var(--elevation-level1); text-align: left;
-  transition: transform var(--motion-fast) var(--motion-ease), box-shadow var(--motion-base) var(--motion-ease); }
-.lctx:active { transform: scale(.985); }
-@media (hover: hover) { .lctx:hover { box-shadow: inset 0 0 0 1px var(--colorScheme-outlineVariant), var(--elevation-level2); } }
-.lctx__art { --tile: #E4F2F0; flex: none; width: 48px; height: 48px; border-radius: var(--radius-full); display: grid; place-items: center; background: var(--tile); } /* Figma tile mint */
-.lctx__art img { width: 40px; height: auto; }
-.lctx__txt { min-width: 0; flex: 1 1 auto; display: flex; flex-direction: column; gap: var(--spacing-s2); font: var(--textTheme-bodyMedium); font-weight: 400; color: var(--colorScheme-onSurface); }
-.lctx__txt b { font-weight: 500; }
-.lctx__meta { font: var(--textTheme-bodySmall); font-weight: 400; color: var(--colorScheme-onSurfaceVariant); }
-.lctx > .icon { flex: none; color: var(--colorScheme-onSurfaceVariant); }
-.lctx + .lsec { margin-top: var(--spacing-s24); }
+/* Second pass (Shreya: "crammed"): no card, no circle. It sits open on the sky like Subsidies home's hero: the place set
+   large, the illustration at full size on the right, and a quiet navy link to the basis. */
+.lctx { display: flex; align-items: center; gap: var(--spacing-s16); padding: var(--spacing-s24) var(--spacing-s20) 0; }
+.lctx__txt { min-width: 0; flex: 1 1 auto; display: flex; flex-direction: column; align-items: flex-start; }
+.lctx__lbl { font: var(--textTheme-bodyMedium); font-weight: 500; color: var(--colorScheme-onSurfaceVariant); }
+.lctx__place { font: var(--textTheme-headlineSmall); font-weight: 300; color: var(--colorScheme-onSurface); margin-top: var(--spacing-s2); }
+.lctx__meta { font: var(--textTheme-bodyMedium); font-weight: 400; color: var(--colorScheme-onSurfaceVariant); margin-top: var(--spacing-s4); }
+.lctx__txt .btn { margin-top: var(--spacing-s12); margin-left: calc(-1 * var(--spacing-s4)); } /* the link button carries 4px padding; label lines up with the text */
+.lctx__art { flex: none; width: 96px; height: auto; animation: sub-lift 520ms var(--motion-ease) 80ms both; }
+.lctx + .lsec { margin-top: var(--spacing-s32); }
 /* Sheet lead and footnote */
 .sheet__lead { font: var(--textTheme-bodyMedium); font-weight: 400; color: var(--colorScheme-onSurfaceVariant); margin-top: calc(-1 * var(--spacing-s4)); }
 .sheet__foot { font: var(--textTheme-bodySmall); font-weight: 400; color: var(--colorScheme-onSurfaceVariant); text-align: center; }

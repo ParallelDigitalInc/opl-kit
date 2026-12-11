@@ -135,6 +135,7 @@ Decisions on Subsidies, awaiting Shreya's ruling. The paused 25 Nov stakeholder 
 
 | Date | Source | Where | Signal | Read | Class | Promoted |
 |---|---|---|---|---|---|---|
+| 11 Dec | Shreya | Explore listing context | "I don't like how you've used the illustration. Looks crammed" | An illustration needs room: never squeeze it into a small circle in a dense card. Set it open on the sky beside large type, the way Subsidies home's hero does | rule | LEARNING.md |
 | 11 Dec | Shreya | Explore listing criteria | "That's huge :s Veryyy tacky. Think UX also no" | Context isn't content: the criteria behind a list sit in one compact chip row, never a card above the results. Per-criterion editing stays, at chip scale | rule | LEARNING.md |
 | 11 Dec | Shreya | Subsidies location line | "they'll see only plain text" (one GSTIN) | A choice with only one option isn't a control: with a single GSTIN the state is plain text and no sheet opens | rule | LEARNING.md |
 | 11 Dec | Shreya | Subsidies hero chips | "Other benefits can use the purple I think" | appColors/highlight (purple) is allowed as an icon accent where Shreya picks it. The design-taste "no violet" check doesn't overrule her | rule | LEARNING.md |

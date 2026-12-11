@@ -762,10 +762,11 @@ SCREENS['sub-list'] = () => {
   let main;
   if (S.ui === 'error') main = subError();
   else main = `
-      ${f.mine ? `<button type="button" class="lctx" data-act="sub-basis" aria-label="${isMyUnit(f) ? 'Based on your unit' : 'Showing subsidies for'} in ${f.state}, ${f.activity}, ${f.size}. See what your matches are based on">
-        <span class="lctx__art"><img src="img/sub/listing-unit.png" alt=""></span>
-        <span class="lctx__txt"><span>${isMyUnit(f) ? 'Based on your unit in' : 'Showing subsidies for'} <b>${isMyUnit(f) && UNIT_CITY[f.state] ? `${UNIT_CITY[f.state]}, ` : ''}${f.state}</b></span><span class="lctx__meta">${f.activity} · ${f.size} enterprise</span></span>${icon('alt-arrow-right', 20)}
-      </button>` : `<div class="crow" role="group" aria-label="Showing subsidies for"><button type="button" class="chip cpill cpill--all" data-act="crit-all" aria-label="Edit all four answers">${icon('tuning-2', 18)}</button>${['state', 'sector', 'activity', 'size'].map((k) => `<button type="button" class="chip cpill ${ch && ch.includes(k) ? 'is-changed' : ''}" data-act="crit" data-id="${k}" aria-label="${CRIT[k].label}: ${f[k]}. Change"><span>${f[k]}</span>${icon('alt-arrow-down', 16)}</button>`).join('')}</div>`}
+      ${f.mine ? `<div class="lctx">
+        <div class="lctx__txt"><p class="lctx__lbl">${isMyUnit(f) ? 'Based on your unit in' : 'Showing subsidies for'}</p><p class="lctx__place">${isMyUnit(f) && UNIT_CITY[f.state] ? `${UNIT_CITY[f.state]}, ` : ''}${f.state}</p><p class="lctx__meta">${f.activity} · ${f.size} enterprise</p>
+          ${ui.button({ label: 'See what this is based on', variant: 'link', size: 'sm', iconRight: 'alt-arrow-right', className: 'btn--link-dark', attrs: { 'data-act': 'sub-basis' } })}</div>
+        <img class="lctx__art" src="img/sub/listing-unit.png" alt="">
+      </div>` : `<div class="crow" role="group" aria-label="Showing subsidies for"><button type="button" class="chip cpill cpill--all" data-act="crit-all" aria-label="Edit all four answers">${icon('tuning-2', 18)}</button>${['state', 'sector', 'activity', 'size'].map((k) => `<button type="button" class="chip cpill ${ch && ch.includes(k) ? 'is-changed' : ''}" data-act="crit" data-id="${k}" aria-label="${CRIT[k].label}: ${f[k]}. Change"><span>${f[k]}</span>${icon('alt-arrow-down', 16)}</button>`).join('')}</div>`}
       <div class="section lsec"><h2 class="section__title ${ch ? 'is-changed' : ''}" aria-live="polite">${loading ? sk('160px', 20) : all.length ? `${all.length} subsidies found` : 'No subsidies found'}</h2>
         ${all.length ? `<p class="lsec__lbl">Key schemes (${keys.length})</p>
         <div class="lkeys ${ch ? 'is-filtered' : ''}">${loading ? subCardSk() : keys.map((x, i) => subCard(x, i)).join('')}</div>` : `<p class="lrows__empty">Nothing matches this combination yet. Try another activity or enterprise size.</p>`}
