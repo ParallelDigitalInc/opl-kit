@@ -170,7 +170,7 @@ const fnav = (cur) => `<div class="fnav-fade" aria-hidden="true"></div><nav clas
 // negative delay also carries the elapsed time, so re-renders resume the drift instead of restarting it.
 const T0 = performance.now();
 const drift = (period, p0) => `animation-delay:-${((p0 * period + (performance.now() - T0) / 1000) % period).toFixed(2)}s`;
-const sky = (subtle = false) => `<div class="skytop ${subtle ? 'skytop--subtle' : ''}" aria-hidden="true"><i class="cloud cloud--r" style="${drift(106, 702 / 850)}"></i><i class="cloud cloud--l" style="${drift(85, 182 / 682)}"></i></div>`;
+const sky = (subtle = false) => `<div class="skytop ${subtle === 'soft' ? 'skytop--soft' : subtle ? 'skytop--subtle' : ''}" aria-hidden="true"><i class="cloud cloud--r" style="${drift(106, 702 / 850)}"></i><i class="cloud cloud--l" style="${drift(85, 182 / 682)}"></i></div>`;
 const trust = () => `<footer class="trust"><span class="trust__seal">${icon('shield-check', 28)}</span><p class="trust__line">Built for the MSMEs of Bharat</p><p class="meta">Made with care in India</p></footer>`;
 // Milestone moment (Shreya, 11 Dec: "explore better delight… tacky and not modern"): a sky band, the mark fades in from
 // grey to colour, a check draws itself, one shine sweeps the disc, and a small burst of brand-colour pieces fires once.
@@ -687,7 +687,7 @@ SCREENS.subsidies = () => {
       </footer>`;
   return `
   <section class="screen sub ${S.back ? 'is-back' : ''}">
-    ${sky(true)}${status()}
+    ${sky('soft')}${status()}
     <header class="hdr on-sky"><button type="button" class="hdr__back" data-act="sub-exit" aria-label="Back">${icon('arrow-left', 24)}</button><div class="grow" style="min-width:0"><h1 class="hdr__title">Subsidies</h1></div>${hbtn('bell', 'Notifications')}${help()}</header>
     <div class="body on-sky">${offline()}${main}<div class="spacer-nav"></div></div>
     ${mitra('is-low')}
