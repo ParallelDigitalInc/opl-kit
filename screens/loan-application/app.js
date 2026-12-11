@@ -687,7 +687,7 @@ SCREENS.subsidies = () => {
       </footer>`;
   return `
   <section class="screen sub ${S.back ? 'is-back' : ''}">
-    ${sky()}${status()}
+    ${sky(true)}${status()}
     <header class="hdr on-sky"><button type="button" class="hdr__back" data-act="sub-exit" aria-label="Back">${icon('arrow-left', 24)}</button><div class="grow" style="min-width:0"><h1 class="hdr__title">Subsidies</h1></div>${hbtn('bell', 'Notifications')}${help()}</header>
     <div class="body on-sky">${offline()}${main}<div class="spacer-nav"></div></div>
     ${mitra('is-low')}
