@@ -668,14 +668,9 @@ SCREENS.subsidies = () => {
       <div class="sub-bens" aria-label="Benefits by type">${SUB.benefits.map(([ic, l, c], i) => `<button type="button" class="sub-ben" style="--i:${i}" data-act="sub-benefit" data-id="${l}">${icon(ic, 20)}<span>${l}</span><span class="sub-ben__n">${c}</span>${icon('alt-arrow-right', 16)}</button>`).join('')}</div>
       <div class="section sub-key">
         <div class="sub-key__head"><h2 class="section__title">Key schemes</h2>${ui.button({ label: 'View all', variant: 'link', iconRight: 'alt-arrow-right', className: 'btn--link-dark', attrs: { 'data-act': 'sub-all' } })}</div>
-        <p class="sub-key__why">Matched to your unit’s location and sector</p>
-        <div class="chiprow sub-filters" aria-label="Filter key schemes">
-          <button type="button" class="chip sub-locchip" data-static data-act="sub-loc" aria-label="Unit location, ${S.subState || 'Gujarat'}. Change it">${icon('map-point', 16)}<span>${S.subState || 'Gujarat'}</span>${icon('alt-arrow-down', 16)}</button>
-          <span class="chiprow__div" aria-hidden="true"></span>
-          ${SUB.filters.map((t) => ui.chip({ label: t, selected: S.subFilter === t, attrs: { 'data-act': 'sub-filter', 'data-id': t, 'data-static': '' } })).join('')}
-        </div>
+        <p class="sub-key__loc">${icon('map-point', 16)}<span>Based on your unit in <button type="button" class="sub-key__state" data-act="sub-loc" aria-label="${S.subState || 'Gujarat'}. Change your unit's state">${S.subState || 'Gujarat'}</button></span></p>
       </div>
-      <div class="picks sub-picks ${S.subFiltered ? 'is-filtered' : ''}">${loading ? subCardSk() + subCardSk() : SUB.schemes.filter((s) => !S.subFilter || ['Central', 'State'].indexOf(S.subFilter) < 0 || s.gov.startsWith(S.subFilter)).map((x, i) => subCard(x, i)).join('')}</div>
+      <div class="picks sub-picks ${S.subFiltered ? 'is-filtered' : ''}">${loading ? subCardSk() + subCardSk() : SUB.schemes.map((x, i) => subCard(x, i)).join('')}</div>
       <div class="section">
         <div class="sub-refine sub-reveal ${S.subSeen.has('refine') ? 'is-in' : ''}" data-reveal="refine"><div class="sub-refine__text"><h3>Refine your matches</h3><p>Answer a few questions to get more accurate subsidy matches</p>${btn('Try now', 'sub-refine', { size: 'sm', variant: 'secondary', iconRight: 'alt-arrow-right' })}</div><img class="sub-refine__art" src="img/sub/refine.png" alt=""></div>
         <div class="sub-explore sub-reveal ${S.subSeen.has('explore') ? 'is-in' : ''}" data-reveal="explore"><img class="sub-explore__art" src="img/sub/explore.png" alt=""><h3>Planning a new unit in another state, or a new product line?</h3>${btn('Explore now', 'sub-explore', { size: 'sm', variant: 'secondary', iconRight: 'alt-arrow-right' })}</div>

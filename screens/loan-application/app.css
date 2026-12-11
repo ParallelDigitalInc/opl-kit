@@ -512,12 +512,9 @@ img.logo { background: var(--colorScheme-surface); outline: 1px solid var(--colo
 .sub-key__head { display: flex; align-items: center; justify-content: space-between; }
 .sub .btn--link-dark { color: var(--colorScheme-secondary); } /* View all in the dark secondary, not the blue link (Shreya, 11 Dec) */
 .sub .btn--link-dark .icon { color: var(--colorScheme-secondary); }
-.sub-key__why { margin-top: var(--spacing-s2); font: var(--textTheme-bodySmall); font-weight: 400; color: var(--colorScheme-onSurfaceVariant); }
-.sub-locchip { max-width: 184px; } /* long state names truncate in the chip; the sheet shows them in full */
-.sub-locchip span { min-width: 0; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
-.sub-locchip .icon:first-child { color: var(--colorScheme-primary); }
-.sub-locchip .icon:last-child { color: var(--colorScheme-onSurfaceVariant); }
-.sub-filters { margin-top: var(--spacing-s16); }
+.sub-key__loc { display: flex; align-items: center; gap: var(--spacing-s6); margin-top: var(--spacing-s4); font: var(--textTheme-bodyMedium); font-weight: 400; color: var(--colorScheme-onSurfaceVariant); } /* one quiet line, no filter row (Shreya, 11 Dec) */
+.sub-key__loc > .icon { flex: none; color: var(--colorScheme-onSurfaceVariant); }
+.sub-key__state { font-weight: 500; color: var(--colorScheme-onSurface); text-decoration: underline; text-decoration-color: var(--colorScheme-outline); text-underline-offset: 3px; } /* tappable to change the state; quiet, not a blue link */
 .sub-picks { gap: var(--spacing-s12); padding-top: var(--spacing-s16); }
 .picks .scard { flex: 0 0 280px; scroll-snap-align: start; }
 .scard { position: relative; display: flex; flex-direction: column; padding: var(--spacing-s6); background: var(--colorScheme-surface); border-radius: var(--radius-card);
