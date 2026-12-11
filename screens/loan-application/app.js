@@ -78,6 +78,7 @@ const S = {
   citi: 'waiting', sidbi: 'waiting', // sidbi: waiting | closed | lsp
   kfsRead: false, kfsAgree: false, nesl: 0,
   amount: 50e5, asked: 50e5, amtLast: 50e5, amtErr: '', need: null, amtFor: 'apply',
+  subFilter: null, subFiltered: false, subCounted: false, subSeen: new Set(),
 };
 function price() { // offer figures follow the amount asked
   for (const O of [K, KS]) {
@@ -135,7 +136,7 @@ const PRESETS = {
   nesl: () => { S.citi = 'sanctioned'; S.sidbi = 'closed'; S.nesl = 0; },
   disbursal: () => { S.citi = 'disbursing'; S.sidbi = 'closed'; return ['citi', null]; },
   sidbi: () => { S.sidbi = 'lsp'; S.citi = 'closed'; },
-  subsidies: () => { S.subFilter = null; },
+  subsidies: () => { S.subFilter = null; S.subCounted = false; S.subSeen = new Set(); },
 };
 window.addEventListener('hashchange', fromHash);
 function fromHash() {
@@ -641,7 +642,7 @@ const SUB = {
 };
 const crore = (n) => (n >= 1e7 ? `₹${+(n / 1e7).toFixed(2)} Crore` : lakh(n));
 const subTotal = () => SUB.schemes.reduce((a, s) => a + s.upto, 0); // the hero is the sum of what's beneath it (ruled 9 Dec)
-const subCard = (s) => `<article class="scard" role="button" tabindex="0" data-act="sub-scheme" data-id="${s.id}" aria-label="${s.name}, up to ${crore(s.upto)}">
+const subCard = (s, i = 0) => `<article class="scard" style="--i:${i}" role="button" tabindex="0" data-act="sub-scheme" data-id="${s.id}" aria-label="${s.name}, up to ${crore(s.upto)}">
     <div class="scard__media"><img class="scard__photo ${s.mirror ? 'is-mirror' : ''}" src="img/sub/${s.photo}" alt=""><span class="scard__gov">${s.gov}</span></div>
     <div class="scard__body"><img class="scard__logo" src="img/sub/${s.logo}" alt=""><h3 class="scard__name">${s.name}</h3></div>
     <div class="scard__foot"><div><p class="scard__lbl">Estimated assistance</p><p class="scard__fig">Up to ${crore(s.upto)}</p></div><span class="scard__go" aria-hidden="true">${icon('alt-arrow-right', 16)}</span></div>
@@ -658,17 +659,17 @@ SCREENS.subsidies = () => {
   else if (S.ui === 'empty') main = subEmpty();
   else main = `
       <div class="sub-hero">${loading ? `<div class="stack gap-8" style="align-items:center">${sk('180px', 16)}${sk('220px', 32)}</div>`
-        : `<p class="sub-hero__lbl">Across your ${n} key schemes</p><p class="sub-hero__fig">Up to ${crore(subTotal())}</p>`}</div>
-      <div class="sub-bens" aria-label="Benefits by type">${SUB.benefits.map(([ic, l, c]) => `<button type="button" class="sub-ben" data-act="sub-benefit" data-id="${l}">${icon(ic, 20)}<span>${l}</span><span class="sub-ben__n">${c}</span>${icon('alt-arrow-right', 16)}</button>`).join('')}</div>
+        : `<p class="sub-hero__lbl">Across your ${n} key schemes</p><p class="sub-hero__fig" data-crore="${subTotal()}">Up to ${crore(subTotal())}</p>`}</div>
+      <div class="sub-bens" aria-label="Benefits by type">${SUB.benefits.map(([ic, l, c], i) => `<button type="button" class="sub-ben" style="--i:${i}" data-act="sub-benefit" data-id="${l}">${icon(ic, 20)}<span>${l}</span><span class="sub-ben__n">${c}</span>${icon('alt-arrow-right', 16)}</button>`).join('')}</div>
       <div class="section sub-key">
         <div class="sub-key__head"><h2 class="section__title">Key schemes</h2>${ui.button({ label: 'View all', variant: 'link', iconRight: 'alt-arrow-right', attrs: { 'data-act': 'sub-all' } })}</div>
         <p class="sub-loc">${icon('map-point', 16)}<span>Based on your unit in</span><button type="button" data-act="sub-loc">Gujarat${icon('pen-2', 14)}</button></p>
         <div class="chiprow sub-filters" aria-label="Filter key schemes">${SUB.filters.map((t) => ui.chip({ label: t, selected: S.subFilter === t, attrs: { 'data-act': 'sub-filter', 'data-id': t, 'data-static': '' } })).join('')}</div>
       </div>
-      <div class="picks sub-picks">${loading ? subCardSk() + subCardSk() : SUB.schemes.filter((s) => !S.subFilter || ['Central', 'State'].indexOf(S.subFilter) < 0 || s.gov.startsWith(S.subFilter)).map(subCard).join('')}</div>
+      <div class="picks sub-picks ${S.subFiltered ? 'is-filtered' : ''}">${loading ? subCardSk() + subCardSk() : SUB.schemes.filter((s) => !S.subFilter || ['Central', 'State'].indexOf(S.subFilter) < 0 || s.gov.startsWith(S.subFilter)).map((x, i) => subCard(x, i)).join('')}</div>
       <div class="section">
-        <div class="sub-refine"><div class="sub-refine__text"><h3>Refine your matches</h3><p>Answer a few questions to get more accurate subsidy matches</p>${btn('Try now', 'sub-refine', { size: 'sm', iconRight: 'alt-arrow-right' })}</div><img class="sub-refine__art" src="img/sub/refine.png" alt=""></div>
-        <div class="sub-explore"><img class="sub-explore__art" src="img/sub/explore.png" alt=""><h3>Planning a new unit in another state, or a new product line?</h3>${btn('Explore now', 'sub-explore', { size: 'sm', iconRight: 'alt-arrow-right' })}</div>
+        <div class="sub-refine sub-reveal ${S.subSeen.has('refine') ? 'is-in' : ''}" data-reveal="refine"><div class="sub-refine__text"><h3>Refine your matches</h3><p>Answer a few questions to get more accurate subsidy matches</p>${btn('Try now', 'sub-refine', { size: 'sm', variant: 'secondary', iconRight: 'alt-arrow-right' })}</div><img class="sub-refine__art" src="img/sub/refine.png" alt=""></div>
+        <div class="sub-explore sub-reveal ${S.subSeen.has('explore') ? 'is-in' : ''}" data-reveal="explore"><img class="sub-explore__art" src="img/sub/explore.png" alt=""><h3>Planning a new unit in another state, or a new product line?</h3>${btn('Explore now', 'sub-explore', { size: 'sm', variant: 'secondary', iconRight: 'alt-arrow-right' })}</div>
       </div>`;
   return `
   <section class="screen sub ${S.back ? 'is-back' : ''}">
@@ -706,7 +707,27 @@ function render(resetTimers = true) {
   if (resetTimers) after();
   countUp();
   if (S.route === 'compare') compareEdges();
+  if (S.route === 'subsidies') subAfter();
   markJump();
+}
+
+/* Subsidies micro-interactions: the hero figure counts up once per visit (from half, in Crore, so the unit never
+   jumps), and the two illustrated cards rise in once as they scroll into view. Nothing moves under reduced motion. */
+let subIO = null;
+function subAfter() {
+  const fig = app.querySelector('[data-crore]');
+  if (fig && !S.subCounted && S.ui === 'default') {
+    S.subCounted = true;
+    if (!reduced) { const to = +fig.dataset.crore; const t0 = performance.now(); const dur = 1100;
+      const step = (t) => { const p = Math.min(1, (t - t0) / dur); const e = 1 - (1 - p) ** 3; fig.textContent = `Up to ₹${((to * (0.5 + 0.5 * e)) / 1e7).toFixed(2)} Crore`; if (p < 1) requestAnimationFrame(step); };
+      requestAnimationFrame(step); }
+  }
+  subIO?.disconnect();
+  const body = app.querySelector('.body'); const els = app.querySelectorAll('.sub-reveal:not(.is-in)');
+  if (!els.length || !body) return;
+  if (reduced || !('IntersectionObserver' in window)) { els.forEach((el) => { el.classList.add('is-in'); S.subSeen.add(el.dataset.reveal); }); return; }
+  subIO = new IntersectionObserver((ents) => ents.forEach((en) => { if (en.isIntersecting) { en.target.classList.add('is-in'); S.subSeen.add(en.target.dataset.reveal); subIO.unobserve(en.target); } }), { root: body, threshold: 0.35 });
+  els.forEach((el) => subIO.observe(el));
 }
 // Presenter panel: mark the step on screen (the jump list follows the flow, not only the last link clicked).
 function currentJump() {
@@ -828,7 +849,7 @@ app.addEventListener('click', (e) => {
     case 'confirm-withdraw': closeSheet(() => toast('Withdraw isn’t part of this demo, so nothing changed')); break;
     case 'help': toast('Calling an OPL expert is outside this prototype'); break;
     case 'sub-exit': toast('Finance Hub home is outside this prototype'); break;
-    case 'sub-filter': S.subFilter = S.subFilter === id ? null : id; render(false); break;
+    case 'sub-filter': S.subFilter = S.subFilter === id ? null : id; S.subFiltered = true; render(false); S.subFiltered = false; break;
     case 'sub-retry': S.ui = 'loading'; render(false); setTimeout(() => { S.ui = 'default'; render(false); }, 900); break;
     case 'sub-benefit': case 'sub-all': case 'sub-scheme': case 'sub-refine': case 'sub-explore': case 'sub-loc':
       toast({ 'sub-scheme': 'Scheme detail is the next screen in the build', 'sub-refine': 'Refine your matches comes with the sheets', 'sub-explore': 'Explore for a new unit comes with the sheets', 'sub-loc': 'Changing your unit comes with the sheets' }[act] || 'The Explore listing is the next screen in the build'); break;

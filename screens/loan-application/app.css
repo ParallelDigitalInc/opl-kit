@@ -491,12 +491,14 @@ img.logo { background: var(--colorScheme-surface); outline: 1px solid var(--colo
 .sub-hero__fig { font: var(--textTheme-displayMedium); font-weight: 300; color: var(--colorScheme-onSurface); margin-top: var(--spacing-s8); letter-spacing: -0.01em; }
 .sub-bens { display: flex; flex-wrap: wrap; justify-content: center; gap: 11px var(--spacing-s12); padding: var(--spacing-s24) 35px 0; }
 .sub-ben { display: inline-flex; align-items: center; gap: var(--spacing-s6); height: 40px; padding: 0 var(--spacing-s10) 0 var(--spacing-s16); border-radius: var(--radius-full);
-  background: color-mix(in srgb, var(--colorScheme-primaryContainer) 55%, var(--colorScheme-surface)); box-shadow: inset 0 0 0 1px var(--colorScheme-surface);
-  font: var(--textTheme-bodyMedium); font-weight: 500; color: var(--colorScheme-onSurface); transition: transform var(--motion-fast) var(--motion-ease); }
-.sub-ben > .icon:first-child { color: var(--colorScheme-onSurfaceVariant); }
-.sub-ben > .icon:last-child { width: 16px; height: 16px; color: var(--colorScheme-onSurfaceVariant); }
+  background: var(--colorScheme-surface); box-shadow: inset 0 0 0 1px var(--colorScheme-outlineVariant), var(--elevation-level1); /* solid on the sky: a tint lost contrast (Shreya, 11 Dec) */
+  font: var(--textTheme-bodyMedium); font-weight: 500; color: var(--colorScheme-onSurface);
+  transition: transform var(--motion-fast) var(--motion-ease), box-shadow var(--motion-base) var(--motion-ease); }
+.sub-ben > .icon:first-child { color: var(--colorScheme-onSurface); }
+.sub-ben > .icon:last-child { width: 16px; height: 16px; color: var(--colorScheme-onSurfaceVariant); transition: transform var(--motion-base) var(--motion-ease); }
 .sub-ben:active { transform: scale(.96); }
-.sub-ben__n { min-width: 24px; height: 24px; padding: 0 var(--spacing-s8); border-radius: var(--radius-full); display: grid; place-items: center; background: var(--colorScheme-surface); color: var(--colorScheme-onSurfaceVariant); }
+@media (hover: hover) { .sub-ben:hover { box-shadow: inset 0 0 0 1px var(--colorScheme-outline), var(--elevation-level2); } .sub-ben:hover > .icon:last-child { transform: translateX(2px); } }
+.sub-ben__n { min-width: 24px; height: 24px; padding: 0 var(--spacing-s8); border-radius: var(--radius-full); display: grid; place-items: center; background: var(--colorScheme-surfaceContainer); color: var(--colorScheme-onSurface); }
 .sub-key { margin-top: 56px; gap: 0; }
 .sub-key__head { display: flex; align-items: center; justify-content: space-between; }
 .sub-loc { display: flex; align-items: center; gap: var(--spacing-s4); margin-top: var(--spacing-s8); font: var(--textTheme-bodyMedium); font-weight: 400; color: var(--colorScheme-onSurfaceVariant); }
@@ -535,3 +537,42 @@ img.logo { background: var(--colorScheme-surface); outline: 1px solid var(--colo
 .sub-explore__art { position: absolute; inset: 0; width: 100%; height: 100%; object-fit: cover; pointer-events: none; }
 .section + .section.sub-key { margin-top: 56px; }
 .sub .section:last-of-type { gap: var(--spacing-s24); margin-top: var(--spacing-s8); }
+
+/* Subsidies motion (11 Dec, "bring life to the page"). Entrance plays once per visit: re-renders are .is-still.
+   Rise-ins use the motion tokens; press and hover answer the finger; no glows, nothing loops except the refine art's slow float. */
+@keyframes sub-rise { from { opacity: 0; transform: translateY(10px); } to { opacity: 1; transform: none; } }
+@keyframes sub-slide { from { opacity: 0; transform: translateX(28px); } to { opacity: 1; transform: none; } }
+@keyframes sub-pop { 0% { transform: scale(.6); opacity: 0; } 70% { transform: scale(1.08); opacity: 1; } 100% { transform: scale(1); } }
+@keyframes sub-float { 0%, 100% { transform: translateY(0); } 50% { transform: translateY(-4px); } }
+@keyframes sub-in { from { opacity: 0; transform: scale(.97); } to { opacity: 1; transform: none; } }
+.sub:not(.is-still) .sub-hero__lbl { animation: sub-rise 420ms var(--motion-ease) 80ms both; }
+.sub:not(.is-still) .sub-hero__fig { animation: sub-rise 480ms var(--motion-ease) 140ms both; }
+.sub:not(.is-still) .sub-ben { animation: sub-rise 420ms var(--motion-ease) calc(260ms + var(--i) * 70ms) both; }
+.sub:not(.is-still) .sub-ben__n { animation: sub-pop 420ms var(--motion-ease) calc(520ms + var(--i) * 70ms) both; }
+.sub:not(.is-still) .sub-key { animation: sub-rise 420ms var(--motion-ease) 420ms both; }
+.sub:not(.is-still) .scard { animation: sub-slide 520ms var(--motion-ease) calc(500ms + var(--i) * 90ms) both; }
+.sub-picks.is-filtered .scard { animation: sub-in 260ms var(--motion-ease) calc(var(--i) * 50ms) both; }
+.scard__photo { transition: transform 600ms var(--motion-ease); }
+.scard__go { transition: background-color var(--motion-base) var(--motion-ease), color var(--motion-base) var(--motion-ease), transform var(--motion-base) var(--motion-ease); }
+.scard:active .scard__photo { transform: scale(1.04); }
+.scard:active .scard__photo.is-mirror { transform: scaleX(-1) scale(1.04); }
+.scard:active .scard__go { transform: translateX(2px); }
+@media (hover: hover) {
+  .scard:hover .scard__photo { transform: scale(1.04); } .scard:hover .scard__photo.is-mirror { transform: scaleX(-1) scale(1.04); }
+  .scard:hover .scard__go { background: var(--colorScheme-secondary); color: var(--colorScheme-onSecondary); transform: translateX(2px); }
+  .scard:hover { box-shadow: inset 0 0 0 1px var(--colorScheme-outlineVariant), var(--elevation-level3); }
+}
+.scard { transition: transform var(--motion-fast) var(--motion-ease), box-shadow var(--motion-base) var(--motion-ease); }
+.sub .btn .icon:last-child { transition: transform var(--motion-base) var(--motion-ease); }
+.sub .btn:hover .icon:last-child, .sub .btn:active .icon:last-child { transform: translateX(2px); }
+.sub-loc button .icon { transition: transform var(--motion-base) var(--motion-ease); }
+.sub-loc button:hover .icon, .sub-loc button:active .icon { transform: rotate(-12deg); }
+/* Illustrated cards: the art rises in once when the card scrolls into view; the refine stack then floats slowly. */
+.sub-reveal .sub-refine__art, .sub-reveal .sub-explore__art { opacity: 0; transform: translateY(16px); transition: opacity 600ms var(--motion-ease), transform 700ms var(--motion-ease); }
+.sub-reveal.is-in .sub-refine__art, .sub-reveal.is-in .sub-explore__art { opacity: 1; transform: none; }
+.sub-reveal.is-in .sub-refine__art { animation: sub-float 4.8s ease-in-out 900ms infinite; }
+@media (prefers-reduced-motion: reduce) {
+  .sub .sub-hero__lbl, .sub .sub-hero__fig, .sub .sub-ben, .sub .sub-ben__n, .sub .sub-key, .sub .scard, .sub-picks.is-filtered .scard, .sub-reveal .sub-refine__art { animation: none !important; }
+  .sub-reveal .sub-refine__art, .sub-reveal .sub-explore__art { opacity: 1; transform: none; transition: none; }
+  .scard__photo, .scard__go, .sub-ben, .sub-ben > .icon { transition: none; }
+}
