@@ -306,7 +306,7 @@ function amountSheet() {
   const max = amtMax(); const n = S.amount;
   return `<div class="sheet__sky" aria-hidden="true"></div>
     <div class="sheet__grab sheet__grab--sky"></div>
-    <h2 class="sheet__title sheet__title--sm amt__title">How much do you need?</h2>
+    <div class="apply__head"><h2 class="sheet__title sheet__title--sm">How much do you need?</h2></div>
     <label class="amt__field" for="amt-input"><span class="amt__fig"><span class="amt__cur" aria-hidden="true">₹</span><input id="amt-input" class="amt__input" inputmode="numeric" autocomplete="off" enterkeyhint="done" value="${digits(n)}" style="width:${figW(digits(n))}" aria-label="Loan amount in rupees" aria-describedby="amt-help"></span></label>
     <p class="amt__help" id="amt-help" aria-live="polite">${S.amtErr}</p>
     <div class="amt__slide">
@@ -618,7 +618,7 @@ SHEETS.withdraw = () => { const who = S.withdrawWho || 'citi'; return `<div clas
 let prevRoute = null; let prevSheet = null; let prevToast = null;
 function render(resetTimers = true) {
   if (resetTimers) clearTimers();
-  const swapH = S.swap ? app.querySelector('.sheet')?.offsetHeight || 0 : 0; // a step swap keeps the sheet's height
+  const swapH = S.swap ? app.querySelector('.sheet')?.offsetHeight || 0 : 0; // a step swap animates from this height
   const still = !resetTimers && prevRoute === S.route;
   const scroll = still && app.querySelector('.body')?.scrollTop;
   let html = SCREENS[S.route]();
@@ -627,7 +627,14 @@ function render(resetTimers = true) {
   const sh = S.sheet ? `<div class="sheet-scrim ${prevSheet === S.sheet || S.swap ? 'is-still' : ''}" data-act="scrim"><div class="sheet ${S.swap ? 'is-swap' : ''} ${['amount', 'proceed'].includes(S.sheet) ? 'sheet--apply' : ''}" role="dialog" aria-modal="true">${SHEETS[S.sheet]()}</div></div>` : '';
   S.swap = false;
   app.innerHTML = html + t + sh;
-  if (swapH) { const el = app.querySelector('.sheet'); if (el) el.style.minHeight = `${swapH}px`; }
+  if (swapH && !reduced) { // glide from the old step's height to the new one's
+    const el = app.querySelector('.sheet'); const to = el?.offsetHeight;
+    if (el && to !== swapH) {
+      el.style.height = `${swapH}px`; void el.offsetHeight; el.classList.add('is-sizing'); el.style.height = `${to}px`;
+      const done = () => { el.classList.remove('is-sizing'); el.style.height = ''; };
+      el.addEventListener('transitionend', done, { once: true }); setTimeout(done, 450); // fallback if no transitionend
+    }
+  }
   if (scroll) { const bd = app.querySelector('.body'); bd.scrollTop = scroll; fadeSky(bd); }
   prevRoute = S.route; prevSheet = S.sheet; prevToast = S.toast?.id ?? null;
   if (PRESETS[S.route] && location.hash.slice(1) !== S.route) window.history.replaceState(null, '', `${location.search}#${S.route}`);
