@@ -289,16 +289,16 @@ SCREENS.compare = () => {
 const figW = (v) => `${Math.max((v.match(/\d/g) || []).length, 1) + (v.match(/,/g) || []).length * 0.4 + 0.1}ch`; // commas are narrow
 function startAmount() { S.amount = amtMax(); S.amtLast = S.amount; S.amtErr = ''; }
 const pctOf = (n) => ((clampAmt(n) - AMT.min) / (amtMax() - AMT.min)) * 100;
-// One card per lender with the EMI it would charge, the payoff of asking for less (Shreya: "I liked the two cards").
-// Side by side for 2–3 lenders; one lender gets a single row card. A lender whose limit is below the ask shows
-// the amount its EMI is worked out on.
-function estCards(n) {
-  return S.applyTo.map((id) => {
-    const l = L[id]; const a = want(id, n);
-    return `<div class="est__card"><div class="est__who">${logo(id, 'sm')}<span class="est__name">${l.name}</span></div>
-      <div class="est__fig"><p class="lbl">Est. EMI</p><p class="est__emi">${inr(emiOf(a, l.rate, l.tenure))}<small>/mo</small></p>${n > l.upto ? `<p class="meta">at ${lakh(l.upto)}, its limit</p>` : ''}</div></div>`;
-  }).join('');
+// One lender row, shared by both apply steps so Continue changes only what is around the list (Shreya: vertical over
+// side-by-side cards; no carousel, since a sideways swipe would fight the slider and hide the comparison).
+// Hierarchy: the EMI leads (display face, 18), then the name (16), then amount and tenure (12, muted), then the label (11).
+// A lender whose limit is below the ask says so in its amount line.
+function lenderRow(id, n) {
+  const l = L[id]; const a = want(id, n);
+  return `<div class="lenders__row">${logo(id, 'sm')}<div class="grow"><p class="lenders__name">${l.name}</p><p class="meta">${lakh(a)}${n > l.upto ? ', its limit' : ''} · ${l.tenure} months</p></div>
+    <div class="lenders__emi"><p class="lenders__lbl">Est. EMI</p><p class="lenders__fig">${inr(emiOf(a, l.rate, l.tenure))}<small>/mo</small></p></div></div>`;
 }
+const lenderRows = (n) => S.applyTo.map((id) => lenderRow(id, n)).join('');
 // Minimal pass (Shreya, 11 Dec: "a bit minimal… centre align"): the question, the figure, the slider, the EMI, the action.
 // Cut as repeats: the limit line (the slider's end says it), the Lakh echo, the pen, rate and fee, the KFS note.
 // The EMI comes back as one card per lender (second round).
@@ -313,7 +313,7 @@ function amountSheet() {
       <input type="range" id="amt-range" class="range" min="${AMT.min}" max="${max}" step="${AMT.step}" value="${clampAmt(n)}" style="--p:${pctOf(n)}%" aria-label="Loan amount" aria-valuetext="${lakh(clampAmt(n))}">
       <div class="range__ends"><span class="meta">${lakh(AMT.min)}</span><span class="meta">${lakh(max)}</span></div>
     </div>
-    <div class="est ${['', 'est--one', '', 'est--three'][S.applyTo.length] || ''}" id="amt-est" style="--n:${S.applyTo.length}">${estCards(clampAmt(n))}</div>
+    <div class="lenders" id="amt-est" aria-live="off">${lenderRows(clampAmt(n))}</div>
     <div class="sheet__actions">${btn('Continue', 'amount-next', { iconRight: 'alt-arrow-right', disabled: !!S.amtErr, attrs: { id: 'amt-next' } })}${ui.button({ label: 'Cancel', variant: 'ghost', size: 'md', attrs: { 'data-act': 'close-sheet' } })}</div>`;
 }
 // Updates in place while dragging or typing, so the slider keeps its grip and the field keeps focus.
@@ -323,7 +323,7 @@ function paintAmount({ typing = false } = {}) {
   if (inp) { if (!typing) inp.value = digits(n); inp.style.width = figW(inp.value); }
   if (rng) { rng.value = c; rng.style.setProperty('--p', `${pctOf(c)}%`); rng.setAttribute('aria-valuetext', lakh(c)); }
   const help = app.querySelector('#amt-help'); if (help) help.textContent = S.amtErr;
-  const est = app.querySelector('#amt-est'); if (est) est.innerHTML = estCards(c);
+  const est = app.querySelector('#amt-est'); if (est) est.innerHTML = lenderRows(c);
   const next = app.querySelector('#amt-next'); if (next) next.disabled = !!S.amtErr;
 }
 app.addEventListener('input', (e) => {
@@ -575,10 +575,7 @@ SHEETS.proceed = () => {
   const ids = S.applyTo; const n = ids.length; const one = L[ids[0]];
   const capped = ids.some((id) => S.amount > L[id].upto);
   const title = n > 1 ? `Apply to ${n} lenders for ${capped ? 'up to ' : ''}${lakh(S.amount)}?` : `Apply to ${one.name} for ${lakh(want(ids[0]))}?`;
-  // Each value in its own column, so nothing wraps (Chime, X): amount and tenure under the name, the EMI on the right.
-  const rows = ids.map((id) => { const l = L[id]; const a = want(id);
-    return `<div class="lenders__row">${logo(id, 'sm')}<div class="grow"><p class="lenders__name">${l.name}</p><p class="meta">${lakh(a)}${S.amount > l.upto ? ', its limit' : ''} · ${l.tenure} months</p></div>
-      <div class="lenders__ask"><p class="meta">Est. EMI</p><p class="lenders__amt">${inr(emiOf(a, l.rate, l.tenure))}<small>/mo</small></p></div></div>`; }).join('');
+  const rows = lenderRows(S.amount); // the same rows as the amount step
   const notes = [`${n > 1 ? 'Each lender runs a credit check and sends its' : `${one.name} runs a credit check and sends its`} offer with the KFS, usually in under a minute.`,
     ...(n > 1 ? ['You can accept the KFS of only one lender this month. Your other applications close when you do.'] : [])];
   return `<div class="sheet__sky" aria-hidden="true"></div>
