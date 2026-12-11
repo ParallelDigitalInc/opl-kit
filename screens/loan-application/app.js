@@ -575,16 +575,17 @@ SHEETS.proceed = () => {
   const ids = S.applyTo; const n = ids.length; const one = L[ids[0]];
   const capped = ids.some((id) => S.amount > L[id].upto);
   const title = n > 1 ? `Apply to ${n} lenders for ${capped ? 'up to ' : ''}${lakh(S.amount)}?` : `Apply to ${one.name} for ${lakh(want(ids[0]))}?`;
+  // Each value in its own column, so nothing wraps (Chime, X): amount and tenure under the name, the EMI on the right.
   const rows = ids.map((id) => { const l = L[id]; const a = want(id);
-    return `<div class="lenders__row">${logo(id, 'sm')}<div class="grow"><p class="lenders__name">${l.name}</p><p class="meta">Est. EMI ${inr(emiOf(a, l.rate, l.tenure))}/mo · ${l.tenure} months</p></div>
-      <div class="lenders__ask"><p class="lenders__amt">${lakh(a)}</p>${S.amount > l.upto ? '<p class="meta">its limit</p>' : ''}</div></div>`; }).join('');
+    return `<div class="lenders__row">${logo(id, 'sm')}<div class="grow"><p class="lenders__name">${l.name}</p><p class="meta">${lakh(a)}${S.amount > l.upto ? ', its limit' : ''} · ${l.tenure} months</p></div>
+      <div class="lenders__ask"><p class="meta">Est. EMI</p><p class="lenders__amt">${inr(emiOf(a, l.rate, l.tenure))}<small>/mo</small></p></div></div>`; }).join('');
   const notes = [`${n > 1 ? 'Each lender runs a credit check and sends its' : `${one.name} runs a credit check and sends its`} offer with the KFS, usually in under a minute.`,
     ...(n > 1 ? ['You can accept the KFS of only one lender this month. Your other applications close when you do.'] : [])];
   return `<div class="sheet__sky" aria-hidden="true"></div>
     <div class="sheet__grab sheet__grab--sky"></div>
     <div class="apply__head"><h2 class="sheet__title sheet__title--sm">${title}</h2>${ui.button({ label: 'Change amount', variant: 'link', attrs: { 'data-act': 'amount-back' } })}</div>
     <div class="lenders">${rows}</div>
-    <div class="sheet__notes">${notes.map((t) => `<div class="note">${itile(n > 1 && t.startsWith('You can') ? 'info-circle' : 'clock-circle', 'neutral')}<span>${t}</span></div>`).join('')}</div>
+    <div class="apply__notes">${notes.map((t) => `<p class="apply__note">${icon(t.startsWith('You can') ? 'info-circle' : 'clock-circle', 16)}<span>${t}</span></p>`).join('')}</div>
     <div class="sheet__consent">${ui.check({ label: `I agree to share my business, GST, bank and bureau details with ${ids.map((i) => L[i].name).join(' and ')} for this application.`, checked: S.consent, attrs: { 'data-act': 'consent' } })}</div>
     <div class="sheet__actions">${btn(n > 1 ? `Submit ${n} applications` : 'Submit application', 'submit', { iconRight: 'alt-arrow-right', disabled: !S.consent })}${ui.button({ label: 'Cancel', variant: 'ghost', size: 'md', attrs: { 'data-act': 'close-sheet' } })}</div>`;
 };

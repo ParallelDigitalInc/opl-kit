@@ -356,6 +356,16 @@ img.logo { background: var(--colorScheme-surface); outline: 1px solid var(--colo
 .sheet--apply .sheet__consent ~ .sheet__actions { margin-top: var(--spacing-s8); }
 .apply__head { display: flex; flex-direction: column; align-items: center; gap: var(--spacing-s2); margin-top: var(--spacing-s8); text-align: center; }
 .apply__head .btn--link { align-self: center; }
+/* Confirm step, neater (Shreya: "T&C font weight… info treatment is not giving"). Refs: Zopa (a quiet line with a
+   small inline icon), Fidelity and Oportun (consent regular and muted, in a soft panel right above the button). */
+.lenders__amt small { font: var(--textTheme-bodySmall); font-weight: 400; color: var(--colorScheme-onSurfaceVariant); }
+.apply__notes { display: flex; flex-direction: column; gap: var(--spacing-s8); padding: 0 var(--spacing-s4); }
+.apply__note { display: flex; align-items: flex-start; gap: var(--spacing-s8); font: var(--textTheme-bodySmall); font-weight: 400; color: var(--colorScheme-onSurfaceVariant); }
+.apply__note .icon { flex: none; width: 16px; height: 16px; }
+.sheet--apply .sheet__consent { padding: var(--spacing-s12) var(--spacing-s16); border-radius: var(--radius-panel); background: var(--colorScheme-surfaceContainerLow); box-shadow: none; }
+.sheet--apply .sheet__consent .check { gap: var(--spacing-s12); }
+.sheet--apply .sheet__consent .check__box { margin-top: 0; }
+.sheet--apply .sheet__consent .check__text { font: var(--textTheme-bodyMedium); font-weight: 400; color: var(--colorScheme-onSurfaceVariant); }
 
 .range { -webkit-appearance: none; appearance: none; display: block; width: 100%; height: 28px; margin: 0; background: transparent; cursor: pointer; touch-action: pan-y; }
 .range::-webkit-slider-runnable-track { height: 8px; border-radius: var(--radius-full); background: linear-gradient(90deg, var(--colorScheme-primary) var(--p, 0%), var(--colorScheme-surfaceContainer) var(--p, 0%)); }
