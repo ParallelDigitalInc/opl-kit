@@ -922,7 +922,18 @@ function after() {
   if (S.route === 'track' && !S.trackReady && S.ui === 'default') later(() => { S.trackReady = true; render(false); scheduleOffer(); }, 700);
   else if (S.route === 'track') scheduleOffer();
   if (S.route === 'kfs-doc' && !S.kfsReady && S.citi === 'kfs') later(() => { S.kfsReady = true; prevRoute = null; render(false); }, 1100);
-  if (S.route === 'citi' && S.citi === 'verifying' && S.ui === 'default') later(() => { S.citi = 'sanctioned'; S.toast = null; render(false); later(() => openSheet('sanctioned'), 700); }, 3600);
+  // Verifying gets a moment of its own (Shreya, 11 Dec: "before one can even absorb that screen it happens"): about 7 s,
+  // and never while you're scrolling (it waits for 2 quiet seconds). Then the timeline ticks over to sanctioned, and the
+  // celebration sheet follows 1.5 s later so the step is seen completing first.
+  if (S.route === 'citi' && S.citi === 'verifying' && S.ui === 'default') {
+    let lastScroll = 0; app.querySelector('.body')?.addEventListener('scroll', () => { lastScroll = performance.now(); }, { passive: true });
+    const settle = () => {
+      if (S.route !== 'citi' || S.citi !== 'verifying' || S.sheet) return;
+      if (performance.now() - lastScroll < 2000) return later(settle, 600);
+      S.citi = 'sanctioned'; S.toast = null; render(false); later(() => { if (S.route === 'citi' && S.citi === 'sanctioned' && !S.sheet) openSheet('sanctioned'); }, 1500);
+    };
+    later(settle, 7000);
+  }
   if (S.route === 'nesl-handoff') later(() => go('nesl', { replace: true }), 1300);
   if (S.route === 'compare') comparePeek();
   if (S.route === 'confirming') later(() => { S.citi = 'disbursing'; S.route = 'citi'; S.sheet = 'signed'; S.toast = null; render(); }, 2200);
