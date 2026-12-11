@@ -314,22 +314,26 @@ img.logo { background: var(--colorScheme-surface); outline: 1px solid var(--colo
 .confetti i:nth-child(3n+2) { background: var(--appColors-success); }
 @keyframes drop { from { opacity: 0; transform: translateY(-12px) rotate(0); } }
 
-/* ---------- Loan amount sheet (Nehal, 11 Dec review; Shreya: "a straightforward bottom sheet") ----------
-   The apply sheet's frame: sky band, small title, elevated lender list, 44px primary, quiet Cancel. The figure is a
-   field with a hairline that turns primary on focus. Slider: raised white thumb on an 8px track, primary fill. */
-.amt__head { display: flex; flex-direction: column; gap: var(--spacing-s6); }
-.amt__field { display: flex; flex-direction: column; gap: var(--spacing-s6); margin-top: var(--spacing-s8); cursor: text; }
-.amt__fig { display: flex; align-items: center; gap: var(--spacing-s2); padding-bottom: var(--spacing-s8); box-shadow: inset 0 -1px 0 var(--colorScheme-outlineVariant); transition: box-shadow var(--motion-base) var(--motion-ease); }
+/* ---------- Loan amount sheet (Nehal, 11 Dec review; Shreya: "a straightforward bottom sheet", then "minimal, centre align") ----------
+   The apply sheet's frame (sky band, small title, 44px primary, quiet Cancel), centred: the question, one figure
+   (displayLarge light, a hairline under it that turns primary on focus), the slider, the EMI, the action.
+   Slider: raised white thumb on an 8px track, primary fill. The error line holds its height so nothing jumps. */
+.amt__title { text-align: center; margin-top: var(--spacing-s8); }
+.amt__field { display: flex; justify-content: center; margin-top: var(--spacing-s8); cursor: text; }
+.amt__fig { display: inline-flex; align-items: baseline; gap: 0; padding: 0 var(--spacing-s4) var(--spacing-s6); box-shadow: inset 0 -1px 0 var(--colorScheme-outlineVariant); transition: box-shadow var(--motion-base) var(--motion-ease); }
 .amt__field:focus-within .amt__fig { box-shadow: inset 0 -2px 0 var(--colorScheme-primary); }
-.amt__cur, .amt__input { font: var(--textTheme-displayMedium); font-weight: 300; color: var(--colorScheme-onSurface); }
-.amt__input { min-width: 1ch; padding: 0; border: 0; background: transparent; caret-color: var(--colorScheme-primary); }
+.amt__cur, .amt__input { font: var(--textTheme-displayLarge); font-weight: 300; color: var(--colorScheme-onSurface); }
+.amt__input { min-width: 1ch; padding: 0; border: 0; background: transparent; text-align: center; caret-color: var(--colorScheme-primary); }
 .device .amt__input:focus, .device .amt__input:focus-visible { outline: none; box-shadow: none; }
-.amt__fig .icon { color: var(--colorScheme-onSurfaceVariant); margin-left: var(--spacing-s4); transition: opacity var(--motion-fast) var(--motion-ease); }
-.amt__field:focus-within .amt__fig .icon { opacity: 0; }
-.amt__help { font: var(--textTheme-bodySmall); font-weight: 500; color: var(--colorScheme-onSurfaceVariant); transition: color var(--motion-base) var(--motion-ease); }
-.amt__help.is-error { color: var(--colorScheme-error); }
-.amt__slide { display: flex; flex-direction: column; gap: var(--spacing-s8); padding-top: var(--spacing-s4); }
+.amt__help { min-height: 16px; margin-top: calc(var(--spacing-s8) * -1); text-align: center; font: var(--textTheme-bodySmall); font-weight: 500; color: var(--colorScheme-error); }
+.amt__slide { display: flex; flex-direction: column; gap: var(--spacing-s8); }
 .range__ends { display: flex; justify-content: space-between; }
+.est { display: flex; flex-direction: column; align-items: center; gap: var(--spacing-s4); margin: var(--spacing-s8) 0; }
+.est__line { display: flex; justify-content: center; flex-wrap: wrap; gap: var(--spacing-s8) var(--spacing-s24); }
+.est__item { display: inline-flex; align-items: center; gap: var(--spacing-s6); }
+.est__emi { font: var(--textTheme-titleMedium); font-weight: 500; color: var(--colorScheme-onSurface); white-space: nowrap; }
+.est__emi small { font: var(--textTheme-bodySmall); font-weight: 400; color: var(--colorScheme-onSurfaceVariant); }
+.logo--xs { width: 20px; height: 20px; }
 .sheet.is-swap > * { animation: fade-in var(--motion-base) var(--motion-ease); }
 
 .range { -webkit-appearance: none; appearance: none; display: block; width: 100%; height: 28px; margin: 0; background: transparent; cursor: pointer; touch-action: pan-y; }
@@ -344,12 +348,6 @@ img.logo { background: var(--colorScheme-surface); outline: 1px solid var(--colo
 .device .range:focus-visible::-webkit-slider-thumb { box-shadow: var(--focusRing), var(--elevation-level2); }
 .device .range:focus-visible::-moz-range-thumb { box-shadow: var(--focusRing), var(--elevation-level2); }
 
-.est__row { display: flex; align-items: center; gap: var(--spacing-s12); padding: var(--spacing-s16); }
-.est__row + .est__row { box-shadow: inset 0 1px 0 var(--colorScheme-surfaceContainer); }
-.est__name { font: var(--textTheme-titleLarge); font-weight: 300; color: var(--colorScheme-onSurface); }
-.est__fig { display: flex; flex-direction: column; align-items: flex-end; gap: var(--spacing-s2); }
-.est__emi { font: var(--textTheme-titleMedium); font-weight: 500; color: var(--colorScheme-onSurface); white-space: nowrap; }
-.est__emi small { font: var(--textTheme-bodySmall); font-weight: 400; color: var(--colorScheme-onSurfaceVariant); }
 
 /* ---------- Sending: live progress (no carousel) ---------- */
 .prog { position: absolute; inset: 0; display: flex; flex-direction: column; }

@@ -283,39 +283,35 @@ SCREENS.compare = () => {
 };
 
 /* Loan amount sheet (Shreya: "a straightforward bottom sheet"). Opens from Apply now and from Compare, in the
-   apply sheet's frame; Continue turns the same sheet into the confirm step. One big figure you can tap to type (Aave),
-   a slider, and the EMI moving with it (Zopa, Shopee). One ask for every lender picked; a lender whose limit is
-   lower is asked for its limit. */
+   apply sheet's frame; Continue turns the same sheet into the confirm step. One centred figure you can tap to type
+   (Aave), a slider, and the EMI moving with it. One ask for every lender picked; a lender whose limit is lower is
+   asked for its limit. */
 const figW = (v) => `${Math.max((v.match(/\d/g) || []).length, 1) + (v.match(/,/g) || []).length * 0.4 + 0.1}ch`; // commas are narrow
 function startAmount() { S.amount = amtMax(); S.amtLast = S.amount; S.amtErr = ''; }
 const pctOf = (n) => ((clampAmt(n) - AMT.min) / (amtMax() - AMT.min)) * 100;
-function amtIntro(ids) {
-  const parts = ids.map((i, k) => `${L[i].name}${k === 0 ? ' offers' : ''} up to ${lakh(L[i].upto)}`);
-  const said = parts.length > 1 ? `${parts.slice(0, -1).join(', ')} and ${parts.at(-1)}` : `${parts[0].replace(' offers', ' offers you')}`;
-  return `${said}. You can ask for less.`;
-}
-function estRows(n) {
+// EMI per lender, the payoff of asking for less (Zopa, Shopee). Logos only when there is more than one lender;
+// a lender whose limit is below the ask shows the amount its EMI is worked out on.
+function estLine(n) {
+  const many = S.applyTo.length > 1;
   return S.applyTo.map((id) => {
-    const l = L[id]; const a = want(id, n); const capped = n > l.upto;
-    return `<div class="est__row">${logo(id, 'sm')}<div class="grow"><p class="est__name">${l.name}</p><p class="meta">${capped ? `${lakh(l.upto)}, the most ${l.name} offers` : `${l.rate.toFixed(2)}% p.a. · ${l.tenure} months`}</p></div>
-      <div class="est__fig"><p class="est__emi">${inr(emiOf(a, l.rate, l.tenure))}<small>/mo</small></p><p class="meta">Fee ${inr((a * l.fee) / 100)}</p></div></div>`;
+    const l = L[id]; const a = want(id, n);
+    return `<span class="est__item">${many ? logo(id, 'xs') : ''}<span class="est__emi">${inr(emiOf(a, l.rate, l.tenure))}<small>/mo</small></span>${n > l.upto ? `<span class="meta">at ${lakh(l.upto)}</span>` : ''}</span>`;
   }).join('');
 }
+// Minimal pass (Shreya, 11 Dec: "a bit minimal… centre align"): the question, the figure, the slider, the EMI, the action.
+// Cut as repeats: the limit line (the slider's end says it), the Lakh echo, the pen, rate and fee, the KFS note.
 function amountSheet() {
   const max = amtMax(); const n = S.amount;
   return `<div class="sheet__sky" aria-hidden="true"></div>
     <div class="sheet__grab sheet__grab--sky"></div>
-    <div class="amt__head"><h2 class="sheet__title sheet__title--sm" id="amt-title">How much do you need?</h2><p class="body-m body-m--v">${amtIntro(S.applyTo)}</p></div>
-    <label class="amt__field" for="amt-input">
-      <span class="amt__fig"><span class="amt__cur" aria-hidden="true">₹</span><input id="amt-input" class="amt__input" inputmode="numeric" autocomplete="off" enterkeyhint="done" value="${digits(n)}" style="width:${figW(digits(n))}" aria-label="Loan amount in rupees" aria-describedby="amt-help">${icon('pen-2', 20)}</span>
-      <span class="amt__help ${S.amtErr ? 'is-error' : ''}" id="amt-help" aria-live="polite">${S.amtErr || lakh(n)}</span>
-    </label>
+    <h2 class="sheet__title sheet__title--sm amt__title">How much do you need?</h2>
+    <label class="amt__field" for="amt-input"><span class="amt__fig"><span class="amt__cur" aria-hidden="true">₹</span><input id="amt-input" class="amt__input" inputmode="numeric" autocomplete="off" enterkeyhint="done" value="${digits(n)}" style="width:${figW(digits(n))}" aria-label="Loan amount in rupees" aria-describedby="amt-help"></span></label>
+    <p class="amt__help" id="amt-help" aria-live="polite">${S.amtErr}</p>
     <div class="amt__slide">
       <input type="range" id="amt-range" class="range" min="${AMT.min}" max="${max}" step="${AMT.step}" value="${clampAmt(n)}" style="--p:${pctOf(n)}%" aria-label="Loan amount" aria-valuetext="${lakh(clampAmt(n))}">
       <div class="range__ends"><span class="meta">${lakh(AMT.min)}</span><span class="meta">${lakh(max)}</span></div>
     </div>
-    <div class="lenders est" id="amt-est" aria-label="Estimated EMI">${estRows(clampAmt(n))}</div>
-    <div class="note">${itile('info-circle', 'neutral')}<span>Each lender confirms the final amount in its KFS, after its credit check.</span></div>
+    <div class="est"><p class="lbl">Estimated EMI</p><div class="est__line" id="amt-est">${estLine(clampAmt(n))}</div></div>
     <div class="sheet__actions">${btn('Continue', 'amount-next', { iconRight: 'alt-arrow-right', disabled: !!S.amtErr, attrs: { id: 'amt-next' } })}${ui.button({ label: 'Cancel', variant: 'ghost', size: 'md', attrs: { 'data-act': 'close-sheet' } })}</div>`;
 }
 // Updates in place while dragging or typing, so the slider keeps its grip and the field keeps focus.
@@ -324,8 +320,8 @@ function paintAmount({ typing = false } = {}) {
   const inp = app.querySelector('#amt-input'); const rng = app.querySelector('#amt-range');
   if (inp) { if (!typing) inp.value = digits(n); inp.style.width = figW(inp.value); }
   if (rng) { rng.value = c; rng.style.setProperty('--p', `${pctOf(c)}%`); rng.setAttribute('aria-valuetext', lakh(c)); }
-  const help = app.querySelector('#amt-help'); if (help) { help.textContent = S.amtErr || lakh(n); help.classList.toggle('is-error', !!S.amtErr); }
-  const est = app.querySelector('#amt-est'); if (est) est.innerHTML = estRows(c);
+  const help = app.querySelector('#amt-help'); if (help) help.textContent = S.amtErr;
+  const est = app.querySelector('#amt-est'); if (est) est.innerHTML = estLine(c);
   const next = app.querySelector('#amt-next'); if (next) next.disabled = !!S.amtErr;
 }
 app.addEventListener('input', (e) => {
