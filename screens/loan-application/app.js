@@ -768,9 +768,9 @@ function homeAfter(fresh) {
   const paint = () => {
     raf = 0; const w = track.clientWidth || 1; const x = track.scrollLeft / w;
     slides.forEach((sl, k) => { const p = k - x; sl.style.setProperty('--p', p.toFixed(3)); sl.style.setProperty('--ap', Math.min(1, Math.abs(p)).toFixed(3)); });
-    dots.forEach((d, k) => { const f = Math.max(0, 1 - Math.abs(x - k)); d.style.width = `${(6 + 14 * f).toFixed(1)}px`; d.style.background = `color-mix(in srgb, var(--colorScheme-onSurface) ${Math.round(f * 100)}%, var(--colorScheme-outline))`; });
+    dots.forEach((d, k) => { const f = Math.max(0, 1 - Math.abs(x - k)); d.style.width = `${(6 + 14 * f).toFixed(1)}px`; d.style.setProperty('--f', f.toFixed(3)); });
     const i = Math.max(0, Math.min(slides.length - 1, Math.round(x)));
-    if (i !== S.homeSlide) { S.homeSlide = i; dots.forEach((d, k) => d.setAttribute('aria-selected', String(k === i))); count(i); }
+    if (i !== S.homeSlide) { S.homeSlide = i; dots.forEach((d, k) => d.setAttribute('aria-selected', String(k === i))); count(i); restartAuto(); }
   };
   const onScroll = () => { if (!raf) raf = requestAnimationFrame(paint); };
   track.scrollLeft = S.homeSlide * track.clientWidth; paint();
@@ -779,6 +779,23 @@ function homeAfter(fresh) {
   dragScroll(track); app.querySelectorAll('.picks').forEach(dragScroll);
   count(S.homeSlide, fresh ? 300 : 0);
   if (!S.homeEntered) later(() => { S.homeEntered = true; app.querySelector('.home')?.classList.remove('is-entering'); }, 2600);
+  // Auto-advance (Shreya, 11 Dec: "It needs to auto switch"): every 5 s, the active dot fills as a progress bar.
+  // Pauses while a finger is down, the tab is hidden or a sheet is open; a manual swipe restarts the count.
+  const AUTO_MS = 5000; let autoT = 0; let autoHeld = false;
+  function restartAuto() {
+    clearTimeout(autoT); if (S.ui !== 'default') return;
+    const box = app.querySelector('.hdots'); box?.classList.remove('is-run'); void box?.offsetWidth; box?.classList.add('is-run');
+    autoT = setTimeout(function next() {
+      if (S.route !== 'home' || !app.contains(track)) return;
+      if (autoHeld || document.hidden || S.sheet) { autoT = setTimeout(next, 600); return; }
+      homeGlide((S.homeSlide + 1) % slides.length);
+    }, AUTO_MS);
+    timers.push(autoT);
+  }
+  const box = app.querySelector('.hdots'); box?.style.setProperty('--auto', `${AUTO_MS}ms`);
+  track.addEventListener('pointerdown', () => { autoHeld = true; box?.classList.add('is-paused'); });
+  ['pointerup', 'pointercancel', 'pointerleave'].forEach((t) => track.addEventListener(t, () => { if (!autoHeld) return; autoHeld = false; box?.classList.remove('is-paused'); restartAuto(); }));
+  restartAuto();
   // Offer cards behind the CTA trade places every 3.2 s on the visible slide, paused while a finger is down
   let held = false; track.addEventListener('pointerdown', () => { held = true; }); ['pointerup', 'pointercancel', 'pointerleave'].forEach((t) => track.addEventListener(t, () => { held = false; }));
   if (!reduced) {
@@ -802,6 +819,14 @@ function homeAfter(fresh) {
       const hide = () => { S.homeNudging = false; app.querySelector('.mitra-wrap')?.classList.remove('is-nudging'); };
       later(hide, 4200); body?.addEventListener('scroll', hide, { once: true, passive: true }); }, 2000);
   }
+}
+function homeGlide(i) { // tween with ease-in-out rather than the browser's abrupt smooth scroll
+  const t = app.querySelector('.htrack'); if (!t) return; const to = i * t.clientWidth; const from = t.scrollLeft;
+  if (reduced || from === to) { t.scrollLeft = to; return; }
+  t.style.scrollSnapType = 'none'; const t0 = performance.now(); const dur = 720;
+  const step = (now) => { const q = Math.min(1, (now - t0) / dur); const e = q < 0.5 ? 4 * q * q * q : 1 - (-2 * q + 2) ** 3 / 2; t.scrollLeft = from + (to - from) * e;
+    if (q < 1) requestAnimationFrame(step); else t.style.scrollSnapType = ''; };
+  requestAnimationFrame(step);
 }
 function dragScroll(el) { // drag rails with a mouse when presenting on a laptop; a drag doesn't count as a tap
   if (el.dataset.drag) return; el.dataset.drag = '1';
@@ -987,13 +1012,7 @@ app.addEventListener('click', (e) => {
     case 'home-cmr': toast('The CMR score sheet comes in a later build'); break;
     case 'home-soon': toast('Outside this prototype'); break;
     case 'home-retry': S.ui = 'loading'; render(false); setTimeout(() => { S.ui = 'default'; render(false); }, 900); break;
-    case 'home-dot': { // tween with ease-in-out rather than the browser's abrupt smooth scroll
-      const t = app.querySelector('.htrack'); if (!t) break; const to = +id * t.clientWidth; const from = t.scrollLeft;
-      if (reduced || from === to) { t.scrollLeft = to; break; }
-      t.style.scrollSnapType = 'none'; const t0 = performance.now(); const dur = 620;
-      const step = (now) => { const q = Math.min(1, (now - t0) / dur); const e = q < 0.5 ? 4 * q * q * q : 1 - (-2 * q + 2) ** 3 / 2; t.scrollLeft = from + (to - from) * e;
-        if (q < 1) requestAnimationFrame(step); else t.style.scrollSnapType = ''; };
-      requestAnimationFrame(step); break; }
+    case 'home-dot': homeGlide(+id); break;
     case 'sub-exit': if (stack.includes('home')) back(); else go('home'); break;
     case 'sub-filter': S.subFilter = S.subFilter === id ? null : id; S.subFiltered = true; render(false); S.subFiltered = false; break;
     case 'sub-retry': S.ui = 'loading'; render(false); setTimeout(() => { S.ui = 'default'; render(false); }, 900); break;

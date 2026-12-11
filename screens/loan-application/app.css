@@ -612,8 +612,13 @@ img.logo { background: var(--colorScheme-surface); outline: 1px solid var(--colo
 .hcard__txt span { font: var(--textTheme-bodySmall); font-weight: 400; color: var(--colorScheme-onSurfaceVariant); white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
 .hslide__cta { position: relative; z-index: 4; width: 100%; opacity: calc(1 - var(--ap) * .35); }
 .hdots { display: flex; justify-content: center; gap: var(--spacing-s6); margin-top: var(--spacing-s24); }
-.hdots__dot { width: 6px; height: 6px; border-radius: 3px; background: var(--colorScheme-outline); } /* width and colour follow the swipe (JS) */
-.hdots__dot[aria-selected="true"] { width: 20px; background: var(--colorScheme-onSurface); }
+.hdots__dot { --f: 0; position: relative; overflow: hidden; width: 6px; height: 6px; border-radius: 3px; background: var(--colorScheme-outline); } /* width follows the swipe (JS) */
+.hdots__dot::after { content: ""; position: absolute; inset: 0; border-radius: inherit; background: var(--colorScheme-onSurface); opacity: var(--f); transform-origin: left center; }
+/* Auto-advance: the active dot fills left to right over the interval; held = paused where it is */
+.hdots.is-run .hdots__dot[aria-selected="true"]::after { animation: hdot-fill var(--auto, 5s) linear both; }
+.hdots.is-paused .hdots__dot[aria-selected="true"]::after { animation-play-state: paused; }
+@keyframes hdot-fill { from { transform: scaleX(0); } to { transform: scaleX(1); } }
+.hdots__dot[aria-selected="true"] { width: 20px; }
 .quick { display: grid; grid-template-columns: repeat(4, 1fr); gap: var(--spacing-s2); padding: var(--spacing-s32) var(--spacing-s20) 0; }
 .quick__item { display: flex; flex-direction: column; align-items: center; gap: var(--spacing-s10); font: var(--textTheme-bodySmall); font-weight: 500; color: var(--colorScheme-onSurface); }
 .quick__tile { width: 62px; height: 62px; border-radius: var(--radius-full); display: grid; place-items: center; background: var(--colorScheme-surface); color: var(--colorScheme-onSurface);
@@ -672,5 +677,6 @@ img.logo { background: var(--colorScheme-surface); outline: 1px solid var(--colo
   .home.is-entering * { animation: none !important; }
   .hstack__item, .hslide__head { transition: none; translate: none !important; }
   .hslide__head, .hstack, .hslide__cta { opacity: 1 !important; scale: none !important; }
+  .hdots.is-run .hdots__dot[aria-selected="true"]::after { animation: none; transform: none; }
   .mitra-nudge, .mitra-nudge span { transition: none; }
 }
