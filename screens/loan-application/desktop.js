@@ -349,7 +349,7 @@ function focusModal() {
   modalFor = ctx.S.sheet;
   const first = m.querySelector('#amt-input, .dsk-modal__body input:not([type=hidden]), .dsk-modal__body button, .dsk-modal__foot .btn--primary');
   (first || m.querySelector('.dsk-modal__head .iconbtn'))?.focus({ preventScroll: true });
-  if (first?.id === 'amt-input') first.select();
+  if (first?.id === 'amt-input') first.setSelectionRange(first.value.length, first.value.length); // caret at the end, no select-all (Shreya, 13 Dec: "the weird blue highlight")
 }
 function trapTab(e) { // Tab stays inside an open dialog
   const m = ctx.app.querySelector('.dsk-modal'); if (!m || e.key !== 'Tab') return false;
