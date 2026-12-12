@@ -1229,6 +1229,7 @@ function render(resetTimers = true) {
   let html = SCREENS[S.route]();
   const kind = still ? null : moveKind; moveKind = null;
   if (still) html = html.replace('class="screen', 'class="screen is-still');
+  else if (document.documentElement.dataset.vt) html = html.replace('class="screen', 'class="screen is-vt'); // the view transition moves it; no second fade after
   else if (kind === 'tab') html = html.replace('class="screen', 'class="screen is-tab');
   const t = S.toast ? `<div class="toast-app ${prevToast === S.toast.id ? 'is-still' : ''}" role="status">${itile('check-circle')}<span>${S.toast.text}</span>${S.toast.act ? `<button type="button" data-act="${S.toast.act}">View</button>` : ''}</div>` : '';
   const sh = S.sheet ? `<div class="sheet-scrim ${prevSheet === S.sheet || S.swap ? 'is-still' : ''}" data-act="scrim"><div class="sheet ${S.swap ? 'is-swap' : ''} ${['amount', 'proceed'].includes(S.sheet) ? 'sheet--apply' : ''}" role="dialog" aria-modal="true">${SHEETS[S.sheet]()}</div></div>` : '';

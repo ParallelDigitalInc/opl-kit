@@ -44,7 +44,7 @@ body { background: var(--colorScheme-surfaceContainer); }
 .screen > .body { animation: screen-in var(--motion-slow) var(--motion-ease); }
 .screen.is-back > .body { animation-name: screen-back; }
 .screen.is-tab > .body { animation: fade-in 220ms var(--motion-ease); } /* fallback dissolve: content only */
-.screen.is-still > .body, html[data-vt] .screen > .body { animation: none; }
+.screen.is-still > .body, .screen.is-vt > .body { animation: none; } /* is-vt: a view transition already moved this page; the fallback must not replay when it ends */
 @keyframes screen-in { from { opacity: 0; transform: translateX(16px); } }
 @keyframes screen-back { from { opacity: 0; transform: translateX(-16px); } }
 /* View Transitions: the page is one opaque layer (vt-page) that slides; the nav and its fade are their own layers and
