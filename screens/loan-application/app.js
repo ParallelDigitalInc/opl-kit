@@ -755,6 +755,8 @@ const orow = (x, i = 0) => `<article class="orow" style="--i:${i}" role="button"
 const refineCard = () => S.refine
   ? `<div class="sub-refine is-in"><div class="sub-refine__text"><h3>Matched to your plans</h3><p>Your answers narrow these schemes. Change them any time.</p>${btn('Edit answers', 'sub-refine', { size: 'sm', variant: 'secondary', iconRight: 'alt-arrow-right' })}</div><img class="sub-refine__art" src="img/sub/refine.png" alt=""></div>`
   : `<div class="sub-refine is-in"><div class="sub-refine__text"><h3>Refine your matches</h3><p>Answer a few questions to get more accurate subsidy matches</p>${btn('Try now', 'sub-refine', { size: 'sm', variant: 'secondary', iconRight: 'alt-arrow-right' })}</div><img class="sub-refine__art" src="img/sub/refine.png" alt=""></div>`;
+/* Your unit's place as one string: the city only for the registered unit */
+const unitPlace = (f) => `${isMyUnit(f) && UNIT_CITY[f.state] ? `${UNIT_CITY[f.state]}, ` : ''}${f.state}`;
 SCREENS['sub-list'] = () => {
   const f = S.listFor || LIST_DEFAULT(); const { all, keys, others } = matchFor(f);
   const shown = others.filter((x) => !S.listFilter || x.gov.startsWith(S.listFilter));
@@ -762,14 +764,11 @@ SCREENS['sub-list'] = () => {
   let main;
   if (S.ui === 'error') main = subError();
   else main = `
-      ${f.mine ? `<div class="lctx">
-        <div class="lctx__txt"><p class="lctx__lbl">${isMyUnit(f) ? 'Based on your unit in' : 'Showing subsidies for'}</p><p class="lctx__place">${isMyUnit(f) && UNIT_CITY[f.state] ? `${UNIT_CITY[f.state]}, ` : ''}${f.state}</p><p class="lctx__meta">${f.activity} · ${f.size} enterprise</p>
-          ${ui.button({ label: 'See what this is based on', variant: 'link', size: 'sm', iconRight: 'alt-arrow-right', className: 'btn--link-dark', attrs: { 'data-act': 'sub-basis' } })}</div>
-        <img class="lctx__art" src="img/sub/listing-unit.png" alt="">
-      </div>` : `<div class="crow" role="group" aria-label="Showing subsidies for"><button type="button" class="chip cpill cpill--all" data-act="crit-all" aria-label="Edit all four answers">${icon('tuning-2', 18)}</button>${['state', 'sector', 'activity', 'size'].map((k) => `<button type="button" class="chip cpill ${ch && ch.includes(k) ? 'is-changed' : ''}" data-act="crit" data-id="${k}" aria-label="${CRIT[k].label}: ${f[k]}. Change"><span>${f[k]}</span>${icon('alt-arrow-down', 16)}</button>`).join('')}</div>`}
-      <div class="section lsec"><h2 class="section__title ${ch ? 'is-changed' : ''}" aria-live="polite">${loading ? sk('160px', 20) : all.length ? `${all.length} subsidies found` : 'No subsidies found'}</h2>
-        ${all.length ? `<p class="lsec__lbl">Key schemes (${keys.length})</p>
-        <div class="lkeys ${ch ? 'is-filtered' : ''}">${loading ? subCardSk() : keys.map((x, i) => subCard(x, i)).join('')}</div>` : `<p class="lrows__empty">Nothing matches this combination yet. Try another activity or enterprise size.</p>`}
+      ${f.mine ? '' : `<div class="crow" role="group" aria-label="Showing subsidies for"><button type="button" class="chip cpill cpill--all" data-act="crit-all" aria-label="Edit all four answers">${icon('tuning-2', 18)}</button>${['state', 'sector', 'activity', 'size'].map((k) => `<button type="button" class="chip cpill ${ch && ch.includes(k) ? 'is-changed' : ''}" data-act="crit" data-id="${k}" aria-label="${CRIT[k].label}: ${f[k]}. Change"><span>${f[k]}</span>${icon('alt-arrow-down', 16)}</button>`).join('')}</div>`}
+      <div class="section lsec">${all.length || loading ? `<div class="lhead"><h2 class="section__title ${ch ? 'is-changed' : ''}" aria-live="polite">${loading ? sk('160px', 20) : `${all.length} ${all.length === 1 ? 'subsidy' : 'subsidies'} ${!f.mine ? 'found' : isMyUnit(f) ? 'for your unit' : 'for your answers'}`}</h2>
+        ${f.mine ? `<button type="button" class="lbasis" data-act="sub-basis" aria-label="${f.activity}, ${f.size}, ${unitPlace(f)}. What these matches are based on"><span>${f.activity} · ${f.size} · ${unitPlace(f)}</span>${icon('info-circle', 16)}</button>` : ''}</div>
+        <p class="lsec__lbl">Key schemes (${keys.length})</p>
+        <div class="lkeys ${ch ? 'is-filtered' : ''}">${loading ? subCardSk() : keys.map((x, i) => subCard(x, i)).join('')}</div>` : `<div class="lempty"><img class="lempty__art" src="img/sub/listing-unit.png" alt=""><h2 class="lempty__title" aria-live="polite">No subsidies match these answers</h2><p>Try another activity or enterprise size.</p>${btn('Change answers', 'crit-all', { variant: 'secondary', size: 'sm' })}</div>`}
       </div>
       ${others.length ? `<div class="section lsec"><p class="lsec__lbl">Other schemes (${others.length})</p>
         <div class="chiprow" aria-label="Filter other schemes">${['Central', 'State'].map((t) => ui.chip({ label: t, selected: S.listFilter === t, attrs: { 'data-act': 'list-filter', 'data-id': t, 'data-static': '' } })).join('')}</div>

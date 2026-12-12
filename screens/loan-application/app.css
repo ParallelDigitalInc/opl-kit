@@ -810,18 +810,23 @@ img.logo { background: var(--colorScheme-surface); outline: 1px solid var(--colo
 .pick__row[aria-checked="true"] .pick__radio { box-shadow: inset 0 0 0 6px var(--colorScheme-primary); }
 
 /* ---------------- Explore listing: your unit vs a new unit (11 Dec, third pass) ----------------
-   Your unit (View all): one compact context row carrying the listing illustration; it opens what the matches are based
+   Your unit (View all): the count, then one line saying who it is for; that line opens what the matches are based
    on. A new unit (Explore now): the chip row, since those answers are meant to be played with. */
-/* Second pass (Shreya: "crammed"): no card, no circle. It sits open on the sky like Subsidies home's hero: the place set
-   large, the illustration at full size on the right, and a quiet navy link to the basis. */
-.lctx { display: flex; align-items: center; gap: var(--spacing-s16); padding: var(--spacing-s24) var(--spacing-s20) 0; }
-.lctx__txt { min-width: 0; flex: 1 1 auto; display: flex; flex-direction: column; align-items: flex-start; }
-.lctx__lbl { font: var(--textTheme-bodyMedium); font-weight: 500; color: var(--colorScheme-onSurfaceVariant); }
-.lctx__place { font: var(--textTheme-headlineSmall); font-weight: 300; color: var(--colorScheme-onSurface); margin-top: var(--spacing-s2); }
-.lctx__meta { font: var(--textTheme-bodyMedium); font-weight: 400; color: var(--colorScheme-onSurfaceVariant); margin-top: var(--spacing-s4); }
-.lctx__txt .btn { margin-top: var(--spacing-s12); margin-left: calc(-1 * var(--spacing-s4)); } /* the link button carries 4px padding; label lines up with the text */
-.lctx__art { flex: none; width: 96px; height: auto; animation: sub-lift 520ms var(--motion-ease) 80ms both; }
-.lctx + .lsec { margin-top: var(--spacing-s32); }
+/* Third pass (Shreya, 12 Dec: "tacky stuff on the top"): no hero. A listing leads with its results; who they are for is
+   one quiet line under the count, the way a search app carries its query. The line opens the basis sheet (info icon,
+   not a chevron: it explains, it doesn't navigate). The illustration moves to the empty state, where it earns its room. */
+.lsec:first-child { margin-top: var(--spacing-s16); }
+.lhead { display: flex; flex-direction: column; align-items: flex-start; gap: var(--spacing-s4); margin-bottom: var(--spacing-s8); }
+.lhead .section__title { margin-bottom: 0; }
+.lbasis { display: inline-flex; align-items: center; gap: var(--spacing-s6, 6px); min-height: 32px; margin: calc(-1 * var(--spacing-s6, 6px)) 0; text-align: left;
+  font: var(--textTheme-bodyMedium); font-weight: 400; color: var(--colorScheme-onSurfaceVariant); }
+.lbasis > .icon { flex: none; color: var(--colorScheme-onSurfaceVariant); }
+@media (hover: hover) { .lbasis:hover > span { text-decoration: underline; text-underline-offset: 3px; } }
+.lempty { display: flex; flex-direction: column; align-items: center; text-align: center; gap: var(--spacing-s8); padding: var(--spacing-s32) var(--spacing-s16) var(--spacing-s16); }
+.lempty__art { width: 112px; height: auto; margin-bottom: var(--spacing-s8); animation: sub-lift 520ms var(--motion-ease) 80ms both; }
+.lempty__title { font: var(--textTheme-titleMedium); font-weight: 500; color: var(--colorScheme-onSurface); }
+.lempty p { font: var(--textTheme-bodyMedium); font-weight: 400; color: var(--colorScheme-onSurfaceVariant); max-width: 30ch; }
+.lempty .btn { margin-top: var(--spacing-s8); }
 /* Sheet lead and footnote */
 .sheet__lead { font: var(--textTheme-bodyMedium); font-weight: 400; color: var(--colorScheme-onSurfaceVariant); margin-top: calc(-1 * var(--spacing-s4)); }
 .sheet__foot { font: var(--textTheme-bodySmall); font-weight: 400; color: var(--colorScheme-onSurfaceVariant); text-align: center; }
