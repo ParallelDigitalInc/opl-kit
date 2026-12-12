@@ -837,9 +837,25 @@ img.logo { background: var(--colorScheme-surface); outline: 1px solid var(--colo
 .basis__txt { display: flex; flex-direction: column; gap: var(--spacing-s2); min-width: 0; }
 .basis__txt > span { font: var(--textTheme-bodySmall); font-weight: 400; color: var(--colorScheme-onSurfaceVariant); }
 .basis__txt > b { font: var(--textTheme-bodyLarge); font-weight: 400; color: var(--colorScheme-onSurface); }
-/* Refine questions: legend as the question, kit chips as answers */
-.refq { border: 0; padding: 0; margin: 0; display: flex; flex-direction: column; gap: var(--spacing-s12); }
-.refq legend { padding: 0; margin-bottom: var(--spacing-s12); font: var(--textTheme-bodyLarge); font-weight: 400; color: var(--colorScheme-onSurface); }
-.refq legend span { color: var(--colorScheme-onSurfaceVariant); }
-.refq__opts { display: flex; flex-wrap: wrap; gap: var(--spacing-s8); }
-.refq + .refq, .sheet__lead + .refq { margin-top: var(--spacing-s8); } /* 24 between questions, as the Figma */
+/* Refine (old OPL mobile flow, 12 Dec): an intro, then one question a screen */
+.rin { position: relative; display: flex; flex-direction: column; align-items: center; text-align: center; gap: var(--spacing-s8); padding-top: var(--spacing-s8); }
+.rin > .iconbtn { position: absolute; top: 0; right: calc(-1 * var(--spacing-s8)); }
+.rin__art { width: 168px; height: auto; margin: var(--spacing-s16) 0 var(--spacing-s8); animation: sub-lift 520ms var(--motion-ease) 80ms both; }
+.rin__title { font: var(--textTheme-headlineSmall); font-weight: 300; color: var(--colorScheme-onSurface); }
+.rin__sub { font: var(--textTheme-bodyMedium); font-weight: 400; color: var(--colorScheme-onSurfaceVariant); margin-bottom: var(--spacing-s16); }
+.rq { display: flex; flex-direction: column; }
+.rq__top { display: flex; align-items: center; justify-content: space-between; gap: var(--spacing-s8); margin: 0 calc(-1 * var(--spacing-s8)); }
+.rq__n { flex: 1 1 auto; text-align: center; font: var(--textTheme-bodyMedium); font-weight: 500; color: var(--colorScheme-onSurfaceVariant); }
+.rq__pg { display: flex; gap: var(--spacing-s4); margin-top: var(--spacing-s12); }
+.rq__pg i { flex: 1 1 0; height: 4px; border-radius: var(--radius-full); background: var(--colorScheme-outlineVariant); transition: background var(--motion-base) var(--motion-ease); }
+.rq__pg i.is-on { background: var(--colorScheme-primary); }
+.rq__q { margin: var(--spacing-s24) 0; min-height: 3.6em; font: var(--textTheme-titleLarge); font-weight: 300; color: var(--colorScheme-onSurface); animation: sub-in 260ms var(--motion-ease) both; }
+.rq__opts { display: flex; flex-direction: column; gap: var(--spacing-s12); }
+.rch { display: flex; align-items: center; justify-content: center; gap: var(--spacing-s8); min-height: 52px; border-radius: var(--radius-full);
+  box-shadow: inset 0 0 0 1px var(--colorScheme-outlineVariant); background: var(--colorScheme-surface); font: var(--textTheme-bodyLarge); font-weight: 500; color: var(--colorScheme-onSurface);
+  transition: background var(--motion-fast) var(--motion-ease), box-shadow var(--motion-fast) var(--motion-ease), transform var(--motion-fast) var(--motion-ease); }
+.rch:active { transform: scale(.985); }
+.rch.is-on { background: var(--colorScheme-primaryContainer); box-shadow: inset 0 0 0 1.5px var(--colorScheme-primary); }
+.rch.is-on > .icon { color: var(--colorScheme-primary); }
+.rq .btn { margin-top: var(--spacing-s24); }
+.rq .rq__skip { align-self: center; margin-top: var(--spacing-s16); }

@@ -144,7 +144,7 @@ const PRESETS = {
   'sub-single': () => { S.subFilter = null; S.subCounted = false; S.subSeen = new Set(); S.singleGst = true; S.subState = 'Gujarat'; return ['subsidies', null]; },
   'sub-list': () => { S.listFor = null; S.listFilter = null; },
   'sub-list-new': () => { S.listFor = { state: 'Maharashtra', sector: 'Manufacturing', activity: 'Textiles', size: 'Medium', mine: false }; S.listFilter = null; return ['sub-list', null]; },
-  'sub-refine-sheet': () => { S.refDraft = { invest: 'Yes', into: ['Machinery', 'New building'], loan: 'Planning one' }; return ['subsidies', 'subRefine']; },
+  'sub-refine-sheet': () => { S.refStep = -1; S.refDraft = S.refine ? [...S.refine] : []; return ['subsidies', 'subRefine']; },
   'sub-units': () => { S.subCounted = false; S.singleGst = false; S.statePick = S.subState || 'Gujarat'; return ['subsidies', 'subState']; },
   'sub-explore-sheet': () => { S.exploreDraft = null; return ['subsidies', 'subExplore']; },
   home: () => { S.homeSlide = 0; S.homeEntered = false; S.homeNudged = false; },
@@ -685,8 +685,8 @@ const CRIT = {
 };
 // Stand-in matching rules until OPL shares the eligibility data: textile policies need a textile unit, PMEGP is for
 // micro units, the technology and certification schemes are for manufacturers.
-const refOut = (x) => { const r = S.refine; if (!r) return false; // refine answers narrow the list (stand-in rules, 11 Dec)
-  return (x.id === 'clcss' && r.loan === 'No') || (x.id === 'gsolar' && !(r.into || []).includes('Solar or energy saving')) || (x.id === 'ramp' && r.invest === 'Yes' && !(r.into || []).includes('Technology upgrade')); };
+const refOut = (x) => { const r = S.refine; if (!r) return false; // refine answers narrow the list (stand-in rules, 12 Dec)
+  return (x.id === 'clcss' && r[0] === 'No') || (x.id === 'ramp' && r[1] === 'No') || (x.id === 'mas' && r[2] === 'No'); };
 const fits = (x, f) => !(f.mine && refOut(x)) && !((/Textile/.test(x.name) && f.activity !== 'Textiles') || (x.id === 'pmegp' && f.size !== 'Micro') || (['zed', 'clcss', 'ramp'].includes(x.id) && f.sector !== 'Manufacturing'));
 const showN = (f) => { const n = matchFor(f).all.length; return n ? `Show ${n} ${n === 1 ? 'subsidy' : 'subsidies'}` : 'No subsidies match'; };
 const matchFor = (f) => { const all = allFor(f.state).filter((x) => fits(x, f));
@@ -726,7 +726,7 @@ SCREENS.subsidies = () => {
       </div>
       <div class="picks sub-picks ${S.subFiltered ? 'is-filtered' : ''}">${loading ? subCardSk() + subCardSk() : SUB.schemes.map((x, i) => subCard(x, i)).join('')}</div>
       <div class="section">
-        <div class="sub-refine sub-reveal ${S.subSeen.has('refine') ? 'is-in' : ''}" data-reveal="refine"><div class="sub-refine__text"><h3>${S.refine ? 'Matched to your plans' : 'Refine your matches'}</h3><p>${S.refine ? 'Your answers narrow these schemes. Change them any time.' : 'Answer a few questions to get more accurate subsidy matches'}</p>${btn(S.refine ? 'Edit answers' : 'Try now', 'sub-refine', { size: 'sm', variant: 'secondary', iconRight: 'alt-arrow-right' })}</div><img class="sub-refine__art" src="img/sub/refine.png" alt=""></div>
+        <div class="sub-refine sub-reveal ${S.subSeen.has('refine') ? 'is-in' : ''}" data-reveal="refine"><div class="sub-refine__text"><h3>${S.refine ? 'Matches refined' : 'Refine your matches'}</h3><p>${S.refine ? 'Your answers narrow these schemes. Change them any time.' : 'Answer a few questions to get more accurate subsidy matches'}</p>${btn(S.refine ? 'Edit answers' : 'Try now', 'sub-refine', { size: 'sm', variant: 'secondary', iconRight: 'alt-arrow-right' })}</div><img class="sub-refine__art" src="img/sub/refine.png" alt=""></div>
       </div>
       <footer class="sub-foot sub-reveal ${S.subSeen.has('explore') ? 'is-in' : ''}" data-reveal="explore">
         <h3>Planning a new unit in another state, or a new product line?</h3>
@@ -753,7 +753,7 @@ const isMyUnit = (f) => { const d = LIST_DEFAULT(); return ['state', 'sector', '
 const orow = (x, i = 0) => `<article class="orow" style="--i:${i}" role="button" tabindex="0" data-act="sub-scheme" data-id="${x.id}" aria-label="${x.name}, assistance up to ${crore(x.upto)}">
     ${schemeLogo(x, 'orow__logo')}<div class="orow__txt"><h3>${x.name}</h3><p>${x.gov.replace(' Government', '')} · up to ${crore(x.upto)}</p></div>${icon('alt-arrow-right', 20)}</article>`;
 const refineCard = () => S.refine
-  ? `<div class="sub-refine is-in"><div class="sub-refine__text"><h3>Matched to your plans</h3><p>Your answers narrow these schemes. Change them any time.</p>${btn('Edit answers', 'sub-refine', { size: 'sm', variant: 'secondary', iconRight: 'alt-arrow-right' })}</div><img class="sub-refine__art" src="img/sub/refine.png" alt=""></div>`
+  ? `<div class="sub-refine is-in"><div class="sub-refine__text"><h3>Matches refined</h3><p>Your answers narrow these schemes. Change them any time.</p>${btn('Edit answers', 'sub-refine', { size: 'sm', variant: 'secondary', iconRight: 'alt-arrow-right' })}</div><img class="sub-refine__art" src="img/sub/refine.png" alt=""></div>`
   : `<div class="sub-refine is-in"><div class="sub-refine__text"><h3>Refine your matches</h3><p>Answer a few questions to get more accurate subsidy matches</p>${btn('Try now', 'sub-refine', { size: 'sm', variant: 'secondary', iconRight: 'alt-arrow-right' })}</div><img class="sub-refine__art" src="img/sub/refine.png" alt=""></div>`;
 /* Your unit's place as one string: the city only for the registered unit */
 const unitPlace = (f) => `${isMyUnit(f) && UNIT_CITY[f.state] ? `${UNIT_CITY[f.state]}, ` : ''}${f.state}`;
@@ -799,18 +799,24 @@ SHEETS.subBasis = () => { const f = S.listFor || LIST_DEFAULT(); const mine = is
   <div class="stack gap-8">${btn('Edit details', 'crit-all')}${mine ? '' : btn('Go back to my unit', 'basis-reset', { variant: 'secondary' })}</div>
   <p class="sheet__foot">Editing here changes your matches only. Your business profile stays as it is.</p>`; };
 
-/* Refine your matches (team Figma 678:4983): three quick questions as chips. The second only shows once you say you're
-   investing (progressive, so it reads as three, not four). Answers narrow the list; they never touch the profile. */
-const REF_Q = { invest: ['Yes', 'No', 'Not sure'], into: ['Machinery', 'New building', 'Technology upgrade', 'Solar or energy saving', 'Hiring'], loan: ['Have one', 'Planning one', 'No'] };
-SHEETS.subRefine = () => { const r = S.refDraft; const on = (q, v) => (q === 'into' ? r.into.includes(v) : r[q] === v);
-  const group = (q, label, hint = '') => `<fieldset class="refq"><legend>${label}${hint ? ` <span>${hint}</span>` : ''}</legend><div class="refq__opts">${REF_Q[q].map((v) => ui.chip({ label: v, selected: on(q, v), attrs: { 'data-act': 'ref-pick', 'data-q': q, 'data-id': v, 'data-static': '' } })).join('')}</div></fieldset>`;
-  return `<div class="sheet__grab"></div><div class="sheet__head"><h2 class="sheet__title sheet__title--sm">Refine your matches</h2>${ui.iconButton({ name: 'close', label: 'Close', attrs: { 'data-act': 'close-sheet' } })}</div>
-  <p class="sheet__lead">Three quick questions. Your answers only change which schemes we show you.</p>
-  ${group('invest', 'Are you planning new investment in the next 12 months?')}
-  ${r.invest === 'Yes' ? group('into', 'What will it go into?', 'Pick all that apply') : ''}
-  ${group('loan', 'Do you have a term loan, or plan to take one?')}
-  ${btn('Show my matches', 'ref-apply', { disabled: !r.invest || !r.loan })}
-  <p class="sheet__foot">You can change these answers any time from Explore subsidies.</p>`; };
+/* Refine your matches, from the old OPL mobile prototype (opl-finance-hub-prototype, subsidy-list): an intro, then one
+   question a screen. Question N of 6 with a segmented progress bar, back, Yes / No / Not sure as full-width choices that
+   move on by themselves, Skip on every question but the last, Show my matches at the end. Answers narrow the list;
+   they never touch the business profile. */
+const REF_Q = ['There are subsidies for businesses that have taken, or plan to take, a term loan. Have you?', 'Have you invested in new plant, machinery or equipment in the last 24 months?', 'Do you export, or plan to export, any part of your output?', 'Have you filed, or do you plan to file, a patent, design or trademark?', 'Are you planning to add employees over the next 12 months?', 'Is your unit in a notified industrial area, park or cluster?'];
+SHEETS.subRefine = () => { const q = S.refStep; const a = S.refDraft;
+  if (q < 0) return `<div class="sheet__grab"></div><div class="rin">${ui.iconButton({ name: 'close', label: 'Close', attrs: { 'data-act': 'close-sheet' } })}
+    <img class="rin__art" src="img/sub/refine.png" alt=""><h2 class="rin__title">${S.refine ? 'Your answers' : 'Refine your matches'}</h2>
+    <p class="rin__sub">${S.refine ? 'Change any answer and we’ll update your matches.' : 'We’ll match subsidies to your business.'}</p>
+    ${btn(S.refine ? 'Review answers' : 'Let’s begin', 'ref-go', { iconRight: 'alt-arrow-right', attrs: { 'data-id': '0' } })}</div>`;
+  const last = q === REF_Q.length - 1;
+  return `<div class="sheet__grab"></div><div class="rq">
+    <div class="rq__top">${ui.iconButton({ name: 'alt-arrow-left', label: 'Previous question', disabled: q === 0, attrs: { 'data-act': 'ref-go', 'data-id': String(q - 1) } })}<span class="rq__n" aria-live="polite">Question ${q + 1} of ${REF_Q.length}</span>${ui.iconButton({ name: 'close', label: 'Close', attrs: { 'data-act': 'close-sheet' } })}</div>
+    <div class="rq__pg" aria-hidden="true">${REF_Q.map((_, i) => `<i class="${i <= q ? 'is-on' : ''}"></i>`).join('')}</div>
+    <h2 class="rq__q" id="rq-q">${REF_Q[q]}</h2>
+    <div class="rq__opts" role="radiogroup" aria-labelledby="rq-q">${['Yes', 'No', 'Not sure'].map((o) => `<button type="button" class="rch ${a[q] === o ? 'is-on' : ''}" role="radio" aria-checked="${a[q] === o}" data-act="ref-ans" data-id="${o}">${a[q] === o ? icon('check-circle', 20) : ''}<span>${o}</span></button>`).join('')}</div>
+    ${last ? btn('Show my matches', 'ref-apply') : ui.button({ label: 'Skip', variant: 'link', className: 'btn--link-dark rq__skip', attrs: { 'data-act': 'ref-go', 'data-id': String(q + 1) } })}
+  </div>`; };
 
 /* Edit all four at once (11 Dec, from OpenTable / TheFork / Vinted): the leading sliders chip opens the answers as
    prefilled rows; each row opens its question and comes back here. Nothing applies until the button, which shows the
@@ -1193,15 +1199,13 @@ app.addEventListener('click', (e) => {
     case 'sub-filter': S.subFilter = S.subFilter === id ? null : id; S.subFiltered = true; render(false); S.subFiltered = false; break;
     case 'sub-retry': S.ui = 'loading'; render(false); setTimeout(() => { S.ui = 'default'; render(false); }, 900); break;
     case 'sub-scheme': toast('Scheme detail is the next screen in the build'); break;
-    case 'sub-refine': S.refDraft = S.refine ? { ...S.refine, into: [...S.refine.into] } : { invest: null, into: [], loan: null }; openSheet('subRefine'); break;
-    case 'ref-pick': { const q = el.dataset.q; const d = S.refDraft;
-      if (q === 'into') d.into = d.into.includes(id) ? d.into.filter((v) => v !== id) : [...d.into, id]; else d[q] = id;
-      if (q === 'invest' && id !== 'Yes') d.into = []; render(false); break; }
-    case 'ref-apply': { const d = S.refDraft; const before = matchFor(S.listFor || LIST_DEFAULT()).all.length;
-      closeSheet(() => { S.refine = { ...d }; if (!S.listFor || !S.listFor.mine) S.listFor = LIST_DEFAULT(); S.listMode = 'mine';
-        const after = matchFor(S.listFor).all.length; S.critChanged = ['refine'];
-        if (S.route === 'sub-list') render(false); else go('sub-list');
-        toast(after === before ? 'Matched to your plans' : `Matched to your plans · ${after} schemes`); }); break; }
+    case 'sub-refine': S.refStep = -1; S.refDraft = S.refine ? [...S.refine] : []; openSheet('subRefine'); break;
+    case 'ref-go': if (+id >= 0) { S.refStep = +id; render(false); } break;
+    case 'ref-ans': { const q = S.refStep; S.refDraft[q] = id; render(false);
+      if (q < REF_Q.length - 1) setTimeout(() => { if (S.sheet === 'subRefine' && S.refStep === q) { S.refStep = q + 1; render(false); } }, 380); break; }
+    case 'ref-apply': { el.disabled = true; el.querySelector('span').textContent = 'Matching';
+      setTimeout(() => closeSheet(() => { S.refine = S.refDraft.some(Boolean) ? [...S.refDraft] : null; if (!S.listFor || !S.listFor.mine) S.listFor = LIST_DEFAULT();
+        S.critChanged = ['refine']; render(false); toast('Matches updated from your answers'); }), 1200); break; }
     case 'sub-basis': openSheet('subBasis'); break;
     case 'basis-reset': closeSheet(() => { S.listFor = LIST_DEFAULT(); S.critChanged = ['state', 'sector', 'activity', 'size']; render(false); }); break;
     case 'sub-all': case 'sub-benefit': S.listFor = LIST_DEFAULT(); S.listFilter = null; go('sub-list'); break; // your unit
