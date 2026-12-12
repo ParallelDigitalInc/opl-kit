@@ -1023,6 +1023,13 @@ function borrowCard() {
     ${ui.button({ label: 'View debt profile', variant: 'secondary', size: 'md', block: true, iconRight: 'alt-arrow-right', attrs: { 'data-act': 'home-soon' } })}
   </section>`;
 }
+// CMR chip (Shreya, 12 Dec: "elevated… not just that but the look and feel"): a rank badge, not a bare row. The ring
+// fills by rank (CMR-1 to CMR-10, 1 is best, so CMR-2 fills 9 of 10) and draws itself once; the rank sits inside it.
+const cmrChip = (rank, word) => { const c = 2 * Math.PI * 15; const fill = (11 - rank) / 10;
+  return `<button type="button" class="lov-cmr" data-act="home-cmr" aria-label="CMR rank ${rank}, ${word}. See details">
+    <span class="lov-cmr__ring" aria-hidden="true"><svg viewBox="0 0 36 36"><circle class="lov-cmr__trk" cx="18" cy="18" r="15"/><circle class="lov-cmr__val" cx="18" cy="18" r="15" style="--c:${c.toFixed(2)};--off:${(c * (1 - fill)).toFixed(2)}"/></svg><b>${rank}</b></span>
+    <span class="lov-cmr__txt"><span class="lov-cmr__lbl">CMR rank</span><span class="lov-cmr__word">${word}</span></span>
+    <span class="lov-cmr__go" aria-hidden="true">${icon('alt-arrow-right', 16)}</span></button>`; };
 SCREENS.loans = () => {
   const limit = Math.max(...ALL.map((i) => L[i].upto)); const loading = S.ui === 'loading';
   const apps = S.trackReady && S.ui === 'default' ? `<div class="section lov-sec">
@@ -1032,7 +1039,7 @@ SCREENS.loans = () => {
       <div class="lov-hero">
         <p class="lov-hero__lbl">Safe borrowing limit</p>
         <p class="lov-hero__fig">${loading ? sk('180px', 36) : `Up to <span data-count="${limit}" data-fmt="lakh">${lakh(limit)}</span>`}</p>
-        <button type="button" class="lov-cmr" data-act="home-cmr"><span class="lov-cmr__gauge">${icon('round-graph', 16)}</span><b>CMR-2</b>${tag(['Excellent', 'success'])}${icon('alt-arrow-right', 16)}</button>
+        ${cmrChip(2, 'Excellent')}
       </div>
       <div class="picks home-picks">${loading ? subCardSk() + subCardSk() : ALL.map(homeLoanCard).join('')}</div>
       <div class="section">${btn(`See all ${ALL.length} loans`, 'to-offers', { block: true, iconRight: 'alt-arrow-right' })}</div>

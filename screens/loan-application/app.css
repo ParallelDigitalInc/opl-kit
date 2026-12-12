@@ -873,10 +873,22 @@ img.logo { background: var(--colorScheme-surface); outline: 1px solid var(--colo
 .lov-hero { display: flex; flex-direction: column; align-items: center; gap: var(--spacing-s4); padding: var(--spacing-s8) var(--spacing-s20) 0; text-align: center; }
 .lov-hero__lbl { font: var(--textTheme-titleMedium); font-weight: 400; color: var(--colorScheme-onSurfaceVariant); }
 .lov-hero__fig { font: var(--textTheme-displaySmall); font-weight: 300; color: var(--colorScheme-onSurface); }
-.lov-cmr { margin-top: var(--spacing-s12); display: inline-flex; align-items: center; gap: var(--spacing-s8); padding: var(--spacing-s6) var(--spacing-s12) var(--spacing-s6) var(--spacing-s8); border-radius: var(--radius-full); background: var(--colorScheme-surface); box-shadow: inset 0 0 0 1px var(--colorScheme-outlineVariant), var(--elevation-level3); transition: transform var(--motion-fast) var(--motion-ease); font: var(--textTheme-labelLarge); font-weight: 500; color: var(--colorScheme-onSurface); }
-.lov-cmr:active { transform: scale(.97); } /* raised off the sky (Shreya, 12 Dec: "needs to be elevated a bit") */
-.lov-cmr__gauge { display: inline-flex; color: var(--appColors-success); }
-.lov-cmr > .icon:last-child { color: var(--colorScheme-onSurfaceVariant); }
+/* CMR chip: a raised rank badge on the sky (Shreya, 12 Dec: "elevated a bit… not just that but the look and feel").
+   Ring gauge with the rank inside, two-line label, chevron in a soft disc; level3 over a hairline; the arc draws once. */
+.lov-cmr { margin-top: var(--spacing-s16); display: inline-flex; align-items: center; gap: var(--spacing-s10); padding: var(--spacing-s6) var(--spacing-s8) var(--spacing-s6) var(--spacing-s6); border-radius: var(--radius-full); background: var(--colorScheme-surface); box-shadow: inset 0 0 0 1px var(--colorScheme-outlineVariant), var(--elevation-level3); text-align: left; transition: transform var(--motion-fast) var(--motion-ease); }
+.lov-cmr:active { transform: scale(.97); }
+.lov-cmr__ring { position: relative; width: 40px; height: 40px; flex: none; display: grid; place-items: center; border-radius: var(--radius-full); background: var(--appColors-successContainer); }
+.lov-cmr__ring svg { position: absolute; inset: 0; width: 100%; height: 100%; transform: rotate(-90deg); }
+.lov-cmr__ring circle { fill: none; stroke-width: 3; stroke-linecap: round; }
+.lov-cmr__trk { stroke: var(--colorScheme-surface); }
+.lov-cmr__val { stroke: var(--appColors-success); stroke-dasharray: var(--c); stroke-dashoffset: var(--off); animation: cmr-draw 900ms var(--motion-ease) 300ms both; }
+@keyframes cmr-draw { from { stroke-dashoffset: var(--c); } }
+.lov-cmr__ring b { position: relative; font: var(--textTheme-titleLarge); font-weight: 300; color: var(--appColors-success); }
+.lov-cmr__txt { display: flex; flex-direction: column; }
+.lov-cmr__lbl { font: var(--textTheme-bodySmall); font-weight: 400; color: var(--colorScheme-onSurfaceVariant); }
+.lov-cmr__word { font: var(--textTheme-labelLarge); font-weight: 500; color: var(--colorScheme-onSurface); }
+.lov-cmr__go { margin-left: var(--spacing-s6); width: 28px; height: 28px; flex: none; display: grid; place-items: center; border-radius: var(--radius-full); background: var(--colorScheme-surfaceContainerLow); color: var(--colorScheme-onSurfaceVariant); }
+@media (prefers-reduced-motion: reduce) { .lov-cmr__val { animation: none; } }
 .lov .home-picks { padding-top: var(--spacing-s24); }
 .lov-sec { margin-top: var(--spacing-s40); }
 .lov .trust { margin-top: var(--spacing-s40); }
