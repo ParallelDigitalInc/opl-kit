@@ -19,7 +19,7 @@
 .dsk.is-collapsed { --dsk-nav: 72px; }
 
 /* Sidebar (240:206744): 229 wide, padding 20/16, groups 16 apart, items 36 high */
-.dsk-nav { display: flex; flex-direction: column; gap: var(--spacing-s16); padding: var(--spacing-s20) var(--spacing-s16); min-height: 0; overflow-y: auto; scrollbar-width: none; }
+.dsk-nav { display: flex; flex-direction: column; gap: var(--spacing-s16); padding: var(--spacing-s16) var(--spacing-s16) var(--spacing-s20); min-height: 0; overflow-y: auto; scrollbar-width: none; }
 .dsk-biz { display: flex; align-items: center; gap: var(--spacing-s4); padding: var(--spacing-s12) var(--spacing-s12) var(--spacing-s12) var(--spacing-s8); border-radius: var(--radius-lg); background: var(--colorScheme-surface); box-shadow: var(--stroke-card); color: var(--colorScheme-onSurface); text-align: left; transition: box-shadow var(--motion-fast) var(--motion-ease); }
 .dsk-biz:hover { box-shadow: inset 0 0 0 1px var(--colorScheme-outline); }
 .dsk-biz .avatar { --_s: 24px; font: var(--textTheme-labelSmall); font-weight: 500; }
@@ -65,7 +65,9 @@
 .dsk-page.has-tray { padding-bottom: 120px; } /* room for the compare tray */
 .dsk-head { display: flex; flex-direction: column; gap: var(--spacing-s16); padding-top: var(--spacing-s24); margin-bottom: calc(var(--spacing-s16) - var(--spacing-s32)); }
 .dsk-head__title { font: var(--textTheme-displayMedium); font-weight: 300; letter-spacing: -0.01em; color: var(--colorScheme-onSurface); }
-.dsk-head .tab { height: 44px; padding: 0 var(--spacing-s20); gap: var(--spacing-s6); }
+.dsk-head .tabs { gap: var(--spacing-s32); }
+.dsk-head .tab { height: 44px; padding: 0; gap: var(--spacing-s6); } /* first tab starts on the title's edge (Shreya, 12 Dec) */
+.dsk-head .tab:hover { background: none; color: var(--colorScheme-onSurface); }
 
 /* ---------- Loans overview ---------- */
 .dsk-row { display: grid; grid-template-columns: minmax(0, 2fr) minmax(0, 1fr); gap: var(--spacing-s24); }
@@ -134,7 +136,7 @@
 .dsk-gauge .tag { opacity: 0; transform: translateY(4px); transition: opacity 300ms 1100ms, transform 400ms var(--motion-ease) 1100ms; }
 .dsk-gauge.is-in .dsk-gauge__rank, .dsk-gauge.is-in .tag { opacity: 1; transform: none; }
 .dsk-gauge.is-settled .dsk-gauge__rank, .dsk-gauge.is-settled .tag, .dsk-gauge.is-settled .dsk-gauge__needle, .dsk-gauge.is-settled .dsk-gauge__tri { transition: none; }
-.dsk-hero .dsk-ask { gap: var(--spacing-s12); padding: var(--spacing-s8) var(--spacing-s12); border-radius: 0; }
+.dsk-hero .dsk-ask { gap: var(--spacing-s12); padding: var(--spacing-s8) var(--spacing-s24); border-radius: 0; }
 .dsk-cmr > .dsk-ask { gap: var(--spacing-s12); padding: var(--spacing-s8) var(--spacing-s20); min-height: 48px; border-radius: 0; box-shadow: inset 0 1px 0 var(--colorScheme-outlineVariant); }
 .dsk-cmr > .dsk-ask:focus-visible { box-shadow: var(--focusRing); }
 .dsk-info { display: inline-grid; place-items: center; width: 24px; height: 24px; border-radius: var(--radius-full); color: var(--colorScheme-onSurfaceVariant); }
@@ -147,10 +149,10 @@
 .dsk-sec__title { font: var(--textTheme-headlineMedium); font-weight: 300; color: var(--colorScheme-onSurface); }
 .dsk-sec__count { vertical-align: 3px; margin-left: var(--spacing-s6); }
 .dsk-viewall, .dsk-viewall .icon { color: var(--colorScheme-secondary); }
-.dsk-viewall { font-weight: 500; }
+.dsk-viewall { font-weight: 500; margin-right: calc(-1 * var(--spacing-s4)); }
 
 /* Filter row (272:209557): quick chips left, Sort and Filters right */
-.dsk-filters { display: flex; align-items: center; justify-content: space-between; gap: var(--spacing-s16); margin-bottom: var(--spacing-s4); }
+.dsk-filters { display: flex; align-items: center; justify-content: space-between; gap: var(--spacing-s16); }
 .dsk-filters__chips, .dsk-filters__menus { display: flex; align-items: center; gap: var(--spacing-s8); }
 .dsk-filters__menus { gap: var(--spacing-s10); }
 .dsk-filters .chip b { font-weight: 500; }
@@ -176,7 +178,9 @@
 .dsk-grid3 { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: var(--spacing-s24); }
 .dsk-grid3.is-empty { grid-template-columns: 1fr; }
 .dsk-grid2 { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: var(--spacing-s24); }
+.dsk-grid3 + .dsk-grid2 { margin-top: var(--spacing-s8); } /* rows inside a section sit 24 apart, the same as the gutter */
 .dsk-grid3 .lcard .fig, .dsk-grid3 .lcard .kv b, .dsk-fact__val { font-variant-numeric: tabular-nums; }
+.dsk-grid3 .lcard__head { align-items: center; } /* the tag centres on the logo, as in Figma 272:209684 */
 .dsk-grid3 .lcard { transition: box-shadow var(--motion-base) var(--motion-ease), transform var(--motion-base) var(--motion-ease); }
 .dsk-grid3 .lcard:hover { box-shadow: var(--stroke-card), var(--elevation-level2); }
 .dsk-grid3 .lcard.is-picked:hover { box-shadow: inset 0 0 0 1.5px var(--colorScheme-primary), var(--elevation-level2); }
@@ -197,6 +201,7 @@
 .dsk-count { display: inline-grid; place-items: center; min-width: 20px; height: 20px; padding: 0 var(--spacing-s6); border-radius: var(--radius-full); background: var(--colorScheme-surfaceContainer); font: var(--textTheme-bodySmall); font-weight: 500; color: var(--colorScheme-onSurface); }
 .dsk-trend { padding-top: var(--spacing-s20); gap: var(--spacing-s16); }
 .dsk-trend > .dsk-card__title, .dsk-trend__fig { padding: 0 var(--spacing-s20); }
+.dsk-trend > .dsk-card__title { min-height: 36px; } /* same header row as Term loans, so the two titles sit on one line */
 .dsk-trend__amt { font: var(--textTheme-displayLarge); font-weight: 300; letter-spacing: -0.02em; color: var(--colorScheme-onSurface); font-variant-numeric: tabular-nums; }
 .dsk-trend__lbl { margin-top: var(--spacing-s4); font: var(--textTheme-bodyMedium); font-weight: 400; color: var(--colorScheme-onSurfaceVariant); }
 /* Interactive trend (Shreya, 12 Dec): drawn from the data, full bleed, headroom for the tooltip so nothing is cut */
