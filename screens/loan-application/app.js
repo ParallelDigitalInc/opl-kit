@@ -1070,8 +1070,8 @@ const cmrChip = (rank, word) => `<button type="button" class="lov-cmr lov-cmr--$
 function appsCard() {
   const lead = S.citi !== 'closed' ? 'citi' : 'sidbi'; const n = 2;
   let html = lead === 'citi' ? citiCard() : sidbiCard();
-  const cta = `<div class="lcard__cta">${ui.button({ label: `Track all ${n} applications`, variant: 'secondary', size: 'md', block: true, iconRight: 'alt-arrow-right', attrs: { 'data-act': 'lov-track' } })}</div>`;
-  html = html.replace(`data-act="open-${lead}"`, 'data-act="lov-track"').replace(/aria-label="[^"]*application"/, `aria-label="Your loan applications: ${L[lead].name} and ${n - 1} more. Track all"`);
+  const cta = `<div class="lcard__cta">${ui.button({ label: 'Track loans', variant: 'secondary', size: 'md', block: true, iconRight: 'alt-arrow-right', attrs: { 'data-act': 'lov-track' } })}</div>`;
+  html = html.replace(`data-act="open-${lead}"`, 'data-act="lov-track"').replace(/aria-label="[^"]*application"/, `aria-label="Your loan applications: ${L[lead].name} and ${n - 1} more. Track loans"`);
   html = /<div class="lcard__cta">/.test(html) ? html.replace(/<div class="lcard__cta">[\s\S]*?<\/div>\s*<\/article>/, `${cta}\n  </article>`) : html.replace(/<\/article>\s*$/, `${cta}</article>`);
   return html;
 }
