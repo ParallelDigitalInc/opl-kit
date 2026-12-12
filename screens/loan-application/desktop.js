@@ -382,28 +382,26 @@ const offersList = () => { const ids = matches(); const need = ctx.S.need; retur
 const amountChip = () => (ctx.S.need
   ? `<button type="button" class="chip is-selected dsk-amtchip" data-act="need" aria-label="Your amount, ${ctx.lakh(ctx.S.need)}. Change it">${ic('hand-money')}<span>${ctx.lakh(ctx.S.need)}</span>${ic('pen-2')}</button>`
   : `<button type="button" class="chip dsk-amtchip" data-act="need" aria-label="Set the amount you need, to see your EMI with each lender">${ic('hand-money')}<span>How much do you need?</span>${ic('alt-arrow-down')}</button>`) + '<span class="dsk-filters__div" aria-hidden="true"></span>';
-// Offer row (Shreya, 13 Dec: "not the layout we previously had; similar layout, current DS is the rule"). The earlier
-// desktop row (finance-hub-html D.offerRow, Figma 507:84666): a tinted head band with the lender and its tag in a white
-// notch at the top right, then the figures spaced out on white with Compare and Apply now at the end, in DS tokens.
-const TAG_ICON = { success: 'check-circle', warning: 'danger-triangle', info: 'info-circle' };
+// Offer row (Shreya, 13 Dec: "what about those rows", Figma U4qbHETO3ayJTZyUeuVmnq 1440:74705 "All 7 offers"; "current DS
+// is the rule"). One white card per lender: logo 40, name over "type · cover", tags at the far right; then four figures
+// (label over value) and Compare + Apply now at the end of that line. Arrangement from the frame, tokens from the DS.
 function offerRow(id) {
   const { L, S } = ctx; const l = L[id]; const need = S.need; const on = S.compare.has(id);
   const amt = need ? Math.min(need, l.upto) : l.upto; const short = need && l.upto < need;
-  const m = emi(amt, l.rate, l.tenure);
   const fig = (lbl, v) => `<div class="dsk-orow__fig"><p class="dsk-orow__lbl">${lbl}</p><p class="dsk-orow__val">${v}</p></div>`;
-  const tag = l.badge ? `<span class="dsk-orow__notch"><span class="dsk-orow__tag dsk-orow__tag--${l.badge[1]}">${ic(TAG_ICON[l.badge[1]] || 'info-circle')}${l.badge[0]}</span></span>` : '';
+  const cover = l.cover.replace(/ cover$/, '');
   return `<article class="dsk-orow ${on ? 'is-picked' : ''}">
-    <div class="dsk-orow__head"><div class="dsk-orow__id">${ctx.logo(id)}<div><p class="dsk-orow__name">${l.name}</p><p class="dsk-orow__type">${l.type}</p></div></div>${tag}</div>
-    <div class="dsk-orow__body">
-      ${fig(need ? 'Your amount' : 'Loan up to', short ? `<span class="is-short">${ctx.lakh(amt)}<span class="sr-only">, the most it lends, less than your ${ctx.lakh(need)}</span></span>` : ctx.lakh(amt))}
+    <div class="dsk-orow__lender">${ctx.logo(id, 'md')}<div class="dsk-orow__who"><p class="dsk-orow__name">${l.name}</p><p class="dsk-orow__type">${l.type} · ${cover}</p></div>${l.badge ? `<div class="dsk-orow__tags">${ctx.tag(l.badge)}</div>` : ''}</div>
+    <div class="dsk-orow__figs">
+      ${fig(need ? 'Your amount' : 'Amount', short ? `<span class="is-short">${ctx.lakh(amt)}<span class="sr-only">, the most it lends, less than your ${ctx.lakh(need)}</span></span>` : ctx.lakh(amt))}
       ${fig('Interest', `${l.rate.toFixed(2)}%<small>p.a.</small>`)}
-      ${fig('Est. EMI', `${ctx.inr(m)}<small>/mo</small>`)}
+      ${fig('Tenure', `${l.tenure / 12} years`)}
       ${fig('Processing fee', need ? `${ctx.inr((amt * l.fee) / 100)}` : `${l.fee}%`)}
-      <div class="dsk-orow__acts">${ctx.ui.check({ label: 'Compare', checked: on, attrs: { 'data-act': 'compare', 'data-id': id } })}${ctx.ui.button({ label: 'Apply now', variant: 'secondary', size: 'sm', iconRight: 'alt-arrow-right', attrs: { 'data-act': 'apply-one', 'data-id': id } })}</div>
+      <div class="dsk-orow__acts">${ctx.ui.check({ label: 'Compare', checked: on, attrs: { 'data-act': 'compare', 'data-id': id } })}${ctx.ui.button({ label: 'Apply now', variant: 'secondary', size: 'sm', iconRight: 'arrow-right', attrs: { 'data-act': 'apply-one', 'data-id': id } })}</div>
     </div>
   </article>`;
 }
-const skRow = () => `<article class="dsk-orow" aria-hidden="true"><div class="dsk-orow__head"><div class="dsk-orow__id">${ctx.sk('48px', 48, 'sk--round')}<div class="stack gap-6">${ctx.sk('120px', 16)}${ctx.sk('160px', 12)}</div></div></div><div class="dsk-orow__body">${ctx.sk('80px', 40)}${ctx.sk('80px', 40)}${ctx.sk('100px', 40)}${ctx.sk('64px', 40)}</div></article>`;
+const skRow = () => `<article class="dsk-orow" aria-hidden="true"><div class="dsk-orow__lender">${ctx.sk('40px', 40, 'sk--round')}<div class="stack gap-6">${ctx.sk('140px', 16)}${ctx.sk('200px', 12)}</div></div><div class="dsk-orow__figs">${ctx.sk('72px', 44)}${ctx.sk('72px', 44)}${ctx.sk('72px', 44)}${ctx.sk('72px', 44)}</div></article>`;
 D.offers = () => {
   const { S, ALL, PICKS } = ctx; const ids = offersList(); const n = S.cats.size;
   const empty = S.ui === 'empty' || (!ids.length && !loading());

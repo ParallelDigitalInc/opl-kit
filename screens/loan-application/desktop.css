@@ -278,26 +278,22 @@
 .dsk-filters__div { width: 1px; height: 24px; margin: 0 var(--spacing-s4); background: var(--colorScheme-outlineVariant); }
 /* Offer rows: one lender per row, figures in shared columns so the eye can run down each one */
 .dsk-orows { display: flex; flex-direction: column; gap: var(--spacing-s12); margin-top: var(--spacing-s4); }
-/* Offer row: the earlier desktop layout in DS tokens (Shreya, 13 Dec). A white card inset 4 around a tinted head band
-   (concentric 16 inside 20) with the lender left and the tag in a white notch top right; the figures sit spaced on white
-   below, bottom-aligned, with Compare and Apply now at the end. Head and body share one 20 content edge. */
-.dsk-orow { display: flex; flex-direction: column; padding: var(--spacing-s4) var(--spacing-s4) 0; border-radius: var(--radius-card); background: var(--colorScheme-surface); box-shadow: var(--stroke-card), var(--elevation-level1); transition: box-shadow var(--motion-base) var(--motion-ease); }
+/* Offer row (Figma 1440:74705 "All 7 offers", in DS tokens): a white card, padding 20, two lines 16 apart.
+   Line 1: logo 40, name (16 Medium) over "type · cover" (12), tags at the far right. Line 2: four figures, label (12) over
+   value (18 Light), 48 apart and bottom-aligned, with Compare and Apply now at the end. Columns have a fixed minimum so
+   the figures line up down the list. */
+.dsk-orow { display: flex; flex-direction: column; gap: var(--spacing-s16); padding: var(--spacing-s20); border-radius: var(--radius-card); background: var(--colorScheme-surface); box-shadow: var(--stroke-card), var(--elevation-level1); transition: box-shadow var(--motion-base) var(--motion-ease); }
 .dsk-orow:hover { box-shadow: var(--stroke-card), var(--elevation-level2); }
 .dsk-orow.is-picked { box-shadow: inset 0 0 0 1.5px var(--colorScheme-primary), var(--elevation-level1); }
-.dsk-orow__head { position: relative; display: flex; align-items: flex-start; justify-content: space-between; gap: var(--spacing-s16); padding: var(--spacing-s16); border-radius: var(--radius-lg); background: var(--colorScheme-surfaceContainerLow); transition: background var(--motion-fast) var(--motion-ease); }
-.dsk-orow:hover .dsk-orow__head { background: var(--colorScheme-surfaceContainer); }
-.dsk-orow__id { display: flex; align-items: center; gap: var(--spacing-s12); min-width: 0; }
-.dsk-orow__name { font: var(--textTheme-headlineSmall); font-weight: 300; color: var(--colorScheme-onSurface); white-space: nowrap; }
-.dsk-orow__type { margin-top: var(--spacing-s2); font: var(--textTheme-bodySmall); font-weight: 400; color: var(--colorScheme-onSurfaceVariant); white-space: nowrap; }
-.dsk-orow__notch { position: absolute; top: 0; right: 0; padding: var(--spacing-s6) var(--spacing-s12); border-radius: 0 var(--radius-lg) 0 var(--radius-md); background: var(--colorScheme-surface); }
-.dsk-orow__tag { display: inline-flex; align-items: center; gap: var(--spacing-s6); font: var(--textTheme-bodySmall); font-weight: 500; white-space: nowrap; }
-.dsk-orow__tag--success { color: var(--appColors-success); }
-.dsk-orow__tag--warning { color: var(--appColors-onWarningContainer); }
-.dsk-orow__tag--info { color: var(--colorScheme-primary); }
-.dsk-orow__body { display: flex; align-items: flex-end; gap: var(--spacing-s32); padding: var(--spacing-s16) var(--spacing-s12) var(--spacing-s16) var(--spacing-s16); }
-.dsk-orow__fig { min-width: 128px; } /* a fixed column width, so the figures line up down the list */
+.dsk-orow__lender { display: flex; align-items: center; gap: var(--spacing-s12); min-width: 0; }
+.dsk-orow__who { flex: 1 1 auto; min-width: 0; }
+.dsk-orow__name { font: var(--textTheme-bodyLarge); font-weight: 500; color: var(--colorScheme-onSurface); white-space: nowrap; }
+.dsk-orow__type { font: var(--textTheme-bodySmall); font-weight: 500; color: var(--colorScheme-onSurfaceVariant); white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+.dsk-orow__tags { display: flex; gap: var(--spacing-s8); flex: none; }
+.dsk-orow__figs { display: flex; align-items: flex-end; gap: var(--spacing-s48); }
+.dsk-orow__fig { min-width: 104px; }
 .dsk-orow__lbl { font: var(--textTheme-bodySmall); font-weight: 500; color: var(--colorScheme-onSurfaceVariant); white-space: nowrap; }
-.dsk-orow__val { margin-top: var(--spacing-s4); font: var(--textTheme-headlineMedium); font-weight: 300; color: var(--colorScheme-onSurface); font-variant-numeric: tabular-nums; white-space: nowrap; }
+.dsk-orow__val { margin-top: var(--spacing-s4); font: var(--textTheme-headlineSmall); font-weight: 300; line-height: 28px; color: var(--colorScheme-onSurface); font-variant-numeric: tabular-nums; white-space: nowrap; }
 .dsk-orow__val small { margin-left: var(--spacing-s4); font: var(--textTheme-bodySmall); font-weight: 400; color: var(--colorScheme-onSurfaceVariant); }
 .dsk-orow__acts { display: flex; align-items: center; gap: var(--spacing-s16); margin-left: auto; }
 .dsk-orows.is-empty { display: block; }
