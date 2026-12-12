@@ -11,6 +11,18 @@ import { init, mountStates } from '../../js/core.js';
 init();
 const app = document.getElementById('app');
 const reduced = matchMedia('(prefers-reduced-motion: reduce)').matches;
+// View (12 Dec): ?view=desktop renders the same state, routes and actions through desktop.js (see PLAN-desktop.md).
+const VIEW = new URLSearchParams(location.search).get('view') === 'desktop' ? 'desktop' : 'mobile';
+document.documentElement.dataset.view = VIEW;
+let desk = null; // the desktop renderer, mounted at the end of this file
+// The presenter's View pills show only when the URL carries ?view=, until desktop Phase 1 is approved.
+if (new URLSearchParams(location.search).has('view')) {
+  const box = document.querySelector('[data-viewswitch]'); if (box) box.hidden = false;
+  document.querySelectorAll('[data-setview]').forEach((b) => {
+    b.setAttribute('aria-pressed', String(b.dataset.setview === VIEW));
+    b.addEventListener('click', () => { const q = new URLSearchParams(location.search); q.set('view', b.dataset.setview); location.href = `${location.pathname}?${q}${location.hash}`; });
+  });
+}
 
 /* ---------------- Data ---------------- */
 const inr = (n) => '₹' + Math.round(n).toLocaleString('en-IN');
@@ -1351,13 +1363,13 @@ function render(resetTimers = true) {
   const swapH = S.swap ? app.querySelector('.sheet')?.offsetHeight || 0 : 0; // a step swap animates from this height
   const still = !resetTimers && prevRoute === S.route;
   const scroll = still && app.querySelector('.body')?.scrollTop;
-  let html = SCREENS[S.route]();
+  let html = desk ? desk.screen(S.route) : SCREENS[S.route]();
   const kind = still ? null : moveKind; moveKind = null;
   if (still) html = html.replace('class="screen', 'class="screen is-still');
   else if (document.documentElement.dataset.vt) html = html.replace('class="screen', 'class="screen is-vt'); // the view transition moves it; no second fade after
   else if (kind === 'tab') html = html.replace('class="screen', 'class="screen is-tab');
   const t = S.toast ? `<div class="toast-app ${prevToast === S.toast.id ? 'is-still' : ''}" role="status">${itile('check-circle')}<span>${S.toast.text}</span>${S.toast.act ? `<button type="button" data-act="${S.toast.act}">View</button>` : ''}</div>` : '';
-  const sh = S.sheet ? `<div class="sheet-scrim ${prevSheet === S.sheet || S.swap ? 'is-still' : ''}" data-act="scrim"><div class="sheet ${S.swap ? 'is-swap' : ''} ${['amount', 'proceed'].includes(S.sheet) ? 'sheet--apply' : ''}" role="dialog" aria-modal="true">${SHEETS[S.sheet]()}</div></div>` : '';
+  const sh = S.sheet && desk ? desk.overlay(S.sheet) : S.sheet ? `<div class="sheet-scrim ${prevSheet === S.sheet || S.swap ? 'is-still' : ''}" data-act="scrim"><div class="sheet ${S.swap ? 'is-swap' : ''} ${['amount', 'proceed'].includes(S.sheet) ? 'sheet--apply' : ''}" role="dialog" aria-modal="true">${SHEETS[S.sheet]()}</div></div>` : '';
   S.swap = false;
   const was = app.querySelector(':scope > .fnav'); // the nav that's on screen now, to morph from
   const prevNav = was && { kind: was.dataset.nav, at: +was.dataset.at, items: was.querySelector('.fnav__items').innerHTML };
@@ -1375,11 +1387,15 @@ function render(resetTimers = true) {
   prevRoute = S.route; prevSheet = S.sheet; prevToast = S.toast?.id ?? null;
   if (PRESETS[S.route] && location.hash.slice(1) !== S.route) window.history.replaceState(null, '', `${location.search}#${S.route}`);
   if (resetTimers) after();
-  countUp(); dockShade(); estPlay();
-  if (S.route === 'compare') compareEdges();
-  if (S.route === 'subsidies') subAfter();
-  if (S.route === 'loans') debtAfter();
-  if (S.route === 'home') homeAfter(resetTimers);
+  countUp();
+  if (desk) desk.after(resetTimers);
+  else {
+    dockShade(); estPlay();
+    if (S.route === 'compare') compareEdges();
+    if (S.route === 'subsidies') subAfter();
+    if (S.route === 'loans') debtAfter();
+    if (S.route === 'home') homeAfter(resetTimers);
+  }
   markJump();
 }
 
@@ -1665,4 +1681,7 @@ mountStates([
 ], (st) => { S.ui = st; if (prevRoute) render(false); });
 
 setNudge(nudgeOpt);
+if (VIEW === 'desktop') desk = (await import(`./desktop.js${/[?&]h=full/.test(location.search) ? `?v=${Date.now()}` : ''}`)).mount( // review shots (&h=full) always load it fresh
+  { app, S, L, PICKS, ALL, OFFER, CITI, STAGES, SCREENS, SHEETS, PRESETS, inr, lakh, ui, icon,
+  go, render, toast, offerCard, compareTray, logo, tag, sk, offline, STATES, CENTRAL });
 if (location.hash.slice(1) && PRESETS[location.hash.slice(1)]) fromHash(); else render();

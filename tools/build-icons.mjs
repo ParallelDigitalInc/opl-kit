@@ -22,7 +22,7 @@ user-rounded users-group-rounded layers-minimalistic alt-arrow-up bolt-circle wa
 shield-check forbidden-circle tuning-2 close sidebar-minimalistic
 widget hand-money clipboard-list wallet-money pen-2
 sale gift calendar medal-ribbon
-bill-list chart-2
+bill-list chart-2 card money-bag bolt
 shop course-up case-round
 `.trim().split(/\s+/);
 

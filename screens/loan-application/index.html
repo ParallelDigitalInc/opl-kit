@@ -8,6 +8,7 @@
   <link rel="stylesheet" href="../../css/base.css">
   <link rel="stylesheet" href="../../css/components.css">
   <link rel="stylesheet" href="app.css">
+  <link rel="stylesheet" href="desktop.css">
 </head>
 <body>
   <div class="stage">
@@ -65,6 +66,14 @@
         <a class="pres__link pres__link--sub" href="#sub-detail-est" data-jump="sub-detail-est">Scheme detail · after estimate</a>
         <a class="pres__link pres__link--sub" href="#sub-detail-other" data-jump="sub-detail-other">Scheme without published details</a>
       </nav>
+      <!-- View switch: shown only when the URL carries ?view= until desktop Phase 1 is approved (PLAN-desktop.md) -->
+      <div class="pres__group" data-viewswitch hidden>
+        <p class="pres__label">View</p>
+        <div class="pres__seg" role="group" aria-label="View">
+          <button type="button" data-setview="mobile" aria-pressed="true">Mobile</button>
+          <button type="button" data-setview="desktop" aria-pressed="false">Desktop</button>
+        </div>
+      </div>
       <div class="pres__group">
         <p class="pres__label">Amount nudge</p>
         <div class="pres__seg" role="group" aria-label="Amount nudge option">

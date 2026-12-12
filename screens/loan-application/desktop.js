@@ -1,0 +1,428 @@
+// Finance Hub · desktop view (?view=desktop). Plan: PLAN-desktop.md · numbers: DESKTOP-SPEC.md (Figma 240:206743).
+// app.js keeps the state, routes, presets and every data-act handler; this module only renders. Desktop markup emits
+// the same data-act values, so one click handler drives both views and the flow can never fork. Desktop-only
+// controls (sidebar toggle, sort and filter popovers, page tabs) are handled here and only change view state.
+// Phase 1 (12 Dec): the shell (sidebar, top bar, page header + tabs) and Loans overview.
+
+const q = new URLSearchParams(location.search);
+const CANVAS = { w: [1024, 1280, 1440].includes(+q.get('w')) ? +q.get('w') : 1440, h: 900, full: q.get('h') === 'full' }; // ?w=1280 and ?h=full for review shots
+
+let ctx;
+const D = {}; // desktop screens, keyed by the mobile route name
+const OVERVIEW = ['loans', 'home']; // desktop has no Finance Hub home: both show Loans overview
+
+/* ---------------- Fallback and helpers ---------------- */
+function fallback(route) {
+  return page(route, `<div class="dsk-fallback"><div class="dsk-fallback__card">
+    <p class="dsk-fallback__title">Not on desktop yet</p>
+    <p class="dsk-fallback__body">This step is built for mobile. The desktop version comes in a later phase.</p>
+    <a class="btn btn--secondary btn--md" href="${location.pathname}#${route}">Open in mobile view</a>
+  </div></div>`);
+}
+const ic = (n, s = 16) => ctx.icon(n, s);
+// AI prompt (Shreya, 12 Dec: the orb row read noisy): the bare four-petal mark, the question in quiet text, and an arrow
+// that appears on hover. No orb, no glow, no band of its own (DESIGN.md: AI is subtle, no background).
+const mitraRow = (question) => `<button type="button" class="dsk-ask" data-act="mitra" aria-label="Ask AI Mitra: ${question}"><img class="dsk-ask__mark" src="../../assets/img/ai-mitra.svg" width="16" height="16" alt=""><span class="dsk-ask__q">${question}</span>${ic('arrow-right')}</button>`;
+const viewAll = (label, act, attrs = '') => `<button type="button" class="btn btn--link dsk-viewall" data-act="${act}" ${attrs}><span>${label}</span>${ic('alt-arrow-right')}</button>`;
+
+/* ---------------- Shell: sidebar, top bar, page header + tabs ---------------- */
+const NAV = [
+  ['Know your business', [['home-angle', 'Dashboard'], ['round-graph', 'BMR insights'], ['money-bag', 'GST'], ['bill', 'Taxes'], ['buildings', 'Bank']]],
+  ['Get financing', [['banknote-2', 'Loans', 'loans'], ['hand-stars', 'Govt. subsidies', 'subsidies'], ['pie-chart', 'Equity'], ['shield-star', 'Insurance']]],
+  ['Grow business', [['shop-2', 'Discovery Hub'], ['feed', 'News']]],
+];
+const section = (route) => (route === 'subsidies' || route.startsWith('sub-') ? 'subsidies' : 'loans');
+function navItem([icn, label, key], cur) {
+  const act = key === 'loans' ? 'data-act="nav" data-to="loans"' : key === 'subsidies' ? 'data-act="home-subsidies"' : 'data-act="home-soon"';
+  return `<button type="button" class="dsk-nav__item" ${act} ${key && key === cur ? 'aria-current="page"' : ''} title="${label}">${ic(icn)}<span>${label}</span></button>`;
+}
+const sidebar = (route) => `<aside class="dsk-nav" aria-label="Main">
+    <button type="button" class="dsk-biz" data-act="home-soon" aria-label="Switch business. Ratan Fabrics Pvt. Ltd.">
+      ${ctx.ui.avatar({ name: 'Ratan Fabrics', size: 'sm', accent: 'teal' })}<span class="dsk-biz__name">Ratan Fabrics Pvt. Ltd.</span>${ic('alt-arrow-down')}
+    </button>
+    ${NAV.map(([label, items]) => `<nav class="dsk-nav__group" aria-label="${label}"><p class="dsk-nav__label">${label}</p>${items.map((it) => navItem(it, section(route))).join('')}</nav>`).join('')}
+    <div class="dsk-nav__foot">${navItem(['headphones-round-sound', 'Help & Support'])}${navItem(['settings', 'Settings'])}</div>
+  </aside>`;
+/* ---------------- Global search (Shreya, 12 Dec: the corner pill, kept over a sidebar row) ----------------
+   A compact pill beside the sidebar toggle opens the search window (⌘K / Ctrl K): recent items first, then results
+   grouped as Pages, Lenders, Schemes and Help. The window is proposed. */
+const MAC = /Mac|iPhone|iPad/.test(navigator.platform || navigator.userAgent);
+const KEY = MAC ? '⌘K' : 'Ctrl K';
+function searchIndex() {
+  const { L, ALL, STATES, CENTRAL } = ctx;
+  const schemes = [...(STATES?.Gujarat?.schemes || []), ...(CENTRAL || [])];
+  return [
+    ...[['Loans overview', 'widget', 'loans'], ['Loan offers', 'banknote-2', 'offers'], ['Compare loans', 'sidebar-minimalistic', 'compare'], ['Applications', 'clipboard-list', 'track'], ['Govt. subsidies', 'hand-stars', 'subsidies']]
+      .map(([t, icon, to]) => ({ g: 'Pages', t, icon, to })),
+    ...ALL.map((id) => ({ g: 'Lenders', t: L[id].name, sub: `${L[id].type} · from ${L[id].rate.toFixed(2)}%`, img: `img/${L[id].img}`, to: 'offers' })),
+    ...schemes.map((x) => ({ g: 'Schemes', t: x.name, sub: x.gov, icon: 'hand-stars', to: 'subsidies' })),
+    ...[['Talk to an OPL expert', 'headphones-round-sound', 'help'], ['How loan offers are matched', 'question-circle', 'help']].map(([t, icon, act]) => ({ g: 'Help', t, icon, act })),
+  ];
+}
+const RECENT = ['SIDBI', 'Gujarat Textile Policy 2024', 'Loan offers'];
+let pal = { q: '', i: 0 };
+function palResults() {
+  const all = searchIndex(); const q = pal.q.trim().toLowerCase();
+  if (!q) return RECENT.map((t) => all.find((x) => x.t === t)).filter(Boolean).map((x) => ({ ...x, kind: { Pages: 'Page', Lenders: 'Lender', Schemes: 'Scheme', Help: 'Help' }[x.g], g: 'Recent' }));
+  return all.filter((x) => `${x.t} ${x.sub || ''}`.toLowerCase().includes(q)).slice(0, 12);
+}
+const esc = (t) => String(t).replace(/[&<>"]/g, (c) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' }[c]));
+const hl = (t) => { const q = pal.q.trim(); if (!q) return esc(t); const i = t.toLowerCase().indexOf(q.toLowerCase()); return i < 0 ? esc(t) : `${esc(t.slice(0, i))}<mark>${esc(t.slice(i, i + q.length))}</mark>${esc(t.slice(i + q.length))}`; };
+function palList() {
+  const rs = palResults();
+  if (!rs.length) return `<div class="dsk-pal__empty"><p>No matches for “${esc(pal.q)}”</p><span>Try a lender, a scheme or a page name.</span></div>`;
+  let last = ''; pal.i = Math.min(pal.i, rs.length - 1);
+  return rs.map((x, k) => {
+    const head = x.g !== last ? `<p class="dsk-pal__group">${x.g}</p>` : ''; last = x.g;
+    return `${head}<button type="button" class="dsk-pal__row" role="option" id="pal-${k}" data-dact="pal-go" data-id="${k}" aria-selected="${k === pal.i}">${x.img ? `<img class="dsk-pal__logo" src="${x.img}" alt="">` : `<span class="dsk-pal__icon">${ic(x.icon)}</span>`}<span class="dsk-pal__t"><span class="dsk-pal__name">${hl(x.t)}</span>${x.sub ? `<span class="dsk-pal__sub">${esc(x.sub)}</span>` : ''}</span>${k === pal.i ? `<span class="dsk-pal__enter" aria-hidden="true">↵</span>` : x.g === 'Recent' ? `<span class="dsk-pal__kind">${x.kind}</span>` : ''}</button>`;
+  }).join('');
+}
+const palette = () => (ctx.S.dskPal ? `<div class="dsk-pal-scrim" data-dact="pal-close"><div class="dsk-pal" role="dialog" aria-modal="true" aria-label="Search">
+    <label class="dsk-pal__field"><span class="dsk-pal__lead" aria-hidden="true">${ic('magnifer', 20)}</span><input type="text" placeholder="Search loans, lenders, schemes and pages" value="${esc(pal.q)}" data-pal-input role="combobox" aria-expanded="true" aria-controls="pal-list" aria-activedescendant="pal-${pal.i}" autocomplete="off"><kbd class="dsk-kbd">Esc</kbd></label>
+    <div class="dsk-pal__list" id="pal-list" role="listbox">${palList()}</div>
+    <div class="dsk-pal__foot"><span><kbd class="dsk-kbd">↑</kbd><kbd class="dsk-kbd">↓</kbd> to move</span><span><kbd class="dsk-kbd">↵</kbd> to open</span></div>
+  </div></div>` : '');
+function palRefresh() { const l = ctx.app.querySelector('.dsk-pal__list'); if (l) l.innerHTML = palList(); ctx.app.querySelector('[data-pal-input]')?.setAttribute('aria-activedescendant', `pal-${pal.i}`); ctx.app.querySelector(`#pal-${pal.i}`)?.scrollIntoView({ block: 'nearest' }); }
+function palOpen() { pal = { q: '', i: 0 }; ctx.S.dskPal = true; ctx.render(false); ctx.app.querySelector('[data-pal-input]')?.focus(); }
+function palClose() { ctx.S.dskPal = false; ctx.render(false); }
+function palGo(k) {
+  const x = palResults()[k]; if (!x) return; ctx.S.dskPal = false;
+  if (x.act === 'help') { ctx.render(false); ctx.toast('Calling an OPL expert is outside this prototype'); return; }
+  if (x.to === 'compare' && ctx.S.compare.size < 2) { ctx.render(false); ctx.toast('Tick Compare on 2 or 3 loans first'); return; }
+  if (x.to === 'compare') ctx.S.picked = new Set(ctx.S.compare);
+  if (ctx.S.route === x.to) ctx.render(false); else ctx.go(x.to);
+}
+
+const topbar = () => `<header class="dsk-top">
+    <div class="dsk-top__start">${ctx.ui.iconButton({ name: 'sidebar-minimalistic', label: ctx.S.dskNav ? 'Show sidebar' : 'Hide sidebar', attrs: { 'data-dact': 'nav-toggle' } })}
+    ${`<button type="button" class="dsk-searchpill" data-dact="pal-open" aria-keyshortcuts="${MAC ? 'Meta+K' : 'Control+K'}">${ic('magnifer')}<span>Search</span><kbd class="dsk-kbd">${KEY}</kbd></button>`}</div>
+    <div class="dsk-top__acts">
+      ${ctx.ui.iconButton({ name: 'headphones-round-sound', label: 'Help & Support', attrs: { 'data-act': 'help' } })}
+      ${ctx.ui.iconButton({ name: 'bell', label: 'Notifications', dot: true, attrs: { 'data-act': 'home-soon' } })}
+      ${ctx.ui.iconButton({ name: 'chat-round-dots', label: 'Messages', dot: true, attrs: { 'data-act': 'home-soon' } })}
+      <div class="dsk-lang" role="group" aria-label="Language"><button type="button" aria-pressed="true">EN</button><button type="button" aria-pressed="false" lang="hi" data-act="home-soon">हिं</button></div>
+    </div>
+  </header>`;
+const TABS = [['overview', 'Overview', 'widget'], ['offers', 'Loan offers', 'banknote-2'], ['compare', 'Compare', 'sidebar-minimalistic'], ['track', 'Applications', 'clipboard-list'], ['loans', 'My loans', 'wallet-money']];
+const tabOf = (route) => ({ home: 'overview', loans: 'overview', offers: 'offers', compare: 'compare' }[route] || (['track', 'citi', 'kfs-doc', 'nesl', 'nesl-handoff', 'confirming', 'sidbi'].includes(route) ? 'track' : null));
+const tabs = (route) => ctx.ui.tabs({ label: 'Loans', selected: tabOf(route), items: TABS.map(([id, label, icon]) => ({ id, label, icon })) });
+
+const tray = (route) => ctx.S.compare.size > 0 && ['home', 'loans', 'offers'].includes(route) && !['loading', 'error'].includes(ctx.S.ui);
+// The shell never moves between routes; only the page content crossfades (old desktop rule, kept).
+function page(route, body, { title = section(route) === 'loans' ? 'Loans' : 'Govt. subsidies' } = {}) {
+  return `<section class="screen dsk ${ctx.S.dskNav ? 'is-collapsed' : ''}">
+    ${sidebar(route)}
+    <div class="dsk-main body">
+      ${topbar()}
+      <div class="dsk-page ${tray(route) ? 'has-tray' : ''}">
+        ${title ? `<div class="dsk-head"><h1 class="dsk-head__title">${title}</h1>${section(route) === 'loans' ? tabs(route) : ''}</div>` : ''}
+        ${ctx.offline()}${body}
+      </div>
+    </div>
+    ${tray(route) ? `<div class="dsk-tray">${ctx.compareTray()}</div>` : ''}
+    ${palette()}
+  </section>`;
+}
+
+/* ---------------- Loans overview (Figma 240:206743) ---------------- */
+const CATS = [['Collateral-free', (l) => l.collateral === 'Not needed'], ['Working capital', (l) => /working capital/i.test(l.type)], ['Term loan', (l) => /term loan/i.test(l.type)], ['Fee under 1%', (l) => l.fee < 1]];
+const days = (l) => parseInt(l.days, 10);
+const SORTS = [['rate', 'Lowest interest', (a, b) => a.rate - b.rate], ['amount', 'Highest amount', (a, b) => b.upto - a.upto], ['fee', 'Lowest fee', (a, b) => a.fee - b.fee], ['speed', 'Fastest money', (a, b) => days(a) - days(b)]];
+const sortOf = () => SORTS.find(([k]) => k === (ctx.S.dsort || 'rate'));
+function matches() {
+  const { L, ALL, S } = ctx;
+  const on = CATS.filter(([label]) => S.cats.has(label));
+  return ALL.filter((id) => on.every(([, f]) => f(L[id]))).sort((a, b) => sortOf()[2](L[a], L[b]));
+}
+
+// Hero copy and icons as Shreya fixed them in Figma 321:23726 (12 Dec); sentence case per the copy rules.
+const HERO = { amount: 'Up to ₹50 Lakhs', facts: [['banknote', 'Processing fee', 'Less than 1%'], ['sale', 'Lowest interest', 'From 9.45%'], ['bolt', 'Fastest money', 'In ~2 days']] };
+const loading = () => ctx.S.ui === 'loading';
+const skCard = () => `<article class="lcard dsk-skcard" aria-hidden="true">${ctx.sk('48px', 48, 'sk--round')}${ctx.sk('40%', 16)}${ctx.sk('60%', 12)}<div class="dsk-skcard__figs">${ctx.sk('30%', 24)}${ctx.sk('30%', 24)}</div>${ctx.sk('100%', 12)}${ctx.sk('100%', 12)}${ctx.sk('100%', 12)}</article>`;
+
+// The cloud layer starts at the top of its loop, where the second pair sits on the Figma spots, and keeps the elapsed time, so a re-render resumes
+// the drift instead of restarting it. Same approach as the mobile sky.
+const T0 = performance.now();
+const drift = (period, p0) => `animation-delay:-${((p0 * period + (performance.now() - T0) / 1000) % period).toFixed(2)}s`;
+function hero() {
+  return `<section class="dsk-hero" aria-labelledby="dsk-hero-t">
+    <div class="dsk-hero__sky" aria-hidden="true"><div class="dsk-hero__drift" style="${drift(100, 0)}"><i class="dsk-hero__cloud dsk-hero__cloud--a"></i><i class="dsk-hero__cloud dsk-hero__cloud--b"></i><i class="dsk-hero__cloud dsk-hero__cloud--a2"></i><i class="dsk-hero__cloud dsk-hero__cloud--b2"></i></div></div>
+    <div class="dsk-hero__head"><p class="dsk-hero__lbl" id="dsk-hero-t">Get a loan</p><p class="dsk-hero__fig">${loading() ? ctx.sk('200px', 36) : HERO.amount}</p></div>
+    <div class="dsk-hero__glass">
+      <div class="dsk-hero__facts">${HERO.facts.map(([icn, l, v]) => `<div class="dsk-fact"><span class="dsk-fact__icon">${ic(icn, 24)}</span><div><p class="dsk-fact__lbl">${l}</p><p class="dsk-fact__val">${loading() ? ctx.sk('96px', 20) : v}</p></div></div>`).join('')}</div>
+      ${mitraRow('Which working capital loan should I apply for?')}
+    </div>
+  </section>`;
+}
+// CIBIL MSME Rank: the old desktop prototype's gauge (476:200254), kept with its microinteraction (Shreya, 12 Dec).
+// Ten ranks × two bars sweep in, the needle springs from rank 1 to the rank, then the figure and label rise in.
+// Hover on the settled gauge keeps the business's rank lit and steps the rest of the scale back.
+const CMR = { rank: 2, angle: 31.8, label: 'Excellent' }; // needle as drawn in 476:200302, degrees up from rank 1
+let barsSvg = ''; // cmr-bars.svg, inlined so each bar can animate
+fetch('img/desktop/cmr-bars.svg').then((r) => r.text()).then((t) => { barsSvg = t; if (ctx && OVERVIEW.includes(ctx.S.route)) ctx.render(false); });
+// A narrow pointer: the old equilateral one read as ▼ at rank 2 (31.8°), so it didn't point at the rank.
+const POINTER = '<svg viewBox="0 0 8 11" width="8" height="11" aria-hidden="true"><path d="M4 0L8 11H0Z" fill="currentColor"/></svg>';
+const cmr = () => {
+  const seen = ctx.S.dskGauge; // the sweep plays once per visit to Overview; re-renders show it settled
+  return `<section class="dsk-cmr" aria-labelledby="dsk-cmr-t">
+    <header class="dsk-cmr__head"><h2 class="dsk-cmr__title" id="dsk-cmr-t">CIBIL MSME Rank<button type="button" class="dsk-info" data-act="home-soon" aria-label="About CIBIL MSME Rank">${ic('info-circle')}</button></h2><p class="dsk-cmr__date">Updated 25 Sep 2026</p></header>
+    <div class="dsk-cmr__body">${loading() ? ctx.sk('180px', 118) : `<div class="dsk-gauge ${seen ? 'is-in is-settled' : ''}" data-rank="${CMR.rank}" style="--rank-angle:${CMR.angle}deg" role="img" aria-label="CIBIL MSME Rank ${CMR.rank} on a scale of 1 (lowest risk) to 10. ${CMR.label}.">
+        <div class="dsk-gauge__bars" data-cmr-bars aria-hidden="true"></div>
+        <span class="dsk-gauge__min" aria-hidden="true">01</span><span class="dsk-gauge__max" aria-hidden="true">10</span>
+        <span class="dsk-gauge__needle" aria-hidden="true"><span class="dsk-gauge__tri">${POINTER}</span></span>
+        <div class="dsk-gauge__read" aria-hidden="true"><p class="dsk-gauge__rank">${CMR.rank}</p>${ctx.tag([CMR.label, 'success'])}</div>
+      </div>`}</div>
+    ${mitraRow('How can I improve my CIBIL MSME Rank?')}
+  </section>`;
+};
+function mountGauge() {
+  const g = ctx.app.querySelector('.dsk-gauge'); const host = g?.querySelector('[data-cmr-bars]');
+  if (!g || !host || !barsSvg) return;
+  host.innerHTML = barsSvg;
+  host.querySelectorAll('path').forEach((p, i) => { if (Math.floor(i / 2) + 1 === CMR.rank) p.classList.add('is-rank'); p.style.setProperty('--i', i); });
+  if (ctx.S.dskGauge) return;
+  ctx.S.dskGauge = true;
+  if (matchMedia('(prefers-reduced-motion: reduce)').matches) { g.classList.add('is-in', 'is-settled'); return; }
+  requestAnimationFrame(() => requestAnimationFrame(() => {
+    g.classList.add('is-in');
+    setTimeout(() => g.classList.add('is-settled'), 20 * 34 + 600);
+  }));
+}
+
+function popover(kind) {
+  const { S } = ctx;
+  if (kind === 'sort') {
+    return `<div class="dsk-pop" role="listbox" aria-label="Sort loans">${SORTS.map(([k, label]) => `<button type="button" role="option" class="dsk-pop__opt" data-dact="sort" data-id="${k}" aria-selected="${(S.dsort || 'rate') === k}"><span>${label}</span>${(S.dsort || 'rate') === k ? ic('check-circle-bold') : ''}</button>`).join('')}</div>`;
+  }
+  return `<div class="dsk-pop dsk-pop--filter" role="group" aria-label="Filter loans">
+    <p class="dsk-pop__lbl">Loan type</p>${CATS.slice(1, 3).map(([l]) => ctx.ui.check({ label: l, checked: S.cats.has(l), attrs: { 'data-act': 'cat', 'data-id': l } })).join('')}
+    <p class="dsk-pop__lbl">Terms</p>${[CATS[0], CATS[3]].map(([l]) => ctx.ui.check({ label: l, checked: S.cats.has(l), attrs: { 'data-act': 'cat', 'data-id': l } })).join('')}
+    <div class="dsk-pop__foot"><button type="button" class="btn btn--ghost btn--sm" data-dact="cats-clear" ${S.cats.size ? '' : 'disabled'}><span>Clear all</span></button><span class="dsk-pop__count">${matches().length} of ${ctx.ALL.length} loans</span></div>
+  </div>`;
+}
+function matchesSection() {
+  const { S, ALL } = ctx; const ids = matches(); const n = S.cats.size;
+  const empty = S.ui === 'empty' || (!ids.length && !loading());
+  const grid = loading() ? skCard() + skCard() + skCard()
+    : empty ? `<div class="dsk-empty">${ctx.ui.empty({ iconName: 'magnifer', title: S.ui === 'empty' ? 'No loan offers yet' : 'No loans match these filters', body: S.ui === 'empty' ? 'We’ll show offers here once lenders have looked at your business profile.' : 'Try removing a filter to see more lenders.', action: S.ui === 'empty' ? '' : ctx.ui.button({ label: 'Clear filters', variant: 'secondary', size: 'sm', attrs: { 'data-dact': 'cats-clear' } }) })}</div>`
+    : ids.slice(0, 3).map((id) => ctx.offerCard(id)).join('');
+  return `<section class="dsk-sec" aria-labelledby="dsk-matches-t">
+    <div class="dsk-sec__head"><h2 class="dsk-sec__title" id="dsk-matches-t">Top loan matches<span class="dsk-count dsk-sec__count">${n ? ids.length : ALL.length}</span></h2>${viewAll('View all', 'nav', 'data-to="offers"')}</div>
+    <div class="dsk-filters">
+      <div class="dsk-filters__chips">${CATS.map(([l]) => ctx.ui.chip({ label: l, selected: S.cats.has(l), attrs: { 'data-act': 'cat', 'data-id': l } })).join('')}</div>
+      <div class="dsk-filters__menus">
+        <div class="dsk-popwrap"><button type="button" class="chip ${n ? 'is-selected' : ''}" data-dact="pop" data-id="filter" aria-haspopup="dialog" aria-expanded="${S.dpop === 'filter'}">${ic('filter')}<span>Filters${n ? ` · ${n}` : ''}</span>${ic('alt-arrow-down')}</button>${S.dpop === 'filter' ? popover('filter') : ''}</div>
+        <div class="dsk-popwrap"><button type="button" class="chip" data-dact="pop" data-id="sort" aria-haspopup="listbox" aria-expanded="${S.dpop === 'sort'}">${ic('sort')}<span><span class="dsk-dim">Sort by</span> <b>${sortOf()[1]}</b></span>${ic('alt-arrow-down')}</button>${S.dpop === 'sort' ? popover('sort') : ''}</div>
+      </div>
+    </div>
+    <div class="dsk-grid3 ${empty ? 'is-empty' : ''}">${grid}</div>
+  </section>`;
+}
+
+// Debt profile, repayment trend and term loans: figures as drawn in 240:206743 (debt figures await a ruling, PLAN §6.6).
+// Debt profile: the three blocks, neutral surfaceContainerLow (Shreya, 12 Dec). Figures as drawn in 240:206743.
+const DEBT = [['5', 'Total sanctioned', 'debt-sanctioned'], ['₹4.65 Lakh', 'Total utilised limit', 'debt-utilised'], ['₹2.80 Lakh', 'Total available limit', 'debt-available']];
+const TERM = [['banknote-2', 'Loan against property', 'Due today, 12 Dec', '₹65,171'], ['banknote-2', 'Commercial vehicle loan', 'Due on 18 Dec 2026', '₹49,843'], ['card', 'Gold loan', 'Due on 28 Dec 2026', '₹1,20,000']];
+// Monthly repayment trend: proposed sample data, Apr 2026 to Mar 2027, in rupees per month. Dec 2026 is today's (12 Dec, as on mobile):
+// ₹65,171 (as drawn); later months are scheduled EMIs. Hover, drag or use the arrow keys to read a month.
+const TREND = [['Apr', 26, 41300], ['May', 26, 38900], ['Jun', 26, 43800], ['Jul', 26, 40200], ['Aug', 26, 52600], ['Sep', 26, 55900],
+  ['Oct', 26, 54100], ['Nov', 26, 60400], ['Dec', 26, 65171], ['Jan', 27, 56800], ['Feb', 27, 58300], ['Mar', 27, 61200]];
+const TODAY = 8;
+const TW = 540; const TH = 104; const TTOP = 16; // viewBox; the line stays TTOP below the top so the peak is never clipped
+function trendPoints() {
+  const vals = TREND.map((t) => t[2]); const lo = Math.min(...vals) * 0.8; const hi = Math.max(...vals);
+  return TREND.map((t, i) => [(i / (TREND.length - 1)) * TW, TTOP + (1 - (t[2] - lo) / (hi - lo)) * (TH - TTOP - 12)]);
+}
+function smooth(pts) { // Catmull-Rom to cubic Bézier, gentle tension
+  let d = `M${pts[0][0]},${pts[0][1]}`;
+  for (let i = 0; i < pts.length - 1; i++) {
+    const p0 = pts[i - 1] || pts[i]; const p1 = pts[i]; const p2 = pts[i + 1]; const p3 = pts[i + 2] || p2; const k = 6;
+    d += ` C${p1[0] + (p2[0] - p0[0]) / k},${p1[1] + (p2[1] - p0[1]) / k} ${p2[0] - (p3[0] - p1[0]) / k},${p2[1] - (p3[1] - p1[1]) / k} ${p2[0]},${p2[1]}`;
+  }
+  return d;
+}
+const trendChart = () => {
+  const pts = trendPoints(); const line = smooth(pts);
+  return `<div class="dsk-trend__chart" tabindex="0" role="slider" aria-label="Monthly repayment" aria-valuemin="0" aria-valuemax="${TREND.length - 1}" aria-valuenow="${TODAY}" aria-valuetext="">
+    <svg class="dsk-trend__svg" viewBox="0 0 ${TW} ${TH}" preserveAspectRatio="none" aria-hidden="true">
+      <defs><linearGradient id="dsk-trend-grad" x1="0" y1="0" x2="0" y2="1"><stop offset="0" class="dsk-trend__stop-a"/><stop offset="1" class="dsk-trend__stop-b"/></linearGradient></defs>
+      <path class="dsk-trend__fill" d="${line} L${TW},${TH} L0,${TH} Z"/><path class="dsk-trend__line" d="${line}"/>
+    </svg>
+    <span class="dsk-trend__rule" aria-hidden="true"></span><span class="dsk-trend__pin" aria-hidden="true"></span>
+    <span class="dsk-trend__tip" aria-hidden="true"><b></b><span></span></span>
+    <div class="dsk-trend__months" aria-hidden="true">${TREND.map((t, i) => (i % 3 === 0 || i === TREND.length - 1 ? `<span style="left:${(i / (TREND.length - 1)) * 100}%">${t[0]} ’${t[1]}</span>` : '')).join('')}</div>
+  </div>`;
+};
+function mountTrend() {
+  const el = ctx.app.querySelector('.dsk-trend__chart[role="slider"]'); if (!el || el.dataset.on) return;
+  el.dataset.on = '1';
+  const pts = trendPoints(); const svg = el.querySelector('svg');
+  const [rule, pin, tip] = ['.dsk-trend__rule', '.dsk-trend__pin', '.dsk-trend__tip'].map((q2) => el.querySelector(q2));
+  const show = (i) => {
+    const w = el.clientWidth; const sh = svg.clientHeight; const top = el.clientHeight - sh - 32; // 32: the month band
+    const x = (pts[i][0] / TW) * w; const y = top + (pts[i][1] / TH) * sh;
+    const [m, yy, amt] = TREND[i]; const when = i === TODAY ? 'Due today' : i > TODAY ? 'Scheduled' : 'Paid';
+    rule.style.left = `${x}px`; rule.style.top = `${y}px`; pin.style.left = `${x}px`; pin.style.top = `${y}px`;
+    pin.classList.toggle('is-future', i > TODAY);
+    tip.style.left = `${Math.min(Math.max(x, 56), w - 56)}px`; tip.style.top = `${y}px`; // kept inside the card
+    tip.querySelector('b').textContent = ctx.inr(amt); tip.querySelector('span').textContent = `${m} ’${yy} · ${when}`;
+    el.setAttribute('aria-valuenow', i); el.setAttribute('aria-valuetext', `${m} 20${yy}, ${ctx.inr(amt)}, ${when.toLowerCase()}`);
+    el.dataset.i = i;
+  };
+  const at = (e) => { const r = el.getBoundingClientRect(); const z = r.width / el.clientWidth || 1; return Math.round(((e.clientX - r.left) / z / el.clientWidth) * (TREND.length - 1)); };
+  el.addEventListener('pointermove', (e) => show(Math.min(TREND.length - 1, Math.max(0, at(e)))));
+  el.addEventListener('pointerleave', () => show(TODAY));
+  el.addEventListener('keydown', (e) => {
+    const i = +el.dataset.i; const to = { ArrowLeft: i - 1, ArrowRight: i + 1, Home: 0, End: TREND.length - 1 }[e.key];
+    if (to == null) return; e.preventDefault(); show(Math.min(TREND.length - 1, Math.max(0, to)));
+  });
+  show(TODAY);
+}
+const debtSection = () => `<section class="dsk-sec" aria-labelledby="dsk-debt-t">
+    <div class="dsk-sec__head"><h2 class="dsk-sec__title" id="dsk-debt-t">Debt profile</h2>${viewAll('View all', 'home-soon')}</div>
+    <div class="dsk-grid3">${DEBT.map(([v, l, img]) => `<div class="dsk-debt"><div><p class="dsk-debt__fig">${loading() ? ctx.sk('80px', 24) : v}</p><p class="dsk-debt__lbl">${l}</p></div><img class="dsk-debt__art" src="img/desktop/${img}.png" alt=""></div>`).join('')}</div>
+    <div class="dsk-grid2">
+      <article class="dsk-card dsk-trend">
+        <h3 class="dsk-card__title">Monthly repayment trend<button type="button" class="dsk-info" data-act="home-soon" aria-label="About the repayment trend">${ic('info-circle', 20)}</button></h3>
+        <div class="dsk-trend__fig"><p class="dsk-trend__amt">${loading() ? ctx.sk('160px', 40) : '₹65,171'}</p><p class="dsk-trend__lbl">Amount due today</p></div>
+        ${loading() ? `<div class="dsk-trend__chart">${ctx.sk('100%', 120)}</div>` : trendChart()}
+      </article>
+      <article class="dsk-card dsk-term">
+        <div class="dsk-term__head"><h3 class="dsk-card__title">Term loans <span class="dsk-count">5</span></h3>${viewAll('View all', 'home-soon')}</div>
+        <ul class="dsk-term__list">${TERM.map(([icn, name, due, amt]) => `<li class="dsk-term__row"><span class="dsk-term__icon">${ic(icn, 20)}</span><span class="dsk-term__name"><b>${name}</b><span>${due}</span></span><span class="dsk-term__amt">${loading() ? ctx.sk('72px', 20) : amt}</span></li>`).join('')}</ul>
+      </article>
+    </div>
+  </section>`;
+
+D.loans = () => page('loans', ctx.S.ui === 'error'
+  ? `<div class="state dsk-state"><span class="state__icon state__icon--err">${ic('danger-circle', 28)}</span><h2>Couldn’t load your loans</h2><p>Check your connection and try again.</p>${ctx.ui.button({ label: 'Try again', variant: 'secondary', attrs: { 'data-act': 'home-retry' } })}</div>`
+  : `<div class="dsk-row">${hero()}${cmr()}</div>${matchesSection()}${debtSection()}`);
+
+/* ---------------- Desktop dialog (from a mobile sheet) ---------------- */
+function dialog(id) {
+  const t = document.createElement('template'); t.innerHTML = ctx.SHEETS[id]();
+  const f = t.content;
+  const celebrate = !!f.querySelector('.ms, .sheet__center'); // milestone sheets keep their centred moment and sky
+  f.querySelectorAll(celebrate ? '.sheet__grab' : '.sheet__grab, .sheet__sky').forEach((n) => n.remove());
+  const h = f.querySelector('.sheet__title');
+  let head = '';
+  if (h && !celebrate) {
+    const box = h.closest('.apply__head, .sheet__head') || h;
+    box.querySelectorAll('[data-act="close-sheet"]').forEach((n) => n.remove());
+    h.id = 'dsk-modal-t'; h.classList.add('dsk-modal__title');
+    const extras = box === h ? '' : [...box.children].filter((n) => n !== h).map((n) => n.outerHTML).join('');
+    head = `<div class="dsk-modal__titles">${h.outerHTML}${extras}</div>`;
+    box.remove();
+  }
+  f.querySelectorAll('[data-act="close-sheet"].iconbtn').forEach((n) => n.remove());
+  const actions = f.querySelector('.sheet__actions');
+  const foot = actions ? `<div class="dsk-modal__foot">${actions.innerHTML}</div>` : '';
+  actions?.remove();
+  const body = [...f.childNodes].map((n) => n.outerHTML ?? n.textContent).join('').trim();
+  const close = ctx.ui.iconButton({ name: 'close', label: 'Close', attrs: { 'data-act': 'close-sheet' } });
+  return `<div class="sheet-scrim dsk-scrim" data-act="scrim"><div class="sheet dsk-modal dsk-modal--${id} ${celebrate ? 'is-celebrate' : ''}" role="dialog" aria-modal="true" ${head ? 'aria-labelledby="dsk-modal-t"' : 'aria-label="Dialog"'}>
+    <div class="dsk-modal__head">${head}${close}</div>
+    <div class="dsk-modal__body">${body}</div>${foot}
+  </div></div>`;
+}
+let modalFor = null; // focus moves into a dialog once, when it opens
+function focusModal() {
+  const m = ctx.app.querySelector('.dsk-modal');
+  if (!m) { modalFor = null; return; }
+  if (modalFor === ctx.S.sheet) return;
+  modalFor = ctx.S.sheet;
+  const first = m.querySelector('#amt-input, .dsk-modal__body input:not([type=hidden]), .dsk-modal__body button, .dsk-modal__foot .btn--primary');
+  (first || m.querySelector('.dsk-modal__head .iconbtn'))?.focus({ preventScroll: true });
+  if (first?.id === 'amt-input') first.select();
+}
+function trapTab(e) { // Tab stays inside an open dialog
+  const m = ctx.app.querySelector('.dsk-modal'); if (!m || e.key !== 'Tab') return false;
+  const els = [...m.querySelectorAll('button:not([disabled]), input:not([disabled]), a[href], [tabindex]:not([tabindex="-1"])')].filter((x) => x.offsetParent);
+  if (!els.length) return false;
+  const i = els.indexOf(document.activeElement);
+  if (e.shiftKey && (i <= 0)) { e.preventDefault(); els[els.length - 1].focus(); return true; }
+  if (!e.shiftKey && i === els.length - 1) { e.preventDefault(); els[0].focus(); return true; }
+  return false;
+}
+
+D.home = () => D.loans(); // mobile's Finance Hub home has no desktop twin
+
+/* ---------------- Desktop-only controls ---------------- */
+function onClick(e) {
+  const { S } = ctx;
+  const tab = e.target.closest('[data-tab]');
+  if (tab) {
+    const id = tab.dataset.tab;
+    if (id === 'overview') { if (!OVERVIEW.includes(ctx.S.route)) ctx.go('loans'); }
+    else if (id === 'offers') ctx.go('offers');
+    else if (id === 'track') ctx.go('track');
+    else if (id === 'compare') { if (S.compare.size >= 2) { S.picked = new Set(S.compare); ctx.go('compare'); } else ctx.toast('Tick Compare on 2 or 3 loans first'); }
+    else ctx.toast('My loans is outside this prototype');
+    return;
+  }
+  const el = e.target.closest('[data-dact]');
+  if (!el) { if (S.dpop && !e.target.closest('.dsk-pop')) { S.dpop = null; ctx.render(false); } return; }
+  const act = el.dataset.dact; const id = el.dataset.id;
+  if (act === 'pal-open') { palOpen(); return; }
+  if (act === 'pal-close') { if (e.target === el) palClose(); return; }
+  if (act === 'pal-go') { palGo(+id); return; }
+  if (act === 'nav-toggle') { S.dskNav = !S.dskNav; ctx.render(false); }
+  else if (act === 'pop') { S.dpop = S.dpop === id ? null : id; ctx.render(false); }
+  else if (act === 'sort') { S.dsort = id; S.dpop = null; ctx.render(false); }
+  else if (act === 'cats-clear') { S.cats.clear(); ctx.render(false); }
+}
+function onGlobalKey(e) { // ⌘K / Ctrl K opens search from anywhere on the desktop view
+  if ((e.metaKey || e.ctrlKey) && e.key.toLowerCase() === 'k') { e.preventDefault(); if (ctx.S.dskPal) palClose(); else palOpen(); }
+}
+function onPalKey(e) {
+  if (!ctx.S.dskPal) return false;
+  const n = palResults().length;
+  if (e.key === 'Escape') { e.preventDefault(); palClose(); return true; }
+  if (e.key === 'ArrowDown') { e.preventDefault(); pal.i = (pal.i + 1) % Math.max(n, 1); palRefresh(); return true; }
+  if (e.key === 'ArrowUp') { e.preventDefault(); pal.i = (pal.i - 1 + n) % Math.max(n, 1); palRefresh(); return true; }
+  if (e.key === 'Enter') { e.preventDefault(); palGo(pal.i); return true; }
+  return false;
+}
+function onKey(e) {
+  if (onPalKey(e)) return;
+  if (ctx.S.sheet && e.key === 'Escape') { e.preventDefault(); ctx.app.querySelector('.dsk-modal__head [data-act="close-sheet"]')?.click(); return; }
+  if (ctx.S.sheet && trapTab(e)) return;
+  if (e.key === 'Escape' && ctx.S.dpop) { ctx.S.dpop = null; ctx.render(false); }
+}
+
+// The canvas is zoomed to fit next to the presenter panel, so the layout keeps its real pixel sizes.
+function fit() {
+  const pres = document.querySelector('.pres');
+  const room = window.innerWidth - (pres && getComputedStyle(pres).display !== 'none' ? pres.offsetWidth : 0) - 112;
+  const z = Math.min(1, room / CANVAS.w, (window.innerHeight - 48) / CANVAS.h);
+  ctx.app.style.setProperty('--dsk-fit', String(Math.max(0.4, z)));
+  ctx.app.style.setProperty('--dsk-w', `${CANVAS.w}px`);
+  if (CANVAS.full) { ctx.app.classList.add('is-full'); ctx.app.style.setProperty('--dsk-fit', '1'); ctx.S.dskGauge = true; } // review shots show the gauge settled
+}
+
+export function mount(c) {
+  ctx = c;
+  ctx.S.dskNav = CANVAS.w < 1280; // the sidebar folds to icons below 1280
+  ctx.app.classList.add('device--desktop');
+  const sub = document.querySelector('.pres__sub'); if (sub) sub.textContent = 'Loans and subsidies, desktop. Click through the page, or jump to a step.';
+  ctx.app.addEventListener('click', onClick);
+  ctx.app.addEventListener('keydown', onKey);
+  ctx.app.addEventListener('input', (e) => { if (e.target.matches('[data-pal-input]')) { pal.q = e.target.value; pal.i = 0; palRefresh(); } });
+  document.addEventListener('keydown', onGlobalKey);
+  ctx.app.addEventListener('scroll', (e) => { if (e.target.classList?.contains('dsk-main')) e.target.querySelector('.dsk-top')?.classList.toggle('is-stuck', e.target.scrollTop > 4); }, true);
+  fit(); window.addEventListener('resize', fit);
+  return {
+    screen: (route) => (D[route] ? D[route]() : fallback(route)),
+    // Sheets become desktop dialogs (Shreya, 12 Dec: "this is not how modals look in desktop"): no drag handle or sky,
+    // the title left in a header with a close button, the body scrolls, and the actions sit bottom right with the
+    // primary last. The sheet content and its data-acts are reused, so the flow and its handlers stay shared.
+    overlay: (id) => dialog(id),
+    after: () => {
+      focusModal();
+      if (!OVERVIEW.includes(ctx.S.route)) ctx.S.dskGauge = false; // the sweep replays on the next visit to Overview
+      else { mountGauge(); mountTrend(); }
+      ctx.app.querySelector('.dsk-pop')?.querySelector('button, input')?.focus({ preventScroll: true });
+      const main = ctx.app.querySelector('.dsk-main'); main?.querySelector('.dsk-top')?.classList.toggle('is-stuck', main.scrollTop > 4); // kept across re-renders
+    },
+  };
+}
