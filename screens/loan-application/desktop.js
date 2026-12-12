@@ -321,18 +321,26 @@ function dialog(id) {
   const celebrate = !!f.querySelector('.ms, .sheet__center'); // milestone sheets keep their centred moment and sky
   f.querySelectorAll(celebrate ? '.sheet__grab' : '.sheet__grab, .sheet__sky').forEach((n) => n.remove());
   const h = f.querySelector('.sheet__title');
-  let head = '';
+  let head = ''; let alt = '';
   if (h && !celebrate) {
     const box = h.closest('.apply__head, .sheet__head') || h;
     box.querySelectorAll('[data-act="close-sheet"]').forEach((n) => n.remove());
     h.id = 'dsk-modal-t'; h.classList.add('dsk-modal__title');
-    const extras = box === h ? '' : [...box.children].filter((n) => n !== h).map((n) => n.outerHTML).join('');
+    // Dialog standard (DESIGN.md, desktop dialogs): the head holds the title and at most a one-line description, never
+    // an action. A button there (e.g. the apply step's "Change amount") becomes the footer's back action, at the left.
+    const others = box === h ? [] : [...box.children].filter((n) => n !== h);
+    others.filter((n) => n.matches('button, .btn')).forEach((b) => { alt = ctx.ui.button({ label: b.textContent.trim(), variant: 'ghost', size: 'md', iconLeft: 'alt-arrow-left', attrs: { 'data-act': b.dataset.act } }); });
+    const extras = others.filter((n) => !n.matches('button, .btn')).map((n) => n.outerHTML).join('');
     head = `<div class="dsk-modal__titles">${h.outerHTML}${extras}</div>`;
     box.remove();
   }
   f.querySelectorAll('[data-act="close-sheet"].iconbtn').forEach((n) => n.remove());
   const actions = f.querySelector('.sheet__actions');
-  const foot = actions ? `<div class="dsk-modal__foot">${actions.innerHTML}</div>` : '';
+  // No Cancel on desktop (Shreya, 13 Dec: "Do we need cancel if we have a close button?"): the ✕ closes. A Close button
+  // stays only when it is the dialog's sole action (the error dialog).
+  const closers = actions ? [...actions.querySelectorAll('[data-act="close-sheet"]')] : [];
+  if (actions && actions.querySelectorAll('.btn').length > closers.length) closers.forEach((n) => n.remove());
+  const foot = actions ? `<div class="dsk-modal__foot">${actions.innerHTML}${alt ? `<div class="dsk-modal__alt">${alt}</div>` : ''}</div>` : '';
   actions?.remove();
   const body = [...f.childNodes].map((n) => n.outerHTML ?? n.textContent).join('').trim();
   const close = ctx.ui.iconButton({ name: 'close', label: 'Close', attrs: { 'data-act': 'close-sheet' } });

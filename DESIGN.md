@@ -46,6 +46,12 @@ When two sources disagree, the higher one wins. Flag the conflict in LEARNING.md
 - **A note with an icon is a soft tinted panel** (warning / success / primary container, radius 16, 12/16 padding). The icon sits plain at 20px on the first line, with no circle behind it.
 - **Step circles have no rings.** Connector lines run from circle to circle with no gap.
 
+- **Desktop dialogs (Shreya, 13 Dec: "set some consistency and standards we can follow elsewhere"; refs Contra, OpenAI, Emergent, Vercel).** Built by `dialog()` in desktop.js from the mobile sheet; styles in desktop.css `.dsk-modal*`.
+  - **One content edge:** title, every body block, notes and the back action all start 24px in. Nothing is centred except a celebration dialog's moment or an illustration.
+  - **Head:** the title (`headlineSmall` 18 Light) plus at most a one-line description (`bodyMedium`, onSurfaceVariant). The ✕ is a 40px icon button centred on the title's first line, with its glyph on the right content edge. No actions in the head: a button there moves to the footer.
+  - **Body:** 20px below the title, 16px between blocks. A summary is a flat hairline panel (`--stroke-card`, no elevation), because the dialog is the only raised object. Helper notes sit on the content edge (`bodySmall`, onSurfaceVariant, optional 16px icon). An acknowledgement is a tinted panel (`surfaceContainerLow`, `radius-panel`, 12/16 padding) with the checkbox on its first line.
+  - **Foot:** no divider, 24px from the bottom. The primary button sits at the right. A back action (ghost, left arrow) sits at the left with its arrow on the content edge. **No Cancel:** the ✕ closes (Shreya: "Do we need cancel if we have a close button?"). A Close button stays only when it is the dialog's only action.
+
 - **Two weights only (Shreya, 9 Dec).** Stack Sans Text is always Light. Manrope is Regular or Medium. No SemiBold or Bold anywhere, buttons and badges included. Show emphasis with size, colour and position, not weight.
 - **Hygiene and logic beat novelty.** Check the micro elements first, then the zoomed-out screen, then decide whether each element earns its place on this page.
 - **Remove before adding.** Boxed or tinted hierarchy passes "look worse". One bounded white card per object: hairline, no nested fills.

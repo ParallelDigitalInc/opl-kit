@@ -329,20 +329,35 @@
    bottom right with the primary last, no drag handle. 480 wide, centred, scales in; Esc, the close button and the scrim
    close it; focus moves in and Tab stays inside. */
 [data-view="desktop"] .dsk-scrim { display: grid; place-items: center; padding: var(--spacing-s48); background: color-mix(in srgb, var(--colorScheme-scrim) 32%, transparent); }
-[data-view="desktop"] .dsk-modal { position: relative; inset: auto; width: 480px; max-height: 100%; padding: 0; display: flex; flex-direction: column; overflow: hidden; border-radius: var(--radius-card); box-shadow: var(--stroke-card), var(--elevation-level4); animation: dsk-modal-in var(--motion-base) var(--motion-ease); }
+[data-view="desktop"] .dsk-modal { position: relative; inset: auto; width: 480px; max-height: 100%; padding: 0; display: flex; flex-direction: column; gap: 0; /* the mobile sheet's gap would stack on the head/body padding */ overflow: hidden; border-radius: var(--radius-card); box-shadow: var(--stroke-card), var(--elevation-level4); animation: dsk-modal-in var(--motion-base) var(--motion-ease); }
 @keyframes dsk-modal-in { from { opacity: 0; transform: translateY(8px) scale(.98); } }
 @keyframes dsk-modal-out { to { opacity: 0; transform: translateY(4px) scale(.98); } }
 [data-view="desktop"] .sheet-scrim.is-closing .dsk-modal { animation: dsk-modal-out var(--motion-fast) var(--motion-ease) forwards; }
-.dsk-modal__head { display: flex; align-items: flex-start; justify-content: space-between; gap: var(--spacing-s16); padding: var(--spacing-s20) var(--spacing-s16) 0 var(--spacing-s24); }
-.dsk-modal__head > .iconbtn { flex: none; margin-top: calc(-1 * var(--spacing-s6)); }
-.dsk-modal__titles { display: flex; flex-direction: column; align-items: flex-start; gap: var(--spacing-s2); min-width: 0; }
+/* Desktop dialog standard (Shreya, 13 Dec: "set some consistency and standards"; refs Contra, OpenAI, Emergent, Vercel).
+   One 24px content edge for everything: title, body blocks, notes and buttons. Head = title (+ one-line description),
+   close button centred on the title's first line; no actions in the head. Body blocks are flat: a summary is a hairline
+   panel (the dialog is the only raised object), helper notes sit on the content edge, an acknowledgement is a tinted
+   panel. Foot = no divider; back action at the left, Cancel then the primary at the right, 40px. */
+.dsk-modal__head { display: flex; align-items: flex-start; justify-content: space-between; gap: var(--spacing-s16); padding: var(--spacing-s24) var(--spacing-s24) 0; }
+.dsk-modal__head > .iconbtn { flex: none; margin: calc(-1 * var(--spacing-s8)) calc(-1 * var(--spacing-s10)) calc(-1 * var(--spacing-s8)) 0; } /* 40px button centred on the 24px title line without adding height; glyph on the content edge */
+.dsk-modal__titles { display: flex; flex-direction: column; align-items: flex-start; gap: var(--spacing-s4); min-width: 0; }
 .dsk-modal .dsk-modal__title { font: var(--textTheme-headlineSmall); font-weight: 300; color: var(--colorScheme-onSurface); text-align: left; }
-.dsk-modal__titles .btn--link { padding: 0; height: auto; }
-.dsk-modal__body { flex: 1 1 auto; min-height: 0; overflow-y: auto; display: flex; flex-direction: column; gap: var(--spacing-s16); padding: var(--spacing-s16) var(--spacing-s24) var(--spacing-s24); }
+.dsk-modal__titles > :not(.dsk-modal__title) { margin: 0; font: var(--textTheme-bodyMedium); font-weight: 400; color: var(--colorScheme-onSurfaceVariant); text-align: left; }
+.dsk-modal__body { flex: 1 1 auto; min-height: 0; overflow-y: auto; display: flex; flex-direction: column; gap: var(--spacing-s16); padding: var(--spacing-s20) var(--spacing-s24) var(--spacing-s24); }
 .dsk-modal__body > * { margin-top: 0; }
-.dsk-modal__foot { display: flex; flex-direction: row-reverse; align-items: center; gap: var(--spacing-s8); padding: var(--spacing-s16) var(--spacing-s24); box-shadow: inset 0 1px 0 var(--colorScheme-outlineVariant); }
+.dsk-modal__foot { display: flex; flex-direction: row-reverse; align-items: center; gap: var(--spacing-s8); padding: 0 var(--spacing-s24) var(--spacing-s24); }
 .dsk-modal__foot .btn { width: auto; height: 40px; }
 .dsk-modal__foot .btn--ghost { color: var(--colorScheme-onSurface); }
+.dsk-modal__alt { margin-right: auto; } /* row-reverse: the last child is leftmost; the auto margin keeps Cancel and the primary together at the right */
+.dsk-modal__alt .btn { margin-left: calc(-1 * var(--spacing-s20)); } /* the ghost's padding sits outside the content edge, so its arrow lines up with the text above */
+/* Body blocks */
+.dsk-modal .lenders { box-shadow: var(--stroke-card); } /* flat summary: no elevation inside a raised dialog */
+.dsk-modal .apply__notes { margin-top: calc(-1 * var(--spacing-s4)); padding: 0; }
+.dsk-modal .apply__note { color: var(--colorScheme-onSurfaceVariant); }
+.dsk-modal .sheet__consent { margin: 0; padding: var(--spacing-s12) var(--spacing-s16); border-radius: var(--radius-panel); background: var(--colorScheme-surfaceContainerLow); box-shadow: none; }
+.dsk-modal .sheet__consent .check { gap: var(--spacing-s12); align-items: flex-start; }
+.dsk-modal .sheet__consent .check__box { margin-top: var(--spacing-s2); }
+.dsk-modal .sheet__consent .check__text { font: var(--textTheme-bodyMedium); font-weight: 400; line-height: 20px; color: var(--colorScheme-onSurface); }
 /* Celebration sheets (sanctioned, signed, received) keep their centred moment inside the dialog */
 .dsk-modal.is-celebrate .dsk-modal__head { justify-content: flex-end; padding-bottom: 0; }
 .dsk-modal.is-celebrate .dsk-modal__body { align-items: center; text-align: center; padding-top: 0; }
