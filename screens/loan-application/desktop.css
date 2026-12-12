@@ -272,15 +272,9 @@
 .dsk-term__amt small { min-width: 40px; text-align: left; font: var(--textTheme-bodySmall); font-weight: 400; color: var(--colorScheme-onSurfaceVariant); } /* one slot for /mo and in full, so the figures align */
 
 /* ---------- Loan offers (Phase 2) ---------- */
-/* Amount prompt: the mobile nudge on desktop, neutral surfaceContainerLow like the mobile ruling (13ce602) */
-.dsk-need { display: flex; align-items: center; gap: var(--spacing-s16); width: 100%; padding: var(--spacing-s12) var(--spacing-s16) var(--spacing-s12) var(--spacing-s20); border-radius: var(--radius-card); background: var(--colorScheme-surfaceContainerLow); text-align: left; transition: background var(--motion-fast) var(--motion-ease); }
-.dsk-need:hover { background: var(--colorScheme-surfaceContainer); }
-.dsk-need:focus-visible { box-shadow: var(--focusRing); outline: none; }
-.dsk-need__art { flex: none; width: 48px; height: 48px; object-fit: contain; }
-.dsk-need__text { flex: 1 1 auto; display: flex; flex-direction: column; gap: var(--spacing-s2); }
-.dsk-need__t { font: var(--textTheme-bodyLarge); font-weight: 500; color: var(--colorScheme-onSurface); }
-.dsk-need__s { font: var(--textTheme-bodyMedium); font-weight: 400; color: var(--colorScheme-onSurfaceVariant); }
-.dsk-need__btn { pointer-events: none; background: var(--colorScheme-surface); }
+/* Amount: the lead chip of the filter row (Shreya, 13 Dec), blue once set like any chosen chip */
+.dsk-amtchip .icon:first-child { color: var(--colorScheme-primary); }
+.dsk-amtchip.is-selected .icon:first-child { color: inherit; }
 .dsk-filters__div { width: 1px; height: 24px; margin: 0 var(--spacing-s4); background: var(--colorScheme-outlineVariant); }
 /* Offer rows: one lender per row, figures in shared columns so the eye can run down each one */
 .dsk-orows { display: flex; flex-direction: column; gap: var(--spacing-s12); margin-top: var(--spacing-s4); }

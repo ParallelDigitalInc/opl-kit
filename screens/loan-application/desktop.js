@@ -363,10 +363,11 @@ D.home = () => D.loans();
    set, every figure is quoted at that amount, and a lender that can't lend it shows its limit in warning and sorts last. */
 const emi = (p, rate, months) => { const r = rate / 1200; const f = (1 + r) ** months; return (p * r * f) / (f - 1); };
 const offersList = () => { const ids = matches(); const need = ctx.S.need; return need ? [...ids].sort((x, y) => (ctx.L[x].upto < need) - (ctx.L[y].upto < need)) : ids; };
-function amountPrompt() {
-  return `<button type="button" class="dsk-need" data-act="need"><img class="dsk-need__art" src="img/money-bag.png" alt=""><span class="dsk-need__text"><span class="dsk-need__t">How much do you need?</span><span class="dsk-need__s">See your EMI with each lender</span></span><span class="btn btn--secondary btn--sm dsk-need__btn"><span>Set amount</span>${ic('alt-arrow-right')}</span></button>`;
-}
-const amountChip = () => `<button type="button" class="chip is-selected" data-act="need" aria-label="Your amount, ${ctx.lakh(ctx.S.need)}. Change it">${ic('hand-money')}<span>${ctx.lakh(ctx.S.need)}</span>${ic('pen-2')}</button><span class="dsk-filters__div" aria-hidden="true"></span>`;
+// "How much do you need?" lives in the filter row as its lead chip (Shreya, 13 Dec: the banner was awkward; the mobile
+// ruling put "your amount" first in the sort-and-filter row). Unset it asks; set it shows the amount and reopens the dialog.
+const amountChip = () => (ctx.S.need
+  ? `<button type="button" class="chip is-selected dsk-amtchip" data-act="need" aria-label="Your amount, ${ctx.lakh(ctx.S.need)}. Change it">${ic('hand-money')}<span>${ctx.lakh(ctx.S.need)}</span>${ic('pen-2')}</button>`
+  : `<button type="button" class="chip dsk-amtchip" data-act="need" aria-label="Set the amount you need, to see your EMI with each lender">${ic('hand-money')}<span>How much do you need?</span>${ic('alt-arrow-down')}</button>`) + '<span class="dsk-filters__div" aria-hidden="true"></span>';
 function offerRow(id) {
   const { L, S } = ctx; const l = L[id]; const need = S.need; const on = S.compare.has(id);
   const amt = need ? Math.min(need, l.upto) : l.upto; const short = need && l.upto < need;
@@ -390,14 +391,13 @@ D.offers = () => {
     : ids.map(offerRow).join('');
   const body = S.ui === 'error'
     ? `<div class="state dsk-state"><span class="state__icon state__icon--err">${ic('danger-circle', 28)}</span><h2>Couldn’t load loan offers</h2><p>Check your connection and try again.</p>${ctx.ui.button({ label: 'Try again', variant: 'secondary', attrs: { 'data-act': 'retry' } })}</div>`
-    : `${S.need || loading() || S.ui === 'empty' ? '' : amountPrompt()}
-      ${S.ui === 'empty' ? '' : `<section class="dsk-sec" aria-labelledby="dsk-picks-t">
+    : `${S.ui === 'empty' ? '' : `<section class="dsk-sec" aria-labelledby="dsk-picks-t">
         <div class="dsk-sec__head"><h2 class="dsk-sec__title" id="dsk-picks-t">Top 3 picks</h2></div>
         <div class="dsk-grid3">${loading() ? skCard() + skCard() + skCard() : PICKS.map((id) => ctx.offerCard(id)).join('')}</div>
       </section>`}
       <section class="dsk-sec" aria-labelledby="dsk-all-t">
         <div class="dsk-sec__head"><h2 class="dsk-sec__title" id="dsk-all-t">All offers<span class="dsk-count dsk-sec__count">${n ? ids.length : ALL.length}</span></h2></div>
-        ${filterRow(S.need ? amountChip() : '')}
+        ${filterRow(loading() ? '' : amountChip())}
         <div class="dsk-orows ${empty ? 'is-empty' : ''}">${list}</div>
       </section>`;
   return page('offers', body);
