@@ -137,7 +137,8 @@ function matches() {
 
 // Hero copy and icons as Shreya fixed them in Figma 321:23726 (12 Dec); sentence case per the copy rules.
 const HERO = { amount: 'Up to ₹50 Lakhs', facts: [['banknote', 'Processing fee', 'Less than 1%'], ['sale', 'Lowest interest', 'From 9.45%'], ['bolt', 'Fastest money', 'In ~2 days']] };
-// The shared mobile loan card, without its "Lends up to" row on desktop (Shreya, 13 Dec); the offer rows below keep it.
+// The shared mobile loan card, without its "Lends up to" row on desktop (Shreya, 13 Dec). A lender that can't lend your
+// amount shows its smaller amount in warning instead (the mobile ruling: "just the colour").
 const card = (id) => ctx.offerCard(id).replace(/<div class="kv"><span>Lends up to<\/span>[\s\S]*?<\/b><\/div>/, '');
 const loading = () => ctx.S.ui === 'loading';
 const skCard = () => `<article class="lcard dsk-skcard" aria-hidden="true">${ctx.sk('48px', 48, 'sk--round')}${ctx.sk('40%', 16)}${ctx.sk('60%', 12)}<div class="dsk-skcard__figs">${ctx.sk('30%', 24)}${ctx.sk('30%', 24)}</div>${ctx.sk('100%', 12)}${ctx.sk('100%', 12)}${ctx.sk('100%', 12)}</article>`;
@@ -377,7 +378,7 @@ function offerRow(id) {
   const fig = (lbl, v, sub = '') => `<div class="dsk-orow__fig"><p class="dsk-orow__lbl">${lbl}</p><p class="dsk-orow__val">${v}</p>${sub ? `<p class="dsk-orow__sub">${sub}</p>` : ''}</div>`;
   return `<article class="dsk-orow ${on ? 'is-picked' : ''}">
     <div class="dsk-orow__id">${ctx.logo(id)}<div class="dsk-orow__who"><p class="dsk-orow__name">${l.name}${l.badge ? ctx.tag(l.badge) : ''}</p><p class="dsk-orow__type">${l.type}</p></div></div>
-    ${fig(need ? 'Your amount' : 'Loan up to', ctx.lakh(amt), need ? `Lends up to ${short ? `<span class="is-short">${ctx.lakh(l.upto)}<span class="sr-only">, less than your ${ctx.lakh(need)}</span></span>` : ctx.lakh(l.upto)}` : '')}
+    ${fig(need ? 'Your amount' : 'Loan up to', short ? `<span class="is-short">${ctx.lakh(amt)}<span class="sr-only">, the most it lends, less than your ${ctx.lakh(need)}</span></span>` : ctx.lakh(amt))}
     ${fig('Interest', `${l.rate.toFixed(2)}%<small>p.a.</small>`)}
     ${fig('Est. EMI', `${ctx.inr(m)}<small>/mo</small>`)}
     ${fig('Processing fee', need ? `${ctx.inr((amt * l.fee) / 100)}` : `${l.fee}%`)}
