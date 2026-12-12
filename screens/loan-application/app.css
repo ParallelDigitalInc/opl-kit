@@ -662,7 +662,7 @@ img.logo { background: var(--colorScheme-surface); outline: 1px solid var(--colo
 .hdots__dot[aria-selected="true"] { width: 20px; }
 .quick { display: grid; grid-template-columns: repeat(4, 1fr); gap: var(--spacing-s2); padding: var(--spacing-s32) var(--spacing-s20) 0; }
 .quick__item { display: flex; flex-direction: column; align-items: center; gap: var(--spacing-s10); font: var(--textTheme-bodySmall); font-weight: 500; color: var(--colorScheme-onSurface); }
-.quick__tile { width: 62px; height: 62px; border-radius: var(--radius-full); display: grid; place-items: center; background: var(--colorScheme-surface); color: var(--colorScheme-onSurface);
+.quick__tile { width: 62px; height: 62px; border-radius: var(--radius-full); display: grid; place-items: center; background: var(--colorScheme-surface); color: var(--colorScheme-secondary);
   box-shadow: inset 0 0 0 1px var(--colorScheme-outlineVariant), var(--elevation-level2); transition: transform var(--motion-fast) var(--motion-ease), box-shadow var(--motion-base) var(--motion-ease); }
 .quick__item:active .quick__tile { transform: scale(.94); }
 @media (hover: hover) { .quick__item:hover .quick__tile { box-shadow: inset 0 0 0 1px var(--colorScheme-outline), var(--elevation-level3); } }
