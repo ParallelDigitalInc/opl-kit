@@ -38,11 +38,44 @@ body { background: var(--colorScheme-surfaceContainer); }
 .device .btn--lg { text-transform: none; letter-spacing: 0; font: var(--textTheme-labelLarge); font-weight: 500; }
 
 /* ---------- Screen scaffold ---------- */
-.screen { position: absolute; inset: 0; display: flex; flex-direction: column; background: var(--colorScheme-surface); animation: screen-in var(--motion-slow) var(--motion-ease); }
-.screen.is-back { animation-name: screen-back; }
-.screen.is-still { animation: none; }
+.screen { position: absolute; inset: 0; display: flex; flex-direction: column; background: var(--colorScheme-surface); }
+/* Page transitions: see move() in app.js. The screen itself never fades, so the sky and header never flash. */
+/* Fallback (no View Transitions): only the content moves; tabs just fade. */
+.screen > .body { animation: screen-in var(--motion-slow) var(--motion-ease); }
+.screen.is-back > .body { animation-name: screen-back; }
+.screen.is-tab > .body { animation: fade-in 200ms var(--motion-ease); }
+.screen.is-still > .body, html[data-vt] .screen > .body { animation: none; }
 @keyframes screen-in { from { opacity: 0; transform: translateX(16px); } }
 @keyframes screen-back { from { opacity: 0; transform: translateX(-16px); } }
+/* View Transitions: the sky, status bar, nav and its fade hold still (new state shows at once, live, so the nav's
+   own morph still plays); the header crossfades; the content moves by the kind of move. Snapshots ignore the device's
+   clip, so the groups at its edges carry its radius and clip their own contents. */
+.screen > .skytop { view-transition-name: vt-sky; }
+.screen > .status { view-transition-name: vt-status; }
+.screen > .hdr { view-transition-name: vt-hdr; }
+.screen > .body { view-transition-name: vt-body; }
+#app > .fnav { view-transition-name: vt-nav; }
+#app > .fnav-fade { view-transition-name: vt-fade; }
+::view-transition-old(root), ::view-transition-new(root) { animation: none; }
+::view-transition-group(vt-sky), ::view-transition-group(vt-status), ::view-transition-group(vt-nav), ::view-transition-group(vt-fade), ::view-transition-group(vt-body) { animation: none; }
+::view-transition-old(vt-sky), ::view-transition-old(vt-status), ::view-transition-old(vt-nav), ::view-transition-old(vt-fade) { display: none; }
+::view-transition-new(vt-sky), ::view-transition-new(vt-status), ::view-transition-new(vt-nav), ::view-transition-new(vt-fade) { animation: none; }
+::view-transition-group(vt-sky) { overflow: clip; border-radius: var(--radius-xxl) var(--radius-xxl) 0 0; }
+::view-transition-group(vt-fade), ::view-transition-group(vt-body) { overflow: clip; border-radius: 0 0 var(--radius-xxl) var(--radius-xxl); }
+::view-transition-group(vt-hdr) { animation-duration: 240ms; }
+::view-transition-old(vt-hdr), ::view-transition-new(vt-hdr) { animation-duration: 200ms; }
+html[data-vt="tab"]::view-transition-old(vt-body) { animation: vt-fade-out 140ms var(--motion-ease) both; }
+html[data-vt="tab"]::view-transition-new(vt-body) { animation: vt-fade-in 220ms var(--motion-ease) 60ms both; }
+html[data-vt="push"]::view-transition-old(vt-body) { animation: vt-out-left 300ms var(--motion-ease) both; }
+html[data-vt="push"]::view-transition-new(vt-body) { animation: vt-in-right 320ms var(--motion-ease) both; }
+html[data-vt="back"]::view-transition-old(vt-body) { animation: vt-out-right 300ms var(--motion-ease) both; }
+html[data-vt="back"]::view-transition-new(vt-body) { animation: vt-in-left 320ms var(--motion-ease) both; }
+@keyframes vt-fade-out { to { opacity: 0; } }
+@keyframes vt-fade-in { from { opacity: 0; } }
+@keyframes vt-out-left { to { opacity: 0; transform: translateX(-32px); } }
+@keyframes vt-in-right { from { opacity: 0; transform: translateX(48px); } }
+@keyframes vt-out-right { to { opacity: 0; transform: translateX(48px); } }
+@keyframes vt-in-left { from { opacity: 0; transform: translateX(-32px); } }
 .body { position: relative; flex: 1 1 auto; overflow-y: auto; overflow-x: hidden; overscroll-behavior: contain; scrollbar-width: none; }
 .body::-webkit-scrollbar { display: none; }
 .section { display: flex; flex-direction: column; gap: var(--spacing-s16); padding: 0 var(--spacing-s20); }

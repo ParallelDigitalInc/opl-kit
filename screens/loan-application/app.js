@@ -98,14 +98,29 @@ const later = (fn, ms) => timers.push(setTimeout(fn, ms));
 const clearTimers = () => { timers.forEach(clearTimeout); timers = []; };
 const lastKey = {}; // previous stepper states per card, to animate only what changed
 
+/* Page transitions (Shreya, 12 Dec: "when switching tabs there's a loading flicker… include some page transitions that
+   make sense"). The whole screen used to fade in from transparent, so the sky and header flashed on every move. Now the
+   move decides the motion: between tabs of one nav the sky, header and nav hold still and only the content crossfades;
+   going deeper the content slides in from the right over the old one sliding left; back mirrors it. Uses View
+   Transitions (real snapshots of old and new) where the browser has them; elsewhere only the content fades in. */
+const TABS = new Set(['loans', 'offers', 'track']);
+let moveKind = null;
+function move(kind, update) {
+  moveKind = kind;
+  if (reduced || !document.startViewTransition || document.hidden || prevRoute == null) { update(); return; }
+  const root = document.documentElement; root.dataset.vt = kind;
+  const t = document.startViewTransition(update);
+  t.finished.finally(() => { if (root.dataset.vt === kind) delete root.dataset.vt; });
+}
 function go(route, { sheet = null, replace = false } = {}) {
   if (route === 'home' && S.route !== 'home') { S.homeEntered = false; S.homeNudged = false; S.homeNudgeUntil = 0; S.homeCounted = new Set(); }
   if (route !== 'home') S.homeNudgeUntil = 0;
+  const kind = TABS.has(S.route) && TABS.has(route) ? 'tab' : route === 'home' ? 'back' : 'push';
   if (!replace && S.route !== route) stack.push(S.route);
-  S.route = route; S.sheet = sheet; S.back = false;
-  render();
+  S.route = route; S.sheet = sheet; S.back = kind === 'back';
+  move(kind, render);
 }
-function back() { S.route = stack.pop() || 'home'; S.sheet = null; S.back = true; S.toast = null; render(); }
+function back() { S.route = stack.pop() || 'home'; S.sheet = null; S.back = true; S.toast = null; move('back', render); }
 function openSheet(name) { S.sheet = name; render(false); }
 function closeSheet(then) {
   const scrim = app.querySelector('.sheet-scrim');
@@ -1207,7 +1222,9 @@ function render(resetTimers = true) {
   const still = !resetTimers && prevRoute === S.route;
   const scroll = still && app.querySelector('.body')?.scrollTop;
   let html = SCREENS[S.route]();
+  const kind = still ? null : moveKind; moveKind = null;
   if (still) html = html.replace('class="screen', 'class="screen is-still');
+  else if (kind === 'tab') html = html.replace('class="screen', 'class="screen is-tab');
   const t = S.toast ? `<div class="toast-app ${prevToast === S.toast.id ? 'is-still' : ''}" role="status">${itile('check-circle')}<span>${S.toast.text}</span>${S.toast.act ? `<button type="button" data-act="${S.toast.act}">View</button>` : ''}</div>` : '';
   const sh = S.sheet ? `<div class="sheet-scrim ${prevSheet === S.sheet || S.swap ? 'is-still' : ''}" data-act="scrim"><div class="sheet ${S.swap ? 'is-swap' : ''} ${['amount', 'proceed'].includes(S.sheet) ? 'sheet--apply' : ''}" role="dialog" aria-modal="true">${SHEETS[S.sheet]()}</div></div>` : '';
   S.swap = false;
