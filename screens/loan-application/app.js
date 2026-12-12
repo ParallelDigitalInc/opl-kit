@@ -492,7 +492,8 @@ app.addEventListener('focusout', (e) => { // leaving the field settles it inside
   if (e.target.id !== 'amt-input' || !S.amtErr) return;
   S.amount = e.target.value ? clampAmt(S.amount) : S.amtLast; S.amtLast = S.amount; S.amtErr = ''; paintAmount();
 });
-app.addEventListener('focusin', (e) => { if (e.target.id === 'amt-input') setTimeout(() => e.target.select(), 0); });
+app.addEventListener('focusin', (e) => { // caret at the end, not select-all: the blue selection read as a glitch when the dialog focuses the field (Shreya, 13 Dec)
+  if (e.target.id === 'amt-input') setTimeout(() => { const n = e.target.value.length; e.target.setSelectionRange(n, n); }, 0); });
 
 /* Sending lives on Track (Shreya, 11 Dec: "this step is supposed to directly take you to loan applications… it's
    basically the track loan applications page"). Submit lands on Track; each card shows the live step and a bar in place
