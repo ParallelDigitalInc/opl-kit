@@ -340,18 +340,16 @@ function cmpColumn(id, rows) {
     ${rows.map((r, k) => { const [main, sub] = r.cell(id); return `<div class="dsk-cmp__cell dsk-cmp__val ${k === 0 ? 'is-first' : ''} ${k === rows.length - 1 ? 'is-last' : ''}"><div class="dsk-cmp__vtop"><p class="dsk-cmp__main">${main}</p>${r.best?.has(id) ? ctx.tag(['Lowest', 'success']) : ''}</div>${sub ? `<p class="dsk-cmp__sub">${sub}</p>` : ''}</div>`; }).join('')}
   </div>`;
 }
-/* Empty slot (Shreya, 13 Dec: "improve container treatment and overall hygiene"). The slot keeps the table's rows: its head
-   (Lender to Pick your loan) is one dashed add zone, the whole zone a button that opens the drawer; the value rows below carry
-   the same hairlines as the labels, so an empty column still reads as a column of the table. Only the first empty slot
-   speaks (title, line, suggestions); the others are quiet zones, so "Add an offer" isn't said three times at full weight. */
+/* Empty slot (Shreya, 13 Dec: "improve container treatment…", then "repeat the suggestions in all 3, but cleaner; plus
+   sign, not arrow"). Every empty column is the same: its head (Lender to Pick your loan) is one dashed add zone, the whole
+   zone a button that opens the drawer; below it, the lenders not yet compared as plain hairline rows, each with a plus
+   that drops it into the table. No boxed cards, no hairlines that lead nowhere. */
 function cmpSlot(k, rowsN) {
-  const { L, ALL, S } = ctx; const lead = k === 0;
-  const sug = lead ? ALL.filter((id) => !S.compare.has(id)).sort((a, b) => L[a].rate - L[b].rate).slice(0, 3) : [];
-  const zone = `<button type="button" class="dsk-cmp__zone ${lead ? 'is-lead' : ''}" data-dact="drawer-open" aria-label="Add an offer to compare. Browse all ${ALL.length} offers">
-      <span class="dsk-cmp__plus">${ic('add-circle', lead ? 24 : 20)}</span><span class="dsk-cmp__addt">Add an offer</span>${lead ? `<span class="dsk-cmp__adds">Browse all ${ALL.length} offers ${ic('arrow-right')}</span>` : ''}</button>`;
-  const rest = sug.length
-    ? `<div class="dsk-cmp__sug" style="grid-row: 4 / span ${rowsN}"><p class="dsk-cmp__sugt">Suggested for you</p>${sug.map((id) => `<div class="dsk-cmp__sugrow">${ctx.logo(id, 'sm')}<div class="dsk-cmp__who"><p class="dsk-cmp__sname">${L[id].name}</p><p class="dsk-cmp__type">${L[id].rate.toFixed(2)}% · up to ${ctx.lakh(L[id].upto)}</p></div>${ctx.ui.iconButton({ name: 'add-circle', label: `Add ${L[id].name} to compare`, size: 'sm', attrs: { 'data-dact': 'cmp-add', 'data-id': id } })}</div>`).join('')}</div>`
-    : Array.from({ length: rowsN }, (_, i) => `<div class="dsk-cmp__cell dsk-cmp__blank ${i === rowsN - 1 ? 'is-last' : ''}" aria-hidden="true"></div>`).join('');
+  const { L, ALL, S } = ctx;
+  const sug = ALL.filter((id) => !S.compare.has(id)).sort((a, b) => L[a].rate - L[b].rate).slice(0, 3);
+  const zone = `<button type="button" class="dsk-cmp__zone" data-dact="drawer-open" aria-label="Add an offer to compare, from all ${ALL.length} offers">
+      <span class="dsk-cmp__plus">${ic('add-circle', 24)}</span><span class="dsk-cmp__addt">Add an offer</span><span class="dsk-cmp__adds">From all ${ALL.length} offers</span></button>`;
+  const rest = `<div class="dsk-cmp__sug" style="grid-row: 4 / span ${rowsN}"><p class="dsk-cmp__sugt">Suggested for you</p><ul class="dsk-cmp__suglist">${sug.map((id) => `<li class="dsk-cmp__sugrow">${ctx.logo(id, 'sm')}<div class="dsk-cmp__who"><p class="dsk-cmp__sname">${L[id].name}</p><p class="dsk-cmp__type">${L[id].rate.toFixed(2)}% · up to ${ctx.lakh(L[id].upto)}</p></div>${ctx.ui.iconButton({ name: 'add-circle', label: `Add ${L[id].name} to compare`, size: 'sm', attrs: { 'data-dact': 'cmp-add', 'data-id': id } })}</li>`).join('')}</ul></div>`;
   return `<div class="dsk-cmp__slot">${zone}${rest}</div>`;
 }
 /* AI Mitra, as an action you can see (Figma 1440:74936 / 75655): a raised bar with the question on the left and
