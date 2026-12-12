@@ -959,11 +959,31 @@ img.logo { background: var(--colorScheme-surface); outline: 1px solid var(--colo
 .sdet .cloud--l { left: -152px; top: 142px; width: 292px; height: 126px; }
 .sdet .cloud--r { left: 220px; top: 103px; width: 383px; height: 165px; }
 .sdet__hdr { min-height: 0; padding: var(--spacing-s12) var(--spacing-s16) var(--spacing-s8) var(--spacing-s16); gap: var(--spacing-s12); }
-.sdet__hdr .hbtn { width: 40px; height: 40px; }
 .sdet__name { font: var(--textTheme-titleLarge); font-weight: 300; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
 .sdet .btn > .icon { width: 16px; height: 16px; }
 .sdet__hero { display: flex; flex-direction: column; align-items: center; padding: var(--spacing-s24) var(--spacing-s20) var(--spacing-s24); text-align: center; }
-.sdet__art { width: 169px; height: 128px; object-fit: contain; margin-bottom: var(--spacing-s16); animation: sub-lift 520ms var(--motion-ease) 80ms both; }
+/* Hero art in three layers (Shreya, Playground 7 337:29599): podium, cash stack, coin stack, placed by the frame's own
+   percentages so they line up at any size. Entrance once per visit: podium rises, cash drops in and settles, coins pop
+   on; then the cash floats slowly. A tap bounces the cash and clinks the coins. Hover lifts the cash 3px. */
+.sart { position: relative; flex: none; width: 169px; height: 128px; margin-bottom: var(--spacing-s16); cursor: pointer; -webkit-tap-highlight-color: transparent; }
+.sart > img { position: absolute; display: block; pointer-events: none; user-select: none; -webkit-user-drag: none; }
+.sart__podium { inset: 0; width: 100%; height: 100%; }
+.sart__cash { left: 27.11%; top: 4.74%; width: 45.78%; height: 61.66%; object-fit: cover; transform-origin: 50% 92%; transition: translate var(--motion-base) var(--motion-ease); animation: sart-float 5s ease-in-out 1.2s infinite; }
+.sart__coins { left: 24.15%; top: 45.26%; width: 22.07%; height: 23.52%; transform-origin: 50% 100%; }
+.sdet:not(.is-still) .sart__podium { animation: sub-rise 480ms var(--motion-ease) 60ms both; }
+.sdet:not(.is-still) .sart__cash { animation: sart-drop 620ms var(--motion-ease) 220ms both, sart-float 5s ease-in-out 1.4s infinite; }
+.sdet:not(.is-still) .sart__coins { animation: sart-pop 460ms var(--motion-ease) 520ms both; }
+.sdet .sart.is-rest .sart__cash { animation: sart-float 5s ease-in-out infinite; } /* after a tap: float only, the entrance never replays */
+.sdet .sart.is-rest .sart__coins { animation: none; }
+.sdet .sart.is-tap .sart__cash { animation: sart-hop 640ms var(--motion-ease) both; }
+.sdet .sart.is-tap .sart__coins { animation: sart-clink 480ms var(--motion-ease) 200ms both; }
+@media (hover: hover) { .sart:hover .sart__cash { translate: 0 -3px; } }
+@keyframes sart-drop { from { opacity: 0; transform: translateY(-22px) rotate(-6deg); } 60% { opacity: 1; transform: translateY(2px) rotate(1deg); } to { opacity: 1; transform: none; } }
+@keyframes sart-pop { from { opacity: 0; transform: translateY(-10px) scale(.9); } 70% { opacity: 1; transform: translateY(1px) scale(1.03); } to { opacity: 1; transform: none; } }
+@keyframes sart-float { 0%, 100% { transform: none; } 50% { transform: translateY(-3px) rotate(-1deg); } }
+@keyframes sart-hop { 0% { transform: none; } 32% { transform: translateY(-14px) rotate(-5deg); } 58% { transform: translateY(1px) rotate(1deg); } 74% { transform: translateY(-3px); } 100% { transform: none; } }
+@keyframes sart-clink { 0% { transform: none; } 35% { transform: translateY(-6px) rotate(-3deg); } 65% { transform: translateY(0) scale(1.03, .97); } 100% { transform: none; } }
+@media (prefers-reduced-motion: reduce) { .sart > img { animation: none !important; } .sart:hover .sart__cash { translate: none; } }
 .sdet__lbl { display: inline-flex; align-items: center; gap: var(--spacing-s6); font: var(--textTheme-bodyLarge); font-weight: 500; color: var(--colorScheme-onSurface); }
 .sdet__lbl > .icon { color: var(--colorScheme-onSurface); }
 .sdet__fig { font: var(--textTheme-displayLarge); font-weight: 300; color: var(--colorScheme-onSurface); }

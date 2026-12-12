@@ -859,7 +859,7 @@ SCREENS['sub-detail'] = () => {
     <header class="hdr on-sky sdet__hdr">${hbtn('alt-arrow-left', 'Back', 'back')}<div class="grow" style="min-width:0"><h1 class="hdr__title sdet__name">${x.name}</h1></div>${help()}</header>
     <div class="body on-sky">${offline()}
       <div class="sdet__hero">
-        <img class="sdet__art" src="img/sub/detail-podium.png" alt="">
+        <div class="sart" data-act="sub-art" aria-hidden="true"><img class="sart__podium" src="img/sub/detail-art-podium.png" alt=""><img class="sart__cash" src="img/sub/detail-art-cash.png" alt=""><img class="sart__coins" src="img/sub/detail-art-coins.png" alt=""></div>
         <button type="button" class="sdet__lbl" data-act="sub-upto">Assistance up to ${icon('info-circle', 16)}</button>
         <p class="sdet__fig">${crore(x.upto)}</p>
         ${d ? btn('Calculate estimate', 'sub-calc', { iconRight: 'alt-arrow-right' }) : ''}
@@ -1461,6 +1461,9 @@ app.addEventListener('click', (e) => {
     case 'sub-retry': S.ui = 'loading'; render(false); setTimeout(() => { S.ui = 'default'; render(false); }, 900); break;
     case 'sub-scheme': S.schemeId = id; S.benMore = false; go('sub-detail'); break;
     case 'sub-ben-more': S.benMore = !S.benMore; render(false); break;
+    // Hero art (layers from Playground 7, 337:29599): a tap bounces the cash and clinks the coins, then the float resumes.
+    case 'sub-art': if (reduced) break; el.classList.remove('is-tap'); void el.offsetWidth; el.classList.add('is-tap');
+      el.querySelector('.sart__coins')?.addEventListener('animationend', () => { el.classList.add('is-rest'); el.classList.remove('is-tap'); }, { once: true }); break;
     case 'sub-ben-open': S.benId = id; S.benAct = null; openSheet('subBenefit'); break;
     case 'sub-ben-act': S.benAct = id; render(false); break;
     case 'sub-upto': openSheet('subUpto'); break;
