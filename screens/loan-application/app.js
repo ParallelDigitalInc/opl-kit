@@ -867,7 +867,7 @@ const schemeById = (id) => [...CENTRAL, ...Object.values(STATES).flatMap((s) => 
 const benTile = (k, i) => { const b = BEN[k]; return `<button type="button" class="btile" style="--i:${i}" data-act="sub-ben-open" data-id="${k}"><span class="btile__top"><span class="btile__ic btile__ic--${b.tone}">${icon(b.icon, 24)}</span>${icon('alt-arrow-right', 16)}</span><b>${b.tile}</b><span class="btile__fig"><span class="btile__val">${b.val}</span><span class="btile__unit">${b.unit}</span></span></button>`; };
 SCREENS['sub-detail'] = () => {
   const x = schemeById(S.schemeId) || schemeById('textile'); const d = DETAIL[x.id]; const more = S.benMore;
-  const est = d && S.estRes && S.estRes.at === x.id ? S.estRes : null; // after an estimate the hero carries it (Cash App refund estimate pattern)
+  const est = d && S.estRes && S.estRes.at === x.id ? S.estRes : null; // after an estimate it takes the CTA's place; the policy's ceiling stays the headline (Shreya, 12 Dec: up-to is p0)
   const list = d ? d.benefits : []; const shown = more ? list : list.slice(0, 4);
   const docs = d ? d.docs : COMMON_DOCS;
   return `
@@ -877,12 +877,10 @@ SCREENS['sub-detail'] = () => {
     <div class="body on-sky">${offline()}
       <div class="sdet__hero">
         <div class="sart" data-act="sub-art" aria-hidden="true"><img class="sart__podium" src="img/sub/detail-art-podium.png" alt=""><img class="sart__cash" src="img/sub/detail-art-cash.png" alt=""><img class="sart__coins" src="img/sub/detail-art-coins.png" alt=""></div>
-        ${est ? `<p class="sdet__lbl">Your estimate</p>
-        <p class="sdet__fig">${crore(est.total)}</p>
-        <button type="button" class="sdet__upto" data-act="sub-upto">Up to ${crore(x.upto)} under this policy ${icon('info-circle', 16)}</button>
-        ${btn('See breakdown', 'sub-est-view', { iconRight: 'alt-arrow-right' })}` : `<button type="button" class="sdet__lbl" data-act="sub-upto">Assistance up to ${icon('info-circle', 16)}</button>
+        <button type="button" class="sdet__lbl" data-act="sub-upto">Assistance up to ${icon('info-circle', 16)}</button>
         <p class="sdet__fig">${crore(x.upto)}</p>
-        ${d ? btn('Calculate estimate', 'sub-calc', { iconRight: 'alt-arrow-right' }) : ''}`}
+        ${est ? `<div class="sest"><button type="button" class="sest__main" data-act="sub-est-view"><span>Your estimate</span><b>${crore(est.total)}</b>${icon('alt-arrow-right', 16)}</button><button type="button" class="sest__mod" data-act="sub-calc">Modify</button></div>`
+          : d ? btn('Calculate estimate', 'sub-calc', { iconRight: 'alt-arrow-right' }) : ''}
       </div>
       ${d ? `<div class="section sdet__sec">
         <div class="speriod"><span class="speriod__ic">${icon('calendar', 20)}</span><span class="speriod__txt"><span>Operating period</span><b>Since ${d.since}</b></span>${tag(['Ongoing scheme', 'success'])}</div>
