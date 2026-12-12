@@ -419,31 +419,19 @@ const lenderRows = (n) => S.applyTo.map((id) => lenderRow(id, n)).join('');
 // Cut as repeats: the limit line (the slider's end says it), the Lakh echo, the pen, rate and fee, the KFS note.
 // The EMI comes back as one card per lender (second round).
 // The money pile (Shreya, 12 Dec: her podium and bundle art "to elevate and add some delight" to the amount selector):
-// one bundle per full ₹10 Lakh asked, stacked on the podium, each a step higher and nudged like her 3-stack; what's left
-// over shows as coin stacks at the podium's front (Shreya: "throw in some coins"), so the low end of the slider moves
-// something too. Dragging up drops bundles and coins on; dragging down lifts them off; letting go settles the top bundle.
+// one bundle per ₹10 Lakh asked (any part of one counts), stacked on the podium, each a step higher and nudged like her
+// 3-stack. Dragging up drops a bundle on; dragging down lifts the top one off; letting go settles the top bundle.
+// Coins were tried (13 Dec) and dropped: "too awkwardly symmetrical when it lands up… maybe we could skip?"
 // Decorative, so hidden from readers.
 const PILE_DX = [0, -7, 6, -4];
-// Coin spots by how many stacks show: x from centre, bottom. All inside the podium's top face, in front of the notes (as in
-// her detail illustration). One sits centred; when another arrives the others slide over to make room.
-const COIN_AT = { 1: [[0, 23]], 2: [[-24, 25], [24, 26]], 3: [[-31, 25], [30, 27], [0, 22]] };
-const pileCount = (n) => Math.min(8, Math.floor(n / 10e5));
-const coinCount = (n) => { const r = (n % 10e5) / 1e5; return r <= 0 ? 0 : r <= 3.5 ? 1 : r <= 7 ? 2 : 3; };
+const pileCount = (n) => Math.min(8, Math.max(1, Math.ceil(n / 10e5)));
 const pileB = (i, cls = '') => `<span class="amt-pile__b ${cls}" style="--i:${i};--dx:${PILE_DX[i % 4]}px;--d:${i * 90}ms"><img src="img/money/bundle.png" alt=""></span>`;
-const pileC = (i, k, cls = '', d = 0) => `<span class="amt-pile__c ${cls}" style="--cx:${COIN_AT[k][i][0]}px;--cy:${COIN_AT[k][i][1]}px;--d:${d + i * 80}ms"><img src="img/sub/detail-art-coins.png" alt=""></span>`;
-const amtPile = (n) => { const k = pileCount(n); const c = coinCount(n);
-  return `<div class="amt-pile" aria-hidden="true" style="--h:${30 + (pileCount(amtMax()) - 1) * 12 + 36}px"><img class="amt-pile__pod" src="img/money/podium.png" alt="">${Array.from({ length: k }, (_, i) => pileB(i)).join('')}${Array.from({ length: c }, (_, i) => pileC(i, c, '', k * 90 + 120)).join('')}</div>`; };
+const amtPile = (n) => `<div class="amt-pile" aria-hidden="true" style="--h:${30 + (pileCount(amtMax()) - 1) * 12 + 36}px"><img class="amt-pile__pod" src="img/money/podium.png" alt="">${Array.from({ length: pileCount(n) }, (_, i) => pileB(i)).join('')}</div>`;
 function paintPile(n) {
-  const pile = app.querySelector('.amt-pile'); if (!pile) return;
-  const sync = (sel, k, make) => {
-    let have = [...pile.querySelectorAll(`${sel}:not(.is-leaving)`)];
-    while (have.length < k) { pile.insertAdjacentHTML('beforeend', make(have.length)); have = [...pile.querySelectorAll(`${sel}:not(.is-leaving)`)]; }
-    while (have.length > k) { const b = have.pop(); if (reduced) { b.remove(); continue; } b.classList.add('is-leaving'); b.addEventListener('animationend', () => b.remove(), { once: true }); setTimeout(() => b.remove(), 400); }
-  };
-  sync('.amt-pile__b', pileCount(n), (i) => pileB(i, reduced ? '' : 'is-drop'));
-  const c = coinCount(n);
-  sync('.amt-pile__c', c, (i) => pileC(i, c, reduced ? '' : 'is-drop'));
-  pile.querySelectorAll('.amt-pile__c:not(.is-leaving)').forEach((el, i) => { el.style.setProperty('--cx', `${COIN_AT[c][i][0]}px`); el.style.setProperty('--cy', `${COIN_AT[c][i][1]}px`); });
+  const pile = app.querySelector('.amt-pile'); if (!pile) return; const k = pileCount(n);
+  let have = [...pile.querySelectorAll('.amt-pile__b:not(.is-leaving)')];
+  while (have.length < k) { pile.insertAdjacentHTML('beforeend', pileB(have.length, reduced ? '' : 'is-drop')); have = [...pile.querySelectorAll('.amt-pile__b:not(.is-leaving)')]; }
+  while (have.length > k) { const b = have.pop(); if (reduced) { b.remove(); continue; } b.classList.add('is-leaving'); b.addEventListener('animationend', () => b.remove(), { once: true }); setTimeout(() => b.remove(), 400); }
 }
 function settlePile() {
   const pile = app.querySelector('.amt-pile'); if (!pile || reduced) return;
