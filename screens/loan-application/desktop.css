@@ -89,10 +89,10 @@
 .dsk-lang button[lang="hi"] { font-family: var(--font-devanagari, var(--font-ui)); }
 
 /* Page header (240:207846): pt 24, H1 30 Light, tabs 44 high; page content crossfades, the shell never moves */
-.dsk-page { padding: 0 var(--spacing-s32) var(--spacing-s48); display: flex; flex-direction: column; gap: var(--spacing-s32); animation: fade-in var(--motion-base) var(--motion-ease); }
+.dsk-page { padding: 0 var(--spacing-s32) var(--spacing-s48); display: flex; flex-direction: column; gap: var(--spacing-s40); animation: fade-in var(--motion-base) var(--motion-ease); }
 .screen.is-still .dsk-page { animation: none; }
 .dsk-page.has-tray { padding-bottom: 120px; } /* room for the compare tray */
-.dsk-head { display: flex; flex-direction: column; gap: var(--spacing-s16); padding-top: var(--spacing-s24); margin-bottom: calc(var(--spacing-s16) - var(--spacing-s32)); }
+.dsk-head { display: flex; flex-direction: column; gap: var(--spacing-s16); padding-top: var(--spacing-s24); margin-bottom: calc(var(--spacing-s16) - var(--spacing-s40)); }
 .dsk-head__title { font: var(--textTheme-displayMedium); font-weight: 300; letter-spacing: -0.01em; color: var(--colorScheme-onSurface); }
 .dsk-head .tabs { gap: var(--spacing-s32); }
 .dsk-head .tab { height: 44px; padding: 0; gap: var(--spacing-s6); } /* first tab starts on the title's edge (Shreya, 12 Dec) */
@@ -173,7 +173,8 @@
 .dsk-info:focus-visible { box-shadow: var(--focusRing); }
 
 /* Sections: heading 20 Light + count, View all in navy secondary; 16 heading → content, 32 between sections */
-.dsk-sec { display: flex; flex-direction: column; gap: var(--spacing-s16); }
+.dsk-sec { display: flex; flex-direction: column; gap: var(--spacing-s12); } /* rhythm: 12 title to content, 24 rows, 40 sections (Shreya, 12 Dec) */
+.dsk-filters + .dsk-grid3 { margin-top: var(--spacing-s4); } /* controls to their cards: 16 */
 .dsk-sec__head { display: flex; align-items: center; justify-content: space-between; gap: var(--spacing-s12); min-height: 36px; }
 .dsk-sec__title { font: var(--textTheme-headlineMedium); font-weight: 300; color: var(--colorScheme-onSurface); }
 .dsk-sec__count { vertical-align: 3px; margin-left: var(--spacing-s6); }
@@ -207,7 +208,7 @@
 .dsk-grid3 { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: var(--spacing-s24); }
 .dsk-grid3.is-empty { grid-template-columns: 1fr; }
 .dsk-grid2 { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: var(--spacing-s24); }
-.dsk-grid3 + .dsk-grid2 { margin-top: var(--spacing-s8); } /* rows inside a section sit 24 apart, the same as the gutter */
+.dsk-grid3 + .dsk-grid2 { margin-top: var(--spacing-s12); } /* rows inside a section sit 24 apart, the same as the gutter */
 .dsk-grid3 .lcard .fig, .dsk-grid3 .lcard .kv b, .dsk-fact__val { font-variant-numeric: tabular-nums; }
 .dsk-grid3 .lcard__head { align-items: center; } /* the tag centres on the logo, as in Figma 272:209684 */
 .dsk-grid3 .lcard { transition: box-shadow var(--motion-base) var(--motion-ease), transform var(--motion-base) var(--motion-ease); }
@@ -219,7 +220,10 @@
 .dsk-empty { border-radius: var(--radius-card); box-shadow: var(--stroke-card); background: var(--colorScheme-surface); }
 
 /* Debt profile: the three blocks (Shreya, 12 Dec) */
-.dsk-debt { position: relative; height: 93px; display: flex; align-items: center; justify-content: space-between; padding: 0 var(--spacing-s16) 0 var(--spacing-s20); border-radius: var(--radius-card); background: linear-gradient(160deg, var(--colorScheme-surface) 35%, var(--colorScheme-primaryContainer) 100%); box-shadow: inset 0 0 0 1px var(--colorScheme-primaryContainer), var(--elevation-level1); /* softened (Shreya, 12 Dec) */ overflow: hidden; }
+.dsk-debt { position: relative; height: 93px; display: flex; align-items: center; justify-content: space-between; padding: 0 var(--spacing-s16) 0 var(--spacing-s20); border-radius: var(--radius-card); background: var(--colorScheme-surfaceContainerLow); overflow: hidden; }
+/* Two tones to compare (Shreya, 12 Dec), switch in the presenter panel. Neutral: a flat surfaceContainerLow block, no stroke
+   or shadow, so it reads as part of the page. Gradient: a subtle wash from soft blue (top left) to white, with a hairline. */
+.dsk-debt--gradient { background: linear-gradient(150deg, color-mix(in srgb, var(--colorScheme-primaryContainer) 85%, var(--colorScheme-surface)) 0%, var(--colorScheme-surface) 70%); box-shadow: var(--stroke-card); }
 .dsk-debt__fig { font: var(--textTheme-headlineMedium); font-weight: 300; letter-spacing: -0.01em; font-variant-numeric: tabular-nums; color: var(--colorScheme-onSurface); }
 .dsk-debt__lbl { margin-top: var(--spacing-s4); font: var(--textTheme-bodySmall); font-weight: 500; color: var(--colorScheme-onSurfaceVariant); }
 .dsk-debt__art { width: 64px; height: 64px; object-fit: contain; mix-blend-mode: multiply; }

@@ -219,6 +219,8 @@ function matchesSection() {
 }
 
 // Debt profile, repayment trend and term loans: figures as drawn in 240:206743 (debt figures await a ruling, PLAN §6.6).
+let debtTone = new URLSearchParams(location.search).get('debt') || localStorage.getItem('opl-dsk-debt') || 'neutral'; // neutral | gradient
+function setDebtTone(t) { debtTone = t; localStorage.setItem('opl-dsk-debt', t); document.querySelectorAll('[data-setdebt]').forEach((b) => b.setAttribute('aria-pressed', String(b.dataset.setdebt === debtTone))); ctx.render(false); }
 // Debt profile: the three blocks (Shreya kept them over the single card, 12 Dec). Figures as drawn in 240:206743.
 const DEBT = [['5', 'Total sanctioned', 'debt-sanctioned'], ['₹4.65 Lakh', 'Total utilised limit', 'debt-utilised'], ['₹2.80 Lakh', 'Total available limit', 'debt-available']];
 const TERM = [['banknote-2', 'Loan against property', 'Due today, 12 Dec', '₹65,171'], ['banknote-2', 'Commercial vehicle loan', 'Due on 18 Dec 2026', '₹49,843'], ['card', 'Gold loan', 'Due on 28 Dec 2026', '₹1,20,000']];
@@ -279,7 +281,7 @@ function mountTrend() {
 }
 const debtSection = () => `<section class="dsk-sec" aria-labelledby="dsk-debt-t">
     <div class="dsk-sec__head"><h2 class="dsk-sec__title" id="dsk-debt-t">Debt profile</h2>${viewAll('View all', 'nav', 'data-to="loans"')}</div>
-    <div class="dsk-grid3">${DEBT.map(([v, l, img]) => `<div class="dsk-debt"><div><p class="dsk-debt__fig">${loading() ? ctx.sk('80px', 24) : v}</p><p class="dsk-debt__lbl">${l}</p></div><img class="dsk-debt__art" src="img/desktop/${img}.png" alt=""></div>`).join('')}</div>
+    <div class="dsk-grid3">${DEBT.map(([v, l, img]) => `<div class="dsk-debt ${debtTone === 'gradient' ? 'dsk-debt--gradient' : ''}"><div><p class="dsk-debt__fig">${loading() ? ctx.sk('80px', 24) : v}</p><p class="dsk-debt__lbl">${l}</p></div><img class="dsk-debt__art" src="img/desktop/${img}.png" alt=""></div>`).join('')}</div>
     <div class="dsk-grid2">
       <article class="dsk-card dsk-trend">
         <h3 class="dsk-card__title">Monthly repayment trend<button type="button" class="dsk-info" data-act="home-soon" aria-label="About the repayment trend">${ic('info-circle', 20)}</button></h3>
@@ -357,6 +359,8 @@ export function mount(c) {
   ctx.app.addEventListener('keydown', onKey);
   ctx.app.addEventListener('input', (e) => { if (e.target.matches('[data-pal-input]')) { pal.q = e.target.value; pal.i = 0; palRefresh(); } });
   document.addEventListener('keydown', onGlobalKey);
+  const dsw = document.querySelector('[data-debtswitch]'); if (dsw) dsw.hidden = false;
+  document.querySelectorAll('[data-setdebt]').forEach((b) => { b.setAttribute('aria-pressed', String(b.dataset.setdebt === debtTone)); b.addEventListener('click', () => setDebtTone(b.dataset.setdebt)); });
   ctx.app.addEventListener('scroll', (e) => { if (e.target.classList?.contains('dsk-main')) e.target.querySelector('.dsk-top')?.classList.toggle('is-stuck', e.target.scrollTop > 4); }, true);
   fit(); window.addEventListener('resize', fit);
   return {
