@@ -340,29 +340,39 @@ function cmpColumn(id, rows) {
     ${rows.map((r, k) => { const [main, sub] = r.cell(id); return `<div class="dsk-cmp__cell dsk-cmp__val ${k === 0 ? 'is-first' : ''} ${k === rows.length - 1 ? 'is-last' : ''}"><div class="dsk-cmp__vtop"><p class="dsk-cmp__main">${main}</p>${r.best?.has(id) ? ctx.tag(['Lowest', 'success']) : ''}</div>${sub ? `<p class="dsk-cmp__sub">${sub}</p>` : ''}</div>`; }).join('')}
   </div>`;
 }
-function cmpSlot(k, rowsN, suggest) {
-  const { L, ALL, S } = ctx;
-  const sug = suggest ? ALL.filter((id) => !S.compare.has(id)).sort((a, b) => L[a].rate - L[b].rate).slice(0, 3) : [];
-  return `<div class="dsk-cmp__slot">
-    <div class="dsk-cmp__add"><span class="dsk-cmp__plus">${ic('add-circle', 24)}</span><p class="dsk-cmp__addt">Add an offer</p><p class="dsk-cmp__adds">Compare up to 3 side by side</p>${ctx.ui.button({ label: `Browse all ${ALL.length} offers`, variant: 'outline', size: 'sm', iconRight: 'arrow-right', attrs: { 'data-dact': 'drawer-open' } })}</div>
-    ${sug.length ? `<div class="dsk-cmp__sug"><p class="dsk-cmp__sugt">Suggested for you</p>${sug.map((id) => `<div class="dsk-cmp__sugrow">${ctx.logo(id, 'sm')}<div class="dsk-cmp__who"><p class="dsk-cmp__sname">${L[id].name}</p><p class="dsk-cmp__type">${L[id].rate.toFixed(2)}% · up to ${ctx.lakh(L[id].upto)}</p></div>${ctx.ui.iconButton({ name: 'add-circle', label: `Add ${L[id].name} to compare`, size: 'sm', attrs: { 'data-dact': 'cmp-add', 'data-id': id } })}</div>`).join('')}</div>` : ''}
-  </div>`;
+/* Empty slot (Shreya, 13 Dec: "improve container treatment and overall hygiene"). The slot keeps the table's rows: its head
+   (Lender to Pick your loan) is one dashed add zone, the whole zone a button that opens the drawer; the value rows below carry
+   the same hairlines as the labels, so an empty column still reads as a column of the table. Only the first empty slot
+   speaks (title, line, suggestions); the others are quiet zones, so "Add an offer" isn't said three times at full weight. */
+function cmpSlot(k, rowsN) {
+  const { L, ALL, S } = ctx; const lead = k === 0;
+  const sug = lead ? ALL.filter((id) => !S.compare.has(id)).sort((a, b) => L[a].rate - L[b].rate).slice(0, 3) : [];
+  const zone = `<button type="button" class="dsk-cmp__zone ${lead ? 'is-lead' : ''}" data-dact="drawer-open" aria-label="Add an offer to compare. Browse all ${ALL.length} offers">
+      <span class="dsk-cmp__plus">${ic('add-circle', lead ? 24 : 20)}</span><span class="dsk-cmp__addt">Add an offer</span>${lead ? `<span class="dsk-cmp__adds">Browse all ${ALL.length} offers ${ic('arrow-right')}</span>` : ''}</button>`;
+  const rest = sug.length
+    ? `<div class="dsk-cmp__sug" style="grid-row: 4 / span ${rowsN}"><p class="dsk-cmp__sugt">Suggested for you</p>${sug.map((id) => `<div class="dsk-cmp__sugrow">${ctx.logo(id, 'sm')}<div class="dsk-cmp__who"><p class="dsk-cmp__sname">${L[id].name}</p><p class="dsk-cmp__type">${L[id].rate.toFixed(2)}% · up to ${ctx.lakh(L[id].upto)}</p></div>${ctx.ui.iconButton({ name: 'add-circle', label: `Add ${L[id].name} to compare`, size: 'sm', attrs: { 'data-dact': 'cmp-add', 'data-id': id } })}</div>`).join('')}</div>`
+    : Array.from({ length: rowsN }, (_, i) => `<div class="dsk-cmp__cell dsk-cmp__blank ${i === rowsN - 1 ? 'is-last' : ''}" aria-hidden="true"></div>`).join('');
+  return `<div class="dsk-cmp__slot">${zone}${rest}</div>`;
 }
+/* AI Mitra, as an action you can see (Figma 1440:74936 / 75655): a raised bar with the question on the left and
+   "Ask AI Mitra" on the right, the one way it reads as clickable. Above the table when it's empty, below it once there's
+   something to weigh. */
+const mitraBar = (question) => `<button type="button" class="dsk-mitrabar" data-act="mitra"><img class="dsk-mitrabar__mark" src="../../assets/img/ai-mitra.svg" width="20" height="20" alt=""><span class="dsk-mitrabar__q">${question}</span><span class="dsk-mitrabar__cta">Ask AI Mitra ${ic('arrow-right')}</span></button>`;
 D.compare = () => {
   const { S } = ctx; const ids = [...S.compare].slice(0, 3);
   let rows = cmpRows(ids);
   if (S.diffOnly && ids.length > 1) rows = rows.filter((r) => new Set(ids.map((id) => String(r.val(id)))).size > 1);
   const labels = [['Lender'], ['Loan amount'], ['Pick your loan'], ...rows.map((r) => [r.label])];
-  const slots = Array.from({ length: 3 - ids.length }, (_, k) => cmpSlot(k, rows.length, ids.length === 1 && k === 0)).join('');
+  const slots = Array.from({ length: 3 - ids.length }, (_, k) => cmpSlot(k, rows.length)).join('');
   const body = `<section class="dsk-sec" aria-labelledby="dsk-cmp-t">
       <div class="dsk-sec__head"><h2 class="dsk-sec__title" id="dsk-cmp-t">Compare offers<span class="dsk-cmp__count">${ids.length} of 3 added</span></h2>
         <div class="dsk-cmp__tools">${ids.length ? amountChip().replace(/<span class="dsk-filters__div".*$/, '') : ''}${ids.length > 1 ? ctx.ui.toggle({ label: 'Show differences only', checked: !!S.diffOnly, attrs: { 'data-act': 'diff' } }) : ''}${ids.length ? ctx.ui.button({ label: 'Send to my CA', variant: 'outline', size: 'sm', iconLeft: 'user-rounded', attrs: { 'data-act': 'home-soon' } }) : ''}</div></div>
-      ${ids.length ? '' : `<div class="dsk-cmp__ai">${mitraRow('Not sure where to start? Let AI Mitra choose for you')}</div>`}
+      ${ids.length ? '' : mitraBar('Not sure where to start? AI Mitra can pick offers for your business')}
       <div class="dsk-cmp" style="--rows:${3 + rows.length}">
         <div class="dsk-cmp__labels">${labels.map(([l], k) => `<div class="dsk-cmp__cell dsk-cmp__label ${k > 2 ? 'is-val' : ''}">${l}</div>`).join('')}</div>
         ${ids.map((id) => cmpColumn(id, rows)).join('')}${slots}
       </div>
-      ${ids.length > 1 ? mitraRow('Which of these costs me least over 3 years?') : ''}
+      ${ids.length > 1 ? mitraBar('Which of these costs me least over the full tenure?') : ''}
       <p class="dsk-cmp__legal">OPL is a loan marketplace, not a lender. Rates are floating and can change; the lender confirms final terms in the KFS.</p>
     </section>`;
   return page('compare', body);
