@@ -311,7 +311,12 @@ D.loans = () => page('loans', ctx.S.ui === 'error'
 
 /* ---------------- Desktop dialog (from a mobile sheet) ---------------- */
 function dialog(id) {
-  const t = document.createElement('template'); t.innerHTML = ctx.SHEETS[id]();
+  let html;
+  try { html = ctx.SHEETS[id](); } catch (err) { // a sheet that throws must not freeze the page (13 Dec: a pile crash blocked every click)
+    console.error(err);
+    html = `<h2 class="sheet__title">Something went wrong</h2><p class="body-m body-m--v">This step couldn’t open. Close it and try again.</p><div class="sheet__actions">${ctx.ui.button({ label: 'Close', variant: 'secondary', attrs: { 'data-act': 'close-sheet' } })}</div>`;
+  }
+  const t = document.createElement('template'); t.innerHTML = html;
   const f = t.content;
   const celebrate = !!f.querySelector('.ms, .sheet__center'); // milestone sheets keep their centred moment and sky
   f.querySelectorAll(celebrate ? '.sheet__grab' : '.sheet__grab, .sheet__sky').forEach((n) => n.remove());
@@ -344,7 +349,7 @@ function focusModal() {
   modalFor = ctx.S.sheet;
   const first = m.querySelector('#amt-input, .dsk-modal__body input:not([type=hidden]), .dsk-modal__body button, .dsk-modal__foot .btn--primary');
   (first || m.querySelector('.dsk-modal__head .iconbtn'))?.focus({ preventScroll: true });
-  if (first?.id === 'amt-input') first.select();
+  if (first?.id === 'amt-input') first.setSelectionRange(first.value.length, first.value.length); // caret at the end, no select-all (Shreya, 13 Dec: "the weird blue highlight")
 }
 function trapTab(e) { // Tab stays inside an open dialog
   const m = ctx.app.querySelector('.dsk-modal'); if (!m || e.key !== 'Tab') return false;
