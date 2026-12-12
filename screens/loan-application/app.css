@@ -1176,23 +1176,12 @@ img.logo { background: var(--colorScheme-surface); outline: 1px solid var(--colo
 @media (hover: hover) { .sest__mod:hover { background: var(--colorScheme-primaryContainer); } }
 
 /* Amount sheet money pile (amtPile in app.js): Shreya's podium and bundle art, one bundle per ₹10 Lakh. Same geometry
-   as the estimate pile (.epile) at 0.7 scale: bundles start 28px up the podium and climb 12px each. */
+   as the estimate pile (.epile), podium 150px: bundles start 30px up, on its top face, and climb 12px each. */
 .amt-pile { position: relative; width: 150px; height: var(--h); margin: var(--spacing-s8) auto 0; flex: none; } /* --h: tall enough for the most it can hold, so the sheet never jumps */
 .amt-pile img { display: block; width: 100%; height: auto; pointer-events: none; user-select: none; -webkit-user-drag: none; }
 .amt-pile__pod { position: absolute; left: calc(50% - 75px); bottom: 0; width: 150px !important; } /* top face: centre 39px up, ±67 × ±16 */
 .amt-pile__b { position: absolute; left: calc(50% - 40px + var(--dx)); bottom: calc(30px + var(--i) * 12px); width: 80px; transform-origin: 50% 100%; }
 .sheet-scrim:not(.is-still) .amt-pile__b { animation: epile-drop 560ms calc(260ms + var(--d)) both; }
-/* Coins: the stack from Shreya's detail illustration, in front of the bundles at the podium's lip; they pop, not drop. */
-.amt-pile__c { position: absolute; z-index: 1; left: calc(50% - 13px + var(--cx)); bottom: var(--cy); width: 26px; transition: left 240ms var(--motion-ease), bottom 240ms var(--motion-ease); transform-origin: 50% 100%; }
-.sheet-scrim:not(.is-still) .amt-pile__c { animation: coin-pop 460ms calc(260ms + var(--d)) both; }
-.amt-pile__c.is-drop { animation: coin-pop 420ms both !important; }
-.amt-pile__c.is-leaving { animation: coin-out 220ms var(--motion-ease) both !important; }
-@keyframes coin-pop {
-  0% { opacity: 0; transform: translateY(-18px) scale(.6); animation-timing-function: cubic-bezier(.55, 0, 1, .45); }
-  55% { opacity: 1; transform: translateY(0) scale(1.08, .9); animation-timing-function: cubic-bezier(0, 0, .2, 1); }
-  78% { transform: translateY(-3px) scale(1); }
-  100% { opacity: 1; transform: none; } }
-@keyframes coin-out { to { opacity: 0; transform: scale(.5); } }
 .sheet-scrim:not(.is-still) .amt-pile__pod { animation: epile-thud 420ms var(--motion-ease) 420ms both; }
 .amt-pile__b.is-drop { animation: pile-drop 380ms both !important; }
 .amt-pile__b.is-leaving { animation: pile-lift 260ms var(--motion-ease) both !important; }
@@ -1203,7 +1192,7 @@ img.logo { background: var(--colorScheme-surface); outline: 1px solid var(--colo
   100% { opacity: 1; transform: none; } }
 @keyframes pile-lift { to { opacity: 0; transform: translateY(-28px) scale(.96); } }
 @keyframes pile-settle { 30% { transform: scale(1.05, .9); } 62% { transform: translateY(-4px); } 100% { transform: none; } }
-@media (prefers-reduced-motion: reduce) { .amt-pile__b, .amt-pile__c, .amt-pile__pod { animation: none !important; transition: none; } }
+@media (prefers-reduced-motion: reduce) { .amt-pile__b, .amt-pile__pod { animation: none !important; } }
 
 /* Estimate sheet header (13 Dec, Shreya: "better positioning for title and stepper… stepper can be subtler"): one row of
    back, two short segments and close, the question under it; the step text is for screen readers only. */
