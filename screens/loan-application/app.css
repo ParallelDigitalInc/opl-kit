@@ -989,3 +989,10 @@ img.logo { background: var(--colorScheme-surface); outline: 1px solid var(--colo
 .rtable__grp { padding: var(--spacing-s10) var(--spacing-s16); background: var(--colorScheme-surfaceContainerLow); box-shadow: inset 0 -1px 0 var(--colorScheme-outlineVariant); font: var(--textTheme-bodySmall); font-weight: 500; color: var(--colorScheme-onSurfaceVariant); }
 .sheet .chiprow + .bsheet__desc { margin-top: calc(-1 * var(--spacing-s4)); }
 .sheet:has(> .bhero) > * { flex-shrink: 0; } /* same: nothing in a benefit sheet gets squeezed (table, button, chips); the sheet scrolls */
+
+/* Sticky sheet dock: the action and the indicative line stay at the bottom while the sheet scrolls; a hairline only
+   while content sits under it (Shreya, 12 Dec) */
+.sheet__dock { position: sticky; bottom: calc(-1 * var(--spacing-s24)); z-index: 1; display: flex; flex-direction: column; gap: var(--spacing-s16);
+  margin: calc(-1 * var(--spacing-s12)) calc(-1 * var(--spacing-s20)) calc(-1 * var(--spacing-s24)); padding: var(--spacing-s12) var(--spacing-s20) var(--spacing-s24);
+  background: var(--colorScheme-surface); transition: box-shadow var(--motion-base) var(--motion-ease); }
+.sheet.is-under .sheet__dock { box-shadow: 0 -1px 0 var(--colorScheme-outlineVariant); }

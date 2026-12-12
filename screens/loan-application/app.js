@@ -870,8 +870,8 @@ SHEETS.subBenefit = () => { const b = BEN[S.benId] || BEN.capital; const act = b
   ${b.note ? `<p class="bsheet__note">${icon('info-circle', 16)}<span>${b.note}</span></p>` : ''}
   ${b.period ? `<div class="bperiod"><span class="bperiod__ic">${icon('calendar', 18)}</span><span><span>Period</span><b>${b.period}</b></span></div>` : ''}
   ${rates ? `<h3 class="bsheet__h">${b.ratesTitle}</h3>${rates}` : ''}
-  ${btn('Talk to an expert', 'help', { iconLeft: 'headphones-round' })}
-  <p class="sheet__foot">Estimates are indicative. The final amount depends on policy terms and department procedures.</p>`; };
+  <div class="sheet__dock">${btn('Talk to an expert', 'help', { iconLeft: 'headphones-round' })}
+  <p class="sheet__foot">Estimates are indicative. The final amount depends on policy terms and department procedures.</p></div>`; };
 /* "Assistance up to", explained in one place: the scheme's ceiling, not your estimate */
 SHEETS.subUpto = () => `<div class="sheet__grab"></div><div class="sheet__head"><h2 class="sheet__title sheet__title--sm">Assistance up to</h2>${ui.iconButton({ name: 'close', label: 'Close', attrs: { 'data-act': 'close-sheet' } })}</div>
   <p class="sheet__lead">The most this scheme can give a unit, across all its benefits. What you get depends on your investment, your unit’s location and the department’s approval.</p>
@@ -1167,7 +1167,7 @@ function render(resetTimers = true) {
   prevRoute = S.route; prevSheet = S.sheet; prevToast = S.toast?.id ?? null;
   if (PRESETS[S.route] && location.hash.slice(1) !== S.route) window.history.replaceState(null, '', `${location.search}#${S.route}`);
   if (resetTimers) after();
-  countUp();
+  countUp(); dockShade();
   if (S.route === 'compare') compareEdges();
   if (S.route === 'subsidies') subAfter();
   if (S.route === 'home') homeAfter(resetTimers);
@@ -1286,6 +1286,11 @@ function comparePeek() {
 }
 
 // Sky fades to white as a listing scrolls (Shreya, 11 Dec).
+// Sticky sheet dock (Shreya, 12 Dec: "Talk to an expert should be a sticky footer"): a hairline over it only while
+// content is scrolled under it, so a short sheet reads as one piece.
+function dockShade() { const sh = app.querySelector('.sheet'); if (!sh || !sh.querySelector('.sheet__dock')) return;
+  const set = () => sh.classList.toggle('is-under', sh.scrollTop + sh.clientHeight < sh.scrollHeight - 2);
+  set(); sh.addEventListener('scroll', set, { passive: true }); }
 function fadeSky(body) { const sky = body?.parentElement?.querySelector(':scope > .skytop'); if (sky) sky.style.setProperty('--fade', Math.max(0, 1 - body.scrollTop / 260).toFixed(3)); }
 app.addEventListener('scroll', (e) => { if (e.target.classList?.contains('body')) fadeSky(e.target); }, { capture: true, passive: true });
 
