@@ -937,9 +937,17 @@ img.logo { background: var(--colorScheme-surface); outline: 1px solid var(--colo
 .lov-debt .fig--xl { font: var(--textTheme-displayMedium); font-weight: 300; } /* the total is the card's hero (earlier design's hierarchy) */
 .lov-donut { width: 72px; height: 72px; flex: none; overflow: visible; }
 .lov-donut path { fill: var(--c); stroke: var(--c); stroke-width: 4; stroke-linejoin: round; cursor: pointer; transform-box: view-box; transform-origin: 44px 44px;
-  transition: translate 220ms var(--motion-ease), opacity 220ms var(--motion-ease); animation: dn-in 520ms var(--motion-ease) calc(200ms + var(--k) * 90ms) both; }
-@keyframes dn-in { from { opacity: 0; scale: .82; } }
-.screen.is-still .lov-donut path { animation: none; }
+  transition: translate 220ms var(--motion-ease), opacity 220ms var(--motion-ease); }
+/* Reveal on scroll (debtAfter): the mask's ring draws clockwise from 12 o'clock while the chart settles a small turn;
+   the total fades in as it counts. Waiting state = nothing drawn yet. */
+.lov-donut__sweep { fill: none; stroke: var(--colorScheme-surface); stroke-width: 32; stroke-dasharray: 100 101; }
+.lov-debt.is-waiting .lov-donut__sweep { stroke-dashoffset: 100; }
+.lov-debt.is-waiting .lov-debt__sum .fig--xl { opacity: 0; }
+.lov-debt.is-in .lov-donut__sweep { animation: dn-sweep 900ms cubic-bezier(.3, .7, .2, 1) both; }
+.lov-debt.is-in .lov-donut { animation: dn-turn 900ms cubic-bezier(.3, .7, .2, 1) both; }
+.lov-debt.is-in .lov-debt__sum .fig--xl { animation: fade-in 300ms var(--motion-ease) both; }
+@keyframes dn-sweep { from { stroke-dashoffset: 100; } }
+@keyframes dn-turn { from { rotate: -60deg; scale: .9; } }
 .lov-debt.has-sel .lov-donut path { opacity: .28; }
 .lov-debt.has-sel .lov-donut path.is-on { opacity: 1; translate: var(--dx) var(--dy); }
 .lov-debt__list { list-style: none; margin: 0 calc(var(--spacing-s8) * -1); padding: 0; display: flex; flex-direction: column; gap: var(--spacing-s2); }

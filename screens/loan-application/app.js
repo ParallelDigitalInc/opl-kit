@@ -1055,10 +1055,10 @@ function donut(parts) {
   const total = parts.reduce((a, p) => a + p.v, 0); const R = 42, r = 28, half = 3.5; // geometry inset by the 2px rounding stroke
   const at = (rad, deg) => { const t = ((deg - 90) * Math.PI) / 180; return `${(44 + rad * Math.cos(t)).toFixed(2)} ${(44 + rad * Math.sin(t)).toFixed(2)}`; };
   let run = 0;
-  return `<svg class="lov-donut" viewBox="0 0 88 88" aria-hidden="true">${parts.map((p, k) => {
+  return `<svg class="lov-donut" viewBox="0 0 88 88" aria-hidden="true"><mask id="dn-mask" maskUnits="userSpaceOnUse" x="-8" y="-8" width="104" height="104"><circle class="lov-donut__sweep" cx="44" cy="44" r="36" pathLength="100" transform="rotate(-90 44 44)"/></mask><g mask="url(#dn-mask)">${parts.map((p, k) => {
     const a0 = (run / total) * 360; run += p.v; const a1 = (run / total) * 360; const mid = (((a0 + a1) / 2 - 90) * Math.PI) / 180;
     const ho = (half / R) * (180 / Math.PI); const hi = (half / r) * (180 / Math.PI); const big = a1 - a0 - 2 * ho > 180 ? 1 : 0;
-    return `<path data-act="debt-sel" data-id="${k}" class="${S.debtSel === k ? 'is-on' : ''}" style="--c:var(--dn-${p.c});--k:${k};--dx:${(3 * Math.cos(mid)).toFixed(2)}px;--dy:${(3 * Math.sin(mid)).toFixed(2)}px" d="M ${at(R, a0 + ho)} A ${R} ${R} 0 ${big} 1 ${at(R, a1 - ho)} L ${at(r, a1 - hi)} A ${r} ${r} 0 ${big} 0 ${at(r, a0 + hi)} Z"/>`; }).join('')}</svg>`;
+    return `<path data-act="debt-sel" data-id="${k}" class="${S.debtSel === k ? 'is-on' : ''}" style="--c:var(--dn-${p.c});--k:${k};--dx:${(3 * Math.cos(mid)).toFixed(2)}px;--dy:${(3 * Math.sin(mid)).toFixed(2)}px" d="M ${at(R, a0 + ho)} A ${R} ${R} 0 ${big} 1 ${at(R, a1 - ho)} L ${at(r, a1 - hi)} A ${r} ${r} 0 ${big} 0 ${at(r, a0 + hi)} Z"/>`; }).join('')}</g></svg>`;
 }
 const debtTotal = () => BORROW.reduce((a, b, i) => (i === FREE ? a : a + b[2]), 0);
 const debtText = (k) => { const t = debtTotal();
@@ -1067,7 +1067,8 @@ const debtText = (k) => { const t = debtTotal();
   return [`${n} (${c}) · ${Math.round((v / t) * 100)}% of debt`, lakhL(v)]; }; // two lines in both states, so nothing jumps
 function borrowCard() {
   const sel = S.debtSel ?? null; const [l, f] = debtText(sel);
-  return `<section class="ccard lov-debt ${sel != null ? 'has-sel' : ''}">
+  const wait = !S.debtSeen && !reduced && 'IntersectionObserver' in window; // revealed once, when it scrolls into view
+  return `<section class="ccard lov-debt ${sel != null ? 'has-sel' : ''} ${wait ? 'is-waiting' : ''}">
     <div class="lov-debt__top"><div class="lov-debt__sum" aria-live="polite"><p class="lbl">${l}</p><p class="fig--xl">${f}</p></div>${donut(BORROW.map(([, , v, c]) => ({ v, c })))}</div>
     <ul class="lov-debt__list">${BORROW.map(([n, k, v, c], i) => `<li><button type="button" class="lov-row" data-act="debt-sel" data-id="${i}" aria-pressed="${sel === i}"><span class="lov-dot" style="background:var(--dn-${c})"></span><span class="grow">${k ? `${n} (${k})` : n}</span><b>${lakhL(v)}</b></button></li>`).join('')}</ul>
     ${debtAsk()}
@@ -1264,6 +1265,7 @@ function render(resetTimers = true) {
   countUp(); dockShade();
   if (S.route === 'compare') compareEdges();
   if (S.route === 'subsidies') subAfter();
+  if (S.route === 'loans') debtAfter();
   if (S.route === 'home') homeAfter(resetTimers);
   markJump();
 }
@@ -1301,6 +1303,17 @@ function liftNav(prev, still) {
 /* Subsidies micro-interactions: the hero figure counts up once per visit (from half, in Crore, so the unit never
    jumps), and the two illustrated cards rise in once as they scroll into view. Nothing moves under reduced motion. */
 let subIO = null;
+// Debt profile reveal (Shreya, 12 Dec: "a microinteraction when it appears while scrolling"): once the chart is fully in
+// view, the donut sweeps in clockwise with a small turn and the total counts up beside it. Once per visit; never on re-render.
+let debtIO = null;
+function debtAfter() {
+  debtIO?.disconnect(); const card = app.querySelector('.lov-debt.is-waiting'); const body = app.querySelector('.body'); if (!card || !body) return;
+  debtIO = new IntersectionObserver(([en]) => { if (!en.isIntersecting) return; debtIO.disconnect(); S.debtSeen = true; card.classList.replace('is-waiting', 'is-in');
+    const fig = card.querySelector('.lov-debt__sum .fig--xl'); const to = debtTotal(); const t0 = performance.now(); const dur = 900;
+    const step = (t) => { if (S.debtSel != null || !fig.isConnected) return; const p = Math.min(1, (t - t0) / dur); fig.textContent = lakhL(to * (0.6 + 0.4 * (1 - (1 - p) ** 3))); if (p < 1) requestAnimationFrame(step); else fig.textContent = lakhL(to); };
+    requestAnimationFrame(step); }, { root: body, threshold: 1 });
+  debtIO.observe(card.querySelector('.lov-debt__top'));
+}
 function subAfter() {
   const fig = app.querySelector('[data-crore]');
   if (fig && !S.subCounted && S.ui === 'default') {
