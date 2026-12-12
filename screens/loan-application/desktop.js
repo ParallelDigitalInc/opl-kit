@@ -328,13 +328,15 @@ function cmpRows(ids) {
   const emiFor = (id) => emi(at(id), L[id].rate, L[id].tenure);
   const feeFor = (id) => (at(id) * L[id].fee) / 100;
   return [
-    { label: 'Interest', best: low((i) => L[i].rate), cell: (id) => [`${L[id].rate.toFixed(2)}% p.a.`, 'Floating · RBLR-linked'], val: (id) => L[id].rate },
-    { label: 'APR', best: low((i) => L[i].apr), cell: (id) => [`${L[id].apr.toFixed(2)}%`, 'Yearly cost incl. fees'], val: (id) => L[id].apr },
+    // What a row means is said once, under its label in the fixed column (Shreya, 13 Dec: "subcopy … on the left fixed
+    // column"); a column keeps only its own figures.
+    { label: 'Interest', sub: 'Floating · RBLR-linked', best: low((i) => L[i].rate), cell: (id) => [`${L[id].rate.toFixed(2)}% p.a.`], val: (id) => L[id].rate },
+    { label: 'APR', sub: 'Yearly cost incl. fees', best: low((i) => L[i].apr), cell: (id) => [`${L[id].apr.toFixed(2)}%`], val: (id) => L[id].apr },
     { label: 'Tenure', cell: (id) => [`${L[id].tenure / 12} years`], val: (id) => L[id].tenure },
-    { label: 'Monthly cost', best: low(emiFor), cell: (id) => [`${ctx.inr(emiFor(id))} / month`, need ? `Est. EMI at ${ctx.lakh(at(id))}` : 'Est. EMI'], val: (id) => Math.round(emiFor(id)) },
-    { label: 'Processing fee', best: low(feeFor), cell: (id) => [ctx.inr(feeFor(id)), `${L[id].fee}% · one time, incl. GST`], val: (id) => feeFor(id) },
+    { label: 'Monthly cost', sub: need ? `Est. EMI at your amount` : 'Est. EMI at the full amount', best: low(emiFor), cell: (id) => [`${ctx.inr(emiFor(id))} / month`], val: (id) => Math.round(emiFor(id)) },
+    { label: 'Processing fee', sub: 'One time, incl. GST', best: low(feeFor), cell: (id) => [`${ctx.inr(feeFor(id))}<span class="dsk-cmp__aux">${L[id].fee}%</span>`], val: (id) => feeFor(id) },
     { label: 'Collateral', cell: (id) => [L[id].collateral === 'Not needed' ? `Collateral-free · ${L[id].cover.replace(/ cover$/, '')}` : L[id].cover], val: (id) => L[id].collateral + L[id].cover },
-    { label: 'Money in', cell: (id) => [daysOf(L[id]), 'Estimate, after signing'], val: (id) => L[id].days },
+    { label: 'Money in', sub: 'Estimate, after signing', cell: (id) => [daysOf(L[id])], val: (id) => L[id].days },
   ];
 }
 function cmpColumn(id, rows) {
@@ -369,19 +371,18 @@ D.compare = () => {
   const { S } = ctx; const ids = [...S.compare].slice(0, 3);
   let rows = cmpRows(ids);
   if (S.diffOnly && ids.length > 1) rows = rows.filter((r) => new Set(ids.map((id) => String(r.val(id)))).size > 1);
-  const labels = [['Lender'], ['Loan amount'], ['Pick your loan'], ...rows.map((r) => [r.label])];
-  // Placement (Shreya, 13 Dec): "Show differences only" sits on top, where it's seen before reading the table; your amount
-  // changes the Loan amount row, so it sits in that label; Apply and Send to my CA close the table at the bottom, the
+  const labels = [['Lender'], ['Loan amount'], ['Pick your loan'], ...rows.map((r) => [r.label, r.sub])];
+  // Placement (Shreya, 13 Dec): your amount and "Show differences only" sit together on top, the two ways to set up the
+  // table before reading it (the amount as the same chip as on Loan offers); Apply and Send to my CA close it at the bottom, the
   // decision after the comparison ("apply should be at the bottom, and send to my CA also"). No floating bar on Compare.
   const diffToggle = ctx.ui.toggle({ label: 'Show differences only', checked: !!S.diffOnly, attrs: { 'data-act': 'diff' } });
-  const amountLink = `<button type="button" class="dsk-cmp__amt" data-act="need" data-dact="cmp-need" aria-label="${S.need ? `Your amount, ${ctx.lakh(S.need)}. Change it` : 'Set the amount you need, to see each lender at it'}">${ic(S.need ? 'pen-2' : 'hand-money')}<span>${S.need ? `At ${ctx.lakh(S.need)}` : 'Set your amount'}</span></button>`;
   const slots = Array.from({ length: 3 - ids.length }, () => cmpSlot()).join('');
   const body = `<section class="dsk-sec" aria-labelledby="dsk-cmp-t">
       <div class="dsk-sec__head"><h2 class="dsk-sec__title" id="dsk-cmp-t">Compare offers<span class="dsk-cmp__count">${ids.length} of 3 added</span></h2>
-        <div class="dsk-cmp__tools">${ids.length > 1 ? diffToggle : ''}</div></div>
+        <div class="dsk-cmp__tools">${ids.length ? amountChip().replace(/<span class="dsk-filters__div".*$/, '').replace('data-act="need"', 'data-act="need" data-dact="cmp-need"') : ''}${ids.length > 1 ? diffToggle : ''}</div></div>
       ${ids.length ? '' : mitraBar('Not sure where to start? AI Mitra can pick offers for your business')}
       <div class="dsk-cmp" style="--rows:${3 + rows.length}">
-        <div class="dsk-cmp__labels">${labels.map(([l], k) => `<div class="dsk-cmp__cell dsk-cmp__label ${k > 2 ? 'is-val' : ''} ${k === 1 ? 'is-stack' : ''}">${l}${k === 1 && ids.length ? amountLink : ''}</div>`).join('')}</div>
+        <div class="dsk-cmp__labels">${labels.map(([l, sub], k) => `<div class="dsk-cmp__cell dsk-cmp__label ${k > 2 ? 'is-val' : ''}"><span>${l}</span>${sub ? `<small class="dsk-cmp__lsub">${sub}</small>` : ''}</div>`).join('')}</div>
         ${ids.map((id) => cmpColumn(id, rows)).join('')}${slots}
         ${ids.length ? cmpFoot() : ''}
       </div>

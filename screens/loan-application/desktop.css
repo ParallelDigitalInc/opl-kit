@@ -314,13 +314,13 @@
 .dsk-cmp__tools { display: flex; align-items: center; gap: var(--spacing-s16); }
 .dsk-cmp { display: grid; grid-template-columns: 160px repeat(3, minmax(0, 1fr)); grid-template-rows: repeat(var(--rows), auto); column-gap: var(--spacing-s16); padding: var(--spacing-s20); border-radius: var(--radius-card); background: var(--colorScheme-surface); box-shadow: var(--stroke-card), var(--elevation-level1); }
 .dsk-cmp__labels, .dsk-cmp__col, .dsk-cmp__slot { grid-row: 1 / -1; display: grid; grid-template-rows: subgrid; }
-.dsk-cmp__label { display: flex; align-items: flex-start; padding: var(--spacing-s16) 0; font: var(--textTheme-bodyMedium); font-weight: 500; color: var(--colorScheme-onSurfaceVariant); box-shadow: inset 0 -1px 0 var(--appColors-outlineSubtle); }
-.dsk-cmp__label.is-stack { flex-direction: column; gap: var(--spacing-s8); }
-.dsk-cmp__label .switch { align-items: flex-start; gap: var(--spacing-s10); font: var(--textTheme-bodyMedium); font-weight: 500; color: var(--colorScheme-onSurfaceVariant); }
-.dsk-cmp__amt { display: inline-flex; align-items: center; gap: var(--spacing-s6); margin-left: calc(-1 * var(--spacing-s4)); padding: var(--spacing-s4); border-radius: var(--radius-xs); font: var(--textTheme-bodyMedium); font-weight: 500; color: var(--colorScheme-secondary); transition: color var(--motion-fast) var(--motion-ease); }
-.dsk-cmp__amt:hover { color: var(--colorScheme-onPrimaryContainer); }
-.dsk-cmp__amt:focus-visible { outline: none; box-shadow: var(--focusRing); }
-.dsk-cmp__amt .icon { width: 16px; height: 16px; flex: none; }
+.dsk-cmp__label { display: flex; align-items: flex-start; padding: var(--spacing-s12) 0; font: var(--textTheme-bodyMedium); font-weight: 500; color: var(--colorScheme-onSurfaceVariant); box-shadow: inset 0 -1px 0 var(--appColors-outlineSubtle); }
+.dsk-cmp__label { flex-direction: column; gap: var(--spacing-s2); }
+.dsk-cmp__label:nth-child(1) { padding-top: var(--spacing-s20); } /* on the lender's name */
+.dsk-cmp__label:nth-child(2) { padding-top: var(--spacing-s8); }  /* on "Loan up to" */
+.dsk-cmp__label:nth-child(3) { padding-top: var(--spacing-s16); } /* centred on the select button */
+.dsk-cmp__lsub { font: var(--textTheme-bodySmall); font-weight: 400; color: var(--appColors-onSurfaceSubtle); }
+.dsk-cmp__aux { margin-left: var(--spacing-s6); font: var(--textTheme-bodySmall); font-weight: 400; color: var(--colorScheme-onSurfaceVariant); }
 .dsk-cmp__label:last-child { box-shadow: none; }
 .dsk-cmp__col { padding: 0 var(--spacing-s4) var(--spacing-s4); border-radius: var(--radius-card); background: var(--colorScheme-primaryContainer); }
 .dsk-cmp__cell { min-width: 0; }
