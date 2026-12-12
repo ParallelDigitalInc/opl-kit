@@ -167,11 +167,11 @@ function matchesSection() {
 
 // Debt profile, repayment trend and term loans: figures as drawn in 240:206743 (debt figures await a ruling, PLAN §6.6).
 const DEBT = [['5', 'Total sanctioned', 'debt-sanctioned'], ['₹4.65 Lakh', 'Total utilised limit', 'debt-utilised'], ['₹2.80 Lakh', 'Total available limit', 'debt-available']];
-const TERM = [['banknote-2', 'Loan against property', 'Due on 21 Nov 2026', '₹65,171'], ['banknote-2', 'Commercial vehicle loan', 'Due on 23 Nov 2026', '₹49,843'], ['card', 'Gold loan', 'Due on 30 Nov 2026', '₹1,20,000']];
-// Monthly repayment trend: proposed sample data, Mar 2026 to Feb 2027, in rupees per month. Nov 2026 is today's
+const TERM = [['banknote-2', 'Loan against property', 'Due today, 12 Dec', '₹65,171'], ['banknote-2', 'Commercial vehicle loan', 'Due on 18 Dec 2026', '₹49,843'], ['card', 'Gold loan', 'Due on 28 Dec 2026', '₹1,20,000']];
+// Monthly repayment trend: proposed sample data, Apr 2026 to Mar 2027, in rupees per month. Dec 2026 is today's (12 Dec, as on mobile):
 // ₹65,171 (as drawn); later months are scheduled EMIs. Hover, drag or use the arrow keys to read a month.
-const TREND = [['Mar', 26, 41300], ['Apr', 26, 38900], ['May', 26, 43800], ['Jun', 26, 40200], ['Jul', 26, 52600], ['Aug', 26, 55900],
-  ['Sep', 26, 54100], ['Oct', 26, 60400], ['Nov', 26, 65171], ['Dec', 26, 56800], ['Jan', 27, 58300], ['Feb', 27, 61200]];
+const TREND = [['Apr', 26, 41300], ['May', 26, 38900], ['Jun', 26, 43800], ['Jul', 26, 40200], ['Aug', 26, 52600], ['Sep', 26, 55900],
+  ['Oct', 26, 54100], ['Nov', 26, 60400], ['Dec', 26, 65171], ['Jan', 27, 56800], ['Feb', 27, 58300], ['Mar', 27, 61200]];
 const TODAY = 8;
 const TW = 540; const TH = 104; const TTOP = 16; // viewBox; the line stays TTOP below the top so the peak is never clipped
 function trendPoints() {
