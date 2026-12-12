@@ -419,10 +419,29 @@ const lenderRows = (n) => S.applyTo.map((id) => lenderRow(id, n)).join('');
 // Minimal pass (Shreya, 11 Dec: "a bit minimal… centre align"): the question, the figure, the slider, the EMI, the action.
 // Cut as repeats: the limit line (the slider's end says it), the Lakh echo, the pen, rate and fee, the KFS note.
 // The EMI comes back as one card per lender (second round).
+// The money pile (Shreya, 12 Dec: her podium and bundle art "to elevate and add some delight" to the amount selector):
+// one bundle per ₹10 Lakh asked, stacked on the podium, each a step higher and nudged like her 3-stack. Dragging up drops
+// a bundle on; dragging down lifts the top one off; letting go settles the top bundle. Decorative, so hidden from readers.
+const PILE_DX = [0, -7, 6, -4];
+const pileCount = (n) => Math.min(8, Math.max(1, Math.ceil(n / 10e5)));
+const pileB = (i, cls = '') => `<span class="amt-pile__b ${cls}" style="--i:${i};--dx:${PILE_DX[i % 4]}px;--d:${i * 90}ms"><img src="img/money/bundle.png" alt=""></span>`;
+const amtPile = (n) => `<div class="amt-pile" aria-hidden="true" style="--h:${28 + (pileCount(amtMax()) - 1) * 12 + 36}px"><img class="amt-pile__pod" src="img/money/podium.png" alt="">${Array.from({ length: pileCount(n) }, (_, i) => pileB(i)).join('')}</div>`;
+function paintPile(n) {
+  const pile = app.querySelector('.amt-pile'); if (!pile) return; const k = pileCount(n);
+  let have = [...pile.querySelectorAll('.amt-pile__b:not(.is-leaving)')];
+  pile.querySelectorAll('.amt-pile__b').forEach((b) => b.classList.remove('is-in')); // the entrance never replays
+  while (have.length < k) { pile.insertAdjacentHTML('beforeend', pileB(have.length, reduced ? '' : 'is-drop')); have = [...pile.querySelectorAll('.amt-pile__b:not(.is-leaving)')]; }
+  while (have.length > k) { const b = have.pop(); if (reduced) { b.remove(); continue; } b.classList.add('is-leaving'); b.addEventListener('animationend', () => b.remove(), { once: true }); setTimeout(() => b.remove(), 400); }
+}
+function settlePile() {
+  const pile = app.querySelector('.amt-pile'); if (!pile || reduced) return;
+  pile.classList.remove('is-settle'); void pile.offsetWidth; pile.classList.add('is-settle');
+}
 function amountSheet() {
   const max = amtMax(); const n = S.amount; const offers = S.amtFor === 'offers'; const toCompare = S.amtFor === 'compare';
   return `<div class="sheet__sky" aria-hidden="true"></div>
     <div class="sheet__grab sheet__grab--sky"></div>
+    ${amtPile(clampAmt(n))}
     <div class="apply__head"><h2 class="sheet__title sheet__title--sm">How much do you need?</h2></div>
     <label class="amt__field" for="amt-input"><span class="amt__fig"><span class="amt__cur" aria-hidden="true">₹</span><input id="amt-input" class="amt__input" inputmode="numeric" autocomplete="off" enterkeyhint="done" value="${digits(n)}" style="width:${figW(digits(n))}" aria-label="Loan amount in rupees" aria-describedby="amt-help"></span></label>
     <p class="amt__help" id="amt-help" aria-live="polite">${S.amtErr}</p>
@@ -443,6 +462,7 @@ function paintAmount({ typing = false } = {}) {
   const est = app.querySelector('#amt-est'); if (est) est.innerHTML = lenderRows(c);
   const elig = app.querySelector('#amt-elig'); if (elig) elig.textContent = eligLine(c);
   const next = app.querySelector('#amt-next'); if (next) next.disabled = !!S.amtErr;
+  paintPile(c);
 }
 app.addEventListener('input', (e) => {
   const t = e.target;
@@ -455,6 +475,7 @@ app.addEventListener('input', (e) => {
     paintAmount({ typing: true });
   }
 });
+app.addEventListener('change', (e) => { if (e.target.id === 'amt-range' || e.target.id === 'amt-input') settlePile(); });
 app.addEventListener('focusout', (e) => { // leaving the field settles it inside the range
   if (e.target.id !== 'amt-input' || !S.amtErr) return;
   S.amount = e.target.value ? clampAmt(S.amount) : S.amtLast; S.amtLast = S.amount; S.amtErr = ''; paintAmount();

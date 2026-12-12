@@ -1174,3 +1174,22 @@ img.logo { background: var(--colorScheme-surface); outline: 1px solid var(--colo
 .sest__main > b { font: var(--textTheme-bodyLarge); font-weight: 500; color: var(--colorScheme-onSurface); }
 .sest__mod { flex: none; min-height: 36px; padding: 0 var(--spacing-s12); border-radius: var(--radius-full); font: var(--textTheme-bodyMedium); font-weight: 500; color: var(--colorScheme-primary); transition: background var(--motion-fast) var(--motion-ease); }
 @media (hover: hover) { .sest__mod:hover { background: var(--colorScheme-primaryContainer); } }
+
+/* Amount sheet money pile (amtPile in app.js): Shreya's podium and bundle art, one bundle per ₹10 Lakh. Same geometry
+   as the estimate pile (.epile) at 0.7 scale: bundles start 28px up the podium and climb 12px each. */
+.amt-pile { position: relative; width: 140px; height: var(--h); margin: var(--spacing-s8) auto 0; flex: none; } /* --h: tall enough for the most it can hold, so the sheet never jumps */
+.amt-pile img { display: block; width: 100%; height: auto; pointer-events: none; user-select: none; -webkit-user-drag: none; }
+.amt-pile__pod { position: absolute; left: calc(50% - 66px); bottom: 0; width: 132px !important; }
+.amt-pile__b { position: absolute; left: calc(50% - 40px + var(--dx)); bottom: calc(28px + var(--i) * 12px); width: 80px; transform-origin: 50% 100%; }
+.sheet-scrim:not(.is-still) .amt-pile__b { animation: epile-drop 560ms calc(260ms + var(--d)) both; }
+.sheet-scrim:not(.is-still) .amt-pile__pod { animation: epile-thud 420ms var(--motion-ease) 420ms both; }
+.amt-pile__b.is-drop { animation: pile-drop 380ms both !important; }
+.amt-pile__b.is-leaving { animation: pile-lift 260ms var(--motion-ease) both !important; }
+.amt-pile.is-settle .amt-pile__b:last-of-type:not(.is-leaving) { animation: pile-settle 420ms var(--motion-ease) both !important; }
+@keyframes pile-drop {
+  0% { opacity: 0; transform: translateY(-36px); animation-timing-function: cubic-bezier(.55, 0, 1, .45); }
+  60% { opacity: 1; transform: translateY(0) scale(1.04, .92); animation-timing-function: cubic-bezier(0, 0, .2, 1); }
+  100% { opacity: 1; transform: none; } }
+@keyframes pile-lift { to { opacity: 0; transform: translateY(-28px) scale(.96); } }
+@keyframes pile-settle { 30% { transform: scale(1.05, .9); } 62% { transform: translateY(-4px); } 100% { transform: none; } }
+@media (prefers-reduced-motion: reduce) { .amt-pile__b, .amt-pile__pod { animation: none !important; } }
