@@ -342,8 +342,8 @@ function cmpColumn(id, rows) {
 }
 /* Empty slot (Figma 1440:75096, Shreya 13 Dec: "we had these things in the old one… we downgraded slightly"; earlier
    "repeat the suggestions in all 3"). Each empty column is one dashed column: a plus tile and "Add an offer" with the line
-   that says why, a Browse all pill, then "Suggested for you" as small cards, each with a round plus that drops the lender
-   into the table. Same column in every empty slot. */
+   that says why, a Browse all pill, then "Suggested for you" as plain rows (Shreya: "do these need to be boxy boxy? container inside container
+   inside container is a bad principle"): the whole row is the button, a plus on the right drops the lender into the table. Same column in every empty slot. */
 function cmpSlot() {
   const { L, ALL, S } = ctx;
   const sug = ALL.filter((id) => !S.compare.has(id)).sort((a, b) => L[a].rate - L[b].rate).slice(0, 3);
@@ -351,7 +351,7 @@ function cmpSlot() {
     <div class="dsk-cmp__add"><button type="button" class="dsk-cmp__plus" data-dact="drawer-open" aria-label="Add an offer to compare">${ic('add', 24)}</button>
       <p class="dsk-cmp__addt">Add an offer</p><p class="dsk-cmp__adds">Compare up to 3 side by side</p>
       ${ctx.ui.button({ label: `Browse all ${ALL.length} offers`, variant: 'outline', size: 'sm', iconRight: 'arrow-right', attrs: { 'data-dact': 'drawer-open' } })}</div>
-    ${sug.length ? `<div class="dsk-cmp__sug"><p class="dsk-cmp__sugt">Suggested for you</p><ul class="dsk-cmp__suglist">${sug.map((id) => `<li class="dsk-cmp__sugrow">${ctx.logo(id, 'sm')}<div class="dsk-cmp__who"><p class="dsk-cmp__sname">${L[id].name}</p><p class="dsk-cmp__type">${L[id].rate.toFixed(2)}% · up to ${ctx.lakh(L[id].upto)}</p></div>${ctx.ui.iconButton({ name: 'add', label: `Add ${L[id].name} to compare`, variant: 'outline', size: 'sm', className: 'dsk-cmp__sugadd', attrs: { 'data-dact': 'cmp-add', 'data-id': id } })}</li>`).join('')}</ul></div>` : ''}
+    ${sug.length ? `<div class="dsk-cmp__sug"><p class="dsk-cmp__sugt">Suggested for you</p><ul class="dsk-cmp__suglist">${sug.map((id) => `<li><button type="button" class="dsk-cmp__sugrow" data-dact="cmp-add" data-id="${id}" aria-label="Add ${L[id].name} to compare">${ctx.logo(id, 'sm')}<span class="dsk-cmp__who"><span class="dsk-cmp__sname">${L[id].name}</span><span class="dsk-cmp__type">${L[id].rate.toFixed(2)}% · up to ${ctx.lakh(L[id].upto)}</span></span><span class="dsk-cmp__sugadd" aria-hidden="true">${ic('add', 20)}</span></button></li>`).join('')}</ul></div>` : ''}
   </div>`;
 }
 /* AI Mitra, as an action you can see (Figma 1440:74936 / 75655): a raised bar with the question on the left and

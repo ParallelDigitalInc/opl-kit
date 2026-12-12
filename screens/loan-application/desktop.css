@@ -339,9 +339,15 @@
 .dsk-cmp__adds { margin: var(--spacing-s4) 0 var(--spacing-s16); font: var(--textTheme-bodyMedium); font-weight: 400; color: var(--colorScheme-onSurfaceVariant); }
 .dsk-cmp__sug { display: flex; flex-direction: column; gap: var(--spacing-s12); padding-top: var(--spacing-s20); box-shadow: inset 0 1px 0 var(--appColors-outlineSubtle); }
 .dsk-cmp__sugt { font: var(--textTheme-bodySmall); font-weight: 500; color: var(--colorScheme-onSurfaceVariant); }
-.dsk-cmp__suglist { list-style: none; margin: 0; padding: 0; display: flex; flex-direction: column; gap: var(--spacing-s8); }
-.dsk-cmp__sugrow { display: flex; align-items: center; gap: var(--spacing-s12); padding: var(--spacing-s12) var(--spacing-s12) var(--spacing-s12) var(--spacing-s16); border-radius: var(--radius-md); background: var(--colorScheme-surface); box-shadow: var(--stroke-card); }
-.dsk-cmp__sugadd { margin-left: auto; color: var(--colorScheme-primary); }
+.dsk-cmp__suglist { list-style: none; margin: 0 calc(-1 * var(--spacing-s8)); padding: 0; display: flex; flex-direction: column; }
+.dsk-cmp__suglist li + li .dsk-cmp__sugrow::before { content: ""; position: absolute; left: var(--spacing-s8); right: var(--spacing-s8); top: 0; height: 1px; background: var(--appColors-outlineSubtle); }
+.dsk-cmp__sugrow { position: relative; width: 100%; display: flex; align-items: center; gap: var(--spacing-s12); padding: var(--spacing-s12) var(--spacing-s8); border-radius: var(--radius-md); text-align: left; transition: background var(--motion-fast) var(--motion-ease); }
+.dsk-cmp__sugrow:hover { background: var(--colorScheme-surfaceContainerLow); }
+.dsk-cmp__sugrow:hover::before, .dsk-cmp__suglist li:hover + li .dsk-cmp__sugrow::before { opacity: 0; }
+.dsk-cmp__sugrow:focus-visible { outline: none; box-shadow: var(--focusRing); }
+.dsk-cmp__sugrow .dsk-cmp__who { display: flex; flex-direction: column; }
+.dsk-cmp__sugadd { margin-left: auto; display: grid; place-items: center; width: 32px; height: 32px; border-radius: var(--radius-full); color: var(--colorScheme-primary); transition: background var(--motion-fast) var(--motion-ease); }
+.dsk-cmp__sugrow:hover .dsk-cmp__sugadd { background: var(--colorScheme-primaryContainer); }
 .dsk-cmp__sname { font: var(--textTheme-bodyMedium); font-weight: 500; color: var(--colorScheme-onSurface); }
 /* AI Mitra bar (Shreya, 13 Dec: "use the soft blue gradient we did for AI Mitra in mobile… thinner… Ask AI Mitra in primary
    onContainer"). The mobile Debt-profile ask (.lov-ask): Mitra's glass, its glow token spreading from the mark at under half
