@@ -821,10 +821,10 @@ const BEN = { // benefit tiles + sheets, Gujarat Textile Policy 2024 (copy from 
   energy: { icon: 'water', tone: 'success', tile: 'Energy & water saving', val: '75%', unit: 'of audit cost', title: 'Energy & water saving', lbl: 'Assistance up to', big: '75%', per: 'of energy or water audit cost', ratesTitle: 'Rates', rows: [['Audit', '75%', 'of cost, up to ₹50,000 an audit, once'], ['Equipment', '25%', 'of cost, up to ₹20 Lakh, once']] },
   tech: { icon: 'cpu', tone: 'warning', tile: 'Technology acquisition', val: '65%', unit: 'of technology cost', title: 'Technology acquisition', lbl: 'Assistance', big: '65%', per: 'of technology cost, up to ₹50 Lakh including royalty for the first 2 years', period: 'During the policy period' },
 };
-const DETAIL = { textile: { since: '2024', benefits: Object.keys(BEN), docs: [['Udyam registration certificate'], ['GST registration certificate'], ['Term loan sanction letter', 'From the bank or NBFC that financed the unit'], ['CA certificate of capital investment', 'Plant, machinery and building, with invoices'], ['Proof of commercial production', 'Apply within 1 year of this date']] } };
+const DETAIL = { textile: { since: '2024', benefits: Object.keys(BEN), docs: [['Udyam registration certificate'], ['GST registration certificate'], ['Term loan sanction letter'], ['CA certificate of capital investment'], ['Proof of commercial production', 'Apply within 1 year of this date']] } };
 const COMMON_DOCS = [['Udyam registration certificate'], ['GST registration certificate']];
 const schemeById = (id) => [...CENTRAL, ...Object.values(STATES).flatMap((s) => s.schemes)].find((x) => x.id === id);
-const benTile = (k, i) => { const b = BEN[k]; return `<button type="button" class="btile" style="--i:${i}" data-act="sub-ben-open" data-id="${k}"><span class="btile__ic btile__ic--${b.tone}">${icon(b.icon, 20)}</span>${icon('alt-arrow-right', 18)}<b>${b.tile}</b><span class="btile__val">${b.val}</span><span class="btile__unit">${b.unit}</span></button>`; };
+const benTile = (k, i) => { const b = BEN[k]; return `<button type="button" class="btile" style="--i:${i}" data-act="sub-ben-open" data-id="${k}"><span class="btile__top"><span class="btile__ic btile__ic--${b.tone}">${icon(b.icon, 24)}</span>${icon('alt-arrow-right', 16)}</span><b>${b.tile}</b><span class="btile__fig"><span class="btile__val">${b.val}</span><span class="btile__unit">${b.unit}</span></span></button>`; };
 SCREENS['sub-detail'] = () => {
   const x = schemeById(S.schemeId) || schemeById('textile'); const d = DETAIL[x.id]; const more = S.benMore;
   const list = d ? d.benefits : []; const shown = more ? list : list.slice(0, 4);
@@ -832,11 +832,11 @@ SCREENS['sub-detail'] = () => {
   return `
   <section class="screen sdet ${S.back ? 'is-back' : ''}">
     ${sky()}${status()}
-    <header class="hdr on-sky">${backBtn()}<div class="grow" style="min-width:0"><h1 class="hdr__title sdet__name">${x.name}</h1></div>${help()}</header>
+    <header class="hdr on-sky sdet__hdr">${hbtn('alt-arrow-left', 'Back', 'back')}<div class="grow" style="min-width:0"><h1 class="hdr__title sdet__name">${x.name}</h1></div>${help()}</header>
     <div class="body on-sky">${offline()}
       <div class="sdet__hero">
         <img class="sdet__art" src="img/sub/detail-podium.png" alt="">
-        <button type="button" class="sdet__lbl" data-act="sub-upto">Assistance up to ${icon('info-circle', 18)}</button>
+        <button type="button" class="sdet__lbl" data-act="sub-upto">Assistance up to ${icon('info-circle', 16)}</button>
         <p class="sdet__fig">${crore(x.upto)}</p>
         ${d ? btn('Calculate estimate', 'sub-calc', { iconRight: 'alt-arrow-right' }) : ''}
       </div>
@@ -849,13 +849,13 @@ SCREENS['sub-detail'] = () => {
       : `<div class="section sdet__sec"><h2 class="sdet__h">Policy benefits</h2>
         <div class="snote"><span class="snote__ic">${icon('info-circle', 20)}</span><p><b>Benefit details aren’t published by the department yet.</b> An expert can confirm what applies to your unit.</p></div></div>`}
       <div class="section sdet__sec"><h2 class="sdet__h">Documents you’ll need <span class="sdet__n">${docs.length}</span></h2>
-        <ul class="sdocs">${docs.map(([n, s]) => `<li><span class="sdocs__ic">${icon('document-text', 16)}</span><span class="sdocs__txt"><b>${n}</b>${s ? `<span>${s}</span>` : ''}</span></li>`).join('')}</ul></div>
-      <div class="section sdet__sec"><h2 class="sdet__h">Official links</h2>
-        <div class="slinks">${[['global', 'Policy website', 'Read the full policy'], ['pen-new-square', 'Application portal', `Apply online on the ${x.gov.startsWith('State') ? 'state' : 'government'} portal`]].map(([ic, t, s]) => `<button type="button" class="slink" data-act="sub-link" data-id="${t}"><span class="slink__ic">${icon(ic, 20)}</span>${icon('arrow-right-up', 18)}<b>${t}</b><span>${s}</span></button>`).join('')}</div></div>
+        <ul class="sdocs">${docs.map(([n, s]) => `<li><span class="sdocs__ic">${icon('document-text', 12)}</span><span class="sdocs__txt"><b>${n}</b>${s ? `<span>${s}</span>` : ''}</span></li>`).join('')}</ul></div>
+      <div class="section sdet__sec sdet__links"><h2 class="sdet__h">Official links</h2>
+        <div class="slinks">${[['global', 'Policy website', 'Read the full policy'], ['document-add', 'Application portal', `Apply online on the ${x.gov.startsWith('State') ? 'state' : 'government'} portal`]].map(([ic, t, s]) => `<button type="button" class="slink" data-act="sub-link" data-id="${t}"><span class="slink__top"><span class="slink__ic">${icon(ic, 24)}</span>${icon('arrow-right-up', 20)}</span><span class="slink__txt"><b>${t}</b><span>${s}</span></span></button>`).join('')}</div></div>
       <p class="sdet__disc">Estimates are indicative. The final amount depends on policy terms and department procedures.</p>
       <div class="spacer-foot"></div>
     </div>
-    <div class="foot foot--glass foot--row">${btn('View policy', 'sub-link', { variant: 'secondary', iconRight: 'arrow-right-up', attrs: { 'data-id': 'Policy website' } })}${btn('Talk to an expert', 'help', { iconLeft: 'headphones-round' })}</div>
+    <div class="foot foot--glass foot--row">${btn('View policy', 'sub-link', { variant: 'outline', iconRight: 'arrow-right-up', attrs: { 'data-id': 'Policy website' } })}${btn('Talk to an expert', 'help', { iconLeft: 'headphones-round' })}</div>
   </section>`;
 };
 /* Benefit sheet (594:8021–9532): neutral hero (colour code on the icon only), an explainer where a term is unfamiliar,

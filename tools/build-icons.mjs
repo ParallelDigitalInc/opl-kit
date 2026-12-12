@@ -18,7 +18,7 @@ smile-circle widget-6 clock-circle microphone trash-bin-minimalistic upload add-
 verified-check gallery map global plain radar expressionless-circle sale-square stopwatch
 close-circle check-circle danger-triangle danger-circle info-circle eye eye-closed lock-keyhole-minimalistic
 wi-fi-router wi-fi-off refresh share download-minimalistic document-text phone letter star map-point case
-user-rounded users-group-rounded layers-minimalistic alt-arrow-up bolt-circle water cpu pen-new-square arrow-right-up hand-heart medal-ribbon-star link copy box question-circle hourglass user-check-rounded incognito
+user-rounded users-group-rounded layers-minimalistic alt-arrow-up bolt-circle water cpu pen-new-square document-add arrow-right-up hand-heart medal-ribbon-star link copy box question-circle hourglass user-check-rounded incognito
 shield-check forbidden-circle tuning-2 close sidebar-minimalistic
 widget hand-money clipboard-list wallet-money pen-2
 sale gift calendar medal-ribbon
