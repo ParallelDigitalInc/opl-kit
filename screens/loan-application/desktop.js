@@ -39,17 +39,14 @@ const sidebar = (route) => `<aside class="dsk-nav" aria-label="Main">
     <button type="button" class="dsk-biz" data-act="home-soon" aria-label="Switch business. Ratan Fabrics Pvt. Ltd.">
       ${ctx.ui.avatar({ name: 'Ratan Fabrics', size: 'sm', accent: 'teal' })}<span class="dsk-biz__name">Ratan Fabrics Pvt. Ltd.</span>${ic('alt-arrow-down')}
     </button>
-    ${searchMode() === 'sidebar' ? `<button type="button" class="dsk-nav__item dsk-nav__search" data-dact="pal-open" title="Search" aria-keyshortcuts="${MAC ? 'Meta+K' : 'Control+K'}">${ic('magnifer')}<span>Search</span><kbd class="dsk-kbd">${KEY}</kbd></button>` : ''}
     ${NAV.map(([label, items]) => `<nav class="dsk-nav__group" aria-label="${label}"><p class="dsk-nav__label">${label}</p>${items.map((it) => navItem(it, section(route))).join('')}</nav>`).join('')}
     <div class="dsk-nav__foot">${navItem(['headphones-round-sound', 'Help & Support'])}${navItem(['settings', 'Settings'])}</div>
   </aside>`;
-/* ---------------- Global search (Shreya, 12 Dec: two placements kept for review) ----------------
-   A · a "Search" row at the top of the sidebar; B · a compact pill in the top-left corner. Both open one search
-   window (⌘K / Ctrl K): recent items first, then results grouped as Pages, Lenders, Schemes and Help. Proposed. */
+/* ---------------- Global search (Shreya, 12 Dec: the corner pill, kept over a sidebar row) ----------------
+   A compact pill beside the sidebar toggle opens the search window (⌘K / Ctrl K): recent items first, then results
+   grouped as Pages, Lenders, Schemes and Help. The window is proposed. */
 const MAC = /Mac|iPhone|iPad/.test(navigator.platform || navigator.userAgent);
 const KEY = MAC ? '⌘K' : 'Ctrl K';
-let searchPick = new URLSearchParams(location.search).get('search') || localStorage.getItem('opl-dsk-search') || 'sidebar';
-const searchMode = () => (searchPick === 'corner' ? 'corner' : 'sidebar');
 function searchIndex() {
   const { L, ALL, STATES, CENTRAL } = ctx;
   const schemes = [...(STATES?.Gujarat?.schemes || []), ...(CENTRAL || [])];
@@ -94,15 +91,10 @@ function palGo(k) {
   if (x.to === 'compare') ctx.S.picked = new Set(ctx.S.compare);
   if (ctx.S.route === x.to) ctx.render(false); else ctx.go(x.to);
 }
-function setSearch(mode) {
-  searchPick = mode; localStorage.setItem('opl-dsk-search', mode);
-  document.querySelectorAll('[data-setsearch]').forEach((b) => b.setAttribute('aria-pressed', String(b.dataset.setsearch === searchMode())));
-  ctx.render(false);
-}
 
 const topbar = () => `<header class="dsk-top">
     <div class="dsk-top__start">${ctx.ui.iconButton({ name: 'sidebar-minimalistic', label: ctx.S.dskNav ? 'Show sidebar' : 'Hide sidebar', attrs: { 'data-dact': 'nav-toggle' } })}
-    ${searchMode() === 'corner' ? `<button type="button" class="dsk-searchpill" data-dact="pal-open" aria-keyshortcuts="${MAC ? 'Meta+K' : 'Control+K'}">${ic('magnifer')}<span>Search</span><kbd class="dsk-kbd">${KEY}</kbd></button>` : ''}</div>
+    ${`<button type="button" class="dsk-searchpill" data-dact="pal-open" aria-keyshortcuts="${MAC ? 'Meta+K' : 'Control+K'}">${ic('magnifer')}<span>Search</span><kbd class="dsk-kbd">${KEY}</kbd></button>`}</div>
     <div class="dsk-top__acts">
       ${ctx.ui.iconButton({ name: 'headphones-round-sound', label: 'Help & Support', attrs: { 'data-act': 'help' } })}
       ${ctx.ui.iconButton({ name: 'bell', label: 'Notifications', dot: true, attrs: { 'data-act': 'home-soon' } })}
@@ -227,11 +219,8 @@ function matchesSection() {
 }
 
 // Debt profile, repayment trend and term loans: figures as drawn in 240:206743 (debt figures await a ruling, PLAN §6.6).
-// Debt profile (Shreya, 12 Dec: the three stat tiles weren't to par). One card: the three facts in the hero's fact
-// pattern (illustration, label, figure), then what ties them together, the share of the credit limit in use.
-// Figures as drawn in 240:206743 (still awaiting the debt-figures ruling, PLAN §6.6); 5 loans matches Term loans.
-const DEBT = { loans: 5, used: 4.65e5, available: 2.8e5 };
-const DEBT_FACTS = [['debt-sanctioned', 'Loans sanctioned', () => String(DEBT.loans)], ['debt-utilised', 'Limit used', () => `₹${DEBT.used / 1e5} Lakh`], ['debt-available', 'Limit available', () => `₹${(DEBT.available / 1e5).toFixed(2)} Lakh`]];
+// Debt profile: the three blocks (Shreya kept them over the single card, 12 Dec). Figures as drawn in 240:206743.
+const DEBT = [['5', 'Total sanctioned', 'debt-sanctioned'], ['₹4.65 Lakh', 'Total utilised limit', 'debt-utilised'], ['₹2.80 Lakh', 'Total available limit', 'debt-available']];
 const TERM = [['banknote-2', 'Loan against property', 'Due today, 12 Dec', '₹65,171'], ['banknote-2', 'Commercial vehicle loan', 'Due on 18 Dec 2026', '₹49,843'], ['card', 'Gold loan', 'Due on 28 Dec 2026', '₹1,20,000']];
 // Monthly repayment trend: proposed sample data, Apr 2026 to Mar 2027, in rupees per month. Dec 2026 is today's (12 Dec, as on mobile):
 // ₹65,171 (as drawn); later months are scheduled EMIs. Hover, drag or use the arrow keys to read a month.
@@ -290,13 +279,7 @@ function mountTrend() {
 }
 const debtSection = () => `<section class="dsk-sec" aria-labelledby="dsk-debt-t">
     <div class="dsk-sec__head"><h2 class="dsk-sec__title" id="dsk-debt-t">Debt profile</h2>${viewAll('View all', 'nav', 'data-to="loans"')}</div>
-    <article class="dsk-card dsk-debts">
-      <div class="dsk-debts__facts">${DEBT_FACTS.map(([img, l, v]) => `<div class="dsk-debts__fact"><img class="dsk-debts__art" src="img/desktop/${img}.png" alt=""><div><p class="dsk-fact__lbl">${l}</p><p class="dsk-fact__val">${loading() ? ctx.sk('88px', 24) : v()}</p></div></div>`).join('')}</div>
-      <div class="dsk-debts__use">
-        <div class="dsk-debts__bar" role="img" aria-label="${Math.round((DEBT.used / (DEBT.used + DEBT.available)) * 100)}% of your credit limit is in use"><span style="--use:${Math.round((DEBT.used / (DEBT.used + DEBT.available)) * 100)}%"></span></div>
-        <p class="dsk-debts__note"><b>${Math.round((DEBT.used / (DEBT.used + DEBT.available)) * 100)}%</b> of your ₹${((DEBT.used + DEBT.available) / 1e5).toFixed(2)} Lakh limit is in use</p>
-      </div>
-    </article>
+    <div class="dsk-grid3">${DEBT.map(([v, l, img]) => `<div class="dsk-debt"><div><p class="dsk-debt__fig">${loading() ? ctx.sk('80px', 24) : v}</p><p class="dsk-debt__lbl">${l}</p></div><img class="dsk-debt__art" src="img/desktop/${img}.png" alt=""></div>`).join('')}</div>
     <div class="dsk-grid2">
       <article class="dsk-card dsk-trend">
         <h3 class="dsk-card__title">Monthly repayment trend<button type="button" class="dsk-info" data-act="home-soon" aria-label="About the repayment trend">${ic('info-circle', 20)}</button></h3>
@@ -374,8 +357,6 @@ export function mount(c) {
   ctx.app.addEventListener('keydown', onKey);
   ctx.app.addEventListener('input', (e) => { if (e.target.matches('[data-pal-input]')) { pal.q = e.target.value; pal.i = 0; palRefresh(); } });
   document.addEventListener('keydown', onGlobalKey);
-  const sw = document.querySelector('[data-searchswitch]'); if (sw) sw.hidden = false;
-  document.querySelectorAll('[data-setsearch]').forEach((b) => { b.setAttribute('aria-pressed', String(b.dataset.setsearch === searchMode())); b.addEventListener('click', () => setSearch(b.dataset.setsearch)); });
   ctx.app.addEventListener('scroll', (e) => { if (e.target.classList?.contains('dsk-main')) e.target.querySelector('.dsk-top')?.classList.toggle('is-stuck', e.target.scrollTop > 4); }, true);
   fit(); window.addEventListener('resize', fit);
   return {
