@@ -99,8 +99,9 @@ const clearTimers = () => { timers.forEach(clearTimeout); timers = []; };
 const lastKey = {}; // previous stepper states per card, to animate only what changed
 
 /* Page transitions (Shreya, 12 Dec: "when switching tabs there's a loading flicker… include some page transitions that
-   make sense"; then "two pages are overlapping… relook"). Like a native app: tabs are peers, so a tab switch is instant
-   (the sky, header and nav never flash; the nav's selection slides, which is the motion). Going deeper, the whole new
+   make sense"; then "two pages are overlapping… relook"; then "keep a soft dissolve since elements in each screen are
+   positioned a bit differently"). Tabs are peers: the whole page dissolves (both snapshots opaque, so what matches
+   stays put and only what moved dissolves; no see-through dip), and the nav's selection slides. Going deeper, the whole new
    page, sky and all, slides in from the right over the old one, which eases a little left underneath; back slides the
    current page off to the right. Pages are opaque, so nothing ghosts through. View Transitions where the browser has
    them, clipped to the phone; elsewhere only the content eases in. The nav is outside the page and stays put. */
@@ -108,7 +109,7 @@ const TABS = new Set(['loans', 'offers', 'track']);
 let moveKind = null;
 function move(kind, update) {
   moveKind = kind;
-  if (kind === 'tab' || reduced || !document.startViewTransition || document.hidden || prevRoute == null) { update(); return; }
+  if (reduced || !document.startViewTransition || document.hidden || prevRoute == null) { update(); return; }
   const root = document.documentElement; root.dataset.vt = kind;
   const t = document.startViewTransition(async () => { // render, then let new logos and photos decode (150 ms at most) so none blink in
     update(); const imgs = [...app.querySelectorAll('img')].filter((i) => !i.complete);

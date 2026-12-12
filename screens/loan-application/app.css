@@ -39,11 +39,12 @@ body { background: var(--colorScheme-surfaceContainer); }
 
 /* ---------- Screen scaffold ---------- */
 .screen { position: absolute; inset: 0; display: flex; flex-direction: column; background: var(--colorScheme-surface); }
-/* Page transitions: see move() in app.js. The screen never fades as a whole and tabs never animate. */
-/* Fallback (no View Transitions): only the content eases in on push and back; tabs swap instantly. */
+/* Page transitions: see move() in app.js. The screen never fades to transparent; tabs dissolve, push/back slide. */
+/* Fallback (no View Transitions): only the content eases in. */
 .screen > .body { animation: screen-in var(--motion-slow) var(--motion-ease); }
 .screen.is-back > .body { animation-name: screen-back; }
-.screen.is-tab > .body, .screen.is-still > .body, html[data-vt] .screen > .body { animation: none; }
+.screen.is-tab > .body { animation: fade-in 220ms var(--motion-ease); } /* fallback dissolve: content only */
+.screen.is-still > .body, html[data-vt] .screen > .body { animation: none; }
 @keyframes screen-in { from { opacity: 0; transform: translateX(16px); } }
 @keyframes screen-back { from { opacity: 0; transform: translateX(-16px); } }
 /* View Transitions: the page is one opaque layer (vt-page) that slides; the nav and its fade are their own layers and
@@ -57,8 +58,12 @@ body { background: var(--colorScheme-surfaceContainer); }
 ::view-transition-old(vt-nav), ::view-transition-old(vt-fade) { display: none; }
 ::view-transition-new(vt-nav), ::view-transition-new(vt-fade) { animation: none; }
 ::view-transition-group(vt-page) { overflow: clip; border-radius: var(--radius-xxl); }
-::view-transition-image-pair(vt-page) { isolation: auto; }
-::view-transition-old(vt-page), ::view-transition-new(vt-page) { mix-blend-mode: normal; animation-duration: 380ms; animation-timing-function: cubic-bezier(.2, .8, .2, 1); animation-fill-mode: both; }
+/* Tabs: the browser's own crossfade of two opaque pages (plus-lighter, so no dip), soft and short */
+html[data-vt="tab"]::view-transition-old(vt-page), html[data-vt="tab"]::view-transition-new(vt-page) { animation-duration: 220ms; animation-timing-function: var(--motion-ease); }
+/* Push and back: one page slides over the other */
+html[data-vt="push"]::view-transition-image-pair(vt-page), html[data-vt="back"]::view-transition-image-pair(vt-page) { isolation: auto; }
+html[data-vt="push"]::view-transition-old(vt-page), html[data-vt="push"]::view-transition-new(vt-page),
+html[data-vt="back"]::view-transition-old(vt-page), html[data-vt="back"]::view-transition-new(vt-page) { mix-blend-mode: normal; animation-duration: 380ms; animation-timing-function: cubic-bezier(.2, .8, .2, 1); animation-fill-mode: both; }
 html[data-vt="push"]::view-transition-old(vt-page) { animation-name: vt-under-left; }
 html[data-vt="push"]::view-transition-new(vt-page) { animation-name: vt-over-in; }
 html[data-vt="back"]::view-transition-old(vt-page) { animation-name: vt-over-out; z-index: 1; }
