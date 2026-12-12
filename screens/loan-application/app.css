@@ -979,7 +979,7 @@ img.logo { background: var(--colorScheme-surface); outline: 1px solid var(--colo
 .bperiod b { font: var(--textTheme-bodyLarge); font-weight: 400; color: var(--colorScheme-onSurface); }
 .bsheet__h { font: var(--textTheme-headlineSmall); font-weight: 300; color: var(--colorScheme-onSurface); margin-top: var(--spacing-s8); }
 .bsheet__desc { margin-top: calc(-1 * var(--spacing-s8)); font: var(--textTheme-bodySmall); font-weight: 400; color: var(--colorScheme-onSurfaceVariant); }
-.rtable { flex: none; border-radius: var(--radius-md); box-shadow: inset 0 0 0 1px var(--colorScheme-outlineVariant); overflow: hidden; } /* never shrinks in the sheet's flex column: the sheet scrolls, the table stays whole (Shreya, 12 Dec: "getting cut awkwardly") */
+.rtable { flex: none; border-radius: var(--radius-md); border: 1px solid var(--colorScheme-outlineVariant); overflow: hidden; } /* a real border, not an inset shadow: the grey group header painted over the shadow and broke the edge */ /* never shrinks in the sheet's flex column: the sheet scrolls, the table stays whole (Shreya, 12 Dec: "getting cut awkwardly") */
 .rrow { display: flex; align-items: flex-start; justify-content: space-between; gap: var(--spacing-s16); padding: var(--spacing-s14, 14px) var(--spacing-s16); box-shadow: inset 0 -1px 0 var(--colorScheme-outlineVariant); }
 .rrow:last-child { box-shadow: none; }
 .rrow > span:first-child { font: var(--textTheme-bodyLarge); font-weight: 400; color: var(--colorScheme-onSurface); }
