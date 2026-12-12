@@ -278,21 +278,28 @@
 .dsk-filters__div { width: 1px; height: 24px; margin: 0 var(--spacing-s4); background: var(--colorScheme-outlineVariant); }
 /* Offer rows: one lender per row, figures in shared columns so the eye can run down each one */
 .dsk-orows { display: flex; flex-direction: column; gap: var(--spacing-s12); margin-top: var(--spacing-s4); }
-.dsk-orow { display: grid; grid-template-columns: minmax(300px, 2fr) repeat(4, minmax(max-content, 1fr)) auto; align-items: center; gap: var(--spacing-s20); padding: var(--spacing-s16) var(--spacing-s20); border-radius: var(--radius-card); background: var(--colorScheme-surface); box-shadow: var(--stroke-card), var(--elevation-level1); transition: box-shadow var(--motion-base) var(--motion-ease); }
+/* Offer row: the earlier desktop layout in DS tokens (Shreya, 13 Dec). A white card inset 4 around a tinted head band
+   (concentric 16 inside 20) with the lender left and the tag in a white notch top right; the figures sit spaced on white
+   below, bottom-aligned, with Compare and Apply now at the end. Head and body share one 20 content edge. */
+.dsk-orow { display: flex; flex-direction: column; padding: var(--spacing-s4) var(--spacing-s4) 0; border-radius: var(--radius-card); background: var(--colorScheme-surface); box-shadow: var(--stroke-card), var(--elevation-level1); transition: box-shadow var(--motion-base) var(--motion-ease); }
 .dsk-orow:hover { box-shadow: var(--stroke-card), var(--elevation-level2); }
 .dsk-orow.is-picked { box-shadow: inset 0 0 0 1.5px var(--colorScheme-primary), var(--elevation-level1); }
+.dsk-orow__head { position: relative; display: flex; align-items: flex-start; justify-content: space-between; gap: var(--spacing-s16); padding: var(--spacing-s16); border-radius: var(--radius-lg); background: var(--colorScheme-surfaceContainerLow); transition: background var(--motion-fast) var(--motion-ease); }
+.dsk-orow:hover .dsk-orow__head { background: var(--colorScheme-surfaceContainer); }
 .dsk-orow__id { display: flex; align-items: center; gap: var(--spacing-s12); min-width: 0; }
-.dsk-orow__who { min-width: 0; }
-.dsk-orow__name { display: flex; align-items: center; gap: var(--spacing-s8); white-space: nowrap; font: var(--textTheme-titleLarge); font-weight: 300; color: var(--colorScheme-onSurface); }
-.dsk-orow__name .tag { height: 20px; padding: 0 var(--spacing-s8); }
-.dsk-orow__type { margin-top: var(--spacing-s2); font: var(--textTheme-bodySmall); font-weight: 400; color: var(--colorScheme-onSurfaceVariant); white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
-.dsk-orow__fig { min-width: 0; align-self: start; } /* labels share one line across columns, like a table */
-.dsk-orow__id, .dsk-orow__acts { align-self: center; }
+.dsk-orow__name { font: var(--textTheme-headlineSmall); font-weight: 300; color: var(--colorScheme-onSurface); white-space: nowrap; }
+.dsk-orow__type { margin-top: var(--spacing-s2); font: var(--textTheme-bodySmall); font-weight: 400; color: var(--colorScheme-onSurfaceVariant); white-space: nowrap; }
+.dsk-orow__notch { position: absolute; top: 0; right: 0; padding: var(--spacing-s6) var(--spacing-s12); border-radius: 0 var(--radius-lg) 0 var(--radius-md); background: var(--colorScheme-surface); }
+.dsk-orow__tag { display: inline-flex; align-items: center; gap: var(--spacing-s6); font: var(--textTheme-bodySmall); font-weight: 500; white-space: nowrap; }
+.dsk-orow__tag--success { color: var(--appColors-success); }
+.dsk-orow__tag--warning { color: var(--appColors-onWarningContainer); }
+.dsk-orow__tag--info { color: var(--colorScheme-primary); }
+.dsk-orow__body { display: flex; align-items: flex-end; gap: var(--spacing-s32); padding: var(--spacing-s16) var(--spacing-s12) var(--spacing-s16) var(--spacing-s16); }
+.dsk-orow__fig { min-width: 128px; } /* a fixed column width, so the figures line up down the list */
 .dsk-orow__lbl { font: var(--textTheme-bodySmall); font-weight: 500; color: var(--colorScheme-onSurfaceVariant); white-space: nowrap; }
-.dsk-orow__val { margin-top: var(--spacing-s4); font: var(--textTheme-headlineSmall); font-weight: 300; color: var(--colorScheme-onSurface); font-variant-numeric: tabular-nums; white-space: nowrap; }
-.dsk-orow__sub { margin-top: var(--spacing-s2); font: var(--textTheme-bodySmall); font-weight: 400; color: var(--colorScheme-onSurfaceVariant); white-space: nowrap; }
-.dsk-orow__val small { margin-left: var(--spacing-s2); font: var(--textTheme-bodySmall); font-weight: 400; color: var(--colorScheme-onSurfaceVariant); }
-.dsk-orow__acts { display: flex; align-items: center; gap: var(--spacing-s16); }
+.dsk-orow__val { margin-top: var(--spacing-s4); font: var(--textTheme-headlineMedium); font-weight: 300; color: var(--colorScheme-onSurface); font-variant-numeric: tabular-nums; white-space: nowrap; }
+.dsk-orow__val small { margin-left: var(--spacing-s4); font: var(--textTheme-bodySmall); font-weight: 400; color: var(--colorScheme-onSurfaceVariant); }
+.dsk-orow__acts { display: flex; align-items: center; gap: var(--spacing-s16); margin-left: auto; }
 .dsk-orows.is-empty { display: block; }
 
 /* Narrow canvas (1024, sidebar folded): the main column is under 960, so the fact icons go and the rank header stacks */
