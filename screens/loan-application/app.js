@@ -254,10 +254,10 @@ function offerCard(id) {
   return `<article class="lcard ${on ? 'is-picked' : ''}">
     <div class="lcard__head">${logo(id)}${l.badge ? tag(l.badge) : ''}</div>
     <div class="lcard__id"><p class="name">${l.name}</p><p class="sub">${l.type}</p></div>
-    <div class="lcard__figs"><div><p class="lbl">${need ? 'Loan amount' : 'Loan up to'}</p><p class="fig">${lakh(a)}</p></div><div><p class="lbl">Interest</p><p class="fig">${l.rate.toFixed(2)}%<small>p.a.</small></p></div></div>
-    <div class="lcard__rows">${need ? kv([['Lends up to', short ? `<span class="is-short">${lakh(l.upto)}<span class="sr-only">, less than your ${lakh(need)}</span></span>` : lakh(l.upto)]]) : ''}${kv([
-      // With your amount on the big figure, the lender's ceiling moves to a row (Shreya: "show the upper limit too").
-      // Below your amount, only the figure turns warning (Shreya: "we already know it lends up to ₹48 Lakh… just the colour").
+    <div class="lcard__figs"><div><p class="lbl">${need ? 'Loan amount' : 'Loan up to'}</p><p class="fig">${short ? `<span class="is-short">${lakh(a)}<span class="sr-only">, this lender's limit, less than your ${lakh(need)}</span></span>` : lakh(a)}</p></div><div><p class="lbl">Interest</p><p class="fig">${l.rate.toFixed(2)}%<small>p.a.</small></p></div></div>
+    <div class="lcard__rows">${kv([
+      // A lender that can't lend your amount shows its limit as the loan amount, in the warning colour; no separate
+      // "Lends up to" row (Shreya, 13 Dec: "instead of this, just make the amount warning color").
       ['Tenure', `${l.tenure / 12} years`], ['Est. EMI', `${inr(emi)}/mo`], ['Processing fee', need ? `${inr((a * l.fee) / 100)} · ${l.fee}%` : `${l.fee}%`]])}</div>
     <div class="lcard__acts">${ui.check({ label: 'Compare', checked: on, attrs: { 'data-act': 'compare', 'data-id': id } })}${ui.button({ label: 'Apply now', variant: 'secondary', size: 'sm', iconRight: 'alt-arrow-right', attrs: { 'data-act': 'apply-one', 'data-id': id } })}</div>
   </article>`;
@@ -369,8 +369,7 @@ SCREENS.compare = () => {
   const rows = [
     { label: 'Lender', h: 76, cell: (id) => `<div class="stack gap-6">${logo(id, 'sm')}<span>${L[id].name}</span></div><button type="button" class="cell-x" aria-label="Remove ${L[id].name}" data-act="uncompare" data-id="${id}">${icon('close-circle', 16)}</button>`, cls: 'cell--lender' },
     { label: 'Loan type', cell: (id) => L[id].type, same: ids.every((i) => L[i].type === L[ids[0]].type) },
-    { label: 'Loan amount', sub: need ? 'Your amount' : '', cell: (id) => (need ? lakh(at(id)) : `Up to ${lakh(L[id].upto)}`), best: need ? new Set() : best('upto', false) },
-    ...(need ? [{ label: 'Lends up to', cell: (id) => (L[id].upto < need ? `<span class="is-short">${lakh(L[id].upto)}<span class="sr-only">, less than your amount</span></span>` : lakh(L[id].upto)) }] : []),
+    { label: 'Loan amount', sub: need ? 'Your amount' : '', cell: (id) => (!need ? `Up to ${lakh(L[id].upto)}` : L[id].upto < need ? `<span class="is-short">${lakh(at(id))}<span class="sr-only">, this lender's limit, less than your amount</span></span>` : lakh(at(id))), best: need ? new Set() : best('upto', false) },
     { label: 'Interest', sub: 'Floating, RBLR-linked', cell: (id) => `${L[id].rate.toFixed(2)}% p.a.`, best: best('rate') },
     { label: 'APR', sub: 'Yearly cost incl. fees', cell: (id) => `${L[id].apr.toFixed(2)}%`, best: best('apr') },
     { label: 'Tenure', cell: (id) => `${L[id].tenure / 12} years`, same: true },
