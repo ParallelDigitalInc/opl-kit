@@ -1023,17 +1023,15 @@ function borrowCard() {
     ${ui.button({ label: 'View debt profile', variant: 'secondary', size: 'md', block: true, iconRight: 'alt-arrow-right', attrs: { 'data-act': 'home-soon' } })}
   </section>`;
 }
-// CMR chip (Shreya, 12 Dec: "elevated… not just that but the look and feel"; a ring "looks like some loader"): a score
-// meter, the shape people know from credit scores. Ten segments on a half circle, filled by rank (CMR-1 to CMR-10, 1 is
-// best, so CMR-2 fills 9), the rank under the arc. The segments fill once, grey to green, left to right; nothing spins.
-const cmrChip = (rank, word) => { const cx = 24, cy = 24, r = 18; const on = 11 - rank;
+// CMR chip (Shreya, 12 Dec): raised off the sky, a score meter not a ring (a ring "looks like some loader"), and
+// minimal ("too hugeee… needs to be miniiimal… slightly round edges"): one line, a small half-circle meter of five
+// round-ended segments filled by rank band (CMR-1 to 10, 1 best: CMR-2 fills 4 of 5), "CMR-2", "Excellent", chevron.
+const cmrChip = (rank, word) => { const cx = 12, cy = 12, r = 9; const on = Math.floor((11 - rank) / 2);
   const pt = (deg) => [cx + r * Math.cos((deg * Math.PI) / 180), cy + r * Math.sin((deg * Math.PI) / 180)].map((v) => v.toFixed(2)).join(' ');
-  const segs = Array.from({ length: 10 }, (_, k) => { const a = 180 + k * 18 + 1.6; const b = a + 14.8;
+  const segs = Array.from({ length: 5 }, (_, k) => { const a = 180 + k * 36 + 9; const b = a + 18;
     return `<path class="${k < on ? 'is-on' : ''}" style="--k:${k}" d="M ${pt(a)} A ${r} ${r} 0 0 1 ${pt(b)}"/>`; }).join('');
   return `<button type="button" class="lov-cmr" data-act="home-cmr" aria-label="CMR rank ${rank}, ${word}. See details">
-    <span class="lov-cmr__meter" aria-hidden="true"><svg viewBox="0 0 48 28">${segs}</svg><b>${rank}</b></span>
-    <span class="lov-cmr__txt"><span class="lov-cmr__lbl">CMR rank</span><span class="lov-cmr__word">${word}</span></span>
-    <span class="lov-cmr__go" aria-hidden="true">${icon('alt-arrow-right', 16)}</span></button>`; };
+    <svg class="lov-cmr__meter" viewBox="0 0 24 14" aria-hidden="true">${segs}</svg><b>CMR-${rank}</b><span class="lov-cmr__word">${word}</span>${icon('alt-arrow-right', 16)}</button>`; };
 SCREENS.loans = () => {
   const limit = Math.max(...ALL.map((i) => L[i].upto)); const loading = S.ui === 'loading';
   const apps = S.trackReady && S.ui === 'default' ? `<div class="section lov-sec">

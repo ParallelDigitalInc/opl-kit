@@ -873,20 +873,16 @@ img.logo { background: var(--colorScheme-surface); outline: 1px solid var(--colo
 .lov-hero { display: flex; flex-direction: column; align-items: center; gap: var(--spacing-s4); padding: var(--spacing-s8) var(--spacing-s20) 0; text-align: center; }
 .lov-hero__lbl { font: var(--textTheme-titleMedium); font-weight: 400; color: var(--colorScheme-onSurfaceVariant); }
 .lov-hero__fig { font: var(--textTheme-displaySmall); font-weight: 300; color: var(--colorScheme-onSurface); }
-/* CMR chip: a raised rank badge on the sky (Shreya, 12 Dec: "elevated a bit… not just that but the look and feel").
-   A score meter (ten segments on a half circle, rank under the arc; a ring read as a loader), two-line label, chevron in a soft disc; level3 over a hairline. */
-.lov-cmr { margin-top: var(--spacing-s16); display: inline-flex; align-items: center; gap: var(--spacing-s10); padding: var(--spacing-s6) var(--spacing-s8) var(--spacing-s6) var(--spacing-s6); border-radius: var(--radius-full); background: var(--colorScheme-surface); box-shadow: inset 0 0 0 1px var(--colorScheme-outlineVariant), var(--elevation-level3); text-align: left; transition: transform var(--motion-fast) var(--motion-ease); }
+/* CMR chip: one minimal line on the sky (Shreya, 12 Dec): small score meter, "CMR-2", "Excellent", chevron; level3 over a
+   hairline. Five round-ended segments fill once grey → green; nothing spins (a ring read as a loader). */
+.lov-cmr { margin-top: var(--spacing-s12); display: inline-flex; align-items: center; gap: var(--spacing-s8); height: 36px; padding: 0 var(--spacing-s10) 0 var(--spacing-s12); border-radius: var(--radius-full); background: var(--colorScheme-surface); box-shadow: inset 0 0 0 1px var(--colorScheme-outlineVariant), var(--elevation-level3); font: var(--textTheme-labelLarge); font-weight: 500; color: var(--colorScheme-onSurface); transition: transform var(--motion-fast) var(--motion-ease); }
 .lov-cmr:active { transform: scale(.97); }
-.lov-cmr__meter { position: relative; width: 48px; height: 32px; flex: none; }
-.lov-cmr__meter svg { position: absolute; left: 0; top: 0; width: 48px; height: 28px; overflow: visible; }
-.lov-cmr__meter path { fill: none; stroke-width: 5; stroke: var(--colorScheme-surfaceContainerHigh); }
-.lov-cmr__meter path.is-on { stroke: var(--appColors-success); animation: cmr-seg 260ms var(--motion-ease) calc(300ms + var(--k) * 45ms) both; }
+.lov-cmr__meter { width: 24px; height: 14px; flex: none; overflow: visible; }
+.lov-cmr__meter path { fill: none; stroke-width: 3; stroke-linecap: round; stroke: var(--colorScheme-surfaceContainerHigh); }
+.lov-cmr__meter path.is-on { stroke: var(--appColors-success); animation: cmr-seg 240ms var(--motion-ease) calc(300ms + var(--k) * 60ms) both; }
 @keyframes cmr-seg { from { stroke: var(--colorScheme-surfaceContainerHigh); } }
-.lov-cmr__meter b { position: absolute; left: 0; right: 0; bottom: 0; text-align: center; font: var(--textTheme-titleLarge); font-weight: 300; line-height: 18px; color: var(--colorScheme-onSurface); }
-.lov-cmr__txt { display: flex; flex-direction: column; }
-.lov-cmr__lbl { font: var(--textTheme-bodySmall); font-weight: 400; color: var(--colorScheme-onSurfaceVariant); }
-.lov-cmr__word { font: var(--textTheme-labelLarge); font-weight: 500; color: var(--colorScheme-onSurface); }
-.lov-cmr__go { margin-left: var(--spacing-s6); width: 28px; height: 28px; flex: none; display: grid; place-items: center; border-radius: var(--radius-full); background: var(--colorScheme-surfaceContainerLow); color: var(--colorScheme-onSurfaceVariant); }
+.lov-cmr__word { font-weight: 400; color: var(--appColors-success); }
+.lov-cmr > .icon { color: var(--colorScheme-onSurfaceVariant); margin-left: calc(var(--spacing-s2) * -1); }
 @media (prefers-reduced-motion: reduce) { .lov-cmr__meter path.is-on { animation: none; } }
 .lov .home-picks { padding-top: var(--spacing-s24); }
 .lov-sec { margin-top: var(--spacing-s40); }
