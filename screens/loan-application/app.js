@@ -867,6 +867,7 @@ const schemeById = (id) => [...CENTRAL, ...Object.values(STATES).flatMap((s) => 
 const benTile = (k, i) => { const b = BEN[k]; return `<button type="button" class="btile" style="--i:${i}" data-act="sub-ben-open" data-id="${k}"><span class="btile__top"><span class="btile__ic btile__ic--${b.tone}">${icon(b.icon, 24)}</span>${icon('alt-arrow-right', 16)}</span><b>${b.tile}</b><span class="btile__fig"><span class="btile__val">${b.val}</span><span class="btile__unit">${b.unit}</span></span></button>`; };
 SCREENS['sub-detail'] = () => {
   const x = schemeById(S.schemeId) || schemeById('textile'); const d = DETAIL[x.id]; const more = S.benMore;
+  const est = d && S.estRes && S.estRes.at === x.id ? S.estRes : null; // after an estimate the hero carries it (Cash App refund estimate pattern)
   const list = d ? d.benefits : []; const shown = more ? list : list.slice(0, 4);
   const docs = d ? d.docs : COMMON_DOCS;
   return `
@@ -876,9 +877,12 @@ SCREENS['sub-detail'] = () => {
     <div class="body on-sky">${offline()}
       <div class="sdet__hero">
         <div class="sart" data-act="sub-art" aria-hidden="true"><img class="sart__podium" src="img/sub/detail-art-podium.png" alt=""><img class="sart__cash" src="img/sub/detail-art-cash.png" alt=""><img class="sart__coins" src="img/sub/detail-art-coins.png" alt=""></div>
-        <button type="button" class="sdet__lbl" data-act="sub-upto">Assistance up to ${icon('info-circle', 16)}</button>
+        ${est ? `<p class="sdet__lbl">Your estimate</p>
+        <p class="sdet__fig">${crore(est.total)}</p>
+        <button type="button" class="sdet__upto" data-act="sub-upto">Up to ${crore(x.upto)} under this policy ${icon('info-circle', 16)}</button>
+        ${btn('See breakdown', 'sub-est-view', { iconRight: 'alt-arrow-right' })}` : `<button type="button" class="sdet__lbl" data-act="sub-upto">Assistance up to ${icon('info-circle', 16)}</button>
         <p class="sdet__fig">${crore(x.upto)}</p>
-        ${d ? (S.estRes && S.estRes.at === x.id ? estCard(S.estRes, list.length) : btn('Calculate estimate', 'sub-calc', { iconRight: 'alt-arrow-right' })) : ''}
+        ${d ? btn('Calculate estimate', 'sub-calc', { iconRight: 'alt-arrow-right' }) : ''}`}
       </div>
       ${d ? `<div class="section sdet__sec">
         <div class="speriod"><span class="speriod__ic">${icon('calendar', 20)}</span><span class="speriod__txt"><span>Operating period</span><b>Since ${d.since}</b></span>${tag(['Ongoing scheme', 'success'])}</div>
@@ -984,11 +988,6 @@ app.addEventListener('input', (e) => { const k = e.target.dataset?.est; if (!k |
   else { const d = t.value.replace(/\D/g, '').replace(/^0+(?=\d)/, '').slice(0, ['women', 'men'].includes(k) ? 5 : 11); v = d === '' ? null : +d; t.value = d === '' ? '' : ['efci', 'loan', 'kwh'].includes(k) ? digits(v) : d; }
   S.estDraft[k] = v; const w = t.parentElement.querySelector('[data-words]'); if (w) w.textContent = amtWords(v);
   const g = app.querySelector('#est-go'); if (g) g.disabled = !estReady(S.estDraft); });
-// After an estimate, the detail page swaps "Calculate estimate" for the estimate itself: the 3-bundle stack, the figure,
-// and a way to work it out again.
-const estCard = (r, of) => { const n = r.rows.filter((w) => w.amt > 0).length;
-  return `<div class="ecard"><button type="button" class="ecard__main" data-act="sub-est-view"><img class="ecard__art" src="img/money/bundles-3.png" alt=""><span class="ecard__txt"><span>Your estimate</span><b>${crore(r.total)}</b><small>${n} of ${of} benefits · today</small></span>${icon('alt-arrow-right', 20)}</button>
-    <button type="button" class="ecard__again" data-act="sub-calc">${icon('refresh', 16)}Work it out again</button></div>`; };
 SCREENS['sub-estimate'] = () => { const r = S.estRes || estimate(estDefault()); const x = schemeById(r.at) || schemeById('textile'); const all = (DETAIL[x.id] || DETAIL.textile).benefits;
   const got = r.rows.filter((w) => w.amt > 0); const n = got.length; const land = (i) => 420 + i * 460; // ms each bundle touches down
   const cum = got.map((_, i) => got.slice(0, i + 1).reduce((s, w) => s + w.amt, 0));
@@ -996,8 +995,8 @@ SCREENS['sub-estimate'] = () => { const r = S.estRes || estimate(estDefault()); 
   const thud = [`sub-rise 480ms var(--motion-ease) 40ms both`, ...got.map((_, i) => `epile-thud 260ms var(--motion-ease) ${land(i)}ms`)].join(', ');
   const others = all.filter((k) => !got.some((w) => w.k === k)); const costed = others.filter((k) => !EST_BEN.includes(k)); // named first: the ones only actual costs can settle
   const end = land(Math.max(n - 1, 0)) + 360;
-  const row = (w) => { const b = BEN[w.k]; const j = got.indexOf(w);
-    return `<div class="ebrk__row ${w.amt ? '' : 'is-na'}" style="--d:${j >= 0 ? land(j) : end}ms"><span class="btile__ic btile__ic--${b.tone} ebrk__ic">${icon(b.icon, 20)}</span><span class="ebrk__txt"><b>${b.title}</b><span>${w.how}</span></span><span class="ebrk__amt">${w.amt ? crore(w.amt) : 'Not offered'}</span></div>`; };
+  const row = (w) => { const j = got.indexOf(w);
+    return `<div class="ebrk__row ${w.amt ? '' : 'is-na'}" style="--d:${j >= 0 ? land(j) : end}ms"><span class="ebrk__txt"><b>${BEN[w.k].title}</b><span>${w.how}</span></span><span class="ebrk__amt">${w.amt ? crore(w.amt) : 'Not offered'}</span></div>`; };
   return `
   <section class="screen sdet est ${S.back ? 'is-back' : ''}">
     ${sky()}${status()}
@@ -1009,12 +1008,11 @@ SCREENS['sub-estimate'] = () => { const r = S.estRes || estimate(estDefault()); 
         <p class="sdet__fig" data-est-steps="${cum.join(',')}" data-est-at="${got.map((_, i) => land(i)).join(',')}">${crore(r.total)}</p>
         <p class="est__ctx">From ${n} benefit${n === 1 ? '' : 's'} of ${x.name}</p>
       </div>
-      <div class="section sdet__sec"><div class="sub-key__head"><h2 class="sdet__h">Breakdown</h2>${ui.button({ label: 'Edit answers', variant: 'link', className: 'btn--link-dark', attrs: { 'data-act': 'est-edit' } })}</div>
-        <p class="est__for">${r.act}, ${r.cat}</p>
-        <div class="ebrk"><div class="ebar" aria-hidden="true">${got.map((w, i) => `<i class="ebar__seg ebar__seg--${BEN[w.k].tone}" style="flex:${w.amt} 1 0;--d:${land(i)}ms"></i>`).join('')}</div>
-          ${r.rows.map(row).join('')}
-          <div class="ebrk__tot" style="--d:${end}ms"><span>Total estimate</span><b>${crore(r.total)}</b></div></div></div>
-      ${others.length ? `<div class="section sdet__sec"><div class="snote"><span class="snote__ic">${icon('info-circle', 20)}</span><p><b>${others.length} more benefit${others.length === 1 ? '' : 's'} could add to this,</b> such as ${(costed.length ? costed : others).slice(0, 2).map((k) => { const t = BEN[k].tile; return /^[A-Z][a-z]/.test(t) ? t[0].toLowerCase() + t.slice(1) : t; }).join(' and ')}. An expert can work them out with your actual costs.</p></div></div>` : ''}
+      <div class="section sdet__sec"><h2 class="sdet__h">Breakdown</h2>
+        <div class="ebrk">${r.rows.map(row).join('')}
+          <div class="ebrk__tot" style="--d:${end}ms"><span>Total estimate</span><b>${crore(r.total)}</b></div></div>
+        <p class="est__edit">Have changes? <button type="button" class="est__link" data-act="est-edit">Edit answers</button></p></div>
+      ${others.length ? `<div class="section sdet__sec"><div class="snote"><span class="snote__ic">${icon('info-circle', 20)}</span><p><b>${others.length} more benefit${others.length === 1 ? '' : 's'} could add to this,</b> like ${(costed.length ? costed : others).slice(0, 2).map((k) => { const t = BEN[k].tile; return /^[A-Z][a-z]/.test(t) ? t[0].toLowerCase() + t.slice(1) : t; }).join(' and ')}. An expert can work them out.</p></div></div>` : ''}
       <p class="sdet__disc">Estimates are indicative. The final amount depends on policy terms and department procedures.</p>
       <div class="spacer-foot"></div>
     </div>
