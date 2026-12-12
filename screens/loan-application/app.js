@@ -5,7 +5,7 @@
 // SIDBI closes when the Citi KFS is accepted. #sidbi shows a separate scenario: a lender verifying on its own platform.
 // Review mode (?review or Shift+R) shows the state bar: loading, empty, error and offline (Proposed).
 import * as ui from '../../js/ui.js';
-import { icon } from '../../js/icons.js';
+import { icon, ICONS } from '../../js/icons.js';
 import { init, mountStates } from '../../js/core.js';
 
 init();
@@ -110,14 +110,34 @@ const later = (fn, ms) => timers.push(setTimeout(fn, ms));
 const clearTimers = () => { timers.forEach(clearTimeout); timers = []; };
 const lastKey = {}; // previous stepper states per card, to animate only what changed
 
+/* Page transitions (Shreya, 12 Dec: "when switching tabs there's a loading flicker… include some page transitions that
+   make sense"; then "two pages are overlapping… relook"; then "keep a soft dissolve since elements in each screen are
+   positioned a bit differently"). Tabs are peers: the whole page dissolves (both snapshots opaque, so what matches
+   stays put and only what moved dissolves; no see-through dip), and the nav's selection slides. Going deeper, the whole new
+   page, sky and all, slides in from the right over the old one, which eases a little left underneath; back slides the
+   current page off to the right. Pages are opaque, so nothing ghosts through. View Transitions where the browser has
+   them, clipped to the phone; elsewhere only the content eases in. The nav is outside the page and stays put. */
+const TABS = new Set(['loans', 'offers', 'track']);
+let moveKind = null;
+function move(kind, update) {
+  moveKind = kind;
+  if (reduced || !document.startViewTransition || document.hidden || prevRoute == null) { update(); return; }
+  const root = document.documentElement; root.dataset.vt = kind;
+  const t = document.startViewTransition(async () => { // render, then let new logos and photos decode (150 ms at most) so none blink in
+    update(); const imgs = [...app.querySelectorAll('img')].filter((i) => !i.complete);
+    if (imgs.length) await Promise.race([Promise.all(imgs.map((i) => i.decode().catch(() => {}))), new Promise((r) => setTimeout(r, 150))]);
+  });
+  t.finished.finally(() => { if (root.dataset.vt === kind) delete root.dataset.vt; });
+}
 function go(route, { sheet = null, replace = false } = {}) {
   if (route === 'home' && S.route !== 'home') { S.homeEntered = false; S.homeNudged = false; S.homeNudgeUntil = 0; S.homeCounted = new Set(); }
   if (route !== 'home') S.homeNudgeUntil = 0;
+  const kind = TABS.has(S.route) && TABS.has(route) ? 'tab' : route === 'home' ? 'back' : 'push';
   if (!replace && S.route !== route) stack.push(S.route);
-  S.route = route; S.sheet = sheet; S.back = false;
-  render();
+  S.route = route; S.sheet = sheet; S.back = kind === 'back';
+  move(kind, render);
 }
-function back() { S.route = stack.pop() || 'home'; S.sheet = null; S.back = true; S.toast = null; render(); }
+function back() { S.route = stack.pop() || 'home'; S.sheet = null; S.back = true; S.toast = null; move('back', render); }
 function openSheet(name) { S.sheet = name; render(false); }
 function closeSheet(then) {
   const scrim = app.querySelector('.sheet-scrim');
@@ -138,7 +158,7 @@ function busy(el, ms, then) { // button loading state, then continue
 
 // Presenter jump links (#route) set up the state each step needs.
 const PRESETS = {
-  loans: () => { S.compare = new Set(); },
+  loans: () => { S.compare = new Set(); if (!S.trackReady) PRESETS.track(); }, // a returning user: applications in progress
   offers: () => { S.compare = new Set(); S.need = null; },
   'your-amount': () => { S.compare = new Set(); S.need = 25e5; return ['offers', null]; },
   compare: () => { S.compare = new Set(['citi', 'sidbi']); S.picked = new Set(['citi', 'sidbi']); },
@@ -181,17 +201,21 @@ function fromHash() {
 const status = () => `<div class="status" aria-hidden="true"><span>9:41</span><span class="status__icons"><i></i><i></i><i></i></span></div>`;
 const logo = (id, size = '') => (L[id].img ? `<img class="logo ${size && `logo--${size}`}" src="img/${L[id].img}" alt="">` : ui.avatar({ name: L[id].name, size: 'lg', accent: 'auto' }).replace('class="avatar', `class="logo ${size && `logo--${size}`} avatar`));
 const backBtn = () => `<button type="button" class="hdr__back" data-act="back" aria-label="Back">${icon('arrow-left', 24)}</button>`;
-const hbtn = (name, label, act = 'noop') => `<button type="button" class="hbtn" data-act="${act}" aria-label="${label}">${icon(name, 20)}</button>`;
+const hbtn = (name, label, act = 'noop') => `<button type="button" class="hbtn" data-act="${act}" aria-label="${label}">${icon(name, 18)}</button>`; // 18px in the 40px disc (Shreya, 12 Dec); off the 16/20/24 icon steps by her call
 const help = () => hbtn('headphones-round', 'Talk to an expert', 'help');
 const mitra = (cls = '') => ui.aiMitra().replace('class="ai-mitra"', `class="ai-mitra ${cls}" data-act="mitra"`);
 const btn = (label, act, o = {}) => ui.button({ label, size: 'md', ...o, attrs: { 'data-act': act, ...(o.attrs || {}) } });
 const tag = ([label, tone]) => `<span class="tag ${tone ? `tag--${tone}` : ''}">${label}</span>`;
 const itile = (name, tone = '') => `<span class="itile ${tone ? `itile--${tone}` : ''}">${icon(name, 16)}</span>`;
+// Finance tab icon (Shreya, 12 Dec: "Finance icon is not right, mine has a rupee in it"): the case with a rupee from the
+// platform nav, Playground 7 137:9655, redrawn on a 24 grid. Bold: filled case, the rupee cut out in the pill's colour.
+ICONS['case-rupee'] = `<path d="M3.172 7.172C4.015 6.328 5.23 6.092 7.252 6.026L8.752 6.002C9.143 6 9.559 6 10 6H14C14.441 6 14.857 6 15.248 6.002L16.748 6.026C18.77 6.092 19.985 6.328 20.828 7.172C22 8.343 22 10.229 22 14C22 17.771 22 19.657 20.828 20.828C19.657 22 17.771 22 14 22H10C6.229 22 4.343 22 3.172 20.828C2 19.657 2 17.771 2 14C2 10.229 2 8.343 3.172 7.172Z" stroke="currentColor" stroke-width="1.5"/><path d="M12.052 1.25H11.948C11.05 1.25 10.3 1.25 9.706 1.33C9.078 1.414 8.511 1.6 8.056 2.055C7.6 2.511 7.415 3.078 7.33 3.706C7.273 4.132 7.256 5.151 7.252 6.026L8.752 6.002C8.757 5.155 8.771 4.244 8.817 3.905C8.879 3.444 8.986 3.246 9.116 3.116C9.247 2.986 9.444 2.879 9.906 2.817C10.389 2.752 11.036 2.75 12 2.75C12.964 2.75 13.612 2.752 14.095 2.817C14.556 2.879 14.754 2.986 14.884 3.116C15.014 3.246 15.122 3.444 15.184 3.905C15.229 4.244 15.244 5.155 15.248 6.002L16.748 6.026C16.744 5.151 16.728 4.132 16.67 3.706C16.586 3.078 16.4 2.511 15.945 2.055C15.489 1.6 14.922 1.414 14.295 1.33C13.7 1.25 12.951 1.25 12.052 1.25Z" fill="currentColor"/><path d="M11.02 11.222H8.657C8.294 11.222 8 10.949 8 10.611C8 10.274 8.294 10 8.657 10H11.11C11.12 10 11.131 10 11.141 10H14.343C14.706 10 15 10.274 15 10.611C15 10.949 14.706 11.222 14.343 11.222H12.908C13.088 11.534 13.213 11.909 13.253 12.353H14.343C14.706 12.353 15 12.626 15 12.964C15 13.301 14.706 13.575 14.343 13.575H13.139C12.851 14.537 12.125 15.125 11.433 15.463C11.301 15.528 11.169 15.584 11.042 15.632L11.049 15.638C11.66 16.047 12.521 16.521 13.542 16.803C13.89 16.899 14.088 17.239 13.985 17.563C13.882 17.886 13.516 18.071 13.168 17.974C11.963 17.642 10.969 17.09 10.281 16.629C9.936 16.397 9.663 16.185 9.475 16.029C9.381 15.951 9.307 15.887 9.256 15.841C9.231 15.818 9.211 15.8 9.197 15.787L9.18 15.771L9.175 15.766L9.173 15.764L9.172 15.763L9.645 15.339C9.172 15.763 9.172 15.763 9.172 15.763C8.996 15.593 8.941 15.343 9.031 15.122C9.121 14.901 9.339 14.749 9.592 14.73L9.607 14.728C9.622 14.727 9.647 14.724 9.68 14.72C9.745 14.711 9.843 14.696 9.962 14.671C10.203 14.62 10.516 14.531 10.822 14.381C11.182 14.205 11.522 13.955 11.733 13.575H8.657C8.294 13.575 8 13.301 8 12.964C8 12.626 8.294 12.353 8.657 12.353H11.933C11.878 11.964 11.723 11.72 11.568 11.561C11.393 11.382 11.184 11.278 11.02 11.222Z" fill="currentColor" fill-rule="evenodd"/>`;
+ICONS['case-rupee-bold'] = `<path d="M3.172 7.172C4.015 6.328 5.23 6.092 7.252 6.026L8.752 6.002C9.143 6 9.559 6 10 6H14C14.441 6 14.857 6 15.248 6.002L16.748 6.026C18.77 6.092 19.985 6.328 20.828 7.172C22 8.343 22 10.229 22 14C22 17.771 22 19.657 20.828 20.828C19.657 22 17.771 22 14 22H10C6.229 22 4.343 22 3.172 20.828C2 19.657 2 17.771 2 14C2 10.229 2 8.343 3.172 7.172Z" fill="currentColor"/><path d="M12.052 1.25H11.948C11.05 1.25 10.3 1.25 9.706 1.33C9.078 1.414 8.511 1.6 8.056 2.055C7.6 2.511 7.415 3.078 7.33 3.706C7.273 4.132 7.256 5.151 7.252 6.026L8.752 6.002C8.757 5.155 8.771 4.244 8.817 3.905C8.879 3.444 8.986 3.246 9.116 3.116C9.247 2.986 9.444 2.879 9.906 2.817C10.389 2.752 11.036 2.75 12 2.75C12.964 2.75 13.612 2.752 14.095 2.817C14.556 2.879 14.754 2.986 14.884 3.116C15.014 3.246 15.122 3.444 15.184 3.905C15.229 4.244 15.244 5.155 15.248 6.002L16.748 6.026C16.744 5.151 16.728 4.132 16.67 3.706C16.586 3.078 16.4 2.511 15.945 2.055C15.489 1.6 14.922 1.414 14.295 1.33C13.7 1.25 12.951 1.25 12.052 1.25Z" fill="currentColor"/><path d="M11.02 11.222H8.657C8.294 11.222 8 10.949 8 10.611C8 10.274 8.294 10 8.657 10H11.11C11.12 10 11.131 10 11.141 10H14.343C14.706 10 15 10.274 15 10.611C15 10.949 14.706 11.222 14.343 11.222H12.908C13.088 11.534 13.213 11.909 13.253 12.353H14.343C14.706 12.353 15 12.626 15 12.964C15 13.301 14.706 13.575 14.343 13.575H13.139C12.851 14.537 12.125 15.125 11.433 15.463C11.301 15.528 11.169 15.584 11.042 15.632L11.049 15.638C11.66 16.047 12.521 16.521 13.542 16.803C13.89 16.899 14.088 17.239 13.985 17.563C13.882 17.886 13.516 18.071 13.168 17.974C11.963 17.642 10.969 17.09 10.281 16.629C9.936 16.397 9.663 16.185 9.475 16.029C9.381 15.951 9.307 15.887 9.256 15.841C9.231 15.818 9.211 15.8 9.197 15.787L9.18 15.771L9.175 15.766L9.173 15.764L9.172 15.763L9.645 15.339C9.172 15.763 9.172 15.763 9.172 15.763C8.996 15.593 8.941 15.343 9.031 15.122C9.121 14.901 9.339 14.749 9.592 14.73L9.607 14.728C9.622 14.727 9.647 14.724 9.68 14.72C9.745 14.711 9.843 14.696 9.962 14.671C10.203 14.62 10.516 14.531 10.822 14.381C11.182 14.205 11.522 13.955 11.733 13.575H8.657C8.294 13.575 8 13.301 8 12.964C8 12.626 8.294 12.353 8.657 12.353H11.933C11.878 11.964 11.723 11.72 11.568 11.561C11.393 11.382 11.184 11.278 11.02 11.222Z" style="fill:var(--colorScheme-primaryContainer)" fill-rule="evenodd"/>`;
 // Footer nav (Shreya, 12 Dec): Finance Hub sits under the platform's own footer with Finance selected; entering Loans
 // swaps the same pill to the Loans section nav (Playground 7, 137:9641 and 137:10088). Both have four slots, so the
 // pill stays put and morphs: render() lifts it out of the sliding screen and navMotion() animates the change.
 const NAVS = {
-  main: { label: 'Main', items: [['home', 'Home', 'home-angle'], ['business', 'Business', 'shop'], ['finance', 'Finance', 'case-round'], ['grow', 'Grow', 'course-up']] },
+  main: { label: 'Main', items: [['home', 'Home', 'home-angle'], ['business', 'Business', 'shop'], ['finance', 'Finance', 'case-rupee'], ['grow', 'Grow', 'course-up']] },
   loans: { label: 'Loans', items: [['loans', 'Overview', 'widget'], ['offers', 'Offers', 'banknote-2'], ['track', 'Applications', 'clipboard-list'], ['mine', 'My loans', 'wallet-money']] },
 };
 const navbar = (kind, cur) => { const n = NAVS[kind]; const at = n.items.findIndex(([r]) => r === cur);
@@ -833,10 +857,10 @@ const BEN = { // benefit tiles + sheets, Gujarat Textile Policy 2024 (copy from 
   energy: { icon: 'water', tone: 'success', tile: 'Energy & water saving', val: '75%', unit: 'of audit cost', title: 'Energy & water saving', lbl: 'Assistance up to', big: '75%', per: 'of energy or water audit cost', ratesTitle: 'Rates', rows: [['Audit', '75%', 'of cost, up to ₹50,000 an audit, once'], ['Equipment', '25%', 'of cost, up to ₹20 Lakh, once']] },
   tech: { icon: 'cpu', tone: 'warning', tile: 'Technology acquisition', val: '65%', unit: 'of technology cost', title: 'Technology acquisition', lbl: 'Assistance', big: '65%', per: 'of technology cost, up to ₹50 Lakh including royalty for the first 2 years', period: 'During the policy period' },
 };
-const DETAIL = { textile: { since: '2024', benefits: Object.keys(BEN), docs: [['Udyam registration certificate'], ['GST registration certificate'], ['Term loan sanction letter', 'From the bank or NBFC that financed the unit'], ['CA certificate of capital investment', 'Plant, machinery and building, with invoices'], ['Proof of commercial production', 'Apply within 1 year of this date']] } };
+const DETAIL = { textile: { since: '2024', benefits: Object.keys(BEN), docs: [['Udyam registration certificate'], ['GST registration certificate'], ['Term loan sanction letter'], ['CA certificate of capital investment'], ['Proof of commercial production', 'Apply within 1 year of this date']] } };
 const COMMON_DOCS = [['Udyam registration certificate'], ['GST registration certificate']];
 const schemeById = (id) => [...CENTRAL, ...Object.values(STATES).flatMap((s) => s.schemes)].find((x) => x.id === id);
-const benTile = (k, i) => { const b = BEN[k]; return `<button type="button" class="btile" style="--i:${i}" data-act="sub-ben-open" data-id="${k}"><span class="btile__ic btile__ic--${b.tone}">${icon(b.icon, 20)}</span>${icon('alt-arrow-right', 18)}<b>${b.tile}</b><span class="btile__val">${b.val}</span><span class="btile__unit">${b.unit}</span></button>`; };
+const benTile = (k, i) => { const b = BEN[k]; return `<button type="button" class="btile" style="--i:${i}" data-act="sub-ben-open" data-id="${k}"><span class="btile__top"><span class="btile__ic btile__ic--${b.tone}">${icon(b.icon, 24)}</span>${icon('alt-arrow-right', 16)}</span><b>${b.tile}</b><span class="btile__fig"><span class="btile__val">${b.val}</span><span class="btile__unit">${b.unit}</span></span></button>`; };
 SCREENS['sub-detail'] = () => {
   const x = schemeById(S.schemeId) || schemeById('textile'); const d = DETAIL[x.id]; const more = S.benMore;
   const list = d ? d.benefits : []; const shown = more ? list : list.slice(0, 4);
@@ -844,11 +868,11 @@ SCREENS['sub-detail'] = () => {
   return `
   <section class="screen sdet ${S.back ? 'is-back' : ''}">
     ${sky()}${status()}
-    <header class="hdr on-sky">${backBtn()}<div class="grow" style="min-width:0"><h1 class="hdr__title sdet__name">${x.name}</h1></div>${help()}</header>
+    <header class="hdr on-sky sdet__hdr">${hbtn('alt-arrow-left', 'Back', 'back')}<div class="grow" style="min-width:0"><h1 class="hdr__title sdet__name">${x.name}</h1></div>${help()}</header>
     <div class="body on-sky">${offline()}
       <div class="sdet__hero">
-        <img class="sdet__art" src="img/sub/detail-podium.png" alt="">
-        <button type="button" class="sdet__lbl" data-act="sub-upto">Assistance up to ${icon('info-circle', 18)}</button>
+        <div class="sart" data-act="sub-art" aria-hidden="true"><img class="sart__podium" src="img/sub/detail-art-podium.png" alt=""><img class="sart__cash" src="img/sub/detail-art-cash.png" alt=""><img class="sart__coins" src="img/sub/detail-art-coins.png" alt=""></div>
+        <button type="button" class="sdet__lbl" data-act="sub-upto">Assistance up to ${icon('info-circle', 16)}</button>
         <p class="sdet__fig">${crore(x.upto)}</p>
         ${d ? btn('Calculate estimate', 'sub-calc', { iconRight: 'alt-arrow-right' }) : ''}
       </div>
@@ -861,13 +885,13 @@ SCREENS['sub-detail'] = () => {
       : `<div class="section sdet__sec"><h2 class="sdet__h">Policy benefits</h2>
         <div class="snote"><span class="snote__ic">${icon('info-circle', 20)}</span><p><b>Benefit details aren’t published by the department yet.</b> An expert can confirm what applies to your unit.</p></div></div>`}
       <div class="section sdet__sec"><h2 class="sdet__h">Documents you’ll need <span class="sdet__n">${docs.length}</span></h2>
-        <ul class="sdocs">${docs.map(([n, s]) => `<li><span class="sdocs__ic">${icon('document-text', 16)}</span><span class="sdocs__txt"><b>${n}</b>${s ? `<span>${s}</span>` : ''}</span></li>`).join('')}</ul></div>
-      <div class="section sdet__sec"><h2 class="sdet__h">Official links</h2>
-        <div class="slinks">${[['global', 'Policy website', 'Read the full policy'], ['pen-new-square', 'Application portal', `Apply online on the ${x.gov.startsWith('State') ? 'state' : 'government'} portal`]].map(([ic, t, s]) => `<button type="button" class="slink" data-act="sub-link" data-id="${t}"><span class="slink__ic">${icon(ic, 20)}</span>${icon('arrow-right-up', 18)}<b>${t}</b><span>${s}</span></button>`).join('')}</div></div>
+        <ul class="sdocs">${docs.map(([n, s]) => `<li><span class="sdocs__ic">${icon('document-text', 12)}</span><span class="sdocs__txt"><b>${n}</b>${s ? `<span>${s}</span>` : ''}</span></li>`).join('')}</ul></div>
+      <div class="section sdet__sec sdet__links"><h2 class="sdet__h">Official links</h2>
+        <div class="slinks">${[['global', 'Policy website', 'Read the full policy'], ['document-add', 'Application portal', `Apply online on the ${x.gov.startsWith('State') ? 'state' : 'government'} portal`]].map(([ic, t, s]) => `<button type="button" class="slink" data-act="sub-link" data-id="${t}"><span class="slink__top"><span class="slink__ic">${icon(ic, 24)}</span>${icon('arrow-right-up', 20)}</span><span class="slink__txt"><b>${t}</b><span>${s}</span></span></button>`).join('')}</div></div>
       <p class="sdet__disc">Estimates are indicative. The final amount depends on policy terms and department procedures.</p>
       <div class="spacer-foot"></div>
     </div>
-    <div class="foot foot--glass foot--row">${btn('View policy', 'sub-link', { variant: 'secondary', iconRight: 'arrow-right-up', attrs: { 'data-id': 'Policy website' } })}${btn('Talk to an expert', 'help', { iconLeft: 'headphones-round' })}</div>
+    <div class="foot foot--glass foot--row">${btn('View policy', 'sub-link', { variant: 'outline', iconRight: 'arrow-right-up', attrs: { 'data-id': 'Policy website' } })}${btn('Talk to an expert', 'help', { iconLeft: 'headphones-round' })}</div>
   </section>`;
 };
 /* Benefit sheet (594:8021–9532): neutral hero (colour code on the icon only), an explainer where a term is unfamiliar,
@@ -882,8 +906,8 @@ SHEETS.subBenefit = () => { const b = BEN[S.benId] || BEN.capital; const act = b
   ${b.note ? `<p class="bsheet__note">${icon('info-circle', 16)}<span>${b.note}</span></p>` : ''}
   ${b.period ? `<div class="bperiod"><span class="bperiod__ic">${icon('calendar', 18)}</span><span><span>Period</span><b>${b.period}</b></span></div>` : ''}
   ${rates ? `<h3 class="bsheet__h">${b.ratesTitle}</h3>${rates}` : ''}
-  ${btn('Talk to an expert', 'help', { iconLeft: 'headphones-round' })}
-  <p class="sheet__foot">Estimates are indicative. The final amount depends on policy terms and department procedures.</p>`; };
+  <div class="sheet__dock">${btn('Talk to an expert', 'help', { iconLeft: 'headphones-round' })}
+  <p class="sheet__foot">Estimates are indicative. The final amount depends on policy terms and department procedures.</p></div>`; };
 /* "Assistance up to", explained in one place: the scheme's ceiling, not your estimate */
 SHEETS.subUpto = () => `<div class="sheet__grab"></div><div class="sheet__head"><h2 class="sheet__title sheet__title--sm">Assistance up to</h2>${ui.iconButton({ name: 'close', label: 'Close', attrs: { 'data-act': 'close-sheet' } })}</div>
   <p class="sheet__lead">The most this scheme can give a unit, across all its benefits. What you get depends on your investment, your unit’s location and the department’s approval.</p>
@@ -965,7 +989,7 @@ SHEETS.subState = () => { const cur = S.statePick || S.subState || 'Gujarat'; co
    (opl-finance-hub-prototype, js/screens/home.js): a swipeable hero (Loans, Subsidies) with dots, the figure counting
    up per slide, the offer cards behind the CTA cycling, a one-time entrance, the AI Mitra nudge, and rails you can drag.
    It's the root: Explore loans → Loans overview, Explore subsidies → Subsidies home. Its footer is the platform's. */
-const HOME_QUICK = [['round-graph', 'CMR score', 'home-cmr'], ['hand-money', 'Track loans', 'home-track'], ['bill-list', 'Debt snapshot', 'home-soon'], ['chart-2', 'View EMIs', 'home-soon']];
+const HOME_QUICK = [['round-graph', 'CMR score', 'home-cmr'], ['banknote', 'Track loans', 'home-track'], ['bill-list', 'Debt snapshot', 'home-soon'], ['chart-2', 'View EMIs', 'home-soon']];
 const HOME_LOANS = ['citi', 'sidbi', 'bob'];
 // Hero preview cards take a light tint and a fading edge from each logo, as drawn (BoB orange, Citi blue)
 const tint = (top, edge) => `--hc-top:${top};--hc-edge:${edge}`;
@@ -988,11 +1012,15 @@ SCREENS.home = () => {
   const slides = homeSlides(); const enter = !S.homeEntered; const loading = S.ui === 'loading';
   const stackOf = (k, n) => S.homeStack[k] || [...Array(n).keys()]; // order[0] is the front card
   const pos = (k, j, n) => { const o = stackOf(k, n); const r = o.indexOf(j); return r === 0 ? 'front' : r === 1 ? 'back' : 'queue'; };
-  const hero = slides.map((sl, k) => `<div class="hslide" data-slide="${k}">
-      <div class="hslide__head"><p class="hslide__lbl">${sl.lbl}</p><p class="hslide__fig" data-fig="${sl.amt}">${loading ? sk('180px', 36) : homeFig(sl.amt)}</p></div>
+  // A loop (Shreya, 12 Dec: "a carousel should always be a loop… it should feel continuous"): a copy of the last slide
+  // sits before the first and a copy of the first after the last, so the track always moves forward; landing on a copy
+  // jumps without animation to the real slide it shows. Copies are inert and hidden from assistive tech.
+  const slideHtml = (sl, k, copy = false) => `<div class="hslide ${copy ? 'is-copy' : ''}" data-slide="${k}"${copy ? ' aria-hidden="true" inert' : ''}>
+      <div class="hslide__head"><p class="hslide__lbl">${sl.lbl}</p><p class="hslide__fig"${copy ? '' : ` data-fig="${sl.amt}"`}>${loading ? sk('180px', 36) : homeFig(sl.amt)}</p></div>
       <div class="hstack" data-stack="${sl.key}">${sl.cards.map((c, j) => `<div class="hstack__item" data-pos="${pos(sl.key, j, sl.cards.length)}">${c}</div>`).join('')}</div>
       <div class="hslide__cta">${btn(sl.cta, sl.act, { block: true, iconRight: 'alt-arrow-right' })}</div>
-    </div>`).join('');
+    </div>`;
+  const hero = slideHtml(slides[slides.length - 1], slides.length - 1, true) + slides.map((sl, k) => slideHtml(sl, k)).join('') + slideHtml(slides[0], 0, true);
   const main = S.ui === 'error' ? `<div class="state"><span class="state__icon state__icon--err">${icon('danger-circle', 28)}</span><h2>Couldn’t load Finance Hub</h2><p>Check your connection and try again.</p>${btn('Try again', 'home-retry', { variant: 'secondary' })}</div>` : `
       <div class="htrack" aria-roledescription="carousel" aria-label="Loans and subsidies">${hero}</div>
       <div class="hdots" role="tablist" aria-label="Choose a slide">${slides.map((sl, k) => `<button type="button" role="tab" class="hdots__dot" data-act="home-dot" data-id="${k}" aria-selected="${k === S.homeSlide}" aria-label="${sl.key}"></button>`).join('')}</div>
@@ -1006,7 +1034,7 @@ SCREENS.home = () => {
         <div class="home-subs__band">
           <h2 class="home-subs__title">${SUB.schemes.length} key schemes matched</h2>
           <div class="picks sub-picks">${loading ? subCardSk() + subCardSk() : SUB.schemes.map((x, i) => subCard(x, i)).join('')}</div>
-          <div class="home-subs__all">${ui.button({ label: 'View all 8', variant: 'link', iconRight: 'alt-arrow-right', className: 'btn--link-dark', attrs: { 'data-act': 'home-subsidies' } })}</div>
+          <div class="home-subs__all">${ui.button({ label: 'Explore schemes', variant: 'link', iconRight: 'alt-arrow-right', className: 'btn--link-dark', attrs: { 'data-act': 'home-subsidies' } })}</div>
         </div>
       </div>
       <div class="section"><div class="home-help"><div class="home-help__txt"><h3>Need help?<br>We’re here for you</h3>${btn('Request a call', 'help', { size: 'sm', iconLeft: 'phone' })}</div><img class="home-help__art" src="img/home/help.png" alt=""></div></div>
@@ -1014,7 +1042,7 @@ SCREENS.home = () => {
   return `
   <section class="screen home ${enter ? 'is-entering' : ''} ${S.back ? 'is-back' : ''}">
     ${sky()}${status()}
-    <header class="hdr on-sky"><div class="grow" style="min-width:0"><h1 class="hdr__title">Finance Hub</h1></div>${hbtn('bell', 'Notifications')}${help()}<button type="button" class="hdr__avatar" data-act="home-soon" aria-label="Your profile"><img src="img/home/avatar.png" alt=""></button></header>
+    <header class="hdr on-sky"><div class="grow" style="min-width:0"><h1 class="hdr__title">Finance Hub</h1></div>${hbtn('bell', 'Notifications')}${help()}<button type="button" class="hdr__avatar" data-act="home-soon" aria-label="Your profile"><img src="img/home/avatar.jpg" alt=""></button></header>
     <div class="body on-sky">${offline()}${main}<div class="spacer-nav"></div></div>
     <div class="mitra-wrap ${Date.now() < (S.homeNudgeUntil || 0) ? 'is-nudging' : ''}"><button type="button" class="mitra-nudge" data-act="mitra" tabindex="-1"><span>Ask anything about <b>loans and subsidies</b></span></button>${mitra()}</div>
     ${pnav('finance')}
@@ -1025,31 +1053,85 @@ SCREENS.home = () => {
    Playground 7, "Loans overview" 137:9669, in the new VD: the safe borrowing limit and CMR on the sky, a rail of offers
    with See all, your applications once you've applied, your borrowing, help. Explore loans lands here; its footer is
    the Loans nav with Overview selected. The borrowing figures add up (the frame's didn't): 32.40 + 18.12 + 9.70 + 4.70. */
-const BORROW = [['Term loans', 2, 32.4e5, 'navy'], ['Working capital loan', 1, 18.12e5, 'blue'], ['Cash credit line', 1, 9.7e5, 'tertiary'], ['Business credit cards', 3, 4.7e5, 'soft']];
+// Debt profile, as in the earlier Finance Hub design Shreya preferred (12 Dec): what is drawn, plus the credit limit not
+// yet drawn as the pale fourth segment. Free limit is not debt, so it stays out of "Total outstanding" and its share.
+const BORROW = [['Term loans', 2, 36.5e5, 'navy'], ['Working capital loan', 1, 13.72e5, 'blue'], ['Cash credit line', 1, 14.7e5, 'teal'], ['Free credit limit', 0, 18.3e5, 'soft']];
+const FREE = BORROW.length - 1;
+const lakhL = (n) => `₹${(n / 1e5).toFixed(2)} L`; // compact Lakh where the card is crammed (Shreya, 12 Dec: "we can use L")
+// Donut (Shreya, 12 Dec: "make the tertiary brighter, it's blending; slight gap between with a bit of rounding"):
+// SVG sectors, 3px parallel gaps, corners rounded 2px by a same-colour 4px round-join stroke on each sector.
+// Interaction (Shreya, 12 Dec: "can we also have some interaction here"): the sectors sweep in once, and a tap on a
+// sector or its legend row picks that kind of borrowing: its sector lifts out along its middle, the rest dim, and the
+// figure on the left becomes that amount and its share. Tap it again for the total.
+function donut(parts) {
+  const total = parts.reduce((a, p) => a + p.v, 0); const R = 42, r = 28, half = 3.5; // geometry inset by the 2px rounding stroke
+  const at = (rad, deg) => { const t = ((deg - 90) * Math.PI) / 180; return `${(44 + rad * Math.cos(t)).toFixed(2)} ${(44 + rad * Math.sin(t)).toFixed(2)}`; };
+  let run = 0;
+  return `<svg class="lov-donut" viewBox="0 0 88 88" aria-hidden="true"><mask id="dn-mask" maskUnits="userSpaceOnUse" x="-8" y="-8" width="104" height="104"><circle class="lov-donut__sweep" cx="44" cy="44" r="36" pathLength="100" transform="rotate(-90 44 44)"/></mask><g mask="url(#dn-mask)">${parts.map((p, k) => {
+    const a0 = (run / total) * 360; run += p.v; const a1 = (run / total) * 360; const mid = (((a0 + a1) / 2 - 90) * Math.PI) / 180;
+    const ho = (half / R) * (180 / Math.PI); const hi = (half / r) * (180 / Math.PI); const big = a1 - a0 - 2 * ho > 180 ? 1 : 0;
+    return `<path data-act="debt-sel" data-id="${k}" class="${S.debtSel === k ? 'is-on' : ''}" style="--c:var(--dn-${p.c});--k:${k};--dx:${(3 * Math.cos(mid)).toFixed(2)}px;--dy:${(3 * Math.sin(mid)).toFixed(2)}px" d="M ${at(R, a0 + ho)} A ${R} ${R} 0 ${big} 1 ${at(R, a1 - ho)} L ${at(r, a1 - hi)} A ${r} ${r} 0 ${big} 0 ${at(r, a0 + hi)} Z"/>`; }).join('')}</g></svg>`;
+}
+const debtTotal = () => BORROW.reduce((a, b, i) => (i === FREE ? a : a + b[2]), 0);
+const debtText = (k) => { const t = debtTotal();
+  if (k == null) return ['Total outstanding', lakhL(t)];
+  const [n, c, v] = BORROW[k]; if (k === FREE) return [`${n} · not drawn`, lakhL(v)];
+  return [`${n} (${c}) · ${Math.round((v / t) * 100)}% of debt`, lakhL(v)]; }; // two lines in both states, so nothing jumps
 function borrowCard() {
-  const total = BORROW.reduce((a, b) => a + b[2], 0); let run = 0;
-  const stops = BORROW.map(([, , v, c]) => { const a = (run / total) * 100; run += v; return `var(--dn-${c}) ${a.toFixed(2)}% ${((run / total) * 100).toFixed(2)}%`; }).join(', ');
-  return `<section class="ccard lov-debt">
-    <div class="lov-debt__top"><div class="stack gap-4"><p class="lbl">Total outstanding</p><p class="fig--xl">${lakh(total)}</p></div><span class="lov-donut" style="background:conic-gradient(${stops})" role="img" aria-label="Split of what you owe"></span></div>
-    <ul class="lov-debt__list">${BORROW.map(([n, k, v, c]) => `<li><span class="lov-dot" style="background:var(--dn-${c})"></span><span class="grow">${n} (${k})</span><b>${lakh(v)}</b></li>`).join('')}</ul>
-    ${ui.button({ label: 'View debt profile', variant: 'secondary', size: 'md', block: true, iconRight: 'alt-arrow-right', attrs: { 'data-act': 'home-soon' } })}
+  const sel = S.debtSel ?? null; const [l, f] = debtText(sel);
+  const wait = !S.debtSeen && !reduced && 'IntersectionObserver' in window; // revealed once, when it scrolls into view
+  return `<section class="ccard lov-debt ${sel != null ? 'has-sel' : ''} ${wait ? 'is-waiting' : ''}">
+    <div class="lov-debt__top"><div class="lov-debt__sum" aria-live="polite"><p class="lbl">${l}</p><p class="fig--xl">${f}</p></div>${donut(BORROW.map(([, , v, c]) => ({ v, c })))}</div>
+    <ul class="lov-debt__list">${BORROW.map(([n, k, v, c], i) => `<li><button type="button" class="lov-row" data-act="debt-sel" data-id="${i}" aria-pressed="${sel === i}"><span class="lov-dot" style="background:var(--dn-${c})"></span><span class="grow">${k ? `${n} (${k})` : n}</span><b>${lakhL(v)}</b></button></li>`).join('')}</ul>
+    ${debtAsk()}
   </section>`;
+}
+// AI Mitra inside the card: the one question this data raises (Shreya, 12 Dec: the earlier design's "AI Mitra
+// integration"). It hands the question to AI Mitra; it doesn't answer in place.
+function debtAsk() {
+  const q = `Should I draw my free ${lakhL(BORROW[FREE][2])}?`;
+  return `<button type="button" class="lov-ask" data-act="mitra" aria-label="Ask AI Mitra: ${q}"><img class="lov-ask__mark" src="../../assets/img/ai-mitra.svg" width="24" height="24" alt=""><span class="grow">${q}</span>${icon('alt-arrow-right', 20)}</button>`;
+}
+function debtSel(k) { // update in place so the sweep doesn't replay and the swap can animate
+  S.debtSel = S.debtSel === k ? null : k; const card = app.querySelector('.lov-debt'); if (!card) return;
+  const sel = S.debtSel; card.classList.toggle('has-sel', sel != null);
+  card.querySelectorAll('.lov-donut path').forEach((p) => p.classList.toggle('is-on', +p.dataset.id === sel));
+  card.querySelectorAll('.lov-row').forEach((b) => b.setAttribute('aria-pressed', String(+b.dataset.id === sel)));
+  const sum = card.querySelector('.lov-debt__sum'); const [l, f] = debtText(sel);
+  sum.querySelector('.lbl').textContent = l; sum.querySelector('.fig--xl').textContent = f;
+  if (!reduced) { sum.classList.remove('is-swap'); void sum.offsetWidth; sum.classList.add('is-swap'); }
+}
+// CMR chip (Shreya, 12 Dec): raised off the sky; a gauge, not a ring (a ring "looks like some loader"); minimal and
+// round-edged. Referenced Credit Karma's mini score arc: one continuous half-arc with round caps, filled over a soft
+// track, beside the word that interprets it. CMR-1 to CMR-10, 1 is best: CMR-2 fills 90%. No "/10": "2/10" reads as bad.
+// Copy (Shreya, 12 Dec): "just say CMR-2 and the excellent thing", no "CMR rank" label.
+// Like CRED, the arc and the word share the band's colour: CMR-1 to 3 success, 4 to 6 warning, 7 to 10 error.
+const cmrChip = (rank, word) => `<button type="button" class="lov-cmr lov-cmr--${rank <= 3 ? 'good' : rank <= 6 ? 'mid' : 'low'}" data-act="home-cmr" aria-label="CMR rank ${rank}, ${word}. See details">
+    <svg class="lov-cmr__meter" viewBox="0 0 24 14" aria-hidden="true"><path class="lov-cmr__trk" d="M 3 12 A 9 9 0 0 1 21 12"/><path class="lov-cmr__val" pathLength="100" style="--v:${(11 - rank) * 10}" d="M 3 12 A 9 9 0 0 1 21 12"/></svg><b>CMR-${rank}</b><span class="lov-cmr__word">${word}</span>${icon('alt-arrow-right', 16)}</button>`;
+// Loan application card (Shreya, 12 Dec: "introduce a loan application card on Loan Overview… we had one in the old
+// design; it can lead to tracking all loans"; Playground 7 137:9752). The lead application in its current stage, as on
+// Track, but the card and its one button open Track with every application; no stage CTA, no second link.
+function appsCard() {
+  const lead = S.citi !== 'closed' ? 'citi' : 'sidbi'; const n = 2;
+  let html = lead === 'citi' ? citiCard() : sidbiCard();
+  const cta = `<div class="lcard__cta">${ui.button({ label: 'Track loans', variant: 'secondary', size: 'md', block: true, iconRight: 'alt-arrow-right', attrs: { 'data-act': 'lov-track' } })}</div>`;
+  html = html.replace(`data-act="open-${lead}"`, 'data-act="lov-track"').replace(/aria-label="[^"]*application"/, `aria-label="Your loan applications: ${L[lead].name} and ${n - 1} more. Track loans"`);
+  html = /<div class="lcard__cta">/.test(html) ? html.replace(/<div class="lcard__cta">[\s\S]*?<\/div>\s*<\/article>/, `${cta}\n  </article>`) : html.replace(/<\/article>\s*$/, `${cta}</article>`);
+  return html;
 }
 SCREENS.loans = () => {
   const limit = Math.max(...ALL.map((i) => L[i].upto)); const loading = S.ui === 'loading';
-  const apps = S.trackReady && S.ui === 'default' ? `<div class="section lov-sec">
-      <div class="sub-key__head"><h2 class="section__title">Your loan applications</h2>${ui.button({ label: 'View all 2', variant: 'link', iconRight: 'alt-arrow-right', className: 'btn--link-dark', attrs: { 'data-act': 'home-track' } })}</div>
-      ${citiCard()}</div>` : '';
+  const apps = S.ui === 'default' ? `<div class="section lov-sec"><h2 class="section__title">Your loan applications</h2>${appsCard()}</div>` : '';
   const main = S.ui === 'error' ? errorBlock('your loans') : `
       <div class="lov-hero">
         <p class="lov-hero__lbl">Safe borrowing limit</p>
         <p class="lov-hero__fig">${loading ? sk('180px', 36) : `Up to <span data-count="${limit}" data-fmt="lakh">${lakh(limit)}</span>`}</p>
-        <button type="button" class="lov-cmr" data-act="home-cmr"><span class="lov-cmr__gauge">${icon('round-graph', 16)}</span><b>CMR-2</b>${tag(['Excellent', 'success'])}${icon('alt-arrow-right', 16)}</button>
+        ${cmrChip(2, 'Excellent')}
       </div>
       <div class="picks home-picks">${loading ? subCardSk() + subCardSk() : ALL.map(homeLoanCard).join('')}</div>
       <div class="section">${btn(`See all ${ALL.length} loans`, 'to-offers', { block: true, iconRight: 'alt-arrow-right' })}</div>
       ${apps}
-      <div class="section lov-sec"><h2 class="section__title">Your borrowing</h2>${borrowCard()}</div>
+      <div class="section lov-sec"><div class="sub-key__head"><h2 class="section__title">Debt profile</h2>${ui.button({ label: 'View all', variant: 'link', iconRight: 'alt-arrow-right', className: 'btn--link-dark', attrs: { 'data-act': 'home-soon' } })}</div>${borrowCard()}</div>
       <div class="section lov-sec"><div class="home-help"><div class="home-help__txt"><h3>Need help?<br>We’re here for you</h3>${btn('Request a call', 'help', { size: 'sm', iconLeft: 'phone' })}</div><img class="home-help__art" src="img/home/help.png" alt=""></div></div>
       ${trust()}`;
   return `
@@ -1064,7 +1146,8 @@ SCREENS.loans = () => {
 /* Home behaviour (from the old prototype): carousel dots + parallax, count-up per slide, stack cycle, nudge, mouse drag */
 function homeAfter(fresh) {
   const track = app.querySelector('.htrack'); if (!track) return;
-  const slides = [...track.children]; const dots = [...app.querySelectorAll('.hdots__dot')];
+  const panes = [...track.children]; const slides = panes.filter((p) => !p.classList.contains('is-copy')); const n = slides.length;
+  const dots = [...app.querySelectorAll('.hdots__dot')];
   const count = (k, delay = 0) => {
     const el = slides[k]?.querySelector('[data-fig]'); if (!el || S.homeCounted.has(k) || S.ui !== 'default') return;
     S.homeCounted.add(k); if (reduced) return;
@@ -1076,16 +1159,22 @@ function homeAfter(fresh) {
   // the finger, so slides cross-fade instead of sliding as flat panels. Work is batched to one update per frame.
   let raf = 0;
   const paint = () => {
-    raf = 0; const w = track.clientWidth || 1; const x = track.scrollLeft / w;
-    slides.forEach((sl, k) => { const p = k - x; sl.style.setProperty('--p', p.toFixed(3)); sl.style.setProperty('--ap', Math.min(1, Math.abs(p)).toFixed(3)); });
-    dots.forEach((d, k) => { const f = Math.max(0, 1 - Math.abs(x - k)); d.style.width = `${(6 + 14 * f).toFixed(1)}px`; d.style.setProperty('--f', f.toFixed(3)); });
-    const i = Math.max(0, Math.min(slides.length - 1, Math.round(x)));
+    raf = 0; const w = track.clientWidth || 1; const vx = track.scrollLeft / w; // visual position, copies included
+    panes.forEach((sl, k) => { const p = k - vx; sl.style.setProperty('--p', p.toFixed(3)); sl.style.setProperty('--ap', Math.min(1, Math.abs(p)).toFixed(3)); });
+    const x = (((vx - 1) % n) + n) % n; // the real slide position, wrapping round
+    dots.forEach((d, k) => { const dist = Math.min(Math.abs(x - k), n - Math.abs(x - k)); const f = Math.max(0, 1 - dist); d.style.width = `${(6 + 14 * f).toFixed(1)}px`; d.style.setProperty('--f', f.toFixed(3)); });
+    const i = Math.round(x) % n;
     if (i !== S.homeSlide) { S.homeSlide = i; dots.forEach((d, k) => d.setAttribute('aria-selected', String(k === i))); count(i); restartAuto(); }
   };
   const onScroll = () => { if (!raf) raf = requestAnimationFrame(paint); };
-  track.scrollLeft = S.homeSlide * track.clientWidth; paint();
-  track.addEventListener('scroll', onScroll, { passive: true });
-  track.addEventListener('scrollend', paint, { passive: true }); // settle exactly on the snapped slide
+  track.scrollLeft = (S.homeSlide + 1) * track.clientWidth; paint();
+  // Settled on a copy: jump to the real slide it shows. scrollend where supported, a short quiet timer otherwise.
+  let quiet = 0;
+  const settle = () => { if (track.dataset.gliding) return; const w = track.clientWidth || 1; const v = Math.round(track.scrollLeft / w);
+    if (v === 0 || v === n + 1) { track.style.scrollSnapType = 'none'; track.scrollLeft = (v === 0 ? n : 1) * w; void track.offsetWidth; track.style.scrollSnapType = ''; }
+    paint(); };
+  track.addEventListener('scroll', () => { onScroll(); clearTimeout(quiet); quiet = setTimeout(settle, 140); }, { passive: true });
+  track.addEventListener('scrollend', settle, { passive: true });
   dragScroll(track); app.querySelectorAll('.picks').forEach(dragScroll);
   count(S.homeSlide, fresh ? 300 : 0);
   if (!S.homeEntered) later(() => { S.homeEntered = true; app.querySelector('.home')?.classList.remove('is-entering'); }, 2600);
@@ -1098,7 +1187,7 @@ function homeAfter(fresh) {
     autoT = setTimeout(function next() {
       if (S.route !== 'home' || !app.contains(track)) return;
       if (autoHeld || document.hidden || S.sheet) { autoT = setTimeout(next, 600); return; }
-      homeGlide((S.homeSlide + 1) % slides.length);
+      homeGlide(S.homeSlide + 2); // the next visual pane: always forward, onto the copy after the last
     }, AUTO_MS);
     timers.push(autoT);
   }
@@ -1111,7 +1200,7 @@ function homeAfter(fresh) {
   if (!reduced) {
     const tick = () => {
       if (held || document.hidden || S.route !== 'home' || S.sheet) return later(tick, 3200);
-      const k = S.homeSlide; const key = ['loans', 'subsidies'][k]; const box = app.querySelectorAll('.hstack')[k]; if (!box) return;
+      const k = S.homeSlide; const key = ['loans', 'subsidies'][k]; const box = slides[k]?.querySelector('.hstack'); if (!box) return;
       const items = [...box.children]; const order = S.homeStack[key] || items.map((_, j) => j);
       const leaving = items[order[0]]; leaving.dataset.pos = 'leave'; order.push(order.shift()); S.homeStack[key] = order;
       items[order[0]].dataset.pos = 'front';
@@ -1135,14 +1224,17 @@ function homeAfter(fresh) {
       setTimeout(() => { if (Date.now() >= S.homeNudgeUntil) hideNudge(); }, 4220); }, 2000);
   }
 }
-function homeGlide(i) { // tween with ease-in-out rather than the browser's abrupt smooth scroll
-  const t = app.querySelector('.htrack'); if (!t) return; const to = i * t.clientWidth; const from = t.scrollLeft;
-  if (reduced || from === to) { t.scrollLeft = to; return; }
-  t.style.scrollSnapType = 'none'; const t0 = performance.now(); const dur = 720;
+function homeGlide(v) { // tween to visual pane v (copies at 0 and n+1) with ease-in-out, then settle off a copy
+  const t = app.querySelector('.htrack'); if (!t) return; const w = t.clientWidth; const n = t.querySelectorAll('.hslide:not(.is-copy)').length;
+  const to = v * w; const from = t.scrollLeft;
+  const land = () => { delete t.dataset.gliding; t.style.scrollSnapType = 'none'; if (v === 0 || v === n + 1) t.scrollLeft = (v === 0 ? n : 1) * w; void t.offsetWidth; t.style.scrollSnapType = ''; t.dispatchEvent(new Event('scroll')); };
+  if (reduced || from === to) { t.scrollLeft = to; land(); return; }
+  t.dataset.gliding = '1'; t.style.scrollSnapType = 'none'; const t0 = performance.now(); const dur = 720;
   const step = (now) => { const q = Math.min(1, (now - t0) / dur); const e = q < 0.5 ? 4 * q * q * q : 1 - (-2 * q + 2) ** 3 / 2; t.scrollLeft = from + (to - from) * e;
-    if (q < 1) requestAnimationFrame(step); else t.style.scrollSnapType = ''; };
+    if (q < 1) requestAnimationFrame(step); else land(); };
   requestAnimationFrame(step);
 }
+const homeDot = (k) => { const n = app.querySelectorAll('.htrack .hslide:not(.is-copy)').length; homeGlide(S.homeSlide + 1 + ((k - S.homeSlide + n) % n)); }; // forward to the dot's slide
 function dragScroll(el) { // drag rails with a mouse when presenting on a laptop; a drag doesn't count as a tap
   if (el.dataset.drag) return; el.dataset.drag = '1';
   let down = false; let sx = 0; let sl = 0; let moved = false;
@@ -1159,7 +1251,10 @@ function render(resetTimers = true) {
   const still = !resetTimers && prevRoute === S.route;
   const scroll = still && app.querySelector('.body')?.scrollTop;
   let html = desk ? desk.screen(S.route) : SCREENS[S.route]();
+  const kind = still ? null : moveKind; moveKind = null;
   if (still) html = html.replace('class="screen', 'class="screen is-still');
+  else if (document.documentElement.dataset.vt) html = html.replace('class="screen', 'class="screen is-vt'); // the view transition moves it; no second fade after
+  else if (kind === 'tab') html = html.replace('class="screen', 'class="screen is-tab');
   const t = S.toast ? `<div class="toast-app ${prevToast === S.toast.id ? 'is-still' : ''}" role="status">${itile('check-circle')}<span>${S.toast.text}</span>${S.toast.act ? `<button type="button" data-act="${S.toast.act}">View</button>` : ''}</div>` : '';
   const sh = S.sheet && desk ? desk.overlay(S.sheet) : S.sheet ? `<div class="sheet-scrim ${prevSheet === S.sheet || S.swap ? 'is-still' : ''}" data-act="scrim"><div class="sheet ${S.swap ? 'is-swap' : ''} ${['amount', 'proceed'].includes(S.sheet) ? 'sheet--apply' : ''}" role="dialog" aria-modal="true">${SHEETS[S.sheet]()}</div></div>` : '';
   S.swap = false;
@@ -1182,8 +1277,10 @@ function render(resetTimers = true) {
   countUp();
   if (desk) desk.after(resetTimers);
   else {
+    dockShade();
     if (S.route === 'compare') compareEdges();
     if (S.route === 'subsidies') subAfter();
+    if (S.route === 'loans') debtAfter();
     if (S.route === 'home') homeAfter(resetTimers);
   }
   markJump();
@@ -1222,6 +1319,17 @@ function liftNav(prev, still) {
 /* Subsidies micro-interactions: the hero figure counts up once per visit (from half, in Crore, so the unit never
    jumps), and the two illustrated cards rise in once as they scroll into view. Nothing moves under reduced motion. */
 let subIO = null;
+// Debt profile reveal (Shreya, 12 Dec: "a microinteraction when it appears while scrolling"): once the chart is fully in
+// view, the donut sweeps in clockwise with a small turn and the total counts up beside it. Once per visit; never on re-render.
+let debtIO = null;
+function debtAfter() {
+  debtIO?.disconnect(); const card = app.querySelector('.lov-debt.is-waiting'); const body = app.querySelector('.body'); if (!card || !body) return;
+  debtIO = new IntersectionObserver(([en]) => { if (!en.isIntersecting) return; debtIO.disconnect(); S.debtSeen = true; card.classList.replace('is-waiting', 'is-in');
+    const fig = card.querySelector('.lov-debt__sum .fig--xl'); const to = debtTotal(); const t0 = performance.now(); const dur = 900;
+    const step = (t) => { if (S.debtSel != null || !fig.isConnected) return; const p = Math.min(1, (t - t0) / dur); fig.textContent = lakhL(to * (0.6 + 0.4 * (1 - (1 - p) ** 3))); if (p < 1) requestAnimationFrame(step); else fig.textContent = lakhL(to); };
+    requestAnimationFrame(step); }, { root: body, threshold: 1 });
+  debtIO.observe(card.querySelector('.lov-debt__top'));
+}
 function subAfter() {
   const fig = app.querySelector('[data-crore]');
   if (fig && !S.subCounted && S.ui === 'default') {
@@ -1301,6 +1409,11 @@ function comparePeek() {
 }
 
 // Sky fades to white as a listing scrolls (Shreya, 11 Dec).
+// Sticky sheet dock (Shreya, 12 Dec: "Talk to an expert should be a sticky footer"): a hairline over it only while
+// content is scrolled under it, so a short sheet reads as one piece.
+function dockShade() { const sh = app.querySelector('.sheet'); if (!sh || !sh.querySelector('.sheet__dock')) return;
+  const set = () => sh.classList.toggle('is-under', sh.scrollTop + sh.clientHeight < sh.scrollHeight - 2);
+  set(); sh.addEventListener('scroll', set, { passive: true }); }
 function fadeSky(body) { const sky = body?.parentElement?.querySelector(':scope > .skytop'); if (sky) sky.style.setProperty('--fade', Math.max(0, 1 - body.scrollTop / 260).toFixed(3)); }
 app.addEventListener('scroll', (e) => { if (e.target.classList?.contains('body')) fadeSky(e.target); }, { capture: true, passive: true });
 
@@ -1373,19 +1486,24 @@ app.addEventListener('click', (e) => {
     case 'withdraw': S.withdrawWho = id; openSheet('withdraw'); break;
     case 'confirm-withdraw': closeSheet(() => toast('Withdraw isn’t part of this demo, so nothing changed')); break;
     case 'help': toast('Calling an OPL expert is outside this prototype'); break;
-    case 'home-loans': go('loans'); break;
+    case 'home-loans': if (!S.trackReady) PRESETS.track(); go('loans'); break; // the overview shows applications in progress (as home's Track loans assumes)
+    case 'lov-track': go('track'); break;
     case 'home-subsidies': S.subCounted = false; S.subSeen = new Set(); go('subsidies'); break;
     case 'home-loan': go('offers'); break;
     case 'home-track': PRESETS.track(); go('track'); break;
     case 'home-cmr': toast('The CMR score sheet comes in a later build'); break;
     case 'home-soon': toast('Outside this prototype'); break;
+    case 'debt-sel': debtSel(+id); break;
     case 'home-retry': S.ui = 'loading'; render(false); setTimeout(() => { S.ui = 'default'; render(false); }, 900); break;
-    case 'home-dot': homeGlide(+id); break;
+    case 'home-dot': homeDot(+id); break;
     case 'sub-exit': if (stack.includes('home')) back(); else go('home'); break;
     case 'sub-filter': S.subFilter = S.subFilter === id ? null : id; S.subFiltered = true; render(false); S.subFiltered = false; break;
     case 'sub-retry': S.ui = 'loading'; render(false); setTimeout(() => { S.ui = 'default'; render(false); }, 900); break;
     case 'sub-scheme': S.schemeId = id; S.benMore = false; go('sub-detail'); break;
     case 'sub-ben-more': S.benMore = !S.benMore; render(false); break;
+    // Hero art (layers from Playground 7, 337:29599): a tap bounces the cash and clinks the coins, then the float resumes.
+    case 'sub-art': if (reduced) break; el.classList.remove('is-tap'); void el.offsetWidth; el.classList.add('is-tap');
+      el.querySelector('.sart__coins')?.addEventListener('animationend', () => { el.classList.add('is-rest'); el.classList.remove('is-tap'); }, { once: true }); break;
     case 'sub-ben-open': S.benId = id; S.benAct = null; openSheet('subBenefit'); break;
     case 'sub-ben-act': S.benAct = id; render(false); break;
     case 'sub-upto': openSheet('subUpto'); break;

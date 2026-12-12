@@ -9,6 +9,7 @@ const CANVAS = { w: [1024, 1280, 1440].includes(+q.get('w')) ? +q.get('w') : 144
 
 let ctx;
 const D = {}; // desktop screens, keyed by the mobile route name
+const OVERVIEW = ['loans', 'home']; // desktop has no Finance Hub home: both show Loans overview
 
 /* ---------------- Fallback and helpers ---------------- */
 function fallback(route) {
@@ -32,7 +33,7 @@ const NAV = [
 ];
 const section = (route) => (route === 'subsidies' || route.startsWith('sub-') ? 'subsidies' : 'loans');
 function navItem([icn, label, key], cur) {
-  const act = key === 'loans' ? 'data-act="nav" data-to="overview"' : key === 'subsidies' ? 'data-act="home-subsidies"' : 'data-act="home-soon"';
+  const act = key === 'loans' ? 'data-act="nav" data-to="loans"' : key === 'subsidies' ? 'data-act="home-subsidies"' : 'data-act="home-soon"';
   return `<button type="button" class="dsk-nav__item" ${act} ${key && key === cur ? 'aria-current="page"' : ''} title="${label}">${ic(icn)}<span>${label}</span></button>`;
 }
 const sidebar = (route) => `<aside class="dsk-nav" aria-label="Main">
@@ -51,7 +52,7 @@ function searchIndex() {
   const { L, ALL, STATES, CENTRAL } = ctx;
   const schemes = [...(STATES?.Gujarat?.schemes || []), ...(CENTRAL || [])];
   return [
-    ...[['Loans overview', 'widget', 'home'], ['Loan offers', 'banknote-2', 'offers'], ['Compare loans', 'sidebar-minimalistic', 'compare'], ['Applications', 'clipboard-list', 'track'], ['Govt. subsidies', 'hand-stars', 'subsidies']]
+    ...[['Loans overview', 'widget', 'loans'], ['Loan offers', 'banknote-2', 'offers'], ['Compare loans', 'sidebar-minimalistic', 'compare'], ['Applications', 'clipboard-list', 'track'], ['Govt. subsidies', 'hand-stars', 'subsidies']]
       .map(([t, icon, to]) => ({ g: 'Pages', t, icon, to })),
     ...ALL.map((id) => ({ g: 'Lenders', t: L[id].name, sub: `${L[id].type} · from ${L[id].rate.toFixed(2)}%`, img: `img/${L[id].img}`, to: 'offers' })),
     ...schemes.map((x) => ({ g: 'Schemes', t: x.name, sub: x.gov, icon: 'hand-stars', to: 'subsidies' })),
@@ -103,10 +104,10 @@ const topbar = () => `<header class="dsk-top">
     </div>
   </header>`;
 const TABS = [['overview', 'Overview', 'widget'], ['offers', 'Loan offers', 'banknote-2'], ['compare', 'Compare', 'sidebar-minimalistic'], ['track', 'Applications', 'clipboard-list'], ['loans', 'My loans', 'wallet-money']];
-const tabOf = (route) => ({ home: 'overview', offers: 'offers', compare: 'compare' }[route] || (['track', 'citi', 'kfs-doc', 'nesl', 'nesl-handoff', 'confirming', 'sidbi'].includes(route) ? 'track' : null));
+const tabOf = (route) => ({ home: 'overview', loans: 'overview', offers: 'offers', compare: 'compare' }[route] || (['track', 'citi', 'kfs-doc', 'nesl', 'nesl-handoff', 'confirming', 'sidbi'].includes(route) ? 'track' : null));
 const tabs = (route) => ctx.ui.tabs({ label: 'Loans', selected: tabOf(route), items: TABS.map(([id, label, icon]) => ({ id, label, icon })) });
 
-const tray = (route) => ctx.S.compare.size > 0 && ['home', 'offers'].includes(route) && !['loading', 'error'].includes(ctx.S.ui);
+const tray = (route) => ctx.S.compare.size > 0 && ['home', 'loans', 'offers'].includes(route) && !['loading', 'error'].includes(ctx.S.ui);
 // The shell never moves between routes; only the page content crossfades (old desktop rule, kept).
 function page(route, body, { title = section(route) === 'loans' ? 'Loans' : 'Govt. subsidies' } = {}) {
   return `<section class="screen dsk ${ctx.S.dskNav ? 'is-collapsed' : ''}">
@@ -158,7 +159,7 @@ function hero() {
 // Hover on the settled gauge keeps the business's rank lit and steps the rest of the scale back.
 const CMR = { rank: 2, angle: 31.8, label: 'Excellent' }; // needle as drawn in 476:200302, degrees up from rank 1
 let barsSvg = ''; // cmr-bars.svg, inlined so each bar can animate
-fetch('img/desktop/cmr-bars.svg').then((r) => r.text()).then((t) => { barsSvg = t; if (ctx && ctx.S.route === 'home') ctx.render(false); });
+fetch('img/desktop/cmr-bars.svg').then((r) => r.text()).then((t) => { barsSvg = t; if (ctx && OVERVIEW.includes(ctx.S.route)) ctx.render(false); });
 // A narrow pointer: the old equilateral one read as ▼ at rank 2 (31.8°), so it didn't point at the rank.
 const POINTER = '<svg viewBox="0 0 8 11" width="8" height="11" aria-hidden="true"><path d="M4 0L8 11H0Z" fill="currentColor"/></svg>';
 const cmr = () => {
@@ -206,7 +207,7 @@ function matchesSection() {
     : empty ? `<div class="dsk-empty">${ctx.ui.empty({ iconName: 'magnifer', title: S.ui === 'empty' ? 'No loan offers yet' : 'No loans match these filters', body: S.ui === 'empty' ? 'We’ll show offers here once lenders have looked at your business profile.' : 'Try removing a filter to see more lenders.', action: S.ui === 'empty' ? '' : ctx.ui.button({ label: 'Clear filters', variant: 'secondary', size: 'sm', attrs: { 'data-dact': 'cats-clear' } }) })}</div>`
     : ids.slice(0, 3).map((id) => ctx.offerCard(id)).join('');
   return `<section class="dsk-sec" aria-labelledby="dsk-matches-t">
-    <div class="dsk-sec__head"><h2 class="dsk-sec__title" id="dsk-matches-t">Top loan matches<span class="dsk-count dsk-sec__count">${n ? ids.length : ALL.length}</span></h2>${viewAll('View all', 'home-loans')}</div>
+    <div class="dsk-sec__head"><h2 class="dsk-sec__title" id="dsk-matches-t">Top loan matches<span class="dsk-count dsk-sec__count">${n ? ids.length : ALL.length}</span></h2>${viewAll('View all', 'nav', 'data-to="offers"')}</div>
     <div class="dsk-filters">
       <div class="dsk-filters__chips">${CATS.map(([l]) => ctx.ui.chip({ label: l, selected: S.cats.has(l), attrs: { 'data-act': 'cat', 'data-id': l } })).join('')}</div>
       <div class="dsk-filters__menus">
@@ -278,7 +279,7 @@ function mountTrend() {
   show(TODAY);
 }
 const debtSection = () => `<section class="dsk-sec" aria-labelledby="dsk-debt-t">
-    <div class="dsk-sec__head"><h2 class="dsk-sec__title" id="dsk-debt-t">Debt profile</h2>${viewAll('View all', 'nav', 'data-to="loans"')}</div>
+    <div class="dsk-sec__head"><h2 class="dsk-sec__title" id="dsk-debt-t">Debt profile</h2>${viewAll('View all', 'home-soon')}</div>
     <div class="dsk-grid3">${DEBT.map(([v, l, img]) => `<div class="dsk-debt"><div><p class="dsk-debt__fig">${loading() ? ctx.sk('80px', 24) : v}</p><p class="dsk-debt__lbl">${l}</p></div><img class="dsk-debt__art" src="img/desktop/${img}.png" alt=""></div>`).join('')}</div>
     <div class="dsk-grid2">
       <article class="dsk-card dsk-trend">
@@ -287,13 +288,13 @@ const debtSection = () => `<section class="dsk-sec" aria-labelledby="dsk-debt-t"
         ${loading() ? `<div class="dsk-trend__chart">${ctx.sk('100%', 120)}</div>` : trendChart()}
       </article>
       <article class="dsk-card dsk-term">
-        <div class="dsk-term__head"><h3 class="dsk-card__title">Term loans <span class="dsk-count">5</span></h3>${viewAll('View all', 'nav', 'data-to="loans"')}</div>
+        <div class="dsk-term__head"><h3 class="dsk-card__title">Term loans <span class="dsk-count">5</span></h3>${viewAll('View all', 'home-soon')}</div>
         <ul class="dsk-term__list">${TERM.map(([icn, name, due, amt]) => `<li class="dsk-term__row"><span class="dsk-term__icon">${ic(icn, 20)}</span><span class="dsk-term__name"><b>${name}</b><span>${due}</span></span><span class="dsk-term__amt">${loading() ? ctx.sk('72px', 20) : amt}</span></li>`).join('')}</ul>
       </article>
     </div>
   </section>`;
 
-D.home = () => page('home', ctx.S.ui === 'error'
+D.loans = () => page('loans', ctx.S.ui === 'error'
   ? `<div class="state dsk-state"><span class="state__icon state__icon--err">${ic('danger-circle', 28)}</span><h2>Couldn’t load your loans</h2><p>Check your connection and try again.</p>${ctx.ui.button({ label: 'Try again', variant: 'secondary', attrs: { 'data-act': 'home-retry' } })}</div>`
   : `<div class="dsk-row">${hero()}${cmr()}</div>${matchesSection()}${debtSection()}`);
 
@@ -344,13 +345,15 @@ function trapTab(e) { // Tab stays inside an open dialog
   return false;
 }
 
+D.home = () => D.loans(); // mobile's Finance Hub home has no desktop twin
+
 /* ---------------- Desktop-only controls ---------------- */
 function onClick(e) {
   const { S } = ctx;
   const tab = e.target.closest('[data-tab]');
   if (tab) {
     const id = tab.dataset.tab;
-    if (id === 'overview') ctx.go('home');
+    if (id === 'overview') { if (!OVERVIEW.includes(ctx.S.route)) ctx.go('loans'); }
     else if (id === 'offers') ctx.go('offers');
     else if (id === 'track') ctx.go('track');
     else if (id === 'compare') { if (S.compare.size >= 2) { S.picked = new Set(S.compare); ctx.go('compare'); } else ctx.toast('Tick Compare on 2 or 3 loans first'); }
@@ -416,7 +419,7 @@ export function mount(c) {
     overlay: (id) => dialog(id),
     after: () => {
       focusModal();
-      if (ctx.S.route !== 'home') ctx.S.dskGauge = false; // the sweep replays on the next visit to Overview
+      if (!OVERVIEW.includes(ctx.S.route)) ctx.S.dskGauge = false; // the sweep replays on the next visit to Overview
       else { mountGauge(); mountTrend(); }
       ctx.app.querySelector('.dsk-pop')?.querySelector('button, input')?.focus({ preventScroll: true });
       const main = ctx.app.querySelector('.dsk-main'); main?.querySelector('.dsk-top')?.classList.toggle('is-stuck', main.scrollTop > 4); // kept across re-renders
