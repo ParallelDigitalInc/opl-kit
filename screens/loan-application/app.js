@@ -169,7 +169,7 @@ function fromHash() {
 const status = () => `<div class="status" aria-hidden="true"><span>9:41</span><span class="status__icons"><i></i><i></i><i></i></span></div>`;
 const logo = (id, size = '') => (L[id].img ? `<img class="logo ${size && `logo--${size}`}" src="img/${L[id].img}" alt="">` : ui.avatar({ name: L[id].name, size: 'lg', accent: 'auto' }).replace('class="avatar', `class="logo ${size && `logo--${size}`} avatar`));
 const backBtn = () => `<button type="button" class="hdr__back" data-act="back" aria-label="Back">${icon('arrow-left', 24)}</button>`;
-const hbtn = (name, label, act = 'noop') => `<button type="button" class="hbtn" data-act="${act}" aria-label="${label}">${icon(name, 20)}</button>`;
+const hbtn = (name, label, act = 'noop') => `<button type="button" class="hbtn" data-act="${act}" aria-label="${label}">${icon(name, 18)}</button>`; // 18px in the 40px disc (Shreya, 12 Dec); off the 16/20/24 icon steps by her call
 const help = () => hbtn('headphones-round', 'Talk to an expert', 'help');
 const mitra = (cls = '') => ui.aiMitra().replace('class="ai-mitra"', `class="ai-mitra ${cls}" data-act="mitra"`);
 const btn = (label, act, o = {}) => ui.button({ label, size: 'md', ...o, attrs: { 'data-act': act, ...(o.attrs || {}) } });
