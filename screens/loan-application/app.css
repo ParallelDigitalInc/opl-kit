@@ -579,8 +579,8 @@ img.logo { background: var(--colorScheme-surface); outline: 1px solid var(--colo
 .sub-ben__n { min-width: 24px; height: 24px; padding: 0 var(--spacing-s8); border-radius: var(--radius-full); display: grid; place-items: center; background: var(--colorScheme-surfaceContainer); color: var(--colorScheme-onSurface); }
 .sub-key { margin-top: 56px; gap: 0; }
 .sub-key__head { display: flex; align-items: center; justify-content: space-between; }
-.sub .btn--link-dark { color: var(--colorScheme-secondary); } /* View all in the dark secondary, not the blue link (Shreya, 11 Dec) */
-.sub .btn--link-dark .icon { color: var(--colorScheme-secondary); }
+.sub .btn--link-dark, .lov .btn--link-dark { color: var(--colorScheme-secondary); } /* View all in the dark secondary, not the blue link (Shreya, 11 Dec) */
+.sub .btn--link-dark .icon, .lov .btn--link-dark .icon { color: var(--colorScheme-secondary); }
 .sub-key__loc { display: flex; align-items: center; gap: var(--spacing-s6); margin-top: var(--spacing-s4); font: var(--textTheme-bodyMedium); font-weight: 400; color: var(--colorScheme-onSurfaceVariant); } /* one quiet line, no filter row (Shreya, 11 Dec) */
 .sub-key__loc > .icon { flex: none; color: var(--colorScheme-onSurfaceVariant); }
 .sub-key__state { font-weight: 500; color: var(--colorScheme-onSurface); text-decoration: underline; text-decoration-color: var(--colorScheme-outline); text-underline-offset: 3px; } /* tappable to change the state; quiet, not a blue link */
@@ -929,13 +929,13 @@ img.logo { background: var(--colorScheme-surface); outline: 1px solid var(--colo
 .lov-sec { margin-top: var(--spacing-s40); }
 .lov .trust { margin-top: var(--spacing-s40); }
 .lov-debt { --dn-navy: var(--colorScheme-secondary); --dn-blue: var(--colorScheme-primary); --dn-teal: var(--palette-teal500); /* chart series: the tertiary role (#165550) blended into navy and the DS has no data-viz role yet, so this one series uses teal 500 (Shreya, 12 Dec) */ --dn-soft: var(--colorScheme-inversePrimary); gap: var(--spacing-s20); }
-.lov-debt__top { display: flex; align-items: flex-start; justify-content: space-between; gap: var(--spacing-s16); } /* top-aligned with the donut (Shreya, 12 Dec: "fix how total outstanding aligns") */
-.lov-debt__sum { display: flex; flex-direction: column; gap: var(--spacing-s4); min-width: 0; padding-top: var(--spacing-s4); }
+.lov-debt__top { display: flex; align-items: center; justify-content: space-between; gap: var(--spacing-s16); } /* donut sized to the total block and centred on it, so no gap opens under the figure (Shreya, 12 Dec: "awkward spacing") */
+.lov-debt__sum { display: flex; flex-direction: column; gap: var(--spacing-s4); min-width: 0; }
 .lov-debt__sum.is-swap > * { animation: debt-swap 260ms var(--motion-ease) both; }
 .lov-debt__sum.is-swap > :nth-child(2) { animation-delay: 30ms; }
 @keyframes debt-swap { from { opacity: 0; transform: translateY(4px); } }
-.lov-debt .fig--xl { font: var(--textTheme-headlineMedium); font-weight: 300; }
-.lov-donut { width: 88px; height: 88px; flex: none; overflow: visible; }
+.lov-debt .fig--xl { font: var(--textTheme-displayMedium); font-weight: 300; } /* the total is the card's hero (earlier design's hierarchy) */
+.lov-donut { width: 72px; height: 72px; flex: none; overflow: visible; }
 .lov-donut path { fill: var(--c); stroke: var(--c); stroke-width: 4; stroke-linejoin: round; cursor: pointer; transform-box: view-box; transform-origin: 44px 44px;
   transition: translate 220ms var(--motion-ease), opacity 220ms var(--motion-ease); animation: dn-in 520ms var(--motion-ease) calc(200ms + var(--k) * 90ms) both; }
 @keyframes dn-in { from { opacity: 0; scale: .82; } }
@@ -1079,3 +1079,16 @@ img.logo { background: var(--colorScheme-surface); outline: 1px solid var(--colo
   margin: calc(-1 * var(--spacing-s12)) calc(-1 * var(--spacing-s20)) calc(-1 * var(--spacing-s24)); padding: var(--spacing-s12) var(--spacing-s20) var(--spacing-s24);
   background: var(--colorScheme-surface); transition: box-shadow var(--motion-base) var(--motion-ease); }
 .sheet.is-under .sheet__dock { box-shadow: 0 -1px 0 var(--colorScheme-outlineVariant); }
+
+/* Debt profile: AI Mitra question in the card (Shreya, 12 Dec). The chip itself is Mitra's glass, kept subtle: the glow
+   that sat in a disc behind the mark spreads from the mark across the chip; sheen on top, white inner hairline. No halo. */
+.lov-ask { position: relative; width: 100%; margin-top: var(--spacing-s4); display: flex; align-items: center; gap: var(--spacing-s12); min-height: 56px; padding: var(--spacing-s8) var(--spacing-s16); border-radius: var(--radius-lg); text-align: left;
+  background: var(--colorScheme-surface); isolation: isolate;
+  backdrop-filter: blur(var(--blur-aiMitra)); -webkit-backdrop-filter: blur(var(--blur-aiMitra));
+  box-shadow: inset 0 0 0 1px var(--colorScheme-surface), 0 0 0 1px var(--colorScheme-primaryContainer), var(--shadow-chip);
+  font: var(--textTheme-bodyMedium); font-weight: 500; color: var(--colorScheme-onSurface); transition: transform 160ms var(--motion-ease); }
+.lov-ask::before { content: ""; position: absolute; inset: 0; z-index: -1; border-radius: inherit; pointer-events: none; opacity: .45; /* Mitra's own glow token, centred on the mark, at under half strength (Shreya, 12 Dec: "too dark") */
+  background: var(--gradients-glassSheen), var(--gradients-aiGlow); background-size: 100% 100%, 180% 260%; background-position: 0 0, 100% 50%; background-repeat: no-repeat; }
+.lov-ask:active { transform: scale(.98); }
+.lov-ask__mark { width: 24px; height: 24px; flex: none; }
+.lov-ask .icon { color: var(--colorScheme-onSurfaceVariant); }
