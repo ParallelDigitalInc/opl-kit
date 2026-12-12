@@ -1023,11 +1023,15 @@ function borrowCard() {
     ${ui.button({ label: 'View debt profile', variant: 'secondary', size: 'md', block: true, iconRight: 'alt-arrow-right', attrs: { 'data-act': 'home-soon' } })}
   </section>`;
 }
-// CMR chip (Shreya, 12 Dec: "elevated… not just that but the look and feel"): a rank badge, not a bare row. The ring
-// fills by rank (CMR-1 to CMR-10, 1 is best, so CMR-2 fills 9 of 10) and draws itself once; the rank sits inside it.
-const cmrChip = (rank, word) => { const c = 2 * Math.PI * 15; const fill = (11 - rank) / 10;
+// CMR chip (Shreya, 12 Dec: "elevated… not just that but the look and feel"; a ring "looks like some loader"): a score
+// meter, the shape people know from credit scores. Ten segments on a half circle, filled by rank (CMR-1 to CMR-10, 1 is
+// best, so CMR-2 fills 9), the rank under the arc. The segments fill once, grey to green, left to right; nothing spins.
+const cmrChip = (rank, word) => { const cx = 24, cy = 24, r = 18; const on = 11 - rank;
+  const pt = (deg) => [cx + r * Math.cos((deg * Math.PI) / 180), cy + r * Math.sin((deg * Math.PI) / 180)].map((v) => v.toFixed(2)).join(' ');
+  const segs = Array.from({ length: 10 }, (_, k) => { const a = 180 + k * 18 + 1.6; const b = a + 14.8;
+    return `<path class="${k < on ? 'is-on' : ''}" style="--k:${k}" d="M ${pt(a)} A ${r} ${r} 0 0 1 ${pt(b)}"/>`; }).join('');
   return `<button type="button" class="lov-cmr" data-act="home-cmr" aria-label="CMR rank ${rank}, ${word}. See details">
-    <span class="lov-cmr__ring" aria-hidden="true"><svg viewBox="0 0 36 36"><circle class="lov-cmr__trk" cx="18" cy="18" r="15"/><circle class="lov-cmr__val" cx="18" cy="18" r="15" style="--c:${c.toFixed(2)};--off:${(c * (1 - fill)).toFixed(2)}"/></svg><b>${rank}</b></span>
+    <span class="lov-cmr__meter" aria-hidden="true"><svg viewBox="0 0 48 28">${segs}</svg><b>${rank}</b></span>
     <span class="lov-cmr__txt"><span class="lov-cmr__lbl">CMR rank</span><span class="lov-cmr__word">${word}</span></span>
     <span class="lov-cmr__go" aria-hidden="true">${icon('alt-arrow-right', 16)}</span></button>`; };
 SCREENS.loans = () => {

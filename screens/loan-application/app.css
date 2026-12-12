@@ -874,21 +874,20 @@ img.logo { background: var(--colorScheme-surface); outline: 1px solid var(--colo
 .lov-hero__lbl { font: var(--textTheme-titleMedium); font-weight: 400; color: var(--colorScheme-onSurfaceVariant); }
 .lov-hero__fig { font: var(--textTheme-displaySmall); font-weight: 300; color: var(--colorScheme-onSurface); }
 /* CMR chip: a raised rank badge on the sky (Shreya, 12 Dec: "elevated a bit… not just that but the look and feel").
-   Ring gauge with the rank inside, two-line label, chevron in a soft disc; level3 over a hairline; the arc draws once. */
+   A score meter (ten segments on a half circle, rank under the arc; a ring read as a loader), two-line label, chevron in a soft disc; level3 over a hairline. */
 .lov-cmr { margin-top: var(--spacing-s16); display: inline-flex; align-items: center; gap: var(--spacing-s10); padding: var(--spacing-s6) var(--spacing-s8) var(--spacing-s6) var(--spacing-s6); border-radius: var(--radius-full); background: var(--colorScheme-surface); box-shadow: inset 0 0 0 1px var(--colorScheme-outlineVariant), var(--elevation-level3); text-align: left; transition: transform var(--motion-fast) var(--motion-ease); }
 .lov-cmr:active { transform: scale(.97); }
-.lov-cmr__ring { position: relative; width: 40px; height: 40px; flex: none; display: grid; place-items: center; border-radius: var(--radius-full); background: var(--appColors-successContainer); }
-.lov-cmr__ring svg { position: absolute; inset: 0; width: 100%; height: 100%; transform: rotate(-90deg); }
-.lov-cmr__ring circle { fill: none; stroke-width: 3; stroke-linecap: round; }
-.lov-cmr__trk { stroke: var(--colorScheme-surface); }
-.lov-cmr__val { stroke: var(--appColors-success); stroke-dasharray: var(--c); stroke-dashoffset: var(--off); animation: cmr-draw 900ms var(--motion-ease) 300ms both; }
-@keyframes cmr-draw { from { stroke-dashoffset: var(--c); } }
-.lov-cmr__ring b { position: relative; font: var(--textTheme-titleLarge); font-weight: 300; color: var(--appColors-success); }
+.lov-cmr__meter { position: relative; width: 48px; height: 32px; flex: none; }
+.lov-cmr__meter svg { position: absolute; left: 0; top: 0; width: 48px; height: 28px; overflow: visible; }
+.lov-cmr__meter path { fill: none; stroke-width: 5; stroke: var(--colorScheme-surfaceContainerHigh); }
+.lov-cmr__meter path.is-on { stroke: var(--appColors-success); animation: cmr-seg 260ms var(--motion-ease) calc(300ms + var(--k) * 45ms) both; }
+@keyframes cmr-seg { from { stroke: var(--colorScheme-surfaceContainerHigh); } }
+.lov-cmr__meter b { position: absolute; left: 0; right: 0; bottom: 0; text-align: center; font: var(--textTheme-titleLarge); font-weight: 300; line-height: 18px; color: var(--colorScheme-onSurface); }
 .lov-cmr__txt { display: flex; flex-direction: column; }
 .lov-cmr__lbl { font: var(--textTheme-bodySmall); font-weight: 400; color: var(--colorScheme-onSurfaceVariant); }
 .lov-cmr__word { font: var(--textTheme-labelLarge); font-weight: 500; color: var(--colorScheme-onSurface); }
 .lov-cmr__go { margin-left: var(--spacing-s6); width: 28px; height: 28px; flex: none; display: grid; place-items: center; border-radius: var(--radius-full); background: var(--colorScheme-surfaceContainerLow); color: var(--colorScheme-onSurfaceVariant); }
-@media (prefers-reduced-motion: reduce) { .lov-cmr__val { animation: none; } }
+@media (prefers-reduced-motion: reduce) { .lov-cmr__meter path.is-on { animation: none; } }
 .lov .home-picks { padding-top: var(--spacing-s24); }
 .lov-sec { margin-top: var(--spacing-s40); }
 .lov .trust { margin-top: var(--spacing-s40); }
