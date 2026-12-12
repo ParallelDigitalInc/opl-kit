@@ -890,7 +890,7 @@ img.logo { background: var(--colorScheme-surface); outline: 1px solid var(--colo
 
 /* ---------------- Scheme detail (12 Dec, team frame 594:9847 · cloud cover), measured from the frame ----------------
    Sky 389 (white by 249), top bar 104 (white 40 circles at y55, name at x68), hero 324 (podium at y128, label y272, figure 40/48, button y364),
-   sections 24 apart with 20/28 titles and a 24 count pill, tiles r20 (p16/12/16/16, gap 12, 24 icons), documents card
+   sections 24 apart with 18/24 section titles (the role, over the frame's 20) and a 24 count pill, tiles r20 (p16/12/16/16, gap 12, 24 icons), documents card
    p16 with hairlines under the text only, link tiles r20 with 44 icon discs, disclaimer p8/24, bar p12/20/34. */
 .sdet .skytop { height: 389px; background-size: 100% 249px; background-repeat: no-repeat; background-color: var(--colorScheme-surface); } /* Sky 390×389, its gradient reaching white at 249 (frame, 12 Dec): the period card sits on white */
 .sdet .cloud--l { left: -152px; top: 142px; width: 292px; height: 126px; }
@@ -906,7 +906,7 @@ img.logo { background: var(--colorScheme-surface); outline: 1px solid var(--colo
 .sdet__fig { font: var(--textTheme-displayLarge); font-weight: 300; color: var(--colorScheme-onSurface); }
 .sdet__hero > .btn { align-self: stretch; margin-top: var(--spacing-s20); }
 .sdet .sdet__sec { margin-top: 0; padding-top: var(--spacing-s24); gap: var(--spacing-s16); }
-.sdet__h { display: flex; align-items: center; gap: var(--spacing-s8); font: var(--textTheme-headlineMedium); font-weight: 300; color: var(--colorScheme-onSurface); }
+.sdet__h { display: flex; align-items: center; gap: var(--spacing-s8); font: var(--textTheme-headlineSmall); font-weight: 300; color: var(--colorScheme-onSurface); } /* section title role, 18 Light (DESIGN.md §2; Shreya, 12 Dec: "bigger than they should be"), not the frame's 20 */
 .sdet__n { display: inline-grid; place-items: center; min-width: 24px; height: 24px; padding: 0 var(--spacing-s8); border-radius: var(--radius-full); background: var(--colorScheme-surfaceContainer); font: var(--textTheme-bodySmall); font-weight: 500; color: var(--colorScheme-onSurfaceVariant); }
 .speriod { display: flex; align-items: center; gap: var(--spacing-s12); padding: var(--spacing-s16); border-radius: var(--radius-card); background: var(--colorScheme-surfaceContainerLow); }
 .speriod__ic { flex: none; width: 40px; height: 40px; border-radius: var(--radius-full); display: grid; place-items: center; background: var(--colorScheme-surface); color: var(--colorScheme-onSurface); }
