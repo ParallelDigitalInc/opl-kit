@@ -1,4 +1,5 @@
 /* Finance Hub · desktop view (?view=desktop). Numbers: DESKTOP-SPEC.md, measured from Figma 240:206743 (12 Dec).
+   Corners: 20 at most (Shreya, 12 Dec); a child inside a padded parent uses the parent's radius minus the padding.
    Everything is scoped to the desktop canvas, so the mobile view is untouched. Kit tokens only (tools/lint.mjs).
    Rulings carried from mobile: two weights (Stack Sans Light, Manrope Regular/Medium), cards r20 + hairline + level1
    (hover level2), sky always with clouds, no hairline grids inside figure panels, View all in navy secondary. */
@@ -64,7 +65,7 @@
 .dsk-pal__field input::placeholder { color: var(--appColors-onSurfaceSubtle); }
 .dsk-pal__list { flex: 1 1 auto; overflow-y: auto; padding: var(--spacing-s8); scrollbar-width: thin; }
 .dsk-pal__group { padding: var(--spacing-s8) var(--spacing-s12) var(--spacing-s4); font: var(--textTheme-bodySmall); font-weight: 500; color: var(--appColors-onSurfaceSubtle); }
-.dsk-pal__row { width: 100%; display: flex; align-items: center; gap: var(--spacing-s12); min-height: 44px; padding: var(--spacing-s6) var(--spacing-s12); border-radius: var(--radius-sm); text-align: left; color: var(--colorScheme-onSurface); }
+.dsk-pal__row { width: 100%; display: flex; align-items: center; gap: var(--spacing-s12); min-height: 44px; padding: var(--spacing-s6) var(--spacing-s12); border-radius: var(--radius-md); text-align: left; color: var(--colorScheme-onSurface); }
 .dsk-pal__row[aria-selected="true"] { background: var(--colorScheme-surfaceContainerLow); }
 .dsk-pal__row:hover { background: var(--colorScheme-surfaceContainerLow); }
 .dsk-pal__icon { flex: none; width: 32px; height: 32px; display: grid; place-items: center; border-radius: var(--radius-full); background: var(--colorScheme-surfaceContainer); color: var(--colorScheme-onSurfaceVariant); }
@@ -102,7 +103,7 @@
 
 /* Hero (Shreya's fix, Figma 321:23726): full-strength sky, padding 8, two small colour-dodge clouds; a solid white panel
    (level1, radius 12) holds three facts split by outlineSubtle hairlines, then the AI row */
-.dsk-hero { position: relative; isolation: isolate; overflow: hidden; container: dsk-hero / inline-size; display: flex; flex-direction: column; padding: var(--spacing-s8); border-radius: var(--radius-xxl); background: linear-gradient(color-mix(in srgb, var(--colorScheme-surface) 35%, transparent), color-mix(in srgb, var(--colorScheme-surface) 35%, transparent)), var(--gradients-skyHero); background-size: 100% 100%, 100% 211%; } /* lighter (Shreya, 12 Dec) */
+.dsk-hero { position: relative; isolation: isolate; overflow: hidden; container: dsk-hero / inline-size; display: flex; flex-direction: column; padding: var(--spacing-s8); border-radius: var(--radius-card); background: linear-gradient(color-mix(in srgb, var(--colorScheme-surface) 35%, transparent), color-mix(in srgb, var(--colorScheme-surface) 35%, transparent)), var(--gradients-skyHero); background-size: 100% 100%, 100% 211%; } /* lighter (Shreya, 12 Dec) */
 /* The clouds move together as one layer, left to right, in a seamless loop (Shreya, 12 Dec): the layer holds the Figma
    pair twice, one panel-width apart, and slides by one panel-width, so a cloud leaving on the right is already
    coming in on the left. */
@@ -278,7 +279,7 @@
 /* Compare tray and toast: bottom of the main panel, never over the sidebar */
 .dsk-tray { position: absolute; left: var(--dsk-nav); right: 0; bottom: var(--spacing-s24); z-index: 9; display: flex; justify-content: center; pointer-events: none; }
 .dsk-tray > .ctray { width: 560px; pointer-events: auto; }
-.dsk-tray .ctray { position: relative; inset: auto; }
+.dsk-tray .ctray { position: relative; inset: auto; border-radius: var(--radius-card); }
 .device--desktop .toast-app { left: auto; right: var(--spacing-s32); bottom: var(--spacing-s32); width: 400px; }
 
 /* ---------- Fallback: a route with no desktop screen yet ---------- */
@@ -293,7 +294,7 @@
 
 /* ---------- Interim modal: mobile sheet content, centred, until each sheet is translated ---------- */
 [data-view="desktop"] .dsk-scrim { display: grid; place-items: center; }
-[data-view="desktop"] .dsk-modal { position: relative; inset: auto; width: 560px; max-height: calc(100% - 96px); border-radius: var(--radius-xxl); overflow: auto; }
+[data-view="desktop"] .dsk-modal { position: relative; inset: auto; width: 560px; max-height: calc(100% - 96px); border-radius: var(--radius-card); overflow: auto; }
 
 @media (prefers-reduced-motion: reduce) { .dsk-page, .dsk-pop, .dsk-hero__drift, .dsk-pal, .dsk-pal-scrim { animation: none; } .dsk-gauge * { transition: none !important; } }
 @media (max-width: 640px) {
