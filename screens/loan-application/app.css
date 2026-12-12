@@ -98,7 +98,7 @@ html[data-vt="back"]::view-transition-new(vt-page) { animation-name: vt-under-ba
 /* Header (Figma: pad 12 16 12 20; back 24 + title 20; 44 icon buttons, hairline + shadow, gap 10) */
 .hdr { display: flex; align-items: center; gap: var(--spacing-s10); padding: var(--spacing-s12) var(--spacing-s16) var(--spacing-s12) var(--spacing-s20); min-height: 68px; position: relative; z-index: 2; flex: none; }
 .hdr__back { display: grid; place-items: center; width: 24px; height: 24px; margin-right: var(--spacing-s2); color: var(--colorScheme-onSurface); border-radius: var(--radius-full); flex: none; }
-.hdr__title { flex: 1 1 auto; min-width: 0; font: var(--textTheme-headlineMedium); font-weight: 300; color: var(--colorScheme-onSurface); }
+.hdr__title { flex: 1 1 auto; min-width: 0; font: var(--textTheme-headlineSmall); font-weight: 300; color: var(--colorScheme-onSurface); }
 .hdr__lender { flex: 1 1 auto; min-width: 0; display: flex; align-items: center; gap: var(--spacing-s10); }
 .hdr__lender b { display: block; font: var(--textTheme-titleLarge); font-weight: 300; color: var(--colorScheme-onSurface); }
 .hdr__lender span, .hdr__sub { display: block; font: var(--textTheme-bodySmall); font-weight: 400; color: var(--colorScheme-onSurfaceVariant); }

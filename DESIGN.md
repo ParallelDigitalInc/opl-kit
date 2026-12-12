@@ -36,6 +36,7 @@ When two sources disagree, the higher one wins. Flag the conflict in LEARNING.md
 - **Type roles on detail pages (Shreya, 11 Dec: "font size looks massive… we should define it properly").**
   - Page section title: `titleLarge` 16 Light (Stack Sans). Was 18; Shreya, 12 Dec: "still quite huge… yes, everywhere".
   - Card title: `titleLarge` 16 Light.
+  - Page header title: `headlineSmall` 18 Light (was 20; Shreya, 12 Dec: "18 everywhere"). Lender and scheme headers (logo or long name) and the compact document header stay `titleLarge` 16 Light.
   - Collapsible row title (accordion header): `bodyMedium` 14 Medium in a 48px row, never `titleMedium` 16.
   - Row text: `bodyMedium` 14 Regular.
   - Labels: `bodySmall` 12 Medium, onSurfaceVariant.
