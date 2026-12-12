@@ -1119,7 +1119,7 @@ img.logo { background: var(--colorScheme-surface); outline: 1px solid var(--colo
 .efields { display: grid; grid-template-columns: 1fr 1fr; gap: var(--spacing-s16) var(--spacing-s12); }
 .efields > .field { grid-column: 1 / -1; }
 .efields > .efield--half { grid-column: auto; }
-.efield__pre { flex: none; font: var(--textTheme-bodyLarge); font-weight: 400; color: var(--colorScheme-onSurfaceVariant); }
+.efield__pre { flex: none; font: var(--textTheme-bodyMedium); font-weight: 400; color: var(--colorScheme-onSurfaceVariant); }
 .efield__suf { flex: none; font: var(--textTheme-bodyMedium); font-weight: 400; color: var(--colorScheme-onSurfaceVariant); white-space: nowrap; }
 .sheet .efields + .sheet__dock { margin-top: var(--spacing-s8); }
 
@@ -1204,3 +1204,20 @@ img.logo { background: var(--colorScheme-surface); outline: 1px solid var(--colo
 @keyframes pile-lift { to { opacity: 0; transform: translateY(-28px) scale(.96); } }
 @keyframes pile-settle { 30% { transform: scale(1.05, .9); } 62% { transform: translateY(-4px); } 100% { transform: none; } }
 @media (prefers-reduced-motion: reduce) { .amt-pile__b, .amt-pile__c, .amt-pile__pod { animation: none !important; } }
+
+/* Estimate sheet header (13 Dec, Shreya: "better positioning for title and stepper… stepper can be subtler"): one row of
+   back, two short segments and close, the question under it; the step text is for screen readers only. */
+.esh__top { display: flex; align-items: center; justify-content: space-between; margin: calc(-1 * var(--spacing-s4)) calc(-1 * var(--spacing-s8)) 0; touch-action: none; }
+.esh__sp { flex: none; width: 40px; height: 40px; }
+.esh__pg { display: flex; gap: var(--spacing-s4); }
+.esh__pg i { width: 20px; height: 4px; border-radius: var(--radius-full); background: var(--colorScheme-outlineVariant); transition: background var(--motion-base) var(--motion-ease); }
+.esh__pg i.is-on { background: var(--colorScheme-primary); }
+.esh__head { margin-top: 0; }
+/* Drag to full height: a large detent that leaves the status bar clear. */
+.sheet__grab[data-drag] { position: relative; cursor: grab; touch-action: none; }
+.sheet__grab[data-drag]::before { content: ""; position: absolute; inset: calc(-1 * var(--spacing-s12)) -40px; } /* a 28px-tall hit area round the 4px handle */
+.sheet.is-full { height: calc(100% - 44px); max-height: none; }
+.sheet.is-full > .sheet__dock { margin-top: auto; } /* the action stays at the foot of a full sheet */
+.sheet.is-dragging { transition: none; animation: none; }
+/* The phone's general focus ring drew a second box inside text fields; the field's own ring is enough. */
+.device .field__input:focus, .device .field__input:focus-visible { outline: none; box-shadow: none; }

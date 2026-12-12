@@ -138,10 +138,10 @@ function go(route, { sheet = null, replace = false } = {}) {
   move(kind, render);
 }
 function back() { S.route = stack.pop() || 'home'; S.sheet = null; S.back = true; S.toast = null; move('back', render); }
-function openSheet(name) { S.sheet = name; render(false); }
+function openSheet(name) { S.sheet = name; S.sheetFull = false; render(false); }
 function closeSheet(then) {
   const scrim = app.querySelector('.sheet-scrim');
-  const finish = () => { S.sheet = null; render(false); then?.(); };
+  const finish = () => { S.sheet = null; S.sheetFull = false; render(false); then?.(); };
   if (!scrim || reduced) return finish();
   scrim.classList.add('is-closing'); setTimeout(finish, 200);
 }
@@ -998,17 +998,18 @@ function estimate(a, at = 'textile') {
 }
 const TICK = ui.check({}).match(/<svg[\s\S]*<\/svg>/)?.[0] || '';
 SHEETS.subEst = () => { const a = S.estDraft; const st = S.estStep;
-  const head = (backAct) => `<div class="rq"><div class="rq__top">${ui.iconButton({ name: 'alt-arrow-left', label: 'Back', disabled: !backAct, attrs: backAct ? { 'data-act': backAct } : {} })}<span class="rq__n" aria-live="polite">Step ${st + 1} of 2</span>${ui.iconButton({ name: 'close', label: 'Close', attrs: { 'data-act': 'close-sheet' } })}</div>
-    <div class="rq__pg" aria-hidden="true"><i class="is-on"></i><i class="${st ? 'is-on' : ''}"></i></div></div>`;
+  // One quiet row (Stake, Public, ChatGPT): back, two short step segments, close; the question right under it. Step 1
+  // has no back, so nothing greyed out sits there.
+  const head = (backAct) => `<div class="esh__top">${backAct ? ui.iconButton({ name: 'alt-arrow-left', label: 'Back', attrs: { 'data-act': backAct } }) : '<span class="esh__sp" aria-hidden="true"></span>'}<span class="esh__pg" role="img" aria-label="Step ${st + 1} of 2"><i class="is-on"></i><i class="${st ? 'is-on' : ''}"></i></span>${ui.iconButton({ name: 'close', label: 'Close', attrs: { 'data-act': 'close-sheet' } })}</div>`;
   const title = (q, sub) => `<div class="esh__head"><h2 class="sheet__title sheet__title--sm" id="esh-q">${q}</h2>${sub ? `<p>${sub}</p>` : ''}</div>`;
   if (st === 0) { const n = a.ben.length;
-    return `<div class="sheet__grab"></div>${head(null)}${title('Which benefits should we estimate?')}
+    return `<div class="sheet__grab" data-drag></div>${head(null)}${title('Which benefits should we estimate?')}
     <div class="erows" role="group" aria-labelledby="esh-q">${EST_BEN.map((k) => { const b = BEN[k]; return `<label class="check erow"><span class="erow__ic btile__ic--${b.tone}">${icon(b.icon, 20)}</span><span class="erow__txt"><b>${b.title}</b><span>${EST_RULE[k]}</span></span><input type="checkbox" data-est-ben="${k}" ${a.ben.includes(k) ? 'checked' : ''}><span class="check__box">${TICK}</span></label>`; }).join('')}</div>
     <div class="sheet__dock">${btn(estNextLabel(n), 'est-next', { disabled: !n, attrs: { id: 'est-next' } })}</div>`; }
   const need = estNeeds(a); const has = (k) => need.includes(k);
   const fld = (k, label, { pre = '', suf = '', help = '', half = false } = {}) => { const v = a[k]; const val = v == null ? '' : EST_AMT.includes(k) ? digits(v) : String(v);
-    return `<div class="field field--lg ${half ? 'efield--half' : ''}"><label class="field__label" for="est-${k}">${label}</label><div class="field__box">${pre ? `<span class="efield__pre" aria-hidden="true">${pre}</span>` : ''}<input class="field__input" id="est-${k}" data-est="${k}" inputmode="${k === 'rate' ? 'decimal' : 'numeric'}" autocomplete="off" enterkeyhint="next" value="${val}"${help ? ` aria-describedby="est-${k}-h"` : ''}>${pre === '₹' ? `<span class="efield__suf" data-words>${amtWords(v)}</span>` : suf ? `<span class="efield__suf">${suf}</span>` : ''}</div>${help ? `<p class="field__help" id="est-${k}-h">${help}</p>` : ''}</div>`; };
-  return `<div class="sheet__grab"></div>${head('est-back')}${title('Tell us about the project')}
+    return `<div class="field ${half ? 'efield--half' : ''}"><label class="field__label" for="est-${k}">${label}</label><div class="field__box">${pre ? `<span class="efield__pre" aria-hidden="true">${pre}</span>` : ''}<input class="field__input" id="est-${k}" data-est="${k}" inputmode="${k === 'rate' ? 'decimal' : 'numeric'}" autocomplete="off" enterkeyhint="next" value="${val}"${help ? ` aria-describedby="est-${k}-h"` : ''}>${pre === '₹' ? `<span class="efield__suf" data-words>${amtWords(v)}</span>` : suf ? `<span class="efield__suf">${suf}</span>` : ''}</div>${help ? `<p class="field__help" id="est-${k}-h">${help}</p>` : ''}</div>`; };
+  return `<div class="sheet__grab" data-drag></div>${head('est-back')}${title('Tell us about the project')}
     ${need.length ? `<div class="efields">
       ${has('efci') ? fld('efci', 'Building and machinery cost', { pre: '₹', help: 'This is your eFCI. Land isn’t counted.' }) : ''}
       ${has('loan') ? fld('loan', 'Term loan amount', { pre: '₹' }) : ''}
@@ -1062,6 +1063,25 @@ SCREENS['sub-estimate'] = () => { const r = S.estRes || estimate(estDefault()); 
     </div>
     <div class="foot foot--glass foot--row">${btn('Back to scheme', 'back', { variant: 'outline' })}${btn('Talk to an expert', 'help', { iconLeft: 'headphones-round' })}</div>
   </section>`; };
+/* Sheet drag, opt-in with [data-drag] on the grab (Shreya, 13 Dec: "it can be dragged to full screen too"). Pull the
+   handle or the top row up to open the sheet to full height, down to bring it back (or close it from its normal height);
+   a tap on the handle toggles. Release snaps; the sheet's own step glide animates the height. */
+app.addEventListener('pointerdown', (e) => {
+  const zone = e.target.closest('.sheet__grab[data-drag], .sheet .esh__top'); if (!zone || e.target.closest('button')) return;
+  const sh = zone.closest('.sheet'); if (!sh?.querySelector('[data-drag]')) return;
+  const y0 = e.clientY; const h0 = sh.offsetHeight; const max = sh.parentElement.offsetHeight - 44; let dy = 0;
+  zone.setPointerCapture?.(e.pointerId); sh.classList.add('is-dragging');
+  const move = (ev) => { dy = ev.clientY - y0;
+    if (dy < 0 && !S.sheetFull) { sh.style.maxHeight = 'none'; sh.style.height = `${Math.min(max, h0 - dy)}px`; sh.style.transform = ''; }
+    else { sh.style.height = ''; sh.style.maxHeight = ''; sh.style.transform = dy > 0 ? `translateY(${dy}px)` : ''; } };
+  const up = () => { zone.removeEventListener('pointermove', move); sh.classList.remove('is-dragging');
+    const tap = Math.abs(dy) < 4 && zone.matches('.sheet__grab');
+    if ((dy < -40 && !S.sheetFull) || (tap && !S.sheetFull)) { S.sheetFull = true; S.swap = true; render(false); return; }
+    if ((dy > 80 || tap) && S.sheetFull) { sh.style.transform = ''; S.sheetFull = false; S.swap = true; render(false); return; }
+    if (dy > 100) { closeSheet(); return; }
+    sh.style.transform = ''; sh.style.height = ''; sh.style.maxHeight = ''; };
+  zone.addEventListener('pointermove', move); zone.addEventListener('pointerup', up, { once: true }); zone.addEventListener('pointercancel', up, { once: true });
+});
 // Counts the total up by each benefit as its bundle lands; skipped on re-renders and under reduced motion.
 function estPlay() { const f = app.querySelector('.est:not(.is-still) [data-est-steps]'); if (!f || reduced) return;
   const steps = f.dataset.estSteps.split(',').map(Number); const at = f.dataset.estAt.split(',').map(Number); let shown = 0; f.textContent = crore(0);
@@ -1411,7 +1431,7 @@ function render(resetTimers = true) {
   else if (document.documentElement.dataset.vt) html = html.replace('class="screen', 'class="screen is-vt'); // the view transition moves it; no second fade after
   else if (kind === 'tab') html = html.replace('class="screen', 'class="screen is-tab');
   const t = S.toast ? `<div class="toast-app ${prevToast === S.toast.id ? 'is-still' : ''}" role="status">${itile('check-circle')}<span>${S.toast.text}</span>${S.toast.act ? `<button type="button" data-act="${S.toast.act}">View</button>` : ''}</div>` : '';
-  const sh = S.sheet && desk ? desk.overlay(S.sheet) : S.sheet ? `<div class="sheet-scrim ${prevSheet === S.sheet || S.swap ? 'is-still' : ''}" data-act="scrim"><div class="sheet ${S.swap ? 'is-swap' : ''} ${['amount', 'proceed'].includes(S.sheet) ? 'sheet--apply' : ''}" role="dialog" aria-modal="true">${SHEETS[S.sheet]()}</div></div>` : '';
+  const sh = S.sheet && desk ? desk.overlay(S.sheet) : S.sheet ? `<div class="sheet-scrim ${prevSheet === S.sheet || S.swap ? 'is-still' : ''}" data-act="scrim"><div class="sheet ${S.swap ? 'is-swap' : ''} ${S.sheetFull ? 'is-full' : ''} ${['amount', 'proceed'].includes(S.sheet) ? 'sheet--apply' : ''}" role="dialog" aria-modal="true">${SHEETS[S.sheet]()}</div></div>` : '';
   S.swap = false;
   const was = app.querySelector(':scope > .fnav'); // the nav that's on screen now, to morph from
   const prevNav = was && { kind: was.dataset.nav, at: +was.dataset.at, items: was.querySelector('.fnav__items').innerHTML };
