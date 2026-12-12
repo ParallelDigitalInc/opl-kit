@@ -86,13 +86,13 @@ const HERO = { amount: 'Up to ₹50 Lakhs', facts: [['banknote', 'Processing fee
 const loading = () => ctx.S.ui === 'loading';
 const skCard = () => `<article class="lcard dsk-skcard" aria-hidden="true">${ctx.sk('48px', 48, 'sk--round')}${ctx.sk('40%', 16)}${ctx.sk('60%', 12)}<div class="dsk-skcard__figs">${ctx.sk('30%', 24)}${ctx.sk('30%', 24)}</div>${ctx.sk('100%', 12)}${ctx.sk('100%', 12)}${ctx.sk('100%', 12)}</article>`;
 
-// Each cloud starts p0 of the way across its loop (its Figma spot) and keeps the elapsed time, so a re-render resumes
+// The cloud layer starts at the top of its loop, where the second pair sits on the Figma spots, and keeps the elapsed time, so a re-render resumes
 // the drift instead of restarting it. Same approach as the mobile sky.
 const T0 = performance.now();
 const drift = (period, p0) => `animation-delay:-${((p0 * period + (performance.now() - T0) / 1000) % period).toFixed(2)}s`;
 function hero() {
   return `<section class="dsk-hero" aria-labelledby="dsk-hero-t">
-    <i class="dsk-hero__cloud dsk-hero__cloud--a" style="${drift(90, 0.77)}" aria-hidden="true"></i><i class="dsk-hero__cloud dsk-hero__cloud--b" style="${drift(120, 0.17)}" aria-hidden="true"></i>
+    <div class="dsk-hero__sky" aria-hidden="true"><div class="dsk-hero__drift" style="${drift(100, 0)}"><i class="dsk-hero__cloud dsk-hero__cloud--a"></i><i class="dsk-hero__cloud dsk-hero__cloud--b"></i><i class="dsk-hero__cloud dsk-hero__cloud--a2"></i><i class="dsk-hero__cloud dsk-hero__cloud--b2"></i></div></div>
     <div class="dsk-hero__head"><p class="dsk-hero__lbl" id="dsk-hero-t">Get a loan</p><p class="dsk-hero__fig">${loading() ? ctx.sk('200px', 36) : HERO.amount}</p></div>
     <div class="dsk-hero__glass">
       <div class="dsk-hero__facts">${HERO.facts.map(([icn, l, v]) => `<div class="dsk-fact"><span class="dsk-fact__icon">${ic(icn, 24)}</span><div><p class="dsk-fact__lbl">${l}</p><p class="dsk-fact__val">${loading() ? ctx.sk('96px', 20) : v}</p></div></div>`).join('')}</div>

@@ -71,13 +71,18 @@
 
 /* Hero (Shreya's fix, Figma 321:23726): full-strength sky, padding 8, two small colour-dodge clouds; a solid white panel
    (level1, radius 12) holds three facts split by outlineSubtle hairlines, then the AI row */
-.dsk-hero { position: relative; isolation: isolate; overflow: hidden; container-type: inline-size; display: flex; flex-direction: column; padding: var(--spacing-s8); border-radius: var(--radius-xxl); background: var(--gradients-skyHero); background-size: 100% 211%; }
-.dsk-hero__cloud { position: absolute; left: 0; z-index: -1; width: 248px; height: 107px; background: url("../../assets/img/cloud.webp") center / cover no-repeat; mix-blend-mode: color-dodge; pointer-events: none; will-change: transform; animation: dsk-drift linear infinite; }
-/* The clouds drift softly from one edge of the panel to the other and loop (Shreya, 12 Dec). They start where Figma
-   321:23726 draws them (an inline negative delay, which also resumes the drift across re-renders). */
-.dsk-hero__cloud--a { top: 50px; opacity: .28; animation-duration: 90s; }
-.dsk-hero__cloud--b { top: -60px; opacity: .14; animation-duration: 120s; }
-@keyframes dsk-drift { from { transform: translate3d(-248px, 0, 0); } to { transform: translate3d(100cqw, 0, 0); } }
+.dsk-hero { position: relative; isolation: isolate; overflow: hidden; container: dsk-hero / inline-size; display: flex; flex-direction: column; padding: var(--spacing-s8); border-radius: var(--radius-xxl); background: linear-gradient(color-mix(in srgb, var(--colorScheme-surface) 35%, transparent), color-mix(in srgb, var(--colorScheme-surface) 35%, transparent)), var(--gradients-skyHero); background-size: 100% 100%, 100% 211%; } /* lighter (Shreya, 12 Dec) */
+/* The clouds move together as one layer, left to right, in a seamless loop (Shreya, 12 Dec): the layer holds the Figma
+   pair twice, one panel-width apart, and slides by one panel-width, so a cloud leaving on the right is already
+   coming in on the left. */
+.dsk-hero__sky { position: absolute; inset: 0; z-index: -1; pointer-events: none; mix-blend-mode: color-dodge; } /* the blend sits on the outermost cloud group: inner groups would only blend with transparency */
+.dsk-hero__drift { position: absolute; top: 0; bottom: 0; left: -100cqw; width: 200cqw; will-change: transform; animation: dsk-drift 100s linear infinite; }
+.dsk-hero__cloud { position: absolute; width: 248px; height: 107px; background: url("../../assets/img/cloud.webp") center / cover no-repeat; }
+.dsk-hero__cloud--a { left: calc(50% * 522 / 760); top: 50px; opacity: .28; }
+.dsk-hero__cloud--b { left: -80px; top: -60px; opacity: .14; }
+.dsk-hero__cloud--a2 { left: calc(50% + 50% * 522 / 760); top: 50px; opacity: .28; }
+.dsk-hero__cloud--b2 { left: calc(50% - 80px); top: -60px; opacity: .14; }
+@keyframes dsk-drift { from { transform: translate3d(0, 0, 0); } to { transform: translate3d(100cqw, 0, 0); } }
 .dsk-hero__head { display: flex; flex-direction: column; gap: var(--spacing-s4); padding: var(--spacing-s24); }
 .dsk-hero__lbl { font: var(--textTheme-bodyLarge); font-weight: 500; color: var(--colorScheme-onSurface); }
 .dsk-hero__fig { font: var(--textTheme-displayMedium); font-weight: 300; letter-spacing: -0.01em; color: var(--colorScheme-onSurface); }
@@ -220,8 +225,8 @@
 .dsk-term__amt { font: var(--textTheme-headlineMedium); font-weight: 300; color: var(--colorScheme-onSurface); text-align: right; font-variant-numeric: tabular-nums; }
 
 /* Narrow canvas (1024, sidebar folded): the main column is under 960, so the fact icons go and the rank header stacks */
-.dsk-main { container-type: inline-size; }
-@container (max-width: 960px) {
+.dsk-main { container: dsk-main / inline-size; }
+@container dsk-main (max-width: 960px) {
   .dsk-fact { padding-inline: var(--spacing-s20); }
   .dsk-fact__icon { display: none; }
   .dsk-cmr__head { flex-direction: column; align-items: flex-start; gap: var(--spacing-s2); }
@@ -252,7 +257,7 @@
 [data-view="desktop"] .dsk-scrim { display: grid; place-items: center; }
 [data-view="desktop"] .dsk-modal { position: relative; inset: auto; width: 560px; max-height: calc(100% - 96px); border-radius: var(--radius-xxl); overflow: auto; }
 
-@media (prefers-reduced-motion: reduce) { .dsk-page, .dsk-pop, .dsk-hero__cloud { animation: none; } .dsk-gauge * { transition: none !important; } }
+@media (prefers-reduced-motion: reduce) { .dsk-page, .dsk-pop, .dsk-hero__drift { animation: none; } .dsk-gauge * { transition: none !important; } }
 @media (max-width: 640px) {
   [data-view="desktop"] .device.device--desktop { width: 100%; height: 100dvh; zoom: 1; border-radius: var(--radius-none); }
 }
