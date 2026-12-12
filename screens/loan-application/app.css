@@ -780,19 +780,7 @@ img.logo { background: var(--colorScheme-surface); outline: 1px solid var(--colo
 .lsec__lbl { font: var(--textTheme-bodyMedium); font-weight: 500; color: var(--colorScheme-onSurfaceVariant); }
 .lkeys { display: flex; flex-direction: column; gap: var(--spacing-s16); }
 .lkeys .scard { width: 100%; }
-.lrows { display: flex; flex-direction: column; gap: var(--spacing-s10); margin-top: var(--spacing-s4); }
-.lrows.is-filtered .orow { animation: sub-in 260ms var(--motion-ease) calc(var(--i) * 40ms) both; }
 .lrows__empty { font: var(--textTheme-bodyMedium); font-weight: 400; color: var(--colorScheme-onSurfaceVariant); padding: var(--spacing-s12) 0; }
-.orow { display: flex; align-items: center; gap: var(--spacing-s12); padding: var(--spacing-s14, 14px) var(--spacing-s16); border-radius: var(--radius-card); cursor: pointer;
-  background: var(--colorScheme-surface); box-shadow: inset 0 0 0 1px var(--colorScheme-outlineVariant), var(--elevation-level1); transition: transform var(--motion-fast) var(--motion-ease), box-shadow var(--motion-base) var(--motion-ease); }
-.orow:active { transform: scale(.985); }
-@media (hover: hover) { .orow:hover { box-shadow: inset 0 0 0 1px var(--colorScheme-outlineVariant), var(--elevation-level2); } }
-.orow > .icon { flex: none; color: var(--colorScheme-onSurfaceVariant); }
-.orow__logo { flex: none; width: 40px; height: 40px; border-radius: var(--radius-full); object-fit: cover; box-shadow: inset 0 0 0 1px var(--colorScheme-outlineVariant); }
-.orow__txt { min-width: 0; flex: 1 1 auto; display: flex; flex-direction: column; gap: var(--spacing-s2); }
-.orow__txt h3 { font: var(--textTheme-bodyMedium); font-weight: 500; color: var(--colorScheme-onSurface); }
-.orow__txt p { font: var(--textTheme-bodySmall); font-weight: 400; color: var(--colorScheme-onSurfaceVariant); }
-.orow__txt p b { font-weight: 500; color: var(--colorScheme-onSurface); } /* the amount is the row's fact, as the key cards' figure */
 /* Initials stand in for a state's emblem until OPL shares it: solid accent, white letters (DESIGN.md avatars) */
 .slogo--initials { display: grid; place-items: center; background: var(--colorScheme-secondary); color: var(--colorScheme-onSecondary); font: var(--textTheme-labelMedium); font-weight: 500; }
 .scard__logo.slogo--initials { box-shadow: 0 0 0 3px var(--colorScheme-surface); }

@@ -759,8 +759,6 @@ SCREENS.subsidies = () => {
 const LIST_DEFAULT = () => ({ state: S.subState || 'Gujarat', sector: 'Manufacturing', activity: 'Textiles', size: 'Medium', mine: true });
 const UNIT_CITY = { Gujarat: 'Surat', Maharashtra: 'Pune', Rajasthan: 'Jaipur' }; // from the GST registration address
 const isMyUnit = (f) => { const d = LIST_DEFAULT(); return ['state', 'sector', 'activity', 'size'].every((k) => f[k] === d[k]); };
-const orow = (x, i = 0) => `<article class="orow" style="--i:${i}" role="button" tabindex="0" data-act="sub-scheme" data-id="${x.id}" aria-label="${x.name}, assistance up to ${crore(x.upto)}">
-    ${schemeLogo(x, 'orow__logo')}<div class="orow__txt"><h3>${x.name}</h3><p>${x.gov.replace(' Government', '')} · up to <b>${crore(x.upto)}</b></p></div>${icon('alt-arrow-right', 20)}</article>`;
 const refineCard = () => S.refine
   ? `<div class="sub-refine is-in"><div class="sub-refine__text"><h3>Matches refined</h3><p>Your answers narrow these schemes. Change them any time.</p>${btn('Edit answers', 'sub-refine', { size: 'sm', variant: 'secondary', iconRight: 'alt-arrow-right' })}</div><img class="sub-refine__art" src="img/sub/refine.png" alt=""></div>`
   : `<div class="sub-refine is-in"><div class="sub-refine__text"><h3>Refine your matches</h3><p>Answer a few questions to get more accurate subsidy matches</p>${btn('Try now', 'sub-refine', { size: 'sm', variant: 'secondary', iconRight: 'alt-arrow-right' })}</div><img class="sub-refine__art" src="img/sub/refine.png" alt=""></div>`;
@@ -786,7 +784,7 @@ SCREENS['sub-list'] = () => {
       ${keys.length || loading ? `<div class="section lsec"><h2 class="lsec__title">Key schemes</h2>
         <div class="lkeys ${moved ? 'is-filtered' : ''}">${loading ? subCardSk() : keys.map((x, i) => subCard(x, i)).join('')}</div></div>` : ''}
       ${others.length ? `<div class="section lsec"><h2 class="lsec__title">Other schemes</h2>
-        <div class="lrows ${moved ? 'is-filtered' : ''}">${others.map((x, i) => orow(x, i)).join('')}</div></div>` : ''}
+        <div class="lkeys ${moved ? 'is-filtered' : ''}">${others.map((x, i) => subCard(x, i)).join('')}</div></div>` : ''}
       ${!n && !loading ? `<div class="section lsec"><p class="lrows__empty">No ${S.listFilter.toLowerCase()} government schemes for this unit yet.</p></div>` : ''}
       ${f.mine && !answered ? `<div class="section lsec">${refineCard()}</div>` : ''}`;
   return `
