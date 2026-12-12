@@ -258,11 +258,18 @@
 .dsk-term__head { display: flex; align-items: center; justify-content: space-between; min-height: 36px; }
 .dsk-term__list { display: flex; flex-direction: column; }
 .dsk-term__row { display: flex; align-items: center; gap: var(--spacing-s16); padding: var(--spacing-s12) 0; }
-.dsk-term__icon { flex: none; width: 48px; height: 48px; display: grid; place-items: center; border-radius: var(--radius-md); background: var(--colorScheme-surfaceContainer); color: var(--colorScheme-onSurface); }
+.dsk-term__date { flex: none; width: 48px; height: 48px; display: flex; flex-direction: column; align-items: center; justify-content: center; border-radius: var(--radius-md); background: var(--colorScheme-surfaceContainerLow); color: var(--colorScheme-onSurface); }
+.dsk-term__date b { font: var(--textTheme-titleLarge); font-weight: 300; font-variant-numeric: tabular-nums; line-height: 20px; }
+.dsk-term__date span { font: var(--textTheme-labelSmall); font-weight: 500; color: var(--colorScheme-onSurfaceVariant); }
+/* Due today (Shreya, 12 Dec: "high severity"): the date tile and a tag turn warning; the figure stays neutral */
+.dsk-term__row.is-due .dsk-term__date { background: var(--appColors-warningContainer); color: var(--appColors-onWarningContainer); }
+.dsk-term__row.is-due .dsk-term__date span { color: var(--appColors-onWarningContainer); }
 .dsk-term__name { flex: 1 1 auto; display: flex; flex-direction: column; gap: var(--spacing-s4); min-width: 0; }
 .dsk-term__name b { font: var(--textTheme-bodyLarge); font-weight: 500; color: var(--colorScheme-onSurface); }
-.dsk-term__name span { font: var(--textTheme-bodySmall); font-weight: 500; color: var(--colorScheme-onSurfaceVariant); }
-.dsk-term__amt { font: var(--textTheme-headlineMedium); font-weight: 300; color: var(--colorScheme-onSurface); text-align: right; font-variant-numeric: tabular-nums; }
+.dsk-term__name > span { display: flex; align-items: center; gap: var(--spacing-s6); font: var(--textTheme-bodySmall); font-weight: 400; color: var(--colorScheme-onSurfaceVariant); }
+.dsk-term__name .tag { height: 20px; padding: 0 var(--spacing-s8); }
+.dsk-term__amt { display: flex; align-items: baseline; gap: var(--spacing-s4); font: var(--textTheme-headlineMedium); font-weight: 300; color: var(--colorScheme-onSurface); text-align: right; font-variant-numeric: tabular-nums; white-space: nowrap; }
+.dsk-term__amt small { min-width: 40px; text-align: left; font: var(--textTheme-bodySmall); font-weight: 400; color: var(--colorScheme-onSurfaceVariant); } /* one slot for /mo and in full, so the figures align */
 
 /* Narrow canvas (1024, sidebar folded): the main column is under 960, so the fact icons go and the rank header stacks */
 .dsk-main { container: dsk-main / inline-size; }
