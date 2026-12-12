@@ -106,7 +106,7 @@
 .dsk-gauge__bars, .dsk-gauge__bars svg { width: 180px; height: 90px; overflow: visible; }
 .dsk-gauge__bars path {
   transform-box: view-box; transform-origin: 90px 90px; opacity: 0; transform: scale(.82) rotate(-8deg);
-  transition: opacity 340ms var(--motion-ease) calc(var(--i) * 34ms), transform 560ms cubic-bezier(.34, 1.56, .64, 1) calc(var(--i) * 34ms);
+  transition: opacity 340ms var(--motion-ease) calc(var(--i) * 34ms), transform 560ms var(--motion-ease) calc(var(--i) * 34ms);
 }
 .dsk-gauge.is-in .dsk-gauge__bars path { opacity: 1; transform: none; }
 .dsk-gauge.is-settled .dsk-gauge__bars path { transition-delay: 0ms; }
@@ -115,12 +115,12 @@
 .dsk-gauge__min, .dsk-gauge__max { position: absolute; top: 96px; font: var(--textTheme-labelSmall); font-weight: 500; color: var(--appColors-onSurfaceSubtle); }
 .dsk-gauge__min { left: 8px; }
 .dsk-gauge__max { right: 8px; }
-.dsk-gauge__needle { position: absolute; left: 90px; top: 90px; width: 0; height: 0; transform: rotate(0deg); transition: transform 1100ms cubic-bezier(.34, 1.56, .64, 1) 520ms; }
+.dsk-gauge__needle { position: absolute; left: 90px; top: 90px; width: 0; height: 0; transform: rotate(0deg); transition: transform 1100ms var(--motion-ease) 520ms; }
 .dsk-gauge.is-in .dsk-gauge__needle { transform: rotate(var(--rank-angle)); }
 .dsk-gauge__tri { position: absolute; left: -54px; top: -6px; display: grid; color: var(--colorScheme-onSurface); transform: rotate(-90deg); opacity: 0; transition: opacity 240ms 480ms; }
 .dsk-gauge.is-in .dsk-gauge__tri { opacity: 1; }
 .dsk-gauge__read { position: absolute; left: 50%; top: 48px; transform: translateX(-50%); display: flex; flex-direction: column; align-items: center; gap: var(--spacing-s4); }
-.dsk-gauge__rank { font: var(--textTheme-displayMedium); font-weight: 300; color: var(--colorScheme-onSurface); opacity: 0; transform: translateY(6px) scale(.9); transition: opacity 300ms 900ms, transform 520ms cubic-bezier(.34, 1.56, .64, 1) 900ms; }
+.dsk-gauge__rank { font: var(--textTheme-displayMedium); font-weight: 300; color: var(--colorScheme-onSurface); opacity: 0; transform: translateY(6px) scale(.9); transition: opacity 300ms 900ms, transform 520ms var(--motion-ease) 900ms; }
 .dsk-gauge .tag { opacity: 0; transform: translateY(4px); transition: opacity 300ms 1100ms, transform 400ms var(--motion-ease) 1100ms; }
 .dsk-gauge.is-in .dsk-gauge__rank, .dsk-gauge.is-in .tag { opacity: 1; transform: none; }
 .dsk-gauge.is-settled .dsk-gauge__rank, .dsk-gauge.is-settled .tag, .dsk-gauge.is-settled .dsk-gauge__needle, .dsk-gauge.is-settled .dsk-gauge__tri { transition: none; }
