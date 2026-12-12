@@ -39,12 +39,70 @@ const sidebar = (route) => `<aside class="dsk-nav" aria-label="Main">
     <button type="button" class="dsk-biz" data-act="home-soon" aria-label="Switch business. Ratan Fabrics Pvt. Ltd.">
       ${ctx.ui.avatar({ name: 'Ratan Fabrics', size: 'sm', accent: 'teal' })}<span class="dsk-biz__name">Ratan Fabrics Pvt. Ltd.</span>${ic('alt-arrow-down')}
     </button>
+    ${searchMode() === 'sidebar' ? `<button type="button" class="dsk-nav__item dsk-nav__search" data-dact="pal-open" title="Search" aria-keyshortcuts="${MAC ? 'Meta+K' : 'Control+K'}">${ic('magnifer')}<span>Search</span><kbd class="dsk-kbd">${KEY}</kbd></button>` : ''}
     ${NAV.map(([label, items]) => `<nav class="dsk-nav__group" aria-label="${label}"><p class="dsk-nav__label">${label}</p>${items.map((it) => navItem(it, section(route))).join('')}</nav>`).join('')}
     <div class="dsk-nav__foot">${navItem(['headphones-round-sound', 'Help & Support'])}${navItem(['settings', 'Settings'])}</div>
   </aside>`;
+/* ---------------- Global search (Shreya, 12 Dec: two placements kept for review) ----------------
+   A · a "Search" row at the top of the sidebar; B · a compact pill in the top-left corner. Both open one search
+   window (⌘K / Ctrl K): recent items first, then results grouped as Pages, Lenders, Schemes and Help. Proposed. */
+const MAC = /Mac|iPhone|iPad/.test(navigator.platform || navigator.userAgent);
+const KEY = MAC ? '⌘K' : 'Ctrl K';
+let searchPick = new URLSearchParams(location.search).get('search') || localStorage.getItem('opl-dsk-search') || 'sidebar';
+const searchMode = () => (searchPick === 'corner' ? 'corner' : 'sidebar');
+function searchIndex() {
+  const { L, ALL, STATES, CENTRAL } = ctx;
+  const schemes = [...(STATES?.Gujarat?.schemes || []), ...(CENTRAL || [])];
+  return [
+    ...[['Loans overview', 'widget', 'home'], ['Loan offers', 'banknote-2', 'offers'], ['Compare loans', 'sidebar-minimalistic', 'compare'], ['Applications', 'clipboard-list', 'track'], ['Govt. subsidies', 'hand-stars', 'subsidies']]
+      .map(([t, icon, to]) => ({ g: 'Pages', t, icon, to })),
+    ...ALL.map((id) => ({ g: 'Lenders', t: L[id].name, sub: `${L[id].type} · from ${L[id].rate.toFixed(2)}%`, img: `img/${L[id].img}`, to: 'offers' })),
+    ...schemes.map((x) => ({ g: 'Schemes', t: x.name, sub: x.gov, icon: 'hand-stars', to: 'subsidies' })),
+    ...[['Talk to an OPL expert', 'headphones-round-sound', 'help'], ['How loan offers are matched', 'question-circle', 'help']].map(([t, icon, act]) => ({ g: 'Help', t, icon, act })),
+  ];
+}
+const RECENT = ['SIDBI', 'Gujarat Textile Policy 2024', 'Loan offers'];
+let pal = { q: '', i: 0 };
+function palResults() {
+  const all = searchIndex(); const q = pal.q.trim().toLowerCase();
+  if (!q) return RECENT.map((t) => all.find((x) => x.t === t)).filter(Boolean).map((x) => ({ ...x, g: 'Recent' }));
+  return all.filter((x) => `${x.t} ${x.sub || ''}`.toLowerCase().includes(q)).slice(0, 12);
+}
+const esc = (t) => String(t).replace(/[&<>"]/g, (c) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' }[c]));
+const hl = (t) => { const q = pal.q.trim(); if (!q) return esc(t); const i = t.toLowerCase().indexOf(q.toLowerCase()); return i < 0 ? esc(t) : `${esc(t.slice(0, i))}<mark>${esc(t.slice(i, i + q.length))}</mark>${esc(t.slice(i + q.length))}`; };
+function palList() {
+  const rs = palResults();
+  if (!rs.length) return `<div class="dsk-pal__empty"><p>No matches for “${esc(pal.q)}”</p><span>Try a lender, a scheme or a page name.</span></div>`;
+  let last = ''; pal.i = Math.min(pal.i, rs.length - 1);
+  return rs.map((x, k) => {
+    const head = x.g !== last ? `<p class="dsk-pal__group">${x.g}</p>` : ''; last = x.g;
+    return `${head}<button type="button" class="dsk-pal__row" role="option" id="pal-${k}" data-dact="pal-go" data-id="${k}" aria-selected="${k === pal.i}">${x.img ? `<img class="dsk-pal__logo" src="${x.img}" alt="">` : `<span class="dsk-pal__icon">${ic(x.icon)}</span>`}<span class="dsk-pal__t"><span class="dsk-pal__name">${hl(x.t)}</span>${x.sub ? `<span class="dsk-pal__sub">${esc(x.sub)}</span>` : ''}</span>${k === pal.i ? `<span class="dsk-pal__enter" aria-hidden="true">↵</span>` : ''}</button>`;
+  }).join('');
+}
+const palette = () => (ctx.S.dskPal ? `<div class="dsk-pal-scrim" data-dact="pal-close"><div class="dsk-pal" role="dialog" aria-modal="true" aria-label="Search">
+    <label class="dsk-pal__field">${ic('magnifer', 20)}<input type="text" placeholder="Search loans, lenders, schemes and pages" value="${esc(pal.q)}" data-pal-input role="combobox" aria-expanded="true" aria-controls="pal-list" aria-activedescendant="pal-${pal.i}" autocomplete="off"><kbd class="dsk-kbd">Esc</kbd></label>
+    <div class="dsk-pal__list" id="pal-list" role="listbox">${palList()}</div>
+    <div class="dsk-pal__foot"><span><kbd class="dsk-kbd">↑</kbd><kbd class="dsk-kbd">↓</kbd> to move</span><span><kbd class="dsk-kbd">↵</kbd> to open</span></div>
+  </div></div>` : '');
+function palRefresh() { const l = ctx.app.querySelector('.dsk-pal__list'); if (l) l.innerHTML = palList(); ctx.app.querySelector('[data-pal-input]')?.setAttribute('aria-activedescendant', `pal-${pal.i}`); ctx.app.querySelector(`#pal-${pal.i}`)?.scrollIntoView({ block: 'nearest' }); }
+function palOpen() { pal = { q: '', i: 0 }; ctx.S.dskPal = true; ctx.render(false); ctx.app.querySelector('[data-pal-input]')?.focus(); }
+function palClose() { ctx.S.dskPal = false; ctx.render(false); }
+function palGo(k) {
+  const x = palResults()[k]; if (!x) return; ctx.S.dskPal = false;
+  if (x.act === 'help') { ctx.render(false); ctx.toast('Calling an OPL expert is outside this prototype'); return; }
+  if (x.to === 'compare' && ctx.S.compare.size < 2) { ctx.render(false); ctx.toast('Tick Compare on 2 or 3 loans first'); return; }
+  if (x.to === 'compare') ctx.S.picked = new Set(ctx.S.compare);
+  if (ctx.S.route === x.to) ctx.render(false); else ctx.go(x.to);
+}
+function setSearch(mode) {
+  searchPick = mode; localStorage.setItem('opl-dsk-search', mode);
+  document.querySelectorAll('[data-setsearch]').forEach((b) => b.setAttribute('aria-pressed', String(b.dataset.setsearch === searchMode())));
+  ctx.render(false);
+}
+
 const topbar = () => `<header class="dsk-top">
-    ${ctx.ui.iconButton({ name: 'sidebar-minimalistic', label: ctx.S.dskNav ? 'Show sidebar' : 'Hide sidebar', attrs: { 'data-dact': 'nav-toggle' } })}
-    <label class="dsk-search"><span class="sr-only">Search everything</span>${ic('magnifer')}<input type="search" placeholder="Search everything…" data-dact="search"></label>
+    <div class="dsk-top__start">${ctx.ui.iconButton({ name: 'sidebar-minimalistic', label: ctx.S.dskNav ? 'Show sidebar' : 'Hide sidebar', attrs: { 'data-dact': 'nav-toggle' } })}
+    ${searchMode() === 'corner' ? `<button type="button" class="dsk-searchpill" data-dact="pal-open" aria-keyshortcuts="${MAC ? 'Meta+K' : 'Control+K'}">${ic('magnifer')}<span>Search</span><kbd class="dsk-kbd">${KEY}</kbd></button>` : ''}</div>
     <div class="dsk-top__acts">
       ${ctx.ui.iconButton({ name: 'headphones-round-sound', label: 'Help & Support', attrs: { 'data-act': 'help' } })}
       ${ctx.ui.iconButton({ name: 'bell', label: 'Notifications', dot: true, attrs: { 'data-act': 'home-soon' } })}
@@ -69,6 +127,7 @@ function page(route, body, { title = section(route) === 'loans' ? 'Loans' : 'Gov
       </div>
     </div>
     ${tray(route) ? `<div class="dsk-tray">${ctx.compareTray()}</div>` : ''}
+    ${palette()}
   </section>`;
 }
 
@@ -271,14 +330,29 @@ function onClick(e) {
   const el = e.target.closest('[data-dact]');
   if (!el) { if (S.dpop && !e.target.closest('.dsk-pop')) { S.dpop = null; ctx.render(false); } return; }
   const act = el.dataset.dact; const id = el.dataset.id;
+  if (act === 'pal-open') { palOpen(); return; }
+  if (act === 'pal-close') { if (e.target === el) palClose(); return; }
+  if (act === 'pal-go') { palGo(+id); return; }
   if (act === 'nav-toggle') { S.dskNav = !S.dskNav; ctx.render(false); }
   else if (act === 'pop') { S.dpop = S.dpop === id ? null : id; ctx.render(false); }
   else if (act === 'sort') { S.dsort = id; S.dpop = null; ctx.render(false); }
   else if (act === 'cats-clear') { S.cats.clear(); ctx.render(false); }
 }
+function onGlobalKey(e) { // ⌘K / Ctrl K opens search from anywhere on the desktop view
+  if ((e.metaKey || e.ctrlKey) && e.key.toLowerCase() === 'k') { e.preventDefault(); if (ctx.S.dskPal) palClose(); else palOpen(); }
+}
+function onPalKey(e) {
+  if (!ctx.S.dskPal) return false;
+  const n = palResults().length;
+  if (e.key === 'Escape') { e.preventDefault(); palClose(); return true; }
+  if (e.key === 'ArrowDown') { e.preventDefault(); pal.i = (pal.i + 1) % Math.max(n, 1); palRefresh(); return true; }
+  if (e.key === 'ArrowUp') { e.preventDefault(); pal.i = (pal.i - 1 + n) % Math.max(n, 1); palRefresh(); return true; }
+  if (e.key === 'Enter') { e.preventDefault(); palGo(pal.i); return true; }
+  return false;
+}
 function onKey(e) {
+  if (onPalKey(e)) return;
   if (e.key === 'Escape' && ctx.S.dpop) { ctx.S.dpop = null; ctx.render(false); }
-  if (e.key === 'Enter' && e.target.matches('[data-dact="search"]')) { ctx.toast('Search is outside this prototype'); }
 }
 
 // The canvas is zoomed to fit next to the presenter panel, so the layout keeps its real pixel sizes.
@@ -298,6 +372,10 @@ export function mount(c) {
   const sub = document.querySelector('.pres__sub'); if (sub) sub.textContent = 'Loans and subsidies, desktop. Click through the page, or jump to a step.';
   ctx.app.addEventListener('click', onClick);
   ctx.app.addEventListener('keydown', onKey);
+  ctx.app.addEventListener('input', (e) => { if (e.target.matches('[data-pal-input]')) { pal.q = e.target.value; pal.i = 0; palRefresh(); } });
+  document.addEventListener('keydown', onGlobalKey);
+  const sw = document.querySelector('[data-searchswitch]'); if (sw) sw.hidden = false;
+  document.querySelectorAll('[data-setsearch]').forEach((b) => { b.setAttribute('aria-pressed', String(b.dataset.setsearch === searchMode())); b.addEventListener('click', () => setSearch(b.dataset.setsearch)); });
   ctx.app.addEventListener('scroll', (e) => { if (e.target.classList?.contains('dsk-main')) e.target.querySelector('.dsk-top')?.classList.toggle('is-stuck', e.target.scrollTop > 4); }, true);
   fit(); window.addEventListener('resize', fit);
   return {
