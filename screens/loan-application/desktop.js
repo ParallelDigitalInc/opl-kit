@@ -19,7 +19,6 @@ function fallback(route) {
   </div></div>`);
 }
 const ic = (n, s = 16) => ctx.icon(n, s);
-const lk = (n) => `₹${+(n / 1e5).toFixed(2)} Lakh`;
 const mitraRow = (question) => `<button type="button" class="dsk-ask" data-act="mitra"><span class="dsk-ask__orb" aria-hidden="true"><img src="../../assets/img/ai-mitra.svg" alt=""></span><span>${question}</span></button>`;
 const viewAll = (label, act, attrs = '') => `<button type="button" class="btn btn--link dsk-viewall" data-act="${act}" ${attrs}><span>${label}</span>${ic('alt-arrow-right')}</button>`;
 
@@ -82,21 +81,17 @@ function matches() {
   return ALL.filter((id) => on.every(([, f]) => f(L[id]))).sort((a, b) => sortOf()[2](L[a], L[b]));
 }
 
-function heroFacts() { // computed from the lender data, so the hero never contradicts the cards below it
-  const ls = ctx.ALL.map((id) => ctx.L[id]);
-  const fast = [...ls].sort((a, b) => days(a) - days(b))[0];
-  return [['banknote', 'Processing fee', `From ${Math.min(...ls.map((l) => l.fee))}%`], ['sale', 'Lowest interest', `From ${Math.min(...ls.map((l) => l.rate)).toFixed(2)}%`], ['stopwatch', 'Fastest money', `In ${fast.days}`]];
-}
+// Hero copy and icons as Shreya fixed them in Figma 321:23726 (12 Dec); sentence case per the copy rules.
+const HERO = { amount: 'Up to ₹50 Lakhs', facts: [['banknote', 'Processing fee', 'Less than 1%'], ['sale', 'Lowest interest', 'From 9.45%'], ['bolt', 'Fastest money', 'In ~2 days']] };
 const loading = () => ctx.S.ui === 'loading';
 const skCard = () => `<article class="lcard dsk-skcard" aria-hidden="true">${ctx.sk('48px', 48, 'sk--round')}${ctx.sk('40%', 16)}${ctx.sk('60%', 12)}<div class="dsk-skcard__figs">${ctx.sk('30%', 24)}${ctx.sk('30%', 24)}</div>${ctx.sk('100%', 12)}${ctx.sk('100%', 12)}${ctx.sk('100%', 12)}</article>`;
 
 function hero() {
-  const max = Math.max(...ctx.ALL.map((id) => ctx.L[id].upto));
   return `<section class="dsk-hero" aria-labelledby="dsk-hero-t">
     <i class="dsk-hero__cloud dsk-hero__cloud--a" aria-hidden="true"></i><i class="dsk-hero__cloud dsk-hero__cloud--b" aria-hidden="true"></i>
-    <div class="dsk-hero__head"><p class="dsk-hero__lbl" id="dsk-hero-t">Get a loan</p><p class="dsk-hero__fig">${loading() ? ctx.sk('200px', 36) : `Up to ${lk(max)}`}</p></div>
+    <div class="dsk-hero__head"><p class="dsk-hero__lbl" id="dsk-hero-t">Get a loan</p><p class="dsk-hero__fig">${loading() ? ctx.sk('200px', 36) : HERO.amount}</p></div>
     <div class="dsk-hero__glass">
-      <div class="dsk-hero__facts">${heroFacts().map(([icn, l, v]) => `<div class="dsk-fact"><span class="dsk-fact__icon">${ic(icn, 20)}</span><div><p class="dsk-fact__lbl">${l}</p><p class="dsk-fact__val">${loading() ? ctx.sk('96px', 20) : v}</p></div></div>`).join('')}</div>
+      <div class="dsk-hero__facts">${HERO.facts.map(([icn, l, v]) => `<div class="dsk-fact"><span class="dsk-fact__icon">${ic(icn, 24)}</span><div><p class="dsk-fact__lbl">${l}</p><p class="dsk-fact__val">${loading() ? ctx.sk('96px', 20) : v}</p></div></div>`).join('')}</div>
       ${mitraRow('Which working capital loan should I apply for?')}
     </div>
   </section>`;
