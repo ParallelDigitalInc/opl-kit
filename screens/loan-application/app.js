@@ -138,6 +138,7 @@ function busy(el, ms, then) { // button loading state, then continue
 
 // Presenter jump links (#route) set up the state each step needs.
 const PRESETS = {
+  loans: () => { S.compare = new Set(); },
   offers: () => { S.compare = new Set(); S.need = null; },
   'your-amount': () => { S.compare = new Set(); S.need = 25e5; return ['offers', null]; },
   compare: () => { S.compare = new Set(['citi', 'sidbi']); S.picked = new Set(['citi', 'sidbi']); },
@@ -155,8 +156,11 @@ const PRESETS = {
   // One GST registration: the state is plain text, there is nothing to pick (Shreya, 11 Dec)
   'sub-single': () => { S.subFilter = null; S.subCounted = false; S.subSeen = new Set(); S.singleGst = true; S.subState = 'Gujarat'; return ['subsidies', null]; },
   'sub-list': () => { S.listFor = null; S.listFilter = null; },
+  'sub-detail': () => { S.schemeId = 'textile'; S.benMore = false; },
+  'sub-detail-other': () => { S.schemeId = 'agujarat'; S.benMore = false; return ['sub-detail', null]; },
+  'sub-benefit-sheet': () => { S.schemeId = 'textile'; S.benMore = false; S.benId = 'capital'; S.benAct = null; return ['sub-detail', 'subBenefit']; },
   'sub-list-new': () => { S.listFor = { state: 'Maharashtra', sector: 'Manufacturing', activity: 'Textiles', size: 'Medium', mine: false }; S.listFilter = null; return ['sub-list', null]; },
-  'sub-refine-sheet': () => { S.refDraft = { invest: 'Yes', into: ['Machinery', 'New building'], loan: 'Planning one' }; return ['subsidies', 'subRefine']; },
+  'sub-refine-sheet': () => { S.refStep = -1; S.refDraft = S.refine ? [...S.refine] : []; return ['subsidies', 'subRefine']; },
   'sub-units': () => { S.subCounted = false; S.singleGst = false; S.statePick = S.subState || 'Gujarat'; return ['subsidies', 'subState']; },
   'sub-explore-sheet': () => { S.exploreDraft = null; return ['subsidies', 'subExplore']; },
   home: () => { S.homeSlide = 0; S.homeEntered = false; S.homeNudged = false; },
@@ -168,7 +172,7 @@ function fromHash() {
   stack.length = 0; // Finance Hub home is the root; loan steps sit under Loan offers
   if (r[0] !== 'home') stack.push('home');
   if (r[0].startsWith('sub-')) stack.push('subsidies');
-  else if (!['home', 'offers', 'subsidies'].includes(r[0])) stack.push('offers');
+  else if (!['home', 'subsidies', 'loans'].includes(r[0])) { stack.push('loans'); if (r[0] !== 'offers') stack.push('offers'); }
   if (['citi', 'kfs-doc', 'nesl'].includes(r[0])) stack.push('track');
   S.route = r[0]; S.sheet = r[1]; S.back = false; S.toast = null; render();
 }
@@ -183,9 +187,17 @@ const mitra = (cls = '') => ui.aiMitra().replace('class="ai-mitra"', `class="ai-
 const btn = (label, act, o = {}) => ui.button({ label, size: 'md', ...o, attrs: { 'data-act': act, ...(o.attrs || {}) } });
 const tag = ([label, tone]) => `<span class="tag ${tone ? `tag--${tone}` : ''}">${label}</span>`;
 const itile = (name, tone = '') => `<span class="itile ${tone ? `itile--${tone}` : ''}">${icon(name, 16)}</span>`;
-const fnav = (cur) => `<div class="fnav-fade" aria-hidden="true"></div><nav class="fnav glass-nav" aria-label="Loans">${[
-  ['overview', 'Overview', 'widget'], ['offers', 'Offers', 'banknote-2'], ['track', 'Applications', 'clipboard-list'], ['loans', 'My loans', 'wallet-money'],
-].map(([r, l, i]) => `<button type="button" data-act="nav" data-to="${r}"${r === cur ? ' aria-current="page"' : ''}>${icon(r === cur ? `${i}-bold` : i, 20)}<span>${l}</span></button>`).join('')}</nav>`;
+// Footer nav (Shreya, 12 Dec): Finance Hub sits under the platform's own footer with Finance selected; entering Loans
+// swaps the same pill to the Loans section nav (Playground 7, 137:9641 and 137:10088). Both have four slots, so the
+// pill stays put and morphs: render() lifts it out of the sliding screen and navMotion() animates the change.
+const NAVS = {
+  main: { label: 'Main', items: [['home', 'Home', 'home-angle'], ['business', 'Business', 'shop'], ['finance', 'Finance', 'case-round'], ['grow', 'Grow', 'course-up']] },
+  loans: { label: 'Loans', items: [['loans', 'Overview', 'widget'], ['offers', 'Offers', 'banknote-2'], ['track', 'Applications', 'clipboard-list'], ['mine', 'My loans', 'wallet-money']] },
+};
+const navbar = (kind, cur) => { const n = NAVS[kind]; const at = n.items.findIndex(([r]) => r === cur);
+  return `<div class="fnav-fade" aria-hidden="true"></div><nav class="fnav glass-nav" data-nav="${kind}" data-at="${at}" style="--at:${at}" aria-label="${n.label}"><span class="fnav__blob" aria-hidden="true"></span><div class="fnav__items">${n.items.map(([r, l, i]) => `<button type="button" data-act="nav" data-to="${r}"${r === cur ? ' aria-current="page"' : ''}>${icon(r === cur ? `${i}-bold` : i, 20)}<span>${l}</span></button>`).join('')}</div></nav>`; };
+const fnav = (cur) => navbar('loans', cur); // inside Loans
+const pnav = (cur) => navbar('main', cur); // platform level
 // Clouds drift one way and loop. Each starts at its Figma position (p0 of the way across), and the
 // negative delay also carries the elapsed time, so re-renders resume the drift instead of restarting it.
 const T0 = performance.now();
@@ -666,23 +678,23 @@ SHEETS.withdraw = () => { const who = S.withdrawWho || 'citi'; return `<div clas
 const CENTRAL = [
   { id: 'lean', name: 'MSME Competitive Lean Scheme', gov: 'Central Government', upto: 2.4e5, photo: 'photo-lean.jpg', logo: 'logo-msme.png', key: true },
   // Stand-in: the Figma's third key scheme repeats MSME Lean. ZED (₹5 Lakh, 9 Dec data) until OPL confirms; photo mirrored until it has its own.
-  { id: 'zed', name: 'ZED Certification Scheme', gov: 'Central Government', upto: 5e5, photo: 'photo-lean.jpg', logo: 'logo-msme.png', mirror: true, key: true },
-  { id: 'pmegp', name: 'PMEGP · Employment Generation Programme', gov: 'Central Government', upto: 17.5e5, logo: 'logo-msme.png' }, // stand-in figure
-  { id: 'clcss', name: 'Credit Linked Capital Subsidy', gov: 'Central Government', upto: 15e5, logo: 'logo-msme.png' }, // stand-in figure
-  { id: 'ramp', name: 'RAMP Technology Upgradation Support', gov: 'Central Government', upto: 10e5, logo: 'logo-msme.png' }, // stand-in figure
-  { id: 'mas', name: 'Marketing Assistance Scheme', gov: 'Central Government', upto: 3e5, logo: 'logo-msme.png' }, // stand-in figure
+  { id: 'zed', name: 'ZED Certification Scheme', gov: 'Central Government', upto: 5e5, photo: 'photo-zed.jpg', logo: 'logo-msme.png', key: true },
+  { id: 'pmegp', photo: 'photo-pmegp.jpg', name: 'PMEGP · Employment Generation Programme', gov: 'Central Government', upto: 17.5e5, logo: 'logo-msme.png' }, // stand-in figure
+  { id: 'clcss', photo: 'photo-clcss.jpg', name: 'Credit Linked Capital Subsidy', gov: 'Central Government', upto: 15e5, logo: 'logo-msme.png' }, // stand-in figure
+  { id: 'ramp', photo: 'photo-ramp.jpg', name: 'RAMP Technology Upgradation Support', gov: 'Central Government', upto: 10e5, logo: 'logo-msme.png' }, // stand-in figure
+  { id: 'mas', photo: 'photo-mas.jpg', name: 'Marketing Assistance Scheme', gov: 'Central Government', upto: 3e5, logo: 'logo-msme.png' }, // stand-in figure
 ];
 const STATES = {
   Gujarat: { gstin: '24AAB•••1Z5', primary: true, schemes: [
     { id: 'textile', name: 'Gujarat Textile Policy 2024', gov: 'State Government', upto: 1.2e7, photo: 'photo-textile.jpg', logo: 'logo-gujarat.png', key: true },
-    { id: 'agujarat', name: 'Aatmanirbhar Gujarat Scheme', gov: 'State Government', upto: 8e6, logo: 'logo-gujarat.png' }, // stand-in figure
-    { id: 'gsolar', name: 'Gujarat Solar Power Policy 2021', gov: 'State Government', upto: 25e5, logo: 'logo-gujarat.png' } ] }, // stand-in figure
+    { id: 'agujarat', photo: 'photo-agujarat.jpg', name: 'Aatmanirbhar Gujarat Scheme', gov: 'State Government', upto: 8e6, logo: 'logo-gujarat.png' }, // stand-in figure
+    { id: 'gsolar', photo: 'photo-gsolar.jpg', name: 'Gujarat Solar Power Policy 2021', gov: 'State Government', upto: 25e5, logo: 'logo-gujarat.png' } ] }, // stand-in figure
   Maharashtra: { gstin: '27AAB•••1Z3', schemes: [ // stand-in unit, schemes and figures
-    { id: 'mhpsi', name: 'Maharashtra Package Scheme of Incentives 2019', gov: 'State Government', upto: 1e7, photo: 'photo-textile.jpg', initials: 'MH', key: true },
-    { id: 'mhtex', name: 'Maharashtra Textile Policy 2023', gov: 'State Government', upto: 6e6, initials: 'MH' } ] },
+    { id: 'mhpsi', name: 'Maharashtra Package Scheme of Incentives 2019', gov: 'State Government', upto: 1e7, photo: 'photo-mhpsi.jpg', initials: 'MH', key: true },
+    { id: 'mhtex', photo: 'photo-mhtex.jpg', name: 'Maharashtra Textile Policy 2023', gov: 'State Government', upto: 6e6, initials: 'MH' } ] },
   Rajasthan: { gstin: '08AAB•••1Z9', schemes: [ // stand-in unit, schemes and figures
-    { id: 'rips', name: 'Rajasthan Investment Promotion Scheme 2024', gov: 'State Government', upto: 9e6, photo: 'photo-lean.jpg', mirror: true, initials: 'RJ', key: true },
-    { id: 'rjmsme', name: 'Rajasthan MSME Policy 2022', gov: 'State Government', upto: 2e6, initials: 'RJ' } ] },
+    { id: 'rips', name: 'Rajasthan Investment Promotion Scheme 2024', gov: 'State Government', upto: 9e6, photo: 'photo-rips.jpg', initials: 'RJ', key: true },
+    { id: 'rjmsme', photo: 'photo-rjmsme.jpg', name: 'Rajasthan MSME Policy 2022', gov: 'State Government', upto: 2e6, initials: 'RJ' } ] },
 };
 const allFor = (st) => [...CENTRAL, ...(STATES[st] ? STATES[st].schemes : [])]; // a state with no data yet: central schemes only
 const IN_STATES = ['Andaman and Nicobar Islands', 'Andhra Pradesh', 'Arunachal Pradesh', 'Assam', 'Bihar', 'Chandigarh', 'Chhattisgarh', 'Dadra and Nagar Haveli and Daman and Diu', 'Delhi', 'Goa', 'Gujarat', 'Haryana', 'Himachal Pradesh', 'Jammu and Kashmir', 'Jharkhand', 'Karnataka', 'Kerala', 'Ladakh', 'Lakshadweep', 'Madhya Pradesh', 'Maharashtra', 'Manipur', 'Meghalaya', 'Mizoram', 'Nagaland', 'Odisha', 'Puducherry', 'Punjab', 'Rajasthan', 'Sikkim', 'Tamil Nadu', 'Telangana', 'Tripura', 'Uttar Pradesh', 'Uttarakhand', 'West Bengal'];
@@ -697,8 +709,8 @@ const CRIT = {
 };
 // Stand-in matching rules until OPL shares the eligibility data: textile policies need a textile unit, PMEGP is for
 // micro units, the technology and certification schemes are for manufacturers.
-const refOut = (x) => { const r = S.refine; if (!r) return false; // refine answers narrow the list (stand-in rules, 11 Dec)
-  return (x.id === 'clcss' && r.loan === 'No') || (x.id === 'gsolar' && !(r.into || []).includes('Solar or energy saving')) || (x.id === 'ramp' && r.invest === 'Yes' && !(r.into || []).includes('Technology upgrade')); };
+const refOut = (x) => { const r = S.refine; if (!r) return false; // refine answers narrow the list (stand-in rules, 12 Dec)
+  return (x.id === 'clcss' && r[0] === 'No') || (x.id === 'ramp' && r[1] === 'No') || (x.id === 'mas' && r[2] === 'No'); };
 const fits = (x, f) => !(f.mine && refOut(x)) && !((/Textile/.test(x.name) && f.activity !== 'Textiles') || (x.id === 'pmegp' && f.size !== 'Micro') || (['zed', 'clcss', 'ramp'].includes(x.id) && f.sector !== 'Manufacturing'));
 const showN = (f) => { const n = matchFor(f).all.length; return n ? `Show ${n} ${n === 1 ? 'subsidy' : 'subsidies'}` : 'No subsidies match'; };
 const matchFor = (f) => { const all = allFor(f.state).filter((x) => fits(x, f));
@@ -738,7 +750,7 @@ SCREENS.subsidies = () => {
       </div>
       <div class="picks sub-picks ${S.subFiltered ? 'is-filtered' : ''}">${loading ? subCardSk() + subCardSk() : SUB.schemes.map((x, i) => subCard(x, i)).join('')}</div>
       <div class="section">
-        <div class="sub-refine sub-reveal ${S.subSeen.has('refine') ? 'is-in' : ''}" data-reveal="refine"><div class="sub-refine__text"><h3>${S.refine ? 'Matched to your plans' : 'Refine your matches'}</h3><p>${S.refine ? 'Your answers narrow these schemes. Change them any time.' : 'Answer a few questions to get more accurate subsidy matches'}</p>${btn(S.refine ? 'Edit answers' : 'Try now', 'sub-refine', { size: 'sm', variant: 'secondary', iconRight: 'alt-arrow-right' })}</div><img class="sub-refine__art" src="img/sub/refine.png" alt=""></div>
+        <div class="sub-refine sub-reveal ${S.subSeen.has('refine') ? 'is-in' : ''}" data-reveal="refine"><div class="sub-refine__text"><h3>${S.refine ? 'Matches refined' : 'Refine your matches'}</h3><p>${S.refine ? 'Your answers narrow these schemes. Change them any time.' : 'Answer a few questions to get more accurate subsidy matches'}</p>${btn(S.refine ? 'Edit answers' : 'Try now', 'sub-refine', { size: 'sm', variant: 'secondary', iconRight: 'alt-arrow-right' })}</div><img class="sub-refine__art" src="img/sub/refine.png" alt=""></div>
       </div>
       <footer class="sub-foot sub-reveal ${S.subSeen.has('explore') ? 'is-in' : ''}" data-reveal="explore">
         <h3>Planning a new unit in another state, or a new product line?</h3>
@@ -762,32 +774,34 @@ SCREENS.subsidies = () => {
 const LIST_DEFAULT = () => ({ state: S.subState || 'Gujarat', sector: 'Manufacturing', activity: 'Textiles', size: 'Medium', mine: true });
 const UNIT_CITY = { Gujarat: 'Surat', Maharashtra: 'Pune', Rajasthan: 'Jaipur' }; // from the GST registration address
 const isMyUnit = (f) => { const d = LIST_DEFAULT(); return ['state', 'sector', 'activity', 'size'].every((k) => f[k] === d[k]); };
-const orow = (x, i = 0) => `<article class="orow" style="--i:${i}" role="button" tabindex="0" data-act="sub-scheme" data-id="${x.id}" aria-label="${x.name}, assistance up to ${crore(x.upto)}">
-    ${schemeLogo(x, 'orow__logo')}<div class="orow__txt"><h3>${x.name}</h3><p>${x.gov.replace(' Government', '')} · up to ${crore(x.upto)}</p></div>${icon('alt-arrow-right', 20)}</article>`;
 const refineCard = () => S.refine
-  ? `<div class="sub-refine is-in"><div class="sub-refine__text"><h3>Matched to your plans</h3><p>Your answers narrow these schemes. Change them any time.</p>${btn('Edit answers', 'sub-refine', { size: 'sm', variant: 'secondary', iconRight: 'alt-arrow-right' })}</div><img class="sub-refine__art" src="img/sub/refine.png" alt=""></div>`
+  ? `<div class="sub-refine is-in"><div class="sub-refine__text"><h3>Matches refined</h3><p>Your answers narrow these schemes. Change them any time.</p>${btn('Edit answers', 'sub-refine', { size: 'sm', variant: 'secondary', iconRight: 'alt-arrow-right' })}</div><img class="sub-refine__art" src="img/sub/refine.png" alt=""></div>`
   : `<div class="sub-refine is-in"><div class="sub-refine__text"><h3>Refine your matches</h3><p>Answer a few questions to get more accurate subsidy matches</p>${btn('Try now', 'sub-refine', { size: 'sm', variant: 'secondary', iconRight: 'alt-arrow-right' })}</div><img class="sub-refine__art" src="img/sub/refine.png" alt=""></div>`;
+/* Your unit's place as one string: the city only for the registered unit */
+const unitPlace = (f) => `${isMyUnit(f) && UNIT_CITY[f.state] ? `${UNIT_CITY[f.state]}, ` : ''}${f.state}`;
 SCREENS['sub-list'] = () => {
-  const f = S.listFor || LIST_DEFAULT(); const { all, keys, others } = matchFor(f);
-  const shown = others.filter((x) => !S.listFilter || x.gov.startsWith(S.listFilter));
-  const loading = S.ui === 'loading'; const ch = S.critChanged; S.critChanged = null;
+  const f = S.listFor || LIST_DEFAULT(); const m = matchFor(f);
+  const pass = (x) => !S.listFilter || x.gov.startsWith(S.listFilter); // Central / State filters the whole list
+  const keys = m.keys.filter(pass), others = m.others.filter(pass), n = keys.length + others.length;
+  const loading = S.ui === 'loading'; const ch = S.critChanged; S.critChanged = null; const moved = ch || S.listFiltered;
+  const answered = (S.refine || []).filter(Boolean).length;
+  /* Approach A (12 Dec, from Klook / DoorDash / Tripadvisor): one filter bar, then a small count line. Refine is the
+     bar's leading chip and carries its own state; the unit's place sits on the right of the count, pinned like home. */
+  const govChips = (sz) => ['All', 'Central', 'State'].map((t) => ui.chip({ label: t, size: sz, selected: (S.listFilter || 'All') === t, attrs: { 'data-act': 'list-filter', 'data-id': t, 'data-static': '' } })).join('');
+  const bar = f.mine ? `<div class="chiprow lbar" role="toolbar" aria-label="Filter subsidies">${f.mine ? `<button type="button" class="chip lbar__ref" data-act="sub-refine" aria-label="${answered ? `Refined by ${answered} answers. Edit answers` : 'Refine your matches'}">${icon('tuning-2', 16)}<span>Refine</span>${answered ? `<span class="lbar__n" aria-hidden="true">${answered}</span>` : ''}</button><span class="chiprow__div" aria-hidden="true"></span>` : ''}${govChips('md')}</div>` : '';
+  const stat = `<div class="lstat"><p class="lstat__n ${moved ? 'is-changed' : ''}" aria-live="polite">${loading ? sk('96px', 18) : `${n} ${n === 1 ? 'match' : 'matches'}`}</p>${f.mine ? `<button type="button" class="lstat__loc" data-act="sub-basis" aria-label="${unitPlace(f)}. What these matches are based on">${icon('map-point', 16)}<span>${unitPlace(f)}</span></button>` : `<div class="chiprow lstat__f" role="toolbar" aria-label="Filter subsidies">${govChips('sm')}</div>`}</div>`;
   let main;
   if (S.ui === 'error') main = subError();
+  else if (!m.all.length && !loading) main = `${f.mine ? '' : critRow(f, ch)}<div class="section lsec"><div class="lempty"><img class="lempty__art" src="img/sub/listing-unit.png" alt=""><h2 class="lempty__title" aria-live="polite">No subsidies match these answers</h2><p>Try another activity or enterprise size.</p>${btn('Change answers', 'crit-all', { variant: 'secondary', size: 'sm' })}</div></div>`;
   else main = `
-      ${f.mine ? `<div class="lctx">
-        <div class="lctx__txt"><p class="lctx__lbl">${isMyUnit(f) ? 'Based on your unit in' : 'Showing subsidies for'}</p><p class="lctx__place">${isMyUnit(f) && UNIT_CITY[f.state] ? `${UNIT_CITY[f.state]}, ` : ''}${f.state}</p><p class="lctx__meta">${f.activity} · ${f.size} enterprise</p>
-          ${ui.button({ label: 'See what this is based on', variant: 'link', size: 'sm', iconRight: 'alt-arrow-right', className: 'btn--link-dark', attrs: { 'data-act': 'sub-basis' } })}</div>
-        <img class="lctx__art" src="img/sub/listing-unit.png" alt="">
-      </div>` : `<div class="crow" role="group" aria-label="Showing subsidies for"><button type="button" class="chip cpill cpill--all" data-act="crit-all" aria-label="Edit all four answers">${icon('tuning-2', 18)}</button>${['state', 'sector', 'activity', 'size'].map((k) => `<button type="button" class="chip cpill ${ch && ch.includes(k) ? 'is-changed' : ''}" data-act="crit" data-id="${k}" aria-label="${CRIT[k].label}: ${f[k]}. Change"><span>${f[k]}</span>${icon('alt-arrow-down', 16)}</button>`).join('')}</div>`}
-      <div class="section lsec"><h2 class="section__title ${ch ? 'is-changed' : ''}" aria-live="polite">${loading ? sk('160px', 20) : all.length ? `${all.length} subsidies found` : 'No subsidies found'}</h2>
-        ${all.length ? `<p class="lsec__lbl">Key schemes (${keys.length})</p>
-        <div class="lkeys ${ch ? 'is-filtered' : ''}">${loading ? subCardSk() : keys.map((x, i) => subCard(x, i)).join('')}</div>` : `<p class="lrows__empty">Nothing matches this combination yet. Try another activity or enterprise size.</p>`}
-      </div>
-      ${others.length ? `<div class="section lsec"><p class="lsec__lbl">Other schemes (${others.length})</p>
-        <div class="chiprow" aria-label="Filter other schemes">${['Central', 'State'].map((t) => ui.chip({ label: t, selected: S.listFilter === t, attrs: { 'data-act': 'list-filter', 'data-id': t, 'data-static': '' } })).join('')}</div>
-        <div class="lrows ${S.listFiltered || ch ? 'is-filtered' : ''}">${shown.length ? shown.map((x, i) => orow(x, i)).join('') : `<p class="lrows__empty">No ${(S.listFilter || '').toLowerCase()} schemes for this unit yet.</p>`}</div>
-      </div>` : ''}
-      ${f.mine ? `<div class="section lsec">${refineCard()}</div>` : ''}`;
+      ${f.mine ? '' : critRow(f, ch)}
+      <div class="section ltop">${bar}${stat}</div>
+      ${keys.length || loading ? `<div class="section lsec"><h2 class="lsec__title">Key schemes</h2>
+        <div class="lkeys ${moved ? 'is-filtered' : ''}">${loading ? subCardSk() : keys.map((x, i) => subCard(x, i)).join('')}</div></div>` : ''}
+      ${others.length ? `<div class="section lsec"><h2 class="lsec__title">Other schemes</h2>
+        <div class="lkeys ${moved ? 'is-filtered' : ''}">${others.map((x, i) => subCard(x, i)).join('')}</div></div>` : ''}
+      ${!n && !loading ? `<div class="section lsec"><p class="lrows__empty">No ${S.listFilter.toLowerCase()} government schemes for this unit yet.</p></div>` : ''}
+      ${f.mine && !answered ? `<div class="section lsec">${refineCard()}</div>` : ''}`;
   return `
   <section class="screen sub lst ${S.back ? 'is-back' : ''}">
     ${sky('soft')}${status()}
@@ -796,6 +810,86 @@ SCREENS['sub-list'] = () => {
     ${mitra('is-low')}
   </section>`;
 };
+/* ---------------- Scheme detail (12 Dec): team frame 594:9847, cloud cover (Shreya, 9 Dec: "cloud cover and no image").
+   Sky hero with the blue money podium, the scheme name in the app bar, "Assistance up to" and Calculate estimate; then
+   operating period, policy benefits (4 + See more), documents, official links, the disclaimer, and a glass bottom bar.
+   The textile policy carries the full content from the team's benefit sheets (594:8021–9532); schemes OPL hasn't shared
+   details for get the team's "amount only" template (680:5008): what we know, and an expert to confirm the rest. */
+const BEN = { // benefit tiles + sheets, Gujarat Textile Policy 2024 (copy from the team frames)
+  capital: { icon: 'settings', tone: 'info', tile: 'Capital subsidy', val: '10–35%', unit: 'of eFCI', title: 'Capital subsidy', lbl: 'Assistance', big: '10–35%', per: 'of eFCI',
+    note: 'eFCI is Eligible Fixed Capital Investment: new building, plant and machinery. Land is not counted.', ratesTitle: 'Rates and policy limits',
+    acts: { 'Garments & apparel': ['Garments, apparel, made-ups and technical textiles.', [['Category 1 & PM MITRA Park', '35%', 'up to ₹100 Crore'], ['Category 2', '30%', 'up to ₹100 Crore'], ['Category 3', '20%', 'up to ₹50 Crore']]],
+      'Weaving & processing': ['Weaving, knitting, dyeing and processing, texturising, twisting, embroidery and man-made fibre (MMF) spinning.', [['Category 1 & PM MITRA Park', '20%', 'up to ₹50 Crore'], ['Category 2', '18%', 'up to ₹50 Crore'], ['Category 3', '10%', 'up to ₹40 Crore']]] } },
+  interest: { icon: 'sale', tone: 'success', tile: 'Interest subsidy', val: '5–7%', unit: 'on term loan', title: 'Interest subsidy', lbl: 'Assistance', big: '5–7%', per: 'interest on your term loan',
+    note: 'eFCI is Eligible Fixed Capital Investment: new building, plant and machinery.', ratesTitle: 'Rates',
+    acts: { 'Garments & apparel': ['Garments, apparel, made-ups and technical textiles.', [['Category 1 & PM MITRA Park', '7%', 'for 8 years, up to 3% of eFCI a year'], ['Category 2', '7%', 'for 8 years, up to 2.5% of eFCI a year'], ['Category 3', '5%', 'for 6 years, up to 2% of eFCI a year']]],
+      'Weaving & processing': ['Weaving, knitting, dyeing and processing, texturising, twisting, embroidery and man-made fibre (MMF) spinning.', [['Category 1 & PM MITRA Park', '7%', 'for 7 years, up to 2% of eFCI a year'], ['Category 2', '7%', 'for 7 years, up to 2% of eFCI a year'], ['Category 3', '5%', 'for 5 years, up to 2% of eFCI a year']]] } },
+  power: { icon: 'bolt-circle', tone: 'warning', tile: 'Power subsidy', val: '₹1/kWh', unit: 'per unit', title: 'Power tariff subsidy', lbl: 'Assistance', big: '₹1/kWh', per: 'per unit of power', period: '5 years from commercial production' },
+  payroll: { icon: 'users-group-rounded', tone: 'highlight', tile: 'Payroll assistance', val: 'Up to ₹5,000', unit: 'per worker a month', title: 'Payroll assistance', lbl: 'Assistance up to', big: '₹5,000', per: 'per worker a month', period: '5 years from commercial production', ratesTitle: 'Rates',
+    groups: [['Garment, apparel and made-ups', [['Female worker', '₹5,000', 'a month'], ['Male worker', '₹4,000', 'a month']]], ['Technical textile', [['Female worker', '₹3,000', 'a month'], ['Male worker', '₹2,000', 'a month']]]] },
+  shg: { icon: 'hand-heart', tone: 'highlight', tile: 'SHG job work', val: 'Up to ₹5,000', unit: 'per member a month', title: 'SHG job work assistance', lbl: 'Assistance up to', big: '₹5,000', per: 'per member a month',
+    note: 'SHG is a Self Help Group, here a group of women who take on job work for your unit.', ratesTitle: 'Rates', rows: [['Training', '₹5,000', 'per member a month, for 3 months'], ['Payroll', '25%', 'of job work value, up to ₹5,000 per member a month, for 5 years']] },
+  quality: { icon: 'medal-ribbon-star', tone: 'info', tile: 'Quality certification', val: '50%', unit: 'of certification cost', title: 'Quality certification', lbl: 'Assistance', big: '50%', per: 'of certification fee and testing equipment cost, up to ₹10 Lakh', period: 'During the policy period' },
+  energy: { icon: 'water', tone: 'success', tile: 'Energy & water saving', val: '75%', unit: 'of audit cost', title: 'Energy & water saving', lbl: 'Assistance up to', big: '75%', per: 'of energy or water audit cost', ratesTitle: 'Rates', rows: [['Audit', '75%', 'of cost, up to ₹50,000 an audit, once'], ['Equipment', '25%', 'of cost, up to ₹20 Lakh, once']] },
+  tech: { icon: 'cpu', tone: 'warning', tile: 'Technology acquisition', val: '65%', unit: 'of technology cost', title: 'Technology acquisition', lbl: 'Assistance', big: '65%', per: 'of technology cost, up to ₹50 Lakh including royalty for the first 2 years', period: 'During the policy period' },
+};
+const DETAIL = { textile: { since: '2024', benefits: Object.keys(BEN), docs: [['Udyam registration certificate'], ['GST registration certificate'], ['Term loan sanction letter', 'From the bank or NBFC that financed the unit'], ['CA certificate of capital investment', 'Plant, machinery and building, with invoices'], ['Proof of commercial production', 'Apply within 1 year of this date']] } };
+const COMMON_DOCS = [['Udyam registration certificate'], ['GST registration certificate']];
+const schemeById = (id) => [...CENTRAL, ...Object.values(STATES).flatMap((s) => s.schemes)].find((x) => x.id === id);
+const benTile = (k, i) => { const b = BEN[k]; return `<button type="button" class="btile" style="--i:${i}" data-act="sub-ben-open" data-id="${k}"><span class="btile__ic btile__ic--${b.tone}">${icon(b.icon, 20)}</span>${icon('alt-arrow-right', 18)}<b>${b.tile}</b><span class="btile__val">${b.val}</span><span class="btile__unit">${b.unit}</span></button>`; };
+SCREENS['sub-detail'] = () => {
+  const x = schemeById(S.schemeId) || schemeById('textile'); const d = DETAIL[x.id]; const more = S.benMore;
+  const list = d ? d.benefits : []; const shown = more ? list : list.slice(0, 4);
+  const docs = d ? d.docs : COMMON_DOCS;
+  return `
+  <section class="screen sdet ${S.back ? 'is-back' : ''}">
+    ${sky()}${status()}
+    <header class="hdr on-sky">${backBtn()}<div class="grow" style="min-width:0"><h1 class="hdr__title sdet__name">${x.name}</h1></div>${help()}</header>
+    <div class="body on-sky">${offline()}
+      <div class="sdet__hero">
+        <img class="sdet__art" src="img/sub/detail-podium.png" alt="">
+        <button type="button" class="sdet__lbl" data-act="sub-upto">Assistance up to ${icon('info-circle', 18)}</button>
+        <p class="sdet__fig">${crore(x.upto)}</p>
+        ${d ? btn('Calculate estimate', 'sub-calc', { iconRight: 'alt-arrow-right' }) : ''}
+      </div>
+      ${d ? `<div class="section sdet__sec">
+        <div class="speriod"><span class="speriod__ic">${icon('calendar', 20)}</span><span class="speriod__txt"><span>Operating period</span><b>Since ${d.since}</b></span>${tag(['Ongoing scheme', 'success'])}</div>
+      </div>` : ''}
+      ${d ? `<div class="section sdet__sec"><h2 class="sdet__h">Policy benefits <span class="sdet__n">${list.length}</span></h2>
+        <div class="bgrid">${shown.map(benTile).join('')}</div>
+        ${list.length > 4 ? ui.button({ label: more ? 'Show fewer benefits' : `See ${list.length - 4} more benefits`, variant: 'secondary', size: 'md', iconRight: more ? 'alt-arrow-up' : 'alt-arrow-down', className: 'sdet__more', attrs: { 'data-act': 'sub-ben-more', 'aria-expanded': String(!!more) } }) : ''}</div>`
+      : `<div class="section sdet__sec"><h2 class="sdet__h">Policy benefits</h2>
+        <div class="snote"><span class="snote__ic">${icon('info-circle', 20)}</span><p><b>Benefit details aren’t published by the department yet.</b> An expert can confirm what applies to your unit.</p></div></div>`}
+      <div class="section sdet__sec"><h2 class="sdet__h">Documents you’ll need <span class="sdet__n">${docs.length}</span></h2>
+        <ul class="sdocs">${docs.map(([n, s]) => `<li><span class="sdocs__ic">${icon('document-text', 16)}</span><span class="sdocs__txt"><b>${n}</b>${s ? `<span>${s}</span>` : ''}</span></li>`).join('')}</ul></div>
+      <div class="section sdet__sec"><h2 class="sdet__h">Official links</h2>
+        <div class="slinks">${[['global', 'Policy website', 'Read the full policy'], ['pen-new-square', 'Application portal', `Apply online on the ${x.gov.startsWith('State') ? 'state' : 'government'} portal`]].map(([ic, t, s]) => `<button type="button" class="slink" data-act="sub-link" data-id="${t}"><span class="slink__ic">${icon(ic, 20)}</span>${icon('arrow-right-up', 18)}<b>${t}</b><span>${s}</span></button>`).join('')}</div></div>
+      <p class="sdet__disc">Estimates are indicative. The final amount depends on policy terms and department procedures.</p>
+      <div class="spacer-foot"></div>
+    </div>
+    <div class="foot foot--glass foot--row">${btn('View policy', 'sub-link', { variant: 'secondary', iconRight: 'arrow-right-up', attrs: { 'data-id': 'Policy website' } })}${btn('Talk to an expert', 'help', { iconLeft: 'headphones-round' })}</div>
+  </section>`;
+};
+/* Benefit sheet (594:8021–9532): neutral hero (colour code on the icon only), an explainer where a term is unfamiliar,
+   the period, and rates per activity as named chips. Talk to an expert, then the indicative line. */
+SHEETS.subBenefit = () => { const b = BEN[S.benId] || BEN.capital; const act = b.acts ? (b.acts[S.benAct] ? S.benAct : Object.keys(b.acts)[0]) : null;
+  const rate = ([l, v, s]) => `<div class="rrow"><span>${l}</span><span class="rrow__v"><b>${v}</b>${s ? `<small>${s}</small>` : ''}</span></div>`;
+  const rates = b.acts ? `<div class="chiprow" role="group" aria-label="Activity">${Object.keys(b.acts).map((a) => ui.chip({ label: a, selected: a === act, attrs: { 'data-act': 'sub-ben-act', 'data-id': a, 'data-static': '' } })).join('')}</div><p class="bsheet__desc">${b.acts[act][0]}</p><div class="rtable">${b.acts[act][1].map(rate).join('')}</div>`
+    : b.groups ? `<div class="rtable">${b.groups.map(([g, rows]) => `<p class="rtable__grp">${g}</p>${rows.map(rate).join('')}`).join('')}</div>`
+    : b.rows ? `<div class="rtable">${b.rows.map(rate).join('')}</div>` : '';
+  return `<div class="sheet__grab"></div><div class="sheet__head"><h2 class="sheet__title sheet__title--sm">${b.title}</h2>${ui.iconButton({ name: 'close', label: 'Close', attrs: { 'data-act': 'close-sheet' } })}</div>
+  <div class="bhero"><span class="bhero__ic bhero__ic--${b.tone}">${icon(b.icon, 22)}</span><span class="bhero__txt"><span>${b.lbl}</span><b>${b.big}</b><small>${b.per}</small></span></div>
+  ${b.note ? `<p class="bsheet__note">${icon('info-circle', 16)}<span>${b.note}</span></p>` : ''}
+  ${b.period ? `<div class="bperiod"><span class="bperiod__ic">${icon('calendar', 18)}</span><span><span>Period</span><b>${b.period}</b></span></div>` : ''}
+  ${rates ? `<h3 class="bsheet__h">${b.ratesTitle}</h3>${rates}` : ''}
+  ${btn('Talk to an expert', 'help', { iconLeft: 'headphones-round' })}
+  <p class="sheet__foot">Estimates are indicative. The final amount depends on policy terms and department procedures.</p>`; };
+/* "Assistance up to", explained in one place: the scheme's ceiling, not your estimate */
+SHEETS.subUpto = () => `<div class="sheet__grab"></div><div class="sheet__head"><h2 class="sheet__title sheet__title--sm">Assistance up to</h2>${ui.iconButton({ name: 'close', label: 'Close', attrs: { 'data-act': 'close-sheet' } })}</div>
+  <p class="sheet__lead">The most this scheme can give a unit, across all its benefits. What you get depends on your investment, your unit’s location and the department’s approval.</p>
+  ${btn('Calculate my estimate', 'sub-calc')}`;
+/* Explore for a new unit: the four answers as chips, each opening its own question */
+const critRow = (f, ch) => `<div class="crow" role="group" aria-label="Showing subsidies for"><button type="button" class="chip cpill cpill--all" data-act="crit-all" aria-label="Edit all four answers">${icon('tuning-2', 18)}</button>${['state', 'sector', 'activity', 'size'].map((k) => `<button type="button" class="chip cpill ${ch && ch.includes(k) ? 'is-changed' : ''}" data-act="crit" data-id="${k}" aria-label="${CRIT[k].label}: ${f[k]}. Change"><span>${f[k]}</span>${icon('alt-arrow-down', 16)}</button>`).join('')}</div>`;
 /* Explore for a new unit: the four answers prefilled as label/value rows (the Calculate pattern); Find subsidies opens
    the listing for them. A new unit defaults to another GST state. */
 SHEETS.subExplore = () => { const f = S.exploreDraft || (S.exploreDraft = { state: 'Maharashtra', sector: 'Manufacturing', activity: 'Textiles', size: 'Medium' });
@@ -812,18 +906,24 @@ SHEETS.subBasis = () => { const f = S.listFor || LIST_DEFAULT(); const mine = is
   <div class="stack gap-8">${btn('Edit details', 'crit-all')}${mine ? '' : btn('Go back to my unit', 'basis-reset', { variant: 'secondary' })}</div>
   <p class="sheet__foot">Editing here changes your matches only. Your business profile stays as it is.</p>`; };
 
-/* Refine your matches (team Figma 678:4983): three quick questions as chips. The second only shows once you say you're
-   investing (progressive, so it reads as three, not four). Answers narrow the list; they never touch the profile. */
-const REF_Q = { invest: ['Yes', 'No', 'Not sure'], into: ['Machinery', 'New building', 'Technology upgrade', 'Solar or energy saving', 'Hiring'], loan: ['Have one', 'Planning one', 'No'] };
-SHEETS.subRefine = () => { const r = S.refDraft; const on = (q, v) => (q === 'into' ? r.into.includes(v) : r[q] === v);
-  const group = (q, label, hint = '') => `<fieldset class="refq"><legend>${label}${hint ? ` <span>${hint}</span>` : ''}</legend><div class="refq__opts">${REF_Q[q].map((v) => ui.chip({ label: v, selected: on(q, v), attrs: { 'data-act': 'ref-pick', 'data-q': q, 'data-id': v, 'data-static': '' } })).join('')}</div></fieldset>`;
-  return `<div class="sheet__grab"></div><div class="sheet__head"><h2 class="sheet__title sheet__title--sm">Refine your matches</h2>${ui.iconButton({ name: 'close', label: 'Close', attrs: { 'data-act': 'close-sheet' } })}</div>
-  <p class="sheet__lead">Three quick questions. Your answers only change which schemes we show you.</p>
-  ${group('invest', 'Are you planning new investment in the next 12 months?')}
-  ${r.invest === 'Yes' ? group('into', 'What will it go into?', 'Pick all that apply') : ''}
-  ${group('loan', 'Do you have a term loan, or plan to take one?')}
-  ${btn('Show my matches', 'ref-apply', { disabled: !r.invest || !r.loan })}
-  <p class="sheet__foot">You can change these answers any time from Explore subsidies.</p>`; };
+/* Refine your matches, from the old OPL mobile prototype (opl-finance-hub-prototype, subsidy-list): an intro, then one
+   question a screen. Question N of 6 with a segmented progress bar, back, Yes / No / Not sure as full-width choices that
+   move on by themselves, Skip on every question but the last, Show my matches at the end. Answers narrow the list;
+   they never touch the business profile. */
+const REF_Q = ['There are subsidies for businesses that have taken, or plan to take, a term loan. Have you?', 'Have you invested in new plant, machinery or equipment in the last 24 months?', 'Do you export, or plan to export, any part of your output?', 'Have you filed, or do you plan to file, a patent, design or trademark?', 'Are you planning to add employees over the next 12 months?', 'Is your unit in a notified industrial area, park or cluster?'];
+SHEETS.subRefine = () => { const q = S.refStep; const a = S.refDraft;
+  if (q < 0) return `<div class="sheet__grab"></div><div class="rin">${ui.iconButton({ name: 'close', label: 'Close', attrs: { 'data-act': 'close-sheet' } })}
+    <img class="rin__art" src="img/sub/refine.png" alt=""><h2 class="rin__title">${S.refine ? 'Your answers' : 'Refine your matches'}</h2>
+    <p class="rin__sub">${S.refine ? 'Change any answer and we’ll update your matches.' : 'We’ll match subsidies to your business.'}</p>
+    ${btn(S.refine ? 'Review answers' : 'Let’s begin', 'ref-go', { iconRight: 'alt-arrow-right', attrs: { 'data-id': '0' } })}</div>`;
+  const last = q === REF_Q.length - 1;
+  return `<div class="sheet__grab"></div><div class="rq">
+    <div class="rq__top">${ui.iconButton({ name: 'alt-arrow-left', label: 'Previous question', disabled: q === 0, attrs: { 'data-act': 'ref-go', 'data-id': String(q - 1) } })}<span class="rq__n" aria-live="polite">Question ${q + 1} of ${REF_Q.length}</span>${ui.iconButton({ name: 'close', label: 'Close', attrs: { 'data-act': 'close-sheet' } })}</div>
+    <div class="rq__pg" aria-hidden="true">${REF_Q.map((_, i) => `<i class="${i <= q ? 'is-on' : ''}"></i>`).join('')}</div>
+    <h2 class="rq__q" id="rq-q">${REF_Q[q]}</h2>
+    <div class="rq__opts" role="radiogroup" aria-labelledby="rq-q">${['Yes', 'No', 'Not sure'].map((o) => `<button type="button" class="rch ${a[q] === o ? 'is-on' : ''}" role="radio" aria-checked="${a[q] === o}" data-act="ref-ans" data-id="${o}">${a[q] === o ? icon('check-circle', 20) : ''}<span>${o}</span></button>`).join('')}</div>
+    ${last ? btn('Show my matches', 'ref-apply') : ui.button({ label: 'Skip', variant: 'link', className: 'btn--link-dark rq__skip', attrs: { 'data-act': 'ref-go', 'data-id': String(q + 1) } })}
+  </div>`; };
 
 /* Edit all four at once (11 Dec, from OpenTable / TheFork / Vinted): the leading sliders chip opens the answers as
    prefilled rows; each row opens its question and comes back here. Nothing applies until the button, which shows the
@@ -864,7 +964,7 @@ SHEETS.subState = () => { const cur = S.statePick || S.subState || 'Gujarat'; co
    Hand-off Figma P4g3c7eKfuXTdtQRCUhghp 46:1676 (new VD), with the interactions of the old Finance Hub prototype
    (opl-finance-hub-prototype, js/screens/home.js): a swipeable hero (Loans, Subsidies) with dots, the figure counting
    up per slide, the offer cards behind the CTA cycling, a one-time entrance, the AI Mitra nudge, and rails you can drag.
-   It's the root: Explore loans → Loan offers, Explore subsidies → Subsidies home, the nav's Overview comes back here. */
+   It's the root: Explore loans → Loans overview, Explore subsidies → Subsidies home. Its footer is the platform's. */
 const HOME_QUICK = [['round-graph', 'CMR score', 'home-cmr'], ['hand-money', 'Track loans', 'home-track'], ['bill-list', 'Debt snapshot', 'home-soon'], ['chart-2', 'View EMIs', 'home-soon']];
 const HOME_LOANS = ['citi', 'sidbi', 'bob'];
 // Hero preview cards take a light tint and a fading edge from each logo, as drawn (BoB orange, Citi blue)
@@ -898,7 +998,7 @@ SCREENS.home = () => {
       <div class="hdots" role="tablist" aria-label="Choose a slide">${slides.map((sl, k) => `<button type="button" role="tab" class="hdots__dot" data-act="home-dot" data-id="${k}" aria-selected="${k === S.homeSlide}" aria-label="${sl.key}"></button>`).join('')}</div>
       <div class="quick">${HOME_QUICK.map(([ic, l, a], i) => `<button type="button" class="quick__item" style="--i:${i}" data-act="${a}"><span class="quick__tile">${icon(ic, 24)}</span><span>${l}</span></button>`).join('')}</div>
       <div class="section home-sec">
-        <div class="sub-key__head"><h2 class="section__title">Top loan matches</h2>${ui.button({ label: `View all ${ALL.length}`, variant: 'link', iconRight: 'alt-arrow-right', className: 'btn--link-dark', attrs: { 'data-act': 'home-loans' } })}</div>
+        <div class="sub-key__head"><h2 class="section__title">Top loan matches</h2>${ui.button({ label: `View all ${ALL.length}`, variant: 'link', iconRight: 'alt-arrow-right', className: 'btn--link-dark', attrs: { 'data-act': 'to-offers' } })}</div>
       </div>
       <div class="picks home-picks">${loading ? subCardSk() + subCardSk() : HOME_LOANS.map(homeLoanCard).join('')}</div>
       <div class="home-subs">
@@ -917,7 +1017,47 @@ SCREENS.home = () => {
     <header class="hdr on-sky"><div class="grow" style="min-width:0"><h1 class="hdr__title">Finance Hub</h1></div>${hbtn('bell', 'Notifications')}${help()}<button type="button" class="hdr__avatar" data-act="home-soon" aria-label="Your profile"><img src="img/home/avatar.png" alt=""></button></header>
     <div class="body on-sky">${offline()}${main}<div class="spacer-nav"></div></div>
     <div class="mitra-wrap ${Date.now() < (S.homeNudgeUntil || 0) ? 'is-nudging' : ''}"><button type="button" class="mitra-nudge" data-act="mitra" tabindex="-1"><span>Ask anything about <b>loans and subsidies</b></span></button>${mitra()}</div>
-    ${fnav('overview')}
+    ${pnav('finance')}
+  </section>`;
+};
+
+/* ---------------- Loans overview (12 Dec) ----------------
+   Playground 7, "Loans overview" 137:9669, in the new VD: the safe borrowing limit and CMR on the sky, a rail of offers
+   with See all, your applications once you've applied, your borrowing, help. Explore loans lands here; its footer is
+   the Loans nav with Overview selected. The borrowing figures add up (the frame's didn't): 32.40 + 18.12 + 9.70 + 4.70. */
+const BORROW = [['Term loans', 2, 32.4e5, 'navy'], ['Working capital loan', 1, 18.12e5, 'blue'], ['Cash credit line', 1, 9.7e5, 'tertiary'], ['Business credit cards', 3, 4.7e5, 'soft']];
+function borrowCard() {
+  const total = BORROW.reduce((a, b) => a + b[2], 0); let run = 0;
+  const stops = BORROW.map(([, , v, c]) => { const a = (run / total) * 100; run += v; return `var(--dn-${c}) ${a.toFixed(2)}% ${((run / total) * 100).toFixed(2)}%`; }).join(', ');
+  return `<section class="ccard lov-debt">
+    <div class="lov-debt__top"><div class="stack gap-4"><p class="lbl">Total outstanding</p><p class="fig--xl">${lakh(total)}</p></div><span class="lov-donut" style="background:conic-gradient(${stops})" role="img" aria-label="Split of what you owe"></span></div>
+    <ul class="lov-debt__list">${BORROW.map(([n, k, v, c]) => `<li><span class="lov-dot" style="background:var(--dn-${c})"></span><span class="grow">${n} (${k})</span><b>${lakh(v)}</b></li>`).join('')}</ul>
+    ${ui.button({ label: 'View debt profile', variant: 'secondary', size: 'md', block: true, iconRight: 'alt-arrow-right', attrs: { 'data-act': 'home-soon' } })}
+  </section>`;
+}
+SCREENS.loans = () => {
+  const limit = Math.max(...ALL.map((i) => L[i].upto)); const loading = S.ui === 'loading';
+  const apps = S.trackReady && S.ui === 'default' ? `<div class="section lov-sec">
+      <div class="sub-key__head"><h2 class="section__title">Your loan applications</h2>${ui.button({ label: 'View all 2', variant: 'link', iconRight: 'alt-arrow-right', className: 'btn--link-dark', attrs: { 'data-act': 'home-track' } })}</div>
+      ${citiCard()}</div>` : '';
+  const main = S.ui === 'error' ? errorBlock('your loans') : `
+      <div class="lov-hero">
+        <p class="lov-hero__lbl">Safe borrowing limit</p>
+        <p class="lov-hero__fig">${loading ? sk('180px', 36) : `Up to <span data-count="${limit}" data-fmt="lakh">${lakh(limit)}</span>`}</p>
+        <button type="button" class="lov-cmr" data-act="home-cmr"><span class="lov-cmr__gauge">${icon('round-graph', 16)}</span><b>CMR-2</b>${tag(['Excellent', 'success'])}${icon('alt-arrow-right', 16)}</button>
+      </div>
+      <div class="picks home-picks">${loading ? subCardSk() + subCardSk() : ALL.map(homeLoanCard).join('')}</div>
+      <div class="section">${btn(`See all ${ALL.length} loans`, 'to-offers', { block: true, iconRight: 'alt-arrow-right' })}</div>
+      ${apps}
+      <div class="section lov-sec"><h2 class="section__title">Your borrowing</h2>${borrowCard()}</div>
+      <div class="section lov-sec"><div class="home-help"><div class="home-help__txt"><h3>Need help?<br>We’re here for you</h3>${btn('Request a call', 'help', { size: 'sm', iconLeft: 'phone' })}</div><img class="home-help__art" src="img/home/help.png" alt=""></div></div>
+      ${trust()}`;
+  return `
+  <section class="screen lov ${S.back ? 'is-back' : ''}">
+    ${sky()}${status()}
+    ${hdr({ title: 'Loans', actions: hbtn('bell', 'Notifications') + help() })}
+    <div class="body on-sky">${offline()}${main}<div class="spacer-nav"></div></div>
+    ${mitra()}${fnav('loans')}
   </section>`;
 };
 
@@ -1023,7 +1163,10 @@ function render(resetTimers = true) {
   const t = S.toast ? `<div class="toast-app ${prevToast === S.toast.id ? 'is-still' : ''}" role="status">${itile('check-circle')}<span>${S.toast.text}</span>${S.toast.act ? `<button type="button" data-act="${S.toast.act}">View</button>` : ''}</div>` : '';
   const sh = S.sheet && desk ? desk.overlay(S.sheet) : S.sheet ? `<div class="sheet-scrim ${prevSheet === S.sheet || S.swap ? 'is-still' : ''}" data-act="scrim"><div class="sheet ${S.swap ? 'is-swap' : ''} ${['amount', 'proceed'].includes(S.sheet) ? 'sheet--apply' : ''}" role="dialog" aria-modal="true">${SHEETS[S.sheet]()}</div></div>` : '';
   S.swap = false;
+  const was = app.querySelector(':scope > .fnav'); // the nav that's on screen now, to morph from
+  const prevNav = was && { kind: was.dataset.nav, at: +was.dataset.at, items: was.querySelector('.fnav__items').innerHTML };
   app.innerHTML = html + t + sh;
+  liftNav(prevNav, still);
   if (swapH && !reduced) { // glide from the old step's height to the new one's
     const el = app.querySelector('.sheet'); const to = el?.offsetHeight;
     if (el && to !== swapH) {
@@ -1044,6 +1187,36 @@ function render(resetTimers = true) {
     if (S.route === 'home') homeAfter(resetTimers);
   }
   markJump();
+}
+
+/* The footer nav lives on the device, not in the screen, so it stays still while screens slide under it. Between the
+   platform nav and the Loans nav (Shreya, 12 Dec: "the change of footer should be evident… liquid, like Apple") the
+   pill squishes like a drop, the selection stretches across to its new slot, and the old items blur out as the new
+   ones blur in. Within one nav, the selection slides with the same stretch. Under reduced motion it simply swaps. */
+function liftNav(prev, still) {
+  const scr = app.querySelector('.screen'); const nav = scr?.querySelector('.fnav'); if (!nav) return;
+  scr.after(...[scr.querySelector('.fnav-fade'), nav].filter(Boolean));
+  const at = +nav.dataset.at; const blob = nav.querySelector('.fnav__blob');
+  if (!prev) { if (!still) nav.classList.add('is-arriving'); return; }
+  if (reduced || (prev.kind === nav.dataset.nav && prev.at === at)) return;
+  const x = (i) => `translateX(${i * 100}%)`;
+  if (prev.at >= 0 && at >= 0 && prev.at !== at) { // the selection travels and stretches like a drop
+    const span = Math.min(Math.abs(at - prev.at), 3);
+    blob.animate([{ transform: `${x(prev.at)} scale(1, 1)`, easing: 'cubic-bezier(.5, 0, .7, .6)' },
+      { transform: `${x((prev.at + at) / 2)} scale(${1 + span * 0.32}, .84)`, offset: 0.42, easing: 'cubic-bezier(.2, .6, .35, 1)' },
+      { transform: `${x(at)} scale(.94, 1.06)`, offset: 0.78, easing: 'ease-out' },
+      { transform: `${x(at)} scale(1, 1)` }], { duration: 600, easing: 'linear' });
+  } else if (at >= 0) blob.animate([{ transform: `${x(at)} scale(.4)`, opacity: 0 }, { transform: `${x(at)} scale(1)`, opacity: 1 }], { duration: 360, easing: 'cubic-bezier(.2, .9, .3, 1.2)' });
+  if (prev.kind === nav.dataset.nav) return;
+  nav.animate([{ transform: 'scale(1, 1)' }, { transform: 'scale(.96, 1.08)', offset: 0.3 }, { transform: 'scale(1.02, .97)', offset: 0.62 }, { transform: 'scale(1, 1)' }],
+    { duration: 620, easing: 'ease-in-out' });
+  const ghost = document.createElement('div'); ghost.className = 'fnav__items fnav__ghost'; ghost.setAttribute('aria-hidden', 'true'); ghost.innerHTML = prev.items;
+  nav.append(ghost);
+  const out = [...ghost.children].map((b, i) => b.animate([{ opacity: 1, filter: 'blur(0)', transform: 'none' }, { opacity: 0, filter: 'blur(6px)', transform: 'translateY(-10px) scale(.78)' }],
+    { duration: 260, delay: i * 30, easing: 'cubic-bezier(.4, 0, 1, 1)', fill: 'forwards' }));
+  [...nav.querySelector('.fnav__items:not(.fnav__ghost)').children].forEach((b, i) => b.animate([{ opacity: 0, filter: 'blur(6px)', transform: 'translateY(10px) scale(.78)' }, { opacity: 1, filter: 'blur(0)', transform: 'none' }],
+    { duration: 420, delay: 160 + i * 40, easing: 'cubic-bezier(.2, .9, .3, 1.25)', fill: 'backwards' }));
+  Promise.all(out.map((a) => a.finished)).then(() => ghost.remove(), () => ghost.remove());
 }
 
 /* Subsidies micro-interactions: the hero figure counts up once per visit (from half, in Crore, so the unit never
@@ -1068,6 +1241,7 @@ function subAfter() {
 function currentJump() {
   if (S.route === 'offers') return S.sheet === 'amount' ? 'amount' : S.need ? 'your-amount' : 'offers';
   if (S.route === 'sub-list') return S.listFor && !S.listFor.mine ? 'sub-list-new' : 'sub-list';
+  if (S.route === 'sub-detail') return S.sheet === 'subBenefit' ? 'sub-benefit-sheet' : S.schemeId && S.schemeId !== 'textile' ? 'sub-detail-other' : 'sub-detail';
   if (S.route === 'subsidies') return S.sheet === 'subRefine' ? 'sub-refine-sheet' : S.sheet === 'subState' ? 'sub-units' : S.sheet === 'subExplore' ? 'sub-explore-sheet' : S.singleGst ? 'sub-single' : 'subsidies';
   if (S.route === 'citi') return { kfs: 'kfs', verifying: 'verifying', sanctioned: 'sanctioned', disbursing: 'disbursal', disbursed: 'disbursal' }[S.citi] || 'track';
   if (['nesl', 'nesl-handoff', 'confirming'].includes(S.route)) return 'nesl';
@@ -1148,7 +1322,9 @@ app.addEventListener('click', (e) => {
   if (el.closest('.lcard') && el.matches('.lcard') && e.target.closest('button, .check, a')) return; // inner controls handle themselves
   switch (act) {
     case 'back': back(); break;
-    case 'nav': if (el.dataset.to === 'offers') go('offers'); else if (el.dataset.to === 'track') go('track'); else if (el.dataset.to === 'overview') { if (S.route !== 'home') go('home'); } else toast('My loans is outside this prototype'); break;
+    case 'nav': { const to = el.dataset.to;
+      if (['loans', 'offers', 'track'].includes(to)) { if (S.route !== to) go(to); } else if (to === 'finance') { if (S.route !== 'home') go('home'); }
+      else toast(`${el.textContent.trim()} is outside this prototype`); break; }
     case 'to-offers': S.ui = 'default'; go('offers'); break;
     case 'retry': S.ui = 'loading'; render(false); setTimeout(() => { S.ui = 'default'; S.trackReady = true; render(false); }, 900); break;
     case 'compare': e.preventDefault();
@@ -1197,7 +1373,7 @@ app.addEventListener('click', (e) => {
     case 'withdraw': S.withdrawWho = id; openSheet('withdraw'); break;
     case 'confirm-withdraw': closeSheet(() => toast('Withdraw isn’t part of this demo, so nothing changed')); break;
     case 'help': toast('Calling an OPL expert is outside this prototype'); break;
-    case 'home-loans': go('offers'); break;
+    case 'home-loans': go('loans'); break;
     case 'home-subsidies': S.subCounted = false; S.subSeen = new Set(); go('subsidies'); break;
     case 'home-loan': go('offers'); break;
     case 'home-track': PRESETS.track(); go('track'); break;
@@ -1208,16 +1384,21 @@ app.addEventListener('click', (e) => {
     case 'sub-exit': if (stack.includes('home')) back(); else go('home'); break;
     case 'sub-filter': S.subFilter = S.subFilter === id ? null : id; S.subFiltered = true; render(false); S.subFiltered = false; break;
     case 'sub-retry': S.ui = 'loading'; render(false); setTimeout(() => { S.ui = 'default'; render(false); }, 900); break;
-    case 'sub-scheme': toast('Scheme detail is the next screen in the build'); break;
-    case 'sub-refine': S.refDraft = S.refine ? { ...S.refine, into: [...S.refine.into] } : { invest: null, into: [], loan: null }; openSheet('subRefine'); break;
-    case 'ref-pick': { const q = el.dataset.q; const d = S.refDraft;
-      if (q === 'into') d.into = d.into.includes(id) ? d.into.filter((v) => v !== id) : [...d.into, id]; else d[q] = id;
-      if (q === 'invest' && id !== 'Yes') d.into = []; render(false); break; }
-    case 'ref-apply': { const d = S.refDraft; const before = matchFor(S.listFor || LIST_DEFAULT()).all.length;
-      closeSheet(() => { S.refine = { ...d }; if (!S.listFor || !S.listFor.mine) S.listFor = LIST_DEFAULT(); S.listMode = 'mine';
-        const after = matchFor(S.listFor).all.length; S.critChanged = ['refine'];
-        if (S.route === 'sub-list') render(false); else go('sub-list');
-        toast(after === before ? 'Matched to your plans' : `Matched to your plans · ${after} schemes`); }); break; }
+    case 'sub-scheme': S.schemeId = id; S.benMore = false; go('sub-detail'); break;
+    case 'sub-ben-more': S.benMore = !S.benMore; render(false); break;
+    case 'sub-ben-open': S.benId = id; S.benAct = null; openSheet('subBenefit'); break;
+    case 'sub-ben-act': S.benAct = id; render(false); break;
+    case 'sub-upto': openSheet('subUpto'); break;
+    case 'sub-calc': (S.sheet ? closeSheet : (f) => f())(() => toast('Calculate estimate is the next step in the build')); break;
+    case 'sub-link': toast(`${id} opens on the official site`); break;
+    case 'sub-refine': S.refStep = -1; S.refDraft = S.refine ? [...S.refine] : []; openSheet('subRefine'); break;
+    case 'ref-go': if (+id >= 0) { S.refStep = +id; render(false); } break;
+    case 'ref-ans': { const q = S.refStep; S.refDraft[q] = id; render(false);
+      if (q < REF_Q.length - 1) setTimeout(() => { if (S.sheet === 'subRefine' && S.refStep === q) { S.refStep = q + 1; render(false); } }, 380); break; }
+    case 'ref-apply': { el.disabled = true; el.querySelector('span').textContent = 'Matching';
+      setTimeout(() => closeSheet(() => { S.refine = S.refDraft.some(Boolean) ? [...S.refDraft] : null; if (!S.listFor || !S.listFor.mine) S.listFor = LIST_DEFAULT();
+        S.critChanged = ['refine']; const n = matchFor(S.listFor).all.length;
+        if (S.route === 'sub-list') render(false); else go('sub-list'); toast(`Showing ${n} refined ${n === 1 ? 'match' : 'matches'}`); }), 1200); break; }
     case 'sub-basis': openSheet('subBasis'); break;
     case 'basis-reset': closeSheet(() => { S.listFor = LIST_DEFAULT(); S.critChanged = ['state', 'sector', 'activity', 'size']; render(false); }); break;
     case 'sub-all': case 'sub-benefit': S.listFor = LIST_DEFAULT(); S.listFilter = null; go('sub-list'); break; // your unit
@@ -1238,7 +1419,7 @@ app.addEventListener('click', (e) => {
     case 'state-pick': S.statePick = id; render(false); break;
     case 'state-apply': { const st = S.statePick; const was = S.subState || 'Gujarat';
       closeSheet(() => { if (st && st !== was) { S.subState = st; S.subCounted = false; S.homeCounted = new Set(); render(); toast(`Matched to your ${st} unit`); } }); break; }
-    case 'list-filter': S.listFilter = S.listFilter === id ? null : id; S.listFiltered = true; render(false); S.listFiltered = false; break;
+    case 'list-filter': S.listFilter = id === 'All' || S.listFilter === id ? null : id; S.listFiltered = true; render(false); S.listFiltered = false; break;
     case 'mitra': toast('AI Mitra is outside this prototype'); break;
     case 'scrim': case 'close-sheet': {
       const was = S.sheet;

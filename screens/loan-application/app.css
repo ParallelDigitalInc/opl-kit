@@ -242,9 +242,16 @@ img.logo { background: var(--colorScheme-surface); outline: 1px solid var(--colo
 .panel { background: var(--colorScheme-surfaceContainerLow); border-radius: var(--radius-panel); padding: var(--spacing-s12) var(--spacing-s16); }
 
 /* ---------- Floating nav, AI Mitra, tray, footers ---------- */
-.fnav { position: absolute; left: var(--spacing-s16); right: var(--spacing-s16); bottom: var(--spacing-s16); z-index: 5; border-radius: var(--radius-full); display: grid; grid-template-columns: repeat(4, 1fr); padding: var(--spacing-s6); }
-.fnav button { display: flex; flex-direction: column; align-items: center; gap: var(--spacing-s2); padding: var(--spacing-s6) 0; border-radius: var(--radius-full); font: var(--textTheme-labelSmall); font-weight: 500; color: var(--colorScheme-onSurfaceVariant); transition: background-color var(--motion-base) var(--motion-ease); }
-.fnav button[aria-current="page"] { background: var(--colorScheme-primaryContainer); color: var(--colorScheme-onPrimaryContainer); }
+/* One pill for the platform nav and every section nav. It sits on the device (render lifts it out of the screen), so
+   it holds still while screens slide; the selection is its own layer (.fnav__blob) so it can travel between slots. */
+.fnav { position: absolute; left: var(--spacing-s16); right: var(--spacing-s16); bottom: var(--spacing-s16); z-index: 5; border-radius: var(--radius-full); padding: var(--spacing-s6); transform-origin: 50% 100%; }
+.fnav.is-arriving, .fnav.is-arriving ~ .fnav-fade { animation: fade-in var(--motion-slow) var(--motion-ease); }
+.fnav__items { position: relative; display: grid; grid-template-columns: repeat(4, 1fr); }
+.fnav__ghost { position: absolute; inset: var(--spacing-s6); pointer-events: none; }
+.fnav__blob { position: absolute; top: var(--spacing-s6); bottom: var(--spacing-s6); left: var(--spacing-s6); width: calc((100% - 2 * var(--spacing-s6)) / 4); border-radius: var(--radius-full); background: var(--colorScheme-primaryContainer); transform: translateX(calc(var(--at) * 100%)); }
+.fnav[data-at="-1"] .fnav__blob { opacity: 0; }
+.fnav button { display: flex; flex-direction: column; align-items: center; gap: var(--spacing-s2); padding: var(--spacing-s6) 0; border-radius: var(--radius-full); font: var(--textTheme-labelSmall); font-weight: 500; color: var(--colorScheme-onSurfaceVariant); }
+.fnav button[aria-current="page"] { color: var(--colorScheme-onPrimaryContainer); }
 .device .ai-mitra { position: absolute; right: var(--spacing-s16); bottom: 96px; z-index: 5; }
 .device .ai-mitra.is-low { bottom: var(--spacing-s24); }
 .device .ai-mitra.is-foot { bottom: 100px; }
@@ -397,7 +404,7 @@ img.logo { background: var(--colorScheme-surface); outline: 1px solid var(--colo
 .nudge__t { font: var(--textTheme-titleLarge); font-weight: 300; color: var(--colorScheme-onSurface); }
 .nudge__s { font: var(--textTheme-bodySmall); font-weight: 400; color: var(--colorScheme-onSurface); }
 /* A · refined (Figma 57:996): primaryContainer, a Solar arrow in a 24px raised dot, the money bag bleeding at the corner */
-.nudge--a { padding: var(--spacing-s16); overflow: hidden; background: var(--colorScheme-primaryContainer); }
+.nudge--a { padding: var(--spacing-s16); overflow: hidden; background: var(--colorScheme-surfaceContainerLow); box-shadow: none; } /* neutral surface, no stroke (Shreya, 12 Dec) */
 .nudge--a .nudge__text { max-width: calc(100% - 80px); }
 .nudge--a .nudge__t { white-space: nowrap; }
 .nudge--a .nudge__s { color: var(--colorScheme-onSurfaceVariant); }
@@ -755,7 +762,6 @@ img.logo { background: var(--colorScheme-surface); outline: 1px solid var(--colo
 /* The answer you just changed lights up, then settles: you see what moved the count */
 .cpill.is-changed { animation: cpill-lit 1400ms var(--motion-ease) both; }
 @keyframes cpill-lit { 0%, 35% { background: var(--colorScheme-primaryContainer); } 100% { background: var(--colorScheme-surface); } }
-.crow + .lsec { margin-top: var(--spacing-s24); }
 .section__title.is-changed { animation: sub-in 320ms var(--motion-ease) both; }
 .lkeys.is-filtered .scard { animation: sub-in 320ms var(--motion-ease) calc(var(--i) * 50ms) both; }
 /* State search + group labels in the one-question sheet */
@@ -774,18 +780,7 @@ img.logo { background: var(--colorScheme-surface); outline: 1px solid var(--colo
 .lsec__lbl { font: var(--textTheme-bodyMedium); font-weight: 500; color: var(--colorScheme-onSurfaceVariant); }
 .lkeys { display: flex; flex-direction: column; gap: var(--spacing-s16); }
 .lkeys .scard { width: 100%; }
-.lrows { display: flex; flex-direction: column; gap: var(--spacing-s10); margin-top: var(--spacing-s4); }
-.lrows.is-filtered .orow { animation: sub-in 260ms var(--motion-ease) calc(var(--i) * 40ms) both; }
 .lrows__empty { font: var(--textTheme-bodyMedium); font-weight: 400; color: var(--colorScheme-onSurfaceVariant); padding: var(--spacing-s12) 0; }
-.orow { display: flex; align-items: center; gap: var(--spacing-s12); padding: var(--spacing-s14, 14px) var(--spacing-s16); border-radius: var(--radius-card); cursor: pointer;
-  background: var(--colorScheme-surface); box-shadow: inset 0 0 0 1px var(--colorScheme-outlineVariant), var(--elevation-level1); transition: transform var(--motion-fast) var(--motion-ease), box-shadow var(--motion-base) var(--motion-ease); }
-.orow:active { transform: scale(.985); }
-@media (hover: hover) { .orow:hover { box-shadow: inset 0 0 0 1px var(--colorScheme-outlineVariant), var(--elevation-level2); } }
-.orow > .icon { flex: none; color: var(--colorScheme-onSurfaceVariant); }
-.orow__logo { flex: none; width: 40px; height: 40px; border-radius: var(--radius-full); object-fit: cover; box-shadow: inset 0 0 0 1px var(--colorScheme-outlineVariant); }
-.orow__txt { min-width: 0; flex: 1 1 auto; display: flex; flex-direction: column; gap: var(--spacing-s2); }
-.orow__txt h3 { font: var(--textTheme-bodyMedium); font-weight: 500; color: var(--colorScheme-onSurface); }
-.orow__txt p { font: var(--textTheme-bodySmall); font-weight: 400; color: var(--colorScheme-onSurfaceVariant); }
 /* Initials stand in for a state's emblem until OPL shares it: solid accent, white letters (DESIGN.md avatars) */
 .slogo--initials { display: grid; place-items: center; background: var(--colorScheme-secondary); color: var(--colorScheme-onSecondary); font: var(--textTheme-labelMedium); font-weight: 500; }
 .scard__logo.slogo--initials { box-shadow: 0 0 0 3px var(--colorScheme-surface); }
@@ -810,18 +805,36 @@ img.logo { background: var(--colorScheme-surface); outline: 1px solid var(--colo
 .pick__row[aria-checked="true"] .pick__radio { box-shadow: inset 0 0 0 6px var(--colorScheme-primary); }
 
 /* ---------------- Explore listing: your unit vs a new unit (11 Dec, third pass) ----------------
-   Your unit (View all): one compact context row carrying the listing illustration; it opens what the matches are based
+   Your unit (View all): the count, then one line saying who it is for; that line opens what the matches are based
    on. A new unit (Explore now): the chip row, since those answers are meant to be played with. */
-/* Second pass (Shreya: "crammed"): no card, no circle. It sits open on the sky like Subsidies home's hero: the place set
-   large, the illustration at full size on the right, and a quiet navy link to the basis. */
-.lctx { display: flex; align-items: center; gap: var(--spacing-s16); padding: var(--spacing-s24) var(--spacing-s20) 0; }
-.lctx__txt { min-width: 0; flex: 1 1 auto; display: flex; flex-direction: column; align-items: flex-start; }
-.lctx__lbl { font: var(--textTheme-bodyMedium); font-weight: 500; color: var(--colorScheme-onSurfaceVariant); }
-.lctx__place { font: var(--textTheme-headlineSmall); font-weight: 300; color: var(--colorScheme-onSurface); margin-top: var(--spacing-s2); }
-.lctx__meta { font: var(--textTheme-bodyMedium); font-weight: 400; color: var(--colorScheme-onSurfaceVariant); margin-top: var(--spacing-s4); }
-.lctx__txt .btn { margin-top: var(--spacing-s12); margin-left: calc(-1 * var(--spacing-s4)); } /* the link button carries 4px padding; label lines up with the text */
-.lctx__art { flex: none; width: 96px; height: auto; animation: sub-lift 520ms var(--motion-ease) 80ms both; }
-.lctx + .lsec { margin-top: var(--spacing-s32); }
+/* Third pass (12 Dec, "tacky stuff on the top"): no hero above a list; the illustration lives in the empty state. */
+/* Fourth pass (12 Dec, approach A): the top is a filter bar and a count line, nothing more. Refine leads the bar and
+   shows its own state; Central / State filter the whole list; the count is a status line, not a heading; the unit's
+   place sits opposite it with the home pin, and opens what the matches are based on. */
+.ltop { gap: var(--spacing-s12); margin-top: var(--spacing-s8); }
+.crow + .ltop { margin-top: var(--spacing-s16); }
+.lbar__ref { gap: var(--spacing-s6); }
+.lbar__ref > .icon { color: var(--colorScheme-onSurface); }
+.lbar__n { display: grid; place-items: center; min-width: 20px; height: 20px; padding: 0 var(--spacing-s6); margin-right: calc(-1 * var(--spacing-s4)); border-radius: var(--radius-full); background: var(--colorScheme-secondary); color: var(--colorScheme-onSecondary); font: var(--textTheme-labelSmall); font-weight: 500; }
+/* Hygiene pass (12 Dec, against Public, Yahoo Finance, Lloyds, Swiggy): the count is the quietest line on the page, a
+   status under the filters; sections carry the hierarchy with the home's section title (no second count);
+   the sky stays behind the app bar and filters, so every card sits on the clean surface. */
+.lstat { display: flex; align-items: center; justify-content: space-between; gap: var(--spacing-s12); min-height: 24px; }
+.lstat__n { flex: none; white-space: nowrap; font: var(--textTheme-bodyMedium); font-weight: 400; color: var(--colorScheme-onSurfaceVariant); }
+.lstat__n.is-changed { animation: sub-in 320ms var(--motion-ease) both; }
+.lstat__loc { display: inline-flex; align-items: center; gap: var(--spacing-s4); min-width: 0; min-height: 32px; margin: calc(-1 * var(--spacing-s4)) 0; font: var(--textTheme-bodyMedium); font-weight: 400; color: var(--colorScheme-onSurfaceVariant); }
+.lstat__loc > .icon { flex: none; }
+.lstat__loc > span { white-space: nowrap; overflow: hidden; text-overflow: ellipsis; font-weight: 500; color: var(--colorScheme-onSurface); text-decoration: underline; text-decoration-color: var(--colorScheme-outline); text-underline-offset: 3px; }
+.ltop + .lsec { margin-top: var(--spacing-s32); }
+.lsec__title { font: var(--textTheme-headlineSmall); font-weight: 300; color: var(--colorScheme-onSurface); }
+.lst .skytop { height: 220px; }
+.lstat .lstat__f { margin: 0; padding: 0; gap: var(--spacing-s6); overflow: visible; }
+.lstat__f .chip { --_h: 32px; --_px: var(--spacing-s10); }
+.lempty { display: flex; flex-direction: column; align-items: center; text-align: center; gap: var(--spacing-s8); padding: var(--spacing-s32) var(--spacing-s16) var(--spacing-s16); }
+.lempty__art { width: 112px; height: auto; margin-bottom: var(--spacing-s8); animation: sub-lift 520ms var(--motion-ease) 80ms both; }
+.lempty__title { font: var(--textTheme-titleMedium); font-weight: 500; color: var(--colorScheme-onSurface); }
+.lempty p { font: var(--textTheme-bodyMedium); font-weight: 400; color: var(--colorScheme-onSurfaceVariant); max-width: 30ch; }
+.lempty .btn { margin-top: var(--spacing-s8); }
 /* Sheet lead and footnote */
 .sheet__lead { font: var(--textTheme-bodyMedium); font-weight: 400; color: var(--colorScheme-onSurfaceVariant); margin-top: calc(-1 * var(--spacing-s4)); }
 .sheet__foot { font: var(--textTheme-bodySmall); font-weight: 400; color: var(--colorScheme-onSurfaceVariant); text-align: center; }
@@ -832,9 +845,134 @@ img.logo { background: var(--colorScheme-surface); outline: 1px solid var(--colo
 .basis__txt { display: flex; flex-direction: column; gap: var(--spacing-s2); min-width: 0; }
 .basis__txt > span { font: var(--textTheme-bodySmall); font-weight: 400; color: var(--colorScheme-onSurfaceVariant); }
 .basis__txt > b { font: var(--textTheme-bodyLarge); font-weight: 400; color: var(--colorScheme-onSurface); }
-/* Refine questions: legend as the question, kit chips as answers */
-.refq { border: 0; padding: 0; margin: 0; display: flex; flex-direction: column; gap: var(--spacing-s12); }
-.refq legend { padding: 0; margin-bottom: var(--spacing-s12); font: var(--textTheme-bodyLarge); font-weight: 400; color: var(--colorScheme-onSurface); }
-.refq legend span { color: var(--colorScheme-onSurfaceVariant); }
-.refq__opts { display: flex; flex-wrap: wrap; gap: var(--spacing-s8); }
-.refq + .refq, .sheet__lead + .refq { margin-top: var(--spacing-s8); } /* 24 between questions, as the Figma */
+/* Refine (old OPL mobile flow, 12 Dec): an intro, then one question a screen */
+.rin { position: relative; display: flex; flex-direction: column; align-items: center; text-align: center; gap: var(--spacing-s8); padding-top: var(--spacing-s8); }
+.rin > .iconbtn { position: absolute; top: 0; right: calc(-1 * var(--spacing-s8)); }
+.rin__art { width: 168px; height: auto; margin: var(--spacing-s16) 0 var(--spacing-s8); animation: sub-lift 520ms var(--motion-ease) 80ms both; }
+.rin__title { font: var(--textTheme-headlineSmall); font-weight: 300; color: var(--colorScheme-onSurface); }
+.rin__sub { font: var(--textTheme-bodyMedium); font-weight: 400; color: var(--colorScheme-onSurfaceVariant); margin-bottom: var(--spacing-s16); }
+.rq { display: flex; flex-direction: column; }
+.rq__top { display: flex; align-items: center; justify-content: space-between; gap: var(--spacing-s8); margin: 0 calc(-1 * var(--spacing-s8)); }
+.rq__n { flex: 1 1 auto; text-align: center; font: var(--textTheme-bodyMedium); font-weight: 500; color: var(--colorScheme-onSurfaceVariant); }
+.rq__pg { display: flex; gap: var(--spacing-s4); margin-top: var(--spacing-s12); }
+.rq__pg i { flex: 1 1 0; height: 4px; border-radius: var(--radius-full); background: var(--colorScheme-outlineVariant); transition: background var(--motion-base) var(--motion-ease); }
+.rq__pg i.is-on { background: var(--colorScheme-primary); }
+.rq__q { margin: var(--spacing-s24) 0; min-height: 3.6em; font: var(--textTheme-titleLarge); font-weight: 300; color: var(--colorScheme-onSurface); animation: sub-in 260ms var(--motion-ease) both; }
+.rq__opts { display: flex; flex-direction: column; gap: var(--spacing-s12); }
+.rch { display: flex; align-items: center; justify-content: center; gap: var(--spacing-s8); min-height: 52px; border-radius: var(--radius-full);
+  box-shadow: inset 0 0 0 1px var(--colorScheme-outlineVariant); background: var(--colorScheme-surface); font: var(--textTheme-bodyLarge); font-weight: 500; color: var(--colorScheme-onSurface);
+  transition: background var(--motion-fast) var(--motion-ease), box-shadow var(--motion-fast) var(--motion-ease), transform var(--motion-fast) var(--motion-ease); }
+.rch:active { transform: scale(.985); }
+.rch.is-on { background: var(--colorScheme-primaryContainer); box-shadow: inset 0 0 0 1.5px var(--colorScheme-primary); }
+.rch.is-on > .icon { color: var(--colorScheme-primary); }
+.rq .btn { margin-top: var(--spacing-s24); }
+.rq .rq__skip { align-self: center; margin-top: var(--spacing-s16); }
+
+/* ---------- Loans overview (12 Dec, Playground 7 137:9669 in the new VD) ---------- */
+.lov-hero { display: flex; flex-direction: column; align-items: center; gap: var(--spacing-s4); padding: var(--spacing-s8) var(--spacing-s20) 0; text-align: center; }
+.lov-hero__lbl { font: var(--textTheme-titleMedium); font-weight: 400; color: var(--colorScheme-onSurfaceVariant); }
+.lov-hero__fig { font: var(--textTheme-displaySmall); font-weight: 300; color: var(--colorScheme-onSurface); }
+.lov-cmr { margin-top: var(--spacing-s12); display: inline-flex; align-items: center; gap: var(--spacing-s8); padding: var(--spacing-s6) var(--spacing-s12) var(--spacing-s6) var(--spacing-s8); border-radius: var(--radius-full); background: var(--colorScheme-surface); box-shadow: inset 0 0 0 1px var(--colorScheme-outlineVariant), var(--elevation-level1); font: var(--textTheme-labelLarge); font-weight: 500; color: var(--colorScheme-onSurface); }
+.lov-cmr__gauge { display: inline-flex; color: var(--appColors-success); }
+.lov-cmr > .icon:last-child { color: var(--colorScheme-onSurfaceVariant); }
+.lov .home-picks { padding-top: var(--spacing-s24); }
+.lov-sec { margin-top: var(--spacing-s40); }
+.lov .trust { margin-top: var(--spacing-s40); }
+.lov-debt { --dn-navy: var(--colorScheme-secondary); --dn-blue: var(--colorScheme-primary); --dn-tertiary: var(--colorScheme-tertiary); --dn-soft: var(--colorScheme-inversePrimary); gap: var(--spacing-s20); }
+.lov-debt__top { display: flex; align-items: center; justify-content: space-between; gap: var(--spacing-s16); }
+.lov-debt .fig--xl { font: var(--textTheme-headlineMedium); font-weight: 300; }
+.lov-donut { position: relative; width: 88px; height: 88px; flex: none; border-radius: var(--radius-full); }
+.lov-donut::after { content: ''; position: absolute; inset: 20px; border-radius: var(--radius-full); background: var(--colorScheme-surface); }
+.lov-debt__list { list-style: none; margin: 0; padding: 0; display: flex; flex-direction: column; gap: var(--spacing-s12); }
+.lov-debt__list li { display: flex; align-items: center; gap: var(--spacing-s8); font: var(--textTheme-bodyMedium); font-weight: 400; color: var(--colorScheme-onSurfaceVariant); }
+.lov-debt__list b { font: var(--textTheme-labelLarge); font-weight: 500; color: var(--colorScheme-onSurface); }
+.lov-dot { width: 8px; height: 8px; flex: none; border-radius: var(--radius-full); }
+
+/* ---------------- Scheme detail (12 Dec, team frame 594:9847 · cloud cover) ----------------
+   Full sky behind the hero (600 tall, as the frame), the scheme name in the app bar, the blue money podium, "Assistance up
+   to" with its explainer, the figure, one navy action. Below: soft period card, benefit tiles on the card recipe, a
+   documents checklist card, two soft link tiles, the indicative line, and a glass bottom bar. Type roles per DESIGN.md §2. */
+.sdet .skytop { height: 600px; }
+.sdet__name { font: var(--textTheme-titleLarge); font-weight: 300; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+.sdet__hero { display: flex; flex-direction: column; align-items: center; padding: var(--spacing-s4) var(--spacing-s20) 0; text-align: center; }
+.sdet__art { width: 169px; height: auto; animation: sub-lift 520ms var(--motion-ease) 80ms both; }
+.sdet__lbl { display: inline-flex; align-items: center; gap: var(--spacing-s6); margin-top: var(--spacing-s16); font: var(--textTheme-bodyLarge); font-weight: 500; color: var(--colorScheme-onSurface); }
+.sdet__lbl > .icon { color: var(--colorScheme-onSurfaceVariant); }
+.sdet__fig { font: var(--textTheme-displayLarge); font-weight: 300; color: var(--colorScheme-onSurface); }
+.sdet__hero > .btn { align-self: stretch; margin-top: var(--spacing-s24); }
+.sdet__sec { margin-top: var(--spacing-s32); gap: var(--spacing-s16); }
+.sdet__h { display: flex; align-items: center; gap: var(--spacing-s8); font: var(--textTheme-headlineSmall); font-weight: 300; color: var(--colorScheme-onSurface); }
+.sdet__n { display: inline-grid; place-items: center; min-width: 24px; height: 24px; padding: 0 var(--spacing-s8); border-radius: var(--radius-full); background: var(--colorScheme-surfaceContainer); font: var(--textTheme-bodySmall); font-weight: 500; color: var(--colorScheme-onSurfaceVariant); }
+.speriod { display: flex; align-items: center; gap: var(--spacing-s12); padding: var(--spacing-s16); border-radius: var(--radius-card); background: var(--colorScheme-surfaceContainerLow); }
+.speriod__ic, .slink__ic { flex: none; width: 40px; height: 40px; border-radius: var(--radius-full); display: grid; place-items: center; background: var(--colorScheme-surface); color: var(--colorScheme-onSurface); }
+.speriod__txt { flex: 1 1 auto; min-width: 0; display: flex; flex-direction: column; gap: var(--spacing-s2); }
+.speriod__txt > span { font: var(--textTheme-bodySmall); font-weight: 500; color: var(--colorScheme-onSurfaceVariant); }
+.speriod__txt > b { font: var(--textTheme-bodyLarge); font-weight: 500; color: var(--colorScheme-onSurface); }
+/* Benefit tiles: the card recipe (outlineVariant + level1), colour code on the icon tile only */
+.bgrid { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: var(--spacing-s12); }
+.btile { position: relative; display: flex; flex-direction: column; align-items: flex-start; padding: var(--spacing-s16); text-align: left; border-radius: var(--radius-card); background: var(--colorScheme-surface);
+  box-shadow: inset 0 0 0 1px var(--colorScheme-outlineVariant), var(--elevation-level1); animation: sub-in 320ms var(--motion-ease) calc(var(--i) * 40ms) both; transition: transform var(--motion-fast) var(--motion-ease); }
+.btile:active { transform: scale(.98); }
+.btile > .icon { position: absolute; top: var(--spacing-s16); right: var(--spacing-s12); color: var(--colorScheme-onSurfaceVariant); }
+.btile__ic, .bhero__ic { flex: none; width: 40px; height: 40px; border-radius: var(--radius-md); display: grid; place-items: center; }
+.btile__ic--info { background: var(--colorScheme-primaryContainer); color: var(--colorScheme-primary); }
+.btile__ic--success { background: var(--appColors-successContainer); color: var(--appColors-success); }
+.btile__ic--warning { background: var(--appColors-warningContainer); color: var(--appColors-onWarningContainer); }
+.btile__ic--highlight { background: var(--appColors-highlightContainer); color: var(--appColors-highlight); }
+.btile > b { margin-top: var(--spacing-s20); min-height: 48px; font: var(--textTheme-bodyLarge); font-weight: 500; color: var(--colorScheme-onSurface); }
+.btile__val { margin-top: var(--spacing-s8); font: var(--textTheme-titleLarge); font-weight: 300; color: var(--colorScheme-onSurface); }
+.btile__unit { margin-top: var(--spacing-s2); font: var(--textTheme-bodySmall); font-weight: 400; color: var(--colorScheme-onSurfaceVariant); }
+.sdet__more { width: 100%; }
+.snote { display: flex; gap: var(--spacing-s12); padding: var(--spacing-s16); border-radius: var(--radius-card); background: var(--colorScheme-surfaceContainerLow); font: var(--textTheme-bodyMedium); font-weight: 400; color: var(--colorScheme-onSurfaceVariant); }
+.snote b { font-weight: 500; color: var(--colorScheme-onSurface); }
+.snote__ic { flex: none; color: var(--colorScheme-onSurfaceVariant); }
+/* Documents: one card, inset hairlines, soft icon discs */
+.sdocs { list-style: none; margin: 0; padding: var(--spacing-s4) var(--spacing-s16); border-radius: var(--radius-card); background: var(--colorScheme-surface); box-shadow: inset 0 0 0 1px var(--colorScheme-outlineVariant), var(--elevation-level1); }
+.sdocs li { display: flex; align-items: flex-start; gap: var(--spacing-s12); padding: var(--spacing-s14, 14px) 0; box-shadow: inset 0 -1px 0 var(--colorScheme-outlineVariant); }
+.sdocs li:last-child { box-shadow: none; }
+.sdocs__ic { flex: none; width: 28px; height: 28px; border-radius: var(--radius-full); display: grid; place-items: center; background: var(--appColors-successContainer); color: var(--appColors-success); }
+.sdocs__txt { display: flex; flex-direction: column; gap: var(--spacing-s2); padding-top: var(--spacing-s2); }
+.sdocs__txt > b { font: var(--textTheme-bodyLarge); font-weight: 400; color: var(--colorScheme-onSurface); }
+.sdocs__txt > span { font: var(--textTheme-bodySmall); font-weight: 400; color: var(--colorScheme-onSurfaceVariant); }
+/* Official links: two soft tiles */
+.slinks { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: var(--spacing-s12); }
+.slink { position: relative; display: flex; flex-direction: column; align-items: flex-start; padding: var(--spacing-s16); text-align: left; border-radius: var(--radius-card); background: var(--colorScheme-surfaceContainerLow); transition: transform var(--motion-fast) var(--motion-ease); }
+.slink:active { transform: scale(.98); }
+.slink > .icon { position: absolute; top: var(--spacing-s16); right: var(--spacing-s16); color: var(--colorScheme-onSurfaceVariant); }
+.slink > b { margin-top: var(--spacing-s24); font: var(--textTheme-bodyLarge); font-weight: 500; color: var(--colorScheme-onSurface); }
+.slink > span { margin-top: var(--spacing-s2); font: var(--textTheme-bodySmall); font-weight: 400; color: var(--colorScheme-onSurfaceVariant); }
+.sdet__disc { margin: var(--spacing-s32) var(--spacing-s20) 0; text-align: center; font: var(--textTheme-bodySmall); font-weight: 400; color: var(--colorScheme-onSurfaceVariant); }
+/* Glass bottom bar (Shreya, 9 Dec): surface at 88% with a blur, two actions side by side */
+.foot--glass { position: absolute; left: 0; right: 0; bottom: 0; background: color-mix(in srgb, var(--colorScheme-surface) 88%, transparent); -webkit-backdrop-filter: blur(16px); backdrop-filter: blur(16px); }
+.foot--row { flex-direction: row; }
+.foot--row > .btn { flex: 1 1 0; min-width: 0; }
+.sdet .spacer-foot { height: 112px; }
+/* Benefit sheet (594:8021–9532) */
+.bhero { display: flex; align-items: center; gap: var(--spacing-s16); padding: var(--spacing-s20); border-radius: var(--radius-card); background: var(--colorScheme-surfaceContainerLow); }
+.bhero__ic { width: 48px; height: 48px; border-radius: var(--radius-full); background: var(--colorScheme-surface); }
+.bhero__ic--info { color: var(--colorScheme-primary); }
+.bhero__ic--success { color: var(--appColors-success); }
+.bhero__ic--warning { color: var(--appColors-onWarningContainer); }
+.bhero__ic--highlight { color: var(--appColors-highlight); }
+.bhero__txt { display: flex; flex-direction: column; gap: var(--spacing-s2); min-width: 0; }
+.bhero__txt > span { font: var(--textTheme-bodySmall); font-weight: 500; color: var(--colorScheme-onSurfaceVariant); }
+.bhero__txt > b { font: var(--textTheme-displaySmall); font-weight: 300; color: var(--colorScheme-onSurface); }
+.bhero__txt > small { font: var(--textTheme-bodyMedium); font-weight: 400; color: var(--colorScheme-onSurfaceVariant); }
+.bsheet__note { display: flex; gap: var(--spacing-s8); font: var(--textTheme-bodySmall); font-weight: 400; color: var(--colorScheme-onSurfaceVariant); }
+.bsheet__note > .icon { flex: none; margin-top: 1px; }
+.bperiod { display: flex; align-items: center; gap: var(--spacing-s12); }
+.bperiod__ic { flex: none; width: 40px; height: 40px; border-radius: var(--radius-md); display: grid; place-items: center; background: var(--colorScheme-surfaceContainerLow); color: var(--colorScheme-onSurface); }
+.bperiod > span:last-child { display: flex; flex-direction: column; gap: var(--spacing-s2); }
+.bperiod > span:last-child > span { font: var(--textTheme-bodySmall); font-weight: 500; color: var(--colorScheme-onSurfaceVariant); }
+.bperiod b { font: var(--textTheme-bodyLarge); font-weight: 400; color: var(--colorScheme-onSurface); }
+.bsheet__h { font: var(--textTheme-headlineSmall); font-weight: 300; color: var(--colorScheme-onSurface); margin-top: var(--spacing-s8); }
+.bsheet__desc { margin-top: calc(-1 * var(--spacing-s8)); font: var(--textTheme-bodySmall); font-weight: 400; color: var(--colorScheme-onSurfaceVariant); }
+.rtable { border-radius: var(--radius-md); box-shadow: inset 0 0 0 1px var(--colorScheme-outlineVariant); overflow: hidden; }
+.rrow { display: flex; align-items: flex-start; justify-content: space-between; gap: var(--spacing-s16); padding: var(--spacing-s14, 14px) var(--spacing-s16); box-shadow: inset 0 -1px 0 var(--colorScheme-outlineVariant); }
+.rrow:last-child { box-shadow: none; }
+.rrow > span:first-child { font: var(--textTheme-bodyLarge); font-weight: 400; color: var(--colorScheme-onSurface); }
+.rrow__v { flex: none; max-width: 55%; display: flex; flex-direction: column; align-items: flex-end; text-align: right; gap: var(--spacing-s2); }
+.rrow__v > b { font: var(--textTheme-headlineSmall); font-weight: 300; color: var(--colorScheme-onSurface); }
+.rrow__v > small { font: var(--textTheme-bodySmall); font-weight: 400; color: var(--colorScheme-onSurfaceVariant); }
+.rtable__grp { padding: var(--spacing-s10) var(--spacing-s16); background: var(--colorScheme-surfaceContainerLow); box-shadow: inset 0 -1px 0 var(--colorScheme-outlineVariant); font: var(--textTheme-bodySmall); font-weight: 500; color: var(--colorScheme-onSurfaceVariant); }
+.sheet .chiprow + .bsheet__desc { margin-top: calc(-1 * var(--spacing-s4)); }
