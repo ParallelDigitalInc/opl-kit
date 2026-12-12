@@ -22,7 +22,7 @@ user-rounded users-group-rounded layers-minimalistic link copy box question-circ
 shield-check forbidden-circle tuning-2 close sidebar-minimalistic
 widget hand-money clipboard-list wallet-money pen-2
 sale gift calendar medal-ribbon
-bill-list chart-2
+bill-list chart-2 card money-bag
 `.trim().split(/\s+/);
 
 // On-state variants (saved bookmark, active nav). Proposed: pending Shreya's ruling on Bold for on-states.

@@ -1257,5 +1257,6 @@ mountStates([
 ], (st) => { S.ui = st; if (prevRoute) render(false); });
 
 setNudge(nudgeOpt);
-if (VIEW === 'desktop') desk = (await import('./desktop.js')).mount({ app, S, L, PICKS, ALL, OFFER, CITI, STAGES, SCREENS, SHEETS, PRESETS, inr, lakh, ui, icon });
+if (VIEW === 'desktop') desk = (await import('./desktop.js')).mount({ app, S, L, PICKS, ALL, OFFER, CITI, STAGES, SCREENS, SHEETS, PRESETS, inr, lakh, ui, icon,
+  go, render, toast, offerCard, compareTray, logo, tag, sk, offline });
 if (location.hash.slice(1) && PRESETS[location.hash.slice(1)]) fromHash(); else render();

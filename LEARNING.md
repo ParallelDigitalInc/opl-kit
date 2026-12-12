@@ -290,3 +290,16 @@ Decisions on Subsidies, awaiting Shreya's ruling. The paused 25 Nov stakeholder 
 | 11 Dec | Shreya (relayed comment) | lender rows (apply sheet) | "this is deprioritising the original amount a bit" | the amount and the EMI are equal figures (Stack Sans Light 18): amount under the lender name, EMI under "Est. EMI · 36 months", level on one baseline; a capped amount is warning colour only. Landed inside the Subsidies session's commit 2dbd0c7 (shared checkout) | rule | `lenderRow()` |
 | 11 Dec | Shreya | Track (sending) | "we can do better with this" (a bell + "You can leave this page. We'll notify you by SMS and email." floating on the sky) | the reassurance is the header subtitle while sending, "We'll SMS and email you when offers arrive" (one thing, said once; leaving the page is implied), gone once offers land. **Rule: page-level context lives in the header subtitle, not a floating caption** | rule | Track `hdr sub` |
 | 11 Dec | Shreya | KFS document | "please make this smaller, it's huge" (the title "Citi Bank Key Fact Statement" wrapped to two 20px lines, a 96px header) | document headers are compact: "Key Fact Statement" at titleLarge 16 on one line, the lender and deadline in the subtitle ("Citi Bank · Accept by 13 Dec"), 40px action; 56px total (`hdr({ compact: true })`) | rule | `.hdr--compact` |
+
+## Finance Hub desktop (12 Dec, branch `finance-hub-desktop`)
+
+The plan is in PLAN-desktop.md and the measured numbers are in DESKTOP-SPEC.md (Figma 240:206743). Same link as mobile: `?view=desktop`. Desktop renders the same state, routes and data-acts through `desktop.js`, so the two views can't fork.
+
+| Date | Who | Area | Signal | Applied | Class | Where |
+|---|---|---|---|---|---|---|
+| 12 Dec | Shreya | process | "Code-first for all" (no desktop Figma frames before code) | the spec sheet is the only source of desktop numbers; layouts with no precedent are marked proposed | rule | PLAN §7 |
+| 12 Dec | Claude | Loans overview | Figma 240:206743 drifts from the rulings: 12 SemiBold, 7 Stack Regular, 1 Geist, slate/stone hexes, four card treatments, 13px text, a duotone icon, hairline cells in the hero glass, blue View all | mapped to the rules: two weights, tokens only, one card (r20 + hairline + level1, hover level2), bodyMedium for 13px, Linear icons, no hairline grid in figure panels, View all in navy secondary | hygiene | desktop.css |
+| 12 Dec | Claude | hero facts | the drawn "From 9.45%" contradicted the SIDBI card (8.90%) right under it | hero facts are computed from the lender data (fee, rate, fastest days) | proposed | desktop.js heroFacts |
+| 12 Dec | Claude | CMR card | the rank badge said "BMR" under "CIBIL MSME Rank" (DESIGN.md: badge is not BMR) | labelled "CMR"; the AI row asks a rank question instead of repeating the hero's | proposed | PLAN §6.2, §6.8 |
+| 12 Dec | Claude | quick filters | Figma chips are charcoal when selected; mobile and the kit default are blue | blue `primaryContainer`; chips and the Filters popover share `S.cats` | open | PLAN §6.3 |
+| 12 Dec | Claude | shell | — | sidebar folds to icons below 1280; at 1024 a container query hides the fact icons and stacks the rank header; a thin themed scrollbar in the main panel | proposed | desktop.css |

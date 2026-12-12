@@ -1,41 +1,214 @@
 // Finance Hub · desktop view (?view=desktop). Plan: PLAN-desktop.md · numbers: DESKTOP-SPEC.md (Figma 240:206743).
-// app.js keeps the state, routes, presets and every data-act handler; this module only renders. Desktop markup
-// emits the same data-act values, so one click handler drives both views and the flow can never fork.
-// Phase 0 (12 Dec): the canvas, the View switch and the "not on desktop yet" fallback. Screens land phase by phase.
+// app.js keeps the state, routes, presets and every data-act handler; this module only renders. Desktop markup emits
+// the same data-act values, so one click handler drives both views and the flow can never fork. Desktop-only
+// controls (sidebar toggle, sort and filter popovers, page tabs) are handled here and only change view state.
+// Phase 1 (12 Dec): the shell (sidebar, top bar, page header + tabs) and Loans overview.
 
-const CANVAS = { w: 1440, h: 900 }; // the 240:206743 frame width; height is the presenter viewport
+const q = new URLSearchParams(location.search);
+const CANVAS = { w: [1024, 1280, 1440].includes(+q.get('w')) ? +q.get('w') : 1440, h: 900, full: q.get('h') === 'full' }; // ?w=1280 and ?h=full for review shots
 
 let ctx;
-const D = {}; // desktop screens, keyed by the mobile route name (filled from Phase 1)
+const D = {}; // desktop screens, keyed by the mobile route name
 
-// A route with no desktop screen yet keeps the canvas and offers the mobile view, as the old desktop prototype did.
+/* ---------------- Fallback and helpers ---------------- */
 function fallback(route) {
-  const mobile = `${location.pathname}#${route}`;
-  return `<div class="screen dsk-fallback"><div class="dsk-fallback__card">
+  return page(route, `<div class="dsk-fallback"><div class="dsk-fallback__card">
     <p class="dsk-fallback__title">Not on desktop yet</p>
     <p class="dsk-fallback__body">This step is built for mobile. The desktop version comes in a later phase.</p>
-    <a class="btn btn--secondary btn--md" href="${mobile}">Open in mobile view</a>
-  </div></div>`;
+    <a class="btn btn--secondary btn--md" href="${location.pathname}#${route}">Open in mobile view</a>
+  </div></div>`);
+}
+const ic = (n, s = 16) => ctx.icon(n, s);
+const lk = (n) => `₹${+(n / 1e5).toFixed(2)} Lakh`;
+const mitraRow = (question) => `<button type="button" class="dsk-ask" data-act="mitra"><span class="dsk-ask__orb" aria-hidden="true"><img src="../../assets/img/ai-mitra.svg" alt=""></span><span>${question}</span></button>`;
+const viewAll = (label, act, attrs = '') => `<button type="button" class="btn btn--link dsk-viewall" data-act="${act}" ${attrs}><span>${label}</span>${ic('alt-arrow-right')}</button>`;
+
+/* ---------------- Shell: sidebar, top bar, page header + tabs ---------------- */
+const NAV = [
+  ['Know your business', [['home-angle', 'Dashboard'], ['round-graph', 'BMR insights'], ['money-bag', 'GST'], ['bill', 'Taxes'], ['buildings', 'Bank']]],
+  ['Get financing', [['banknote-2', 'Loans', 'loans'], ['hand-stars', 'Govt. subsidies', 'subsidies'], ['pie-chart', 'Equity'], ['shield-star', 'Insurance']]],
+  ['Grow business', [['shop-2', 'Discovery Hub'], ['feed', 'News']]],
+];
+const section = (route) => (route === 'subsidies' || route.startsWith('sub-') ? 'subsidies' : 'loans');
+function navItem([icn, label, key], cur) {
+  const act = key === 'loans' ? 'data-act="nav" data-to="overview"' : key === 'subsidies' ? 'data-act="home-subsidies"' : 'data-act="home-soon"';
+  return `<button type="button" class="dsk-nav__item" ${act} ${key && key === cur ? 'aria-current="page"' : ''} title="${label}">${ic(icn)}<span>${label}</span></button>`;
+}
+const sidebar = (route) => `<aside class="dsk-nav" aria-label="Main">
+    <button type="button" class="dsk-biz" data-act="home-soon" aria-label="Switch business. Ratan Fabrics Pvt. Ltd.">
+      ${ctx.ui.avatar({ name: 'Ratan Fabrics', size: 'sm', accent: 'teal' })}<span class="dsk-biz__name">Ratan Fabrics Pvt. Ltd.</span>${ic('alt-arrow-down')}
+    </button>
+    ${NAV.map(([label, items]) => `<nav class="dsk-nav__group" aria-label="${label}"><p class="dsk-nav__label">${label}</p>${items.map((it) => navItem(it, section(route))).join('')}</nav>`).join('')}
+    <div class="dsk-nav__foot">${navItem(['headphones-round-sound', 'Help & Support'])}${navItem(['settings', 'Settings'])}</div>
+  </aside>`;
+const topbar = () => `<header class="dsk-top">
+    ${ctx.ui.iconButton({ name: 'sidebar-minimalistic', label: ctx.S.dskNav ? 'Show sidebar' : 'Hide sidebar', attrs: { 'data-dact': 'nav-toggle' } })}
+    <label class="dsk-search"><span class="sr-only">Search everything</span>${ic('magnifer')}<input type="search" placeholder="Search everything…" data-dact="search"></label>
+    <div class="dsk-top__acts">
+      ${ctx.ui.iconButton({ name: 'headphones-round-sound', label: 'Help & Support', attrs: { 'data-act': 'help' } })}
+      ${ctx.ui.iconButton({ name: 'bell', label: 'Notifications', dot: true, attrs: { 'data-act': 'home-soon' } })}
+      ${ctx.ui.iconButton({ name: 'chat-round-dots', label: 'Messages', dot: true, attrs: { 'data-act': 'home-soon' } })}
+      <div class="dsk-lang" role="group" aria-label="Language"><button type="button" aria-pressed="true">EN</button><button type="button" aria-pressed="false" lang="hi" data-act="home-soon">हिं</button></div>
+    </div>
+  </header>`;
+const TABS = [['overview', 'Overview', 'widget'], ['offers', 'Loan offers', 'banknote-2'], ['compare', 'Compare', 'sidebar-minimalistic'], ['track', 'Applications', 'clipboard-list'], ['loans', 'My loans', 'wallet-money']];
+const tabOf = (route) => ({ home: 'overview', offers: 'offers', compare: 'compare' }[route] || (['track', 'citi', 'kfs-doc', 'nesl', 'nesl-handoff', 'confirming', 'sidbi'].includes(route) ? 'track' : null));
+const tabs = (route) => ctx.ui.tabs({ label: 'Loans', selected: tabOf(route), items: TABS.map(([id, label, icon]) => ({ id, label, icon })) });
+
+const tray = (route) => ctx.S.compare.size > 0 && ['home', 'offers'].includes(route) && !['loading', 'error'].includes(ctx.S.ui);
+// The shell never moves between routes; only the page content crossfades (old desktop rule, kept).
+function page(route, body, { title = section(route) === 'loans' ? 'Loans' : 'Govt. subsidies' } = {}) {
+  return `<section class="screen dsk ${ctx.S.dskNav ? 'is-collapsed' : ''}">
+    ${sidebar(route)}
+    <div class="dsk-main body">
+      ${topbar()}
+      <div class="dsk-page ${tray(route) ? 'has-tray' : ''}">
+        ${title ? `<div class="dsk-head"><h1 class="dsk-head__title">${title}</h1>${section(route) === 'loans' ? tabs(route) : ''}</div>` : ''}
+        ${ctx.offline()}${body}
+      </div>
+    </div>
+    ${tray(route) ? `<div class="dsk-tray">${ctx.compareTray()}</div>` : ''}
+  </section>`;
 }
 
-// The 1440 canvas is zoomed to fit next to the presenter panel, so the layout keeps its real pixel sizes.
+/* ---------------- Loans overview (Figma 240:206743) ---------------- */
+const CATS = [['Collateral-free', (l) => l.collateral === 'Not needed'], ['Working capital', (l) => /working capital/i.test(l.type)], ['Term loan', (l) => /term loan/i.test(l.type)], ['Fee under 1%', (l) => l.fee < 1]];
+const days = (l) => parseInt(l.days, 10);
+const SORTS = [['rate', 'Lowest interest', (a, b) => a.rate - b.rate], ['amount', 'Highest amount', (a, b) => b.upto - a.upto], ['fee', 'Lowest fee', (a, b) => a.fee - b.fee], ['speed', 'Fastest money', (a, b) => days(a) - days(b)]];
+const sortOf = () => SORTS.find(([k]) => k === (ctx.S.dsort || 'rate'));
+function matches() {
+  const { L, ALL, S } = ctx;
+  const on = CATS.filter(([label]) => S.cats.has(label));
+  return ALL.filter((id) => on.every(([, f]) => f(L[id]))).sort((a, b) => sortOf()[2](L[a], L[b]));
+}
+
+function heroFacts() { // computed from the lender data, so the hero never contradicts the cards below it
+  const ls = ctx.ALL.map((id) => ctx.L[id]);
+  const fast = [...ls].sort((a, b) => days(a) - days(b))[0];
+  return [['banknote', 'Processing fee', `From ${Math.min(...ls.map((l) => l.fee))}%`], ['sale', 'Lowest interest', `From ${Math.min(...ls.map((l) => l.rate)).toFixed(2)}%`], ['stopwatch', 'Fastest money', `In ${fast.days}`]];
+}
+const loading = () => ctx.S.ui === 'loading';
+const skCard = () => `<article class="lcard dsk-skcard" aria-hidden="true">${ctx.sk('48px', 48, 'sk--round')}${ctx.sk('40%', 16)}${ctx.sk('60%', 12)}<div class="dsk-skcard__figs">${ctx.sk('30%', 24)}${ctx.sk('30%', 24)}</div>${ctx.sk('100%', 12)}${ctx.sk('100%', 12)}${ctx.sk('100%', 12)}</article>`;
+
+function hero() {
+  const max = Math.max(...ctx.ALL.map((id) => ctx.L[id].upto));
+  return `<section class="dsk-hero" aria-labelledby="dsk-hero-t">
+    <i class="dsk-hero__cloud dsk-hero__cloud--a" aria-hidden="true"></i><i class="dsk-hero__cloud dsk-hero__cloud--b" aria-hidden="true"></i>
+    <div class="dsk-hero__head"><p class="dsk-hero__lbl" id="dsk-hero-t">Get a loan</p><p class="dsk-hero__fig">${loading() ? ctx.sk('200px', 36) : `Up to ${lk(max)}`}</p></div>
+    <div class="dsk-hero__glass">
+      <div class="dsk-hero__facts">${heroFacts().map(([icn, l, v]) => `<div class="dsk-fact"><span class="dsk-fact__icon">${ic(icn, 20)}</span><div><p class="dsk-fact__lbl">${l}</p><p class="dsk-fact__val">${loading() ? ctx.sk('96px', 20) : v}</p></div></div>`).join('')}</div>
+      ${mitraRow('Which working capital loan should I apply for?')}
+    </div>
+  </section>`;
+}
+const cmr = () => `<section class="dsk-cmr" aria-labelledby="dsk-cmr-t">
+    <header class="dsk-cmr__head"><h2 class="dsk-cmr__title" id="dsk-cmr-t">CIBIL MSME Rank<button type="button" class="dsk-info" data-act="home-soon" aria-label="About CIBIL MSME Rank">${ic('info-circle')}</button></h2><p class="dsk-cmr__date">Updated 25 Sep 2026</p></header>
+    <div class="dsk-cmr__body">${loading() ? ctx.sk('88px', 102) : `<div class="dsk-cmr__badge" role="img" aria-label="CIBIL MSME Rank 2 of 10, excellent"><img class="dsk-cmr__art" src="img/desktop/cmr-badge.png" alt=""><span class="dsk-cmr__rank"><img src="img/desktop/cmr-glyph.svg" width="17" height="22" alt=""><span>CMR</span></span></div>${ctx.tag(['Excellent', 'success'])}`}</div>
+    ${mitraRow('How can I improve my CIBIL MSME Rank?')}
+  </section>`;
+
+function popover(kind) {
+  const { S } = ctx;
+  if (kind === 'sort') {
+    return `<div class="dsk-pop" role="listbox" aria-label="Sort loans">${SORTS.map(([k, label]) => `<button type="button" role="option" class="dsk-pop__opt" data-dact="sort" data-id="${k}" aria-selected="${(S.dsort || 'rate') === k}"><span>${label}</span>${(S.dsort || 'rate') === k ? ic('check-circle-bold') : ''}</button>`).join('')}</div>`;
+  }
+  return `<div class="dsk-pop dsk-pop--filter" role="group" aria-label="Filter loans">
+    <p class="dsk-pop__lbl">Loan type</p>${CATS.slice(1, 3).map(([l]) => ctx.ui.check({ label: l, checked: S.cats.has(l), attrs: { 'data-act': 'cat', 'data-id': l } })).join('')}
+    <p class="dsk-pop__lbl">Terms</p>${[CATS[0], CATS[3]].map(([l]) => ctx.ui.check({ label: l, checked: S.cats.has(l), attrs: { 'data-act': 'cat', 'data-id': l } })).join('')}
+    <div class="dsk-pop__foot"><button type="button" class="btn btn--ghost btn--sm" data-dact="cats-clear" ${S.cats.size ? '' : 'disabled'}><span>Clear all</span></button><span class="dsk-pop__count">${matches().length} of ${ctx.ALL.length} loans</span></div>
+  </div>`;
+}
+function matchesSection() {
+  const { S, ALL } = ctx; const ids = matches(); const n = S.cats.size;
+  const empty = S.ui === 'empty' || (!ids.length && !loading());
+  const grid = loading() ? skCard() + skCard() + skCard()
+    : empty ? `<div class="dsk-empty">${ctx.ui.empty({ iconName: 'magnifer', title: S.ui === 'empty' ? 'No loan offers yet' : 'No loans match these filters', body: S.ui === 'empty' ? 'We’ll show offers here once lenders have looked at your business profile.' : 'Try removing a filter to see more lenders.', action: S.ui === 'empty' ? '' : ctx.ui.button({ label: 'Clear filters', variant: 'secondary', size: 'sm', attrs: { 'data-dact': 'cats-clear' } }) })}</div>`
+    : ids.slice(0, 3).map((id) => ctx.offerCard(id)).join('');
+  return `<section class="dsk-sec" aria-labelledby="dsk-matches-t">
+    <div class="dsk-sec__head"><h2 class="dsk-sec__title" id="dsk-matches-t">Top loan matches <span class="dsk-sec__count">(${n ? ids.length : ALL.length})</span></h2>${viewAll('View all', 'home-loans')}</div>
+    <div class="dsk-filters">
+      <div class="dsk-filters__chips">${CATS.map(([l]) => ctx.ui.chip({ label: l, selected: S.cats.has(l), attrs: { 'data-act': 'cat', 'data-id': l } })).join('')}</div>
+      <div class="dsk-filters__menus">
+        <div class="dsk-popwrap"><button type="button" class="chip" data-dact="pop" data-id="sort" aria-haspopup="listbox" aria-expanded="${S.dpop === 'sort'}">${ic('sort')}<span><span class="dsk-dim">Sort by</span> <b>${sortOf()[1]}</b></span>${ic('alt-arrow-down')}</button>${S.dpop === 'sort' ? popover('sort') : ''}</div>
+        <div class="dsk-popwrap"><button type="button" class="chip ${n ? 'is-selected' : ''}" data-dact="pop" data-id="filter" aria-haspopup="dialog" aria-expanded="${S.dpop === 'filter'}">${ic('filter')}<span>Filters${n ? ` · ${n}` : ''}</span>${ic('alt-arrow-down')}</button>${S.dpop === 'filter' ? popover('filter') : ''}</div>
+      </div>
+    </div>
+    <div class="dsk-grid3 ${empty ? 'is-empty' : ''}">${grid}</div>
+  </section>`;
+}
+
+// Debt profile, repayment trend and term loans: figures as drawn in 240:206743 (debt figures await a ruling, PLAN §6.6).
+const DEBT = [['05', 'Total sanctioned', 'debt-sanctioned'], ['₹4.65 Lakh', 'Total utilised limit', 'debt-utilised'], ['₹2.80 Lakh', 'Total available limit', 'debt-available']];
+const TERM = [['banknote-2', 'Loan against property', 'Due on 21 Nov 2026', '₹65,171'], ['banknote-2', 'Commercial vehicle loan', 'Due on 23 Nov 2026', '₹49,843'], ['card', 'Gold loan', 'Due on 30 Nov 2026', '₹1.20 Lakh']];
+const debtSection = () => `<section class="dsk-sec" aria-labelledby="dsk-debt-t">
+    <div class="dsk-sec__head"><h2 class="dsk-sec__title" id="dsk-debt-t">Debt profile</h2>${viewAll('View all', 'nav', 'data-to="loans"')}</div>
+    <div class="dsk-grid3">${DEBT.map(([v, l, img]) => `<div class="dsk-debt"><div><p class="dsk-debt__fig">${loading() ? ctx.sk('80px', 24) : v}</p><p class="dsk-debt__lbl">${l}</p></div><img class="dsk-debt__art" src="img/desktop/${img}.png" alt=""></div>`).join('')}</div>
+    <div class="dsk-grid2">
+      <article class="dsk-card dsk-trend">
+        <h3 class="dsk-card__title">Monthly repayment trend<button type="button" class="dsk-info" data-act="home-soon" aria-label="About the repayment trend">${ic('info-circle', 20)}</button></h3>
+        <div class="dsk-trend__fig"><p class="dsk-trend__amt">${loading() ? ctx.sk('160px', 40) : '₹65,171'}</p><p class="dsk-trend__lbl">Amount due today</p></div>
+        <div class="dsk-trend__chart" aria-hidden="true"><img class="dsk-trend__area" src="img/desktop/repay-line.svg" alt=""><span class="dsk-trend__pin"><span class="dsk-trend__tip"><b>₹65,171</b><span>Nov ’26</span></span></span></div>
+      </article>
+      <article class="dsk-card dsk-term">
+        <div class="dsk-term__head"><h3 class="dsk-card__title">Term loans <span class="dsk-count">5</span></h3>${viewAll('View all', 'nav', 'data-to="loans"')}</div>
+        <ul class="dsk-term__list">${TERM.map(([icn, name, due, amt]) => `<li class="dsk-term__row"><span class="dsk-term__icon">${ic(icn, 20)}</span><span class="dsk-term__name"><b>${name}</b><span>${due}</span></span><span class="dsk-term__amt">${loading() ? ctx.sk('72px', 20) : amt}</span></li>`).join('')}</ul>
+      </article>
+    </div>
+  </section>`;
+
+D.home = () => page('home', ctx.S.ui === 'error'
+  ? `<div class="state dsk-state"><span class="state__icon state__icon--err">${ic('danger-circle', 28)}</span><h2>Couldn’t load your loans</h2><p>Check your connection and try again.</p>${ctx.ui.button({ label: 'Try again', variant: 'secondary', attrs: { 'data-act': 'home-retry' } })}</div>`
+  : `<div class="dsk-row">${hero()}${cmr()}</div>${matchesSection()}${debtSection()}`);
+
+/* ---------------- Desktop-only controls ---------------- */
+function onClick(e) {
+  const { S } = ctx;
+  const tab = e.target.closest('[data-tab]');
+  if (tab) {
+    const id = tab.dataset.tab;
+    if (id === 'overview') ctx.go('home');
+    else if (id === 'offers') ctx.go('offers');
+    else if (id === 'track') ctx.go('track');
+    else if (id === 'compare') { if (S.compare.size >= 2) { S.picked = new Set(S.compare); ctx.go('compare'); } else ctx.toast('Tick Compare on 2 or 3 loans first'); }
+    else ctx.toast('My loans is outside this prototype');
+    return;
+  }
+  const el = e.target.closest('[data-dact]');
+  if (!el) { if (S.dpop && !e.target.closest('.dsk-pop')) { S.dpop = null; ctx.render(false); } return; }
+  const act = el.dataset.dact; const id = el.dataset.id;
+  if (act === 'nav-toggle') { S.dskNav = !S.dskNav; ctx.render(false); }
+  else if (act === 'pop') { S.dpop = S.dpop === id ? null : id; ctx.render(false); }
+  else if (act === 'sort') { S.dsort = id; S.dpop = null; ctx.render(false); }
+  else if (act === 'cats-clear') { S.cats.clear(); ctx.render(false); }
+}
+function onKey(e) {
+  if (e.key === 'Escape' && ctx.S.dpop) { ctx.S.dpop = null; ctx.render(false); }
+  if (e.key === 'Enter' && e.target.matches('[data-dact="search"]')) { ctx.toast('Search is outside this prototype'); }
+}
+
+// The canvas is zoomed to fit next to the presenter panel, so the layout keeps its real pixel sizes.
 function fit() {
   const pres = document.querySelector('.pres');
   const room = window.innerWidth - (pres && getComputedStyle(pres).display !== 'none' ? pres.offsetWidth : 0) - 112;
   const z = Math.min(1, room / CANVAS.w, (window.innerHeight - 48) / CANVAS.h);
   ctx.app.style.setProperty('--dsk-fit', String(Math.max(0.4, z)));
+  ctx.app.style.setProperty('--dsk-w', `${CANVAS.w}px`);
+  if (CANVAS.full) { ctx.app.classList.add('is-full'); ctx.app.style.setProperty('--dsk-fit', '1'); }
 }
 
 export function mount(c) {
   ctx = c;
+  ctx.S.dskNav = CANVAS.w < 1280; // the sidebar folds to icons below 1280
   ctx.app.classList.add('device--desktop');
-  fit();
-  window.addEventListener('resize', fit);
+  const sub = document.querySelector('.pres__sub'); if (sub) sub.textContent = 'Loans and subsidies, desktop. Click through the page, or jump to a step.';
+  ctx.app.addEventListener('click', onClick);
+  ctx.app.addEventListener('keydown', onKey);
+  fit(); window.addEventListener('resize', fit);
   return {
     screen: (route) => (D[route] ? D[route]() : fallback(route)),
     // Sheets become popovers, modals or drawers per the translation table (PLAN-desktop.md §3). Until each one is
     // translated, the mobile sheet content sits in a centred modal so the flow keeps working end to end.
     overlay: (id) => `<div class="sheet-scrim dsk-scrim" data-act="scrim"><div class="sheet dsk-modal" role="dialog" aria-modal="true">${ctx.SHEETS[id]()}</div></div>`,
-    after: () => {},
+    after: () => { ctx.app.querySelector('.dsk-pop')?.querySelector('button, input')?.focus({ preventScroll: true }); },
   };
 }

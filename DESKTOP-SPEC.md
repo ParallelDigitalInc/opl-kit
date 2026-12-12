@@ -180,3 +180,8 @@ These are mechanical, so I apply them without asking. Each one cites the rule it
 8. **Non-token radius:** the glass panel's 13 becomes 12.
 9. **Lakh expansion:** "₹1.20 L" becomes "₹1.20 Lakh", per the Lakh/Crore ruling.
 10. **Sentence case:** "total available limit" becomes "Total available limit".
+11. **Off-scale type:** the AI question at 13px becomes bodyMedium 14 Medium.
+12. **View all colour:** link blue becomes navy `secondary`, the mobile ruling (11 Dec).
+13. **Card elevation:** every card uses level1, with level2 on hover (DESIGN.md, 11 Dec). This replaces the level2 offer cards noted above.
+14. **Debt tile hairline:** #E9F1FC becomes `primaryContainer` (#EAF1FC).
+15. **Chart pin:** the downloaded dot uses old indigo #3858E3, so it's drawn in CSS with `primary`.
