@@ -1,0 +1,29 @@
+/* Finance Hub · desktop view (?view=desktop). Numbers: DESKTOP-SPEC.md, measured from Figma 240:206743 (12 Dec).
+   Everything is scoped to [data-view="desktop"], so the mobile view is untouched. Kit tokens only (tools/lint.mjs). */
+
+/* ---------- Canvas: the 1440 frame, zoomed to fit beside the presenter panel ---------- */
+[data-view="desktop"] .device.device--desktop {
+  width: 1440px; height: 900px; zoom: var(--dsk-fit, 1);
+  border-radius: var(--radius-lg); background: var(--colorScheme-surfaceContainerLow);
+}
+
+/* ---------- Fallback: a route with no desktop screen yet ---------- */
+.dsk-fallback { height: 100%; display: grid; place-items: center; }
+.dsk-fallback__card {
+  width: 400px; display: flex; flex-direction: column; align-items: flex-start; gap: var(--spacing-s12);
+  padding: var(--spacing-s24); background: var(--colorScheme-surface); border-radius: var(--radius-card);
+  box-shadow: var(--stroke-card), var(--elevation-level2);
+}
+.dsk-fallback__title { font: var(--textTheme-headlineSmall); font-weight: 300; color: var(--colorScheme-onSurface); }
+.dsk-fallback__body { font: var(--textTheme-bodyMedium); font-weight: 400; color: var(--colorScheme-onSurfaceVariant); margin-bottom: var(--spacing-s8); }
+
+/* ---------- Interim modal: mobile sheet content, centred, until each sheet is translated ---------- */
+[data-view="desktop"] .dsk-scrim { display: grid; place-items: center; }
+[data-view="desktop"] .dsk-modal {
+  position: relative; inset: auto; width: 560px; max-height: calc(100% - 96px);
+  border-radius: var(--radius-xxl); overflow: auto;
+}
+
+@media (max-width: 640px) {
+  [data-view="desktop"] .device.device--desktop { width: 100%; height: 100dvh; zoom: 1; border-radius: var(--radius-none); }
+}

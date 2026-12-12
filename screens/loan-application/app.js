@@ -11,6 +11,18 @@ import { init, mountStates } from '../../js/core.js';
 init();
 const app = document.getElementById('app');
 const reduced = matchMedia('(prefers-reduced-motion: reduce)').matches;
+// View (12 Dec): ?view=desktop renders the same state, routes and actions through desktop.js (see PLAN-desktop.md).
+const VIEW = new URLSearchParams(location.search).get('view') === 'desktop' ? 'desktop' : 'mobile';
+document.documentElement.dataset.view = VIEW;
+let desk = null; // the desktop renderer, mounted at the end of this file
+// The presenter's View pills show only when the URL carries ?view=, until desktop Phase 1 is approved.
+if (new URLSearchParams(location.search).has('view')) {
+  const box = document.querySelector('[data-viewswitch]'); if (box) box.hidden = false;
+  document.querySelectorAll('[data-setview]').forEach((b) => {
+    b.setAttribute('aria-pressed', String(b.dataset.setview === VIEW));
+    b.addEventListener('click', () => { const q = new URLSearchParams(location.search); q.set('view', b.dataset.setview); location.href = `${location.pathname}?${q}${location.hash}`; });
+  });
+}
 
 /* ---------------- Data ---------------- */
 const inr = (n) => '₹' + Math.round(n).toLocaleString('en-IN');
@@ -1006,10 +1018,10 @@ function render(resetTimers = true) {
   const swapH = S.swap ? app.querySelector('.sheet')?.offsetHeight || 0 : 0; // a step swap animates from this height
   const still = !resetTimers && prevRoute === S.route;
   const scroll = still && app.querySelector('.body')?.scrollTop;
-  let html = SCREENS[S.route]();
+  let html = desk ? desk.screen(S.route) : SCREENS[S.route]();
   if (still) html = html.replace('class="screen', 'class="screen is-still');
   const t = S.toast ? `<div class="toast-app ${prevToast === S.toast.id ? 'is-still' : ''}" role="status">${itile('check-circle')}<span>${S.toast.text}</span>${S.toast.act ? `<button type="button" data-act="${S.toast.act}">View</button>` : ''}</div>` : '';
-  const sh = S.sheet ? `<div class="sheet-scrim ${prevSheet === S.sheet || S.swap ? 'is-still' : ''}" data-act="scrim"><div class="sheet ${S.swap ? 'is-swap' : ''} ${['amount', 'proceed'].includes(S.sheet) ? 'sheet--apply' : ''}" role="dialog" aria-modal="true">${SHEETS[S.sheet]()}</div></div>` : '';
+  const sh = S.sheet && desk ? desk.overlay(S.sheet) : S.sheet ? `<div class="sheet-scrim ${prevSheet === S.sheet || S.swap ? 'is-still' : ''}" data-act="scrim"><div class="sheet ${S.swap ? 'is-swap' : ''} ${['amount', 'proceed'].includes(S.sheet) ? 'sheet--apply' : ''}" role="dialog" aria-modal="true">${SHEETS[S.sheet]()}</div></div>` : '';
   S.swap = false;
   app.innerHTML = html + t + sh;
   if (swapH && !reduced) { // glide from the old step's height to the new one's
@@ -1025,9 +1037,12 @@ function render(resetTimers = true) {
   if (PRESETS[S.route] && location.hash.slice(1) !== S.route) window.history.replaceState(null, '', `${location.search}#${S.route}`);
   if (resetTimers) after();
   countUp();
-  if (S.route === 'compare') compareEdges();
-  if (S.route === 'subsidies') subAfter();
-  if (S.route === 'home') homeAfter(resetTimers);
+  if (desk) desk.after(resetTimers);
+  else {
+    if (S.route === 'compare') compareEdges();
+    if (S.route === 'subsidies') subAfter();
+    if (S.route === 'home') homeAfter(resetTimers);
+  }
   markJump();
 }
 
@@ -1242,4 +1257,5 @@ mountStates([
 ], (st) => { S.ui = st; if (prevRoute) render(false); });
 
 setNudge(nudgeOpt);
+if (VIEW === 'desktop') desk = (await import('./desktop.js')).mount({ app, S, L, PICKS, ALL, OFFER, CITI, STAGES, SCREENS, SHEETS, PRESETS, inr, lakh, ui, icon });
 if (location.hash.slice(1) && PRESETS[location.hash.slice(1)]) fromHash(); else render();

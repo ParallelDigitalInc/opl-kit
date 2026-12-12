@@ -8,6 +8,7 @@
   <link rel="stylesheet" href="../../css/base.css">
   <link rel="stylesheet" href="../../css/components.css">
   <link rel="stylesheet" href="app.css">
+  <link rel="stylesheet" href="desktop.css">
 </head>
 <body>
   <div class="stage">
@@ -57,6 +58,14 @@
         <a class="pres__link pres__link--sub" href="#sub-explore-sheet" data-jump="sub-explore-sheet">Explore for a new unit</a>
         <a class="pres__link" href="#sub-list-new" data-jump="sub-list-new">Explore listing · new unit</a>
       </nav>
+      <!-- View switch: shown only when the URL carries ?view= until desktop Phase 1 is approved (PLAN-desktop.md) -->
+      <div class="pres__group" data-viewswitch hidden>
+        <p class="pres__label">View</p>
+        <div class="pres__seg" role="group" aria-label="View">
+          <button type="button" data-setview="mobile" aria-pressed="true">Mobile</button>
+          <button type="button" data-setview="desktop" aria-pressed="false">Desktop</button>
+        </div>
+      </div>
       <div class="pres__group">
         <p class="pres__label">Amount nudge</p>
         <div class="pres__seg" role="group" aria-label="Amount nudge option">
