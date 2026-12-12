@@ -227,12 +227,12 @@ function matchesSection() {
 // Debt profile, repayment trend and term loans: figures as drawn in 240:206743 (debt figures await a ruling, PLAN §6.6).
 // Debt profile: the three blocks, neutral surfaceContainerLow (Shreya, 12 Dec). Figures as drawn in 240:206743.
 const DEBT = [['5', 'Total sanctioned', 'debt-sanctioned'], ['₹4.65 Lakh', 'Total utilised limit', 'debt-utilised'], ['₹2.80 Lakh', 'Total available limit', 'debt-available']];
-// Term loans (Shreya, 12 Dec): the tile is the due date (the Figma layer is named "date"), every row is a monthly EMI
-// ("/mo"; the gold loan was swapped for a working capital loan), and a payment due today is flagged in warning.
+// Term loans (Shreya, 12–13 Dec): the tile is the due date (the Figma layer is named "date"), every row is a monthly EMI
+// ("/mo"; no "Monthly EMI" line, the loan detail says that), and a payment due today is flagged in warning.
 const TERM = [
-  { day: 12, mon: 'Dec', name: 'Loan against property', kind: 'Monthly EMI', amt: '₹65,171', per: '/mo', today: true },
-  { day: 18, mon: 'Dec', name: 'Commercial vehicle loan', kind: 'Monthly EMI', amt: '₹49,843', per: '/mo' },
-  { day: 28, mon: 'Dec', name: 'Working capital loan', kind: 'Monthly EMI', amt: '₹38,250', per: '/mo' },
+  { day: 12, mon: 'Dec', name: 'Loan against property', amt: '₹65,171', per: '/mo', today: true },
+  { day: 18, mon: 'Dec', name: 'Commercial vehicle loan', amt: '₹49,843', per: '/mo' },
+  { day: 28, mon: 'Dec', name: 'Working capital loan', amt: '₹38,250', per: '/mo' },
 ];
 // Monthly repayment trend: proposed sample data, Apr 2026 to Mar 2027, in rupees per month. Dec 2026 is today's (12 Dec, as on mobile):
 // ₹65,171 (as drawn); later months are scheduled EMIs. Hover, drag or use the arrow keys to read a month.
@@ -300,7 +300,7 @@ const debtSection = () => `<section class="dsk-sec" aria-labelledby="dsk-debt-t"
       </article>
       <article class="dsk-card dsk-term">
         <div class="dsk-term__head"><h3 class="dsk-card__title">Term loans <span class="dsk-count">5</span></h3>${viewAll('View all', 'home-soon')}</div>
-        <ul class="dsk-term__list">${TERM.map((t) => `<li class="dsk-term__row ${t.today ? 'is-due' : ''}"><span class="dsk-term__date" aria-hidden="true"><b>${t.day}</b><span>${t.mon}</span></span><span class="dsk-term__name"><b>${t.name}</b><span>${t.today ? '<span class="tag tag--warning">Due today</span>' : ''}<span class="sr-only">${t.today ? '' : `Due ${t.day} ${t.mon} 2026, `}</span>${t.kind}</span></span><span class="dsk-term__amt">${loading() ? ctx.sk('72px', 20) : `${t.amt}<small>${t.per}</small>`}</span></li>`).join('')}</ul>
+        <ul class="dsk-term__list">${TERM.map((t) => `<li class="dsk-term__row ${t.today ? 'is-due' : ''}"><span class="dsk-term__date" aria-hidden="true"><b>${t.day}</b><span>${t.mon}</span></span><span class="dsk-term__name"><b>${t.name}</b>${t.today ? '<span><span class="tag tag--warning">Due today</span></span>' : `<span class="sr-only">Due ${t.day} ${t.mon} 2026</span>`}</span><span class="dsk-term__amt">${loading() ? ctx.sk('72px', 20) : `${t.amt}<small>${t.per}</small>`}</span></li>`).join('')}</ul>
       </article>
     </div>
   </section>`;
