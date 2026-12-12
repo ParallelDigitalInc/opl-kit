@@ -1103,7 +1103,7 @@ img.logo { background: var(--colorScheme-surface); outline: 1px solid var(--colo
 
 /* ---------------- Calculate estimate (12 Dec) ----------------
    Sheet: the refine sheet's step header; the question is the sheet title; neutral icon tiles, hairline rows, the kit
-   checkbox on the right (selection-sheet rules). Numbers use the kit text field, large, with the rupee sign in front and
+   checkbox on the right; icon tiles carry the benefit colour code. Numbers use the kit text field, large, with the rupee sign in front and
    the amount in words behind. Result page: the scheme detail's sky, hero and sections, with the podium pile in place
    of the art. */
 .esh__head { display: flex; flex-direction: column; gap: var(--spacing-s8); margin-top: var(--spacing-s8); }
@@ -1111,7 +1111,7 @@ img.logo { background: var(--colorScheme-surface); outline: 1px solid var(--colo
 .erows { display: flex; flex-direction: column; }
 .erow { position: relative; display: flex; align-items: center; gap: var(--spacing-s12); min-height: 72px; padding: var(--spacing-s12) 0; box-shadow: inset 0 -1px 0 var(--colorScheme-outlineVariant); }
 .erow:last-child { box-shadow: none; }
-.erow__ic { flex: none; width: 40px; height: 40px; border-radius: var(--radius-md); display: grid; place-items: center; background: var(--colorScheme-surfaceContainerLow); color: var(--colorScheme-onSurfaceVariant); }
+.erow__ic { flex: none; width: 40px; height: 40px; border-radius: var(--radius-md); display: grid; place-items: center; } /* the benefit colour code (9 Dec), as on the tiles: Shreya, 12 Dec, "bring color back into those icons" */
 .erow__txt { flex: 1 1 auto; min-width: 0; display: flex; flex-direction: column; gap: var(--spacing-s2); }
 .erow__txt b { font: var(--textTheme-bodyLarge); font-weight: 500; color: var(--colorScheme-onSurface); }
 .erow__txt span { font: var(--textTheme-bodySmall); font-weight: 400; color: var(--colorScheme-onSurfaceVariant); }

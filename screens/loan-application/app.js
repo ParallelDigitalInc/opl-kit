@@ -930,7 +930,8 @@ const critRow = (f, ch) => `<div class="crow" role="group" aria-label="Showing s
    benefit, its row and its share of the bar come in. Rates come from the policy's own tables in BEN, so every figure
    on the page can be traced to a rate the benefit sheet shows. */
 const EST_BEN = ['capital', 'interest', 'power', 'payroll'];
-const EST_RULE = { capital: 'A share of your building and machinery cost', interest: 'Part of the interest on your term loan', power: '₹1 off every unit of power, for 5 years', payroll: 'A monthly amount for each worker' };
+// The headline benefit, as the benefit cards state it (Shreya, 12 Dec: "mention just the high level benefit like our card")
+const EST_RULE = { capital: '10–35% of eFCI', interest: '5–7% on term loan', power: '₹1/kWh for 5 years', payroll: 'Up to ₹5,000 per worker a month' };
 const estDefault = () => ({ ben: ['capital', 'interest', 'power'], act: 'Garments & apparel', cat: 'Category 2', efci: 20000000, loan: 15000000, rate: 9.45, kwh: 240000, women: 10, men: 5 });
 const estCopy = (a) => ({ ...a, ben: [...a.ben] });
 const amtWords = (v) => (!v ? '' : v >= 1e7 ? `${+(v / 1e7).toFixed(2)} Crore` : v >= 1e5 ? `${+(v / 1e5).toFixed(2)} Lakh` : '');
@@ -958,7 +959,7 @@ SHEETS.subEst = () => { const a = S.estDraft; const st = S.estStep;
   const title = (q, sub) => `<div class="esh__head"><h2 class="sheet__title sheet__title--sm" id="esh-q">${q}</h2>${sub ? `<p>${sub}</p>` : ''}</div>`;
   if (st === 0) { const n = a.ben.length;
     return `<div class="sheet__grab"></div>${head(null)}${title('Which benefits should we estimate?')}
-    <div class="erows" role="group" aria-labelledby="esh-q">${EST_BEN.map((k) => { const b = BEN[k]; return `<label class="check erow"><span class="erow__ic">${icon(b.icon, 20)}</span><span class="erow__txt"><b>${b.title}</b><span>${EST_RULE[k]}</span></span><input type="checkbox" data-est-ben="${k}" ${a.ben.includes(k) ? 'checked' : ''}><span class="check__box">${TICK}</span></label>`; }).join('')}</div>
+    <div class="erows" role="group" aria-labelledby="esh-q">${EST_BEN.map((k) => { const b = BEN[k]; return `<label class="check erow"><span class="erow__ic btile__ic--${b.tone}">${icon(b.icon, 20)}</span><span class="erow__txt"><b>${b.title}</b><span>${EST_RULE[k]}</span></span><input type="checkbox" data-est-ben="${k}" ${a.ben.includes(k) ? 'checked' : ''}><span class="check__box">${TICK}</span></label>`; }).join('')}</div>
     <div class="sheet__dock">${btn(estNextLabel(n), 'est-next', { disabled: !n, attrs: { id: 'est-next' } })}</div>`; }
   const need = estNeeds(a); const has = (k) => need.includes(k);
   const fld = (k, label, { pre = '', suf = '', help = '', half = false } = {}) => { const v = a[k]; const val = v == null ? '' : ['efci', 'loan', 'kwh'].includes(k) ? digits(v) : String(v);
