@@ -758,23 +758,28 @@ const refineCard = () => S.refine
 /* Your unit's place as one string: the city only for the registered unit */
 const unitPlace = (f) => `${isMyUnit(f) && UNIT_CITY[f.state] ? `${UNIT_CITY[f.state]}, ` : ''}${f.state}`;
 SCREENS['sub-list'] = () => {
-  const f = S.listFor || LIST_DEFAULT(); const { all, keys, others } = matchFor(f);
-  const shown = others.filter((x) => !S.listFilter || x.gov.startsWith(S.listFilter));
-  const loading = S.ui === 'loading'; const ch = S.critChanged; S.critChanged = null;
+  const f = S.listFor || LIST_DEFAULT(); const m = matchFor(f);
+  const pass = (x) => !S.listFilter || x.gov.startsWith(S.listFilter); // Central / State filters the whole list
+  const keys = m.keys.filter(pass), others = m.others.filter(pass), n = keys.length + others.length;
+  const loading = S.ui === 'loading'; const ch = S.critChanged; S.critChanged = null; const moved = ch || S.listFiltered;
+  const answered = (S.refine || []).filter(Boolean).length;
+  /* Approach A (12 Dec, from Klook / DoorDash / Tripadvisor): one filter bar, then a small count line. Refine is the
+     bar's leading chip and carries its own state; the unit's place sits on the right of the count, pinned like home. */
+  const govChips = (sz) => ['All', 'Central', 'State'].map((t) => ui.chip({ label: t, size: sz, selected: (S.listFilter || 'All') === t, attrs: { 'data-act': 'list-filter', 'data-id': t, 'data-static': '' } })).join('');
+  const bar = f.mine ? `<div class="chiprow lbar" role="toolbar" aria-label="Filter subsidies">${f.mine ? `<button type="button" class="chip lbar__ref" data-act="sub-refine" aria-label="${answered ? `Refined by ${answered} answers. Edit answers` : 'Refine your matches'}">${icon('tuning-2', 16)}<span>Refine</span>${answered ? `<span class="lbar__n" aria-hidden="true">${answered}</span>` : ''}</button><span class="chiprow__div" aria-hidden="true"></span>` : ''}${govChips('md')}</div>` : '';
+  const stat = `<div class="lstat"><h2 class="lstat__n ${moved ? 'is-changed' : ''}" aria-live="polite">${loading ? sk('96px', 18) : `${n} ${n === 1 ? 'match' : 'matches'}`}</h2>${f.mine ? `<button type="button" class="lstat__loc" data-act="sub-basis" aria-label="${unitPlace(f)}. What these matches are based on">${icon('map-point', 16)}<span>${unitPlace(f)}</span></button>` : `<div class="chiprow lstat__f" role="toolbar" aria-label="Filter subsidies">${govChips('sm')}</div>`}</div>`;
   let main;
   if (S.ui === 'error') main = subError();
+  else if (!m.all.length && !loading) main = `${f.mine ? '' : critRow(f, ch)}<div class="section lsec"><div class="lempty"><img class="lempty__art" src="img/sub/listing-unit.png" alt=""><h2 class="lempty__title" aria-live="polite">No subsidies match these answers</h2><p>Try another activity or enterprise size.</p>${btn('Change answers', 'crit-all', { variant: 'secondary', size: 'sm' })}</div></div>`;
   else main = `
-      ${f.mine ? '' : `<div class="crow" role="group" aria-label="Showing subsidies for"><button type="button" class="chip cpill cpill--all" data-act="crit-all" aria-label="Edit all four answers">${icon('tuning-2', 18)}</button>${['state', 'sector', 'activity', 'size'].map((k) => `<button type="button" class="chip cpill ${ch && ch.includes(k) ? 'is-changed' : ''}" data-act="crit" data-id="${k}" aria-label="${CRIT[k].label}: ${f[k]}. Change"><span>${f[k]}</span>${icon('alt-arrow-down', 16)}</button>`).join('')}</div>`}
-      <div class="section lsec">${all.length || loading ? `<div class="lhead"><h2 class="section__title ${ch ? 'is-changed' : ''}" aria-live="polite">${loading ? sk('160px', 20) : `${all.length} ${f.mine && S.refine ? (all.length === 1 ? 'refined match' : 'refined matches') : all.length === 1 ? 'subsidy' : 'subsidies'} ${!f.mine ? 'found' : isMyUnit(f) ? 'for your unit' : 'for your answers'}`}</h2>
-        ${f.mine ? `<button type="button" class="lbasis" data-act="sub-basis" aria-label="${f.activity}, ${f.size}, ${unitPlace(f)}. What these matches are based on"><span>${f.activity} · ${f.size} · ${unitPlace(f)}</span>${icon('info-circle', 16)}</button>` : ''}</div>
-        <p class="lsec__lbl">Key schemes (${keys.length})</p>
-        <div class="lkeys ${ch ? 'is-filtered' : ''}">${loading ? subCardSk() : keys.map((x, i) => subCard(x, i)).join('')}</div>` : `<div class="lempty"><img class="lempty__art" src="img/sub/listing-unit.png" alt=""><h2 class="lempty__title" aria-live="polite">No subsidies match these answers</h2><p>Try another activity or enterprise size.</p>${btn('Change answers', 'crit-all', { variant: 'secondary', size: 'sm' })}</div>`}
-      </div>
+      ${f.mine ? '' : critRow(f, ch)}
+      <div class="section ltop">${bar}${stat}</div>
+      ${keys.length || loading ? `<div class="section lsec"><p class="lsec__lbl">Key schemes (${keys.length})</p>
+        <div class="lkeys ${moved ? 'is-filtered' : ''}">${loading ? subCardSk() : keys.map((x, i) => subCard(x, i)).join('')}</div></div>` : ''}
       ${others.length ? `<div class="section lsec"><p class="lsec__lbl">Other schemes (${others.length})</p>
-        <div class="chiprow" aria-label="Filter other schemes">${['Central', 'State'].map((t) => ui.chip({ label: t, selected: S.listFilter === t, attrs: { 'data-act': 'list-filter', 'data-id': t, 'data-static': '' } })).join('')}</div>
-        <div class="lrows ${S.listFiltered || ch ? 'is-filtered' : ''}">${shown.length ? shown.map((x, i) => orow(x, i)).join('') : `<p class="lrows__empty">No ${(S.listFilter || '').toLowerCase()} schemes for this unit yet.</p>`}</div>
-      </div>` : ''}
-      ${f.mine ? `<div class="section lsec">${refineCard()}</div>` : ''}`;
+        <div class="lrows ${moved ? 'is-filtered' : ''}">${others.map((x, i) => orow(x, i)).join('')}</div></div>` : ''}
+      ${!n && !loading ? `<div class="section lsec"><p class="lrows__empty">No ${S.listFilter.toLowerCase()} government schemes for this unit yet.</p></div>` : ''}
+      ${f.mine && !answered ? `<div class="section lsec">${refineCard()}</div>` : ''}`;
   return `
   <section class="screen sub lst ${S.back ? 'is-back' : ''}">
     ${sky('soft')}${status()}
@@ -783,6 +788,8 @@ SCREENS['sub-list'] = () => {
     ${mitra('is-low')}
   </section>`;
 };
+/* Explore for a new unit: the four answers as chips, each opening its own question */
+const critRow = (f, ch) => `<div class="crow" role="group" aria-label="Showing subsidies for"><button type="button" class="chip cpill cpill--all" data-act="crit-all" aria-label="Edit all four answers">${icon('tuning-2', 18)}</button>${['state', 'sector', 'activity', 'size'].map((k) => `<button type="button" class="chip cpill ${ch && ch.includes(k) ? 'is-changed' : ''}" data-act="crit" data-id="${k}" aria-label="${CRIT[k].label}: ${f[k]}. Change"><span>${f[k]}</span>${icon('alt-arrow-down', 16)}</button>`).join('')}</div>`;
 /* Explore for a new unit: the four answers prefilled as label/value rows (the Calculate pattern); Find subsidies opens
    the listing for them. A new unit defaults to another GST state. */
 SHEETS.subExplore = () => { const f = S.exploreDraft || (S.exploreDraft = { state: 'Maharashtra', sector: 'Manufacturing', activity: 'Textiles', size: 'Medium' });
@@ -1227,7 +1234,7 @@ app.addEventListener('click', (e) => {
     case 'state-pick': S.statePick = id; render(false); break;
     case 'state-apply': { const st = S.statePick; const was = S.subState || 'Gujarat';
       closeSheet(() => { if (st && st !== was) { S.subState = st; S.subCounted = false; S.homeCounted = new Set(); render(); toast(`Matched to your ${st} unit`); } }); break; }
-    case 'list-filter': S.listFilter = S.listFilter === id ? null : id; S.listFiltered = true; render(false); S.listFiltered = false; break;
+    case 'list-filter': S.listFilter = id === 'All' || S.listFilter === id ? null : id; S.listFiltered = true; render(false); S.listFiltered = false; break;
     case 'mitra': toast('AI Mitra is outside this prototype'); break;
     case 'scrim': case 'close-sheet': {
       const was = S.sheet;

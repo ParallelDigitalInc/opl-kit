@@ -755,7 +755,6 @@ img.logo { background: var(--colorScheme-surface); outline: 1px solid var(--colo
 /* The answer you just changed lights up, then settles: you see what moved the count */
 .cpill.is-changed { animation: cpill-lit 1400ms var(--motion-ease) both; }
 @keyframes cpill-lit { 0%, 35% { background: var(--colorScheme-primaryContainer); } 100% { background: var(--colorScheme-surface); } }
-.crow + .lsec { margin-top: var(--spacing-s24); }
 .section__title.is-changed { animation: sub-in 320ms var(--motion-ease) both; }
 .lkeys.is-filtered .scard { animation: sub-in 320ms var(--motion-ease) calc(var(--i) * 50ms) both; }
 /* State search + group labels in the one-question sheet */
@@ -812,16 +811,24 @@ img.logo { background: var(--colorScheme-surface); outline: 1px solid var(--colo
 /* ---------------- Explore listing: your unit vs a new unit (11 Dec, third pass) ----------------
    Your unit (View all): the count, then one line saying who it is for; that line opens what the matches are based
    on. A new unit (Explore now): the chip row, since those answers are meant to be played with. */
-/* Third pass (Shreya, 12 Dec: "tacky stuff on the top"): no hero. A listing leads with its results; who they are for is
-   one quiet line under the count, the way a search app carries its query. The line opens the basis sheet (info icon,
-   not a chevron: it explains, it doesn't navigate). The illustration moves to the empty state, where it earns its room. */
-.lsec:first-child { margin-top: var(--spacing-s16); }
-.lhead { display: flex; flex-direction: column; align-items: flex-start; gap: var(--spacing-s4); margin-bottom: var(--spacing-s8); }
-.lhead .section__title { margin-bottom: 0; }
-.lbasis { display: inline-flex; align-items: center; gap: var(--spacing-s6, 6px); min-height: 32px; margin: calc(-1 * var(--spacing-s6, 6px)) 0; text-align: left;
-  font: var(--textTheme-bodyMedium); font-weight: 400; color: var(--colorScheme-onSurfaceVariant); }
-.lbasis > .icon { flex: none; color: var(--colorScheme-onSurfaceVariant); }
-@media (hover: hover) { .lbasis:hover > span { text-decoration: underline; text-underline-offset: 3px; } }
+/* Third pass (12 Dec, "tacky stuff on the top"): no hero above a list; the illustration lives in the empty state. */
+/* Fourth pass (12 Dec, approach A): the top is a filter bar and a count line, nothing more. Refine leads the bar and
+   shows its own state; Central / State filter the whole list; the count is a status line, not a heading; the unit's
+   place sits opposite it with the home pin, and opens what the matches are based on. */
+.ltop { gap: var(--spacing-s16); margin-top: var(--spacing-s16); }
+.crow + .ltop { margin-top: var(--spacing-s16); }
+.lbar__ref { gap: var(--spacing-s6); }
+.lbar__ref > .icon { color: var(--colorScheme-onSurface); }
+.lbar__n { display: grid; place-items: center; min-width: 20px; height: 20px; padding: 0 var(--spacing-s6); margin-right: calc(-1 * var(--spacing-s4)); border-radius: var(--radius-full); background: var(--colorScheme-secondary); color: var(--colorScheme-onSecondary); font: var(--textTheme-labelSmall); font-weight: 500; }
+.lstat { display: flex; align-items: center; justify-content: space-between; gap: var(--spacing-s12); min-height: 32px; }
+.lstat__n { flex: none; white-space: nowrap; font: var(--textTheme-bodyLarge); font-weight: 500; color: var(--colorScheme-onSurface); }
+.lstat__n.is-changed { animation: sub-in 320ms var(--motion-ease) both; }
+.lstat__loc { display: inline-flex; align-items: center; gap: var(--spacing-s4); min-width: 0; min-height: 32px; font: var(--textTheme-bodyMedium); font-weight: 400; color: var(--colorScheme-onSurfaceVariant); }
+.lstat__loc > .icon { flex: none; }
+.lstat__loc > span { white-space: nowrap; overflow: hidden; text-overflow: ellipsis; font-weight: 500; color: var(--colorScheme-onSurface); text-decoration: underline; text-decoration-color: var(--colorScheme-outline); text-underline-offset: 3px; }
+.ltop + .lsec { margin-top: var(--spacing-s20); }
+.lstat .lstat__f { margin: 0; padding: 0; gap: var(--spacing-s6); overflow: visible; }
+.lstat__f .chip { --_h: 32px; --_px: var(--spacing-s10); }
 .lempty { display: flex; flex-direction: column; align-items: center; text-align: center; gap: var(--spacing-s8); padding: var(--spacing-s32) var(--spacing-s16) var(--spacing-s16); }
 .lempty__art { width: 112px; height: auto; margin-bottom: var(--spacing-s8); animation: sub-lift 520ms var(--motion-ease) 80ms both; }
 .lempty__title { font: var(--textTheme-titleMedium); font-weight: 500; color: var(--colorScheme-onSurface); }
