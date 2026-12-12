@@ -210,8 +210,8 @@ function matchesSection() {
     <div class="dsk-filters">
       <div class="dsk-filters__chips">${CATS.map(([l]) => ctx.ui.chip({ label: l, selected: S.cats.has(l), attrs: { 'data-act': 'cat', 'data-id': l } })).join('')}</div>
       <div class="dsk-filters__menus">
-        <div class="dsk-popwrap"><button type="button" class="chip" data-dact="pop" data-id="sort" aria-haspopup="listbox" aria-expanded="${S.dpop === 'sort'}">${ic('sort')}<span><span class="dsk-dim">Sort by</span> <b>${sortOf()[1]}</b></span>${ic('alt-arrow-down')}</button>${S.dpop === 'sort' ? popover('sort') : ''}</div>
         <div class="dsk-popwrap"><button type="button" class="chip ${n ? 'is-selected' : ''}" data-dact="pop" data-id="filter" aria-haspopup="dialog" aria-expanded="${S.dpop === 'filter'}">${ic('filter')}<span>Filters${n ? ` · ${n}` : ''}</span>${ic('alt-arrow-down')}</button>${S.dpop === 'filter' ? popover('filter') : ''}</div>
+        <div class="dsk-popwrap"><button type="button" class="chip" data-dact="pop" data-id="sort" aria-haspopup="listbox" aria-expanded="${S.dpop === 'sort'}">${ic('sort')}<span><span class="dsk-dim">Sort by</span> <b>${sortOf()[1]}</b></span>${ic('alt-arrow-down')}</button>${S.dpop === 'sort' ? popover('sort') : ''}</div>
       </div>
     </div>
     <div class="dsk-grid3 ${empty ? 'is-empty' : ''}">${grid}</div>
