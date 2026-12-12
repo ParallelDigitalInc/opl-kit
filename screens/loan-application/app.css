@@ -1100,3 +1100,73 @@ img.logo { background: var(--colorScheme-surface); outline: 1px solid var(--colo
 .lov-ask:active { transform: scale(.98); }
 .lov-ask__mark { width: 24px; height: 24px; flex: none; }
 .lov-ask .icon { color: var(--colorScheme-onSurfaceVariant); }
+
+/* ---------------- Calculate estimate (12 Dec) ----------------
+   Sheet: the refine sheet's step header; the question is the sheet title; neutral icon tiles, hairline rows, the kit
+   checkbox on the right (selection-sheet rules). Numbers use the kit text field, large, with the rupee sign in front and
+   the amount in words behind. Result page: the scheme detail's sky, hero and sections, with the podium pile in place
+   of the art. */
+.esh__head { display: flex; flex-direction: column; gap: var(--spacing-s8); margin-top: var(--spacing-s8); }
+.esh__head > p { font: var(--textTheme-bodyMedium); font-weight: 400; color: var(--colorScheme-onSurfaceVariant); }
+.erows { display: flex; flex-direction: column; }
+.erow { position: relative; display: flex; align-items: center; gap: var(--spacing-s12); min-height: 72px; padding: var(--spacing-s12) 0; box-shadow: inset 0 -1px 0 var(--colorScheme-outlineVariant); }
+.erow:last-child { box-shadow: none; }
+.erow__ic { flex: none; width: 40px; height: 40px; border-radius: var(--radius-md); display: grid; place-items: center; background: var(--colorScheme-surfaceContainerLow); color: var(--colorScheme-onSurfaceVariant); }
+.erow__txt { flex: 1 1 auto; min-width: 0; display: flex; flex-direction: column; gap: var(--spacing-s2); }
+.erow__txt b { font: var(--textTheme-bodyLarge); font-weight: 500; color: var(--colorScheme-onSurface); }
+.erow__txt span { font: var(--textTheme-bodySmall); font-weight: 400; color: var(--colorScheme-onSurfaceVariant); }
+.erow .check__box { flex: none; }
+.esh__grp { display: flex; flex-direction: column; gap: var(--spacing-s8); }
+.esh__lbl { font: var(--textTheme-bodySmall); font-weight: 500; color: var(--colorScheme-onSurfaceVariant); }
+.esh__grp + .esh__grp { margin-top: var(--spacing-s8); }
+.efields { display: grid; grid-template-columns: 1fr 1fr; gap: var(--spacing-s16) var(--spacing-s12); }
+.efields > .field { grid-column: 1 / -1; }
+.efields > .efield--half { grid-column: auto; }
+.efield__pre { flex: none; font: var(--textTheme-bodyLarge); font-weight: 400; color: var(--colorScheme-onSurfaceVariant); }
+.efield__suf { flex: none; font: var(--textTheme-bodyMedium); font-weight: 400; color: var(--colorScheme-onSurfaceVariant); white-space: nowrap; }
+.sheet .esh__grp + .sheet__dock, .sheet .snote + .sheet__dock { margin-top: var(--spacing-s8); }
+
+.est__ctx { margin-top: var(--spacing-s4); font: var(--textTheme-bodyMedium); font-weight: 400; color: var(--colorScheme-onSurfaceVariant); }
+/* The pile: podium at the foot, one bundle per benefit, each a step higher and nudged left or right like the 3-stack art. */
+.epile { position: relative; flex: none; width: 220px; height: 152px; margin-bottom: var(--spacing-s16); cursor: pointer; -webkit-tap-highlight-color: transparent; }
+.epile img { display: block; width: 100%; height: auto; pointer-events: none; user-select: none; -webkit-user-drag: none; }
+.epile__pod { position: absolute; left: calc(50% - 94px); bottom: 0; width: 188px !important; }
+.epile__b { position: absolute; left: calc(50% - 58px + var(--dx)); bottom: calc(40px + var(--i) * 18px); width: 116px; transform-origin: 50% 100%; }
+.est:not(.is-still) .epile__pod { animation: var(--thud); }
+.est:not(.is-still) .epile__b { animation: epile-drop 600ms var(--d) both; }
+.est:not(.is-still) .epile__b:last-of-type::after { content: ""; position: absolute; inset: 0; pointer-events: none;
+  background: linear-gradient(105deg, transparent 38%, color-mix(in srgb, var(--colorScheme-surface) 70%, transparent) 50%, transparent 62%) 160% 0 / 260% 100% no-repeat;
+  -webkit-mask: url(img/money/bundle.png) center / 100% 100% no-repeat; mask: url(img/money/bundle.png) center / 100% 100% no-repeat;
+  animation: epile-shine 900ms var(--motion-ease) calc(var(--d) + 900ms) both; }
+.est .epile.is-rest .epile__b, .est .epile.is-rest .epile__pod { animation: none; }
+.est .epile.is-tap .epile__b:last-of-type { animation: sart-hop 640ms var(--motion-ease) both; }
+.est .epile.is-tap .epile__b:not(:last-of-type) { animation: sart-clink 480ms var(--motion-ease) calc(160ms + var(--i) * 40ms) both; }
+.epile.is-tap .epile__b::after, .epile.is-rest .epile__b::after { display: none; }
+@media (hover: hover) { .epile:hover .epile__b:last-of-type { translate: 0 -3px; } }
+.epile__b { transition: translate var(--motion-base) var(--motion-ease); }
+@keyframes epile-drop {
+  0% { opacity: 0; transform: translateY(-72px); animation-timing-function: cubic-bezier(.55, 0, 1, .45); }
+  50% { opacity: 1; transform: translateY(0) scale(1.04, .93); animation-timing-function: cubic-bezier(0, 0, .2, 1); }
+  74% { transform: translateY(-5px); }
+  100% { opacity: 1; transform: none; } }
+@keyframes epile-thud { 40% { transform: translateY(2px); } }
+@keyframes epile-shine { from { background-position: 160% 0; } to { background-position: -60% 0; } }
+/* Breakdown, quiet on purpose (Shreya, 12 Dec: "super minimal and clean"; Cash App refund estimate, Realtor proceeds,
+   Acorns): the card recipe, label/amount rows on hairlines, one total line; rows arrive with their bundle. The pile is
+   the page's only flourish. */
+.ebrk { display: flex; flex-direction: column; padding: var(--spacing-s2) var(--spacing-s16) var(--spacing-s16); border-radius: var(--radius-card); background: var(--colorScheme-surface); box-shadow: inset 0 0 0 1px var(--colorScheme-outlineVariant), var(--elevation-level1); }
+.ebrk__row { display: flex; align-items: center; gap: var(--spacing-s12); padding: var(--spacing-s14, 14px) 0; box-shadow: inset 0 -1px 0 var(--colorScheme-outlineVariant); }
+.ebrk__txt { flex: 1 1 auto; min-width: 0; display: flex; flex-direction: column; gap: var(--spacing-s2); }
+.ebrk__txt b { font: var(--textTheme-bodyLarge); font-weight: 400; color: var(--colorScheme-onSurface); }
+.ebrk__txt span { font: var(--textTheme-bodySmall); font-weight: 400; color: var(--colorScheme-onSurfaceVariant); }
+.ebrk__amt { flex: none; font: var(--textTheme-bodyLarge); font-weight: 500; color: var(--colorScheme-onSurface); text-align: right; }
+.ebrk__row.is-na .ebrk__amt { font: var(--textTheme-bodySmall); font-weight: 500; color: var(--colorScheme-onSurfaceVariant); }
+.ebrk__tot { display: flex; align-items: baseline; justify-content: space-between; gap: var(--spacing-s12); padding-top: var(--spacing-s16); }
+.ebrk__tot > span, .ebrk__tot > b { font: var(--textTheme-bodyLarge); font-weight: 500; color: var(--colorScheme-onSurface); }
+.est:not(.is-still) .ebrk__row, .est:not(.is-still) .ebrk__tot { animation: sub-rise 400ms var(--motion-ease) var(--d) both; }
+@media (prefers-reduced-motion: reduce) { .est .epile__pod, .est .epile__b, .est .ebrk__row, .est .ebrk__tot { animation: none !important; } .epile__b::after { display: none; } .epile:hover .epile__b:last-of-type { translate: none; } }
+
+.est__edit { text-align: center; font: var(--textTheme-bodyMedium); font-weight: 400; color: var(--colorScheme-onSurfaceVariant); }
+.est__link { font: inherit; font-weight: 500; color: var(--colorScheme-primary); }
+/* Scheme detail after an estimate: the hero carries it; the policy's ceiling drops to a quiet line under the figure. */
+.sdet__upto { display: inline-flex; align-items: center; gap: var(--spacing-s6); margin-top: var(--spacing-s4); font: var(--textTheme-bodyMedium); font-weight: 400; color: var(--colorScheme-onSurfaceVariant); }
