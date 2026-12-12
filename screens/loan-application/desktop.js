@@ -137,9 +137,7 @@ function matches() {
 
 // Hero copy and icons as Shreya fixed them in Figma 321:23726 (12 Dec); sentence case per the copy rules.
 const HERO = { amount: 'Up to ₹50 Lakhs', facts: [['banknote', 'Processing fee', 'Less than 1%'], ['sale', 'Lowest interest', 'From 9.45%'], ['bolt', 'Fastest money', 'In ~2 days']] };
-// The shared mobile loan card, without its "Lends up to" row on desktop (Shreya, 13 Dec). A lender that can't lend your
-// amount shows its smaller amount in warning instead (the mobile ruling: "just the colour").
-const card = (id) => ctx.offerCard(id).replace(/<div class="kv"><span>Lends up to<\/span>[\s\S]*?<\/b><\/div>/, '');
+const card = (id) => ctx.offerCard(id); // the shared mobile card (no "Lends up to" row since 5dd91a6)
 const loading = () => ctx.S.ui === 'loading';
 const skCard = () => `<article class="lcard dsk-skcard" aria-hidden="true">${ctx.sk('48px', 48, 'sk--round')}${ctx.sk('40%', 16)}${ctx.sk('60%', 12)}<div class="dsk-skcard__figs">${ctx.sk('30%', 24)}${ctx.sk('30%', 24)}</div>${ctx.sk('100%', 12)}${ctx.sk('100%', 12)}${ctx.sk('100%', 12)}</article>`;
 

@@ -1119,7 +1119,7 @@ img.logo { background: var(--colorScheme-surface); outline: 1px solid var(--colo
 .efields { display: grid; grid-template-columns: 1fr 1fr; gap: var(--spacing-s16) var(--spacing-s12); }
 .efields > .field { grid-column: 1 / -1; }
 .efields > .efield--half { grid-column: auto; }
-.efield__pre { flex: none; font: var(--textTheme-bodyLarge); font-weight: 400; color: var(--colorScheme-onSurfaceVariant); }
+.efield__pre { flex: none; font: var(--textTheme-bodyMedium); font-weight: 400; color: var(--colorScheme-onSurfaceVariant); }
 .efield__suf { flex: none; font: var(--textTheme-bodyMedium); font-weight: 400; color: var(--colorScheme-onSurfaceVariant); white-space: nowrap; }
 .sheet .efields + .sheet__dock { margin-top: var(--spacing-s8); }
 
@@ -1177,13 +1177,13 @@ img.logo { background: var(--colorScheme-surface); outline: 1px solid var(--colo
 
 /* Amount sheet money pile (amtPile in app.js): Shreya's podium and bundle art, one bundle per ₹10 Lakh. Same geometry
    as the estimate pile (.epile) at 0.7 scale: bundles start 28px up the podium and climb 12px each. */
-.amt-pile { position: relative; width: 140px; height: var(--h); margin: var(--spacing-s8) auto 0; flex: none; } /* --h: tall enough for the most it can hold, so the sheet never jumps */
+.amt-pile { position: relative; width: 150px; height: var(--h); margin: var(--spacing-s8) auto 0; flex: none; } /* --h: tall enough for the most it can hold, so the sheet never jumps */
 .amt-pile img { display: block; width: 100%; height: auto; pointer-events: none; user-select: none; -webkit-user-drag: none; }
-.amt-pile__pod { position: absolute; left: calc(50% - 66px); bottom: 0; width: 132px !important; }
-.amt-pile__b { position: absolute; left: calc(50% - 40px + var(--dx)); bottom: calc(28px + var(--i) * 12px); width: 80px; transform-origin: 50% 100%; }
+.amt-pile__pod { position: absolute; left: calc(50% - 75px); bottom: 0; width: 150px !important; } /* top face: centre 39px up, ±67 × ±16 */
+.amt-pile__b { position: absolute; left: calc(50% - 40px + var(--dx)); bottom: calc(30px + var(--i) * 12px); width: 80px; transform-origin: 50% 100%; }
 .sheet-scrim:not(.is-still) .amt-pile__b { animation: epile-drop 560ms calc(260ms + var(--d)) both; }
 /* Coins: the stack from Shreya's detail illustration, in front of the bundles at the podium's lip; they pop, not drop. */
-.amt-pile__c { position: absolute; z-index: 1; left: calc(50% - 15px + var(--cx)); bottom: calc(14px + var(--cy)); width: 30px; transform-origin: 50% 100%; }
+.amt-pile__c { position: absolute; z-index: 1; left: calc(50% - 13px + var(--cx)); bottom: var(--cy); width: 26px; transition: left 240ms var(--motion-ease), bottom 240ms var(--motion-ease); transform-origin: 50% 100%; }
 .sheet-scrim:not(.is-still) .amt-pile__c { animation: coin-pop 460ms calc(260ms + var(--d)) both; }
 .amt-pile__c.is-drop { animation: coin-pop 420ms both !important; }
 .amt-pile__c.is-leaving { animation: coin-out 220ms var(--motion-ease) both !important; }
@@ -1203,4 +1203,21 @@ img.logo { background: var(--colorScheme-surface); outline: 1px solid var(--colo
   100% { opacity: 1; transform: none; } }
 @keyframes pile-lift { to { opacity: 0; transform: translateY(-28px) scale(.96); } }
 @keyframes pile-settle { 30% { transform: scale(1.05, .9); } 62% { transform: translateY(-4px); } 100% { transform: none; } }
-@media (prefers-reduced-motion: reduce) { .amt-pile__b, .amt-pile__c, .amt-pile__pod { animation: none !important; } }
+@media (prefers-reduced-motion: reduce) { .amt-pile__b, .amt-pile__c, .amt-pile__pod { animation: none !important; transition: none; } }
+
+/* Estimate sheet header (13 Dec, Shreya: "better positioning for title and stepper… stepper can be subtler"): one row of
+   back, two short segments and close, the question under it; the step text is for screen readers only. */
+.esh__top { display: flex; align-items: center; justify-content: space-between; margin: calc(-1 * var(--spacing-s4)) calc(-1 * var(--spacing-s8)) 0; touch-action: none; }
+.esh__sp { flex: none; width: 40px; height: 40px; }
+.esh__pg { display: flex; gap: var(--spacing-s4); }
+.esh__pg i { width: 20px; height: 4px; border-radius: var(--radius-full); background: var(--colorScheme-outlineVariant); transition: background var(--motion-base) var(--motion-ease); }
+.esh__pg i.is-on { background: var(--colorScheme-primary); }
+.esh__head { margin-top: 0; }
+/* Drag to full height: a large detent that leaves the status bar clear. */
+.sheet__grab[data-drag] { position: relative; cursor: grab; touch-action: none; }
+.sheet__grab[data-drag]::before { content: ""; position: absolute; inset: calc(-1 * var(--spacing-s12)) -40px; } /* a 28px-tall hit area round the 4px handle */
+.sheet.is-full { height: calc(100% - 44px); max-height: none; }
+.sheet.is-full > .sheet__dock { margin-top: auto; } /* the action stays at the foot of a full sheet */
+.sheet.is-dragging { transition: none; animation: none; }
+/* The phone's general focus ring drew a second box inside text fields; the field's own ring is enough. */
+.device .field__input:focus, .device .field__input:focus-visible { outline: none; box-shadow: none; }
