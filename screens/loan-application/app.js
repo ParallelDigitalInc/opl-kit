@@ -765,7 +765,7 @@ SCREENS['sub-list'] = () => {
   if (S.ui === 'error') main = subError();
   else main = `
       ${f.mine ? '' : `<div class="crow" role="group" aria-label="Showing subsidies for"><button type="button" class="chip cpill cpill--all" data-act="crit-all" aria-label="Edit all four answers">${icon('tuning-2', 18)}</button>${['state', 'sector', 'activity', 'size'].map((k) => `<button type="button" class="chip cpill ${ch && ch.includes(k) ? 'is-changed' : ''}" data-act="crit" data-id="${k}" aria-label="${CRIT[k].label}: ${f[k]}. Change"><span>${f[k]}</span>${icon('alt-arrow-down', 16)}</button>`).join('')}</div>`}
-      <div class="section lsec">${all.length || loading ? `<div class="lhead"><h2 class="section__title ${ch ? 'is-changed' : ''}" aria-live="polite">${loading ? sk('160px', 20) : `${all.length} ${all.length === 1 ? 'subsidy' : 'subsidies'} ${!f.mine ? 'found' : isMyUnit(f) ? 'for your unit' : 'for your answers'}`}</h2>
+      <div class="section lsec">${all.length || loading ? `<div class="lhead"><h2 class="section__title ${ch ? 'is-changed' : ''}" aria-live="polite">${loading ? sk('160px', 20) : `${all.length} ${f.mine && S.refine ? (all.length === 1 ? 'refined match' : 'refined matches') : all.length === 1 ? 'subsidy' : 'subsidies'} ${!f.mine ? 'found' : isMyUnit(f) ? 'for your unit' : 'for your answers'}`}</h2>
         ${f.mine ? `<button type="button" class="lbasis" data-act="sub-basis" aria-label="${f.activity}, ${f.size}, ${unitPlace(f)}. What these matches are based on"><span>${f.activity} · ${f.size} · ${unitPlace(f)}</span>${icon('info-circle', 16)}</button>` : ''}</div>
         <p class="lsec__lbl">Key schemes (${keys.length})</p>
         <div class="lkeys ${ch ? 'is-filtered' : ''}">${loading ? subCardSk() : keys.map((x, i) => subCard(x, i)).join('')}</div>` : `<div class="lempty"><img class="lempty__art" src="img/sub/listing-unit.png" alt=""><h2 class="lempty__title" aria-live="polite">No subsidies match these answers</h2><p>Try another activity or enterprise size.</p>${btn('Change answers', 'crit-all', { variant: 'secondary', size: 'sm' })}</div>`}
@@ -1205,7 +1205,8 @@ app.addEventListener('click', (e) => {
       if (q < REF_Q.length - 1) setTimeout(() => { if (S.sheet === 'subRefine' && S.refStep === q) { S.refStep = q + 1; render(false); } }, 380); break; }
     case 'ref-apply': { el.disabled = true; el.querySelector('span').textContent = 'Matching';
       setTimeout(() => closeSheet(() => { S.refine = S.refDraft.some(Boolean) ? [...S.refDraft] : null; if (!S.listFor || !S.listFor.mine) S.listFor = LIST_DEFAULT();
-        S.critChanged = ['refine']; render(false); toast('Matches updated from your answers'); }), 1200); break; }
+        S.critChanged = ['refine']; const n = matchFor(S.listFor).all.length;
+        if (S.route === 'sub-list') render(false); else go('sub-list'); toast(`Showing ${n} refined ${n === 1 ? 'match' : 'matches'}`); }), 1200); break; }
     case 'sub-basis': openSheet('subBasis'); break;
     case 'basis-reset': closeSheet(() => { S.listFor = LIST_DEFAULT(); S.critChanged = ['state', 'sector', 'activity', 'size']; render(false); }); break;
     case 'sub-all': case 'sub-benefit': S.listFor = LIST_DEFAULT(); S.listFilter = null; go('sub-list'); break; // your unit
