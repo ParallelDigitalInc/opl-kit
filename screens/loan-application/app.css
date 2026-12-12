@@ -929,13 +929,13 @@ img.logo { background: var(--colorScheme-surface); outline: 1px solid var(--colo
 .lov-sec { margin-top: var(--spacing-s40); }
 .lov .trust { margin-top: var(--spacing-s40); }
 .lov-debt { --dn-navy: var(--colorScheme-secondary); --dn-blue: var(--colorScheme-primary); --dn-teal: var(--palette-teal500); /* chart series: the tertiary role (#165550) blended into navy and the DS has no data-viz role yet, so this one series uses teal 500 (Shreya, 12 Dec) */ --dn-soft: var(--colorScheme-inversePrimary); gap: var(--spacing-s20); }
-.lov-debt__top { display: flex; align-items: flex-start; justify-content: space-between; gap: var(--spacing-s16); } /* top-aligned with the donut (Shreya, 12 Dec: "fix how total outstanding aligns") */
-.lov-debt__sum { display: flex; flex-direction: column; gap: var(--spacing-s4); min-width: 0; padding-top: var(--spacing-s4); }
+.lov-debt__top { display: flex; align-items: center; justify-content: space-between; gap: var(--spacing-s16); } /* donut sized to the total block and centred on it, so no gap opens under the figure (Shreya, 12 Dec: "awkward spacing") */
+.lov-debt__sum { display: flex; flex-direction: column; gap: var(--spacing-s4); min-width: 0; }
 .lov-debt__sum.is-swap > * { animation: debt-swap 260ms var(--motion-ease) both; }
 .lov-debt__sum.is-swap > :nth-child(2) { animation-delay: 30ms; }
 @keyframes debt-swap { from { opacity: 0; transform: translateY(4px); } }
 .lov-debt .fig--xl { font: var(--textTheme-displayMedium); font-weight: 300; } /* the total is the card's hero (earlier design's hierarchy) */
-.lov-donut { width: 96px; height: 96px; flex: none; overflow: visible; }
+.lov-donut { width: 72px; height: 72px; flex: none; overflow: visible; }
 .lov-donut path { fill: var(--c); stroke: var(--c); stroke-width: 4; stroke-linejoin: round; cursor: pointer; transform-box: view-box; transform-origin: 44px 44px;
   transition: translate 220ms var(--motion-ease), opacity 220ms var(--motion-ease); animation: dn-in 520ms var(--motion-ease) calc(200ms + var(--k) * 90ms) both; }
 @keyframes dn-in { from { opacity: 0; scale: .82; } }
