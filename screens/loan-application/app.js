@@ -177,8 +177,8 @@ const PRESETS = {
   'sub-single': () => { S.subFilter = null; S.subCounted = false; S.subSeen = new Set(); S.singleGst = true; S.subState = 'Gujarat'; return ['subsidies', null]; },
   'sub-list': () => { S.listFor = null; S.listFilter = null; },
   'sub-detail': () => { S.schemeId = 'textile'; S.benMore = false; S.est = null; S.estRes = null; },
-  'sub-est-sheet': () => { S.schemeId = 'textile'; S.benMore = false; S.est = null; S.estRes = null; S.estDraft = estDefault(); S.estStep = 0; S.estPick = null; return ['sub-detail', 'subEst']; },
-  'sub-est-details': () => { S.schemeId = 'textile'; S.benMore = false; S.est = null; S.estRes = null; S.estDraft = estDefault(); S.estStep = 1; S.estPick = null; return ['sub-detail', 'subEst']; },
+  'sub-est-sheet': () => { S.schemeId = 'textile'; S.benMore = false; S.est = null; S.estRes = null; S.estDraft = estDefault(); S.estStep = 0; return ['sub-detail', 'subEst']; },
+  'sub-est-details': () => { S.schemeId = 'textile'; S.benMore = false; S.est = null; S.estRes = null; S.estDraft = estDefault(); S.estStep = 1; return ['sub-detail', 'subEst']; },
   'sub-estimate': () => { S.schemeId = 'textile'; S.est = estDefault(); S.estRes = estimate(S.est); },
   'sub-detail-est': () => { S.schemeId = 'textile'; S.benMore = false; S.est = estDefault(); S.estRes = estimate(S.est); return ['sub-detail', null]; },
   'sub-detail-other': () => { S.schemeId = 'agujarat'; S.benMore = false; return ['sub-detail', null]; },
@@ -924,13 +924,13 @@ const critRow = (f, ch) => `<div class="crow" role="group" aria-label="Showing s
    Content from the 11 Dec frames (685:5328, 685:5667, 676:4513, 676:5041); the UI redone (Shreya: "heavy UI
    improvements are needed"). One sheet in two steps, with the refine sheet's step header: 1) which benefits, as one
    question with real checkboxes and neutral icon tiles, the button saying how many; 2) only the numbers those benefits
-   need, amounts read back in words as you type. The result is its own page, the delight carried by Shreya's money
+   need, amounts read back in words as you type. No subcopy, and no activity/area questions: those come from the
+   unit's profile, which the user controls elsewhere, and a unit can carry both activities (Shreya, 12 Dec). The result is its own page, the delight carried by Shreya's money
    assets (img/money): one bundle drops onto the podium per benefit, and as each lands the total counts up by that
    benefit, its row and its share of the bar come in. Rates come from the policy's own tables in BEN, so every figure
    on the page can be traced to a rate the benefit sheet shows. */
 const EST_BEN = ['capital', 'interest', 'power', 'payroll'];
 const EST_RULE = { capital: 'A share of your building and machinery cost', interest: 'Part of the interest on your term loan', power: '₹1 off every unit of power, for 5 years', payroll: 'A monthly amount for each worker' };
-const EST_CATS = [['Category 1 & PM MITRA Park', ''], ['Category 2', 'Your unit in Surat is here'], ['Category 3', '']];
 const estDefault = () => ({ ben: ['capital', 'interest', 'power'], act: 'Garments & apparel', cat: 'Category 2', efci: 20000000, loan: 15000000, rate: 9.45, kwh: 240000, women: 10, men: 5 });
 const estCopy = (a) => ({ ...a, ben: [...a.ben] });
 const amtWords = (v) => (!v ? '' : v >= 1e7 ? `${+(v / 1e7).toFixed(2)} Crore` : v >= 1e5 ? `${+(v / 1e5).toFixed(2)} Lakh` : '');
@@ -952,31 +952,25 @@ function estimate(a, at = 'textile') {
   return { rows, total: rows.reduce((s, r) => s + r.amt, 0), at, act: a.act, cat: a.cat };
 }
 const TICK = ui.check({}).match(/<svg[\s\S]*<\/svg>/)?.[0] || '';
-SHEETS.subEst = () => { const a = S.estDraft; const st = S.estPick ? 1 : S.estStep;
+SHEETS.subEst = () => { const a = S.estDraft; const st = S.estStep;
   const head = (backAct) => `<div class="rq"><div class="rq__top">${ui.iconButton({ name: 'alt-arrow-left', label: 'Back', disabled: !backAct, attrs: backAct ? { 'data-act': backAct } : {} })}<span class="rq__n" aria-live="polite">Step ${st + 1} of 2</span>${ui.iconButton({ name: 'close', label: 'Close', attrs: { 'data-act': 'close-sheet' } })}</div>
     <div class="rq__pg" aria-hidden="true"><i class="is-on"></i><i class="${st ? 'is-on' : ''}"></i></div></div>`;
   const title = (q, sub) => `<div class="esh__head"><h2 class="sheet__title sheet__title--sm" id="esh-q">${q}</h2>${sub ? `<p>${sub}</p>` : ''}</div>`;
-  if (S.estPick) { const k = S.estPick; const cur = a[k];
-    const opts = k === 'act' ? Object.keys(BEN.capital.acts).map((v) => [v, BEN.capital.acts[v][0]]) : EST_CATS;
-    return `<div class="sheet__grab"></div>${head('est-pick-back')}${title(k === 'act' ? 'What will the unit make?' : 'Which area is the unit in?', k === 'act' ? '' : 'The policy pays more in some areas. Your district office can confirm the category.')}
-    <div class="pick" role="radiogroup" aria-labelledby="esh-q">${opts.map(([v, sub]) => `<button type="button" class="pick__row" role="radio" aria-checked="${v === cur}" data-act="est-pick-set" data-id="${v}"><span class="pick__txt"><b>${v}</b>${sub ? `<span>${sub}</span>` : ''}</span><span class="pick__radio" aria-hidden="true"></span></button>`).join('')}</div>`; }
   if (st === 0) { const n = a.ben.length;
-    return `<div class="sheet__grab"></div>${head(null)}${title('Which benefits should we estimate?', 'We can work out 4 of the 8 benefits from a few numbers. An expert can go through the rest with you.')}
+    return `<div class="sheet__grab"></div>${head(null)}${title('Which benefits should we estimate?')}
     <div class="erows" role="group" aria-labelledby="esh-q">${EST_BEN.map((k) => { const b = BEN[k]; return `<label class="check erow"><span class="erow__ic">${icon(b.icon, 20)}</span><span class="erow__txt"><b>${b.title}</b><span>${EST_RULE[k]}</span></span><input type="checkbox" data-est-ben="${k}" ${a.ben.includes(k) ? 'checked' : ''}><span class="check__box">${TICK}</span></label>`; }).join('')}</div>
     <div class="sheet__dock">${btn(estNextLabel(n), 'est-next', { disabled: !n, attrs: { id: 'est-next' } })}</div>`; }
   const need = estNeeds(a); const has = (k) => need.includes(k);
   const fld = (k, label, { pre = '', suf = '', help = '', half = false } = {}) => { const v = a[k]; const val = v == null ? '' : ['efci', 'loan', 'kwh'].includes(k) ? digits(v) : String(v);
     return `<div class="field field--lg ${half ? 'efield--half' : ''}"><label class="field__label" for="est-${k}">${label}</label><div class="field__box">${pre ? `<span class="efield__pre" aria-hidden="true">${pre}</span>` : ''}<input class="field__input" id="est-${k}" data-est="${k}" inputmode="${k === 'rate' ? 'decimal' : 'numeric'}" autocomplete="off" enterkeyhint="next" value="${val}"${help ? ` aria-describedby="est-${k}-h"` : ''}>${pre === '₹' ? `<span class="efield__suf" data-words>${amtWords(v)}</span>` : suf ? `<span class="efield__suf">${suf}</span>` : ''}</div>${help ? `<p class="field__help" id="est-${k}-h">${help}</p>` : ''}</div>`; };
-  return `<div class="sheet__grab"></div>${head('est-back')}${title('Tell us about the project', 'Rough numbers are fine. We only use them for this estimate.')}
-    <div class="esh__grp"><p class="esh__lbl">Your unit</p><div class="prefill">${[['act', 'Activity', a.act], ['cat', 'Area', a.cat === 'Category 2' ? 'Category 2 · Surat' : a.cat]].map(([k, l, v]) => `<button type="button" class="prefill__row" data-act="est-pick" data-id="${k}"><span>${l}</span><b>${v}</b>${icon('alt-arrow-right', 18)}</button>`).join('')}</div></div>
-    ${need.length ? `<div class="esh__grp"><p class="esh__lbl">Your numbers</p><div class="efields">
+  return `<div class="sheet__grab"></div>${head('est-back')}${title('Tell us about the project')}
+    ${need.length ? `<div class="efields">
       ${has('efci') ? fld('efci', 'Building and machinery cost', { pre: '₹', help: 'This is your eFCI. Land isn’t counted.' }) : ''}
       ${has('loan') ? fld('loan', 'Term loan amount', { pre: '₹' }) : ''}
       ${has('rate') ? fld('rate', 'Interest rate on the loan', { suf: '% a year' }) : ''}
       ${has('kwh') ? fld('kwh', 'Power you’ll use in a year', { suf: 'kWh' }) : ''}
       ${has('women') ? `${fld('women', 'Women workers', { half: true })}${fld('men', 'Men workers', { half: true })}` : ''}
-    </div></div>` : ''}
-    ${a.ben.includes('payroll') && !payrollOk(a) ? `<div class="snote"><span class="snote__ic">${icon('info-circle', 20)}</span><p>Payroll assistance isn’t offered for weaving and processing, so it won’t count in this estimate.</p></div>` : ''}
+    </div>` : ''}
     <div class="sheet__dock">${btn('See my estimate', 'est-go', { disabled: !estReady(a), attrs: { id: 'est-go' } })}</div>`; };
 app.addEventListener('change', (e) => { const k = e.target.dataset?.estBen; if (!k || !S.estDraft) return; const a = S.estDraft;
   a.ben = EST_BEN.filter((b) => (b === k ? e.target.checked : a.ben.includes(b)));
@@ -1616,17 +1610,14 @@ app.addEventListener('click', (e) => {
     case 'sub-ben-open': S.benId = id; S.benAct = null; openSheet('subBenefit'); break;
     case 'sub-ben-act': S.benAct = id; render(false); break;
     case 'sub-upto': openSheet('subUpto'); break;
-    case 'sub-calc': S.estDraft = estCopy(S.est || estDefault()); S.estStep = 0; S.estPick = null; openSheet('subEst'); break;
+    case 'sub-calc': S.estDraft = estCopy(S.est || estDefault()); S.estStep = 0; openSheet('subEst'); break;
     case 'est-next': S.estStep = 1; S.swap = true; render(false); break;
     case 'est-back': S.estStep = 0; S.swap = true; render(false); break;
-    case 'est-pick': S.estPick = id; S.swap = true; render(false); break;
-    case 'est-pick-back': S.estPick = null; S.swap = true; render(false); break;
-    case 'est-pick-set': S.estDraft[S.estPick] = id; render(false); setTimeout(() => { if (S.sheet === 'subEst' && S.estPick) { S.estPick = null; S.swap = true; render(false); } }, 260); break;
     case 'est-go': { el.disabled = true; el.querySelector('span').textContent = 'Working it out';
       setTimeout(() => closeSheet(() => { S.est = estCopy(S.estDraft); S.estRes = estimate(S.est, S.schemeId || 'textile');
         if (S.route === 'sub-estimate') { prevRoute = null; render(false); } else go('sub-estimate'); }), 1100); break; }
     case 'sub-est-view': go('sub-estimate'); break;
-    case 'est-edit': S.estDraft = estCopy(S.est || estDefault()); S.estStep = 1; S.estPick = null; openSheet('subEst'); break;
+    case 'est-edit': S.estDraft = estCopy(S.est || estDefault()); S.estStep = 1; openSheet('subEst'); break;
     case 'est-pile': if (reduced || !el.querySelector('.epile__b')) break; el.classList.remove('is-tap'); void el.offsetWidth; el.classList.add('is-tap');
       el.querySelector('.epile__b:last-of-type')?.addEventListener('animationend', () => { el.classList.add('is-rest'); el.classList.remove('is-tap'); }, { once: true }); break;
     case 'sub-link': toast(`${id} opens on the official site`); break;

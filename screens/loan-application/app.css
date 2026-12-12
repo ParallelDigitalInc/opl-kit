@@ -1116,15 +1116,12 @@ img.logo { background: var(--colorScheme-surface); outline: 1px solid var(--colo
 .erow__txt b { font: var(--textTheme-bodyLarge); font-weight: 500; color: var(--colorScheme-onSurface); }
 .erow__txt span { font: var(--textTheme-bodySmall); font-weight: 400; color: var(--colorScheme-onSurfaceVariant); }
 .erow .check__box { flex: none; }
-.esh__grp { display: flex; flex-direction: column; gap: var(--spacing-s8); }
-.esh__lbl { font: var(--textTheme-bodySmall); font-weight: 500; color: var(--colorScheme-onSurfaceVariant); }
-.esh__grp + .esh__grp { margin-top: var(--spacing-s8); }
 .efields { display: grid; grid-template-columns: 1fr 1fr; gap: var(--spacing-s16) var(--spacing-s12); }
 .efields > .field { grid-column: 1 / -1; }
 .efields > .efield--half { grid-column: auto; }
 .efield__pre { flex: none; font: var(--textTheme-bodyLarge); font-weight: 400; color: var(--colorScheme-onSurfaceVariant); }
 .efield__suf { flex: none; font: var(--textTheme-bodyMedium); font-weight: 400; color: var(--colorScheme-onSurfaceVariant); white-space: nowrap; }
-.sheet .esh__grp + .sheet__dock, .sheet .snote + .sheet__dock { margin-top: var(--spacing-s8); }
+.sheet .efields + .sheet__dock { margin-top: var(--spacing-s8); }
 
 .est__ctx { margin-top: var(--spacing-s4); font: var(--textTheme-bodyMedium); font-weight: 400; color: var(--colorScheme-onSurfaceVariant); }
 /* The pile: podium at the foot, one bundle per benefit, each a step higher and nudged left or right like the 3-stack art. */
