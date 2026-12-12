@@ -19,7 +19,9 @@ function fallback(route) {
   </div></div>`);
 }
 const ic = (n, s = 16) => ctx.icon(n, s);
-const mitraRow = (question) => `<button type="button" class="dsk-ask" data-act="mitra"><span class="dsk-ask__orb" aria-hidden="true"><img src="../../assets/img/ai-mitra.svg" alt=""></span><span>${question}</span></button>`;
+// AI prompt (Shreya, 12 Dec: the orb row read noisy): the bare four-petal mark, the question in quiet text, and an arrow
+// that appears on hover. No orb, no glow, no band of its own (DESIGN.md: AI is subtle, no background).
+const mitraRow = (question) => `<button type="button" class="dsk-ask" data-act="mitra" aria-label="Ask AI Mitra: ${question}"><img class="dsk-ask__mark" src="../../assets/img/ai-mitra.svg" width="16" height="16" alt=""><span class="dsk-ask__q">${question}</span>${ic('arrow-right')}</button>`;
 const viewAll = (label, act, attrs = '') => `<button type="button" class="btn btn--link dsk-viewall" data-act="${act}" ${attrs}><span>${label}</span>${ic('alt-arrow-right')}</button>`;
 
 /* ---------------- Shell: sidebar, top bar, page header + tabs ---------------- */
