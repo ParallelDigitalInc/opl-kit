@@ -46,7 +46,6 @@
 
 /* Top bar (240:207268): 64 high, search centred in the column */
 .dsk-top { position: sticky; top: 0; z-index: 6; height: 64px; display: flex; justify-content: space-between; align-items: center; padding: 0 var(--spacing-s32); background: var(--colorScheme-surface); transition: box-shadow var(--motion-fast) var(--motion-ease); }
-.dsk-top.is-stuck { box-shadow: 0 1px 0 var(--colorScheme-outlineVariant); } /* only once content scrolls beneath */
 .dsk-top > .iconbtn { justify-self: start; }
 .dsk-top__start { display: flex; align-items: center; gap: var(--spacing-s8); }
 /* Global search (Shreya, 12 Dec): a compact pill beside the sidebar toggle, no centred field */

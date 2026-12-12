@@ -597,7 +597,6 @@ export function mount(c) {
     if (e.target.matches('[data-drawer-q]')) { ctx.S.dQ = e.target.value; const l = ctx.app.querySelector('.dsk-drawer__list'); if (l) l.innerHTML = drawerRows(); }
   });
   document.addEventListener('keydown', onGlobalKey);
-  ctx.app.addEventListener('scroll', (e) => { if (e.target.classList?.contains('dsk-main')) e.target.querySelector('.dsk-top')?.classList.toggle('is-stuck', e.target.scrollTop > 4); }, true);
   fit(); window.addEventListener('resize', fit);
   return {
     screen: (route) => (D[route] ? D[route]() : fallback(route)),
@@ -610,7 +609,6 @@ export function mount(c) {
       if (!OVERVIEW.includes(ctx.S.route)) ctx.S.dskGauge = false; // the sweep replays on the next visit to Overview
       else { mountGauge(); mountTrend(); }
       ctx.app.querySelector('.dsk-pop')?.querySelector('button, input')?.focus({ preventScroll: true });
-      const main = ctx.app.querySelector('.dsk-main'); main?.querySelector('.dsk-top')?.classList.toggle('is-stuck', main.scrollTop > 4); // kept across re-renders
     },
   };
 }
