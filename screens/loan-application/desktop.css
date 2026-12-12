@@ -94,15 +94,36 @@
 .dsk-ask__orb img { width: 10px; height: 10px; }
 
 /* CIBIL MSME Rank (272:209308) */
-.dsk-cmr { display: flex; flex-direction: column; overflow: hidden; border-radius: var(--radius-card); background: var(--colorScheme-surface); box-shadow: var(--stroke-card), var(--elevation-level1); }
+.dsk-cmr { position: relative; display: flex; flex-direction: column; overflow: hidden; border-radius: var(--radius-card); background: var(--colorScheme-surface); box-shadow: var(--elevation-level1); }
+/* The hairline sits above full-bleed children (the grey header strip, the chart) so it never breaks (Shreya, 12 Dec) */
+.dsk-cmr::after, .dsk-card::after { content: ""; position: absolute; inset: 0; z-index: 2; border-radius: inherit; box-shadow: var(--stroke-card); pointer-events: none; }
 .dsk-cmr__head { display: flex; align-items: center; justify-content: space-between; gap: var(--spacing-s8); padding: var(--spacing-s16); background: var(--colorScheme-surfaceContainerLow); }
 .dsk-cmr__title { display: flex; align-items: center; gap: var(--spacing-s4); font: var(--textTheme-titleLarge); font-weight: 300; color: var(--colorScheme-onSurface); }
 .dsk-cmr__date { font: var(--textTheme-bodySmall); font-weight: 400; color: var(--colorScheme-onSurfaceVariant); white-space: nowrap; }
 .dsk-cmr__body { flex: 1 1 auto; display: flex; flex-direction: column; align-items: center; justify-content: center; padding: var(--spacing-s16) 0 var(--spacing-s12); }
-.dsk-cmr__badge { position: relative; width: 88px; height: 102px; margin-bottom: calc(-1 * var(--spacing-s20)); overflow: hidden; }
-.dsk-cmr__art { position: absolute; left: -40.88%; top: -36.93%; width: 182.22%; height: 172.4%; max-width: none; } /* the Figma crop of the badge image */
-.dsk-cmr__rank { position: absolute; left: 50%; top: 26px; transform: translateX(-50%); display: flex; flex-direction: column; align-items: center; gap: var(--spacing-s8); font: var(--textTheme-bodySmall); font-weight: 300; font-family: var(--font-display); color: var(--colorScheme-onPrimary); }
-.dsk-cmr .tag { position: relative; height: 28px; font: var(--textTheme-bodyMedium); font-weight: 500; }
+/* Gauge (old desktop 476:200254): 180 × 118, bars about the centre (90, 90), needle 0° = rank 1, 180° = rank 10 */
+.dsk-gauge { position: relative; width: 180px; height: 118px; }
+.dsk-gauge__bars, .dsk-gauge__bars svg { width: 180px; height: 90px; overflow: visible; }
+.dsk-gauge__bars path {
+  transform-box: view-box; transform-origin: 90px 90px; opacity: 0; transform: scale(.82) rotate(-8deg);
+  transition: opacity 340ms var(--motion-ease) calc(var(--i) * 34ms), transform 560ms cubic-bezier(.34, 1.56, .64, 1) calc(var(--i) * 34ms);
+}
+.dsk-gauge.is-in .dsk-gauge__bars path { opacity: 1; transform: none; }
+.dsk-gauge.is-settled .dsk-gauge__bars path { transition-delay: 0ms; }
+.dsk-gauge.is-settled:hover .dsk-gauge__bars path:not(.is-rank) { opacity: .32; }
+.dsk-gauge.is-settled:hover .dsk-gauge__bars path.is-rank { transform: scale(1.05); }
+.dsk-gauge__min, .dsk-gauge__max { position: absolute; top: 96px; font: var(--textTheme-labelSmall); font-weight: 500; color: var(--appColors-onSurfaceSubtle); }
+.dsk-gauge__min { left: 8px; }
+.dsk-gauge__max { right: 8px; }
+.dsk-gauge__needle { position: absolute; left: 90px; top: 90px; width: 0; height: 0; transform: rotate(0deg); transition: transform 1100ms cubic-bezier(.34, 1.56, .64, 1) 520ms; }
+.dsk-gauge.is-in .dsk-gauge__needle { transform: rotate(var(--rank-angle)); }
+.dsk-gauge__tri { position: absolute; left: -54px; top: -6px; display: grid; color: var(--colorScheme-onSurface); transform: rotate(-90deg); opacity: 0; transition: opacity 240ms 480ms; }
+.dsk-gauge.is-in .dsk-gauge__tri { opacity: 1; }
+.dsk-gauge__read { position: absolute; left: 50%; top: 48px; transform: translateX(-50%); display: flex; flex-direction: column; align-items: center; gap: var(--spacing-s4); }
+.dsk-gauge__rank { font: var(--textTheme-displayMedium); font-weight: 300; color: var(--colorScheme-onSurface); opacity: 0; transform: translateY(6px) scale(.9); transition: opacity 300ms 900ms, transform 520ms cubic-bezier(.34, 1.56, .64, 1) 900ms; }
+.dsk-gauge .tag { opacity: 0; transform: translateY(4px); transition: opacity 300ms 1100ms, transform 400ms var(--motion-ease) 1100ms; }
+.dsk-gauge.is-in .dsk-gauge__rank, .dsk-gauge.is-in .tag { opacity: 1; transform: none; }
+.dsk-gauge.is-settled .dsk-gauge__rank, .dsk-gauge.is-settled .tag, .dsk-gauge.is-settled .dsk-gauge__needle, .dsk-gauge.is-settled .dsk-gauge__tri { transition: none; }
 .dsk-cmr > .dsk-ask { border-radius: 0; box-shadow: inset 0 1px 0 var(--colorScheme-outlineVariant); }
 .dsk-cmr > .dsk-ask:focus-visible { box-shadow: var(--focusRing); }
 .dsk-info { display: inline-grid; place-items: center; width: 24px; height: 24px; border-radius: var(--radius-full); color: var(--colorScheme-onSurfaceVariant); }
@@ -159,7 +180,7 @@
 .dsk-debt__art { width: 64px; height: 64px; object-fit: contain; mix-blend-mode: multiply; }
 
 /* Data cards (280:209896): one card treatment, r20 + hairline + level1 */
-.dsk-card { position: relative; display: flex; flex-direction: column; border-radius: var(--radius-card); background: var(--colorScheme-surface); box-shadow: var(--stroke-card), var(--elevation-level1); overflow: hidden; }
+.dsk-card { position: relative; display: flex; flex-direction: column; border-radius: var(--radius-card); background: var(--colorScheme-surface); box-shadow: var(--elevation-level1); overflow: hidden; }
 .dsk-card__title { display: flex; align-items: center; gap: var(--spacing-s8); font: var(--textTheme-headlineSmall); font-weight: 300; color: var(--colorScheme-onSurface); }
 .dsk-count { display: inline-grid; place-items: center; min-width: 20px; height: 20px; padding: 0 var(--spacing-s6); border-radius: var(--radius-full); background: var(--colorScheme-surfaceContainer); font: var(--textTheme-bodySmall); font-weight: 500; color: var(--colorScheme-onSurface); }
 .dsk-trend { padding-top: var(--spacing-s20); gap: var(--spacing-s24); }
@@ -215,7 +236,7 @@
 [data-view="desktop"] .dsk-scrim { display: grid; place-items: center; }
 [data-view="desktop"] .dsk-modal { position: relative; inset: auto; width: 560px; max-height: calc(100% - 96px); border-radius: var(--radius-xxl); overflow: auto; }
 
-@media (prefers-reduced-motion: reduce) { .dsk-page, .dsk-pop { animation: none; } }
+@media (prefers-reduced-motion: reduce) { .dsk-page, .dsk-pop { animation: none; } .dsk-gauge * { transition: none !important; } }
 @media (max-width: 640px) {
   [data-view="desktop"] .device.device--desktop { width: 100%; height: 100dvh; zoom: 1; border-radius: var(--radius-none); }
 }

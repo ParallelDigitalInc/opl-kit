@@ -101,11 +101,40 @@ function hero() {
     </div>
   </section>`;
 }
-const cmr = () => `<section class="dsk-cmr" aria-labelledby="dsk-cmr-t">
+// CIBIL MSME Rank: the old desktop prototype's gauge (476:200254), kept with its microinteraction (Shreya, 12 Dec).
+// Ten ranks × two bars sweep in, the needle springs from rank 1 to the rank, then the figure and label rise in.
+// Hover on the settled gauge keeps the business's rank lit and steps the rest of the scale back.
+const CMR = { rank: 2, angle: 31.8, label: 'Excellent' }; // needle as drawn in 476:200302, degrees up from rank 1
+let barsSvg = ''; // cmr-bars.svg, inlined so each bar can animate
+fetch('img/desktop/cmr-bars.svg').then((r) => r.text()).then((t) => { barsSvg = t; if (ctx && ctx.S.route === 'home') ctx.render(false); });
+// A narrow pointer: the old equilateral one read as ▼ at rank 2 (31.8°), so it didn't point at the rank.
+const POINTER = '<svg viewBox="0 0 8 11" width="8" height="11" aria-hidden="true"><path d="M4 0L8 11H0Z" fill="currentColor"/></svg>';
+const cmr = () => {
+  const seen = ctx.S.dskGauge; // the sweep plays once per visit to Overview; re-renders show it settled
+  return `<section class="dsk-cmr" aria-labelledby="dsk-cmr-t">
     <header class="dsk-cmr__head"><h2 class="dsk-cmr__title" id="dsk-cmr-t">CIBIL MSME Rank<button type="button" class="dsk-info" data-act="home-soon" aria-label="About CIBIL MSME Rank">${ic('info-circle')}</button></h2><p class="dsk-cmr__date">Updated 25 Sep 2026</p></header>
-    <div class="dsk-cmr__body">${loading() ? ctx.sk('88px', 102) : `<div class="dsk-cmr__badge" role="img" aria-label="CIBIL MSME Rank 2 of 10, excellent"><img class="dsk-cmr__art" src="img/desktop/cmr-badge.png" alt=""><span class="dsk-cmr__rank"><img src="img/desktop/cmr-glyph.svg" width="17" height="22" alt=""><span>CMR</span></span></div>${ctx.tag(['Excellent', 'success'])}`}</div>
+    <div class="dsk-cmr__body">${loading() ? ctx.sk('180px', 118) : `<div class="dsk-gauge ${seen ? 'is-in is-settled' : ''}" data-rank="${CMR.rank}" style="--rank-angle:${CMR.angle}deg" role="img" aria-label="CIBIL MSME Rank ${CMR.rank} on a scale of 1 (lowest risk) to 10. ${CMR.label}.">
+        <div class="dsk-gauge__bars" data-cmr-bars aria-hidden="true"></div>
+        <span class="dsk-gauge__min" aria-hidden="true">01</span><span class="dsk-gauge__max" aria-hidden="true">10</span>
+        <span class="dsk-gauge__needle" aria-hidden="true"><span class="dsk-gauge__tri">${POINTER}</span></span>
+        <div class="dsk-gauge__read" aria-hidden="true"><p class="dsk-gauge__rank">${CMR.rank}</p>${ctx.tag([CMR.label, 'success'])}</div>
+      </div>`}</div>
     ${mitraRow('How can I improve my CIBIL MSME Rank?')}
   </section>`;
+};
+function mountGauge() {
+  const g = ctx.app.querySelector('.dsk-gauge'); const host = g?.querySelector('[data-cmr-bars]');
+  if (!g || !host || !barsSvg) return;
+  host.innerHTML = barsSvg;
+  host.querySelectorAll('path').forEach((p, i) => { if (Math.floor(i / 2) + 1 === CMR.rank) p.classList.add('is-rank'); p.style.setProperty('--i', i); });
+  if (ctx.S.dskGauge) return;
+  ctx.S.dskGauge = true;
+  if (matchMedia('(prefers-reduced-motion: reduce)').matches) { g.classList.add('is-in', 'is-settled'); return; }
+  requestAnimationFrame(() => requestAnimationFrame(() => {
+    g.classList.add('is-in');
+    setTimeout(() => g.classList.add('is-settled'), 20 * 34 + 600);
+  }));
+}
 
 function popover(kind) {
   const { S } = ctx;
@@ -193,7 +222,7 @@ function fit() {
   const z = Math.min(1, room / CANVAS.w, (window.innerHeight - 48) / CANVAS.h);
   ctx.app.style.setProperty('--dsk-fit', String(Math.max(0.4, z)));
   ctx.app.style.setProperty('--dsk-w', `${CANVAS.w}px`);
-  if (CANVAS.full) { ctx.app.classList.add('is-full'); ctx.app.style.setProperty('--dsk-fit', '1'); }
+  if (CANVAS.full) { ctx.app.classList.add('is-full'); ctx.app.style.setProperty('--dsk-fit', '1'); ctx.S.dskGauge = true; } // review shots show the gauge settled
 }
 
 export function mount(c) {
@@ -209,6 +238,10 @@ export function mount(c) {
     // Sheets become popovers, modals or drawers per the translation table (PLAN-desktop.md §3). Until each one is
     // translated, the mobile sheet content sits in a centred modal so the flow keeps working end to end.
     overlay: (id) => `<div class="sheet-scrim dsk-scrim" data-act="scrim"><div class="sheet dsk-modal" role="dialog" aria-modal="true">${ctx.SHEETS[id]()}</div></div>`,
-    after: () => { ctx.app.querySelector('.dsk-pop')?.querySelector('button, input')?.focus({ preventScroll: true }); },
+    after: () => {
+      if (ctx.S.route !== 'home') ctx.S.dskGauge = false; // the sweep replays on the next visit to Overview
+      else mountGauge();
+      ctx.app.querySelector('.dsk-pop')?.querySelector('button, input')?.focus({ preventScroll: true });
+    },
   };
 }
