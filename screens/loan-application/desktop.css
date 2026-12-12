@@ -71,10 +71,13 @@
 
 /* Hero (Shreya's fix, Figma 321:23726): full-strength sky, padding 8, two small colour-dodge clouds; a solid white panel
    (level1, radius 12) holds three facts split by outlineSubtle hairlines, then the AI row */
-.dsk-hero { position: relative; isolation: isolate; overflow: hidden; display: flex; flex-direction: column; padding: var(--spacing-s8); border-radius: var(--radius-xxl); background: var(--gradients-skyHero); background-size: 100% 211%; }
-.dsk-hero__cloud { position: absolute; z-index: -1; width: 248px; height: 107px; background: url("../../assets/img/cloud.webp") center / cover no-repeat; mix-blend-mode: color-dodge; pointer-events: none; }
-.dsk-hero__cloud--a { right: -10px; top: 50px; opacity: .28; }
-.dsk-hero__cloud--b { left: -80px; top: -60px; opacity: .14; }
+.dsk-hero { position: relative; isolation: isolate; overflow: hidden; container-type: inline-size; display: flex; flex-direction: column; padding: var(--spacing-s8); border-radius: var(--radius-xxl); background: var(--gradients-skyHero); background-size: 100% 211%; }
+.dsk-hero__cloud { position: absolute; left: 0; z-index: -1; width: 248px; height: 107px; background: url("../../assets/img/cloud.webp") center / cover no-repeat; mix-blend-mode: color-dodge; pointer-events: none; will-change: transform; animation: dsk-drift linear infinite; }
+/* The clouds drift softly from one edge of the panel to the other and loop (Shreya, 12 Dec). They start where Figma
+   321:23726 draws them (an inline negative delay, which also resumes the drift across re-renders). */
+.dsk-hero__cloud--a { top: 50px; opacity: .28; animation-duration: 90s; }
+.dsk-hero__cloud--b { top: -60px; opacity: .14; animation-duration: 120s; }
+@keyframes dsk-drift { from { transform: translate3d(-248px, 0, 0); } to { transform: translate3d(100cqw, 0, 0); } }
 .dsk-hero__head { display: flex; flex-direction: column; gap: var(--spacing-s4); padding: var(--spacing-s24); }
 .dsk-hero__lbl { font: var(--textTheme-bodyLarge); font-weight: 500; color: var(--colorScheme-onSurface); }
 .dsk-hero__fig { font: var(--textTheme-displayMedium); font-weight: 300; letter-spacing: -0.01em; color: var(--colorScheme-onSurface); }
@@ -249,7 +252,7 @@
 [data-view="desktop"] .dsk-scrim { display: grid; place-items: center; }
 [data-view="desktop"] .dsk-modal { position: relative; inset: auto; width: 560px; max-height: calc(100% - 96px); border-radius: var(--radius-xxl); overflow: auto; }
 
-@media (prefers-reduced-motion: reduce) { .dsk-page, .dsk-pop { animation: none; } .dsk-gauge * { transition: none !important; } }
+@media (prefers-reduced-motion: reduce) { .dsk-page, .dsk-pop, .dsk-hero__cloud { animation: none; } .dsk-gauge * { transition: none !important; } }
 @media (max-width: 640px) {
   [data-view="desktop"] .device.device--desktop { width: 100%; height: 100dvh; zoom: 1; border-radius: var(--radius-none); }
 }
