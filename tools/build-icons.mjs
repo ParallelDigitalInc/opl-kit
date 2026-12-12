@@ -14,7 +14,7 @@ const LINEAR = `
 home-angle round-graph bill buildings banknote-2 banknote hand-stars pie-chart shield-star shop-2 feed
 headphones-round-sound headphones-round settings bell chat-round-dots magnifer bookmark menu-dots
 alt-arrow-down alt-arrow-right alt-arrow-left arrow-left arrow-right users-group-two-rounded user-plus-rounded
-smile-circle widget-6 clock-circle microphone trash-bin-minimalistic upload add-circle filter sort pen-2
+smile-circle widget-6 clock-circle microphone trash-bin-minimalistic upload add-circle add filter sort pen-2
 verified-check gallery map global plain radar expressionless-circle sale-square stopwatch
 close-circle check-circle danger-triangle danger-circle info-circle eye eye-closed lock-keyhole-minimalistic
 wi-fi-router wi-fi-off refresh share download-minimalistic document-text phone letter star map-point case
