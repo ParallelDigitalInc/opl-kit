@@ -431,8 +431,8 @@ const pileCount = (n) => Math.min(8, Math.floor(n / 10e5));
 const coinCount = (n) => { const r = (n % 10e5) / 1e5; return r <= 0 ? 0 : r <= 3.5 ? 1 : r <= 7 ? 2 : 3; };
 const pileB = (i, cls = '') => `<span class="amt-pile__b ${cls}" style="--i:${i};--dx:${PILE_DX[i % 4]}px;--d:${i * 90}ms"><img src="img/money/bundle.png" alt=""></span>`;
 const pileC = (i, k, cls = '', d = 0) => `<span class="amt-pile__c ${cls}" style="--cx:${COIN_AT[k][i][0]}px;--cy:${COIN_AT[k][i][1]}px;--d:${d + i * 80}ms"><img src="img/sub/detail-art-coins.png" alt=""></span>`;
-const amtPile = (n) => { const k = pileCount(n);
-  return `<div class="amt-pile" aria-hidden="true" style="--h:${30 + (pileCount(amtMax()) - 1) * 12 + 36}px"><img class="amt-pile__pod" src="img/money/podium.png" alt="">${Array.from({ length: k }, (_, i) => pileB(i)).join('')}${Array.from({ length: coinCount(n) }, (_, i, a) => pileC(i, a.length, '', k * 90 + 120)).join('')}</div>`; };
+const amtPile = (n) => { const k = pileCount(n); const c = coinCount(n);
+  return `<div class="amt-pile" aria-hidden="true" style="--h:${30 + (pileCount(amtMax()) - 1) * 12 + 36}px"><img class="amt-pile__pod" src="img/money/podium.png" alt="">${Array.from({ length: k }, (_, i) => pileB(i)).join('')}${Array.from({ length: c }, (_, i) => pileC(i, c, '', k * 90 + 120)).join('')}</div>`; };
 function paintPile(n) {
   const pile = app.querySelector('.amt-pile'); if (!pile) return;
   const sync = (sel, k, make) => {
