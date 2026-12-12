@@ -88,7 +88,6 @@ function palClose() { ctx.S.dskPal = false; ctx.render(false); }
 function palGo(k) {
   const x = palResults()[k]; if (!x) return; ctx.S.dskPal = false;
   if (x.act === 'help') { ctx.render(false); ctx.toast('Calling an OPL expert is outside this prototype'); return; }
-  if (x.to === 'compare' && ctx.S.compare.size < 2) { ctx.render(false); ctx.toast('Tick Compare on 2 or 3 loans first'); return; }
   if (x.to === 'compare') ctx.S.picked = new Set(ctx.S.compare);
   if (ctx.S.route === x.to) ctx.render(false); else ctx.go(x.to);
 }
@@ -114,13 +113,13 @@ function page(route, body, { title = section(route) === 'loans' ? 'Loans' : 'Gov
     ${sidebar(route)}
     <div class="dsk-main body">
       ${topbar()}
-      <div class="dsk-page ${tray(route) ? 'has-tray' : ''}">
+      <div class="dsk-page ${tray(route) || (route === 'compare' && pickedIds().length) ? 'has-tray' : ''}">
         ${title ? `<div class="dsk-head"><h1 class="dsk-head__title">${title}</h1>${section(route) === 'loans' ? tabs(route) : ''}</div>` : ''}
         ${ctx.offline()}${body}
       </div>
     </div>
     ${tray(route) ? `<div class="dsk-tray">${ctx.compareTray()}</div>` : ''}
-    ${palette()}
+    ${palette()}${route === 'compare' ? drawer() + applyBar() : ''}
   </section>`;
 }
 
@@ -309,6 +308,91 @@ D.loans = () => page('loans', ctx.S.ui === 'error'
   ? `<div class="state dsk-state"><span class="state__icon state__icon--err">${ic('danger-circle', 28)}</span><h2>Couldn’t load your loans</h2><p>Check your connection and try again.</p>${ctx.ui.button({ label: 'Try again', variant: 'secondary', attrs: { 'data-act': 'home-retry' } })}</div>`
   : `<div class="dsk-row">${hero()}${cmr()}</div>${matchesSection()}${debtSection()}`);
 
+/* ---------------- Compare (Figma 1440:74936 empty · 1440:75096 one · 1440:75317 drawer · 1440:75655 three) ----------------
+   Arrangement from the hand-off frames, tokens from the DS, and the mobile nuance kept: you pick one or more columns
+   ("Pick your loan") and one bar applies to all of them at once, through the shared amount and confirm steps. */
+const pickedIds = () => [...ctx.S.compare].filter((id) => ctx.S.picked.has(id));
+const daysOf = (l) => `≈ ${l.days.replace(/days?$/, 'working days')}`;
+function cmpRows(ids) {
+  const { L, S } = ctx; const need = S.need;
+  const at = (id) => (need ? Math.min(need, L[id].upto) : L[id].upto);
+  const fair = need ? ids.filter((i) => L[i].upto >= need) : ids;
+  const low = (f) => { if (fair.length < 2) return new Set(); const v = fair.map(f); const m = Math.min(...v); return v.every((x) => x === v[0]) ? new Set() : new Set(fair.filter((_, k) => v[k] === m)); };
+  const emiFor = (id) => emi(at(id), L[id].rate, L[id].tenure);
+  const feeFor = (id) => (at(id) * L[id].fee) / 100;
+  return [
+    { label: 'Interest', best: low((i) => L[i].rate), cell: (id) => [`${L[id].rate.toFixed(2)}% p.a.`, 'Floating · RBLR-linked'], val: (id) => L[id].rate },
+    { label: 'APR', best: low((i) => L[i].apr), cell: (id) => [`${L[id].apr.toFixed(2)}%`, 'Yearly cost incl. fees'], val: (id) => L[id].apr },
+    { label: 'Tenure', cell: (id) => [`${L[id].tenure / 12} years`], val: (id) => L[id].tenure },
+    { label: 'Monthly cost', best: low(emiFor), cell: (id) => [`${ctx.inr(emiFor(id))} / month`, need ? `Est. EMI at ${ctx.lakh(at(id))}` : 'Est. EMI'], val: (id) => Math.round(emiFor(id)) },
+    { label: 'Processing fee', best: low(feeFor), cell: (id) => [ctx.inr(feeFor(id)), `${L[id].fee}% · one time, incl. GST`], val: (id) => feeFor(id) },
+    { label: 'Collateral', cell: (id) => [L[id].collateral === 'Not needed' ? `Collateral-free · ${L[id].cover.replace(/ cover$/, '')}` : L[id].cover], val: (id) => L[id].collateral + L[id].cover },
+    { label: 'Money in', cell: (id) => [daysOf(L[id]), 'Estimate, after signing'], val: (id) => L[id].days },
+  ];
+}
+function cmpColumn(id, rows) {
+  const { L, S } = ctx; const l = L[id]; const need = S.need; const amt = need ? Math.min(need, l.upto) : l.upto; const short = need && l.upto < need;
+  const picked = S.picked.has(id);
+  return `<div class="dsk-cmp__col ${picked ? 'is-picked' : ''}">
+    <div class="dsk-cmp__cell dsk-cmp__lender">${ctx.logo(id, 'md')}<div class="dsk-cmp__who"><p class="dsk-cmp__name">${l.name}</p><p class="dsk-cmp__type">${l.type}</p></div>${ctx.ui.iconButton({ name: 'close', label: `Remove ${l.name}`, size: 'sm', attrs: { 'data-dact': 'cmp-remove', 'data-id': id } })}</div>
+    <div class="dsk-cmp__cell dsk-cmp__amount"><p class="dsk-cmp__lbl">${need ? 'Your amount' : 'Loan up to'}</p><p class="dsk-cmp__fig">${short ? `<span class="is-short">${ctx.lakh(amt)}<span class="sr-only">, the most it lends, less than your ${ctx.lakh(need)}</span></span>` : ctx.lakh(amt)}</p></div>
+    <div class="dsk-cmp__cell dsk-cmp__pick"><button type="button" class="btn btn--md btn--outline dsk-cmp__pickbtn" data-act="pick" data-id="${id}" aria-pressed="${picked}">${ic(picked ? 'check-circle-bold' : 'add-circle')}<span>${picked ? 'Selected to apply' : 'Select to apply'}</span></button></div>
+    ${rows.map((r, k) => { const [main, sub] = r.cell(id); return `<div class="dsk-cmp__cell dsk-cmp__val ${k === 0 ? 'is-first' : ''} ${k === rows.length - 1 ? 'is-last' : ''}"><div class="dsk-cmp__vtop"><p class="dsk-cmp__main">${main}</p>${r.best?.has(id) ? ctx.tag(['Lowest', 'success']) : ''}</div>${sub ? `<p class="dsk-cmp__sub">${sub}</p>` : ''}</div>`; }).join('')}
+  </div>`;
+}
+function cmpSlot(k, rowsN, suggest) {
+  const { L, ALL, S } = ctx;
+  const sug = suggest ? ALL.filter((id) => !S.compare.has(id)).sort((a, b) => L[a].rate - L[b].rate).slice(0, 3) : [];
+  return `<div class="dsk-cmp__slot">
+    <div class="dsk-cmp__add"><span class="dsk-cmp__plus">${ic('add-circle', 24)}</span><p class="dsk-cmp__addt">Add an offer</p><p class="dsk-cmp__adds">Compare up to 3 side by side</p>${ctx.ui.button({ label: `Browse all ${ALL.length} offers`, variant: 'outline', size: 'sm', iconRight: 'arrow-right', attrs: { 'data-dact': 'drawer-open' } })}</div>
+    ${sug.length ? `<div class="dsk-cmp__sug"><p class="dsk-cmp__sugt">Suggested for you</p>${sug.map((id) => `<div class="dsk-cmp__sugrow">${ctx.logo(id, 'sm')}<div class="dsk-cmp__who"><p class="dsk-cmp__sname">${L[id].name}</p><p class="dsk-cmp__type">${L[id].rate.toFixed(2)}% · up to ${ctx.lakh(L[id].upto)}</p></div>${ctx.ui.iconButton({ name: 'add-circle', label: `Add ${L[id].name} to compare`, size: 'sm', attrs: { 'data-dact': 'cmp-add', 'data-id': id } })}</div>`).join('')}</div>` : ''}
+  </div>`;
+}
+D.compare = () => {
+  const { S } = ctx; const ids = [...S.compare].slice(0, 3);
+  let rows = cmpRows(ids);
+  if (S.diffOnly && ids.length > 1) rows = rows.filter((r) => new Set(ids.map((id) => String(r.val(id)))).size > 1);
+  const labels = [['Lender'], ['Loan amount'], ['Pick your loan'], ...rows.map((r) => [r.label])];
+  const slots = Array.from({ length: 3 - ids.length }, (_, k) => cmpSlot(k, rows.length, ids.length === 1 && k === 0)).join('');
+  const body = `<section class="dsk-sec" aria-labelledby="dsk-cmp-t">
+      <div class="dsk-sec__head"><h2 class="dsk-sec__title" id="dsk-cmp-t">Compare offers<span class="dsk-cmp__count">${ids.length} of 3 added</span></h2>
+        <div class="dsk-cmp__tools">${ids.length ? amountChip().replace(/<span class="dsk-filters__div".*$/, '') : ''}${ids.length > 1 ? ctx.ui.toggle({ label: 'Show differences only', checked: !!S.diffOnly, attrs: { 'data-act': 'diff' } }) : ''}${ids.length ? ctx.ui.button({ label: 'Send to my CA', variant: 'outline', size: 'sm', iconLeft: 'user-rounded', attrs: { 'data-act': 'home-soon' } }) : ''}</div></div>
+      ${ids.length ? '' : `<div class="dsk-cmp__ai">${mitraRow('Not sure where to start? Let AI Mitra choose for you')}</div>`}
+      <div class="dsk-cmp" style="--rows:${3 + rows.length}">
+        <div class="dsk-cmp__labels">${labels.map(([l], k) => `<div class="dsk-cmp__cell dsk-cmp__label ${k > 2 ? 'is-val' : ''}">${l}</div>`).join('')}</div>
+        ${ids.map((id) => cmpColumn(id, rows)).join('')}${slots}
+      </div>
+      ${ids.length > 1 ? mitraRow('Which of these costs me least over 3 years?') : ''}
+      <p class="dsk-cmp__legal">OPL is a loan marketplace, not a lender. Rates are floating and can change; the lender confirms final terms in the KFS.</p>
+    </section>`;
+  return page('compare', body);
+};
+function applyBar() {
+  const ids = pickedIds(); if (!ids.length || ctx.S.ui !== 'default') return '';
+  return `<div class="dsk-tray"><div class="dsk-applybar"><div class="dsk-applybar__logos">${ids.map((id) => ctx.logo(id, 'sm')).join('')}</div><p class="dsk-applybar__t"><b>${ids.length} selected</b><span>${ids.map((id) => ctx.L[id].name).join(' · ')}</span></p>${ctx.ui.button({ label: `Apply to ${ids.length} lender${ids.length > 1 ? 's' : ''}`, variant: 'primary', size: 'md', iconRight: 'arrow-right', attrs: { 'data-act': 'proceed' } })}</div></div>`;
+}
+const TICK = '<svg viewBox="0 0 24 24" fill="none" aria-hidden="true"><path d="M5 12.5l4.5 4.5L19 7.5" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"/></svg>'; // the kit's check tick
+const DCATS = [['All', () => true], ['Term loan', (l) => /term loan/i.test(l.type)], ['Working capital', (l) => /working capital/i.test(l.type)], ['Collateral-free', (l) => l.collateral === 'Not needed']];
+function drawerRows() {
+  const { L, ALL, S } = ctx; const q = (S.dQ || '').trim().toLowerCase(); const f = DCATS.find(([c]) => c === (S.dCat || 'All'))[1];
+  const ids = ALL.filter((id) => f(L[id]) && (!q || `${L[id].name} ${L[id].type}`.toLowerCase().includes(q)));
+  if (!ids.length) return `<p class="dsk-drawer__none">No offers match “${(S.dQ || '').replace(/[<>&"]/g, '')}”</p>`;
+  const full = S.dDraft.size >= 3;
+  return ids.map((id) => { const on = S.dDraft.has(id); const off = !on && full; const l = L[id];
+    return `<button type="button" class="dsk-drawer__row ${on ? 'is-on' : ''}" data-dact="drawer-pick" data-id="${id}" role="checkbox" aria-checked="${on}" ${off ? 'disabled' : ''}><span class="check__box dsk-drawer__box" aria-hidden="true">${TICK}</span>${ctx.logo(id, 'md')}<span class="dsk-drawer__who"><b>${l.name}</b><span>${S.compare.has(id) ? 'Already in compare' : l.type}</span></span><span class="dsk-drawer__rate">${l.rate.toFixed(2)}% p.a.</span><span class="dsk-drawer__amt"><b>${ctx.lakh(l.upto)}</b><span>${l.tenure / 12} years</span></span></button>`; }).join('');
+}
+function drawer() {
+  const { S } = ctx; if (!S.dDrawer) return '';
+  const n = S.dDraft.size;
+  return `<div class="dsk-drawer-scrim" data-dact="drawer-close"><aside class="dsk-drawer" role="dialog" aria-modal="true" aria-labelledby="dsk-drawer-t">
+    <div class="dsk-modal__head"><div class="dsk-modal__titles"><h2 class="dsk-modal__title" id="dsk-drawer-t">Add offers to compare</h2><p class="dsk-drawer__sub">${n} of 3 picked</p></div>${ctx.ui.iconButton({ name: 'close', label: 'Close', attrs: { 'data-dact': 'drawer-close' } })}</div>
+    <div class="dsk-drawer__tools"><label class="dsk-drawer__search">${ic('magnifer')}<input type="text" placeholder="Search lender or loan type" value="${(S.dQ || '').replace(/"/g, '&quot;')}" data-drawer-q autocomplete="off" aria-label="Search lender or loan type"></label>
+      <div class="dsk-drawer__chips">${DCATS.map(([c]) => ctx.ui.chip({ label: c, selected: (S.dCat || 'All') === c, size: 'sm', attrs: { 'data-dact': 'drawer-cat', 'data-id': c } })).join('')}</div></div>
+    <div class="dsk-drawer__list">${drawerRows()}</div>
+    <div class="dsk-modal__foot">${ctx.ui.button({ label: n ? `Compare ${n} offer${n > 1 ? 's' : ''}` : 'Pick an offer', variant: 'primary', size: 'md', disabled: !n, attrs: { 'data-dact': 'drawer-done' } })}</div>
+  </aside></div>`;
+}
+
 /* ---------------- Desktop dialog (from a mobile sheet) ---------------- */
 function dialog(id) {
   let html;
@@ -431,7 +515,7 @@ function onClick(e) {
     if (id === 'overview') { if (!OVERVIEW.includes(ctx.S.route)) ctx.go('loans'); }
     else if (id === 'offers') ctx.go('offers');
     else if (id === 'track') ctx.go('track');
-    else if (id === 'compare') { if (S.compare.size >= 2) { S.picked = new Set(S.compare); ctx.go('compare'); } else ctx.toast('Tick Compare on 2 or 3 loans first'); }
+    else if (id === 'compare') { if (ctx.S.route !== 'compare') { S.picked = new Set(S.compare); ctx.go('compare'); } }
     else ctx.toast('My loans is outside this prototype');
     return;
   }
@@ -439,6 +523,13 @@ function onClick(e) {
   if (!el) { if (S.dpop && !e.target.closest('.dsk-pop')) { S.dpop = null; ctx.render(false); } return; }
   const act = el.dataset.dact; const id = el.dataset.id;
   if (act === 'pal-open') { palOpen(); return; }
+  if (act === 'cmp-remove') { S.compare.delete(id); S.picked.delete(id); ctx.render(false); return; }
+  if (act === 'cmp-add') { if (S.compare.size < 3) { S.compare.add(id); S.picked.add(id); } ctx.render(false); return; }
+  if (act === 'drawer-open') { S.dDraft = new Set(S.compare); S.dQ = ''; S.dCat = 'All'; S.dDrawer = true; ctx.render(false); ctx.app.querySelector('.dsk-drawer input')?.focus(); return; }
+  if (act === 'drawer-close') { if (e.target === el || !el.classList.contains('dsk-drawer-scrim')) { S.dDrawer = false; ctx.render(false); } return; }
+  if (act === 'drawer-pick') { const d = S.dDraft; if (d.has(id)) d.delete(id); else if (d.size < 3) d.add(id); ctx.render(false); return; }
+  if (act === 'drawer-cat') { S.dCat = id; ctx.render(false); return; }
+  if (act === 'drawer-done') { S.compare = new Set(S.dDraft); S.picked = new Set([...S.picked].filter((x) => S.compare.has(x)).concat([...S.compare].filter((x) => !S.picked.has(x)))); S.dDrawer = false; ctx.render(false); return; }
   if (act === 'pal-close') { if (e.target === el) palClose(); return; }
   if (act === 'pal-go') { palGo(+id); return; }
   if (act === 'nav-toggle') { S.dskNav = !S.dskNav; ctx.render(false); }
@@ -460,6 +551,7 @@ function onPalKey(e) {
 }
 function onKey(e) {
   if (onPalKey(e)) return;
+  if (ctx.S.dDrawer && e.key === 'Escape') { e.preventDefault(); ctx.S.dDrawer = false; ctx.render(false); return; }
   if (ctx.S.sheet && e.key === 'Escape') { e.preventDefault(); ctx.app.querySelector('.dsk-modal__head [data-act="close-sheet"]')?.click(); return; }
   if (ctx.S.sheet && trapTab(e)) return;
   if (e.key === 'Escape' && ctx.S.dpop) { ctx.S.dpop = null; ctx.render(false); }
@@ -479,10 +571,21 @@ export function mount(c) {
   ctx = c;
   ctx.S.dskNav = CANVAS.w < 1280; // the sidebar folds to icons below 1280
   ctx.app.classList.add('device--desktop');
+  // Desktop-only Compare states (Figma 1440:74936 empty, 1440:75096 one offer, 1440:75317 drawer), as presenter steps
+  Object.assign(ctx.PRESETS, {
+    'compare-empty': () => { ctx.S.compare = new Set(); ctx.S.picked = new Set(); ctx.S.dDrawer = false; return ['compare', null]; },
+    'compare-one': () => { ctx.S.compare = new Set(['sidbi']); ctx.S.picked = new Set(['sidbi']); ctx.S.dDrawer = false; return ['compare', null]; },
+    'compare-drawer': () => { ctx.S.compare = new Set(['sidbi']); ctx.S.picked = new Set(['sidbi']); ctx.S.dDraft = new Set(['sidbi', 'citi']); ctx.S.dQ = ''; ctx.S.dCat = 'All'; ctx.S.dDrawer = true; return ['compare', null]; },
+  });
+  const _cmp = ctx.PRESETS.compare; ctx.PRESETS.compare = () => { ctx.S.dDrawer = false; return _cmp(); };
+  document.querySelectorAll('[data-deskonly]').forEach((a) => { a.hidden = false; });
   const sub = document.querySelector('.pres__sub'); if (sub) sub.textContent = 'Loans and subsidies, desktop. Click through the page, or jump to a step.';
   ctx.app.addEventListener('click', onClick);
   ctx.app.addEventListener('keydown', onKey);
-  ctx.app.addEventListener('input', (e) => { if (e.target.matches('[data-pal-input]')) { pal.q = e.target.value; pal.i = 0; palRefresh(); } });
+  ctx.app.addEventListener('input', (e) => {
+    if (e.target.matches('[data-pal-input]')) { pal.q = e.target.value; pal.i = 0; palRefresh(); }
+    if (e.target.matches('[data-drawer-q]')) { ctx.S.dQ = e.target.value; const l = ctx.app.querySelector('.dsk-drawer__list'); if (l) l.innerHTML = drawerRows(); }
+  });
   document.addEventListener('keydown', onGlobalKey);
   ctx.app.addEventListener('scroll', (e) => { if (e.target.classList?.contains('dsk-main')) e.target.querySelector('.dsk-top')?.classList.toggle('is-stuck', e.target.scrollTop > 4); }, true);
   fit(); window.addEventListener('resize', fit);

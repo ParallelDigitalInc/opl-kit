@@ -298,6 +298,83 @@
 .dsk-orow__acts { display: flex; align-items: center; gap: var(--spacing-s16); margin-left: auto; }
 .dsk-orows.is-empty { display: block; }
 
+/* ---------- Compare (Figma 1440:74936 / 75096 / 75317 / 75655, in DS tokens) ----------
+   A label column and three lender columns share one row grid (subgrid), so every value lines up with its label. A lender
+   column is a soft blue card: logo, name and type, the amount and the "Select to apply" toggle on the tint, then the values
+   on a white inset. Picking columns feeds one apply bar (the mobile nuance: apply to several lenders at once). */
+.dsk-cmp__count { margin-left: var(--spacing-s8); font: var(--textTheme-bodyMedium); font-weight: 400; color: var(--appColors-onSurfaceSubtle); }
+.dsk-cmp__tools { display: flex; align-items: center; gap: var(--spacing-s16); }
+.dsk-cmp__ai .dsk-ask { padding-left: 0; }
+.dsk-cmp { display: grid; grid-template-columns: 160px repeat(3, minmax(0, 1fr)); grid-template-rows: repeat(var(--rows), auto); column-gap: var(--spacing-s16); padding: var(--spacing-s20); border-radius: var(--radius-card); background: var(--colorScheme-surface); box-shadow: var(--stroke-card), var(--elevation-level1); }
+.dsk-cmp__labels, .dsk-cmp__col, .dsk-cmp__slot { grid-row: 1 / -1; display: grid; grid-template-rows: subgrid; }
+.dsk-cmp__label { display: flex; align-items: flex-start; padding: var(--spacing-s16) 0; font: var(--textTheme-bodyMedium); font-weight: 500; color: var(--colorScheme-onSurfaceVariant); box-shadow: inset 0 -1px 0 var(--colorScheme-outlineVariant); }
+.dsk-cmp__label:last-child { box-shadow: none; }
+.dsk-cmp__col { padding: 0 var(--spacing-s4) var(--spacing-s4); border-radius: var(--radius-card); background: var(--colorScheme-primaryContainer); }
+.dsk-cmp__cell { min-width: 0; }
+.dsk-cmp__lender { display: flex; align-items: center; gap: var(--spacing-s12); padding: var(--spacing-s16) var(--spacing-s12) var(--spacing-s8); }
+.dsk-cmp__who { flex: 1 1 auto; min-width: 0; }
+.dsk-cmp__name { font: var(--textTheme-bodyLarge); font-weight: 500; color: var(--colorScheme-onSurface); white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+.dsk-cmp__type, .dsk-cmp__sub { font: var(--textTheme-bodySmall); font-weight: 400; color: var(--colorScheme-onSurfaceVariant); white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+.dsk-cmp__amount { padding: var(--spacing-s8) var(--spacing-s12); }
+.dsk-cmp__lbl { font: var(--textTheme-bodySmall); font-weight: 500; color: var(--colorScheme-onSurfaceVariant); }
+.dsk-cmp__fig { margin-top: var(--spacing-s2); font: var(--textTheme-displayMedium); font-weight: 300; color: var(--colorScheme-onSurface); font-variant-numeric: tabular-nums; }
+.dsk-cmp__pick { padding: var(--spacing-s8) var(--spacing-s12) var(--spacing-s16); }
+.dsk-cmp__pickbtn { width: 100%; background: var(--colorScheme-surface); }
+.dsk-cmp__pickbtn[aria-pressed="true"] { background: var(--colorScheme-secondary); color: var(--colorScheme-onSecondary); box-shadow: none; }
+.dsk-cmp__val { padding: var(--spacing-s12) var(--spacing-s16); background: var(--colorScheme-surface); box-shadow: inset 0 1px 0 var(--colorScheme-outlineVariant); }
+.dsk-cmp__val.is-first { border-radius: var(--radius-lg) var(--radius-lg) 0 0; box-shadow: none; }
+.dsk-cmp__val.is-last { border-radius: 0 0 var(--radius-lg) var(--radius-lg); }
+.dsk-cmp__val.is-first.is-last { border-radius: var(--radius-lg); }
+.dsk-cmp__vtop { display: flex; align-items: center; justify-content: space-between; gap: var(--spacing-s8); }
+.dsk-cmp__main { font: var(--textTheme-bodyLarge); font-weight: 400; color: var(--colorScheme-onSurface); font-variant-numeric: tabular-nums; white-space: nowrap; }
+.dsk-cmp__sub { margin-top: var(--spacing-s2); }
+.dsk-cmp__vtop .tag { height: 20px; padding: 0 var(--spacing-s8); }
+/* Empty slot: a dashed column that adds offers; with one offer added, the first slot suggests three more */
+.dsk-cmp__slot { display: flex; flex-direction: column; gap: var(--spacing-s16); padding: var(--spacing-s24) var(--spacing-s16); border: 1.5px dashed var(--colorScheme-outline); border-radius: var(--radius-card); }
+.dsk-cmp__add { display: flex; flex-direction: column; align-items: center; gap: var(--spacing-s6); text-align: center; padding: var(--spacing-s24) 0; }
+.dsk-cmp__plus { display: grid; place-items: center; margin-bottom: var(--spacing-s6); color: var(--colorScheme-primary); }
+.dsk-cmp__addt { font: var(--textTheme-bodyLarge); font-weight: 500; color: var(--colorScheme-onSurface); }
+.dsk-cmp__adds { margin-bottom: var(--spacing-s8); font: var(--textTheme-bodySmall); font-weight: 400; color: var(--colorScheme-onSurfaceVariant); }
+.dsk-cmp__sug { display: flex; flex-direction: column; gap: var(--spacing-s8); padding-top: var(--spacing-s16); box-shadow: inset 0 1px 0 var(--colorScheme-outlineVariant); }
+.dsk-cmp__sugt { font: var(--textTheme-bodySmall); font-weight: 500; color: var(--colorScheme-onSurfaceVariant); }
+.dsk-cmp__sugrow { display: flex; align-items: center; gap: var(--spacing-s10); padding: var(--spacing-s10) var(--spacing-s8) var(--spacing-s10) var(--spacing-s12); border-radius: var(--radius-md); background: var(--colorScheme-surface); box-shadow: var(--stroke-card); }
+.dsk-cmp__sname { font: var(--textTheme-bodyMedium); font-weight: 500; color: var(--colorScheme-onSurface); }
+.dsk-cmp__legal { font: var(--textTheme-bodySmall); font-weight: 400; color: var(--appColors-onSurfaceSubtle); }
+/* Apply bar: the picked lenders and one action for all of them */
+.dsk-applybar { pointer-events: auto; width: 640px; display: flex; align-items: center; gap: var(--spacing-s16); padding: var(--spacing-s12) var(--spacing-s12) var(--spacing-s12) var(--spacing-s16); border-radius: var(--radius-card); background: var(--colorScheme-surface); box-shadow: var(--stroke-card), var(--elevation-level3); }
+.dsk-applybar__logos { display: flex; }
+.dsk-applybar__logos .logo + .logo { margin-left: calc(-1 * var(--spacing-s8)); box-shadow: 0 0 0 2px var(--colorScheme-surface); }
+.dsk-applybar__t { flex: 1 1 auto; min-width: 0; display: flex; flex-direction: column; }
+.dsk-applybar__t b { font: var(--textTheme-bodyMedium); font-weight: 500; color: var(--colorScheme-onSurface); }
+.dsk-applybar__t span { font: var(--textTheme-bodySmall); font-weight: 400; color: var(--colorScheme-onSurfaceVariant); white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+/* Add offers drawer (1440:75317): from the right, the dialog standard's head and foot */
+.dsk-drawer-scrim { position: absolute; inset: 0; z-index: 30; background: color-mix(in srgb, var(--colorScheme-scrim) 32%, transparent); animation: fade-in var(--motion-fast) var(--motion-ease); }
+.dsk-drawer { position: absolute; top: 0; right: 0; bottom: 0; width: 480px; display: flex; flex-direction: column; border-radius: var(--radius-card) 0 0 var(--radius-card); background: var(--colorScheme-surface); box-shadow: var(--elevation-level4); animation: dsk-drawer-in var(--motion-base) var(--motion-ease); }
+@keyframes dsk-drawer-in { from { transform: translateX(24px); opacity: 0; } }
+.dsk-drawer__sub { font: var(--textTheme-bodySmall); font-weight: 400; color: var(--colorScheme-onSurfaceVariant); }
+.dsk-drawer__tools { display: flex; flex-direction: column; gap: var(--spacing-s12); padding: var(--spacing-s20) var(--spacing-s24) var(--spacing-s8); }
+.dsk-drawer__search { height: 40px; display: flex; align-items: center; gap: var(--spacing-s8); padding: 0 var(--spacing-s12); border-radius: var(--radius-full); box-shadow: var(--stroke-card); color: var(--appColors-onSurfaceSubtle); }
+.dsk-drawer__search:focus-within { box-shadow: inset 0 0 0 2px var(--colorScheme-primary); }
+.dsk-drawer__search input { flex: 1 1 auto; min-width: 0; border: 0; outline: none; background: transparent; font: var(--textTheme-bodyMedium); font-weight: 400; color: var(--colorScheme-onSurface); }
+.device .dsk-drawer__search input:focus-visible { box-shadow: none; }
+.dsk-drawer__chips { display: flex; flex-wrap: wrap; gap: var(--spacing-s8); }
+.dsk-drawer__list { flex: 1 1 auto; overflow-y: auto; display: flex; flex-direction: column; gap: var(--spacing-s8); padding: var(--spacing-s8) var(--spacing-s16) var(--spacing-s16); }
+.dsk-drawer__row { display: grid; grid-template-columns: 20px 40px minmax(0, 1fr) auto auto; align-items: center; gap: var(--spacing-s12); padding: var(--spacing-s12); border-radius: var(--radius-md); box-shadow: var(--stroke-card); text-align: left; transition: background var(--motion-fast) var(--motion-ease), box-shadow var(--motion-fast) var(--motion-ease); }
+.dsk-drawer__row:hover:not(:disabled) { background: var(--colorScheme-surfaceContainerLow); }
+.dsk-drawer__row.is-on { background: var(--colorScheme-surfaceContainerLow); box-shadow: inset 0 0 0 1.5px var(--colorScheme-primary); }
+.dsk-drawer__row:disabled { opacity: .5; cursor: not-allowed; }
+.dsk-drawer__row:focus-visible { box-shadow: var(--focusRing); outline: none; }
+.dsk-drawer__row.is-on .dsk-drawer__box { background: var(--colorScheme-primary); box-shadow: none; }
+.dsk-drawer__row.is-on .dsk-drawer__box svg { opacity: 1; }
+.dsk-drawer__who { min-width: 0; display: flex; flex-direction: column; }
+.dsk-drawer__who b { font: var(--textTheme-bodyMedium); font-weight: 500; color: var(--colorScheme-onSurface); white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+.dsk-drawer__who span, .dsk-drawer__amt span { font: var(--textTheme-bodySmall); font-weight: 400; color: var(--colorScheme-onSurfaceVariant); }
+.dsk-drawer__rate { font: var(--textTheme-bodyMedium); font-weight: 400; color: var(--colorScheme-onSurface); white-space: nowrap; }
+.dsk-drawer__amt { display: flex; flex-direction: column; align-items: flex-end; }
+.dsk-drawer__amt b { font: var(--textTheme-bodyMedium); font-weight: 500; color: var(--colorScheme-onSurface); }
+.dsk-drawer__none { padding: var(--spacing-s24); text-align: center; font: var(--textTheme-bodyMedium); color: var(--colorScheme-onSurfaceVariant); }
+.dsk-drawer .dsk-modal__foot { padding-top: var(--spacing-s16); }
+
 /* Narrow canvas (1024, sidebar folded): the main column is under 960, so the fact icons go and the rank header stacks */
 .dsk-main { container: dsk-main / inline-size; }
 @container dsk-main (max-width: 960px) {
@@ -383,7 +460,10 @@
 .dsk-modal .amt__elig { text-align: left; }
 .dsk-modal .amt__slide + .lenders { margin-top: 0; }
 
-@media (prefers-reduced-motion: reduce) { .dsk-page, .dsk-pop, .dsk-hero__drift, .dsk-pal, .dsk-pal-scrim, .dsk-modal { animation: none; } .dsk-gauge * { transition: none !important; } }
+@media (prefers-reduced-motion: reduce) { .dsk-page, .dsk-pop, .dsk-hero__drift, .dsk-pal, .dsk-pal-scrim, .dsk-modal, .dsk-drawer, .dsk-drawer-scrim { animation: none; } .dsk-gauge * { transition: none !important; } }
 @media (max-width: 640px) {
   [data-view="desktop"] .device.device--desktop { width: 100%; height: 100dvh; zoom: 1; border-radius: var(--radius-none); }
 }
+
+/* Presenter steps that exist only in the desktop view (Compare states) */
+html:not([data-view="desktop"]) [data-deskonly] { display: none; }
