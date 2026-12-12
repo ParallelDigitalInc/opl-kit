@@ -1002,7 +1002,7 @@ SCREENS.home = () => {
         <div class="home-subs__band">
           <h2 class="home-subs__title">${SUB.schemes.length} key schemes matched</h2>
           <div class="picks sub-picks">${loading ? subCardSk() + subCardSk() : SUB.schemes.map((x, i) => subCard(x, i)).join('')}</div>
-          <div class="home-subs__all">${ui.button({ label: 'View all 8', variant: 'link', iconRight: 'alt-arrow-right', className: 'btn--link-dark', attrs: { 'data-act': 'home-subsidies' } })}</div>
+          <div class="home-subs__all">${ui.button({ label: 'Explore schemes', variant: 'link', iconRight: 'alt-arrow-right', className: 'btn--link-dark', attrs: { 'data-act': 'home-subsidies' } })}</div>
         </div>
       </div>
       <div class="section"><div class="home-help"><div class="home-help__txt"><h3>Need help?<br>We’re here for you</h3>${btn('Request a call', 'help', { size: 'sm', iconLeft: 'phone' })}</div><img class="home-help__art" src="img/home/help.png" alt=""></div></div>
