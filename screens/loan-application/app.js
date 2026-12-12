@@ -1006,7 +1006,7 @@ SCREENS.home = () => {
   return `
   <section class="screen home ${enter ? 'is-entering' : ''} ${S.back ? 'is-back' : ''}">
     ${sky()}${status()}
-    <header class="hdr on-sky"><div class="grow" style="min-width:0"><h1 class="hdr__title">Finance Hub</h1></div>${hbtn('bell', 'Notifications')}${help()}<button type="button" class="hdr__avatar" data-act="home-soon" aria-label="Your profile"><img src="img/home/avatar.png" alt=""></button></header>
+    <header class="hdr on-sky"><div class="grow" style="min-width:0"><h1 class="hdr__title">Finance Hub</h1></div>${hbtn('bell', 'Notifications')}${help()}<button type="button" class="hdr__avatar" data-act="home-soon" aria-label="Your profile"><img src="img/home/avatar.svg" alt=""></button></header>
     <div class="body on-sky">${offline()}${main}<div class="spacer-nav"></div></div>
     <div class="mitra-wrap ${Date.now() < (S.homeNudgeUntil || 0) ? 'is-nudging' : ''}"><button type="button" class="mitra-nudge" data-act="mitra" tabindex="-1"><span>Ask anything about <b>loans and subsidies</b></span></button>${mitra()}</div>
     ${pnav('finance')}
