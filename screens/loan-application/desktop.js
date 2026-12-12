@@ -222,13 +222,12 @@ function matchesSection() {
 // Debt profile, repayment trend and term loans: figures as drawn in 240:206743 (debt figures await a ruling, PLAN §6.6).
 // Debt profile: the three blocks, neutral surfaceContainerLow (Shreya, 12 Dec). Figures as drawn in 240:206743.
 const DEBT = [['5', 'Total sanctioned', 'debt-sanctioned'], ['₹4.65 Lakh', 'Total utilised limit', 'debt-utilised'], ['₹2.80 Lakh', 'Total available limit', 'debt-available']];
-// Term loans (Shreya, 12 Dec): the tile is the due date (the Figma layer is named "date"), the figure says what it is
-// (a monthly EMI "/mo", or a gold loan's bullet repayment "in full"), and a payment due today is flagged in warning.
-// Proposed: the gold loan as a bullet repayment.
+// Term loans (Shreya, 12 Dec): the tile is the due date (the Figma layer is named "date"), every row is a monthly EMI
+// ("/mo"; the gold loan was swapped for a working capital loan), and a payment due today is flagged in warning.
 const TERM = [
   { day: 12, mon: 'Dec', name: 'Loan against property', kind: 'Monthly EMI', amt: '₹65,171', per: '/mo', today: true },
   { day: 18, mon: 'Dec', name: 'Commercial vehicle loan', kind: 'Monthly EMI', amt: '₹49,843', per: '/mo' },
-  { day: 28, mon: 'Dec', name: 'Gold loan', kind: 'Bullet repayment', amt: '₹1,20,000', per: 'in full' },
+  { day: 28, mon: 'Dec', name: 'Working capital loan', kind: 'Monthly EMI', amt: '₹38,250', per: '/mo' },
 ];
 // Monthly repayment trend: proposed sample data, Apr 2026 to Mar 2027, in rupees per month. Dec 2026 is today's (12 Dec, as on mobile):
 // ₹65,171 (as drawn); later months are scheduled EMIs. Hover, drag or use the arrow keys to read a month.
