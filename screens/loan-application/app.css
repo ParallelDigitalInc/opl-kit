@@ -106,7 +106,7 @@ html[data-vt="back"]::view-transition-new(vt-page) { animation-name: vt-under-ba
 .hdr--plain .hbtn { box-shadow: inset 0 0 0 1px var(--colorScheme-outlineVariant), var(--shadow-iconButton); } /* the outline only where the header is white; on the sky the white disc stands on its own (Shreya, 12 Dec) */
 .hbtn:active, .hdr__back:active { transform: scale(.94); }
 .hbtn::after, .hdr__avatar::after { content: ''; position: absolute; inset: calc(var(--spacing-s2) * -1); } /* 40px disc, 44px tap target (Shreya, 12 Dec: header circles smaller and equal) */
-.hdr--plain { box-shadow: 0 1px 0 var(--colorScheme-outlineVariant); }
+/* No stroke under the header, anywhere (Shreya, 12 Dec: "we don't need a stroke under the header anywhere either"). */
 /* Document headers (KFS) are compact (Shreya: "make this smaller, it's huge"): one-line 16px title, the lender in the subtitle */
 .hdr--compact { min-height: 56px; padding-top: var(--spacing-s8); padding-bottom: var(--spacing-s8); }
 .hdr--compact .hdr__title { font: var(--textTheme-titleLarge); font-weight: 300; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
