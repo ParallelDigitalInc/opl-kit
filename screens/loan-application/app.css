@@ -64,8 +64,11 @@ body { background: var(--colorScheme-surfaceContainer); }
 ::view-transition-group(vt-fade), ::view-transition-group(vt-body) { overflow: clip; border-radius: 0 0 var(--radius-xxl) var(--radius-xxl); }
 ::view-transition-group(vt-hdr) { animation-duration: 240ms; }
 ::view-transition-old(vt-hdr), ::view-transition-new(vt-hdr) { animation-duration: 200ms; }
-html[data-vt="tab"]::view-transition-old(vt-body) { animation: vt-fade-out 140ms var(--motion-ease) both; }
-html[data-vt="tab"]::view-transition-new(vt-body) { animation: vt-fade-in 220ms var(--motion-ease) 60ms both; }
+/* Tabs: the old page stays solid underneath while the new one fades in over it, so there's no moment where both are
+   half-transparent and white cards lose their edges (Shreya, 12 Dec: "now the cards are flickering while switching") */
+html[data-vt="tab"]::view-transition-old(vt-body) { animation: vt-hold 180ms linear both; }
+html[data-vt="tab"]::view-transition-new(vt-body) { animation: vt-fade-in 180ms var(--motion-ease) both; }
+@keyframes vt-hold { to { opacity: 1; } }
 html[data-vt="push"]::view-transition-old(vt-body) { animation: vt-out-left 300ms var(--motion-ease) both; }
 html[data-vt="push"]::view-transition-new(vt-body) { animation: vt-in-right 320ms var(--motion-ease) both; }
 html[data-vt="back"]::view-transition-old(vt-body) { animation: vt-out-right 300ms var(--motion-ease) both; }

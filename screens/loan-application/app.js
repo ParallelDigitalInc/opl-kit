@@ -109,7 +109,10 @@ function move(kind, update) {
   moveKind = kind;
   if (reduced || !document.startViewTransition || document.hidden || prevRoute == null) { update(); return; }
   const root = document.documentElement; root.dataset.vt = kind;
-  const t = document.startViewTransition(update);
+  const t = document.startViewTransition(async () => { // render, then let new logos and photos decode (150 ms at most) so none blink in
+    update(); const imgs = [...app.querySelectorAll('img')].filter((i) => !i.complete);
+    if (imgs.length) await Promise.race([Promise.all(imgs.map((i) => i.decode().catch(() => {}))), new Promise((r) => setTimeout(r, 150))]);
+  });
   t.finished.finally(() => { if (root.dataset.vt === kind) delete root.dataset.vt; });
 }
 function go(route, { sheet = null, replace = false } = {}) {
