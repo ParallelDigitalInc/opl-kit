@@ -293,11 +293,48 @@
 .dsk-fallback__title { font: var(--textTheme-headlineSmall); font-weight: 300; color: var(--colorScheme-onSurface); }
 .dsk-fallback__body { font: var(--textTheme-bodyMedium); font-weight: 400; color: var(--colorScheme-onSurfaceVariant); margin-bottom: var(--spacing-s8); }
 
-/* ---------- Interim modal: mobile sheet content, centred, until each sheet is translated ---------- */
-[data-view="desktop"] .dsk-scrim { display: grid; place-items: center; }
-[data-view="desktop"] .dsk-modal { position: relative; inset: auto; width: 560px; max-height: calc(100% - 96px); border-radius: var(--radius-card); overflow: auto; }
+/* ---------- Desktop dialog (Shreya, 12 Dec: "this is not how modals look in desktop") ----------
+   Refs Deel, Grok, Perplexity, Quicken, Whop: title left in a header with a close button, content left-aligned, actions
+   bottom right with the primary last, no drag handle. 480 wide, centred, scales in; Esc, the close button and the scrim
+   close it; focus moves in and Tab stays inside. */
+[data-view="desktop"] .dsk-scrim { display: grid; place-items: center; padding: var(--spacing-s48); background: color-mix(in srgb, var(--colorScheme-scrim) 32%, transparent); }
+[data-view="desktop"] .dsk-modal { position: relative; inset: auto; width: 480px; max-height: 100%; padding: 0; display: flex; flex-direction: column; overflow: hidden; border-radius: var(--radius-card); box-shadow: var(--stroke-card), var(--elevation-level4); animation: dsk-modal-in var(--motion-base) var(--motion-ease); }
+@keyframes dsk-modal-in { from { opacity: 0; transform: translateY(8px) scale(.98); } }
+@keyframes dsk-modal-out { to { opacity: 0; transform: translateY(4px) scale(.98); } }
+[data-view="desktop"] .sheet-scrim.is-closing .dsk-modal { animation: dsk-modal-out var(--motion-fast) var(--motion-ease) forwards; }
+.dsk-modal__head { display: flex; align-items: flex-start; justify-content: space-between; gap: var(--spacing-s16); padding: var(--spacing-s20) var(--spacing-s16) 0 var(--spacing-s24); }
+.dsk-modal__head > .iconbtn { flex: none; margin-top: calc(-1 * var(--spacing-s6)); }
+.dsk-modal__titles { display: flex; flex-direction: column; align-items: flex-start; gap: var(--spacing-s2); min-width: 0; }
+.dsk-modal .dsk-modal__title { font: var(--textTheme-headlineSmall); font-weight: 300; color: var(--colorScheme-onSurface); text-align: left; }
+.dsk-modal__titles .btn--link { padding: 0; height: auto; }
+.dsk-modal__body { flex: 1 1 auto; min-height: 0; overflow-y: auto; display: flex; flex-direction: column; gap: var(--spacing-s16); padding: var(--spacing-s16) var(--spacing-s24) var(--spacing-s24); }
+.dsk-modal__body > * { margin-top: 0; }
+.dsk-modal__foot { display: flex; flex-direction: row-reverse; align-items: center; gap: var(--spacing-s8); padding: var(--spacing-s16) var(--spacing-s24); box-shadow: inset 0 1px 0 var(--colorScheme-outlineVariant); }
+.dsk-modal__foot .btn { width: auto; height: 40px; }
+.dsk-modal__foot .btn--ghost { color: var(--colorScheme-onSurface); }
+/* Celebration sheets (sanctioned, signed, received) keep their centred moment inside the dialog */
+.dsk-modal.is-celebrate .dsk-modal__head { justify-content: flex-end; padding-bottom: 0; }
+.dsk-modal.is-celebrate .dsk-modal__body { align-items: center; text-align: center; padding-top: 0; }
+.dsk-modal.is-celebrate .dsk-modal__foot { justify-content: center; flex-direction: row-reverse; }
+.dsk-modal.is-celebrate .dsk-modal__head { position: relative; z-index: 2; }
+.dsk-modal.is-celebrate .dsk-modal__body .btn { width: auto; min-width: 200px; align-self: center; } /* a desktop button, not a full-width bar */
+.dsk-modal.is-celebrate .dsk-modal__body .btn--link { min-width: 0; }
 
-@media (prefers-reduced-motion: reduce) { .dsk-page, .dsk-pop, .dsk-hero__drift, .dsk-pal, .dsk-pal-scrim { animation: none; } .dsk-gauge * { transition: none !important; } }
+/* Amount step inside the dialog: a left-aligned amount field, the slider, then the lenders */
+.dsk-modal .amt__field { justify-content: flex-start; margin: 0; }
+.dsk-modal .amt__fig { width: 100%; align-items: center; padding: var(--spacing-s10) var(--spacing-s16); border-radius: var(--radius-md); box-shadow: var(--stroke-card); transition: box-shadow var(--motion-fast) var(--motion-ease); }
+.dsk-modal .amt__field:hover .amt__fig { box-shadow: inset 0 0 0 1px var(--colorScheme-outline); }
+.dsk-modal .amt__field:focus-within .amt__fig { box-shadow: inset 0 0 0 2px var(--colorScheme-primary); }
+.dsk-modal .amt__cur, .dsk-modal .amt__input { font: var(--textTheme-displayMedium); font-weight: 300; }
+.dsk-modal .amt__cur { margin-right: var(--spacing-s6); color: var(--colorScheme-onSurfaceVariant); }
+.dsk-modal .amt__input { text-align: left; }
+.dsk-modal .amt__input:focus-visible { box-shadow: none; outline: none; }
+.dsk-modal .amt__help { margin-top: calc(-1 * var(--spacing-s8)); text-align: left; min-height: 0; }
+.dsk-modal .amt__help:empty { display: none; }
+.dsk-modal .amt__elig { text-align: left; }
+.dsk-modal .amt__slide + .lenders { margin-top: 0; }
+
+@media (prefers-reduced-motion: reduce) { .dsk-page, .dsk-pop, .dsk-hero__drift, .dsk-pal, .dsk-pal-scrim, .dsk-modal { animation: none; } .dsk-gauge * { transition: none !important; } }
 @media (max-width: 640px) {
   [data-view="desktop"] .device.device--desktop { width: 100%; height: 100dvh; zoom: 1; border-radius: var(--radius-none); }
 }

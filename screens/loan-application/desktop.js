@@ -297,6 +297,53 @@ D.home = () => page('home', ctx.S.ui === 'error'
   ? `<div class="state dsk-state"><span class="state__icon state__icon--err">${ic('danger-circle', 28)}</span><h2>Couldn’t load your loans</h2><p>Check your connection and try again.</p>${ctx.ui.button({ label: 'Try again', variant: 'secondary', attrs: { 'data-act': 'home-retry' } })}</div>`
   : `<div class="dsk-row">${hero()}${cmr()}</div>${matchesSection()}${debtSection()}`);
 
+/* ---------------- Desktop dialog (from a mobile sheet) ---------------- */
+function dialog(id) {
+  const t = document.createElement('template'); t.innerHTML = ctx.SHEETS[id]();
+  const f = t.content;
+  const celebrate = !!f.querySelector('.ms, .sheet__center'); // milestone sheets keep their centred moment and sky
+  f.querySelectorAll(celebrate ? '.sheet__grab' : '.sheet__grab, .sheet__sky').forEach((n) => n.remove());
+  const h = f.querySelector('.sheet__title');
+  let head = '';
+  if (h && !celebrate) {
+    const box = h.closest('.apply__head, .sheet__head') || h;
+    box.querySelectorAll('[data-act="close-sheet"]').forEach((n) => n.remove());
+    h.id = 'dsk-modal-t'; h.classList.add('dsk-modal__title');
+    const extras = box === h ? '' : [...box.children].filter((n) => n !== h).map((n) => n.outerHTML).join('');
+    head = `<div class="dsk-modal__titles">${h.outerHTML}${extras}</div>`;
+    box.remove();
+  }
+  f.querySelectorAll('[data-act="close-sheet"].iconbtn').forEach((n) => n.remove());
+  const actions = f.querySelector('.sheet__actions');
+  const foot = actions ? `<div class="dsk-modal__foot">${actions.innerHTML}</div>` : '';
+  actions?.remove();
+  const body = [...f.childNodes].map((n) => n.outerHTML ?? n.textContent).join('').trim();
+  const close = ctx.ui.iconButton({ name: 'close', label: 'Close', attrs: { 'data-act': 'close-sheet' } });
+  return `<div class="sheet-scrim dsk-scrim" data-act="scrim"><div class="sheet dsk-modal dsk-modal--${id} ${celebrate ? 'is-celebrate' : ''}" role="dialog" aria-modal="true" ${head ? 'aria-labelledby="dsk-modal-t"' : 'aria-label="Dialog"'}>
+    <div class="dsk-modal__head">${head}${close}</div>
+    <div class="dsk-modal__body">${body}</div>${foot}
+  </div></div>`;
+}
+let modalFor = null; // focus moves into a dialog once, when it opens
+function focusModal() {
+  const m = ctx.app.querySelector('.dsk-modal');
+  if (!m) { modalFor = null; return; }
+  if (modalFor === ctx.S.sheet) return;
+  modalFor = ctx.S.sheet;
+  const first = m.querySelector('#amt-input, .dsk-modal__body input:not([type=hidden]), .dsk-modal__body button, .dsk-modal__foot .btn--primary');
+  (first || m.querySelector('.dsk-modal__head .iconbtn'))?.focus({ preventScroll: true });
+  if (first?.id === 'amt-input') first.select();
+}
+function trapTab(e) { // Tab stays inside an open dialog
+  const m = ctx.app.querySelector('.dsk-modal'); if (!m || e.key !== 'Tab') return false;
+  const els = [...m.querySelectorAll('button:not([disabled]), input:not([disabled]), a[href], [tabindex]:not([tabindex="-1"])')].filter((x) => x.offsetParent);
+  if (!els.length) return false;
+  const i = els.indexOf(document.activeElement);
+  if (e.shiftKey && (i <= 0)) { e.preventDefault(); els[els.length - 1].focus(); return true; }
+  if (!e.shiftKey && i === els.length - 1) { e.preventDefault(); els[0].focus(); return true; }
+  return false;
+}
+
 /* ---------------- Desktop-only controls ---------------- */
 function onClick(e) {
   const { S } = ctx;
@@ -335,6 +382,8 @@ function onPalKey(e) {
 }
 function onKey(e) {
   if (onPalKey(e)) return;
+  if (ctx.S.sheet && e.key === 'Escape') { e.preventDefault(); ctx.app.querySelector('.dsk-modal__head [data-act="close-sheet"]')?.click(); return; }
+  if (ctx.S.sheet && trapTab(e)) return;
   if (e.key === 'Escape' && ctx.S.dpop) { ctx.S.dpop = null; ctx.render(false); }
 }
 
@@ -361,10 +410,12 @@ export function mount(c) {
   fit(); window.addEventListener('resize', fit);
   return {
     screen: (route) => (D[route] ? D[route]() : fallback(route)),
-    // Sheets become popovers, modals or drawers per the translation table (PLAN-desktop.md §3). Until each one is
-    // translated, the mobile sheet content sits in a centred modal so the flow keeps working end to end.
-    overlay: (id) => `<div class="sheet-scrim dsk-scrim" data-act="scrim"><div class="sheet dsk-modal" role="dialog" aria-modal="true">${ctx.SHEETS[id]()}</div></div>`,
+    // Sheets become desktop dialogs (Shreya, 12 Dec: "this is not how modals look in desktop"): no drag handle or sky,
+    // the title left in a header with a close button, the body scrolls, and the actions sit bottom right with the
+    // primary last. The sheet content and its data-acts are reused, so the flow and its handlers stay shared.
+    overlay: (id) => dialog(id),
     after: () => {
+      focusModal();
       if (ctx.S.route !== 'home') ctx.S.dskGauge = false; // the sweep replays on the next visit to Overview
       else { mountGauge(); mountTrend(); }
       ctx.app.querySelector('.dsk-pop')?.querySelector('button, input')?.focus({ preventScroll: true });
