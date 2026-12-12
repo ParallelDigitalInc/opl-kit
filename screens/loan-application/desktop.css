@@ -66,22 +66,26 @@
 .dsk-pal { width: 560px; max-height: 480px; display: flex; flex-direction: column; overflow: hidden; border-radius: var(--radius-xl); background: var(--colorScheme-surface); box-shadow: var(--stroke-card), var(--elevation-level4); animation: dsk-pop-in var(--motion-base) var(--motion-ease); transform-origin: top center; }
 .dsk-pal__field { display: flex; align-items: center; gap: var(--spacing-s12); height: 56px; padding: 0 var(--spacing-s16) 0 var(--spacing-s20); box-shadow: inset 0 -1px 0 var(--colorScheme-outlineVariant); color: var(--colorScheme-onSurfaceVariant); }
 .dsk-pal__field input { flex: 1 1 auto; min-width: 0; border: 0; outline: none; background: transparent; font: var(--textTheme-bodyLarge); font-weight: 400; color: var(--colorScheme-onSurface); caret-color: var(--colorScheme-primary); }
+.dsk-pal__lead { flex: none; width: 32px; display: grid; place-items: center; } /* typed text starts on the result titles' edge */
+.device .dsk-pal__field input:focus-visible { box-shadow: none; } /* the dialog is the focus context; no second box inside the field */
 .dsk-pal__field input::placeholder { color: var(--appColors-onSurfaceSubtle); }
 .dsk-pal__list { flex: 1 1 auto; overflow-y: auto; padding: var(--spacing-s8); scrollbar-width: thin; }
 .dsk-pal__group { padding: var(--spacing-s8) var(--spacing-s12) var(--spacing-s4); font: var(--textTheme-bodySmall); font-weight: 500; color: var(--appColors-onSurfaceSubtle); }
 .dsk-pal__row { width: 100%; display: flex; align-items: center; gap: var(--spacing-s12); min-height: 44px; padding: var(--spacing-s6) var(--spacing-s12); border-radius: var(--radius-sm); text-align: left; color: var(--colorScheme-onSurface); }
 .dsk-pal__row[aria-selected="true"] { background: var(--colorScheme-surfaceContainerLow); }
 .dsk-pal__row:hover { background: var(--colorScheme-surfaceContainerLow); }
-.dsk-pal__icon { flex: none; width: 32px; height: 32px; display: grid; place-items: center; border-radius: var(--radius-sm); background: var(--colorScheme-surfaceContainer); color: var(--colorScheme-onSurfaceVariant); }
+.dsk-pal__icon { flex: none; width: 32px; height: 32px; display: grid; place-items: center; border-radius: var(--radius-full); background: var(--colorScheme-surfaceContainer); color: var(--colorScheme-onSurfaceVariant); }
 .dsk-pal__logo { flex: none; width: 32px; height: 32px; border-radius: var(--radius-full); object-fit: cover; }
 .dsk-pal__t { flex: 1 1 auto; min-width: 0; display: flex; flex-direction: column; font: var(--textTheme-bodyMedium); font-weight: 500; }
 .dsk-pal__name { white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
 .dsk-pal__sub { font: var(--textTheme-bodySmall); font-weight: 400; color: var(--colorScheme-onSurfaceVariant); white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
 .dsk-pal__t mark { background: none; color: var(--colorScheme-primary); }
-.dsk-pal__enter { font: var(--textTheme-bodySmall); color: var(--appColors-onSurfaceSubtle); }
+.dsk-pal__enter, .dsk-pal__kind { flex: none; font: var(--textTheme-bodySmall); font-weight: 400; color: var(--appColors-onSurfaceSubtle); }
+.dsk-pal__enter { width: 20px; height: 20px; display: grid; place-items: center; border-radius: var(--radius-xs); background: var(--colorScheme-surface); box-shadow: var(--stroke-card); }
 .dsk-pal__empty { padding: var(--spacing-s32) var(--spacing-s16); text-align: center; }
 .dsk-pal__empty p { font: var(--textTheme-bodyMedium); font-weight: 500; color: var(--colorScheme-onSurface); }
 .dsk-pal__empty span { font: var(--textTheme-bodySmall); font-weight: 400; color: var(--colorScheme-onSurfaceVariant); }
+.dsk-pal__foot .dsk-kbd { background: var(--colorScheme-surface); box-shadow: var(--stroke-card); color: var(--colorScheme-onSurfaceVariant); }
 .dsk-pal__foot { display: flex; gap: var(--spacing-s16); padding: var(--spacing-s10) var(--spacing-s20); box-shadow: inset 0 1px 0 var(--colorScheme-outlineVariant); font: var(--textTheme-bodySmall); font-weight: 400; color: var(--appColors-onSurfaceSubtle); }
 .dsk-pal__foot span { display: inline-flex; align-items: center; gap: var(--spacing-s4); }
 .dsk-top__acts { justify-self: end; display: flex; align-items: center; gap: var(--spacing-s4); }
