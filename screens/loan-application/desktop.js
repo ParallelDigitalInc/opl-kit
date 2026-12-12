@@ -363,29 +363,32 @@ D.compare = () => {
   let rows = cmpRows(ids);
   if (S.diffOnly && ids.length > 1) rows = rows.filter((r) => new Set(ids.map((id) => String(r.val(id)))).size > 1);
   const labels = [['Lender'], ['Loan amount'], ['Pick your loan'], ...rows.map((r) => [r.label])];
-  // Controls sit beside what they change (Shreya, 13 Dec: "better placement?"): "Show differences only" filters the rows, so
-  // it takes the table's corner; your amount changes the Loan amount row (and the costs under it), so it sits in that
-  // label. The head keeps the page's actions: Send to my CA, and the one apply for every lender picked (Shreya: no floating
-  // bar here, "the user is already on compare page and is comparing").
+  // Placement (Shreya, 13 Dec): "Show differences only" sits on top, where it's seen before reading the table; your amount
+  // changes the Loan amount row, so it sits in that label; Apply and Send to my CA close the table at the bottom, the
+  // decision after the comparison ("apply should be at the bottom, and send to my CA also"). No floating bar on Compare.
   const diffToggle = ctx.ui.toggle({ label: 'Show differences only', checked: !!S.diffOnly, attrs: { 'data-act': 'diff' } });
   const amountLink = `<button type="button" class="dsk-cmp__amt" data-act="need" data-dact="cmp-need" aria-label="${S.need ? `Your amount, ${ctx.lakh(S.need)}. Change it` : 'Set the amount you need, to see each lender at it'}">${ic(S.need ? 'pen-2' : 'hand-money')}<span>${S.need ? `At ${ctx.lakh(S.need)}` : 'Set your amount'}</span></button>`;
   const slots = Array.from({ length: 3 - ids.length }, () => cmpSlot()).join('');
   const body = `<section class="dsk-sec" aria-labelledby="dsk-cmp-t">
       <div class="dsk-sec__head"><h2 class="dsk-sec__title" id="dsk-cmp-t">Compare offers<span class="dsk-cmp__count">${ids.length} of 3 added</span></h2>
-        <div class="dsk-cmp__tools">${ids.length ? ctx.ui.button({ label: 'Send to my CA', variant: 'outline', size: 'sm', iconLeft: 'user-rounded', attrs: { 'data-act': 'home-soon' } }) + applyBtn() : ''}</div></div>
+        <div class="dsk-cmp__tools">${ids.length > 1 ? diffToggle : ''}</div></div>
       ${ids.length ? '' : mitraBar('Not sure where to start? AI Mitra can pick offers for your business')}
       <div class="dsk-cmp" style="--rows:${3 + rows.length}">
-        <div class="dsk-cmp__labels">${labels.map(([l], k) => `<div class="dsk-cmp__cell dsk-cmp__label ${k > 2 ? 'is-val' : ''} ${k === 1 ? 'is-stack' : ''}">${k === 0 && ids.length > 1 ? diffToggle : l}${k === 1 && ids.length ? amountLink : ''}</div>`).join('')}</div>
+        <div class="dsk-cmp__labels">${labels.map(([l], k) => `<div class="dsk-cmp__cell dsk-cmp__label ${k > 2 ? 'is-val' : ''} ${k === 1 ? 'is-stack' : ''}">${l}${k === 1 && ids.length ? amountLink : ''}</div>`).join('')}</div>
         ${ids.map((id) => cmpColumn(id, rows)).join('')}${slots}
+        ${ids.length ? cmpFoot() : ''}
       </div>
       ${ids.length > 1 ? mitraBar('Which of these costs me least over the full tenure?') : ''}
       <p class="dsk-cmp__legal">OPL is a loan marketplace, not a lender. Rates are floating and can change; the lender confirms final terms in the KFS.</p>
     </section>`;
   return page('compare', body);
 };
-function applyBtn() {
-  const n = pickedIds().length;
-  return ctx.ui.button({ label: n ? `Apply to ${n} lender${n > 1 ? 's' : ''}` : 'Pick a loan to apply', variant: 'primary', size: 'sm', iconRight: n ? 'arrow-right' : null, disabled: !n, attrs: { 'data-act': 'proceed' } });
+function cmpFoot() {
+  const ids = pickedIds(); const n = ids.length; const names = ids.map((id) => ctx.L[id].name);
+  const said = !n ? 'Select the loans you want to apply to' : `${names.length > 1 ? `${names.slice(0, -1).join(', ')} and ${names.at(-1)}` : names[0]} selected`;
+  return `<div class="dsk-cmp__foot"><p class="dsk-cmp__said">${said}</p>
+    ${ctx.ui.button({ label: 'Send to my CA', variant: 'outline', size: 'md', iconLeft: 'user-rounded', attrs: { 'data-act': 'home-soon' } })}
+    ${ctx.ui.button({ label: n ? `Apply to ${n} lender${n > 1 ? 's' : ''}` : 'Pick a loan to apply', variant: 'primary', size: 'md', iconRight: n ? 'arrow-right' : null, disabled: !n, attrs: { 'data-act': 'proceed' } })}</div>`;
 }
 const TICK = '<svg viewBox="0 0 24 24" fill="none" aria-hidden="true"><path d="M5 12.5l4.5 4.5L19 7.5" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"/></svg>'; // the kit's check tick
 const DCATS = [['All', () => true], ['Term loan', (l) => /term loan/i.test(l.type)], ['Working capital', (l) => /working capital/i.test(l.type)], ['Collateral-free', (l) => l.collateral === 'Not needed']];
