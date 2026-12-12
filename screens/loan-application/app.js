@@ -144,6 +144,9 @@ const PRESETS = {
   // One GST registration: the state is plain text, there is nothing to pick (Shreya, 11 Dec)
   'sub-single': () => { S.subFilter = null; S.subCounted = false; S.subSeen = new Set(); S.singleGst = true; S.subState = 'Gujarat'; return ['subsidies', null]; },
   'sub-list': () => { S.listFor = null; S.listFilter = null; },
+  'sub-detail': () => { S.schemeId = 'textile'; S.benMore = false; },
+  'sub-detail-other': () => { S.schemeId = 'agujarat'; S.benMore = false; return ['sub-detail', null]; },
+  'sub-benefit-sheet': () => { S.schemeId = 'textile'; S.benMore = false; S.benId = 'capital'; S.benAct = null; return ['sub-detail', 'subBenefit']; },
   'sub-list-new': () => { S.listFor = { state: 'Maharashtra', sector: 'Manufacturing', activity: 'Textiles', size: 'Medium', mine: false }; S.listFilter = null; return ['sub-list', null]; },
   'sub-refine-sheet': () => { S.refStep = -1; S.refDraft = S.refine ? [...S.refine] : []; return ['subsidies', 'subRefine']; },
   'sub-units': () => { S.subCounted = false; S.singleGst = false; S.statePick = S.subState || 'Gujarat'; return ['subsidies', 'subState']; },
@@ -795,6 +798,84 @@ SCREENS['sub-list'] = () => {
     ${mitra('is-low')}
   </section>`;
 };
+/* ---------------- Scheme detail (12 Dec): team frame 594:9847, cloud cover (Shreya, 9 Dec: "cloud cover and no image").
+   Sky hero with the blue money podium, the scheme name in the app bar, "Assistance up to" and Calculate estimate; then
+   operating period, policy benefits (4 + See more), documents, official links, the disclaimer, and a glass bottom bar.
+   The textile policy carries the full content from the team's benefit sheets (594:8021–9532); schemes OPL hasn't shared
+   details for get the team's "amount only" template (680:5008): what we know, and an expert to confirm the rest. */
+const BEN = { // benefit tiles + sheets, Gujarat Textile Policy 2024 (copy from the team frames)
+  capital: { icon: 'settings', tone: 'info', tile: 'Capital subsidy', val: '10–35%', unit: 'of eFCI', title: 'Capital subsidy', lbl: 'Assistance', big: '10–35%', per: 'of eFCI',
+    note: 'eFCI is Eligible Fixed Capital Investment: new building, plant and machinery. Land is not counted.', ratesTitle: 'Rates and policy limits',
+    acts: { 'Garments & apparel': ['Garments, apparel, made-ups and technical textiles.', [['Category 1 & PM MITRA Park', '35%', 'up to ₹100 Crore'], ['Category 2', '30%', 'up to ₹100 Crore'], ['Category 3', '20%', 'up to ₹50 Crore']]],
+      'Weaving & processing': ['Weaving, knitting, dyeing and processing, texturising, twisting, embroidery and man-made fibre (MMF) spinning.', [['Category 1 & PM MITRA Park', '20%', 'up to ₹50 Crore'], ['Category 2', '18%', 'up to ₹50 Crore'], ['Category 3', '10%', 'up to ₹40 Crore']]] } },
+  interest: { icon: 'sale', tone: 'success', tile: 'Interest subsidy', val: '5–7%', unit: 'on term loan', title: 'Interest subsidy', lbl: 'Assistance', big: '5–7%', per: 'interest on your term loan',
+    note: 'eFCI is Eligible Fixed Capital Investment: new building, plant and machinery.', ratesTitle: 'Rates',
+    acts: { 'Garments & apparel': ['Garments, apparel, made-ups and technical textiles.', [['Category 1 & PM MITRA Park', '7%', 'for 8 years, up to 3% of eFCI a year'], ['Category 2', '7%', 'for 8 years, up to 2.5% of eFCI a year'], ['Category 3', '5%', 'for 6 years, up to 2% of eFCI a year']]],
+      'Weaving & processing': ['Weaving, knitting, dyeing and processing, texturising, twisting, embroidery and man-made fibre (MMF) spinning.', [['Category 1 & PM MITRA Park', '7%', 'for 7 years, up to 2% of eFCI a year'], ['Category 2', '7%', 'for 7 years, up to 2% of eFCI a year'], ['Category 3', '5%', 'for 5 years, up to 2% of eFCI a year']]] } },
+  power: { icon: 'bolt-circle', tone: 'warning', tile: 'Power subsidy', val: '₹1/kWh', unit: 'per unit', title: 'Power tariff subsidy', lbl: 'Assistance', big: '₹1/kWh', per: 'per unit of power', period: '5 years from commercial production' },
+  payroll: { icon: 'users-group-rounded', tone: 'highlight', tile: 'Payroll assistance', val: 'Up to ₹5,000', unit: 'per worker a month', title: 'Payroll assistance', lbl: 'Assistance up to', big: '₹5,000', per: 'per worker a month', period: '5 years from commercial production', ratesTitle: 'Rates',
+    groups: [['Garment, apparel and made-ups', [['Female worker', '₹5,000', 'a month'], ['Male worker', '₹4,000', 'a month']]], ['Technical textile', [['Female worker', '₹3,000', 'a month'], ['Male worker', '₹2,000', 'a month']]]] },
+  shg: { icon: 'hand-heart', tone: 'highlight', tile: 'SHG job work', val: 'Up to ₹5,000', unit: 'per member a month', title: 'SHG job work assistance', lbl: 'Assistance up to', big: '₹5,000', per: 'per member a month',
+    note: 'SHG is a Self Help Group, here a group of women who take on job work for your unit.', ratesTitle: 'Rates', rows: [['Training', '₹5,000', 'per member a month, for 3 months'], ['Payroll', '25%', 'of job work value, up to ₹5,000 per member a month, for 5 years']] },
+  quality: { icon: 'medal-ribbon-star', tone: 'info', tile: 'Quality certification', val: '50%', unit: 'of certification cost', title: 'Quality certification', lbl: 'Assistance', big: '50%', per: 'of certification fee and testing equipment cost, up to ₹10 Lakh', period: 'During the policy period' },
+  energy: { icon: 'water', tone: 'success', tile: 'Energy & water saving', val: '75%', unit: 'of audit cost', title: 'Energy & water saving', lbl: 'Assistance up to', big: '75%', per: 'of energy or water audit cost', ratesTitle: 'Rates', rows: [['Audit', '75%', 'of cost, up to ₹50,000 an audit, once'], ['Equipment', '25%', 'of cost, up to ₹20 Lakh, once']] },
+  tech: { icon: 'cpu', tone: 'warning', tile: 'Technology acquisition', val: '65%', unit: 'of technology cost', title: 'Technology acquisition', lbl: 'Assistance', big: '65%', per: 'of technology cost, up to ₹50 Lakh including royalty for the first 2 years', period: 'During the policy period' },
+};
+const DETAIL = { textile: { since: '2024', benefits: Object.keys(BEN), docs: [['Udyam registration certificate'], ['GST registration certificate'], ['Term loan sanction letter', 'From the bank or NBFC that financed the unit'], ['CA certificate of capital investment', 'Plant, machinery and building, with invoices'], ['Proof of commercial production', 'Apply within 1 year of this date']] } };
+const COMMON_DOCS = [['Udyam registration certificate'], ['GST registration certificate']];
+const schemeById = (id) => [...CENTRAL, ...Object.values(STATES).flatMap((s) => s.schemes)].find((x) => x.id === id);
+const benTile = (k, i) => { const b = BEN[k]; return `<button type="button" class="btile" style="--i:${i}" data-act="sub-ben-open" data-id="${k}"><span class="btile__ic btile__ic--${b.tone}">${icon(b.icon, 20)}</span>${icon('alt-arrow-right', 18)}<b>${b.tile}</b><span class="btile__val">${b.val}</span><span class="btile__unit">${b.unit}</span></button>`; };
+SCREENS['sub-detail'] = () => {
+  const x = schemeById(S.schemeId) || schemeById('textile'); const d = DETAIL[x.id]; const more = S.benMore;
+  const list = d ? d.benefits : []; const shown = more ? list : list.slice(0, 4);
+  const docs = d ? d.docs : COMMON_DOCS;
+  return `
+  <section class="screen sdet ${S.back ? 'is-back' : ''}">
+    ${sky()}${status()}
+    <header class="hdr on-sky">${backBtn()}<div class="grow" style="min-width:0"><h1 class="hdr__title sdet__name">${x.name}</h1></div>${help()}</header>
+    <div class="body on-sky">${offline()}
+      <div class="sdet__hero">
+        <img class="sdet__art" src="img/sub/detail-podium.png" alt="">
+        <button type="button" class="sdet__lbl" data-act="sub-upto">Assistance up to ${icon('info-circle', 18)}</button>
+        <p class="sdet__fig">${crore(x.upto)}</p>
+        ${d ? btn('Calculate estimate', 'sub-calc', { iconRight: 'alt-arrow-right' }) : ''}
+      </div>
+      ${d ? `<div class="section sdet__sec">
+        <div class="speriod"><span class="speriod__ic">${icon('calendar', 20)}</span><span class="speriod__txt"><span>Operating period</span><b>Since ${d.since}</b></span>${tag(['Ongoing scheme', 'success'])}</div>
+      </div>` : ''}
+      ${d ? `<div class="section sdet__sec"><h2 class="sdet__h">Policy benefits <span class="sdet__n">${list.length}</span></h2>
+        <div class="bgrid">${shown.map(benTile).join('')}</div>
+        ${list.length > 4 ? ui.button({ label: more ? 'Show fewer benefits' : `See ${list.length - 4} more benefits`, variant: 'secondary', size: 'md', iconRight: more ? 'alt-arrow-up' : 'alt-arrow-down', className: 'sdet__more', attrs: { 'data-act': 'sub-ben-more', 'aria-expanded': String(!!more) } }) : ''}</div>`
+      : `<div class="section sdet__sec"><h2 class="sdet__h">Policy benefits</h2>
+        <div class="snote"><span class="snote__ic">${icon('info-circle', 20)}</span><p><b>Benefit details aren’t published by the department yet.</b> An expert can confirm what applies to your unit.</p></div></div>`}
+      <div class="section sdet__sec"><h2 class="sdet__h">Documents you’ll need <span class="sdet__n">${docs.length}</span></h2>
+        <ul class="sdocs">${docs.map(([n, s]) => `<li><span class="sdocs__ic">${icon('document-text', 16)}</span><span class="sdocs__txt"><b>${n}</b>${s ? `<span>${s}</span>` : ''}</span></li>`).join('')}</ul></div>
+      <div class="section sdet__sec"><h2 class="sdet__h">Official links</h2>
+        <div class="slinks">${[['global', 'Policy website', 'Read the full policy'], ['pen-new-square', 'Application portal', `Apply online on the ${x.gov.startsWith('State') ? 'state' : 'government'} portal`]].map(([ic, t, s]) => `<button type="button" class="slink" data-act="sub-link" data-id="${t}"><span class="slink__ic">${icon(ic, 20)}</span>${icon('arrow-right-up', 18)}<b>${t}</b><span>${s}</span></button>`).join('')}</div></div>
+      <p class="sdet__disc">Estimates are indicative. The final amount depends on policy terms and department procedures.</p>
+      <div class="spacer-foot"></div>
+    </div>
+    <div class="foot foot--glass foot--row">${btn('View policy', 'sub-link', { variant: 'secondary', iconRight: 'arrow-right-up', attrs: { 'data-id': 'Policy website' } })}${btn('Talk to an expert', 'help', { iconLeft: 'headphones-round' })}</div>
+  </section>`;
+};
+/* Benefit sheet (594:8021–9532): neutral hero (colour code on the icon only), an explainer where a term is unfamiliar,
+   the period, and rates per activity as named chips. Talk to an expert, then the indicative line. */
+SHEETS.subBenefit = () => { const b = BEN[S.benId] || BEN.capital; const act = b.acts ? (b.acts[S.benAct] ? S.benAct : Object.keys(b.acts)[0]) : null;
+  const rate = ([l, v, s]) => `<div class="rrow"><span>${l}</span><span class="rrow__v"><b>${v}</b>${s ? `<small>${s}</small>` : ''}</span></div>`;
+  const rates = b.acts ? `<div class="chiprow" role="group" aria-label="Activity">${Object.keys(b.acts).map((a) => ui.chip({ label: a, selected: a === act, attrs: { 'data-act': 'sub-ben-act', 'data-id': a, 'data-static': '' } })).join('')}</div><p class="bsheet__desc">${b.acts[act][0]}</p><div class="rtable">${b.acts[act][1].map(rate).join('')}</div>`
+    : b.groups ? `<div class="rtable">${b.groups.map(([g, rows]) => `<p class="rtable__grp">${g}</p>${rows.map(rate).join('')}`).join('')}</div>`
+    : b.rows ? `<div class="rtable">${b.rows.map(rate).join('')}</div>` : '';
+  return `<div class="sheet__grab"></div><div class="sheet__head"><h2 class="sheet__title sheet__title--sm">${b.title}</h2>${ui.iconButton({ name: 'close', label: 'Close', attrs: { 'data-act': 'close-sheet' } })}</div>
+  <div class="bhero"><span class="bhero__ic bhero__ic--${b.tone}">${icon(b.icon, 22)}</span><span class="bhero__txt"><span>${b.lbl}</span><b>${b.big}</b><small>${b.per}</small></span></div>
+  ${b.note ? `<p class="bsheet__note">${icon('info-circle', 16)}<span>${b.note}</span></p>` : ''}
+  ${b.period ? `<div class="bperiod"><span class="bperiod__ic">${icon('calendar', 18)}</span><span><span>Period</span><b>${b.period}</b></span></div>` : ''}
+  ${rates ? `<h3 class="bsheet__h">${b.ratesTitle}</h3>${rates}` : ''}
+  ${btn('Talk to an expert', 'help', { iconLeft: 'headphones-round' })}
+  <p class="sheet__foot">Estimates are indicative. The final amount depends on policy terms and department procedures.</p>`; };
+/* "Assistance up to", explained in one place: the scheme's ceiling, not your estimate */
+SHEETS.subUpto = () => `<div class="sheet__grab"></div><div class="sheet__head"><h2 class="sheet__title sheet__title--sm">Assistance up to</h2>${ui.iconButton({ name: 'close', label: 'Close', attrs: { 'data-act': 'close-sheet' } })}</div>
+  <p class="sheet__lead">The most this scheme can give a unit, across all its benefits. What you get depends on your investment, your unit’s location and the department’s approval.</p>
+  ${btn('Calculate my estimate', 'sub-calc')}`;
 /* Explore for a new unit: the four answers as chips, each opening its own question */
 const critRow = (f, ch) => `<div class="crow" role="group" aria-label="Showing subsidies for"><button type="button" class="chip cpill cpill--all" data-act="crit-all" aria-label="Edit all four answers">${icon('tuning-2', 18)}</button>${['state', 'sector', 'activity', 'size'].map((k) => `<button type="button" class="chip cpill ${ch && ch.includes(k) ? 'is-changed' : ''}" data-act="crit" data-id="${k}" aria-label="${CRIT[k].label}: ${f[k]}. Change"><span>${f[k]}</span>${icon('alt-arrow-down', 16)}</button>`).join('')}</div>`;
 /* Explore for a new unit: the four answers prefilled as label/value rows (the Calculate pattern); Find subsidies opens
@@ -1145,6 +1226,7 @@ function subAfter() {
 function currentJump() {
   if (S.route === 'offers') return S.sheet === 'amount' ? 'amount' : S.need ? 'your-amount' : 'offers';
   if (S.route === 'sub-list') return S.listFor && !S.listFor.mine ? 'sub-list-new' : 'sub-list';
+  if (S.route === 'sub-detail') return S.sheet === 'subBenefit' ? 'sub-benefit-sheet' : S.schemeId && S.schemeId !== 'textile' ? 'sub-detail-other' : 'sub-detail';
   if (S.route === 'subsidies') return S.sheet === 'subRefine' ? 'sub-refine-sheet' : S.sheet === 'subState' ? 'sub-units' : S.sheet === 'subExplore' ? 'sub-explore-sheet' : S.singleGst ? 'sub-single' : 'subsidies';
   if (S.route === 'citi') return { kfs: 'kfs', verifying: 'verifying', sanctioned: 'sanctioned', disbursing: 'disbursal', disbursed: 'disbursal' }[S.citi] || 'track';
   if (['nesl', 'nesl-handoff', 'confirming'].includes(S.route)) return 'nesl';
@@ -1287,7 +1369,13 @@ app.addEventListener('click', (e) => {
     case 'sub-exit': if (stack.includes('home')) back(); else go('home'); break;
     case 'sub-filter': S.subFilter = S.subFilter === id ? null : id; S.subFiltered = true; render(false); S.subFiltered = false; break;
     case 'sub-retry': S.ui = 'loading'; render(false); setTimeout(() => { S.ui = 'default'; render(false); }, 900); break;
-    case 'sub-scheme': toast('Scheme detail is the next screen in the build'); break;
+    case 'sub-scheme': S.schemeId = id; S.benMore = false; go('sub-detail'); break;
+    case 'sub-ben-more': S.benMore = !S.benMore; render(false); break;
+    case 'sub-ben-open': S.benId = id; S.benAct = null; openSheet('subBenefit'); break;
+    case 'sub-ben-act': S.benAct = id; render(false); break;
+    case 'sub-upto': openSheet('subUpto'); break;
+    case 'sub-calc': (S.sheet ? closeSheet : (f) => f())(() => toast('Calculate estimate is the next step in the build')); break;
+    case 'sub-link': toast(`${id} opens on the official site`); break;
     case 'sub-refine': S.refStep = -1; S.refDraft = S.refine ? [...S.refine] : []; openSheet('subRefine'); break;
     case 'ref-go': if (+id >= 0) { S.refStep = +id; render(false); } break;
     case 'ref-ans': { const q = S.refStep; S.refDraft[q] = id; render(false);
