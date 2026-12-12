@@ -113,13 +113,13 @@ function page(route, body, { title = section(route) === 'loans' ? 'Loans' : 'Gov
     ${sidebar(route)}
     <div class="dsk-main body">
       ${topbar()}
-      <div class="dsk-page ${tray(route) || (route === 'compare' && pickedIds().length) ? 'has-tray' : ''}">
+      <div class="dsk-page ${tray(route) ? 'has-tray' : ''}">
         ${title ? `<div class="dsk-head"><h1 class="dsk-head__title">${title}</h1>${section(route) === 'loans' ? tabs(route) : ''}</div>` : ''}
         ${ctx.offline()}${body}
       </div>
     </div>
     ${tray(route) ? `<div class="dsk-tray">${ctx.compareTray()}</div>` : ''}
-    ${palette()}${route === 'compare' ? drawer() + applyBar() : ''}
+    ${palette()}${route === 'compare' ? drawer() : ''}
   </section>`;
 }
 
@@ -363,13 +363,19 @@ D.compare = () => {
   let rows = cmpRows(ids);
   if (S.diffOnly && ids.length > 1) rows = rows.filter((r) => new Set(ids.map((id) => String(r.val(id)))).size > 1);
   const labels = [['Lender'], ['Loan amount'], ['Pick your loan'], ...rows.map((r) => [r.label])];
+  // Controls sit beside what they change (Shreya, 13 Dec: "better placement?"): "Show differences only" filters the rows, so
+  // it takes the table's corner; your amount changes the Loan amount row (and the costs under it), so it sits in that
+  // label. The head keeps the page's actions: Send to my CA, and the one apply for every lender picked (Shreya: no floating
+  // bar here, "the user is already on compare page and is comparing").
+  const diffToggle = ctx.ui.toggle({ label: 'Show differences only', checked: !!S.diffOnly, attrs: { 'data-act': 'diff' } });
+  const amountLink = `<button type="button" class="dsk-cmp__amt" data-act="need" data-dact="cmp-need" aria-label="${S.need ? `Your amount, ${ctx.lakh(S.need)}. Change it` : 'Set the amount you need, to see each lender at it'}">${ic(S.need ? 'pen-2' : 'hand-money')}<span>${S.need ? `At ${ctx.lakh(S.need)}` : 'Set your amount'}</span></button>`;
   const slots = Array.from({ length: 3 - ids.length }, () => cmpSlot()).join('');
   const body = `<section class="dsk-sec" aria-labelledby="dsk-cmp-t">
       <div class="dsk-sec__head"><h2 class="dsk-sec__title" id="dsk-cmp-t">Compare offers<span class="dsk-cmp__count">${ids.length} of 3 added</span></h2>
-        <div class="dsk-cmp__tools">${ids.length ? amountChip().replace(/<span class="dsk-filters__div".*$/, '') : ''}${ids.length > 1 ? ctx.ui.toggle({ label: 'Show differences only', checked: !!S.diffOnly, attrs: { 'data-act': 'diff' } }) : ''}${ids.length ? ctx.ui.button({ label: 'Send to my CA', variant: 'outline', size: 'sm', iconLeft: 'user-rounded', attrs: { 'data-act': 'home-soon' } }) : ''}</div></div>
+        <div class="dsk-cmp__tools">${ids.length ? ctx.ui.button({ label: 'Send to my CA', variant: 'outline', size: 'sm', iconLeft: 'user-rounded', attrs: { 'data-act': 'home-soon' } }) + applyBtn() : ''}</div></div>
       ${ids.length ? '' : mitraBar('Not sure where to start? AI Mitra can pick offers for your business')}
       <div class="dsk-cmp" style="--rows:${3 + rows.length}">
-        <div class="dsk-cmp__labels">${labels.map(([l], k) => `<div class="dsk-cmp__cell dsk-cmp__label ${k > 2 ? 'is-val' : ''}">${l}</div>`).join('')}</div>
+        <div class="dsk-cmp__labels">${labels.map(([l], k) => `<div class="dsk-cmp__cell dsk-cmp__label ${k > 2 ? 'is-val' : ''} ${k === 1 ? 'is-stack' : ''}">${k === 0 && ids.length > 1 ? diffToggle : l}${k === 1 && ids.length ? amountLink : ''}</div>`).join('')}</div>
         ${ids.map((id) => cmpColumn(id, rows)).join('')}${slots}
       </div>
       ${ids.length > 1 ? mitraBar('Which of these costs me least over the full tenure?') : ''}
@@ -377,9 +383,9 @@ D.compare = () => {
     </section>`;
   return page('compare', body);
 };
-function applyBar() {
-  const ids = pickedIds(); if (!ids.length || ctx.S.ui !== 'default') return '';
-  return `<div class="dsk-tray"><div class="dsk-applybar"><div class="dsk-applybar__logos">${ids.map((id) => ctx.logo(id, 'sm')).join('')}</div><p class="dsk-applybar__t"><b>${ids.length} selected</b><span>${ids.map((id) => ctx.L[id].name).join(' · ')}</span></p>${ctx.ui.button({ label: `Apply to ${ids.length} lender${ids.length > 1 ? 's' : ''}`, variant: 'primary', size: 'md', iconRight: 'arrow-right', attrs: { 'data-act': 'proceed' } })}</div></div>`;
+function applyBtn() {
+  const n = pickedIds().length;
+  return ctx.ui.button({ label: n ? `Apply to ${n} lender${n > 1 ? 's' : ''}` : 'Pick a loan to apply', variant: 'primary', size: 'sm', iconRight: n ? 'arrow-right' : null, disabled: !n, attrs: { 'data-act': 'proceed' } });
 }
 const TICK = '<svg viewBox="0 0 24 24" fill="none" aria-hidden="true"><path d="M5 12.5l4.5 4.5L19 7.5" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"/></svg>'; // the kit's check tick
 const DCATS = [['All', () => true], ['Term loan', (l) => /term loan/i.test(l.type)], ['Working capital', (l) => /working capital/i.test(l.type)], ['Collateral-free', (l) => l.collateral === 'Not needed']];
@@ -533,6 +539,7 @@ function onClick(e) {
   if (!el) { if (S.dpop && !e.target.closest('.dsk-pop')) { S.dpop = null; ctx.render(false); } return; }
   const act = el.dataset.dact; const id = el.dataset.id;
   if (act === 'pal-open') { palOpen(); return; }
+  if (act === 'cmp-need') { if (S.sheet === 'amount') { S.amtFor = 'compare'; ctx.render(false); } return; } // the shared 'need' opened the amount sheet for Offers; on Compare its button reads Compare loans and lands back here
   if (act === 'cmp-remove') { S.compare.delete(id); S.picked.delete(id); ctx.render(false); return; }
   if (act === 'cmp-add') { if (S.compare.size < 3) { S.compare.add(id); S.picked.add(id); } ctx.render(false); return; }
   if (act === 'drawer-open') { S.dDraft = new Set(S.compare); S.dQ = ''; S.dCat = 'All'; S.dDrawer = true; ctx.render(false); ctx.app.querySelector('.dsk-drawer input')?.focus(); return; }
