@@ -921,7 +921,7 @@ img.logo { background: var(--colorScheme-surface); outline: 1px solid var(--colo
 .sdet__fig { font: var(--textTheme-displayLarge); font-weight: 300; color: var(--colorScheme-onSurface); }
 .sdet__hero > .btn { align-self: stretch; margin-top: var(--spacing-s20); }
 .sdet .sdet__sec { margin-top: 0; padding-top: var(--spacing-s24); gap: var(--spacing-s16); }
-.sdet__h { display: flex; align-items: center; gap: var(--spacing-s8); font: var(--textTheme-titleLarge); font-weight: 300; color: var(--colorScheme-onSurface); } /* 16/22 Light (Shreya, 12 Dec: "consider 16 maybe. Still quite huge no?"); other Subsidies section titles stay 18 until she rules on 16 everywhere */
+.sdet__h { display: flex; align-items: center; gap: var(--spacing-s8); font: var(--textTheme-titleLarge); font-weight: 300; color: var(--colorScheme-onSurface); } /* 16/22 Light: the section-title role everywhere (Shreya, 12 Dec: "Yes, everywhere") */
 .sdet__n { display: inline-grid; place-items: center; min-width: 24px; height: 24px; padding: 0 var(--spacing-s8); border-radius: var(--radius-full); background: var(--colorScheme-surfaceContainer); font: var(--textTheme-bodySmall); font-weight: 500; color: var(--colorScheme-onSurfaceVariant); }
 .speriod { display: flex; align-items: center; gap: var(--spacing-s12); padding: var(--spacing-s16); border-radius: var(--radius-card); background: var(--colorScheme-surfaceContainerLow); }
 .speriod__ic { flex: none; width: 40px; height: 40px; border-radius: var(--radius-full); display: grid; place-items: center; background: var(--colorScheme-surface); color: var(--colorScheme-onSurface); }
