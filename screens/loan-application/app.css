@@ -785,6 +785,7 @@ img.logo { background: var(--colorScheme-surface); outline: 1px solid var(--colo
 .orow__txt { min-width: 0; flex: 1 1 auto; display: flex; flex-direction: column; gap: var(--spacing-s2); }
 .orow__txt h3 { font: var(--textTheme-bodyMedium); font-weight: 500; color: var(--colorScheme-onSurface); }
 .orow__txt p { font: var(--textTheme-bodySmall); font-weight: 400; color: var(--colorScheme-onSurfaceVariant); }
+.orow__txt p b { font-weight: 500; color: var(--colorScheme-onSurface); } /* the amount is the row's fact, as the key cards' figure */
 /* Initials stand in for a state's emblem until OPL shares it: solid accent, white letters (DESIGN.md avatars) */
 .slogo--initials { display: grid; place-items: center; background: var(--colorScheme-secondary); color: var(--colorScheme-onSecondary); font: var(--textTheme-labelMedium); font-weight: 500; }
 .scard__logo.slogo--initials { box-shadow: 0 0 0 3px var(--colorScheme-surface); }
@@ -815,18 +816,23 @@ img.logo { background: var(--colorScheme-surface); outline: 1px solid var(--colo
 /* Fourth pass (12 Dec, approach A): the top is a filter bar and a count line, nothing more. Refine leads the bar and
    shows its own state; Central / State filter the whole list; the count is a status line, not a heading; the unit's
    place sits opposite it with the home pin, and opens what the matches are based on. */
-.ltop { gap: var(--spacing-s16); margin-top: var(--spacing-s16); }
+.ltop { gap: var(--spacing-s12); margin-top: var(--spacing-s8); }
 .crow + .ltop { margin-top: var(--spacing-s16); }
 .lbar__ref { gap: var(--spacing-s6); }
 .lbar__ref > .icon { color: var(--colorScheme-onSurface); }
 .lbar__n { display: grid; place-items: center; min-width: 20px; height: 20px; padding: 0 var(--spacing-s6); margin-right: calc(-1 * var(--spacing-s4)); border-radius: var(--radius-full); background: var(--colorScheme-secondary); color: var(--colorScheme-onSecondary); font: var(--textTheme-labelSmall); font-weight: 500; }
-.lstat { display: flex; align-items: center; justify-content: space-between; gap: var(--spacing-s12); min-height: 32px; }
-.lstat__n { flex: none; white-space: nowrap; font: var(--textTheme-bodyLarge); font-weight: 500; color: var(--colorScheme-onSurface); }
+/* Hygiene pass (12 Dec, against Public, Yahoo Finance, Lloyds, Swiggy): the count is the quietest line on the page, a
+   status under the filters; sections carry the hierarchy with the home's section title (no second count);
+   the sky stays behind the app bar and filters, so every card sits on the clean surface. */
+.lstat { display: flex; align-items: center; justify-content: space-between; gap: var(--spacing-s12); min-height: 24px; }
+.lstat__n { flex: none; white-space: nowrap; font: var(--textTheme-bodyMedium); font-weight: 400; color: var(--colorScheme-onSurfaceVariant); }
 .lstat__n.is-changed { animation: sub-in 320ms var(--motion-ease) both; }
-.lstat__loc { display: inline-flex; align-items: center; gap: var(--spacing-s4); min-width: 0; min-height: 32px; font: var(--textTheme-bodyMedium); font-weight: 400; color: var(--colorScheme-onSurfaceVariant); }
+.lstat__loc { display: inline-flex; align-items: center; gap: var(--spacing-s4); min-width: 0; min-height: 32px; margin: calc(-1 * var(--spacing-s4)) 0; font: var(--textTheme-bodyMedium); font-weight: 400; color: var(--colorScheme-onSurfaceVariant); }
 .lstat__loc > .icon { flex: none; }
 .lstat__loc > span { white-space: nowrap; overflow: hidden; text-overflow: ellipsis; font-weight: 500; color: var(--colorScheme-onSurface); text-decoration: underline; text-decoration-color: var(--colorScheme-outline); text-underline-offset: 3px; }
-.ltop + .lsec { margin-top: var(--spacing-s20); }
+.ltop + .lsec { margin-top: var(--spacing-s32); }
+.lsec__title { font: var(--textTheme-headlineSmall); font-weight: 300; color: var(--colorScheme-onSurface); }
+.lst .skytop { height: 220px; }
 .lstat .lstat__f { margin: 0; padding: 0; gap: var(--spacing-s6); overflow: visible; }
 .lstat__f .chip { --_h: 32px; --_px: var(--spacing-s10); }
 .lempty { display: flex; flex-direction: column; align-items: center; text-align: center; gap: var(--spacing-s8); padding: var(--spacing-s32) var(--spacing-s16) var(--spacing-s16); }

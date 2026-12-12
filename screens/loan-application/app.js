@@ -751,7 +751,7 @@ const LIST_DEFAULT = () => ({ state: S.subState || 'Gujarat', sector: 'Manufactu
 const UNIT_CITY = { Gujarat: 'Surat', Maharashtra: 'Pune', Rajasthan: 'Jaipur' }; // from the GST registration address
 const isMyUnit = (f) => { const d = LIST_DEFAULT(); return ['state', 'sector', 'activity', 'size'].every((k) => f[k] === d[k]); };
 const orow = (x, i = 0) => `<article class="orow" style="--i:${i}" role="button" tabindex="0" data-act="sub-scheme" data-id="${x.id}" aria-label="${x.name}, assistance up to ${crore(x.upto)}">
-    ${schemeLogo(x, 'orow__logo')}<div class="orow__txt"><h3>${x.name}</h3><p>${x.gov.replace(' Government', '')} · up to ${crore(x.upto)}</p></div>${icon('alt-arrow-right', 20)}</article>`;
+    ${schemeLogo(x, 'orow__logo')}<div class="orow__txt"><h3>${x.name}</h3><p>${x.gov.replace(' Government', '')} · up to <b>${crore(x.upto)}</b></p></div>${icon('alt-arrow-right', 20)}</article>`;
 const refineCard = () => S.refine
   ? `<div class="sub-refine is-in"><div class="sub-refine__text"><h3>Matches refined</h3><p>Your answers narrow these schemes. Change them any time.</p>${btn('Edit answers', 'sub-refine', { size: 'sm', variant: 'secondary', iconRight: 'alt-arrow-right' })}</div><img class="sub-refine__art" src="img/sub/refine.png" alt=""></div>`
   : `<div class="sub-refine is-in"><div class="sub-refine__text"><h3>Refine your matches</h3><p>Answer a few questions to get more accurate subsidy matches</p>${btn('Try now', 'sub-refine', { size: 'sm', variant: 'secondary', iconRight: 'alt-arrow-right' })}</div><img class="sub-refine__art" src="img/sub/refine.png" alt=""></div>`;
@@ -767,16 +767,16 @@ SCREENS['sub-list'] = () => {
      bar's leading chip and carries its own state; the unit's place sits on the right of the count, pinned like home. */
   const govChips = (sz) => ['All', 'Central', 'State'].map((t) => ui.chip({ label: t, size: sz, selected: (S.listFilter || 'All') === t, attrs: { 'data-act': 'list-filter', 'data-id': t, 'data-static': '' } })).join('');
   const bar = f.mine ? `<div class="chiprow lbar" role="toolbar" aria-label="Filter subsidies">${f.mine ? `<button type="button" class="chip lbar__ref" data-act="sub-refine" aria-label="${answered ? `Refined by ${answered} answers. Edit answers` : 'Refine your matches'}">${icon('tuning-2', 16)}<span>Refine</span>${answered ? `<span class="lbar__n" aria-hidden="true">${answered}</span>` : ''}</button><span class="chiprow__div" aria-hidden="true"></span>` : ''}${govChips('md')}</div>` : '';
-  const stat = `<div class="lstat"><h2 class="lstat__n ${moved ? 'is-changed' : ''}" aria-live="polite">${loading ? sk('96px', 18) : `${n} ${n === 1 ? 'match' : 'matches'}`}</h2>${f.mine ? `<button type="button" class="lstat__loc" data-act="sub-basis" aria-label="${unitPlace(f)}. What these matches are based on">${icon('map-point', 16)}<span>${unitPlace(f)}</span></button>` : `<div class="chiprow lstat__f" role="toolbar" aria-label="Filter subsidies">${govChips('sm')}</div>`}</div>`;
+  const stat = `<div class="lstat"><p class="lstat__n ${moved ? 'is-changed' : ''}" aria-live="polite">${loading ? sk('96px', 18) : `${n} ${n === 1 ? 'match' : 'matches'}`}</p>${f.mine ? `<button type="button" class="lstat__loc" data-act="sub-basis" aria-label="${unitPlace(f)}. What these matches are based on">${icon('map-point', 16)}<span>${unitPlace(f)}</span></button>` : `<div class="chiprow lstat__f" role="toolbar" aria-label="Filter subsidies">${govChips('sm')}</div>`}</div>`;
   let main;
   if (S.ui === 'error') main = subError();
   else if (!m.all.length && !loading) main = `${f.mine ? '' : critRow(f, ch)}<div class="section lsec"><div class="lempty"><img class="lempty__art" src="img/sub/listing-unit.png" alt=""><h2 class="lempty__title" aria-live="polite">No subsidies match these answers</h2><p>Try another activity or enterprise size.</p>${btn('Change answers', 'crit-all', { variant: 'secondary', size: 'sm' })}</div></div>`;
   else main = `
       ${f.mine ? '' : critRow(f, ch)}
       <div class="section ltop">${bar}${stat}</div>
-      ${keys.length || loading ? `<div class="section lsec"><p class="lsec__lbl">Key schemes (${keys.length})</p>
+      ${keys.length || loading ? `<div class="section lsec"><h2 class="lsec__title">Key schemes</h2>
         <div class="lkeys ${moved ? 'is-filtered' : ''}">${loading ? subCardSk() : keys.map((x, i) => subCard(x, i)).join('')}</div></div>` : ''}
-      ${others.length ? `<div class="section lsec"><p class="lsec__lbl">Other schemes (${others.length})</p>
+      ${others.length ? `<div class="section lsec"><h2 class="lsec__title">Other schemes</h2>
         <div class="lrows ${moved ? 'is-filtered' : ''}">${others.map((x, i) => orow(x, i)).join('')}</div></div>` : ''}
       ${!n && !loading ? `<div class="section lsec"><p class="lrows__empty">No ${S.listFilter.toLowerCase()} government schemes for this unit yet.</p></div>` : ''}
       ${f.mine && !answered ? `<div class="section lsec">${refineCard()}</div>` : ''}`;
