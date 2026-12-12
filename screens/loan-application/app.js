@@ -990,18 +990,18 @@ function estimate(a, at = 'textile') {
 }
 const TICK = ui.check({}).match(/<svg[\s\S]*<\/svg>/)?.[0] || '';
 SHEETS.subEst = () => { const a = S.estDraft; const st = S.estStep;
-  // One quiet row (Stake, Public, ChatGPT): back, two short step segments, close; the question right under it. Step 1
-  // has no back, so nothing greyed out sits there.
-  const head = (backAct) => `<div class="esh__top">${backAct ? ui.iconButton({ name: 'alt-arrow-left', label: 'Back', attrs: { 'data-act': backAct } }) : '<span class="esh__sp" aria-hidden="true"></span>'}<span class="esh__pg" role="img" aria-label="Step ${st + 1} of 2"><i class="is-on"></i><i class="${st ? 'is-on' : ''}"></i></span>${ui.iconButton({ name: 'close', label: 'Close', attrs: { 'data-act': 'close-sheet' } })}</div>`;
-  const title = (q, sub) => `<div class="esh__head"><h2 class="sheet__title sheet__title--sm" id="esh-q">${q}</h2>${sub ? `<p>${sub}</p>` : ''}</div>`;
+  // The standard sheet header (Shreya, 13 Dec: the stepper and title treatment "not working"): the title in the
+  // header row with close, as on every other sheet; step 2 adds back before it. No stepper: two steps, and the back
+  // arrow and "Continue with N benefits" already say where you are.
+  const head = (backAct, q) => `<div class="sheet__head esh__top">${backAct ? ui.iconButton({ name: 'alt-arrow-left', label: 'Back', className: 'esh__back', attrs: { 'data-act': backAct } }) : ''}<h2 class="sheet__title sheet__title--sm esh__title" id="esh-q">${q}</h2>${ui.iconButton({ name: 'close', label: 'Close', attrs: { 'data-act': 'close-sheet' } })}</div>`;
   if (st === 0) { const n = a.ben.length;
-    return `<div class="sheet__grab" data-drag></div>${head(null)}${title('Which benefits should we estimate?')}
+    return `<div class="sheet__grab" data-drag></div>${head(null, 'What should we estimate?')}
     <div class="erows" role="group" aria-labelledby="esh-q">${EST_BEN.map((k) => { const b = BEN[k]; return `<label class="check erow"><span class="erow__ic btile__ic--${b.tone}">${icon(b.icon, 20)}</span><span class="erow__txt"><b>${b.title}</b><span>${EST_RULE[k]}</span></span><input type="checkbox" data-est-ben="${k}" ${a.ben.includes(k) ? 'checked' : ''}><span class="check__box">${TICK}</span></label>`; }).join('')}</div>
     <div class="sheet__dock">${btn(estNextLabel(n), 'est-next', { disabled: !n, attrs: { id: 'est-next' } })}</div>`; }
   const need = estNeeds(a); const has = (k) => need.includes(k);
   const fld = (k, label, { pre = '', suf = '', help = '', half = false } = {}) => { const v = a[k]; const val = v == null ? '' : EST_AMT.includes(k) ? digits(v) : String(v);
     return `<div class="field ${half ? 'efield--half' : ''}"><label class="field__label" for="est-${k}">${label}</label><div class="field__box">${pre ? `<span class="efield__pre" aria-hidden="true">${pre}</span>` : ''}<input class="field__input" id="est-${k}" data-est="${k}" inputmode="${k === 'rate' ? 'decimal' : 'numeric'}" autocomplete="off" enterkeyhint="next" value="${val}"${help ? ` aria-describedby="est-${k}-h"` : ''}>${pre === '₹' ? `<span class="efield__suf" data-words>${amtWords(v)}</span>` : suf ? `<span class="efield__suf">${suf}</span>` : ''}</div>${help ? `<p class="field__help" id="est-${k}-h">${help}</p>` : ''}</div>`; };
-  return `<div class="sheet__grab" data-drag></div>${head('est-back')}${title('Tell us about the project')}
+  return `<div class="sheet__grab" data-drag></div>${head('est-back', 'Tell us about the project')}
     ${need.length ? `<div class="efields">
       ${has('efci') ? fld('efci', 'Building and machinery cost', { pre: '₹', help: 'This is your eFCI. Land isn’t counted.' }) : ''}
       ${has('loan') ? fld('loan', 'Term loan amount', { pre: '₹' }) : ''}
