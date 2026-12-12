@@ -153,7 +153,7 @@ function matchesSection() {
     : empty ? `<div class="dsk-empty">${ctx.ui.empty({ iconName: 'magnifer', title: S.ui === 'empty' ? 'No loan offers yet' : 'No loans match these filters', body: S.ui === 'empty' ? 'We’ll show offers here once lenders have looked at your business profile.' : 'Try removing a filter to see more lenders.', action: S.ui === 'empty' ? '' : ctx.ui.button({ label: 'Clear filters', variant: 'secondary', size: 'sm', attrs: { 'data-dact': 'cats-clear' } }) })}</div>`
     : ids.slice(0, 3).map((id) => ctx.offerCard(id)).join('');
   return `<section class="dsk-sec" aria-labelledby="dsk-matches-t">
-    <div class="dsk-sec__head"><h2 class="dsk-sec__title" id="dsk-matches-t">Top loan matches <span class="dsk-sec__count">(${n ? ids.length : ALL.length})</span></h2>${viewAll('View all', 'home-loans')}</div>
+    <div class="dsk-sec__head"><h2 class="dsk-sec__title" id="dsk-matches-t">Top loan matches<span class="dsk-count dsk-sec__count">${n ? ids.length : ALL.length}</span></h2>${viewAll('View all', 'home-loans')}</div>
     <div class="dsk-filters">
       <div class="dsk-filters__chips">${CATS.map(([l]) => ctx.ui.chip({ label: l, selected: S.cats.has(l), attrs: { 'data-act': 'cat', 'data-id': l } })).join('')}</div>
       <div class="dsk-filters__menus">
@@ -166,17 +166,17 @@ function matchesSection() {
 }
 
 // Debt profile, repayment trend and term loans: figures as drawn in 240:206743 (debt figures await a ruling, PLAN §6.6).
-const DEBT = [['05', 'Total sanctioned', 'debt-sanctioned'], ['₹4.65 Lakh', 'Total utilised limit', 'debt-utilised'], ['₹2.80 Lakh', 'Total available limit', 'debt-available']];
-const TERM = [['banknote-2', 'Loan against property', 'Due on 21 Nov 2026', '₹65,171'], ['banknote-2', 'Commercial vehicle loan', 'Due on 23 Nov 2026', '₹49,843'], ['card', 'Gold loan', 'Due on 30 Nov 2026', '₹1.20 Lakh']];
+const DEBT = [['5', 'Total sanctioned', 'debt-sanctioned'], ['₹4.65 Lakh', 'Total utilised limit', 'debt-utilised'], ['₹2.80 Lakh', 'Total available limit', 'debt-available']];
+const TERM = [['banknote-2', 'Loan against property', 'Due on 21 Nov 2026', '₹65,171'], ['banknote-2', 'Commercial vehicle loan', 'Due on 23 Nov 2026', '₹49,843'], ['card', 'Gold loan', 'Due on 30 Nov 2026', '₹1,20,000']];
 // Monthly repayment trend: proposed sample data, Mar 2026 to Feb 2027, in rupees per month. Nov 2026 is today's
 // ₹65,171 (as drawn); later months are scheduled EMIs. Hover, drag or use the arrow keys to read a month.
 const TREND = [['Mar', 26, 41300], ['Apr', 26, 38900], ['May', 26, 43800], ['Jun', 26, 40200], ['Jul', 26, 52600], ['Aug', 26, 55900],
   ['Sep', 26, 54100], ['Oct', 26, 60400], ['Nov', 26, 65171], ['Dec', 26, 56800], ['Jan', 27, 58300], ['Feb', 27, 61200]];
 const TODAY = 8;
-const TW = 540; const TH = 136; const TTOP = 16; // viewBox; the line stays TTOP below the top so the peak is never clipped
+const TW = 540; const TH = 104; const TTOP = 16; // viewBox; the line stays TTOP below the top so the peak is never clipped
 function trendPoints() {
   const vals = TREND.map((t) => t[2]); const lo = Math.min(...vals) * 0.8; const hi = Math.max(...vals);
-  return TREND.map((t, i) => [(i / (TREND.length - 1)) * TW, TTOP + (1 - (t[2] - lo) / (hi - lo)) * (TH - TTOP - 28)]);
+  return TREND.map((t, i) => [(i / (TREND.length - 1)) * TW, TTOP + (1 - (t[2] - lo) / (hi - lo)) * (TH - TTOP - 12)]);
 }
 function smooth(pts) { // Catmull-Rom to cubic Bézier, gentle tension
   let d = `M${pts[0][0]},${pts[0][1]}`;
@@ -195,7 +195,7 @@ const trendChart = () => {
     </svg>
     <span class="dsk-trend__rule" aria-hidden="true"></span><span class="dsk-trend__pin" aria-hidden="true"></span>
     <span class="dsk-trend__tip" aria-hidden="true"><b></b><span></span></span>
-    <div class="dsk-trend__months" aria-hidden="true">${TREND.filter((_, i) => i % 3 === 0 || i === TREND.length - 1).map((t) => `<span>${t[0]} ’${t[1]}</span>`).join('')}</div>
+    <div class="dsk-trend__months" aria-hidden="true">${TREND.map((t, i) => (i % 3 === 0 || i === TREND.length - 1 ? `<span style="left:${(i / (TREND.length - 1)) * 100}%">${t[0]} ’${t[1]}</span>` : '')).join('')}</div>
   </div>`;
 };
 function mountTrend() {
@@ -204,7 +204,7 @@ function mountTrend() {
   const pts = trendPoints(); const svg = el.querySelector('svg');
   const [rule, pin, tip] = ['.dsk-trend__rule', '.dsk-trend__pin', '.dsk-trend__tip'].map((q2) => el.querySelector(q2));
   const show = (i) => {
-    const w = el.clientWidth; const sh = svg.clientHeight; const top = el.clientHeight - sh;
+    const w = el.clientWidth; const sh = svg.clientHeight; const top = el.clientHeight - sh - 32; // 32: the month band
     const x = (pts[i][0] / TW) * w; const y = top + (pts[i][1] / TH) * sh;
     const [m, yy, amt] = TREND[i]; const when = i === TODAY ? 'Due today' : i > TODAY ? 'Scheduled' : 'Paid';
     rule.style.left = `${x}px`; rule.style.top = `${y}px`; pin.style.left = `${x}px`; pin.style.top = `${y}px`;
@@ -286,6 +286,7 @@ export function mount(c) {
   const sub = document.querySelector('.pres__sub'); if (sub) sub.textContent = 'Loans and subsidies, desktop. Click through the page, or jump to a step.';
   ctx.app.addEventListener('click', onClick);
   ctx.app.addEventListener('keydown', onKey);
+  ctx.app.addEventListener('scroll', (e) => { if (e.target.classList?.contains('dsk-main')) e.target.querySelector('.dsk-top')?.classList.toggle('is-stuck', e.target.scrollTop > 4); }, true);
   fit(); window.addEventListener('resize', fit);
   return {
     screen: (route) => (D[route] ? D[route]() : fallback(route)),
@@ -296,6 +297,7 @@ export function mount(c) {
       if (ctx.S.route !== 'home') ctx.S.dskGauge = false; // the sweep replays on the next visit to Overview
       else { mountGauge(); mountTrend(); }
       ctx.app.querySelector('.dsk-pop')?.querySelector('button, input')?.focus({ preventScroll: true });
+      const main = ctx.app.querySelector('.dsk-main'); main?.querySelector('.dsk-top')?.classList.toggle('is-stuck', main.scrollTop > 4); // kept across re-renders
     },
   };
 }
