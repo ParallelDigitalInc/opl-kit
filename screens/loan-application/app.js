@@ -1631,7 +1631,13 @@ app.addEventListener('click', (e) => {
       if (S.amtFor === 'compare') { closeSheet(() => { S.need = S.amount; go('compare'); }); break; }
       S.need = S.amount; S.consent = false; S.sheet = 'proceed'; S.swap = true; render(false); break; // same sheet, next step
     case 'amount-back': S.amount = Math.min(S.amount, amtMax()); S.sheet = 'amount'; S.swap = true; render(false); break; // back a step, the amount kept
-    case 'consent': e.preventDefault(); S.consent = !S.consent; render(false); break;
+    case 'consent': { // in place: a re-render replayed the desktop dialog's entrance on every tick (Shreya, 13 Dec: "flickering when I check and uncheck")
+      e.preventDefault(); S.consent = !S.consent;
+      setTimeout(() => { // after the click settles, or preventDefault would undo the tick
+        app.querySelectorAll('[data-act="consent"]').forEach((c) => { c.checked = S.consent; });
+        app.querySelectorAll('[data-act="submit"]').forEach((b) => { b.disabled = !S.consent; });
+      }, 0);
+      break; }
     case 'submit': busy(el, 700, () => { S.asked = S.amount; price(); S.sending = 0; S.citi = 'waiting'; S.sidbi = 'waiting'; S.trackReady = true; S.sheet = null; stack.length = 0; stack.push('offers'); go('track', { replace: true }); }); break;
     case 'toast-citi': S.toast = null; go('citi'); break;
     case 'open-citi': if (S.citi === 'sanctioned' && S.route === 'track') go('citi', { sheet: 'sanctioned' }); else go('citi'); break;
