@@ -900,13 +900,27 @@ img.logo { background: var(--colorScheme-surface); outline: 1px solid var(--colo
 .lov-sec { margin-top: var(--spacing-s40); }
 .lov .trust { margin-top: var(--spacing-s40); }
 .lov-debt { --dn-navy: var(--colorScheme-secondary); --dn-blue: var(--colorScheme-primary); --dn-teal: var(--palette-teal500); /* chart series: the tertiary role (#165550) blended into navy and the DS has no data-viz role yet, so this one series uses teal 500 (Shreya, 12 Dec) */ --dn-soft: var(--colorScheme-inversePrimary); gap: var(--spacing-s20); }
-.lov-debt__top { display: flex; align-items: center; justify-content: space-between; gap: var(--spacing-s16); }
+.lov-debt__top { display: flex; align-items: flex-start; justify-content: space-between; gap: var(--spacing-s16); } /* top-aligned with the donut (Shreya, 12 Dec: "fix how total outstanding aligns") */
+.lov-debt__sum { display: flex; flex-direction: column; gap: var(--spacing-s4); min-width: 0; padding-top: var(--spacing-s4); }
+.lov-debt__sub { font: var(--textTheme-bodySmall); font-weight: 400; color: var(--colorScheme-onSurfaceVariant); }
+.lov-debt__sum.is-swap > * { animation: debt-swap 260ms var(--motion-ease) both; }
+.lov-debt__sum.is-swap > :nth-child(2) { animation-delay: 30ms; } .lov-debt__sum.is-swap > :nth-child(3) { animation-delay: 60ms; }
+@keyframes debt-swap { from { opacity: 0; transform: translateY(4px); } }
 .lov-debt .fig--xl { font: var(--textTheme-headlineMedium); font-weight: 300; }
 .lov-donut { width: 88px; height: 88px; flex: none; overflow: visible; }
-.lov-donut path { fill: var(--c); stroke: var(--c); stroke-width: 4; stroke-linejoin: round; }
-.lov-debt__list { list-style: none; margin: 0; padding: 0; display: flex; flex-direction: column; gap: var(--spacing-s12); }
-.lov-debt__list li { display: flex; align-items: center; gap: var(--spacing-s8); font: var(--textTheme-bodyMedium); font-weight: 400; color: var(--colorScheme-onSurfaceVariant); }
-.lov-debt__list b { font: var(--textTheme-labelLarge); font-weight: 500; color: var(--colorScheme-onSurface); }
+.lov-donut path { fill: var(--c); stroke: var(--c); stroke-width: 4; stroke-linejoin: round; cursor: pointer; transform-box: view-box; transform-origin: 44px 44px;
+  transition: translate 220ms var(--motion-ease), opacity 220ms var(--motion-ease); animation: dn-in 520ms var(--motion-ease) calc(200ms + var(--k) * 90ms) both; }
+@keyframes dn-in { from { opacity: 0; scale: .82; } }
+.screen.is-still .lov-donut path { animation: none; }
+.lov-debt.has-sel .lov-donut path { opacity: .28; }
+.lov-debt.has-sel .lov-donut path.is-on { opacity: 1; translate: var(--dx) var(--dy); }
+.lov-debt__list { list-style: none; margin: 0 calc(var(--spacing-s8) * -1); padding: 0; display: flex; flex-direction: column; gap: var(--spacing-s2); }
+.lov-row { width: 100%; display: flex; align-items: center; gap: var(--spacing-s8); min-height: 40px; padding: 0 var(--spacing-s8); border-radius: var(--radius-md); text-align: left; font: var(--textTheme-bodyMedium); font-weight: 400; color: var(--colorScheme-onSurfaceVariant); transition: background-color var(--motion-fast) var(--motion-ease), opacity var(--motion-fast) var(--motion-ease); }
+.lov-row[aria-pressed="true"] { background: var(--colorScheme-surfaceContainerLow); color: var(--colorScheme-onSurface); }
+.lov-debt.has-sel .lov-row[aria-pressed="false"] { opacity: .55; }
+@media (hover: hover) { .lov-row:hover { background: var(--colorScheme-surfaceContainerLow); } }
+@media (prefers-reduced-motion: reduce) { .lov-donut path { animation: none; transition: none; } }
+.lov-row b { font: var(--textTheme-labelLarge); font-weight: 500; color: var(--colorScheme-onSurface); }
 .lov-dot { width: 8px; height: 8px; flex: none; border-radius: var(--radius-full); }
 
 /* ---------------- Scheme detail (12 Dec, team frame 594:9847 · cloud cover), measured from the frame ----------------

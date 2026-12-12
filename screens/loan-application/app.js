@@ -1024,22 +1024,38 @@ SCREENS.home = () => {
 const BORROW = [['Term loans', 2, 32.4e5, 'navy'], ['Working capital loan', 1, 18.12e5, 'blue'], ['Cash credit line', 1, 9.7e5, 'teal'], ['Business credit cards', 3, 4.7e5, 'soft']];
 // Donut (Shreya, 12 Dec: "make the tertiary brighter, it's blending; slight gap between with a bit of rounding"):
 // SVG sectors, 3px parallel gaps, corners rounded 2px by a same-colour 4px round-join stroke on each sector.
+// Interaction (Shreya, 12 Dec: "can we also have some interaction here"): the sectors sweep in once, and a tap on a
+// sector or its legend row picks that kind of borrowing: its sector lifts out along its middle, the rest dim, and the
+// figure on the left becomes that amount and its share. Tap it again for the total.
 function donut(parts) {
   const total = parts.reduce((a, p) => a + p.v, 0); const R = 42, r = 28, half = 3.5; // geometry inset by the 2px rounding stroke
   const at = (rad, deg) => { const t = ((deg - 90) * Math.PI) / 180; return `${(44 + rad * Math.cos(t)).toFixed(2)} ${(44 + rad * Math.sin(t)).toFixed(2)}`; };
   let run = 0;
-  return `<svg class="lov-donut" viewBox="0 0 88 88" role="img" aria-label="Split of what you owe">${parts.map((p) => {
-    const a0 = (run / total) * 360; run += p.v; const a1 = (run / total) * 360;
+  return `<svg class="lov-donut" viewBox="0 0 88 88" aria-hidden="true">${parts.map((p, k) => {
+    const a0 = (run / total) * 360; run += p.v; const a1 = (run / total) * 360; const mid = (((a0 + a1) / 2 - 90) * Math.PI) / 180;
     const ho = (half / R) * (180 / Math.PI); const hi = (half / r) * (180 / Math.PI); const big = a1 - a0 - 2 * ho > 180 ? 1 : 0;
-    return `<path style="--c:var(--dn-${p.c})" d="M ${at(R, a0 + ho)} A ${R} ${R} 0 ${big} 1 ${at(R, a1 - ho)} L ${at(r, a1 - hi)} A ${r} ${r} 0 ${big} 0 ${at(r, a0 + hi)} Z"/>`; }).join('')}</svg>`;
+    return `<path data-act="debt-sel" data-id="${k}" class="${S.debtSel === k ? 'is-on' : ''}" style="--c:var(--dn-${p.c});--k:${k};--dx:${(3 * Math.cos(mid)).toFixed(2)}px;--dy:${(3 * Math.sin(mid)).toFixed(2)}px" d="M ${at(R, a0 + ho)} A ${R} ${R} 0 ${big} 1 ${at(R, a1 - ho)} L ${at(r, a1 - hi)} A ${r} ${r} 0 ${big} 0 ${at(r, a0 + hi)} Z"/>`; }).join('')}</svg>`;
 }
+const debtTotal = () => BORROW.reduce((a, b) => a + b[2], 0);
+const debtText = (k) => { const t = debtTotal();
+  if (k == null) return ['Total outstanding', lakh(t), `Across ${BORROW.reduce((a, b) => a + b[1], 0)} credit lines`];
+  const [n, c, v] = BORROW[k]; return [`${n} (${c})`, lakh(v), `${Math.round((v / t) * 100)}% of what you owe`]; };
 function borrowCard() {
-  const total = BORROW.reduce((a, b) => a + b[2], 0);
-  return `<section class="ccard lov-debt">
-    <div class="lov-debt__top"><div class="stack gap-4"><p class="lbl">Total outstanding</p><p class="fig--xl">${lakh(total)}</p></div>${donut(BORROW.map(([, , v, c]) => ({ v, c })))}</div>
-    <ul class="lov-debt__list">${BORROW.map(([n, k, v, c]) => `<li><span class="lov-dot" style="background:var(--dn-${c})"></span><span class="grow">${n} (${k})</span><b>${lakh(v)}</b></li>`).join('')}</ul>
+  const sel = S.debtSel ?? null; const [l, f, sub] = debtText(sel);
+  return `<section class="ccard lov-debt ${sel != null ? 'has-sel' : ''}">
+    <div class="lov-debt__top"><div class="lov-debt__sum" aria-live="polite"><p class="lbl">${l}</p><p class="fig--xl">${f}</p><p class="lov-debt__sub">${sub}</p></div>${donut(BORROW.map(([, , v, c]) => ({ v, c })))}</div>
+    <ul class="lov-debt__list">${BORROW.map(([n, k, v, c], i) => `<li><button type="button" class="lov-row" data-act="debt-sel" data-id="${i}" aria-pressed="${sel === i}"><span class="lov-dot" style="background:var(--dn-${c})"></span><span class="grow">${n} (${k})</span><b>${lakh(v)}</b></button></li>`).join('')}</ul>
     ${ui.button({ label: 'View debt profile', variant: 'secondary', size: 'md', block: true, iconRight: 'alt-arrow-right', attrs: { 'data-act': 'home-soon' } })}
   </section>`;
+}
+function debtSel(k) { // update in place so the sweep doesn't replay and the swap can animate
+  S.debtSel = S.debtSel === k ? null : k; const card = app.querySelector('.lov-debt'); if (!card) return;
+  const sel = S.debtSel; card.classList.toggle('has-sel', sel != null);
+  card.querySelectorAll('.lov-donut path').forEach((p) => p.classList.toggle('is-on', +p.dataset.id === sel));
+  card.querySelectorAll('.lov-row').forEach((b) => b.setAttribute('aria-pressed', String(+b.dataset.id === sel)));
+  const sum = card.querySelector('.lov-debt__sum'); const [l, f, sub] = debtText(sel);
+  sum.querySelector('.lbl').textContent = l; sum.querySelector('.fig--xl').textContent = f; sum.querySelector('.lov-debt__sub').textContent = sub;
+  if (!reduced) { sum.classList.remove('is-swap'); void sum.offsetWidth; sum.classList.add('is-swap'); }
 }
 // CMR chip (Shreya, 12 Dec): raised off the sky; a gauge, not a ring (a ring "looks like some loader"); minimal and
 // round-edged. Referenced Credit Karma's mini score arc: one continuous half-arc with round caps, filled over a soft
@@ -1404,6 +1420,7 @@ app.addEventListener('click', (e) => {
     case 'home-track': PRESETS.track(); go('track'); break;
     case 'home-cmr': toast('The CMR score sheet comes in a later build'); break;
     case 'home-soon': toast('Outside this prototype'); break;
+    case 'debt-sel': debtSel(+id); break;
     case 'home-retry': S.ui = 'loading'; render(false); setTimeout(() => { S.ui = 'default'; render(false); }, 900); break;
     case 'home-dot': homeDot(+id); break;
     case 'sub-exit': if (stack.includes('home')) back(); else go('home'); break;
