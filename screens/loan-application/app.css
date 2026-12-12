@@ -242,9 +242,16 @@ img.logo { background: var(--colorScheme-surface); outline: 1px solid var(--colo
 .panel { background: var(--colorScheme-surfaceContainerLow); border-radius: var(--radius-panel); padding: var(--spacing-s12) var(--spacing-s16); }
 
 /* ---------- Floating nav, AI Mitra, tray, footers ---------- */
-.fnav { position: absolute; left: var(--spacing-s16); right: var(--spacing-s16); bottom: var(--spacing-s16); z-index: 5; border-radius: var(--radius-full); display: grid; grid-template-columns: repeat(4, 1fr); padding: var(--spacing-s6); }
-.fnav button { display: flex; flex-direction: column; align-items: center; gap: var(--spacing-s2); padding: var(--spacing-s6) 0; border-radius: var(--radius-full); font: var(--textTheme-labelSmall); font-weight: 500; color: var(--colorScheme-onSurfaceVariant); transition: background-color var(--motion-base) var(--motion-ease); }
-.fnav button[aria-current="page"] { background: var(--colorScheme-primaryContainer); color: var(--colorScheme-onPrimaryContainer); }
+/* One pill for the platform nav and every section nav. It sits on the device (render lifts it out of the screen), so
+   it holds still while screens slide; the selection is its own layer (.fnav__blob) so it can travel between slots. */
+.fnav { position: absolute; left: var(--spacing-s16); right: var(--spacing-s16); bottom: var(--spacing-s16); z-index: 5; border-radius: var(--radius-full); padding: var(--spacing-s6); transform-origin: 50% 100%; }
+.fnav.is-arriving, .fnav.is-arriving ~ .fnav-fade { animation: fade-in var(--motion-slow) var(--motion-ease); }
+.fnav__items { position: relative; display: grid; grid-template-columns: repeat(4, 1fr); }
+.fnav__ghost { position: absolute; inset: var(--spacing-s6); pointer-events: none; }
+.fnav__blob { position: absolute; top: var(--spacing-s6); bottom: var(--spacing-s6); left: var(--spacing-s6); width: calc((100% - 2 * var(--spacing-s6)) / 4); border-radius: var(--radius-full); background: var(--colorScheme-primaryContainer); transform: translateX(calc(var(--at) * 100%)); }
+.fnav[data-at="-1"] .fnav__blob { opacity: 0; }
+.fnav button { display: flex; flex-direction: column; align-items: center; gap: var(--spacing-s2); padding: var(--spacing-s6) 0; border-radius: var(--radius-full); font: var(--textTheme-labelSmall); font-weight: 500; color: var(--colorScheme-onSurfaceVariant); }
+.fnav button[aria-current="page"] { color: var(--colorScheme-onPrimaryContainer); }
 .device .ai-mitra { position: absolute; right: var(--spacing-s16); bottom: 96px; z-index: 5; }
 .device .ai-mitra.is-low { bottom: var(--spacing-s24); }
 .device .ai-mitra.is-foot { bottom: 100px; }
@@ -872,3 +879,23 @@ img.logo { background: var(--colorScheme-surface); outline: 1px solid var(--colo
 .rch.is-on > .icon { color: var(--colorScheme-primary); }
 .rq .btn { margin-top: var(--spacing-s24); }
 .rq .rq__skip { align-self: center; margin-top: var(--spacing-s16); }
+
+/* ---------- Loans overview (12 Dec, Playground 7 137:9669 in the new VD) ---------- */
+.lov-hero { display: flex; flex-direction: column; align-items: center; gap: var(--spacing-s4); padding: var(--spacing-s8) var(--spacing-s20) 0; text-align: center; }
+.lov-hero__lbl { font: var(--textTheme-titleMedium); font-weight: 400; color: var(--colorScheme-onSurfaceVariant); }
+.lov-hero__fig { font: var(--textTheme-displaySmall); font-weight: 300; color: var(--colorScheme-onSurface); }
+.lov-cmr { margin-top: var(--spacing-s12); display: inline-flex; align-items: center; gap: var(--spacing-s8); padding: var(--spacing-s6) var(--spacing-s12) var(--spacing-s6) var(--spacing-s8); border-radius: var(--radius-full); background: var(--colorScheme-surface); box-shadow: inset 0 0 0 1px var(--colorScheme-outlineVariant), var(--elevation-level1); font: var(--textTheme-labelLarge); font-weight: 500; color: var(--colorScheme-onSurface); }
+.lov-cmr__gauge { display: inline-flex; color: var(--appColors-success); }
+.lov-cmr > .icon:last-child { color: var(--colorScheme-onSurfaceVariant); }
+.lov .home-picks { padding-top: var(--spacing-s24); }
+.lov-sec { margin-top: var(--spacing-s40); }
+.lov .trust { margin-top: var(--spacing-s40); }
+.lov-debt { --dn-navy: var(--colorScheme-secondary); --dn-blue: var(--colorScheme-primary); --dn-tertiary: var(--colorScheme-tertiary); --dn-soft: var(--colorScheme-inversePrimary); gap: var(--spacing-s20); }
+.lov-debt__top { display: flex; align-items: center; justify-content: space-between; gap: var(--spacing-s16); }
+.lov-debt .fig--xl { font: var(--textTheme-headlineMedium); font-weight: 300; }
+.lov-donut { position: relative; width: 88px; height: 88px; flex: none; border-radius: var(--radius-full); }
+.lov-donut::after { content: ''; position: absolute; inset: 20px; border-radius: var(--radius-full); background: var(--colorScheme-surface); }
+.lov-debt__list { list-style: none; margin: 0; padding: 0; display: flex; flex-direction: column; gap: var(--spacing-s12); }
+.lov-debt__list li { display: flex; align-items: center; gap: var(--spacing-s8); font: var(--textTheme-bodyMedium); font-weight: 400; color: var(--colorScheme-onSurfaceVariant); }
+.lov-debt__list b { font: var(--textTheme-labelLarge); font-weight: 500; color: var(--colorScheme-onSurface); }
+.lov-dot { width: 8px; height: 8px; flex: none; border-radius: var(--radius-full); }

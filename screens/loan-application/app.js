@@ -126,6 +126,7 @@ function busy(el, ms, then) { // button loading state, then continue
 
 // Presenter jump links (#route) set up the state each step needs.
 const PRESETS = {
+  loans: () => { S.compare = new Set(); },
   offers: () => { S.compare = new Set(); S.need = null; },
   'your-amount': () => { S.compare = new Set(); S.need = 25e5; return ['offers', null]; },
   compare: () => { S.compare = new Set(['citi', 'sidbi']); S.picked = new Set(['citi', 'sidbi']); },
@@ -156,7 +157,7 @@ function fromHash() {
   stack.length = 0; // Finance Hub home is the root; loan steps sit under Loan offers
   if (r[0] !== 'home') stack.push('home');
   if (r[0].startsWith('sub-')) stack.push('subsidies');
-  else if (!['home', 'offers', 'subsidies'].includes(r[0])) stack.push('offers');
+  else if (!['home', 'subsidies', 'loans'].includes(r[0])) { stack.push('loans'); if (r[0] !== 'offers') stack.push('offers'); }
   if (['citi', 'kfs-doc', 'nesl'].includes(r[0])) stack.push('track');
   S.route = r[0]; S.sheet = r[1]; S.back = false; S.toast = null; render();
 }
@@ -171,9 +172,17 @@ const mitra = (cls = '') => ui.aiMitra().replace('class="ai-mitra"', `class="ai-
 const btn = (label, act, o = {}) => ui.button({ label, size: 'md', ...o, attrs: { 'data-act': act, ...(o.attrs || {}) } });
 const tag = ([label, tone]) => `<span class="tag ${tone ? `tag--${tone}` : ''}">${label}</span>`;
 const itile = (name, tone = '') => `<span class="itile ${tone ? `itile--${tone}` : ''}">${icon(name, 16)}</span>`;
-const fnav = (cur) => `<div class="fnav-fade" aria-hidden="true"></div><nav class="fnav glass-nav" aria-label="Loans">${[
-  ['overview', 'Overview', 'widget'], ['offers', 'Offers', 'banknote-2'], ['track', 'Applications', 'clipboard-list'], ['loans', 'My loans', 'wallet-money'],
-].map(([r, l, i]) => `<button type="button" data-act="nav" data-to="${r}"${r === cur ? ' aria-current="page"' : ''}>${icon(r === cur ? `${i}-bold` : i, 20)}<span>${l}</span></button>`).join('')}</nav>`;
+// Footer nav (Shreya, 12 Dec): Finance Hub sits under the platform's own footer with Finance selected; entering Loans
+// swaps the same pill to the Loans section nav (Playground 7, 137:9641 and 137:10088). Both have four slots, so the
+// pill stays put and morphs: render() lifts it out of the sliding screen and navMotion() animates the change.
+const NAVS = {
+  main: { label: 'Main', items: [['home', 'Home', 'home-angle'], ['business', 'Business', 'shop'], ['finance', 'Finance', 'case-round'], ['grow', 'Grow', 'course-up']] },
+  loans: { label: 'Loans', items: [['loans', 'Overview', 'widget'], ['offers', 'Offers', 'banknote-2'], ['track', 'Applications', 'clipboard-list'], ['mine', 'My loans', 'wallet-money']] },
+};
+const navbar = (kind, cur) => { const n = NAVS[kind]; const at = n.items.findIndex(([r]) => r === cur);
+  return `<div class="fnav-fade" aria-hidden="true"></div><nav class="fnav glass-nav" data-nav="${kind}" data-at="${at}" style="--at:${at}" aria-label="${n.label}"><span class="fnav__blob" aria-hidden="true"></span><div class="fnav__items">${n.items.map(([r, l, i]) => `<button type="button" data-act="nav" data-to="${r}"${r === cur ? ' aria-current="page"' : ''}>${icon(r === cur ? `${i}-bold` : i, 20)}<span>${l}</span></button>`).join('')}</div></nav>`; };
+const fnav = (cur) => navbar('loans', cur); // inside Loans
+const pnav = (cur) => navbar('main', cur); // platform level
 // Clouds drift one way and loop. Each starts at its Figma position (p0 of the way across), and the
 // negative delay also carries the elapsed time, so re-renders resume the drift instead of restarting it.
 const T0 = performance.now();
@@ -864,7 +873,7 @@ SHEETS.subState = () => { const cur = S.statePick || S.subState || 'Gujarat'; co
    Hand-off Figma P4g3c7eKfuXTdtQRCUhghp 46:1676 (new VD), with the interactions of the old Finance Hub prototype
    (opl-finance-hub-prototype, js/screens/home.js): a swipeable hero (Loans, Subsidies) with dots, the figure counting
    up per slide, the offer cards behind the CTA cycling, a one-time entrance, the AI Mitra nudge, and rails you can drag.
-   It's the root: Explore loans → Loan offers, Explore subsidies → Subsidies home, the nav's Overview comes back here. */
+   It's the root: Explore loans → Loans overview, Explore subsidies → Subsidies home. Its footer is the platform's. */
 const HOME_QUICK = [['round-graph', 'CMR score', 'home-cmr'], ['hand-money', 'Track loans', 'home-track'], ['bill-list', 'Debt snapshot', 'home-soon'], ['chart-2', 'View EMIs', 'home-soon']];
 const HOME_LOANS = ['citi', 'sidbi', 'bob'];
 // Hero preview cards take a light tint and a fading edge from each logo, as drawn (BoB orange, Citi blue)
@@ -898,7 +907,7 @@ SCREENS.home = () => {
       <div class="hdots" role="tablist" aria-label="Choose a slide">${slides.map((sl, k) => `<button type="button" role="tab" class="hdots__dot" data-act="home-dot" data-id="${k}" aria-selected="${k === S.homeSlide}" aria-label="${sl.key}"></button>`).join('')}</div>
       <div class="quick">${HOME_QUICK.map(([ic, l, a], i) => `<button type="button" class="quick__item" style="--i:${i}" data-act="${a}"><span class="quick__tile">${icon(ic, 24)}</span><span>${l}</span></button>`).join('')}</div>
       <div class="section home-sec">
-        <div class="sub-key__head"><h2 class="section__title">Top loan matches</h2>${ui.button({ label: `View all ${ALL.length}`, variant: 'link', iconRight: 'alt-arrow-right', className: 'btn--link-dark', attrs: { 'data-act': 'home-loans' } })}</div>
+        <div class="sub-key__head"><h2 class="section__title">Top loan matches</h2>${ui.button({ label: `View all ${ALL.length}`, variant: 'link', iconRight: 'alt-arrow-right', className: 'btn--link-dark', attrs: { 'data-act': 'to-offers' } })}</div>
       </div>
       <div class="picks home-picks">${loading ? subCardSk() + subCardSk() : HOME_LOANS.map(homeLoanCard).join('')}</div>
       <div class="home-subs">
@@ -917,7 +926,47 @@ SCREENS.home = () => {
     <header class="hdr on-sky"><div class="grow" style="min-width:0"><h1 class="hdr__title">Finance Hub</h1></div>${hbtn('bell', 'Notifications')}${help()}<button type="button" class="hdr__avatar" data-act="home-soon" aria-label="Your profile"><img src="img/home/avatar.png" alt=""></button></header>
     <div class="body on-sky">${offline()}${main}<div class="spacer-nav"></div></div>
     <div class="mitra-wrap ${Date.now() < (S.homeNudgeUntil || 0) ? 'is-nudging' : ''}"><button type="button" class="mitra-nudge" data-act="mitra" tabindex="-1"><span>Ask anything about <b>loans and subsidies</b></span></button>${mitra()}</div>
-    ${fnav('overview')}
+    ${pnav('finance')}
+  </section>`;
+};
+
+/* ---------------- Loans overview (12 Dec) ----------------
+   Playground 7, "Loans overview" 137:9669, in the new VD: the safe borrowing limit and CMR on the sky, a rail of offers
+   with See all, your applications once you've applied, your borrowing, help. Explore loans lands here; its footer is
+   the Loans nav with Overview selected. The borrowing figures add up (the frame's didn't): 32.40 + 18.12 + 9.70 + 4.70. */
+const BORROW = [['Term loans', 2, 32.4e5, 'navy'], ['Working capital loan', 1, 18.12e5, 'blue'], ['Cash credit line', 1, 9.7e5, 'tertiary'], ['Business credit cards', 3, 4.7e5, 'soft']];
+function borrowCard() {
+  const total = BORROW.reduce((a, b) => a + b[2], 0); let run = 0;
+  const stops = BORROW.map(([, , v, c]) => { const a = (run / total) * 100; run += v; return `var(--dn-${c}) ${a.toFixed(2)}% ${((run / total) * 100).toFixed(2)}%`; }).join(', ');
+  return `<section class="ccard lov-debt">
+    <div class="lov-debt__top"><div class="stack gap-4"><p class="lbl">Total outstanding</p><p class="fig--xl">${lakh(total)}</p></div><span class="lov-donut" style="background:conic-gradient(${stops})" role="img" aria-label="Split of what you owe"></span></div>
+    <ul class="lov-debt__list">${BORROW.map(([n, k, v, c]) => `<li><span class="lov-dot" style="background:var(--dn-${c})"></span><span class="grow">${n} (${k})</span><b>${lakh(v)}</b></li>`).join('')}</ul>
+    ${ui.button({ label: 'View debt profile', variant: 'secondary', size: 'md', block: true, iconRight: 'alt-arrow-right', attrs: { 'data-act': 'home-soon' } })}
+  </section>`;
+}
+SCREENS.loans = () => {
+  const limit = Math.max(...ALL.map((i) => L[i].upto)); const loading = S.ui === 'loading';
+  const apps = S.trackReady && S.ui === 'default' ? `<div class="section lov-sec">
+      <div class="sub-key__head"><h2 class="section__title">Your loan applications</h2>${ui.button({ label: 'View all 2', variant: 'link', iconRight: 'alt-arrow-right', className: 'btn--link-dark', attrs: { 'data-act': 'home-track' } })}</div>
+      ${citiCard()}</div>` : '';
+  const main = S.ui === 'error' ? errorBlock('your loans') : `
+      <div class="lov-hero">
+        <p class="lov-hero__lbl">Safe borrowing limit</p>
+        <p class="lov-hero__fig">${loading ? sk('180px', 36) : `Up to <span data-count="${limit}" data-fmt="lakh">${lakh(limit)}</span>`}</p>
+        <button type="button" class="lov-cmr" data-act="home-cmr"><span class="lov-cmr__gauge">${icon('round-graph', 16)}</span><b>CMR-2</b>${tag(['Excellent', 'success'])}${icon('alt-arrow-right', 16)}</button>
+      </div>
+      <div class="picks home-picks">${loading ? subCardSk() + subCardSk() : ALL.map(homeLoanCard).join('')}</div>
+      <div class="section">${btn(`See all ${ALL.length} loans`, 'to-offers', { block: true, iconRight: 'alt-arrow-right' })}</div>
+      ${apps}
+      <div class="section lov-sec"><h2 class="section__title">Your borrowing</h2>${borrowCard()}</div>
+      <div class="section lov-sec"><div class="home-help"><div class="home-help__txt"><h3>Need help?<br>We’re here for you</h3>${btn('Request a call', 'help', { size: 'sm', iconLeft: 'phone' })}</div><img class="home-help__art" src="img/home/help.png" alt=""></div></div>
+      ${trust()}`;
+  return `
+  <section class="screen lov ${S.back ? 'is-back' : ''}">
+    ${sky()}${status()}
+    ${hdr({ title: 'Loans', actions: hbtn('bell', 'Notifications') + help() })}
+    <div class="body on-sky">${offline()}${main}<div class="spacer-nav"></div></div>
+    ${mitra()}${fnav('loans')}
   </section>`;
 };
 
@@ -1023,7 +1072,10 @@ function render(resetTimers = true) {
   const t = S.toast ? `<div class="toast-app ${prevToast === S.toast.id ? 'is-still' : ''}" role="status">${itile('check-circle')}<span>${S.toast.text}</span>${S.toast.act ? `<button type="button" data-act="${S.toast.act}">View</button>` : ''}</div>` : '';
   const sh = S.sheet ? `<div class="sheet-scrim ${prevSheet === S.sheet || S.swap ? 'is-still' : ''}" data-act="scrim"><div class="sheet ${S.swap ? 'is-swap' : ''} ${['amount', 'proceed'].includes(S.sheet) ? 'sheet--apply' : ''}" role="dialog" aria-modal="true">${SHEETS[S.sheet]()}</div></div>` : '';
   S.swap = false;
+  const was = app.querySelector(':scope > .fnav'); // the nav that's on screen now, to morph from
+  const prevNav = was && { kind: was.dataset.nav, at: +was.dataset.at, items: was.querySelector('.fnav__items').innerHTML };
   app.innerHTML = html + t + sh;
+  liftNav(prevNav, still);
   if (swapH && !reduced) { // glide from the old step's height to the new one's
     const el = app.querySelector('.sheet'); const to = el?.offsetHeight;
     if (el && to !== swapH) {
@@ -1041,6 +1093,36 @@ function render(resetTimers = true) {
   if (S.route === 'subsidies') subAfter();
   if (S.route === 'home') homeAfter(resetTimers);
   markJump();
+}
+
+/* The footer nav lives on the device, not in the screen, so it stays still while screens slide under it. Between the
+   platform nav and the Loans nav (Shreya, 12 Dec: "the change of footer should be evident… liquid, like Apple") the
+   pill squishes like a drop, the selection stretches across to its new slot, and the old items blur out as the new
+   ones blur in. Within one nav, the selection slides with the same stretch. Under reduced motion it simply swaps. */
+function liftNav(prev, still) {
+  const scr = app.querySelector('.screen'); const nav = scr?.querySelector('.fnav'); if (!nav) return;
+  scr.after(...[scr.querySelector('.fnav-fade'), nav].filter(Boolean));
+  const at = +nav.dataset.at; const blob = nav.querySelector('.fnav__blob');
+  if (!prev) { if (!still) nav.classList.add('is-arriving'); return; }
+  if (reduced || (prev.kind === nav.dataset.nav && prev.at === at)) return;
+  const x = (i) => `translateX(${i * 100}%)`;
+  if (prev.at >= 0 && at >= 0 && prev.at !== at) { // the selection travels and stretches like a drop
+    const span = Math.min(Math.abs(at - prev.at), 3);
+    blob.animate([{ transform: `${x(prev.at)} scale(1, 1)`, easing: 'cubic-bezier(.5, 0, .7, .6)' },
+      { transform: `${x((prev.at + at) / 2)} scale(${1 + span * 0.32}, .84)`, offset: 0.42, easing: 'cubic-bezier(.2, .6, .35, 1)' },
+      { transform: `${x(at)} scale(.94, 1.06)`, offset: 0.78, easing: 'ease-out' },
+      { transform: `${x(at)} scale(1, 1)` }], { duration: 600, easing: 'linear' });
+  } else if (at >= 0) blob.animate([{ transform: `${x(at)} scale(.4)`, opacity: 0 }, { transform: `${x(at)} scale(1)`, opacity: 1 }], { duration: 360, easing: 'cubic-bezier(.2, .9, .3, 1.2)' });
+  if (prev.kind === nav.dataset.nav) return;
+  nav.animate([{ transform: 'scale(1, 1)' }, { transform: 'scale(.96, 1.08)', offset: 0.3 }, { transform: 'scale(1.02, .97)', offset: 0.62 }, { transform: 'scale(1, 1)' }],
+    { duration: 620, easing: 'ease-in-out' });
+  const ghost = document.createElement('div'); ghost.className = 'fnav__items fnav__ghost'; ghost.setAttribute('aria-hidden', 'true'); ghost.innerHTML = prev.items;
+  nav.append(ghost);
+  const out = [...ghost.children].map((b, i) => b.animate([{ opacity: 1, filter: 'blur(0)', transform: 'none' }, { opacity: 0, filter: 'blur(6px)', transform: 'translateY(-10px) scale(.78)' }],
+    { duration: 260, delay: i * 30, easing: 'cubic-bezier(.4, 0, 1, 1)', fill: 'forwards' }));
+  [...nav.querySelector('.fnav__items:not(.fnav__ghost)').children].forEach((b, i) => b.animate([{ opacity: 0, filter: 'blur(6px)', transform: 'translateY(10px) scale(.78)' }, { opacity: 1, filter: 'blur(0)', transform: 'none' }],
+    { duration: 420, delay: 160 + i * 40, easing: 'cubic-bezier(.2, .9, .3, 1.25)', fill: 'backwards' }));
+  Promise.all(out.map((a) => a.finished)).then(() => ghost.remove(), () => ghost.remove());
 }
 
 /* Subsidies micro-interactions: the hero figure counts up once per visit (from half, in Crore, so the unit never
@@ -1145,7 +1227,9 @@ app.addEventListener('click', (e) => {
   if (el.closest('.lcard') && el.matches('.lcard') && e.target.closest('button, .check, a')) return; // inner controls handle themselves
   switch (act) {
     case 'back': back(); break;
-    case 'nav': if (el.dataset.to === 'offers') go('offers'); else if (el.dataset.to === 'track') go('track'); else if (el.dataset.to === 'overview') { if (S.route !== 'home') go('home'); } else toast('My loans is outside this prototype'); break;
+    case 'nav': { const to = el.dataset.to;
+      if (['loans', 'offers', 'track'].includes(to)) { if (S.route !== to) go(to); } else if (to === 'finance') { if (S.route !== 'home') go('home'); }
+      else toast(`${el.textContent.trim()} is outside this prototype`); break; }
     case 'to-offers': S.ui = 'default'; go('offers'); break;
     case 'retry': S.ui = 'loading'; render(false); setTimeout(() => { S.ui = 'default'; S.trackReady = true; render(false); }, 900); break;
     case 'compare': e.preventDefault();
@@ -1194,7 +1278,7 @@ app.addEventListener('click', (e) => {
     case 'withdraw': S.withdrawWho = id; openSheet('withdraw'); break;
     case 'confirm-withdraw': closeSheet(() => toast('Withdraw isn’t part of this demo, so nothing changed')); break;
     case 'help': toast('Calling an OPL expert is outside this prototype'); break;
-    case 'home-loans': go('offers'); break;
+    case 'home-loans': go('loans'); break;
     case 'home-subsidies': S.subCounted = false; S.subSeen = new Set(); go('subsidies'); break;
     case 'home-loan': go('offers'); break;
     case 'home-track': PRESETS.track(); go('track'); break;
