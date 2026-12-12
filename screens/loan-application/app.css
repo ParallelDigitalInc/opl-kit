@@ -895,11 +895,11 @@ img.logo { background: var(--colorScheme-surface); outline: 1px solid var(--colo
 .lov .home-picks { padding-top: var(--spacing-s24); }
 .lov-sec { margin-top: var(--spacing-s40); }
 .lov .trust { margin-top: var(--spacing-s40); }
-.lov-debt { --dn-navy: var(--colorScheme-secondary); --dn-blue: var(--colorScheme-primary); --dn-tertiary: var(--colorScheme-tertiary); --dn-soft: var(--colorScheme-inversePrimary); gap: var(--spacing-s20); }
+.lov-debt { --dn-navy: var(--colorScheme-secondary); --dn-blue: var(--colorScheme-primary); --dn-teal: var(--palette-teal500); /* chart series: the tertiary role (#165550) blended into navy and the DS has no data-viz role yet, so this one series uses teal 500 (Shreya, 12 Dec) */ --dn-soft: var(--colorScheme-inversePrimary); gap: var(--spacing-s20); }
 .lov-debt__top { display: flex; align-items: center; justify-content: space-between; gap: var(--spacing-s16); }
 .lov-debt .fig--xl { font: var(--textTheme-headlineMedium); font-weight: 300; }
-.lov-donut { position: relative; width: 88px; height: 88px; flex: none; border-radius: var(--radius-full); }
-.lov-donut::after { content: ''; position: absolute; inset: 20px; border-radius: var(--radius-full); background: var(--colorScheme-surface); }
+.lov-donut { width: 88px; height: 88px; flex: none; overflow: visible; }
+.lov-donut path { fill: var(--c); stroke: var(--c); stroke-width: 4; stroke-linejoin: round; }
 .lov-debt__list { list-style: none; margin: 0; padding: 0; display: flex; flex-direction: column; gap: var(--spacing-s12); }
 .lov-debt__list li { display: flex; align-items: center; gap: var(--spacing-s8); font: var(--textTheme-bodyMedium); font-weight: 400; color: var(--colorScheme-onSurfaceVariant); }
 .lov-debt__list b { font: var(--textTheme-labelLarge); font-weight: 500; color: var(--colorScheme-onSurface); }

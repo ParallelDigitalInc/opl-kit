@@ -1013,12 +1013,22 @@ SCREENS.home = () => {
    Playground 7, "Loans overview" 137:9669, in the new VD: the safe borrowing limit and CMR on the sky, a rail of offers
    with See all, your applications once you've applied, your borrowing, help. Explore loans lands here; its footer is
    the Loans nav with Overview selected. The borrowing figures add up (the frame's didn't): 32.40 + 18.12 + 9.70 + 4.70. */
-const BORROW = [['Term loans', 2, 32.4e5, 'navy'], ['Working capital loan', 1, 18.12e5, 'blue'], ['Cash credit line', 1, 9.7e5, 'tertiary'], ['Business credit cards', 3, 4.7e5, 'soft']];
+const BORROW = [['Term loans', 2, 32.4e5, 'navy'], ['Working capital loan', 1, 18.12e5, 'blue'], ['Cash credit line', 1, 9.7e5, 'teal'], ['Business credit cards', 3, 4.7e5, 'soft']];
+// Donut (Shreya, 12 Dec: "make the tertiary brighter, it's blending; slight gap between with a bit of rounding"):
+// SVG sectors, 3px parallel gaps, corners rounded 2px by a same-colour 4px round-join stroke on each sector.
+function donut(parts) {
+  const total = parts.reduce((a, p) => a + p.v, 0); const R = 42, r = 28, half = 3.5; // geometry inset by the 2px rounding stroke
+  const at = (rad, deg) => { const t = ((deg - 90) * Math.PI) / 180; return `${(44 + rad * Math.cos(t)).toFixed(2)} ${(44 + rad * Math.sin(t)).toFixed(2)}`; };
+  let run = 0;
+  return `<svg class="lov-donut" viewBox="0 0 88 88" role="img" aria-label="Split of what you owe">${parts.map((p) => {
+    const a0 = (run / total) * 360; run += p.v; const a1 = (run / total) * 360;
+    const ho = (half / R) * (180 / Math.PI); const hi = (half / r) * (180 / Math.PI); const big = a1 - a0 - 2 * ho > 180 ? 1 : 0;
+    return `<path style="--c:var(--dn-${p.c})" d="M ${at(R, a0 + ho)} A ${R} ${R} 0 ${big} 1 ${at(R, a1 - ho)} L ${at(r, a1 - hi)} A ${r} ${r} 0 ${big} 0 ${at(r, a0 + hi)} Z"/>`; }).join('')}</svg>`;
+}
 function borrowCard() {
-  const total = BORROW.reduce((a, b) => a + b[2], 0); let run = 0;
-  const stops = BORROW.map(([, , v, c]) => { const a = (run / total) * 100; run += v; return `var(--dn-${c}) ${a.toFixed(2)}% ${((run / total) * 100).toFixed(2)}%`; }).join(', ');
+  const total = BORROW.reduce((a, b) => a + b[2], 0);
   return `<section class="ccard lov-debt">
-    <div class="lov-debt__top"><div class="stack gap-4"><p class="lbl">Total outstanding</p><p class="fig--xl">${lakh(total)}</p></div><span class="lov-donut" style="background:conic-gradient(${stops})" role="img" aria-label="Split of what you owe"></span></div>
+    <div class="lov-debt__top"><div class="stack gap-4"><p class="lbl">Total outstanding</p><p class="fig--xl">${lakh(total)}</p></div>${donut(BORROW.map(([, , v, c]) => ({ v, c })))}</div>
     <ul class="lov-debt__list">${BORROW.map(([n, k, v, c]) => `<li><span class="lov-dot" style="background:var(--dn-${c})"></span><span class="grow">${n} (${k})</span><b>${lakh(v)}</b></li>`).join('')}</ul>
     ${ui.button({ label: 'View debt profile', variant: 'secondary', size: 'md', block: true, iconRight: 'alt-arrow-right', attrs: { 'data-act': 'home-soon' } })}
   </section>`;
