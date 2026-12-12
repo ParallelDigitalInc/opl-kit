@@ -1026,9 +1026,10 @@ function borrowCard() {
 // CMR chip (Shreya, 12 Dec): raised off the sky; a gauge, not a ring (a ring "looks like some loader"); minimal and
 // round-edged. Referenced Credit Karma's mini score arc: one continuous half-arc with round caps, filled over a soft
 // track, beside the word that interprets it. CMR-1 to CMR-10, 1 is best: CMR-2 fills 90%. No "/10": "2/10" reads as bad.
+// "CMR can be slightly better": like CRED's "credit score 707", the label is quiet and the value leads (Stack Sans figure).
 // Like CRED, the arc and the word share the band's colour: CMR-1 to 3 success, 4 to 6 warning, 7 to 10 error.
 const cmrChip = (rank, word) => `<button type="button" class="lov-cmr lov-cmr--${rank <= 3 ? 'good' : rank <= 6 ? 'mid' : 'low'}" data-act="home-cmr" aria-label="CMR rank ${rank}, ${word}. See details">
-    <svg class="lov-cmr__meter" viewBox="0 0 24 14" aria-hidden="true"><path class="lov-cmr__trk" d="M 3 12 A 9 9 0 0 1 21 12"/><path class="lov-cmr__val" pathLength="100" style="--v:${(11 - rank) * 10}" d="M 3 12 A 9 9 0 0 1 21 12"/></svg><b>CMR-${rank}</b><span class="lov-cmr__word">${word}</span>${icon('alt-arrow-right', 16)}</button>`;
+    <svg class="lov-cmr__meter" viewBox="0 0 24 14" aria-hidden="true"><path class="lov-cmr__trk" d="M 3 12 A 9 9 0 0 1 21 12"/><path class="lov-cmr__val" pathLength="100" style="--v:${(11 - rank) * 10}" d="M 3 12 A 9 9 0 0 1 21 12"/></svg><span class="lov-cmr__lbl">CMR rank</span><b class="lov-cmr__num">${rank}</b><span class="lov-cmr__sep" aria-hidden="true"></span><span class="lov-cmr__word">${word}</span>${icon('alt-arrow-right', 16)}</button>`;
 SCREENS.loans = () => {
   const limit = Math.max(...ALL.map((i) => L[i].upto)); const loading = S.ui === 'loading';
   const apps = S.trackReady && S.ui === 'default' ? `<div class="section lov-sec">
