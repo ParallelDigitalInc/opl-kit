@@ -420,6 +420,201 @@ function drawer() {
   </aside></div>`;
 }
 
+/* ---------------- Applications (Shreya, 13 Dec: "stitch these two together") ----------------
+   Sequence and states are mobile's, unchanged: send → both KFS → accept one (the other closes) → lender verification →
+   sanction → NeSL → disbursal, or SIDBI's own platform. Layouts are the old desktop's (Figma U4qbHETO3ayJTZyUeuVmnq
+   2289:324505): a list of compact application cards (2289:326018), a loan details page per lender with a right rail
+   (2289:326976, 326788, 334520), the KFS as a document viewer with the accept on the right (2289:326311, 326575), and
+   NeSL over the page (2289:333365). In the current VD; card heads share the Top picks sky. */
+const appState = (id) => (id === 'citi' ? ctx.S.citi : ctx.S.sidbi);
+const APP_AT = { waiting: 0, kfs: 1, verifying: 2, lsp: 2, sanctioned: 3, disbursing: 4, disbursed: 5 };
+const OTHER = { citi: 'SIDBI', sidbi: 'Citi Bank' };
+const pa = (n) => `${n}<small>p.a.</small>`;
+const sky = () => '<div class="dsk-pick__sky" aria-hidden="true"><i class="dsk-hero__cloud dsk-pick__cloud--a"></i><i class="dsk-hero__cloud dsk-pick__cloud--b"></i></div>';
+const figRow = (cells) => `<div class="dsk-afigs">${cells.map(([l, v, s]) => `<div class="dsk-afig"><p class="dsk-afig__l">${l}</p><p class="dsk-afig__v">${v}</p>${s ? `<p class="dsk-afig__s">${s}</p>` : ''}</div>`).join('')}</div>`;
+const infoRows = (items) => `<ul class="dsk-notes">${items.map(([i, t, tone]) => `<li class="${tone || ''}"><span class="dsk-notes__i">${ic(i)}</span><span>${t}</span></li>`).join('')}</ul>`;
+// The figures an application shows at each stage (mobile's card and detail figures)
+function appFigs(id) {
+  const { OFFER, S } = ctx; const O = OFFER[id]; const st = appState(id);
+  if (st === 'waiting') return [['Applied for', ctx.lakh(ctx.want(id, S.asked))], ['Interest', pa(`${O.rate.toFixed(2)}%`)], ['Tenure', `${O.months}<small>months</small>`]];
+  const emi = ['Monthly EMI', `${ctx.inr(O.emi)}<small>/ month</small>`];
+  if (st === 'sanctioned') return [['Sanctioned', ctx.lakh(O.amount)], ['Interest', pa(`${O.rate.toFixed(2)}%`)], ['APR', `${O.apr}%`], emi];
+  if (st === 'disbursing' || st === 'disbursed') return [['Final loan amount', ctx.inr(O.net)], ['Interest', pa(`${O.rate.toFixed(2)}%`)], ['APR', `${O.apr}%`], emi];
+  return [['Offer', ctx.lakh(O.amount)], ['Interest', pa(`${O.rate.toFixed(2)}%`)], ['APR', `${O.apr}%`], emi];
+}
+const appTag = (id) => ({ waiting: ['Sending', 'info'], kfs: ['Accept by 13 Dec', 'warning'], verifying: ['In verification', 'info'], lsp: ['In verification', 'info'], sanctioned: ['Sign by 13 Dec', 'warning'], disbursing: ['Disbursal in progress', 'info'], disbursed: ['Disbursed', 'success'], closed: ['Closed', ''] }[appState(id)]);
+// Three key steps on the card (mobile's kstep: Accept KFS → Lender verification → Sign sanction letter)
+function keySteps(id) {
+  const { STAGES } = ctx; const st = appState(id); const at = APP_AT[st] ?? 0;
+  const sub = (k, s) => (s === 'done' ? { 1: 'Accepted on 11 Dec', 2: 'Completed on 11 Dec', 3: 'Signed on NeSL, 11 Dec' }[k] : s === 'now' ? { 1: 'Accept by 13 Dec', 2: 'About 5 to 7 working days', 3: 'Sign by 13 Dec' }[k] : { 1: 'Read the offer and its KFS', 2: 'A call or a visit to your unit', 3: 'On NeSL, about 5 minutes' }[k]);
+  return `<ol class="dsk-ksteps" aria-label="Progress">${[1, 2, 3].map((k) => { const s = k < at ? 'done' : k === at ? 'now' : 'todo';
+    return `<li class="dsk-kstep is-${s}" ${s === 'now' ? 'aria-current="step"' : ''}><span class="dsk-kstep__node">${ic(s === 'done' ? 'check-circle-bold' : STAGES[k].icon)}</span><span class="dsk-kstep__line" aria-hidden="true"></span><span class="dsk-kstep__t">${s === 'done' ? STAGES[k].done : STAGES[k].label}</span><span class="dsk-kstep__s">${sub(k, s)}</span></li>`; }).join('')}</ol>`;
+}
+function sendBlock(id) {
+  const { S, L } = ctx; const nm = L[id].name; const i = Math.min(S.sending, 3);
+  const line = [`Creating your application`, `Sharing your details with ${nm}`, `${nm} is checking your profile`, `${nm} is preparing your offer and KFS`][i];
+  return `<div class="send dsk-send" data-send="${id}" role="status"><p class="send__t">${line}</p><div class="send__bar" aria-hidden="true">${Array.from({ length: 4 }, (_, k) => `<i class="${k < i ? 'is-done' : k === i ? 'is-now' : ''}"></i>`).join('')}</div><p class="send__s">Usually under a minute</p></div>`;
+}
+function appCard(id) {
+  const { S, L } = ctx; const st = appState(id); const l = L[id];
+  if (st === 'closed') return `<article class="dsk-app is-closed"><div class="dsk-app__head">${ctx.logo(id, 'md')}<div class="dsk-app__who"><p class="dsk-app__name">${l.name}</p><p class="dsk-app__sub">Closed on 11 Dec, when you accepted ${OTHER[id]}’s KFS</p></div>${ctx.tag(appTag(id))}</div></article>`;
+  const sending = st === 'waiting' && S.sending < 4;
+  const cta = st === 'kfs' ? ctx.ui.button({ label: 'Review KFS', variant: 'primary', size: 'md', iconRight: 'alt-arrow-right', attrs: { 'data-act': `open-${id}` } })
+    : st === 'sanctioned' ? ctx.ui.button({ label: 'Sign sanction letter', variant: 'primary', size: 'md', iconRight: 'alt-arrow-right', attrs: { 'data-act': `open-${id}` } })
+      : ctx.ui.button({ label: 'View details', variant: 'outline', size: 'md', iconRight: 'alt-arrow-right', attrs: { 'data-act': `open-${id}` } });
+  return `<article class="dsk-app">
+    <div class="dsk-app__head">${sky()}${ctx.logo(id, 'md')}<div class="dsk-app__who"><p class="dsk-app__name">${l.name}</p><p class="dsk-app__sub">${l.type}</p></div>${ctx.tag(appTag(id))}</div>
+    <div class="dsk-app__body"><div class="dsk-app__row">${figRow(appFigs(id))}${sending ? '' : cta}</div>${sending ? sendBlock(id) : keySteps(id)}</div>
+  </article>`;
+}
+const skApp = () => `<div class="dsk-app is-sk"><div class="dsk-app__head">${ctx.sk('40px', 40, 'sk--c')}<div class="dsk-app__who">${ctx.sk('30%', 16)}${ctx.sk('20%', 12)}</div></div><div class="dsk-app__body">${ctx.sk('60%', 40)}${ctx.sk('100%', 48)}</div></div>`;
+const stateBlock = (iconName, t, s, action = '') => `<div class="dsk-state">${ic(iconName, 24)}<p class="dsk-state__t">${t}</p><p class="dsk-state__s">${s}</p>${action}</div>`;
+D.track = () => {
+  const { S } = ctx; const ui = S.ui;
+  const order = ['citi', 'sidbi'].sort((a, b) => (appState(a) === 'closed') - (appState(b) === 'closed'));
+  const open = order.some((id) => appState(id) === 'kfs');
+  let content;
+  if (ui === 'error') content = stateBlock('danger-circle', 'Couldn’t load your applications', 'Check your connection and try again. Your applications are safe.', ctx.ui.button({ label: 'Try again', variant: 'outline', size: 'md', attrs: { 'data-act': 'retry' } }));
+  else if (ui === 'empty') content = stateBlock('document-text', 'No applications yet', 'Compare offers from up to 3 lenders and apply in one go.', ctx.ui.button({ label: 'See loan offers', variant: 'primary', size: 'md', iconRight: 'arrow-right', attrs: { 'data-act': 'to-offers' } }));
+  else if (ui === 'loading' || !S.trackReady) content = skApp() + skApp();
+  else content = order.map(appCard).join('') + (open || order.every((id) => appState(id) === 'waiting') ? infoRows([['info-circle', 'You can accept the KFS of only one lender this month. When you accept one, your other applications close.']]) : '');
+  const n = ui === 'empty' ? 0 : 2;
+  return page('track', `<section class="dsk-sec" aria-labelledby="dsk-apps-t">
+      <div class="dsk-sec__head"><h2 class="dsk-sec__title" id="dsk-apps-t">Your applications${n ? `<span class="dsk-cmp__count">${n}</span>` : ''}</h2>
+        <div class="dsk-cmp__tools">${ctx.ui.toggle({ label: 'WhatsApp updates', checked: true, attrs: { 'data-act': 'wa' } })}</div></div>
+      <div class="dsk-apps">${content}</div>
+    </section>`);
+};
+
+/* Loan details (2289:326976 / 326788 / 334520): main column + right rail */
+const crumbs = (items) => `<nav class="dsk-crumbs" aria-label="Breadcrumb">${items.map(([label, attrs], i) => (i === items.length - 1 ? `<span aria-current="page">${label}</span>` : `<button type="button" ${attrs}>${label}</button>${ic('alt-arrow-right')}`)).join('')}</nav>`;
+function vTimeline(id) {
+  const { STAGES, DONE_SUB } = ctx; const st = appState(id); const at = APP_AT[st] ?? 0;
+  const now = { waiting: 'Usually under a minute', kfs: 'Accept by 13 Dec', verifying: 'In progress · about 5 to 7 working days', lsp: 'In progress on SIDBI’s platform · about 5 to 7 working days', sanctioned: 'Sign on NeSL by 13 Dec', disbursing: 'Expected by 16 Dec' }[st] || '';
+  return `<ol class="dsk-tl">${STAGES.map((s, i) => { const k = i < at ? 'done' : i === at ? 'now' : 'todo';
+    const sub = k === 'done' ? (i === 0 ? '9 Dec, 11:40 am' : DONE_SUB[i]) : k === 'now' ? now : '';
+    return `<li class="dsk-tl__row is-${k}" ${k === 'now' ? 'aria-current="step"' : ''}><span class="dsk-tl__node">${ic(k === 'done' ? 'check-circle-bold' : s.icon)}</span><div><p class="dsk-tl__t">${k === 'done' ? s.done : s.label}</p>${sub ? `<p class="dsk-tl__s">${sub}</p>` : ''}</div></li>`; }).join('')}</ol>`;
+}
+function repayCard(id) {
+  const O = ctx.OFFER[id];
+  return `<section class="dsk-card dsk-repay"><p class="dsk-repay__l">Total repayment amount</p><p class="dsk-repay__v">${ctx.inr(O.repay)}</p>
+    <div class="dsk-repay__bar" aria-hidden="true"><span class="is-loan" style="flex:${O.net}"></span><span class="is-int" style="flex:${O.interest}"></span><span class="is-fee" style="flex:${O.fee * 3}"></span></div>
+    <dl class="dsk-repay__legend">${[['is-loan', 'Final loan amount', O.net], ['is-int', 'Interest', O.interest], ['is-fee', 'Processing fee', O.fee]].map(([c, k, v]) => `<div><dt><i class="${c}"></i>${k}</dt><dd>${ctx.inr(v)}</dd></div>`).join('')}</dl></section>`;
+}
+const railCard = (title, body) => `<section class="dsk-card dsk-rail__card"><h3 class="dsk-rail__t">${title}</h3>${body}</section>`;
+const railRow = (iconName, label, act) => `<div class="dsk-rail__row"><span class="dsk-rail__i">${ic(iconName)}</span><span class="dsk-rail__v">${label}</span>${act || ''}</div>`;
+const copyBtn = (what) => `<button type="button" class="dsk-rail__copy" data-act="copy" data-what="${what}" aria-label="Copy ${what.toLowerCase()}">${ic('copy')}</button>`;
+D.citi = () => appPage('citi');
+D.sidbi = () => appPage('sidbi');
+function appPage(id) {
+  const { S, L, CITI, OFFER, DOCS } = ctx; const st = appState(id); const nm = L[id].name; const O = OFFER[id];
+  const back = crumbs([['Loans', 'data-act="nav" data-to="loans"'], ['Applications', 'data-dact="to-track"'], [`Loan details · ${nm}`]]);
+  const headCard = `<section class="dsk-card dsk-dhead"><div class="dsk-dhead__band">${sky()}${ctx.logo(id)}<div class="dsk-app__who"><h2 class="dsk-dhead__name">${nm}</h2><p class="dsk-app__sub">${L[id].type}</p></div><p class="dsk-dhead__id">Application ID <b>${DOCS[id].no}</b></p></div>${st === 'closed' ? '' : figRow(appFigs(id))}</section>`;
+  let main;
+  if (st === 'closed') {
+    main = `<section class="dsk-card dsk-stagecard"><div class="dsk-stagecard__head"><h3 class="dsk-stagecard__t">Application closed</h3>${ctx.tag(['Closed on 11 Dec', ''])}</div>${infoRows([['info-circle', `You accepted ${OTHER[id]}’s KFS, so this application closed. You can apply to ${nm} again next month.`]])}</section>`;
+  } else {
+    const c = id === 'citi' ? CITI[st] : { waiting: { title: 'SIDBI is preparing your offer' }, kfs: { title: 'Your offer is ready' }, lsp: { title: 'SIDBI is verifying your application' } }[st];
+    const cta = st === 'kfs' ? ctx.ui.button({ label: 'Review KFS', variant: 'primary', size: 'md', iconRight: 'alt-arrow-right', attrs: { 'data-act': 'open-doc', 'data-id': id } })
+      : st === 'sanctioned' ? ctx.ui.button({ label: 'Sign sanction letter', variant: 'primary', size: 'md', iconRight: 'alt-arrow-right', attrs: { 'data-act': 'sanction-sheet' } })
+        : st === 'disbursed' ? ctx.ui.button({ label: 'Go to my loan', variant: 'primary', size: 'md', iconRight: 'alt-arrow-right', attrs: { 'data-act': 'home-soon' } }) : '';
+    const expect = {
+      waiting: ['What to expect', [['clock-circle', `${nm} runs a credit check and sends its offer with the KFS, usually in under a minute.`], ['info-circle', 'You can accept the KFS of only one lender this month. Your other applications close when you do.']]],
+      kfs: ['Before you accept', [['danger-circle', 'Accept the KFS by 13 Dec 2026.', 'is-warn'], ['info-circle', `You can accept the KFS of only one lender this month. Your ${OTHER[id]} application closes when you accept this one.`]]],
+      verifying: ['What to expect', [['phone', `${nm} will call you on •••• 6789.`], ['map-point', 'They may visit your unit on Ring Road, Surat.']]],
+      lsp: ['What to expect', [['info-circle', 'You continued on SIDBI’s Udyam Credit Line platform today, 6:01 pm.'], ['phone', 'SIDBI will call you on •••• 6789.'], ['map-point', 'They may visit your unit on Ring Road, Surat.']]],
+      sanctioned: ['Before you sign', [['check-circle', 'Same terms as your KFS. Nothing has changed since you accepted it.', 'is-ok'], ['danger-circle', 'Sign the sanction letter on NeSL by 13 Dec 2026 to get the money.', 'is-warn']]],
+      disbursing: ['What to expect', [['clock-circle', `Expected in your account •••• 4521 by 16 Dec.`], ['info-circle', `${nm} may call to confirm a few details before it sends the money.`]]],
+      disbursed: ['Done', [['check-circle', `${ctx.inr(O.net)} reached your account •••• 4521 on 11 Dec. Your first EMI is on 5 Jan 2027.`, 'is-ok']]],
+    }[st];
+    main = `<section class="dsk-card dsk-stagecard"><div class="dsk-stagecard__head"><h3 class="dsk-stagecard__t">${c.title}</h3>${cta}</div>
+      ${st === 'waiting' && S.sending < 4 ? sendBlock(id) : ''}${vTimeline(id)}
+      <div class="dsk-stagecard__foot"><p class="dsk-stagecard__k">${expect[0]}</p>${infoRows(expect[1])}${st === 'lsp' ? ctx.ui.button({ label: 'Show 4 earlier updates', variant: 'link', attrs: { 'data-act': 'updates' } }) : ''}</div></section>
+      ${st === 'sanctioned' ? `<section class="dsk-card"><h3 class="dsk-rail__t">Sanction letter</h3><dl class="dsk-akv">${[['Sanction letter no.', 'SL/SRT/2026/1187'], ['Sanction date', '11 Dec 2026'], ['Security', 'Collateral-free · CGTMSE cover'], ['Upfront deduction', `${ctx.inr(O.fee)} · fee incl. GST`], ['Net amount to your account', ctx.inr(O.net)], ['Money in', '3 to 4 working days after signing']].map(([k, v]) => `<div><dt>${k}</dt><dd>${v}</dd></div>`).join('')}</dl></section>` : ''}
+      ${['kfs', 'verifying', 'sanctioned', 'disbursing', 'disbursed'].includes(st) ? repayCard(id) : ''}`;
+  }
+  const docs = ['verifying', 'lsp', 'sanctioned', 'disbursing', 'disbursed'].includes(st)
+    ? railCard('Documents', ['sanctioned', 'verifying', 'lsp'].includes(st) ? `<button type="button" class="dsk-rail__doc" data-dact="kfs-ro" data-id="${id}">${ic('document-text')}<span>Accepted KFS</span>${ic('alt-arrow-right')}</button>`
+      : `<button type="button" class="dsk-rail__doc" data-act="noop">${ic('document-text')}<span>Signed sanction letter</span>${ic('alt-arrow-right')}</button><button type="button" class="dsk-rail__doc" data-dact="kfs-ro" data-id="${id}">${ic('document-text')}<span>Key Fact Statement</span>${ic('alt-arrow-right')}</button>`) : '';
+  const keep = ['verifying', 'lsp'].includes(st) ? railCard('Keep these documents ready', ['Latest stock statement', 'Partner KYC (Aadhaar, PAN)', 'Factory rent agreement'].map((d) => railRow('document-text', d)).join('')) : '';
+  const rail = `<aside class="dsk-rail">
+      ${st === 'closed' ? '' : railCard('Branch details', railRow('phone', '0261 2345 678', copyBtn('Phone number')) + railRow('letter', `ringroad.surat@${id}.example`, copyBtn('Email')))}
+      ${keep}${docs}
+      ${st === 'closed' ? '' : `<section class="dsk-card dsk-rail__card dsk-rail__wa">${ctx.ui.toggle({ label: 'Get WhatsApp updates', checked: true, attrs: { 'data-act': 'wa' } })}</section>`}
+      ${(APP_AT[st] ?? 9) < 4 ? `<button type="button" class="dsk-rail__withdraw" data-act="withdraw" data-id="${id}">Withdraw application</button>` : ''}
+    </aside>`;
+  return page(id, `<div class="dsk-detail">${back}<div class="dsk-detail__grid"><div class="dsk-detail__main">${headCard}${main}</div>${rail}</div></div>`, { title: '' }) + neslOverlay();
+}
+// NeSL over the page (2289:333365): handoff and confirm are the same modal's first and last moments; the four portal steps
+// are the old desktop's NeSL screens.
+function neslOverlay() {
+  const r = ctx.S.route; if (!['nesl', 'nesl-handoff', 'confirming'].includes(r)) return '';
+  const step = Math.min(ctx.S.nesl || 0, 3);
+  const inner = r === 'nesl-handoff'
+    ? `<div class="dsk-portal__wait">${ic('lock-keyhole-minimalistic', 24)}<p class="dsk-portal__t">Taking you to NeSL</p><p class="dsk-portal__s">You’ll sign on NeSL’s secure site, then come back here. We never ask for your OTP.</p></div>`
+    : r === 'confirming'
+      ? `<div class="dsk-portal__wait">${ic('pen-2', 24)}<p class="dsk-portal__t">Confirming your signature</p><p class="dsk-portal__s">Checking with NeSL. This takes a few seconds. Don’t close this tab.</p></div>`
+      : `<button type="button" class="dsk-portal__shot" data-dact="nesl-step" aria-label="Continue on NeSL (prototype), step ${step + 1} of 4"><img src="img/desktop/nesl-${step + 1}.jpg" alt="NeSL portal, step ${step + 1} of 4" width="1054" height="515"></button><p class="dsk-portal__hint">NeSL portal · click to continue (${step + 1}/4)</p>`;
+  return `<div class="dsk-portal-scrim"><div class="dsk-portal" role="dialog" aria-modal="true" aria-label="NeSL signing">${inner}</div></div>`;
+}
+D['nesl-handoff'] = () => appPage('citi');
+D.nesl = () => appPage('citi');
+D.confirming = () => appPage('citi');
+
+/* KFS (2289:326311 / 326575): the document in a viewer on the left (file bar, page progress, four pages, page counter),
+   the offer and the accept on the right. Mobile's rule holds: read to the last page to accept; read-only once accepted. */
+D['kfs-doc'] = () => {
+  const { S, L, OFFER, DOCS } = ctx; const d = S.docFor || 'citi'; const O = OFFER[d]; const nm = L[d].name;
+  const ro = appState(d) !== 'kfs';
+  const top = `${crumbs([['Loans', 'data-act="nav" data-to="loans"'], ['Applications', 'data-dact="to-track"'], [`Loan details · ${nm}`, `data-act="open-${d}"`], ['Key Fact Statement']])}
+    <div class="dsk-kfs__head"><button type="button" class="dsk-kfs__back" data-act="open-${d}" aria-label="Back to ${nm} loan details">${ic('arrow-left', 20)}</button><h2 class="dsk-kfs__title">${nm} Key Fact Statement</h2>
+      ${ctx.ui.button({ label: 'Download PDF', variant: 'outline', size: 'sm', iconRight: 'download-minimalistic', attrs: { 'data-act': 'noop' } })}</div>
+    ${ro ? '' : `<div class="dsk-steps"><span class="dsk-steps__s is-now">${ic('document-text')}Step 1 · Accept KFS</span><span class="dsk-steps__s">${ic('pen-2')}Step 2 · Sign sanction letter on NeSL</span></div>`}`;
+  if (!S.kfsReady && !ro) return page('kfs-doc', `<div class="dsk-detail">${top}${stateBlock('document-text', 'Getting your KFS', `Fetching it from ${nm}. This can take a few seconds.`)}</div>`, { title: '' });
+  const tbl = (r) => `<table class="dsk-doc__tbl">${r.map((x, i) => `<tr><td>${i + 1}</td><td>${x[0]}</td><td>${x[1]}</td></tr>`).join('')}</table>`;
+  const sched = (a, b) => `<table class="dsk-doc__tbl is-num"><tr><th>#</th><th>EMI</th><th>Principal</th><th>Interest</th><th>Balance</th></tr>${ctx.schedule(a, b, O).map((r) => `<tr>${r.map((x) => `<td>${x}</td>`).join('')}</tr>`).join('')}</table>`;
+  const pg = (n, inner) => `<div class="dsk-doc__page" data-page="${n}"><div class="dsk-doc__phead"><span>${ctx.logo(d, 'sm')}${DOCS[d].entity}</span><span>Page ${n} of 4</span></div>${inner}</div>`;
+  const docHtml = `<div class="dsk-pdf"><div class="dsk-pdf__bar"><span>${nm.replace(/ /g, '_')}_KFS_${DOCS[d].no}.pdf</span><span id="dsk-pdf-pg">Page 1 of 4</span><i class="dsk-pdf__prog" id="dsk-pdf-prog" style="width:${ro || S.kfsRead ? 100 : 25}%"></i></div>
+    <div class="dsk-pdf__body" id="dsk-pdf">
+      ${pg(1, `<h3>Key Fact Statement</h3><p class="dsk-doc__meta">Loan no. ${DOCS[d].no} · Issued 11 Dec 2026 · Valid till 13 Dec 2026</p><h4>Part 1 · Interest rate and fees/charges</h4>${tbl(ctx.kfsRows(d))}<p class="dsk-doc__fine">APR is the yearly cost of credit to the borrower, including the interest rate and all fees and charges.</p>`)}
+      ${pg(2, `<h4>Annex A · Repayment schedule (months 1 to 18)</h4>${sched(1, 18)}`)}
+      ${pg(3, `<h4>Annex A · Repayment schedule (months 19 to 36)</h4>${sched(19, 36)}`)}
+      ${pg(4, `<h4>Part 2 · Other qualitative information</h4>${tbl(ctx.kfsPart2(d))}<div class="dsk-doc__ack"><h4>Borrower acknowledgement</h4><p>I confirm that I have read and understood this Key Fact Statement, and that its contents were explained to me in a language I understand.</p></div>`)}
+      <p class="dsk-pdf__end">End of Key Fact Statement</p></div><span class="dsk-pdf__count" id="dsk-pdf-count">1 / 4</span></div>`;
+  const side = `<aside class="dsk-rail">
+      <section class="dsk-card dsk-kfsum"><div class="dsk-kfsum__apr">${sky()}<p class="dsk-kfsum__l">APR</p><p class="dsk-kfsum__v">${O.apr}%</p></div>
+        <div class="dsk-kfsum__grid">${[['Loan amount', ctx.inr(O.amount)], ['Tenure', `${O.months}<small>months</small>`], ['Interest rate', pa(`${O.rate}%`)], ['Monthly EMI', ctx.inr(O.emi)]].map(([k, v]) => `<div><p class="dsk-afig__l">${k}</p><p class="dsk-kfsum__fig">${v}</p></div>`).join('')}</div></section>
+      ${repayCard(d).replace('Total repayment amount', 'You repay')}
+      <div class="dsk-kfs__tags">${['Floating rate', 'No collateral', '3-day cooling-off'].map((t) => ctx.tag([t, ''])).join('')}</div>
+      ${ro ? `<p class="dsk-kfs__done">${ic('check-circle')}<span>You accepted this KFS on 11 Dec</span></p>`
+    : `<section class="dsk-card dsk-consent">${ctx.ui.check({ label: 'I have read and understood the Key Fact Statement', checked: !!S.kfsAgree, disabled: !S.kfsRead, attrs: { 'data-dact': 'kfs-agree', id: 'dsk-kfs-agree' } })}
+        ${ctx.ui.button({ label: 'Accept KFS', variant: 'primary', size: 'md', block: true, iconRight: 'alt-arrow-right', disabled: !S.kfsAgree, attrs: { 'data-act': 'accept-kfs' } })}
+        <p class="dsk-consent__gate" id="dsk-kfs-gate" ${S.kfsRead ? 'hidden' : ''}>Read to the last page to accept</p></section>`}
+    </aside>`;
+  return page('kfs-doc', `<div class="dsk-detail">${top}<div class="dsk-detail__grid">${docHtml}${side}</div></div>`, { title: '' });
+};
+// Reading the KFS: page counter and progress follow the scroll; the last page unlocks the accept in place (no re-render).
+function mountPdf() {
+  const b = ctx.app.querySelector('#dsk-pdf'); if (!b) return;
+  if (ctx.S.dPdfTop) { b.scrollTop = ctx.S.dPdfTop; ctx.S.dPdfTop = 0; }
+  const pages = [...b.querySelectorAll('.dsk-doc__page')];
+  const onScroll = () => {
+    const mid = b.scrollTop + b.clientHeight / 3; let n = 1;
+    pages.forEach((p, i) => { if (p.offsetTop <= mid) n = i + 1; });
+    const end = b.scrollTop + b.clientHeight >= b.scrollHeight - 24;
+    if (end) n = 4;
+    ctx.app.querySelector('#dsk-pdf-pg').textContent = `Page ${n} of 4`; ctx.app.querySelector('#dsk-pdf-count').textContent = `${n} / 4`;
+    const prog = ctx.app.querySelector('#dsk-pdf-prog'); const pct = Math.max(25, Math.round(((b.scrollTop + b.clientHeight) / b.scrollHeight) * 100));
+    if (!ctx.S.kfsRead) prog.style.width = `${pct}%`;
+    if (end && !ctx.S.kfsRead && appState(ctx.S.docFor || 'citi') === 'kfs') {
+      ctx.S.kfsRead = true; prog.style.width = '100%';
+      const box = ctx.app.querySelector('#dsk-kfs-agree'); if (box) { box.disabled = false; box.closest('.check')?.classList.remove('is-disabled'); }
+      ctx.app.querySelector('#dsk-kfs-gate')?.setAttribute('hidden', '');
+    }
+  };
+  b.addEventListener('scroll', onScroll, { passive: true }); onScroll();
+}
+
 /* ---------------- Desktop dialog (from a mobile sheet) ---------------- */
 function dialog(id) {
   let html;
@@ -550,6 +745,10 @@ function onClick(e) {
   if (!el) { if (S.dpop && !e.target.closest('.dsk-pop')) { S.dpop = null; ctx.render(false); } return; }
   const act = el.dataset.dact; const id = el.dataset.id;
   if (act === 'pal-open') { palOpen(); return; }
+  if (act === 'kfs-agree') { e.preventDefault(); if (S.kfsRead) { S.kfsAgree = !S.kfsAgree; S.dPdfTop = ctx.app.querySelector('#dsk-pdf')?.scrollTop || 0; ctx.render(false); } return; }
+  if (act === 'kfs-ro') { S.docFor = id; ctx.go('kfs-doc'); return; }
+  if (act === 'to-track') { ctx.go('track'); return; }
+  if (act === 'nesl-step') { if ((S.nesl || 0) < 3) { S.nesl = (S.nesl || 0) + 1; ctx.render(false); } else ctx.go('confirming', { replace: true }); return; }
   if (act === 'cmp-need') { if (S.sheet === 'amount') { S.amtFor = 'compare'; ctx.render(false); } return; } // the shared 'need' opened the amount sheet for Offers; on Compare its button reads Compare loans and lands back here
   if (act === 'cmp-remove') { S.compare.delete(id); S.picked.delete(id); ctx.render(false); return; }
   if (act === 'cmp-add') { if (S.compare.size < 3) { S.compare.add(id); S.picked.add(id); } ctx.render(false); return; }
@@ -624,6 +823,7 @@ export function mount(c) {
     overlay: (id) => dialog(id),
     after: () => {
       focusModal();
+      if (ctx.S.route === 'kfs-doc') mountPdf();
       if (!OVERVIEW.includes(ctx.S.route)) ctx.S.dskGauge = false; // the sweep replays on the next visit to Overview
       else { mountGauge(); mountTrend(); }
       ctx.app.querySelector('.dsk-pop')?.querySelector('button, input')?.focus({ preventScroll: true });

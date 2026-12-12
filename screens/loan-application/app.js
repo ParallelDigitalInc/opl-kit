@@ -1740,5 +1740,5 @@ mountStates([
 setNudge(nudgeOpt);
 if (VIEW === 'desktop') desk = (await import(`./desktop.js${/[?&]h=full/.test(location.search) ? `?v=${Date.now()}` : ''}`)).mount( // review shots (&h=full) always load it fresh
   { app, S, L, PICKS, ALL, OFFER, CITI, STAGES, SCREENS, SHEETS, PRESETS, inr, lakh, ui, icon,
-  go, render, toast, offerCard, compareTray, logo, tag, sk, offline, STATES, CENTRAL });
+  go, render, toast, offerCard, compareTray, logo, tag, sk, offline, STATES, CENTRAL, DOCS, kfsRows, kfsPart2, schedule, DONE_SUB, want });
 if (location.hash.slice(1) && PRESETS[location.hash.slice(1)]) fromHash(); else render();
