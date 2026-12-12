@@ -1073,15 +1073,11 @@ function borrowCard() {
     ${debtAsk()}
   </section>`;
 }
-// AI Mitra inside the card: the one question this data raises, answered in place (Shreya, 12 Dec: the earlier design's
-// "AI Mitra integration"). Opens without re-rendering, so the donut doesn't replay.
+// AI Mitra inside the card: the one question this data raises (Shreya, 12 Dec: the earlier design's "AI Mitra
+// integration"). It hands the question to AI Mitra; it doesn't answer in place.
 function debtAsk() {
-  const on = !!S.debtAsk; const free = lakhL(BORROW[FREE][2]);
-  return `<div class="lov-ask ${on ? 'is-open' : ''}">
-    <button type="button" class="lov-ask__q" data-act="debt-ask" aria-expanded="${on}" aria-controls="lov-ask-a"><span class="lov-ask__mark"><img src="../../assets/img/ai-mitra.svg" width="18" height="18" alt=""></span><span class="grow">Should I draw my free ${free}?</span>${icon('alt-arrow-down', 20)}</button>
-    <div class="lov-ask__a" id="lov-ask-a" ${on ? '' : 'hidden'}><p>Only if you need it now. Unused, it costs nothing. Drawing all of it adds about ₹15,000 a month in interest at 10% a year.</p>
-      ${ui.button({ label: 'Ask AI Mitra more', variant: 'link', iconRight: 'alt-arrow-right', className: 'btn--link-dark', attrs: { 'data-act': 'mitra' } })}</div>
-  </div>`;
+  const q = `Should I draw my free ${lakhL(BORROW[FREE][2])}?`;
+  return `<button type="button" class="lov-ask" data-act="mitra" aria-label="Ask AI Mitra: ${q}"><img class="lov-ask__mark" src="../../assets/img/ai-mitra.svg" width="24" height="24" alt=""><span class="grow">${q}</span>${icon('alt-arrow-right', 20)}</button>`;
 }
 function debtSel(k) { // update in place so the sweep doesn't replay and the swap can animate
   S.debtSel = S.debtSel === k ? null : k; const card = app.querySelector('.lov-debt'); if (!card) return;
@@ -1469,7 +1465,6 @@ app.addEventListener('click', (e) => {
     case 'home-cmr': toast('The CMR score sheet comes in a later build'); break;
     case 'home-soon': toast('Outside this prototype'); break;
     case 'debt-sel': debtSel(+id); break;
-    case 'debt-ask': { S.debtAsk = !S.debtAsk; const w = app.querySelector('.lov-ask'); if (w) { w.classList.toggle('is-open', S.debtAsk); w.querySelector('.lov-ask__q').setAttribute('aria-expanded', String(S.debtAsk)); w.querySelector('.lov-ask__a').hidden = !S.debtAsk; } break; }
     case 'home-retry': S.ui = 'loading'; render(false); setTimeout(() => { S.ui = 'default'; render(false); }, 900); break;
     case 'home-dot': homeDot(+id); break;
     case 'sub-exit': if (stack.includes('home')) back(); else go('home'); break;
