@@ -47,7 +47,8 @@ body { background: var(--colorScheme-surfaceContainer); }
 .body::-webkit-scrollbar { display: none; }
 .section { display: flex; flex-direction: column; gap: var(--spacing-s16); padding: 0 var(--spacing-s20); }
 .section + .section { margin-top: var(--spacing-s24); }
-.section__title { font: var(--textTheme-headlineSmall); font-weight: 300; color: var(--colorScheme-onSurface); padding: 0 var(--spacing-s20); }
+/* Section and card titles: titleLarge 16/22 Light everywhere (Shreya, 12 Dec: "still quite huge… yes, everywhere") */
+.section__title { font: var(--textTheme-titleLarge); font-weight: 300; color: var(--colorScheme-onSurface); padding: 0 var(--spacing-s20); }
 .section .section__title { padding: 0; }
 .section__title--page { margin-top: var(--spacing-s24); }
 .section--after-picks { margin-top: var(--spacing-s16); }
@@ -174,7 +175,7 @@ img.logo { background: var(--colorScheme-surface); outline: 1px solid var(--colo
 
 /* ---------- Detail: status card + timeline (Figma "Status") ---------- */
 .ccard { background: var(--colorScheme-surface); border-radius: var(--radius-card); box-shadow: inset 0 0 0 1px var(--colorScheme-outlineVariant), var(--elevation-level1); padding: var(--spacing-s24) var(--spacing-s20) var(--spacing-s20); display: flex; flex-direction: column; gap: var(--spacing-s24); }
-.ccard__title { font: var(--textTheme-headlineSmall); font-weight: 300; color: var(--colorScheme-onSurface); }
+.ccard__title { font: var(--textTheme-titleLarge); font-weight: 300; color: var(--colorScheme-onSurface); }
 .ccard__head { display: flex; flex-direction: column; gap: var(--spacing-s6); }
 .tl { display: flex; flex-direction: column; }
 .tl__row { display: grid; grid-template-columns: 30px 1fr; column-gap: var(--spacing-s14, 14px); position: relative; min-height: 52px; } /* rows size to their content, so steps without a subtitle don't leave gaps */
@@ -565,7 +566,7 @@ img.logo { background: var(--colorScheme-surface); outline: 1px solid var(--colo
   font: var(--textTheme-labelSmall); font-weight: 500; color: var(--colorScheme-onSurface); box-shadow: var(--elevation-level1); }
 .scard__body { position: relative; display: flex; flex-direction: column; gap: var(--spacing-s10); margin-top: calc(var(--spacing-s24) * -1); padding: 0 var(--spacing-s12); }
 .scard__logo { width: 40px; height: 40px; border-radius: var(--radius-full); object-fit: cover; background: var(--colorScheme-surface); box-shadow: 0 0 0 3px var(--colorScheme-surface); }
-.scard__name { font: var(--textTheme-headlineSmall); font-weight: 300; color: var(--colorScheme-onSurface); min-height: 48px; }
+.scard__name { font: var(--textTheme-titleLarge); font-weight: 300; color: var(--colorScheme-onSurface); min-height: 44px; } /* card title role, 16 (two lines = 44) */
 .scard__foot { display: flex; align-items: flex-end; justify-content: space-between; gap: var(--spacing-s16); padding: var(--spacing-s12) var(--spacing-s12) var(--spacing-s10); } /* no divider: name and figure group by proximity */
 .scard__lbl { font: var(--textTheme-bodySmall); font-weight: 500; color: var(--colorScheme-onSurfaceVariant); }
 .scard__fig { font: var(--textTheme-headlineMedium); font-weight: 300; color: var(--colorScheme-onSurface); margin-top: var(--spacing-s2); }
@@ -673,7 +674,7 @@ img.logo { background: var(--colorScheme-surface); outline: 1px solid var(--colo
 @media (hover: hover) { .mcard:hover { box-shadow: inset 0 0 0 1px var(--colorScheme-outlineVariant), var(--elevation-level2); } }
 .mcard__top { display: flex; align-items: center; justify-content: space-between; }
 .mcard__name { margin-top: var(--spacing-s16); }
-.mcard__name h3 { font: var(--textTheme-headlineSmall); font-weight: 300; color: var(--colorScheme-onSurface); }
+.mcard__name h3 { font: var(--textTheme-titleLarge); font-weight: 300; color: var(--colorScheme-onSurface); }
 .mcard__name p { font: var(--textTheme-bodyMedium); font-weight: 400; color: var(--colorScheme-onSurfaceVariant); margin-top: var(--spacing-s2); }
 .mcard__figs { display: flex; gap: var(--spacing-s32); margin-top: var(--spacing-s20); } /* no divider, as on the scheme cards */
 .mcard__figs small { font: var(--textTheme-bodySmall); font-weight: 500; color: var(--colorScheme-onSurfaceVariant); margin-left: var(--spacing-s2); }
@@ -682,7 +683,7 @@ img.logo { background: var(--colorScheme-surface); outline: 1px solid var(--colo
 .home-subs__band { --mint-crest: #D3E8DA; --mint: #EEF6F1; /* as drawn in 46:1818 / 46:1820; the calm success token read grey here */
   padding: 56px 0 var(--spacing-s48); background: linear-gradient(180deg, var(--mint-crest) 0, var(--mint) 42px, var(--mint) 120px, var(--colorScheme-surface) 100%);
   clip-path: path('M0 42 Q195 -42 390 42 L390 4000 L0 4000 Z'); display: flex; flex-direction: column; } /* a true arc, crest at the centre, 42px down at the edges (46:1818) */
-.home-subs__title { text-align: center; font: var(--textTheme-headlineMedium); font-weight: 300; color: var(--colorScheme-secondary); padding: 0 var(--spacing-s20); }
+.home-subs__title { text-align: center; font: var(--textTheme-titleLarge); font-weight: 300; color: var(--colorScheme-secondary); padding: 0 var(--spacing-s20); }
 .home-subs .sub-picks { padding-top: var(--spacing-s20); }
 .home-subs__all { display: flex; justify-content: center; margin-top: var(--spacing-s4); }
 .home-help { position: relative; display: flex; align-items: center; min-height: 136px; padding: var(--spacing-s20) var(--spacing-s24); border-radius: var(--radius-card); overflow: hidden;
@@ -739,7 +740,7 @@ img.logo { background: var(--colorScheme-surface); outline: 1px solid var(--colo
    the ground the page ends on, with room below so AI Mitra never sits on the factory. */
 .sub-foot { --hill: #E4F2F0; /* the illustration's ground, as drawn in 596:10126 */
   position: relative; margin-top: var(--spacing-s48); display: flex; flex-direction: column; align-items: center; text-align: center; gap: var(--spacing-s16); padding: 0 var(--spacing-s24); }
-.sub-foot h3 { font: var(--textTheme-headlineSmall); font-weight: 300; color: var(--colorScheme-onSurface); max-width: 300px; }
+.sub-foot h3 { font: var(--textTheme-titleLarge); font-weight: 300; color: var(--colorScheme-onSurface); max-width: 300px; }
 .sub-foot__art { position: relative; align-self: stretch; height: 140px; margin: var(--spacing-s8) calc(var(--spacing-s24) * -1) 0;
   background: radial-gradient(ellipse 420px 245px at 50% 340px, var(--hill) 99.6%, transparent 100%); } /* crest under the factory, edges ~28px lower, full width at the bottom */
 .sub-foot__art img { pointer-events: none; position: absolute; left: 50%; bottom: 0; width: 350px; height: auto; translate: -50% 0; transform-origin: 50% 100%; }
@@ -826,7 +827,7 @@ img.logo { background: var(--colorScheme-surface); outline: 1px solid var(--colo
 .lstat__loc > .icon { flex: none; }
 .lstat__loc > span { white-space: nowrap; overflow: hidden; text-overflow: ellipsis; font-weight: 500; color: var(--colorScheme-onSurface); text-decoration: underline; text-decoration-color: var(--colorScheme-outline); text-underline-offset: 3px; }
 .ltop + .lsec { margin-top: var(--spacing-s32); }
-.lsec__title { font: var(--textTheme-headlineSmall); font-weight: 300; color: var(--colorScheme-onSurface); }
+.lsec__title { font: var(--textTheme-titleLarge); font-weight: 300; color: var(--colorScheme-onSurface); }
 .lst .skytop { height: 220px; }
 .lstat .lstat__f { margin: 0; padding: 0; gap: var(--spacing-s6); overflow: visible; }
 .lstat__f .chip { --_h: 32px; --_px: var(--spacing-s10); }
@@ -977,7 +978,7 @@ img.logo { background: var(--colorScheme-surface); outline: 1px solid var(--colo
 .bperiod > span:last-child { display: flex; flex-direction: column; gap: var(--spacing-s2); }
 .bperiod > span:last-child > span { font: var(--textTheme-bodySmall); font-weight: 500; color: var(--colorScheme-onSurfaceVariant); }
 .bperiod b { font: var(--textTheme-bodyLarge); font-weight: 400; color: var(--colorScheme-onSurface); }
-.bsheet__h { font: var(--textTheme-headlineSmall); font-weight: 300; color: var(--colorScheme-onSurface); margin-top: var(--spacing-s8); }
+.bsheet__h { font: var(--textTheme-titleLarge); font-weight: 300; color: var(--colorScheme-onSurface); margin-top: var(--spacing-s8); }
 .bsheet__desc { margin-top: calc(-1 * var(--spacing-s8)); font: var(--textTheme-bodySmall); font-weight: 400; color: var(--colorScheme-onSurfaceVariant); }
 .rtable { flex: none; border-radius: var(--radius-md); border: 1px solid var(--colorScheme-outlineVariant); overflow: hidden; } /* a real border, not an inset shadow: the grey group header painted over the shadow and broke the edge */ /* never shrinks in the sheet's flex column: the sheet scrolls, the table stays whole (Shreya, 12 Dec: "getting cut awkwardly") */
 .rrow { display: flex; align-items: flex-start; justify-content: space-between; gap: var(--spacing-s16); padding: var(--spacing-s14, 14px) var(--spacing-s16); box-shadow: inset 0 -1px 0 var(--colorScheme-outlineVariant); }
