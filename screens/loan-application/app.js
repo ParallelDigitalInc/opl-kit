@@ -1038,12 +1038,12 @@ function donut(parts) {
 }
 const debtTotal = () => BORROW.reduce((a, b) => a + b[2], 0);
 const debtText = (k) => { const t = debtTotal();
-  if (k == null) return ['Total outstanding', lakh(t), `Across ${BORROW.reduce((a, b) => a + b[1], 0)} credit lines`];
-  const [n, c, v] = BORROW[k]; return [`${n} (${c})`, lakh(v), `${Math.round((v / t) * 100)}% of what you owe`]; };
+  if (k == null) return ['Total outstanding', lakh(t)];
+  const [n, c, v] = BORROW[k]; return [`${n} (${c}) · ${Math.round((v / t) * 100)}%`, lakh(v)]; }; // two lines in both states, so nothing jumps
 function borrowCard() {
-  const sel = S.debtSel ?? null; const [l, f, sub] = debtText(sel);
+  const sel = S.debtSel ?? null; const [l, f] = debtText(sel);
   return `<section class="ccard lov-debt ${sel != null ? 'has-sel' : ''}">
-    <div class="lov-debt__top"><div class="lov-debt__sum" aria-live="polite"><p class="lbl">${l}</p><p class="fig--xl">${f}</p><p class="lov-debt__sub">${sub}</p></div>${donut(BORROW.map(([, , v, c]) => ({ v, c })))}</div>
+    <div class="lov-debt__top"><div class="lov-debt__sum" aria-live="polite"><p class="lbl">${l}</p><p class="fig--xl">${f}</p></div>${donut(BORROW.map(([, , v, c]) => ({ v, c })))}</div>
     <ul class="lov-debt__list">${BORROW.map(([n, k, v, c], i) => `<li><button type="button" class="lov-row" data-act="debt-sel" data-id="${i}" aria-pressed="${sel === i}"><span class="lov-dot" style="background:var(--dn-${c})"></span><span class="grow">${n} (${k})</span><b>${lakh(v)}</b></button></li>`).join('')}</ul>
     ${ui.button({ label: 'View debt profile', variant: 'secondary', size: 'md', block: true, iconRight: 'alt-arrow-right', attrs: { 'data-act': 'home-soon' } })}
   </section>`;
@@ -1053,8 +1053,8 @@ function debtSel(k) { // update in place so the sweep doesn't replay and the swa
   const sel = S.debtSel; card.classList.toggle('has-sel', sel != null);
   card.querySelectorAll('.lov-donut path').forEach((p) => p.classList.toggle('is-on', +p.dataset.id === sel));
   card.querySelectorAll('.lov-row').forEach((b) => b.setAttribute('aria-pressed', String(+b.dataset.id === sel)));
-  const sum = card.querySelector('.lov-debt__sum'); const [l, f, sub] = debtText(sel);
-  sum.querySelector('.lbl').textContent = l; sum.querySelector('.fig--xl').textContent = f; sum.querySelector('.lov-debt__sub').textContent = sub;
+  const sum = card.querySelector('.lov-debt__sum'); const [l, f] = debtText(sel);
+  sum.querySelector('.lbl').textContent = l; sum.querySelector('.fig--xl').textContent = f;
   if (!reduced) { sum.classList.remove('is-swap'); void sum.offsetWidth; sum.classList.add('is-swap'); }
 }
 // CMR chip (Shreya, 12 Dec): raised off the sky; a gauge, not a ring (a ring "looks like some loader"); minimal and
