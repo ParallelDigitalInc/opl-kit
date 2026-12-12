@@ -885,9 +885,6 @@ img.logo { background: var(--colorScheme-surface); outline: 1px solid var(--colo
 .lov-cmr--low { --band: var(--colorScheme-error); }
 .lov-cmr__val { stroke: var(--band); stroke-dasharray: var(--v) 100; animation: cmr-fill 700ms var(--motion-ease) 300ms both; }
 @keyframes cmr-fill { from { stroke-dasharray: 0 100; } }
-.lov-cmr__lbl { font: var(--textTheme-bodyMedium); font-weight: 400; color: var(--colorScheme-onSurfaceVariant); }
-.lov-cmr__num { margin-left: calc(var(--spacing-s4) * -1); font: var(--textTheme-titleLarge); font-weight: 300; color: var(--colorScheme-onSurface); }
-.lov-cmr__sep { width: 3px; height: 3px; border-radius: var(--radius-full); background: var(--colorScheme-outline); }
 .lov-cmr__word { font-weight: 400; color: var(--band-ink, var(--band)); }
 .lov-cmr--mid { --band-ink: var(--appColors-onWarningContainer); } /* amber text needs the darker ink to read */
 .lov-cmr > .icon { color: var(--colorScheme-onSurfaceVariant); margin-left: calc(var(--spacing-s2) * -1); }
