@@ -168,7 +168,11 @@ function matchesSection() {
 }
 
 // Debt profile, repayment trend and term loans: figures as drawn in 240:206743 (debt figures await a ruling, PLAN §6.6).
-const DEBT = [['5', 'Total sanctioned', 'debt-sanctioned'], ['₹4.65 Lakh', 'Total utilised limit', 'debt-utilised'], ['₹2.80 Lakh', 'Total available limit', 'debt-available']];
+// Debt profile (Shreya, 12 Dec: the three stat tiles weren't to par). One card: the three facts in the hero's fact
+// pattern (illustration, label, figure), then what ties them together, the share of the credit limit in use.
+// Figures as drawn in 240:206743 (still awaiting the debt-figures ruling, PLAN §6.6); 5 loans matches Term loans.
+const DEBT = { loans: 5, used: 4.65e5, available: 2.8e5 };
+const DEBT_FACTS = [['debt-sanctioned', 'Loans sanctioned', () => String(DEBT.loans)], ['debt-utilised', 'Limit used', () => `₹${DEBT.used / 1e5} Lakh`], ['debt-available', 'Limit available', () => `₹${(DEBT.available / 1e5).toFixed(2)} Lakh`]];
 const TERM = [['banknote-2', 'Loan against property', 'Due today, 12 Dec', '₹65,171'], ['banknote-2', 'Commercial vehicle loan', 'Due on 18 Dec 2026', '₹49,843'], ['card', 'Gold loan', 'Due on 28 Dec 2026', '₹1,20,000']];
 // Monthly repayment trend: proposed sample data, Apr 2026 to Mar 2027, in rupees per month. Dec 2026 is today's (12 Dec, as on mobile):
 // ₹65,171 (as drawn); later months are scheduled EMIs. Hover, drag or use the arrow keys to read a month.
@@ -227,7 +231,13 @@ function mountTrend() {
 }
 const debtSection = () => `<section class="dsk-sec" aria-labelledby="dsk-debt-t">
     <div class="dsk-sec__head"><h2 class="dsk-sec__title" id="dsk-debt-t">Debt profile</h2>${viewAll('View all', 'nav', 'data-to="loans"')}</div>
-    <div class="dsk-grid3">${DEBT.map(([v, l, img]) => `<div class="dsk-debt"><div><p class="dsk-debt__fig">${loading() ? ctx.sk('80px', 24) : v}</p><p class="dsk-debt__lbl">${l}</p></div><img class="dsk-debt__art" src="img/desktop/${img}.png" alt=""></div>`).join('')}</div>
+    <article class="dsk-card dsk-debts">
+      <div class="dsk-debts__facts">${DEBT_FACTS.map(([img, l, v]) => `<div class="dsk-debts__fact"><img class="dsk-debts__art" src="img/desktop/${img}.png" alt=""><div><p class="dsk-fact__lbl">${l}</p><p class="dsk-fact__val">${loading() ? ctx.sk('88px', 24) : v()}</p></div></div>`).join('')}</div>
+      <div class="dsk-debts__use">
+        <div class="dsk-debts__bar" role="img" aria-label="${Math.round((DEBT.used / (DEBT.used + DEBT.available)) * 100)}% of your credit limit is in use"><span style="--use:${Math.round((DEBT.used / (DEBT.used + DEBT.available)) * 100)}%"></span></div>
+        <p class="dsk-debts__note"><b>${Math.round((DEBT.used / (DEBT.used + DEBT.available)) * 100)}%</b> of your ₹${((DEBT.used + DEBT.available) / 1e5).toFixed(2)} Lakh limit is in use</p>
+      </div>
+    </article>
     <div class="dsk-grid2">
       <article class="dsk-card dsk-trend">
         <h3 class="dsk-card__title">Monthly repayment trend<button type="button" class="dsk-info" data-act="home-soon" aria-label="About the repayment trend">${ic('info-circle', 20)}</button></h3>
