@@ -1023,15 +1023,12 @@ function borrowCard() {
     ${ui.button({ label: 'View debt profile', variant: 'secondary', size: 'md', block: true, iconRight: 'alt-arrow-right', attrs: { 'data-act': 'home-soon' } })}
   </section>`;
 }
-// CMR chip (Shreya, 12 Dec): raised off the sky, a score meter not a ring (a ring "looks like some loader"), and
-// minimal ("too hugeee… needs to be miniiimal… slightly round edges"): one line, a small half-circle meter of five
-// round-ended segments filled by rank band (CMR-1 to 10, 1 best: CMR-2 fills 4 of 5), "CMR-2", "Excellent", chevron.
-const cmrChip = (rank, word) => { const cx = 12, cy = 12, r = 9; const on = Math.floor((11 - rank) / 2);
-  const pt = (deg) => [cx + r * Math.cos((deg * Math.PI) / 180), cy + r * Math.sin((deg * Math.PI) / 180)].map((v) => v.toFixed(2)).join(' ');
-  const segs = Array.from({ length: 5 }, (_, k) => { const a = 180 + k * 36 + 9; const b = a + 18;
-    return `<path class="${k < on ? 'is-on' : ''}" style="--k:${k}" d="M ${pt(a)} A ${r} ${r} 0 0 1 ${pt(b)}"/>`; }).join('');
-  return `<button type="button" class="lov-cmr" data-act="home-cmr" aria-label="CMR rank ${rank}, ${word}. See details">
-    <svg class="lov-cmr__meter" viewBox="0 0 24 14" aria-hidden="true">${segs}</svg><b>CMR-${rank}</b><span class="lov-cmr__word">${word}</span>${icon('alt-arrow-right', 16)}</button>`; };
+// CMR chip (Shreya, 12 Dec): raised off the sky; a gauge, not a ring (a ring "looks like some loader"); minimal and
+// round-edged. Referenced Credit Karma's mini score arc: one continuous half-arc with round caps, filled over a soft
+// track, beside the word that interprets it. CMR-1 to CMR-10, 1 is best: CMR-2 fills 90%. No "/10": "2/10" reads as bad.
+// Like CRED, the arc and the word share the band's colour: CMR-1 to 3 success, 4 to 6 warning, 7 to 10 error.
+const cmrChip = (rank, word) => `<button type="button" class="lov-cmr lov-cmr--${rank <= 3 ? 'good' : rank <= 6 ? 'mid' : 'low'}" data-act="home-cmr" aria-label="CMR rank ${rank}, ${word}. See details">
+    <svg class="lov-cmr__meter" viewBox="0 0 24 14" aria-hidden="true"><path class="lov-cmr__trk" d="M 3 12 A 9 9 0 0 1 21 12"/><path class="lov-cmr__val" pathLength="100" style="--v:${(11 - rank) * 10}" d="M 3 12 A 9 9 0 0 1 21 12"/></svg><b>CMR-${rank}</b><span class="lov-cmr__word">${word}</span>${icon('alt-arrow-right', 16)}</button>`;
 SCREENS.loans = () => {
   const limit = Math.max(...ALL.map((i) => L[i].upto)); const loading = S.ui === 'loading';
   const apps = S.trackReady && S.ui === 'default' ? `<div class="section lov-sec">
