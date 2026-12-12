@@ -54,7 +54,12 @@
 .dsk-searchpill span { flex: 1 1 auto; text-align: left; }
 .dsk-searchpill:hover { background: var(--colorScheme-surfaceContainer); color: var(--colorScheme-onSurfaceVariant); }
 .dsk-searchpill:focus-visible { box-shadow: var(--focusRing); outline: none; }
-.dsk-nav__search .dsk-kbd { margin-left: auto; background: var(--colorScheme-surface); box-shadow: var(--stroke-card); }
+/* A · the sidebar Search reads as a tool, not a page (Shreya, 12 Dec): a 40px field on the switcher's surface,
+   8 under it, so the two form one block above the navigation */
+.dsk-nav__search.dsk-nav__item { height: 40px; margin-top: calc(-1 * var(--spacing-s8)); border-radius: var(--radius-lg); background: var(--colorScheme-surface); box-shadow: var(--stroke-card); color: var(--appColors-onSurfaceSubtle); font-weight: 400; }
+.dsk-nav__search.dsk-nav__item:hover { background: var(--colorScheme-surface); box-shadow: inset 0 0 0 1px var(--colorScheme-outline); color: var(--colorScheme-onSurfaceVariant); }
+.dsk-nav__search.dsk-nav__item:focus-visible { box-shadow: var(--focusRing); }
+.dsk-nav__search .dsk-kbd { margin-left: auto; }
 .dsk.is-collapsed .dsk-nav__search .dsk-kbd { display: none; }
 /* The search window: a centred dialog from the top, the kit's popover depth */
 .dsk-pal-scrim { position: absolute; inset: 0; z-index: 30; display: flex; justify-content: center; align-items: flex-start; padding-top: 96px; background: color-mix(in srgb, var(--colorScheme-scrim) 24%, transparent); animation: fade-in var(--motion-fast) var(--motion-ease); }
