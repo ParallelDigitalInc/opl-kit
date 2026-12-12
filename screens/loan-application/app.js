@@ -980,11 +980,15 @@ SCREENS.home = () => {
   const slides = homeSlides(); const enter = !S.homeEntered; const loading = S.ui === 'loading';
   const stackOf = (k, n) => S.homeStack[k] || [...Array(n).keys()]; // order[0] is the front card
   const pos = (k, j, n) => { const o = stackOf(k, n); const r = o.indexOf(j); return r === 0 ? 'front' : r === 1 ? 'back' : 'queue'; };
-  const hero = slides.map((sl, k) => `<div class="hslide" data-slide="${k}">
-      <div class="hslide__head"><p class="hslide__lbl">${sl.lbl}</p><p class="hslide__fig" data-fig="${sl.amt}">${loading ? sk('180px', 36) : homeFig(sl.amt)}</p></div>
+  // A loop (Shreya, 12 Dec: "a carousel should always be a loop… it should feel continuous"): a copy of the last slide
+  // sits before the first and a copy of the first after the last, so the track always moves forward; landing on a copy
+  // jumps without animation to the real slide it shows. Copies are inert and hidden from assistive tech.
+  const slideHtml = (sl, k, copy = false) => `<div class="hslide ${copy ? 'is-copy' : ''}" data-slide="${k}"${copy ? ' aria-hidden="true" inert' : ''}>
+      <div class="hslide__head"><p class="hslide__lbl">${sl.lbl}</p><p class="hslide__fig"${copy ? '' : ` data-fig="${sl.amt}"`}>${loading ? sk('180px', 36) : homeFig(sl.amt)}</p></div>
       <div class="hstack" data-stack="${sl.key}">${sl.cards.map((c, j) => `<div class="hstack__item" data-pos="${pos(sl.key, j, sl.cards.length)}">${c}</div>`).join('')}</div>
       <div class="hslide__cta">${btn(sl.cta, sl.act, { block: true, iconRight: 'alt-arrow-right' })}</div>
-    </div>`).join('');
+    </div>`;
+  const hero = slideHtml(slides[slides.length - 1], slides.length - 1, true) + slides.map((sl, k) => slideHtml(sl, k)).join('') + slideHtml(slides[0], 0, true);
   const main = S.ui === 'error' ? `<div class="state"><span class="state__icon state__icon--err">${icon('danger-circle', 28)}</span><h2>Couldn’t load Finance Hub</h2><p>Check your connection and try again.</p>${btn('Try again', 'home-retry', { variant: 'secondary' })}</div>` : `
       <div class="htrack" aria-roledescription="carousel" aria-label="Loans and subsidies">${hero}</div>
       <div class="hdots" role="tablist" aria-label="Choose a slide">${slides.map((sl, k) => `<button type="button" role="tab" class="hdots__dot" data-act="home-dot" data-id="${k}" aria-selected="${k === S.homeSlide}" aria-label="${sl.key}"></button>`).join('')}</div>
@@ -1073,7 +1077,8 @@ SCREENS.loans = () => {
 /* Home behaviour (from the old prototype): carousel dots + parallax, count-up per slide, stack cycle, nudge, mouse drag */
 function homeAfter(fresh) {
   const track = app.querySelector('.htrack'); if (!track) return;
-  const slides = [...track.children]; const dots = [...app.querySelectorAll('.hdots__dot')];
+  const panes = [...track.children]; const slides = panes.filter((p) => !p.classList.contains('is-copy')); const n = slides.length;
+  const dots = [...app.querySelectorAll('.hdots__dot')];
   const count = (k, delay = 0) => {
     const el = slides[k]?.querySelector('[data-fig]'); if (!el || S.homeCounted.has(k) || S.ui !== 'default') return;
     S.homeCounted.add(k); if (reduced) return;
@@ -1085,16 +1090,22 @@ function homeAfter(fresh) {
   // the finger, so slides cross-fade instead of sliding as flat panels. Work is batched to one update per frame.
   let raf = 0;
   const paint = () => {
-    raf = 0; const w = track.clientWidth || 1; const x = track.scrollLeft / w;
-    slides.forEach((sl, k) => { const p = k - x; sl.style.setProperty('--p', p.toFixed(3)); sl.style.setProperty('--ap', Math.min(1, Math.abs(p)).toFixed(3)); });
-    dots.forEach((d, k) => { const f = Math.max(0, 1 - Math.abs(x - k)); d.style.width = `${(6 + 14 * f).toFixed(1)}px`; d.style.setProperty('--f', f.toFixed(3)); });
-    const i = Math.max(0, Math.min(slides.length - 1, Math.round(x)));
+    raf = 0; const w = track.clientWidth || 1; const vx = track.scrollLeft / w; // visual position, copies included
+    panes.forEach((sl, k) => { const p = k - vx; sl.style.setProperty('--p', p.toFixed(3)); sl.style.setProperty('--ap', Math.min(1, Math.abs(p)).toFixed(3)); });
+    const x = (((vx - 1) % n) + n) % n; // the real slide position, wrapping round
+    dots.forEach((d, k) => { const dist = Math.min(Math.abs(x - k), n - Math.abs(x - k)); const f = Math.max(0, 1 - dist); d.style.width = `${(6 + 14 * f).toFixed(1)}px`; d.style.setProperty('--f', f.toFixed(3)); });
+    const i = Math.round(x) % n;
     if (i !== S.homeSlide) { S.homeSlide = i; dots.forEach((d, k) => d.setAttribute('aria-selected', String(k === i))); count(i); restartAuto(); }
   };
   const onScroll = () => { if (!raf) raf = requestAnimationFrame(paint); };
-  track.scrollLeft = S.homeSlide * track.clientWidth; paint();
-  track.addEventListener('scroll', onScroll, { passive: true });
-  track.addEventListener('scrollend', paint, { passive: true }); // settle exactly on the snapped slide
+  track.scrollLeft = (S.homeSlide + 1) * track.clientWidth; paint();
+  // Settled on a copy: jump to the real slide it shows. scrollend where supported, a short quiet timer otherwise.
+  let quiet = 0;
+  const settle = () => { if (track.dataset.gliding) return; const w = track.clientWidth || 1; const v = Math.round(track.scrollLeft / w);
+    if (v === 0 || v === n + 1) { track.style.scrollSnapType = 'none'; track.scrollLeft = (v === 0 ? n : 1) * w; void track.offsetWidth; track.style.scrollSnapType = ''; }
+    paint(); };
+  track.addEventListener('scroll', () => { onScroll(); clearTimeout(quiet); quiet = setTimeout(settle, 140); }, { passive: true });
+  track.addEventListener('scrollend', settle, { passive: true });
   dragScroll(track); app.querySelectorAll('.picks').forEach(dragScroll);
   count(S.homeSlide, fresh ? 300 : 0);
   if (!S.homeEntered) later(() => { S.homeEntered = true; app.querySelector('.home')?.classList.remove('is-entering'); }, 2600);
@@ -1107,7 +1118,7 @@ function homeAfter(fresh) {
     autoT = setTimeout(function next() {
       if (S.route !== 'home' || !app.contains(track)) return;
       if (autoHeld || document.hidden || S.sheet) { autoT = setTimeout(next, 600); return; }
-      homeGlide((S.homeSlide + 1) % slides.length);
+      homeGlide(S.homeSlide + 2); // the next visual pane: always forward, onto the copy after the last
     }, AUTO_MS);
     timers.push(autoT);
   }
@@ -1120,7 +1131,7 @@ function homeAfter(fresh) {
   if (!reduced) {
     const tick = () => {
       if (held || document.hidden || S.route !== 'home' || S.sheet) return later(tick, 3200);
-      const k = S.homeSlide; const key = ['loans', 'subsidies'][k]; const box = app.querySelectorAll('.hstack')[k]; if (!box) return;
+      const k = S.homeSlide; const key = ['loans', 'subsidies'][k]; const box = slides[k]?.querySelector('.hstack'); if (!box) return;
       const items = [...box.children]; const order = S.homeStack[key] || items.map((_, j) => j);
       const leaving = items[order[0]]; leaving.dataset.pos = 'leave'; order.push(order.shift()); S.homeStack[key] = order;
       items[order[0]].dataset.pos = 'front';
@@ -1144,14 +1155,17 @@ function homeAfter(fresh) {
       setTimeout(() => { if (Date.now() >= S.homeNudgeUntil) hideNudge(); }, 4220); }, 2000);
   }
 }
-function homeGlide(i) { // tween with ease-in-out rather than the browser's abrupt smooth scroll
-  const t = app.querySelector('.htrack'); if (!t) return; const to = i * t.clientWidth; const from = t.scrollLeft;
-  if (reduced || from === to) { t.scrollLeft = to; return; }
-  t.style.scrollSnapType = 'none'; const t0 = performance.now(); const dur = 720;
+function homeGlide(v) { // tween to visual pane v (copies at 0 and n+1) with ease-in-out, then settle off a copy
+  const t = app.querySelector('.htrack'); if (!t) return; const w = t.clientWidth; const n = t.querySelectorAll('.hslide:not(.is-copy)').length;
+  const to = v * w; const from = t.scrollLeft;
+  const land = () => { delete t.dataset.gliding; t.style.scrollSnapType = 'none'; if (v === 0 || v === n + 1) t.scrollLeft = (v === 0 ? n : 1) * w; void t.offsetWidth; t.style.scrollSnapType = ''; t.dispatchEvent(new Event('scroll')); };
+  if (reduced || from === to) { t.scrollLeft = to; land(); return; }
+  t.dataset.gliding = '1'; t.style.scrollSnapType = 'none'; const t0 = performance.now(); const dur = 720;
   const step = (now) => { const q = Math.min(1, (now - t0) / dur); const e = q < 0.5 ? 4 * q * q * q : 1 - (-2 * q + 2) ** 3 / 2; t.scrollLeft = from + (to - from) * e;
-    if (q < 1) requestAnimationFrame(step); else t.style.scrollSnapType = ''; };
+    if (q < 1) requestAnimationFrame(step); else land(); };
   requestAnimationFrame(step);
 }
+const homeDot = (k) => { const n = app.querySelectorAll('.htrack .hslide:not(.is-copy)').length; homeGlide(S.homeSlide + 1 + ((k - S.homeSlide + n) % n)); }; // forward to the dot's slide
 function dragScroll(el) { // drag rails with a mouse when presenting on a laptop; a drag doesn't count as a tap
   if (el.dataset.drag) return; el.dataset.drag = '1';
   let down = false; let sx = 0; let sl = 0; let moved = false;
@@ -1391,7 +1405,7 @@ app.addEventListener('click', (e) => {
     case 'home-cmr': toast('The CMR score sheet comes in a later build'); break;
     case 'home-soon': toast('Outside this prototype'); break;
     case 'home-retry': S.ui = 'loading'; render(false); setTimeout(() => { S.ui = 'default'; render(false); }, 900); break;
-    case 'home-dot': homeGlide(+id); break;
+    case 'home-dot': homeDot(+id); break;
     case 'sub-exit': if (stack.includes('home')) back(); else go('home'); break;
     case 'sub-filter': S.subFilter = S.subFilter === id ? null : id; S.subFiltered = true; render(false); S.subFiltered = false; break;
     case 'sub-retry': S.ui = 'loading'; render(false); setTimeout(() => { S.ui = 'default'; render(false); }, 900); break;
