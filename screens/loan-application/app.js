@@ -663,23 +663,23 @@ SHEETS.withdraw = () => { const who = S.withdrawWho || 'citi'; return `<div clas
 const CENTRAL = [
   { id: 'lean', name: 'MSME Competitive Lean Scheme', gov: 'Central Government', upto: 2.4e5, photo: 'photo-lean.jpg', logo: 'logo-msme.png', key: true },
   // Stand-in: the Figma's third key scheme repeats MSME Lean. ZED (₹5 Lakh, 9 Dec data) until OPL confirms; photo mirrored until it has its own.
-  { id: 'zed', name: 'ZED Certification Scheme', gov: 'Central Government', upto: 5e5, photo: 'photo-lean.jpg', logo: 'logo-msme.png', mirror: true, key: true },
-  { id: 'pmegp', name: 'PMEGP · Employment Generation Programme', gov: 'Central Government', upto: 17.5e5, logo: 'logo-msme.png' }, // stand-in figure
-  { id: 'clcss', name: 'Credit Linked Capital Subsidy', gov: 'Central Government', upto: 15e5, logo: 'logo-msme.png' }, // stand-in figure
-  { id: 'ramp', name: 'RAMP Technology Upgradation Support', gov: 'Central Government', upto: 10e5, logo: 'logo-msme.png' }, // stand-in figure
-  { id: 'mas', name: 'Marketing Assistance Scheme', gov: 'Central Government', upto: 3e5, logo: 'logo-msme.png' }, // stand-in figure
+  { id: 'zed', name: 'ZED Certification Scheme', gov: 'Central Government', upto: 5e5, photo: 'photo-zed.jpg', logo: 'logo-msme.png', key: true },
+  { id: 'pmegp', photo: 'photo-pmegp.jpg', name: 'PMEGP · Employment Generation Programme', gov: 'Central Government', upto: 17.5e5, logo: 'logo-msme.png' }, // stand-in figure
+  { id: 'clcss', photo: 'photo-clcss.jpg', name: 'Credit Linked Capital Subsidy', gov: 'Central Government', upto: 15e5, logo: 'logo-msme.png' }, // stand-in figure
+  { id: 'ramp', photo: 'photo-ramp.jpg', name: 'RAMP Technology Upgradation Support', gov: 'Central Government', upto: 10e5, logo: 'logo-msme.png' }, // stand-in figure
+  { id: 'mas', photo: 'photo-mas.jpg', name: 'Marketing Assistance Scheme', gov: 'Central Government', upto: 3e5, logo: 'logo-msme.png' }, // stand-in figure
 ];
 const STATES = {
   Gujarat: { gstin: '24AAB•••1Z5', primary: true, schemes: [
     { id: 'textile', name: 'Gujarat Textile Policy 2024', gov: 'State Government', upto: 1.2e7, photo: 'photo-textile.jpg', logo: 'logo-gujarat.png', key: true },
-    { id: 'agujarat', name: 'Aatmanirbhar Gujarat Scheme', gov: 'State Government', upto: 8e6, logo: 'logo-gujarat.png' }, // stand-in figure
-    { id: 'gsolar', name: 'Gujarat Solar Power Policy 2021', gov: 'State Government', upto: 25e5, logo: 'logo-gujarat.png' } ] }, // stand-in figure
+    { id: 'agujarat', photo: 'photo-agujarat.jpg', name: 'Aatmanirbhar Gujarat Scheme', gov: 'State Government', upto: 8e6, logo: 'logo-gujarat.png' }, // stand-in figure
+    { id: 'gsolar', photo: 'photo-gsolar.jpg', name: 'Gujarat Solar Power Policy 2021', gov: 'State Government', upto: 25e5, logo: 'logo-gujarat.png' } ] }, // stand-in figure
   Maharashtra: { gstin: '27AAB•••1Z3', schemes: [ // stand-in unit, schemes and figures
-    { id: 'mhpsi', name: 'Maharashtra Package Scheme of Incentives 2019', gov: 'State Government', upto: 1e7, photo: 'photo-textile.jpg', initials: 'MH', key: true },
-    { id: 'mhtex', name: 'Maharashtra Textile Policy 2023', gov: 'State Government', upto: 6e6, initials: 'MH' } ] },
+    { id: 'mhpsi', name: 'Maharashtra Package Scheme of Incentives 2019', gov: 'State Government', upto: 1e7, photo: 'photo-mhpsi.jpg', initials: 'MH', key: true },
+    { id: 'mhtex', photo: 'photo-mhtex.jpg', name: 'Maharashtra Textile Policy 2023', gov: 'State Government', upto: 6e6, initials: 'MH' } ] },
   Rajasthan: { gstin: '08AAB•••1Z9', schemes: [ // stand-in unit, schemes and figures
-    { id: 'rips', name: 'Rajasthan Investment Promotion Scheme 2024', gov: 'State Government', upto: 9e6, photo: 'photo-lean.jpg', mirror: true, initials: 'RJ', key: true },
-    { id: 'rjmsme', name: 'Rajasthan MSME Policy 2022', gov: 'State Government', upto: 2e6, initials: 'RJ' } ] },
+    { id: 'rips', name: 'Rajasthan Investment Promotion Scheme 2024', gov: 'State Government', upto: 9e6, photo: 'photo-rips.jpg', initials: 'RJ', key: true },
+    { id: 'rjmsme', photo: 'photo-rjmsme.jpg', name: 'Rajasthan MSME Policy 2022', gov: 'State Government', upto: 2e6, initials: 'RJ' } ] },
 };
 const allFor = (st) => [...CENTRAL, ...(STATES[st] ? STATES[st].schemes : [])]; // a state with no data yet: central schemes only
 const IN_STATES = ['Andaman and Nicobar Islands', 'Andhra Pradesh', 'Arunachal Pradesh', 'Assam', 'Bihar', 'Chandigarh', 'Chhattisgarh', 'Dadra and Nagar Haveli and Daman and Diu', 'Delhi', 'Goa', 'Gujarat', 'Haryana', 'Himachal Pradesh', 'Jammu and Kashmir', 'Jharkhand', 'Karnataka', 'Kerala', 'Ladakh', 'Lakshadweep', 'Madhya Pradesh', 'Maharashtra', 'Manipur', 'Meghalaya', 'Mizoram', 'Nagaland', 'Odisha', 'Puducherry', 'Punjab', 'Rajasthan', 'Sikkim', 'Tamil Nadu', 'Telangana', 'Tripura', 'Uttar Pradesh', 'Uttarakhand', 'West Bengal'];
