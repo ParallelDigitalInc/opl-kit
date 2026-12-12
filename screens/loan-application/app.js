@@ -126,7 +126,7 @@ function busy(el, ms, then) { // button loading state, then continue
 
 // Presenter jump links (#route) set up the state each step needs.
 const PRESETS = {
-  loans: () => { S.compare = new Set(); },
+  loans: () => { S.compare = new Set(); if (!S.trackReady) PRESETS.track(); }, // a returning user: applications in progress
   offers: () => { S.compare = new Set(); S.need = null; },
   'your-amount': () => { S.compare = new Set(); S.need = 25e5; return ['offers', null]; },
   compare: () => { S.compare = new Set(['citi', 'sidbi']); S.picked = new Set(['citi', 'sidbi']); },
@@ -1064,11 +1064,20 @@ function debtSel(k) { // update in place so the sweep doesn't replay and the swa
 // Like CRED, the arc and the word share the band's colour: CMR-1 to 3 success, 4 to 6 warning, 7 to 10 error.
 const cmrChip = (rank, word) => `<button type="button" class="lov-cmr lov-cmr--${rank <= 3 ? 'good' : rank <= 6 ? 'mid' : 'low'}" data-act="home-cmr" aria-label="CMR rank ${rank}, ${word}. See details">
     <svg class="lov-cmr__meter" viewBox="0 0 24 14" aria-hidden="true"><path class="lov-cmr__trk" d="M 3 12 A 9 9 0 0 1 21 12"/><path class="lov-cmr__val" pathLength="100" style="--v:${(11 - rank) * 10}" d="M 3 12 A 9 9 0 0 1 21 12"/></svg><b>CMR-${rank}</b><span class="lov-cmr__word">${word}</span>${icon('alt-arrow-right', 16)}</button>`;
+// Loan application card (Shreya, 12 Dec: "introduce a loan application card on Loan Overview… we had one in the old
+// design; it can lead to tracking all loans"; Playground 7 137:9752). The lead application in its current stage, as on
+// Track, but the card and its one button open Track with every application; no stage CTA, no second link.
+function appsCard() {
+  const lead = S.citi !== 'closed' ? 'citi' : 'sidbi'; const n = 2;
+  let html = lead === 'citi' ? citiCard() : sidbiCard();
+  const cta = `<div class="lcard__cta">${ui.button({ label: `Track all ${n} applications`, variant: 'secondary', size: 'md', block: true, iconRight: 'alt-arrow-right', attrs: { 'data-act': 'lov-track' } })}</div>`;
+  html = html.replace(`data-act="open-${lead}"`, 'data-act="lov-track"').replace(/aria-label="[^"]*application"/, `aria-label="Your loan applications: ${L[lead].name} and ${n - 1} more. Track all"`);
+  html = /<div class="lcard__cta">/.test(html) ? html.replace(/<div class="lcard__cta">[\s\S]*?<\/div>\s*<\/article>/, `${cta}\n  </article>`) : html.replace(/<\/article>\s*$/, `${cta}</article>`);
+  return html;
+}
 SCREENS.loans = () => {
   const limit = Math.max(...ALL.map((i) => L[i].upto)); const loading = S.ui === 'loading';
-  const apps = S.trackReady && S.ui === 'default' ? `<div class="section lov-sec">
-      <div class="sub-key__head"><h2 class="section__title">Your loan applications</h2>${ui.button({ label: 'View all 2', variant: 'link', iconRight: 'alt-arrow-right', className: 'btn--link-dark', attrs: { 'data-act': 'home-track' } })}</div>
-      ${citiCard()}</div>` : '';
+  const apps = S.ui === 'default' ? `<div class="section lov-sec"><h2 class="section__title">Your loan applications</h2>${appsCard()}</div>` : '';
   const main = S.ui === 'error' ? errorBlock('your loans') : `
       <div class="lov-hero">
         <p class="lov-hero__lbl">Safe borrowing limit</p>
@@ -1414,7 +1423,8 @@ app.addEventListener('click', (e) => {
     case 'withdraw': S.withdrawWho = id; openSheet('withdraw'); break;
     case 'confirm-withdraw': closeSheet(() => toast('Withdraw isn’t part of this demo, so nothing changed')); break;
     case 'help': toast('Calling an OPL expert is outside this prototype'); break;
-    case 'home-loans': go('loans'); break;
+    case 'home-loans': if (!S.trackReady) PRESETS.track(); go('loans'); break; // the overview shows applications in progress (as home's Track loans assumes)
+    case 'lov-track': go('track'); break;
     case 'home-subsidies': S.subCounted = false; S.subSeen = new Set(); go('subsidies'); break;
     case 'home-loan': go('offers'); break;
     case 'home-track': PRESETS.track(); go('track'); break;
