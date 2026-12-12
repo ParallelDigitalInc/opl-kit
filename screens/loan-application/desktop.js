@@ -136,7 +136,14 @@ function matches() {
 
 // Hero copy and icons as Shreya fixed them in Figma 321:23726 (12 Dec); sentence case per the copy rules.
 const HERO = { amount: 'Up to ₹50 Lakhs', facts: [['banknote', 'Processing fee', 'Less than 1%'], ['sale', 'Lowest interest', 'From 9.45%'], ['bolt', 'Fastest money', 'In ~2 days']] };
-const card = (id) => ctx.offerCard(id); // the shared mobile card (no "Lends up to" row since 5dd91a6)
+const card = (id) => ctx.offerCard(id);
+// Top picks on Loan offers (Shreya, 13 Dec, Figma 349:29628: "such a treatment to build continuity with the pattern on the
+// overview page… the same gradient from there"). The shared card, its lender head set on the Overview hero's sky (same
+// gradient, same 35% veil, the same colour-dodge clouds, still here), inset 4 in the white card.
+const pickCard = (id) => card(id)
+  .replace('class="lcard ', 'class="lcard dsk-pick ')
+  .replace('<div class="lcard__head">', '<div class="dsk-pick__body"><div class="dsk-pick__sky" aria-hidden="true"><i class="dsk-hero__cloud dsk-pick__cloud--a"></i><i class="dsk-hero__cloud dsk-pick__cloud--b"></i></div><div class="lcard__head">')
+  .replace('<div class="lcard__figs">', '</div><div class="lcard__figs">'); // the shared mobile card (no "Lends up to" row since 5dd91a6)
 const loading = () => ctx.S.ui === 'loading';
 const skCard = () => `<article class="lcard dsk-skcard" aria-hidden="true">${ctx.sk('48px', 48, 'sk--round')}${ctx.sk('40%', 16)}${ctx.sk('60%', 12)}<div class="dsk-skcard__figs">${ctx.sk('30%', 24)}${ctx.sk('30%', 24)}</div>${ctx.sk('100%', 12)}${ctx.sk('100%', 12)}${ctx.sk('100%', 12)}</article>`;
 
@@ -515,7 +522,7 @@ D.offers = () => {
     ? `<div class="state dsk-state"><span class="state__icon state__icon--err">${ic('danger-circle', 28)}</span><h2>Couldn’t load loan offers</h2><p>Check your connection and try again.</p>${ctx.ui.button({ label: 'Try again', variant: 'secondary', attrs: { 'data-act': 'retry' } })}</div>`
     : `${S.ui === 'empty' ? '' : `<section class="dsk-sec" aria-labelledby="dsk-picks-t">
         <div class="dsk-sec__head"><h2 class="dsk-sec__title" id="dsk-picks-t">Top 3 picks</h2></div>
-        <div class="dsk-grid3">${loading() ? skCard() + skCard() + skCard() : PICKS.map((id) => card(id)).join('')}</div>
+        <div class="dsk-grid3">${loading() ? skCard() + skCard() + skCard() : PICKS.map((id) => pickCard(id)).join('')}</div>
       </section>`}
       <section class="dsk-sec" aria-labelledby="dsk-all-t">
         <div class="dsk-sec__head"><h2 class="dsk-sec__title" id="dsk-all-t">All offers<span class="dsk-count dsk-sec__count">${n ? ids.length : ALL.length}</span></h2></div>

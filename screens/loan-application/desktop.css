@@ -213,6 +213,15 @@
 .dsk-grid3 .lcard { transition: box-shadow var(--motion-base) var(--motion-ease), transform var(--motion-base) var(--motion-ease); }
 .dsk-grid3 .lcard:hover { box-shadow: var(--stroke-card), var(--elevation-level2); }
 .dsk-grid3 .lcard.is-picked:hover { box-shadow: inset 0 0 0 1.5px var(--colorScheme-primary), var(--elevation-level2); }
+.dsk-pick { padding: var(--spacing-s4); }
+.dsk-pick__body { position: relative; isolation: isolate; overflow: hidden; padding: var(--spacing-s16) var(--spacing-s16) var(--spacing-s20); border-radius: var(--radius-lg);
+  background: linear-gradient(color-mix(in srgb, var(--colorScheme-surface) 35%, transparent), color-mix(in srgb, var(--colorScheme-surface) 35%, transparent)), var(--gradients-skyHero); } /* full height, so the sky fades to white into the card as in 349:29628 */
+.dsk-pick__sky { position: absolute; inset: 0; z-index: -1; pointer-events: none; mix-blend-mode: color-dodge; }
+.dsk-pick__cloud--a { left: 58%; top: 56px; opacity: .3; }
+.dsk-pick__cloud--b { left: -170px; top: 36px; opacity: .2; }
+.dsk-pick .lcard__figs, .dsk-pick .lcard__rows, .dsk-pick .lcard__acts { margin-left: var(--spacing-s16); margin-right: var(--spacing-s16); }
+.dsk-pick .lcard__figs { margin-top: 0; border-top: 1px solid var(--appColors-outlineSubtle); }
+.dsk-pick .lcard__acts { margin-bottom: var(--spacing-s12); }
 .dsk-skcard { display: flex; flex-direction: column; gap: var(--spacing-s12); }
 .dsk-skcard .sk--round { border-radius: var(--radius-full); }
 .dsk-skcard__figs { display: flex; gap: var(--spacing-s32); padding: var(--spacing-s12) 0; }
