@@ -885,7 +885,8 @@ img.logo { background: var(--colorScheme-surface); outline: 1px solid var(--colo
 .lov-cmr--low { --band: var(--colorScheme-error); }
 .lov-cmr__val { stroke: var(--band); stroke-dasharray: var(--v) 100; animation: cmr-fill 700ms var(--motion-ease) 300ms both; }
 @keyframes cmr-fill { from { stroke-dasharray: 0 100; } }
-.lov-cmr__word { font-weight: 400; color: var(--band-ink, var(--band)); }
+.lov-cmr b, .lov-cmr__word { font-weight: 500; } /* both Medium (Shreya, 12 Dec); <b> must not fall back to 700 */
+.lov-cmr__word { color: var(--band-ink, var(--band)); }
 .lov-cmr--mid { --band-ink: var(--appColors-onWarningContainer); } /* amber text needs the darker ink to read */
 .lov-cmr > .icon { color: var(--colorScheme-onSurfaceVariant); margin-left: calc(var(--spacing-s2) * -1); }
 @media (prefers-reduced-motion: reduce) { .lov-cmr__val { animation: none; } }
