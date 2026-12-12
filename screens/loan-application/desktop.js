@@ -169,6 +169,61 @@ function matchesSection() {
 // Debt profile, repayment trend and term loans: figures as drawn in 240:206743 (debt figures await a ruling, PLAN §6.6).
 const DEBT = [['05', 'Total sanctioned', 'debt-sanctioned'], ['₹4.65 Lakh', 'Total utilised limit', 'debt-utilised'], ['₹2.80 Lakh', 'Total available limit', 'debt-available']];
 const TERM = [['banknote-2', 'Loan against property', 'Due on 21 Nov 2026', '₹65,171'], ['banknote-2', 'Commercial vehicle loan', 'Due on 23 Nov 2026', '₹49,843'], ['card', 'Gold loan', 'Due on 30 Nov 2026', '₹1.20 Lakh']];
+// Monthly repayment trend: proposed sample data, Mar 2026 to Feb 2027, in rupees per month. Nov 2026 is today's
+// ₹65,171 (as drawn); later months are scheduled EMIs. Hover, drag or use the arrow keys to read a month.
+const TREND = [['Mar', 26, 41300], ['Apr', 26, 38900], ['May', 26, 43800], ['Jun', 26, 40200], ['Jul', 26, 52600], ['Aug', 26, 55900],
+  ['Sep', 26, 54100], ['Oct', 26, 60400], ['Nov', 26, 65171], ['Dec', 26, 56800], ['Jan', 27, 58300], ['Feb', 27, 61200]];
+const TODAY = 8;
+const TW = 540; const TH = 136; const TTOP = 16; // viewBox; the line stays TTOP below the top so the peak is never clipped
+function trendPoints() {
+  const vals = TREND.map((t) => t[2]); const lo = Math.min(...vals) * 0.8; const hi = Math.max(...vals);
+  return TREND.map((t, i) => [(i / (TREND.length - 1)) * TW, TTOP + (1 - (t[2] - lo) / (hi - lo)) * (TH - TTOP - 28)]);
+}
+function smooth(pts) { // Catmull-Rom to cubic Bézier, gentle tension
+  let d = `M${pts[0][0]},${pts[0][1]}`;
+  for (let i = 0; i < pts.length - 1; i++) {
+    const p0 = pts[i - 1] || pts[i]; const p1 = pts[i]; const p2 = pts[i + 1]; const p3 = pts[i + 2] || p2; const k = 6;
+    d += ` C${p1[0] + (p2[0] - p0[0]) / k},${p1[1] + (p2[1] - p0[1]) / k} ${p2[0] - (p3[0] - p1[0]) / k},${p2[1] - (p3[1] - p1[1]) / k} ${p2[0]},${p2[1]}`;
+  }
+  return d;
+}
+const trendChart = () => {
+  const pts = trendPoints(); const line = smooth(pts);
+  return `<div class="dsk-trend__chart" tabindex="0" role="slider" aria-label="Monthly repayment" aria-valuemin="0" aria-valuemax="${TREND.length - 1}" aria-valuenow="${TODAY}" aria-valuetext="">
+    <svg class="dsk-trend__svg" viewBox="0 0 ${TW} ${TH}" preserveAspectRatio="none" aria-hidden="true">
+      <defs><linearGradient id="dsk-trend-grad" x1="0" y1="0" x2="0" y2="1"><stop offset="0" class="dsk-trend__stop-a"/><stop offset="1" class="dsk-trend__stop-b"/></linearGradient></defs>
+      <path class="dsk-trend__fill" d="${line} L${TW},${TH} L0,${TH} Z"/><path class="dsk-trend__line" d="${line}"/>
+    </svg>
+    <span class="dsk-trend__rule" aria-hidden="true"></span><span class="dsk-trend__pin" aria-hidden="true"></span>
+    <span class="dsk-trend__tip" aria-hidden="true"><b></b><span></span></span>
+    <div class="dsk-trend__months" aria-hidden="true">${TREND.filter((_, i) => i % 3 === 0 || i === TREND.length - 1).map((t) => `<span>${t[0]} ’${t[1]}</span>`).join('')}</div>
+  </div>`;
+};
+function mountTrend() {
+  const el = ctx.app.querySelector('.dsk-trend__chart[role="slider"]'); if (!el || el.dataset.on) return;
+  el.dataset.on = '1';
+  const pts = trendPoints(); const svg = el.querySelector('svg');
+  const [rule, pin, tip] = ['.dsk-trend__rule', '.dsk-trend__pin', '.dsk-trend__tip'].map((q2) => el.querySelector(q2));
+  const show = (i) => {
+    const w = el.clientWidth; const sh = svg.clientHeight; const top = el.clientHeight - sh;
+    const x = (pts[i][0] / TW) * w; const y = top + (pts[i][1] / TH) * sh;
+    const [m, yy, amt] = TREND[i]; const when = i === TODAY ? 'Due today' : i > TODAY ? 'Scheduled' : 'Paid';
+    rule.style.left = `${x}px`; rule.style.top = `${y}px`; pin.style.left = `${x}px`; pin.style.top = `${y}px`;
+    pin.classList.toggle('is-future', i > TODAY);
+    tip.style.left = `${Math.min(Math.max(x, 56), w - 56)}px`; tip.style.top = `${y}px`; // kept inside the card
+    tip.querySelector('b').textContent = ctx.inr(amt); tip.querySelector('span').textContent = `${m} ’${yy} · ${when}`;
+    el.setAttribute('aria-valuenow', i); el.setAttribute('aria-valuetext', `${m} 20${yy}, ${ctx.inr(amt)}, ${when.toLowerCase()}`);
+    el.dataset.i = i;
+  };
+  const at = (e) => { const r = el.getBoundingClientRect(); const z = r.width / el.clientWidth || 1; return Math.round(((e.clientX - r.left) / z / el.clientWidth) * (TREND.length - 1)); };
+  el.addEventListener('pointermove', (e) => show(Math.min(TREND.length - 1, Math.max(0, at(e)))));
+  el.addEventListener('pointerleave', () => show(TODAY));
+  el.addEventListener('keydown', (e) => {
+    const i = +el.dataset.i; const to = { ArrowLeft: i - 1, ArrowRight: i + 1, Home: 0, End: TREND.length - 1 }[e.key];
+    if (to == null) return; e.preventDefault(); show(Math.min(TREND.length - 1, Math.max(0, to)));
+  });
+  show(TODAY);
+}
 const debtSection = () => `<section class="dsk-sec" aria-labelledby="dsk-debt-t">
     <div class="dsk-sec__head"><h2 class="dsk-sec__title" id="dsk-debt-t">Debt profile</h2>${viewAll('View all', 'nav', 'data-to="loans"')}</div>
     <div class="dsk-grid3">${DEBT.map(([v, l, img]) => `<div class="dsk-debt"><div><p class="dsk-debt__fig">${loading() ? ctx.sk('80px', 24) : v}</p><p class="dsk-debt__lbl">${l}</p></div><img class="dsk-debt__art" src="img/desktop/${img}.png" alt=""></div>`).join('')}</div>
@@ -176,7 +231,7 @@ const debtSection = () => `<section class="dsk-sec" aria-labelledby="dsk-debt-t"
       <article class="dsk-card dsk-trend">
         <h3 class="dsk-card__title">Monthly repayment trend<button type="button" class="dsk-info" data-act="home-soon" aria-label="About the repayment trend">${ic('info-circle', 20)}</button></h3>
         <div class="dsk-trend__fig"><p class="dsk-trend__amt">${loading() ? ctx.sk('160px', 40) : '₹65,171'}</p><p class="dsk-trend__lbl">Amount due today</p></div>
-        <div class="dsk-trend__chart" aria-hidden="true"><img class="dsk-trend__area" src="img/desktop/repay-line.svg" alt=""><span class="dsk-trend__pin"><span class="dsk-trend__tip"><b>₹65,171</b><span>Nov ’26</span></span></span></div>
+        ${loading() ? `<div class="dsk-trend__chart">${ctx.sk('100%', 120)}</div>` : trendChart()}
       </article>
       <article class="dsk-card dsk-term">
         <div class="dsk-term__head"><h3 class="dsk-card__title">Term loans <span class="dsk-count">5</span></h3>${viewAll('View all', 'nav', 'data-to="loans"')}</div>
@@ -240,7 +295,7 @@ export function mount(c) {
     overlay: (id) => `<div class="sheet-scrim dsk-scrim" data-act="scrim"><div class="sheet dsk-modal" role="dialog" aria-modal="true">${ctx.SHEETS[id]()}</div></div>`,
     after: () => {
       if (ctx.S.route !== 'home') ctx.S.dskGauge = false; // the sweep replays on the next visit to Overview
-      else mountGauge();
+      else { mountGauge(); mountTrend(); }
       ctx.app.querySelector('.dsk-pop')?.querySelector('button, input')?.focus({ preventScroll: true });
     },
   };

@@ -38,8 +38,8 @@
 .dsk.is-collapsed .dsk-nav__item span, .dsk.is-collapsed .dsk-biz__name, .dsk.is-collapsed .dsk-biz > .icon { display: none; }
 .dsk.is-collapsed .dsk-nav__label { visibility: hidden; height: 12px; }
 
-/* Main panel: white, inset 8 from the top, one hairline where it meets the sidebar */
-.dsk-main { margin-top: var(--spacing-s8); background: var(--colorScheme-surface); border-top-left-radius: var(--radius-lg); box-shadow: var(--stroke-card); scrollbar-width: thin; scrollbar-color: var(--colorScheme-outlineVariant) transparent; }
+/* Main panel: white, inset 8 from the top, lifted by level1, no stroke against the sidebar (Shreya, 12 Dec) */
+.dsk-main { margin-top: var(--spacing-s8); background: var(--colorScheme-surface); border-top-left-radius: var(--radius-lg); box-shadow: var(--elevation-level1); scrollbar-width: thin; scrollbar-color: var(--colorScheme-outlineVariant) transparent; }
 .dsk-main::-webkit-scrollbar { display: block; width: 8px; }
 .dsk-main::-webkit-scrollbar-thumb { background: var(--colorScheme-outlineVariant); border-radius: var(--radius-full); }
 
@@ -78,7 +78,7 @@
 .dsk-hero__head { display: flex; flex-direction: column; gap: var(--spacing-s4); padding: 0 var(--spacing-s20); }
 .dsk-hero__lbl { font: var(--textTheme-bodyLarge); font-weight: 500; color: var(--colorScheme-onSurface); }
 .dsk-hero__fig { font: var(--textTheme-displayMedium); font-weight: 300; letter-spacing: -0.01em; color: var(--colorScheme-onSurface); }
-.dsk-hero__glass { display: flex; flex-direction: column; border-radius: var(--radius-md); background: color-mix(in srgb, var(--colorScheme-surface) 70%, transparent); box-shadow: inset 0 0 0 1px color-mix(in srgb, var(--colorScheme-surface) 80%, transparent); backdrop-filter: blur(2px); -webkit-backdrop-filter: blur(2px); }
+.dsk-hero__glass { display: flex; flex-direction: column; border-radius: var(--radius-md); background: color-mix(in srgb, var(--colorScheme-surface) 92%, transparent); box-shadow: inset 0 0 0 1px var(--colorScheme-surface), var(--elevation-level1); backdrop-filter: blur(12px) saturate(1.1); -webkit-backdrop-filter: blur(12px) saturate(1.1); } /* Shreya, 12 Dec: 70% read grey over the clouds */
 .dsk-hero__facts { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); }
 .dsk-fact { display: flex; align-items: center; gap: var(--spacing-s12); padding: var(--spacing-s24) var(--spacing-s24) var(--spacing-s16); min-width: 0; }
 .dsk-fact__icon { flex: none; width: 44px; height: 44px; display: grid; place-items: center; border-radius: var(--radius-full); background: var(--colorScheme-surface); color: var(--colorScheme-onSurface); }
@@ -174,7 +174,7 @@
 .dsk-empty { border-radius: var(--radius-card); box-shadow: var(--stroke-card); background: var(--colorScheme-surface); }
 
 /* Debt profile tiles (280:209860) */
-.dsk-debt { position: relative; height: 93px; display: flex; align-items: center; justify-content: space-between; padding: 0 var(--spacing-s16) 0 var(--spacing-s24); border-radius: var(--radius-card); background: var(--gradients-cardBlueLight); box-shadow: inset 0 0 0 1px var(--colorScheme-primaryContainer); overflow: hidden; }
+.dsk-debt { position: relative; height: 93px; display: flex; align-items: center; justify-content: space-between; padding: 0 var(--spacing-s16) 0 var(--spacing-s24); border-radius: var(--radius-card); background: linear-gradient(160deg, var(--colorScheme-surface) 35%, var(--colorScheme-primaryContainer) 100%); box-shadow: inset 0 0 0 1px var(--colorScheme-primaryContainer); /* softened (Shreya, 12 Dec) */ overflow: hidden; }
 .dsk-debt__fig { font: var(--textTheme-headlineMedium); font-weight: 300; letter-spacing: -0.01em; color: var(--colorScheme-onSurface); }
 .dsk-debt__lbl { margin-top: var(--spacing-s4); font: var(--textTheme-bodySmall); font-weight: 500; color: var(--colorScheme-onSurfaceVariant); }
 .dsk-debt__art { width: 64px; height: 64px; object-fit: contain; mix-blend-mode: multiply; }
@@ -183,16 +183,27 @@
 .dsk-card { position: relative; display: flex; flex-direction: column; border-radius: var(--radius-card); background: var(--colorScheme-surface); box-shadow: var(--elevation-level1); overflow: hidden; }
 .dsk-card__title { display: flex; align-items: center; gap: var(--spacing-s8); font: var(--textTheme-headlineSmall); font-weight: 300; color: var(--colorScheme-onSurface); }
 .dsk-count { display: inline-grid; place-items: center; min-width: 20px; height: 20px; padding: 0 var(--spacing-s6); border-radius: var(--radius-full); background: var(--colorScheme-surfaceContainer); font: var(--textTheme-bodySmall); font-weight: 500; color: var(--colorScheme-onSurface); }
-.dsk-trend { padding-top: var(--spacing-s20); gap: var(--spacing-s24); }
+.dsk-trend { padding-top: var(--spacing-s20); gap: var(--spacing-s16); }
 .dsk-trend > .dsk-card__title, .dsk-trend__fig { padding: 0 var(--spacing-s20); }
-.dsk-trend__amt { font: var(--textTheme-displayLarge); font-weight: 300; letter-spacing: -0.02em; color: var(--colorScheme-onSurface); }
+.dsk-trend__amt { font: var(--textTheme-displayLarge); font-weight: 300; letter-spacing: -0.02em; color: var(--colorScheme-onSurface); font-variant-numeric: tabular-nums; }
 .dsk-trend__lbl { margin-top: var(--spacing-s4); font: var(--textTheme-bodyMedium); font-weight: 400; color: var(--colorScheme-onSurfaceVariant); }
-.dsk-trend__chart { position: relative; flex: 1 1 auto; min-height: 118px; margin-top: var(--spacing-s16); }
-.dsk-trend__area { position: absolute; left: -0.93%; width: 102.09%; top: -5.3%; height: 148%; } /* Figma insets of LineGraph inside Chart */
-.dsk-trend__pin { position: absolute; left: 68.8%; top: 0; width: 11px; height: 11px; margin: -6px 0 0 -6px; border-radius: var(--radius-full); background: var(--colorScheme-primary); box-shadow: 0 0 0 2px var(--colorScheme-surface), 0 0 0 3px var(--colorScheme-primary); }
-.dsk-trend__tip { position: absolute; left: 50%; bottom: calc(100% + var(--spacing-s10)); transform: translateX(-50%); display: flex; flex-direction: column; align-items: center; gap: var(--spacing-s4); padding: var(--spacing-s8) var(--spacing-s12); border-radius: var(--radius-sm); background: var(--colorScheme-surfaceContainerLow); box-shadow: var(--elevation-level1); white-space: nowrap; }
-.dsk-trend__tip b { font: var(--textTheme-bodyMedium); font-family: var(--font-display); font-weight: 300; color: var(--colorScheme-onSurface); }
+/* Interactive trend (Shreya, 12 Dec): drawn from the data, full bleed, headroom for the tooltip so nothing is cut */
+.dsk-trend__chart { position: relative; flex: 1 1 auto; min-height: 184px; cursor: crosshair; touch-action: none; outline: none; }
+.dsk-trend__chart:focus-visible { box-shadow: inset var(--focusRing); }
+.dsk-trend__svg { position: absolute; left: 0; right: 0; bottom: 0; width: 100%; height: 136px; overflow: visible; }
+.dsk-trend__fill { fill: url(#dsk-trend-grad); }
+.dsk-trend__line { fill: none; stroke: color-mix(in srgb, var(--appColors-success) 55%, transparent); stroke-width: 1.5; vector-effect: non-scaling-stroke; }
+.dsk-trend__stop-a { stop-color: var(--appColors-success); stop-opacity: .22; }
+.dsk-trend__stop-b { stop-color: var(--appColors-success); stop-opacity: .02; }
+.dsk-trend__rule { position: absolute; bottom: 0; width: 1px; background: var(--colorScheme-outlineVariant); pointer-events: none; transition: left var(--motion-fast) var(--motion-ease), top var(--motion-fast) var(--motion-ease); }
+.dsk-trend__pin { position: absolute; width: 11px; height: 11px; margin: -6px 0 0 -6px; border-radius: var(--radius-full); background: var(--colorScheme-primary); box-shadow: 0 0 0 2px var(--colorScheme-surface), 0 0 0 3px var(--colorScheme-primary); pointer-events: none; transition: left var(--motion-fast) var(--motion-ease), top var(--motion-fast) var(--motion-ease); }
+.dsk-trend__pin.is-future { background: var(--colorScheme-surface); }
+.dsk-trend__tip { position: absolute; transform: translate(-50%, calc(-100% - var(--spacing-s12))); display: flex; flex-direction: column; align-items: center; gap: var(--spacing-s4); padding: var(--spacing-s8) var(--spacing-s12); border-radius: var(--radius-sm); background: var(--colorScheme-surface); box-shadow: var(--stroke-card), var(--elevation-level2); white-space: nowrap; pointer-events: none; transition: left var(--motion-fast) var(--motion-ease), top var(--motion-fast) var(--motion-ease); }
+.dsk-trend__tip b { font: var(--textTheme-bodyMedium); font-family: var(--font-display); font-weight: 300; color: var(--colorScheme-onSurface); font-variant-numeric: tabular-nums; }
 .dsk-trend__tip span { font: var(--textTheme-bodySmall); font-weight: 400; color: var(--colorScheme-onSurfaceVariant); }
+.dsk-trend__months { position: absolute; left: 0; right: 0; bottom: var(--spacing-s8); display: flex; justify-content: space-between; padding: 0 var(--spacing-s12); pointer-events: none; }
+.dsk-trend__months span { font: var(--textTheme-labelSmall); font-weight: 400; color: var(--appColors-onSurfaceSubtle); }
+@media (prefers-reduced-motion: reduce) { .dsk-trend__rule, .dsk-trend__pin, .dsk-trend__tip { transition: none; } }
 .dsk-term { padding: var(--spacing-s16) var(--spacing-s20); gap: var(--spacing-s8); }
 .dsk-term__head { display: flex; align-items: center; justify-content: space-between; min-height: 36px; }
 .dsk-term__list { display: flex; flex-direction: column; }
