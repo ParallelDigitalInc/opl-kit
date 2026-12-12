@@ -694,6 +694,10 @@ img.logo { background: var(--colorScheme-surface); outline: 1px solid var(--colo
 .home-help__txt h3 { font: var(--textTheme-titleLarge); font-weight: 400; color: var(--colorScheme-onSurface); }
 .home-help__art { position: absolute; right: 20px; top: 7px; width: 104px; height: auto; }
 .home .trust { margin-top: var(--spacing-s40); }
+/* A page that ends on the trust band: the band runs to the bottom, under the nav, instead of stopping above a white
+   strip (Shreya, 12 Dec: "awkward cut off"). It takes the nav's clearance as its own padding. */
+.body > .trust:has(+ .spacer-nav) { padding-bottom: calc(var(--spacing-s32) + 120px); }
+.body > .trust + .spacer-nav { display: none; }
 /* AI Mitra with its one-time nudge (old prototype): the pill unrolls from behind the button, then tucks back */
 .mitra-wrap { position: absolute; right: var(--spacing-s16); bottom: 96px; z-index: 6; }
 .device .mitra-wrap .ai-mitra { position: relative; right: auto; bottom: auto; }
