@@ -1182,6 +1182,17 @@ img.logo { background: var(--colorScheme-surface); outline: 1px solid var(--colo
 .amt-pile__pod { position: absolute; left: calc(50% - 66px); bottom: 0; width: 132px !important; }
 .amt-pile__b { position: absolute; left: calc(50% - 40px + var(--dx)); bottom: calc(28px + var(--i) * 12px); width: 80px; transform-origin: 50% 100%; }
 .sheet-scrim:not(.is-still) .amt-pile__b { animation: epile-drop 560ms calc(260ms + var(--d)) both; }
+/* Coins: the stack from Shreya's detail illustration, in front of the bundles at the podium's lip; they pop, not drop. */
+.amt-pile__c { position: absolute; z-index: 1; left: calc(50% - 15px + var(--cx)); bottom: calc(14px + var(--cy)); width: 30px; transform-origin: 50% 100%; }
+.sheet-scrim:not(.is-still) .amt-pile__c { animation: coin-pop 460ms calc(260ms + var(--d)) both; }
+.amt-pile__c.is-drop { animation: coin-pop 420ms both !important; }
+.amt-pile__c.is-leaving { animation: coin-out 220ms var(--motion-ease) both !important; }
+@keyframes coin-pop {
+  0% { opacity: 0; transform: translateY(-18px) scale(.6); animation-timing-function: cubic-bezier(.55, 0, 1, .45); }
+  55% { opacity: 1; transform: translateY(0) scale(1.08, .9); animation-timing-function: cubic-bezier(0, 0, .2, 1); }
+  78% { transform: translateY(-3px) scale(1); }
+  100% { opacity: 1; transform: none; } }
+@keyframes coin-out { to { opacity: 0; transform: scale(.5); } }
 .sheet-scrim:not(.is-still) .amt-pile__pod { animation: epile-thud 420ms var(--motion-ease) 420ms both; }
 .amt-pile__b.is-drop { animation: pile-drop 380ms both !important; }
 .amt-pile__b.is-leaving { animation: pile-lift 260ms var(--motion-ease) both !important; }
@@ -1192,4 +1203,4 @@ img.logo { background: var(--colorScheme-surface); outline: 1px solid var(--colo
   100% { opacity: 1; transform: none; } }
 @keyframes pile-lift { to { opacity: 0; transform: translateY(-28px) scale(.96); } }
 @keyframes pile-settle { 30% { transform: scale(1.05, .9); } 62% { transform: translateY(-4px); } 100% { transform: none; } }
-@media (prefers-reduced-motion: reduce) { .amt-pile__b, .amt-pile__pod { animation: none !important; } }
+@media (prefers-reduced-motion: reduce) { .amt-pile__b, .amt-pile__c, .amt-pile__pod { animation: none !important; } }
