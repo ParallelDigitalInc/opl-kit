@@ -1041,7 +1041,11 @@ SCREENS.home = () => {
    Playground 7, "Loans overview" 137:9669, in the new VD: the safe borrowing limit and CMR on the sky, a rail of offers
    with See all, your applications once you've applied, your borrowing, help. Explore loans lands here; its footer is
    the Loans nav with Overview selected. The borrowing figures add up (the frame's didn't): 32.40 + 18.12 + 9.70 + 4.70. */
-const BORROW = [['Term loans', 2, 32.4e5, 'navy'], ['Working capital loan', 1, 18.12e5, 'blue'], ['Cash credit line', 1, 9.7e5, 'teal'], ['Business credit cards', 3, 4.7e5, 'soft']];
+// Debt profile, as in the earlier Finance Hub design Shreya preferred (12 Dec): what is drawn, plus the credit limit not
+// yet drawn as the pale fourth segment. Free limit is not debt, so it stays out of "Total outstanding" and its share.
+const BORROW = [['Term loans', 2, 36.5e5, 'navy'], ['Working capital loan', 1, 13.72e5, 'blue'], ['Cash credit line', 1, 14.7e5, 'teal'], ['Free credit limit', 0, 18.3e5, 'soft']];
+const FREE = BORROW.length - 1;
+const lakhL = (n) => `₹${(n / 1e5).toFixed(2)} L`; // compact Lakh where the card is crammed (Shreya, 12 Dec: "we can use L")
 // Donut (Shreya, 12 Dec: "make the tertiary brighter, it's blending; slight gap between with a bit of rounding"):
 // SVG sectors, 3px parallel gaps, corners rounded 2px by a same-colour 4px round-join stroke on each sector.
 // Interaction (Shreya, 12 Dec: "can we also have some interaction here"): the sectors sweep in once, and a tap on a
@@ -1056,17 +1060,28 @@ function donut(parts) {
     const ho = (half / R) * (180 / Math.PI); const hi = (half / r) * (180 / Math.PI); const big = a1 - a0 - 2 * ho > 180 ? 1 : 0;
     return `<path data-act="debt-sel" data-id="${k}" class="${S.debtSel === k ? 'is-on' : ''}" style="--c:var(--dn-${p.c});--k:${k};--dx:${(3 * Math.cos(mid)).toFixed(2)}px;--dy:${(3 * Math.sin(mid)).toFixed(2)}px" d="M ${at(R, a0 + ho)} A ${R} ${R} 0 ${big} 1 ${at(R, a1 - ho)} L ${at(r, a1 - hi)} A ${r} ${r} 0 ${big} 0 ${at(r, a0 + hi)} Z"/>`; }).join('')}</svg>`;
 }
-const debtTotal = () => BORROW.reduce((a, b) => a + b[2], 0);
+const debtTotal = () => BORROW.reduce((a, b, i) => (i === FREE ? a : a + b[2]), 0);
 const debtText = (k) => { const t = debtTotal();
-  if (k == null) return ['Total outstanding', lakh(t)];
-  const [n, c, v] = BORROW[k]; return [`${n} (${c}) · ${Math.round((v / t) * 100)}%`, lakh(v)]; }; // two lines in both states, so nothing jumps
+  if (k == null) return ['Total outstanding', lakhL(t)];
+  const [n, c, v] = BORROW[k]; if (k === FREE) return [`${n} · not drawn`, lakhL(v)];
+  return [`${n} (${c}) · ${Math.round((v / t) * 100)}% of debt`, lakhL(v)]; }; // two lines in both states, so nothing jumps
 function borrowCard() {
   const sel = S.debtSel ?? null; const [l, f] = debtText(sel);
   return `<section class="ccard lov-debt ${sel != null ? 'has-sel' : ''}">
     <div class="lov-debt__top"><div class="lov-debt__sum" aria-live="polite"><p class="lbl">${l}</p><p class="fig--xl">${f}</p></div>${donut(BORROW.map(([, , v, c]) => ({ v, c })))}</div>
-    <ul class="lov-debt__list">${BORROW.map(([n, k, v, c], i) => `<li><button type="button" class="lov-row" data-act="debt-sel" data-id="${i}" aria-pressed="${sel === i}"><span class="lov-dot" style="background:var(--dn-${c})"></span><span class="grow">${n} (${k})</span><b>${lakh(v)}</b></button></li>`).join('')}</ul>
-    ${ui.button({ label: 'View debt profile', variant: 'secondary', size: 'md', block: true, iconRight: 'alt-arrow-right', attrs: { 'data-act': 'home-soon' } })}
+    <ul class="lov-debt__list">${BORROW.map(([n, k, v, c], i) => `<li><button type="button" class="lov-row" data-act="debt-sel" data-id="${i}" aria-pressed="${sel === i}"><span class="lov-dot" style="background:var(--dn-${c})"></span><span class="grow">${k ? `${n} (${k})` : n}</span><b>${lakhL(v)}</b></button></li>`).join('')}</ul>
+    ${debtAsk()}
   </section>`;
+}
+// AI Mitra inside the card: the one question this data raises, answered in place (Shreya, 12 Dec: the earlier design's
+// "AI Mitra integration"). Opens without re-rendering, so the donut doesn't replay.
+function debtAsk() {
+  const on = !!S.debtAsk; const free = lakhL(BORROW[FREE][2]);
+  return `<div class="lov-ask ${on ? 'is-open' : ''}">
+    <button type="button" class="lov-ask__q" data-act="debt-ask" aria-expanded="${on}" aria-controls="lov-ask-a"><span class="lov-ask__mark"><img src="../../assets/img/ai-mitra.svg" width="18" height="18" alt=""></span><span class="grow">Should I draw my free ${free}?</span>${icon('alt-arrow-down', 20)}</button>
+    <div class="lov-ask__a" id="lov-ask-a" ${on ? '' : 'hidden'}><p>Only if you need it now. Unused, it costs nothing. Drawing all of it adds about ₹15,000 a month in interest at 10% a year.</p>
+      ${ui.button({ label: 'Ask AI Mitra more', variant: 'link', iconRight: 'alt-arrow-right', className: 'btn--link-dark', attrs: { 'data-act': 'mitra' } })}</div>
+  </div>`;
 }
 function debtSel(k) { // update in place so the sweep doesn't replay and the swap can animate
   S.debtSel = S.debtSel === k ? null : k; const card = app.querySelector('.lov-debt'); if (!card) return;
@@ -1107,7 +1122,7 @@ SCREENS.loans = () => {
       <div class="picks home-picks">${loading ? subCardSk() + subCardSk() : ALL.map(homeLoanCard).join('')}</div>
       <div class="section">${btn(`See all ${ALL.length} loans`, 'to-offers', { block: true, iconRight: 'alt-arrow-right' })}</div>
       ${apps}
-      <div class="section lov-sec"><h2 class="section__title">Your borrowing</h2>${borrowCard()}</div>
+      <div class="section lov-sec"><div class="sub-key__head"><h2 class="section__title">Debt profile</h2>${ui.button({ label: 'View all', variant: 'link', iconRight: 'alt-arrow-right', className: 'btn--link-dark', attrs: { 'data-act': 'home-soon' } })}</div>${borrowCard()}</div>
       <div class="section lov-sec"><div class="home-help"><div class="home-help__txt"><h3>Need help?<br>We’re here for you</h3>${btn('Request a call', 'help', { size: 'sm', iconLeft: 'phone' })}</div><img class="home-help__art" src="img/home/help.png" alt=""></div></div>
       ${trust()}`;
   return `
@@ -1454,6 +1469,7 @@ app.addEventListener('click', (e) => {
     case 'home-cmr': toast('The CMR score sheet comes in a later build'); break;
     case 'home-soon': toast('Outside this prototype'); break;
     case 'debt-sel': debtSel(+id); break;
+    case 'debt-ask': { S.debtAsk = !S.debtAsk; const w = app.querySelector('.lov-ask'); if (w) { w.classList.toggle('is-open', S.debtAsk); w.querySelector('.lov-ask__q').setAttribute('aria-expanded', String(S.debtAsk)); w.querySelector('.lov-ask__a').hidden = !S.debtAsk; } break; }
     case 'home-retry': S.ui = 'loading'; render(false); setTimeout(() => { S.ui = 'default'; render(false); }, 900); break;
     case 'home-dot': homeDot(+id); break;
     case 'sub-exit': if (stack.includes('home')) back(); else go('home'); break;
