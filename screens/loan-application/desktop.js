@@ -137,6 +137,8 @@ function matches() {
 
 // Hero copy and icons as Shreya fixed them in Figma 321:23726 (12 Dec); sentence case per the copy rules.
 const HERO = { amount: 'Up to ₹50 Lakhs', facts: [['banknote', 'Processing fee', 'Less than 1%'], ['sale', 'Lowest interest', 'From 9.45%'], ['bolt', 'Fastest money', 'In ~2 days']] };
+// The shared mobile loan card, without its "Lends up to" row on desktop (Shreya, 13 Dec); the offer rows below keep it.
+const card = (id) => ctx.offerCard(id).replace(/<div class="kv"><span>Lends up to<\/span>[\s\S]*?<\/b><\/div>/, '');
 const loading = () => ctx.S.ui === 'loading';
 const skCard = () => `<article class="lcard dsk-skcard" aria-hidden="true">${ctx.sk('48px', 48, 'sk--round')}${ctx.sk('40%', 16)}${ctx.sk('60%', 12)}<div class="dsk-skcard__figs">${ctx.sk('30%', 24)}${ctx.sk('30%', 24)}</div>${ctx.sk('100%', 12)}${ctx.sk('100%', 12)}${ctx.sk('100%', 12)}</article>`;
 
@@ -215,7 +217,7 @@ function matchesSection() {
   const empty = S.ui === 'empty' || (!ids.length && !loading());
   const grid = loading() ? skCard() + skCard() + skCard()
     : empty ? `<div class="dsk-empty">${ctx.ui.empty({ iconName: 'magnifer', title: S.ui === 'empty' ? 'No loan offers yet' : 'No loans match these filters', body: S.ui === 'empty' ? 'We’ll show offers here once lenders have looked at your business profile.' : 'Try removing a filter to see more lenders.', action: S.ui === 'empty' ? '' : ctx.ui.button({ label: 'Clear filters', variant: 'secondary', size: 'sm', attrs: { 'data-dact': 'cats-clear' } }) })}</div>`
-    : ids.slice(0, 3).map((id) => ctx.offerCard(id)).join('');
+    : ids.slice(0, 3).map((id) => card(id)).join('');
   return `<section class="dsk-sec" aria-labelledby="dsk-matches-t">
     <div class="dsk-sec__head"><h2 class="dsk-sec__title" id="dsk-matches-t">Top loan matches<span class="dsk-count dsk-sec__count">${n ? ids.length : ALL.length}</span></h2>${viewAll('View all', 'nav', 'data-to="offers"')}</div>
     ${filterRow()}
@@ -393,7 +395,7 @@ D.offers = () => {
     ? `<div class="state dsk-state"><span class="state__icon state__icon--err">${ic('danger-circle', 28)}</span><h2>Couldn’t load loan offers</h2><p>Check your connection and try again.</p>${ctx.ui.button({ label: 'Try again', variant: 'secondary', attrs: { 'data-act': 'retry' } })}</div>`
     : `${S.ui === 'empty' ? '' : `<section class="dsk-sec" aria-labelledby="dsk-picks-t">
         <div class="dsk-sec__head"><h2 class="dsk-sec__title" id="dsk-picks-t">Top 3 picks</h2></div>
-        <div class="dsk-grid3">${loading() ? skCard() + skCard() + skCard() : PICKS.map((id) => ctx.offerCard(id)).join('')}</div>
+        <div class="dsk-grid3">${loading() ? skCard() + skCard() + skCard() : PICKS.map((id) => card(id)).join('')}</div>
       </section>`}
       <section class="dsk-sec" aria-labelledby="dsk-all-t">
         <div class="dsk-sec__head"><h2 class="dsk-sec__title" id="dsk-all-t">All offers<span class="dsk-count dsk-sec__count">${n ? ids.length : ALL.length}</span></h2></div>
