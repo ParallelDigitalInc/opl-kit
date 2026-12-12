@@ -1063,10 +1063,12 @@ img.logo { background: var(--colorScheme-surface); outline: 1px solid var(--colo
 /* Debt profile: AI Mitra question in the card (Shreya, 12 Dec). The chip itself is Mitra's glass, kept subtle: the glow
    that sat in a disc behind the mark spreads from the mark across the chip; sheen on top, white inner hairline. No halo. */
 .lov-ask { position: relative; width: 100%; margin-top: var(--spacing-s4); display: flex; align-items: center; gap: var(--spacing-s12); min-height: 56px; padding: var(--spacing-s8) var(--spacing-s16); border-radius: var(--radius-lg); text-align: left;
-  background: var(--gradients-glassSheen), var(--gradients-aiGlow); background-size: 100% 100%, 180% 260%; background-position: 0 0, 100% 50%; background-repeat: no-repeat; /* Mitra's own glow token, centred on the mark */
+  background: var(--colorScheme-surface); isolation: isolate;
   backdrop-filter: blur(var(--blur-aiMitra)); -webkit-backdrop-filter: blur(var(--blur-aiMitra));
   box-shadow: inset 0 0 0 1px var(--colorScheme-surface), 0 0 0 1px var(--colorScheme-primaryContainer), var(--shadow-chip);
   font: var(--textTheme-bodyMedium); font-weight: 500; color: var(--colorScheme-onSurface); transition: transform 160ms var(--motion-ease); }
+.lov-ask::before { content: ""; position: absolute; inset: 0; z-index: -1; border-radius: inherit; pointer-events: none; opacity: .45; /* Mitra's own glow token, centred on the mark, at under half strength (Shreya, 12 Dec: "too dark") */
+  background: var(--gradients-glassSheen), var(--gradients-aiGlow); background-size: 100% 100%, 180% 260%; background-position: 0 0, 100% 50%; background-repeat: no-repeat; }
 .lov-ask:active { transform: scale(.98); }
 .lov-ask__mark { width: 24px; height: 24px; flex: none; }
 .lov-ask .icon { color: var(--colorScheme-onSurfaceVariant); }
