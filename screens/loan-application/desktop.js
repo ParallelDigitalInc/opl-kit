@@ -200,6 +200,16 @@ function popover(kind) {
     <div class="dsk-pop__foot"><button type="button" class="btn btn--ghost btn--sm" data-dact="cats-clear" ${S.cats.size ? '' : 'disabled'}><span>Clear all</span></button><span class="dsk-pop__count">${matches().length} of ${ctx.ALL.length} loans</span></div>
   </div>`;
 }
+function filterRow(lead = '') { // quick filters left (an amount chip leads on Loan offers), Filters then Sort right
+  const { S } = ctx; const n = S.cats.size;
+  return `<div class="dsk-filters">
+      <div class="dsk-filters__chips">${lead}${CATS.map(([l]) => ctx.ui.chip({ label: l, selected: S.cats.has(l), attrs: { 'data-act': 'cat', 'data-id': l } })).join('')}</div>
+      <div class="dsk-filters__menus">
+        <div class="dsk-popwrap"><button type="button" class="chip ${n ? 'is-selected' : ''}" data-dact="pop" data-id="filter" aria-haspopup="dialog" aria-expanded="${S.dpop === 'filter'}">${ic('filter')}<span>Filters${n ? ` · ${n}` : ''}</span>${ic('alt-arrow-down')}</button>${S.dpop === 'filter' ? popover('filter') : ''}</div>
+        <div class="dsk-popwrap"><button type="button" class="chip" data-dact="pop" data-id="sort" aria-haspopup="listbox" aria-expanded="${S.dpop === 'sort'}">${ic('sort')}<span><span class="dsk-dim">Sort by</span> <b>${sortOf()[1]}</b></span>${ic('alt-arrow-down')}</button>${S.dpop === 'sort' ? popover('sort') : ''}</div>
+      </div>
+    </div>`;
+}
 function matchesSection() {
   const { S, ALL } = ctx; const ids = matches(); const n = S.cats.size;
   const empty = S.ui === 'empty' || (!ids.length && !loading());
@@ -208,13 +218,7 @@ function matchesSection() {
     : ids.slice(0, 3).map((id) => ctx.offerCard(id)).join('');
   return `<section class="dsk-sec" aria-labelledby="dsk-matches-t">
     <div class="dsk-sec__head"><h2 class="dsk-sec__title" id="dsk-matches-t">Top loan matches<span class="dsk-count dsk-sec__count">${n ? ids.length : ALL.length}</span></h2>${viewAll('View all', 'nav', 'data-to="offers"')}</div>
-    <div class="dsk-filters">
-      <div class="dsk-filters__chips">${CATS.map(([l]) => ctx.ui.chip({ label: l, selected: S.cats.has(l), attrs: { 'data-act': 'cat', 'data-id': l } })).join('')}</div>
-      <div class="dsk-filters__menus">
-        <div class="dsk-popwrap"><button type="button" class="chip ${n ? 'is-selected' : ''}" data-dact="pop" data-id="filter" aria-haspopup="dialog" aria-expanded="${S.dpop === 'filter'}">${ic('filter')}<span>Filters${n ? ` · ${n}` : ''}</span>${ic('alt-arrow-down')}</button>${S.dpop === 'filter' ? popover('filter') : ''}</div>
-        <div class="dsk-popwrap"><button type="button" class="chip" data-dact="pop" data-id="sort" aria-haspopup="listbox" aria-expanded="${S.dpop === 'sort'}">${ic('sort')}<span><span class="dsk-dim">Sort by</span> <b>${sortOf()[1]}</b></span>${ic('alt-arrow-down')}</button>${S.dpop === 'sort' ? popover('sort') : ''}</div>
-      </div>
-    </div>
+    ${filterRow()}
     <div class="dsk-grid3 ${empty ? 'is-empty' : ''}">${grid}</div>
   </section>`;
 }
@@ -351,7 +355,53 @@ function trapTab(e) { // Tab stays inside an open dialog
   return false;
 }
 
-D.home = () => D.loans(); // mobile's Finance Hub home has no desktop twin
+D.home = () => D.loans();
+
+/* ---------------- Loan offers (Phase 2) ----------------
+   Mobile order, desktop form: the amount prompt until an amount is set, Top 3 picks (the Overview card), then All offers
+   as comparison rows (old desktop 357:102436 / 507:84666) with the shared quick filters, Filters and Sort. With an amount
+   set, every figure is quoted at that amount, and a lender that can't lend it shows its limit in warning and sorts last. */
+const emi = (p, rate, months) => { const r = rate / 1200; const f = (1 + r) ** months; return (p * r * f) / (f - 1); };
+const offersList = () => { const ids = matches(); const need = ctx.S.need; return need ? [...ids].sort((x, y) => (ctx.L[x].upto < need) - (ctx.L[y].upto < need)) : ids; };
+function amountPrompt() {
+  return `<button type="button" class="dsk-need" data-act="need"><img class="dsk-need__art" src="img/money-bag.png" alt=""><span class="dsk-need__text"><span class="dsk-need__t">How much do you need?</span><span class="dsk-need__s">See your EMI with each lender</span></span><span class="btn btn--secondary btn--sm dsk-need__btn"><span>Set amount</span>${ic('alt-arrow-right')}</span></button>`;
+}
+const amountChip = () => `<button type="button" class="chip is-selected" data-act="need" aria-label="Your amount, ${ctx.lakh(ctx.S.need)}. Change it">${ic('hand-money')}<span>${ctx.lakh(ctx.S.need)}</span>${ic('pen-2')}</button><span class="dsk-filters__div" aria-hidden="true"></span>`;
+function offerRow(id) {
+  const { L, S } = ctx; const l = L[id]; const need = S.need; const on = S.compare.has(id);
+  const amt = need ? Math.min(need, l.upto) : l.upto; const short = need && l.upto < need;
+  const m = emi(amt, l.rate, l.tenure);
+  const fig = (lbl, v, sub = '') => `<div class="dsk-orow__fig"><p class="dsk-orow__lbl">${lbl}</p><p class="dsk-orow__val">${v}</p>${sub ? `<p class="dsk-orow__sub">${sub}</p>` : ''}</div>`;
+  return `<article class="dsk-orow ${on ? 'is-picked' : ''}">
+    <div class="dsk-orow__id">${ctx.logo(id)}<div class="dsk-orow__who"><p class="dsk-orow__name">${l.name}${l.badge ? ctx.tag(l.badge) : ''}</p><p class="dsk-orow__type">${l.type}</p></div></div>
+    ${fig(need ? 'Your amount' : 'Loan up to', ctx.lakh(amt), need ? `Lends up to ${short ? `<span class="is-short">${ctx.lakh(l.upto)}<span class="sr-only">, less than your ${ctx.lakh(need)}</span></span>` : ctx.lakh(l.upto)}` : '')}
+    ${fig('Interest', `${l.rate.toFixed(2)}%<small>p.a.</small>`)}
+    ${fig('Est. EMI', `${ctx.inr(m)}<small>/mo</small>`)}
+    ${fig('Processing fee', need ? `${ctx.inr((amt * l.fee) / 100)}` : `${l.fee}%`)}
+    <div class="dsk-orow__acts">${ctx.ui.check({ label: 'Compare', checked: on, attrs: { 'data-act': 'compare', 'data-id': id } })}${ctx.ui.button({ label: 'Apply now', variant: 'secondary', size: 'sm', iconRight: 'alt-arrow-right', attrs: { 'data-act': 'apply-one', 'data-id': id } })}</div>
+  </article>`;
+}
+const skRow = () => `<article class="dsk-orow" aria-hidden="true"><div class="dsk-orow__id">${ctx.sk('48px', 48, 'sk--round')}<div class="stack gap-6">${ctx.sk('120px', 16)}${ctx.sk('160px', 12)}</div></div><div></div>${ctx.sk('80px', 32)}${ctx.sk('80px', 32)}${ctx.sk('100px', 32)}${ctx.sk('64px', 32)}<div></div></article>`;
+D.offers = () => {
+  const { S, ALL, PICKS } = ctx; const ids = offersList(); const n = S.cats.size;
+  const empty = S.ui === 'empty' || (!ids.length && !loading());
+  const list = loading() ? skRow() + skRow() + skRow()
+    : empty ? `<div class="dsk-empty">${ctx.ui.empty({ iconName: 'magnifer', title: S.ui === 'empty' ? 'No loan offers yet' : 'No loans match these filters', body: S.ui === 'empty' ? 'We’ll show offers here once lenders have looked at your business profile.' : 'Try removing a filter to see more lenders.', action: S.ui === 'empty' ? '' : ctx.ui.button({ label: 'Clear filters', variant: 'secondary', size: 'sm', attrs: { 'data-dact': 'cats-clear' } }) })}</div>`
+    : ids.map(offerRow).join('');
+  const body = S.ui === 'error'
+    ? `<div class="state dsk-state"><span class="state__icon state__icon--err">${ic('danger-circle', 28)}</span><h2>Couldn’t load loan offers</h2><p>Check your connection and try again.</p>${ctx.ui.button({ label: 'Try again', variant: 'secondary', attrs: { 'data-act': 'retry' } })}</div>`
+    : `${S.need || loading() || S.ui === 'empty' ? '' : amountPrompt()}
+      ${S.ui === 'empty' ? '' : `<section class="dsk-sec" aria-labelledby="dsk-picks-t">
+        <div class="dsk-sec__head"><h2 class="dsk-sec__title" id="dsk-picks-t">Top 3 picks</h2></div>
+        <div class="dsk-grid3">${loading() ? skCard() + skCard() + skCard() : PICKS.map((id) => ctx.offerCard(id)).join('')}</div>
+      </section>`}
+      <section class="dsk-sec" aria-labelledby="dsk-all-t">
+        <div class="dsk-sec__head"><h2 class="dsk-sec__title" id="dsk-all-t">All offers<span class="dsk-count dsk-sec__count">${n ? ids.length : ALL.length}</span></h2></div>
+        ${filterRow(S.need ? amountChip() : '')}
+        <div class="dsk-orows ${empty ? 'is-empty' : ''}">${list}</div>
+      </section>`;
+  return page('offers', body);
+}; // mobile's Finance Hub home has no desktop twin
 
 /* ---------------- Desktop-only controls ---------------- */
 function onClick(e) {

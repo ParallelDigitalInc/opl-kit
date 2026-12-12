@@ -271,6 +271,36 @@
 .dsk-term__amt { display: flex; align-items: baseline; gap: var(--spacing-s4); font: var(--textTheme-headlineMedium); font-weight: 300; color: var(--colorScheme-onSurface); text-align: right; font-variant-numeric: tabular-nums; white-space: nowrap; }
 .dsk-term__amt small { min-width: 40px; text-align: left; font: var(--textTheme-bodySmall); font-weight: 400; color: var(--colorScheme-onSurfaceVariant); } /* one slot for /mo and in full, so the figures align */
 
+/* ---------- Loan offers (Phase 2) ---------- */
+/* Amount prompt: the mobile nudge on desktop, neutral surfaceContainerLow like the mobile ruling (13ce602) */
+.dsk-need { display: flex; align-items: center; gap: var(--spacing-s16); width: 100%; padding: var(--spacing-s12) var(--spacing-s16) var(--spacing-s12) var(--spacing-s20); border-radius: var(--radius-card); background: var(--colorScheme-surfaceContainerLow); text-align: left; transition: background var(--motion-fast) var(--motion-ease); }
+.dsk-need:hover { background: var(--colorScheme-surfaceContainer); }
+.dsk-need:focus-visible { box-shadow: var(--focusRing); outline: none; }
+.dsk-need__art { flex: none; width: 48px; height: 48px; object-fit: contain; }
+.dsk-need__text { flex: 1 1 auto; display: flex; flex-direction: column; gap: var(--spacing-s2); }
+.dsk-need__t { font: var(--textTheme-bodyLarge); font-weight: 500; color: var(--colorScheme-onSurface); }
+.dsk-need__s { font: var(--textTheme-bodyMedium); font-weight: 400; color: var(--colorScheme-onSurfaceVariant); }
+.dsk-need__btn { pointer-events: none; background: var(--colorScheme-surface); }
+.dsk-filters__div { width: 1px; height: 24px; margin: 0 var(--spacing-s4); background: var(--colorScheme-outlineVariant); }
+/* Offer rows: one lender per row, figures in shared columns so the eye can run down each one */
+.dsk-orows { display: flex; flex-direction: column; gap: var(--spacing-s12); margin-top: var(--spacing-s4); }
+.dsk-orow { display: grid; grid-template-columns: minmax(300px, 2fr) repeat(4, minmax(max-content, 1fr)) auto; align-items: center; gap: var(--spacing-s20); padding: var(--spacing-s16) var(--spacing-s20); border-radius: var(--radius-card); background: var(--colorScheme-surface); box-shadow: var(--stroke-card), var(--elevation-level1); transition: box-shadow var(--motion-base) var(--motion-ease); }
+.dsk-orow:hover { box-shadow: var(--stroke-card), var(--elevation-level2); }
+.dsk-orow.is-picked { box-shadow: inset 0 0 0 1.5px var(--colorScheme-primary), var(--elevation-level1); }
+.dsk-orow__id { display: flex; align-items: center; gap: var(--spacing-s12); min-width: 0; }
+.dsk-orow__who { min-width: 0; }
+.dsk-orow__name { display: flex; align-items: center; gap: var(--spacing-s8); white-space: nowrap; font: var(--textTheme-titleLarge); font-weight: 300; color: var(--colorScheme-onSurface); }
+.dsk-orow__name .tag { height: 20px; padding: 0 var(--spacing-s8); }
+.dsk-orow__type { margin-top: var(--spacing-s2); font: var(--textTheme-bodySmall); font-weight: 400; color: var(--colorScheme-onSurfaceVariant); white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+.dsk-orow__fig { min-width: 0; align-self: start; } /* labels share one line across columns, like a table */
+.dsk-orow__id, .dsk-orow__acts { align-self: center; }
+.dsk-orow__lbl { font: var(--textTheme-bodySmall); font-weight: 500; color: var(--colorScheme-onSurfaceVariant); white-space: nowrap; }
+.dsk-orow__val { margin-top: var(--spacing-s4); font: var(--textTheme-headlineSmall); font-weight: 300; color: var(--colorScheme-onSurface); font-variant-numeric: tabular-nums; white-space: nowrap; }
+.dsk-orow__sub { margin-top: var(--spacing-s2); font: var(--textTheme-bodySmall); font-weight: 400; color: var(--colorScheme-onSurfaceVariant); white-space: nowrap; }
+.dsk-orow__val small { margin-left: var(--spacing-s2); font: var(--textTheme-bodySmall); font-weight: 400; color: var(--colorScheme-onSurfaceVariant); }
+.dsk-orow__acts { display: flex; align-items: center; gap: var(--spacing-s16); }
+.dsk-orows.is-empty { display: block; }
+
 /* Narrow canvas (1024, sidebar folded): the main column is under 960, so the fact icons go and the rank header stacks */
 .dsk-main { container: dsk-main / inline-size; }
 @container dsk-main (max-width: 960px) {
