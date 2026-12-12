@@ -929,15 +929,21 @@ const critRow = (f, ch) => `<div class="crow" role="group" aria-label="Showing s
    assets (img/money): one bundle drops onto the podium per benefit, and as each lands the total counts up by that
    benefit, its row and its share of the bar come in. Rates come from the policy's own tables in BEN, so every figure
    on the page can be traced to a rate the benefit sheet shows. */
-const EST_BEN = ['capital', 'interest', 'power', 'payroll'];
+// Every benefit the policy offers (Shreya, 12 Dec: "we should be showing other benefits in this list too… we do need to
+// add it up where it's relevant"). Each one asks for the figure its rate applies to and adds up under its own caps.
+const EST_BEN = ['capital', 'interest', 'power', 'payroll', 'shg', 'quality', 'energy', 'tech'];
+const EST_AMT = ['efci', 'loan', 'kwh', 'shgValue', 'qualCost', 'auditCost', 'equipCost', 'techCost']; // grouped digits
+const EST_COUNT = ['women', 'men', 'shgMembers'];
+const EST_ZERO_OK = ['women', 'men', 'auditCost', 'equipCost']; // one of each pair may be 0
 // The headline benefit, as the benefit cards state it (Shreya, 12 Dec: "mention just the high level benefit like our card")
-const EST_RULE = { capital: '10–35% of eFCI', interest: '5–7% on term loan', power: '₹1/kWh for 5 years', payroll: 'Up to ₹5,000 per worker a month' };
-const estDefault = () => ({ ben: ['capital', 'interest', 'power'], act: 'Garments & apparel', cat: 'Category 2', efci: 20000000, loan: 15000000, rate: 9.45, kwh: 240000, women: 10, men: 5 });
+const EST_RULE = { capital: '10–35% of eFCI', interest: '5–7% on term loan', power: '₹1/kWh for 5 years', payroll: 'Up to ₹5,000 per worker a month', shg: 'Up to ₹5,000 per member a month', quality: '50% of certification cost', energy: '75% of audit cost', tech: '65% of technology cost' };
+const estDefault = () => ({ ben: ['capital', 'interest', 'power'], act: 'Garments & apparel', cat: 'Category 2', efci: 20000000, loan: 15000000, rate: 9.45, kwh: 240000, women: 10, men: 5, shgMembers: 20, shgValue: 15000, qualCost: 800000, auditCost: 60000, equipCost: 4000000, techCost: 3000000 });
 const estCopy = (a) => ({ ...a, ben: [...a.ben] });
 const amtWords = (v) => (!v ? '' : v >= 1e7 ? `${+(v / 1e7).toFixed(2)} Crore` : v >= 1e5 ? `${+(v / 1e5).toFixed(2)} Lakh` : '');
 const payrollOk = (a) => a.act === 'Garments & apparel';
-const estNeeds = (a) => [...new Set(a.ben.flatMap((k) => ({ capital: ['efci'], interest: ['efci', 'loan', 'rate'], power: ['kwh'], payroll: payrollOk(a) ? ['women', 'men'] : [] })[k]))];
-const estReady = (a) => a.ben.length > 0 && estNeeds(a).every((k) => a[k] != null && (k === 'women' || k === 'men' ? true : a[k] > 0)) && (!a.ben.includes('payroll') || !payrollOk(a) || a.women + a.men > 0);
+const estNeeds = (a) => [...new Set(a.ben.flatMap((k) => ({ capital: ['efci'], interest: ['efci', 'loan', 'rate'], power: ['kwh'], payroll: payrollOk(a) ? ['women', 'men'] : [], shg: ['shgMembers', 'shgValue'], quality: ['qualCost'], energy: ['auditCost', 'equipCost'], tech: ['techCost'] })[k]))];
+const estReady = (a) => a.ben.length > 0 && estNeeds(a).every((k) => a[k] != null && (EST_ZERO_OK.includes(k) || a[k] > 0))
+  && (!a.ben.includes('payroll') || !payrollOk(a) || a.women + a.men > 0) && (!a.ben.includes('energy') || a.auditCost + a.equipCost > 0);
 const estNextLabel = (n) => (n ? `Continue with ${n} benefit${n > 1 ? 's' : ''}` : 'Pick at least one benefit');
 function estimate(a, at = 'textile') {
   const rate = (k) => BEN[k].acts[a.act][1].find((r) => r[0] === a.cat);
@@ -947,8 +953,16 @@ function estimate(a, at = 'textile') {
       const raw = (a.loan * sub) / 100; const cap = (a.efci * capP) / 100; const yr = Math.min(raw, cap);
       return { k, amt: yr * yrs, how: raw > cap ? `${crore(yr)} a year for ${yrs} years, capped at ${capP}% of eFCI` : `${sub}% of your ${crore(a.loan)} loan a year, for ${yrs} years` }; }
     if (k === 'power') return { k, amt: a.kwh * 5, how: `₹1 a unit on ${digits(a.kwh)} units a year, for 5 years` };
-    if (!payrollOk(a)) return { k, amt: 0, how: 'Not offered for weaving and processing' };
-    return { k, amt: (a.women * 5000 + a.men * 4000) * 60, how: `${a.women} women at ₹5,000 and ${a.men} men at ₹4,000 a month, for 5 years` };
+    if (k === 'payroll') { if (!payrollOk(a)) return { k, amt: 0, how: 'Not offered for weaving and processing' };
+      return { k, amt: (a.women * 5000 + a.men * 4000) * 60, how: `${a.women} women at ₹5,000 and ${a.men} men at ₹4,000 a month, for 5 years` }; }
+    const capped = (amt, cap) => [Math.min(amt, cap), amt > cap]; // the policy's limits, from the benefit sheets
+    const money = (n) => (n >= 1e5 ? crore(n) : inr(n));
+    if (k === 'shg') { const pay = Math.min(a.shgValue * 0.25, 5000);
+      return { k, amt: a.shgMembers * (5000 * 3 + pay * 60), how: `${a.shgMembers} members: ₹5,000 a month in training for 3 months, then ${inr(pay)} a month for 5 years` }; }
+    if (k === 'quality') { const [v, c] = capped(a.qualCost * 0.5, 1e6); return { k, amt: v, how: c ? `50% of ${crore(a.qualCost)}, capped at ₹10 Lakh` : `50% of ${crore(a.qualCost)}` }; }
+    if (k === 'energy') { const [au, ac] = capped(a.auditCost * 0.75, 50000); const [eq, ec] = capped(a.equipCost * 0.25, 2e6);
+      return { k, amt: au + eq, how: [a.auditCost ? `75% of a ${money(a.auditCost)} audit${ac ? ' (capped at ₹50,000)' : ''}` : '', a.equipCost ? `25% of ${money(a.equipCost)} equipment${ec ? ' (capped at ₹20 Lakh)' : ''}` : ''].filter(Boolean).join(' and ') }; }
+    const [v, c] = capped(a.techCost * 0.65, 5e6); return { k, amt: v, how: c ? `65% of ${crore(a.techCost)}, capped at ₹50 Lakh` : `65% of ${crore(a.techCost)}` };
   });
   return { rows, total: rows.reduce((s, r) => s + r.amt, 0), at, act: a.act, cat: a.cat };
 }
@@ -962,7 +976,7 @@ SHEETS.subEst = () => { const a = S.estDraft; const st = S.estStep;
     <div class="erows" role="group" aria-labelledby="esh-q">${EST_BEN.map((k) => { const b = BEN[k]; return `<label class="check erow"><span class="erow__ic btile__ic--${b.tone}">${icon(b.icon, 20)}</span><span class="erow__txt"><b>${b.title}</b><span>${EST_RULE[k]}</span></span><input type="checkbox" data-est-ben="${k}" ${a.ben.includes(k) ? 'checked' : ''}><span class="check__box">${TICK}</span></label>`; }).join('')}</div>
     <div class="sheet__dock">${btn(estNextLabel(n), 'est-next', { disabled: !n, attrs: { id: 'est-next' } })}</div>`; }
   const need = estNeeds(a); const has = (k) => need.includes(k);
-  const fld = (k, label, { pre = '', suf = '', help = '', half = false } = {}) => { const v = a[k]; const val = v == null ? '' : ['efci', 'loan', 'kwh'].includes(k) ? digits(v) : String(v);
+  const fld = (k, label, { pre = '', suf = '', help = '', half = false } = {}) => { const v = a[k]; const val = v == null ? '' : EST_AMT.includes(k) ? digits(v) : String(v);
     return `<div class="field field--lg ${half ? 'efield--half' : ''}"><label class="field__label" for="est-${k}">${label}</label><div class="field__box">${pre ? `<span class="efield__pre" aria-hidden="true">${pre}</span>` : ''}<input class="field__input" id="est-${k}" data-est="${k}" inputmode="${k === 'rate' ? 'decimal' : 'numeric'}" autocomplete="off" enterkeyhint="next" value="${val}"${help ? ` aria-describedby="est-${k}-h"` : ''}>${pre === '₹' ? `<span class="efield__suf" data-words>${amtWords(v)}</span>` : suf ? `<span class="efield__suf">${suf}</span>` : ''}</div>${help ? `<p class="field__help" id="est-${k}-h">${help}</p>` : ''}</div>`; };
   return `<div class="sheet__grab"></div>${head('est-back')}${title('Tell us about the project')}
     ${need.length ? `<div class="efields">
@@ -971,6 +985,12 @@ SHEETS.subEst = () => { const a = S.estDraft; const st = S.estStep;
       ${has('rate') ? fld('rate', 'Interest rate on the loan', { suf: '% a year' }) : ''}
       ${has('kwh') ? fld('kwh', 'Power you’ll use in a year', { suf: 'kWh' }) : ''}
       ${has('women') ? `${fld('women', 'Women workers', { half: true })}${fld('men', 'Men workers', { half: true })}` : ''}
+      ${has('shgMembers') ? fld('shgMembers', 'SHG members doing job work') : ''}
+      ${has('shgValue') ? fld('shgValue', 'Job work per member, a month', { pre: '₹' }) : ''}
+      ${has('qualCost') ? fld('qualCost', 'Certification and testing cost', { pre: '₹', help: 'Fees, plus testing equipment.' }) : ''}
+      ${has('auditCost') ? fld('auditCost', 'Energy or water audit cost', { pre: '₹' }) : ''}
+      ${has('equipCost') ? fld('equipCost', 'Saving equipment cost', { pre: '₹' }) : ''}
+      ${has('techCost') ? fld('techCost', 'Technology cost', { pre: '₹', help: 'Including royalty for the first 2 years.' }) : ''}
     </div>` : ''}
     <div class="sheet__dock">${btn('See my estimate', 'est-go', { disabled: !estReady(a), attrs: { id: 'est-go' } })}</div>`; };
 app.addEventListener('change', (e) => { const k = e.target.dataset?.estBen; if (!k || !S.estDraft) return; const a = S.estDraft;
@@ -978,15 +998,16 @@ app.addEventListener('change', (e) => { const k = e.target.dataset?.estBen; if (
   const b = app.querySelector('#est-next'); if (b) { b.disabled = !a.ben.length; b.querySelector('span').textContent = estNextLabel(a.ben.length); } });
 app.addEventListener('input', (e) => { const k = e.target.dataset?.est; if (!k || !S.estDraft) return; const t = e.target; let v;
   if (k === 'rate') { const s = t.value.replace(/[^\d.]/g, '').replace(/(\..*)\./g, '$1').slice(0, 5); t.value = s; v = s === '' || s === '.' ? null : Math.min(30, parseFloat(s)); }
-  else { const d = t.value.replace(/\D/g, '').replace(/^0+(?=\d)/, '').slice(0, ['women', 'men'].includes(k) ? 5 : 11); v = d === '' ? null : +d; t.value = d === '' ? '' : ['efci', 'loan', 'kwh'].includes(k) ? digits(v) : d; }
+  else { const d = t.value.replace(/\D/g, '').replace(/^0+(?=\d)/, '').slice(0, EST_COUNT.includes(k) ? 5 : 11); v = d === '' ? null : +d; t.value = d === '' ? '' : EST_AMT.includes(k) ? digits(v) : d; }
   S.estDraft[k] = v; const w = t.parentElement.querySelector('[data-words]'); if (w) w.textContent = amtWords(v);
   const g = app.querySelector('#est-go'); if (g) g.disabled = !estReady(S.estDraft); });
 SCREENS['sub-estimate'] = () => { const r = S.estRes || estimate(estDefault()); const x = schemeById(r.at) || schemeById('textile'); const all = (DETAIL[x.id] || DETAIL.textile).benefits;
-  const got = r.rows.filter((w) => w.amt > 0); const n = got.length; const land = (i) => 420 + i * 460; // ms each bundle touches down
+  const got = r.rows.filter((w) => w.amt > 0); const n = got.length; const gap = n > 4 ? 300 : 460; const land = (i) => 420 + i * gap; // ms each bundle touches down; quicker when there are many
+  const step = n > 4 ? 12 : 18; // px each bundle sits above the last; tighter for a tall pile
   const cum = got.map((_, i) => got.slice(0, i + 1).reduce((s, w) => s + w.amt, 0));
-  const DX = [0, -10, 9, -5];
+  const DX = [0, -10, 9, -5, 7, -8, 4, -3];
   const thud = [`sub-rise 480ms var(--motion-ease) 40ms both`, ...got.map((_, i) => `epile-thud 260ms var(--motion-ease) ${land(i)}ms`)].join(', ');
-  const others = all.filter((k) => !got.some((w) => w.k === k)); const costed = others.filter((k) => !EST_BEN.includes(k)); // named first: the ones only actual costs can settle
+  const others = all.filter((k) => !got.some((w) => w.k === k)); 
   const end = land(Math.max(n - 1, 0)) + 360;
   const row = (w) => { const j = got.indexOf(w);
     return `<div class="ebrk__row ${w.amt ? '' : 'is-na'}" style="--d:${j >= 0 ? land(j) : end}ms"><span class="ebrk__txt"><b>${BEN[w.k].title}</b><span>${w.how}</span></span><span class="ebrk__amt">${w.amt ? crore(w.amt) : 'Not offered'}</span></div>`; };
@@ -996,7 +1017,7 @@ SCREENS['sub-estimate'] = () => { const r = S.estRes || estimate(estDefault()); 
     <header class="hdr on-sky sdet__hdr">${hbtn('alt-arrow-left', 'Back', 'back')}<div class="grow" style="min-width:0"><h1 class="hdr__title">Your estimate</h1></div>${help()}</header>
     <div class="body on-sky">${offline()}
       <div class="sdet__hero">
-        <div class="epile" data-act="est-pile" aria-hidden="true" style="--thud:${thud}"><img class="epile__pod" src="img/money/podium.png" alt="">${got.map((w, i) => `<span class="epile__b" style="--i:${i};--dx:${DX[i]}px;--d:${land(i) - 300}ms"><img src="img/money/bundle.png" alt=""></span>`).join('')}</div>
+        <div class="epile" data-act="est-pile" aria-hidden="true" style="--thud:${thud};--step:${step}px;--h:${Math.max(152, 91 + (n - 1) * step)}px"><img class="epile__pod" src="img/money/podium.png" alt="">${got.map((w, i) => `<span class="epile__b" style="--i:${i};--dx:${DX[i]}px;--d:${land(i) - 300}ms"><img src="img/money/bundle.png" alt=""></span>`).join('')}</div>
         <p class="sdet__lbl">You could get</p>
         <p class="sdet__fig" data-est-steps="${cum.join(',')}" data-est-at="${got.map((_, i) => land(i)).join(',')}">${crore(r.total)}</p>
         <p class="est__ctx">From ${n} benefit${n === 1 ? '' : 's'} of ${x.name}</p>
@@ -1005,7 +1026,7 @@ SCREENS['sub-estimate'] = () => { const r = S.estRes || estimate(estDefault()); 
         <div class="ebrk">${r.rows.map(row).join('')}
           <div class="ebrk__tot" style="--d:${end}ms"><span>Total estimate</span><b>${crore(r.total)}</b></div></div>
         <p class="est__edit">Have changes? <button type="button" class="est__link" data-act="est-edit">Edit answers</button></p></div>
-      ${others.length ? `<div class="section sdet__sec"><div class="snote"><span class="snote__ic">${icon('info-circle', 20)}</span><p><b>${others.length} more benefit${others.length === 1 ? '' : 's'} could add to this,</b> like ${(costed.length ? costed : others).slice(0, 2).map((k) => { const t = BEN[k].tile; return /^[A-Z][a-z]/.test(t) ? t[0].toLowerCase() + t.slice(1) : t; }).join(' and ')}. An expert can work them out.</p></div></div>` : ''}
+      ${others.length ? `<div class="section sdet__sec"><div class="snote"><span class="snote__ic">${icon('info-circle', 20)}</span><p><b>${others.length} more benefit${others.length === 1 ? '' : 's'} could add to this,</b> like ${others.slice(0, 2).map((k) => { const t = BEN[k].tile; return /^[A-Z][a-z]/.test(t) ? t[0].toLowerCase() + t.slice(1) : t; }).join(' and ')}. <button type="button" class="est__link" data-act="sub-calc">Add them</button></p></div></div>` : ''}
       <p class="sdet__disc">Estimates are indicative. The final amount depends on policy terms and department procedures.</p>
       <div class="spacer-foot"></div>
     </div>
