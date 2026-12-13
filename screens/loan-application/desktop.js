@@ -792,12 +792,16 @@ function dialog(id) {
     // Dialog standard (DESIGN.md, desktop dialogs): the head holds the title and at most a one-line description, never
     // an action. A button there (e.g. the apply step's "Change amount") becomes the footer's back action, at the left.
     const others = box === h ? [] : [...box.children].filter((n) => n !== h);
-    others.filter((n) => n.matches('button, .btn')).forEach((b) => { alt = ctx.ui.button({ label: b.textContent.trim(), variant: 'ghost', size: 'md', iconLeft: 'alt-arrow-left', attrs: { 'data-act': b.dataset.act } }); });
+    others.filter((n) => n.matches('button, .btn')).forEach((b) => { alt = ctx.ui.button({ label: b.textContent.trim() || b.getAttribute('aria-label') || 'Back', variant: 'ghost', size: 'md', iconLeft: 'alt-arrow-left', attrs: { 'data-act': b.dataset.act } }); });
     const extras = others.filter((n) => !n.matches('button, .btn')).map((n) => n.outerHTML).join('');
     head = `<div class="dsk-modal__titles">${h.outerHTML}${extras}</div>`;
     box.remove();
   }
   f.querySelectorAll('[data-act="close-sheet"].iconbtn').forEach((n) => n.remove());
+  // Calculate estimate opens as a side drawer, like Your estimate (Shreya, 14 Dec: "This whole calculate estimate flow is a
+  // side drawer"): same 520 panel from the right; the step's dock becomes the drawer's footer.
+  const drawer = id === 'subEst';
+  if (drawer) f.querySelectorAll('.sheet__dock').forEach((d) => d.classList.replace('sheet__dock', 'sheet__actions'));
   const actions = f.querySelector('.sheet__actions');
   // No Cancel on desktop (Shreya, 13 Dec: "Do we need cancel if we have a close button?"): the ✕ closes. A Close button
   // stays only when it is the dialog's sole action (the error dialog).
@@ -810,7 +814,7 @@ function dialog(id) {
   // A dialog that is already open re-renders still: its scrim and scale-in play once, on open (Shreya, 13 Dec: "There's
   // flicker problem whenever moving from one question to another in refine matches"). Mobile does the same with is-still.
   const still = shownSheet === id ? 'is-still' : '';
-  return `<div class="sheet-scrim dsk-scrim ${still}" data-act="scrim"><div class="sheet dsk-modal dsk-modal--${id} ${celebrate ? 'is-celebrate' : ''}" role="dialog" aria-modal="true" tabindex="-1" ${head ? 'aria-labelledby="dsk-modal-t"' : 'aria-label="Dialog"'}>
+  return `<div class="sheet-scrim dsk-scrim ${drawer ? 'dsk-scrim--drawer' : ''} ${still}" data-act="scrim"><div class="sheet dsk-modal dsk-modal--${id} ${drawer ? 'dsk-modal--drawer' : ''} ${celebrate ? 'is-celebrate' : ''}" role="dialog" aria-modal="true" tabindex="-1" ${head ? 'aria-labelledby="dsk-modal-t"' : 'aria-label="Dialog"'}>
     <div class="dsk-modal__head">${head}${close}</div>
     <div class="dsk-modal__body">${body}</div>${foot}
   </div></div>`;

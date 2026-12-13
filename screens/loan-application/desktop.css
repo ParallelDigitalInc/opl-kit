@@ -804,3 +804,12 @@ html:not([data-view="desktop"]) [data-deskonly] { display: none; }
 .dsk-rq__opt:focus-visible { outline: none; box-shadow: var(--focusRing); }
 .dsk-sexp__art { width: 400px; background: radial-gradient(ellipse 190px 40px at 50% 100%, var(--colorScheme-tertiaryContainer) 99%, transparent 100%); }
 .dsk-sexp__art img { width: 236px; }
+
+/* Calculate estimate as a side drawer (Shreya, 14 Dec): the dialog shell docked right, full height, the footer at the bottom.
+   It sits above Your estimate's drawer, so Edit answers / Add them read as the same panel changing content. */
+[data-view="desktop"] .dsk-scrim.dsk-scrim--drawer { display: block; padding: 0; z-index: 40; }
+[data-view="desktop"] .dsk-modal.dsk-modal--drawer { position: absolute; top: 0; right: 0; bottom: 0; width: 520px; max-height: none; border-radius: var(--radius-card) 0 0 var(--radius-card); box-shadow: var(--elevation-level4); animation: dsk-drawer-in var(--motion-base) var(--motion-ease); }
+[data-view="desktop"] .sheet-scrim.is-closing .dsk-modal--drawer { animation: dsk-drawer-out var(--motion-fast) var(--motion-ease) forwards; }
+@keyframes dsk-drawer-out { to { transform: translateX(24px); opacity: 0; } }
+.dsk-modal--drawer .dsk-modal__foot { padding-top: var(--spacing-s16); box-shadow: inset 0 1px 0 var(--appColors-outlineSubtle); }
+.dsk-modal--drawer:focus, .dsk-modal--drawer:focus-visible { box-shadow: var(--elevation-level4) !important; }
