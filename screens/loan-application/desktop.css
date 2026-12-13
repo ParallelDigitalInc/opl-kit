@@ -710,12 +710,14 @@ html:not([data-view="desktop"]) [data-deskonly] { display: none; }
 .dsk-sgrid .scard:hover .scard__go { transform: translateX(2px); color: var(--colorScheme-onSurface); }
 .dsk-sgrid .scard:focus-visible { outline: none; box-shadow: var(--focusRing); }
 /* Explore band: the factory on its hill (the hill is tertiaryContainer, as drawn) */
-.dsk-sexp { position: relative; overflow: hidden; display: flex; flex-direction: row; align-items: stretch; min-height: 168px; }
-.dsk-sexp__txt { flex: 1 1 auto; display: flex; flex-direction: column; align-items: flex-start; justify-content: center; gap: var(--spacing-s4); padding: var(--spacing-s24); }
-.dsk-sexp__t { max-width: 420px; font: var(--textTheme-headlineSmall); font-weight: 300; color: var(--colorScheme-onSurface); }
-.dsk-sexp__s { margin-bottom: var(--spacing-s16); font: var(--textTheme-bodyMedium); font-weight: 400; color: var(--colorScheme-onSurfaceVariant); }
-.dsk-sexp__art, .dsk-scrit__art { position: relative; flex: none; width: 380px; background: radial-gradient(ellipse 200px 64px at 50% 100%, var(--colorScheme-tertiaryContainer) 99%, transparent 100%); }
-.dsk-sexp__art img, .dsk-scrit__art img { position: absolute; left: 50%; bottom: 0; width: 280px; height: auto; translate: -50% 0; pointer-events: none; }
+.dsk-sexp { position: relative; overflow: hidden; display: flex; flex-direction: row; align-items: center; gap: var(--spacing-s24); padding-left: var(--spacing-s24); } /* one compact row (Shreya, 13 Dec: "a bit compact") */
+.dsk-sexp__txt { flex: 1 1 auto; min-width: 0; display: flex; flex-direction: column; gap: var(--spacing-s4); padding: var(--spacing-s20) 0; }
+.dsk-sexp__t { font: var(--textTheme-headlineSmall); font-weight: 300; color: var(--colorScheme-onSurface); }
+.dsk-sexp__s { font: var(--textTheme-bodyMedium); font-weight: 400; color: var(--colorScheme-onSurfaceVariant); }
+.dsk-sexp > .btn { flex: none; }
+/* The factory on its hill: the mound sits wholly inside its box, so its curve is never cut (Shreya, 13 Dec: "something wrong with the illustration arc") */
+.dsk-sexp__art, .dsk-scrit__art { position: relative; flex: none; align-self: stretch; width: 240px; background: radial-gradient(ellipse 104px 28px at 50% 100%, var(--colorScheme-tertiaryContainer) 99%, transparent 100%); }
+.dsk-sexp__art img, .dsk-scrit__art img { position: absolute; left: 50%; bottom: 0; width: 200px; height: auto; translate: -50% 0; pointer-events: none; } /* the drawing fills the lower half of the image */
 /* Listing */
 .dsk-sbar { display: flex; align-items: center; justify-content: space-between; gap: var(--spacing-s16); flex-wrap: wrap; }
 .dsk-sbar__l { display: flex; align-items: center; gap: var(--spacing-s8); }
@@ -732,9 +734,7 @@ html:not([data-view="desktop"]) [data-deskonly] { display: none; }
 .dsk-scrit__f > b .icon { color: var(--colorScheme-onSurfaceVariant); }
 .dsk-scrit__f:hover { background: var(--colorScheme-surfaceContainerLow); }
 .dsk-scrit__f.is-changed { animation: cpill-lit 1400ms var(--motion-ease) both; }
-.dsk-scrit__art { margin-left: auto; width: 300px; }
-.dsk-scrit__art { background: radial-gradient(ellipse 150px 40px at 50% 100%, var(--colorScheme-tertiaryContainer) 99%, transparent 100%); }
-.dsk-scrit__art img { width: 180px; }
+.dsk-scrit__art { margin-left: auto; }
 /* Scheme detail */
 .dsk-stitle { display: flex; align-items: center; gap: var(--spacing-s16); }
 .dsk-stitle__logo { flex: none; width: 56px; height: 56px; border-radius: var(--radius-full); object-fit: cover; background: var(--colorScheme-surface); box-shadow: var(--stroke-card); }

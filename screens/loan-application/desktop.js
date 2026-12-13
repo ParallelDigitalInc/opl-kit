@@ -653,7 +653,8 @@ D.subsidies = () => {
       ${loading() ? `<div class="dsk-grid3">${ctx.subCardSk().repeat(3)}</div>` : subGrid(SUB.schemes, S.subFiltered)}
     </section>
     <section class="dsk-card dsk-sexp" aria-labelledby="dsk-sexp-t">
-      <div class="dsk-sexp__txt"><h2 class="dsk-sexp__t" id="dsk-sexp-t">Planning a new unit in another state, or a new product line?</h2><p class="dsk-sexp__s">See the schemes a new unit could get, by state, sector and size.</p>${ctx.ui.button({ label: 'Explore now', variant: 'secondary', size: 'md', iconRight: 'alt-arrow-right', attrs: { 'data-act': 'sub-explore' } })}</div>
+      <div class="dsk-sexp__txt"><h2 class="dsk-sexp__t" id="dsk-sexp-t">Planning a new unit in another state, or a new product line?</h2><p class="dsk-sexp__s">See the schemes a new unit could get, by state, sector and size.</p></div>
+      ${ctx.ui.button({ label: 'Explore now', variant: 'secondary', size: 'md', iconRight: 'alt-arrow-right', attrs: { 'data-act': 'sub-explore' } })}
       <div class="dsk-sexp__art" aria-hidden="true"><img src="img/sub/explore.png" alt=""></div>
     </section>`);
 };
