@@ -885,13 +885,9 @@ img.logo { background: var(--colorScheme-surface); outline: 1px solid var(--colo
 .basis__txt { display: flex; flex-direction: column; gap: var(--spacing-s2); min-width: 0; }
 .basis__txt > span { font: var(--textTheme-bodySmall); font-weight: 400; color: var(--colorScheme-onSurfaceVariant); }
 .basis__txt > b { font: var(--textTheme-bodyLarge); font-weight: 400; color: var(--colorScheme-onSurface); }
-/* Refine (old OPL mobile flow, 12 Dec): an intro, then one question a screen */
-.rin { position: relative; display: flex; flex-direction: column; align-items: center; text-align: center; gap: var(--spacing-s8); padding-top: var(--spacing-s8); }
-.rin > .iconbtn { position: absolute; top: 0; right: calc(-1 * var(--spacing-s8)); }
-.rin__art { width: 168px; height: auto; margin: var(--spacing-s16) 0 var(--spacing-s8); animation: sub-lift 520ms var(--motion-ease) 80ms both; }
-.rin__title { font: var(--textTheme-headlineSmall); font-weight: 300; color: var(--colorScheme-onSurface); }
-.rin__sub { font: var(--textTheme-bodyMedium); font-weight: 400; color: var(--colorScheme-onSurfaceVariant); margin-bottom: var(--spacing-s16); }
+/* Refine (old OPL mobile flow, 12 Dec): one question a screen, opens on question 1 (13 Dec) */
 .rq { display: flex; flex-direction: column; }
+.rq__back[disabled] { visibility: hidden; } /* question 1 has no previous; keeps the counter centred */
 .rq__top { display: flex; align-items: center; justify-content: space-between; gap: var(--spacing-s8); margin: 0 calc(-1 * var(--spacing-s8)); }
 .rq__n { flex: 1 1 auto; text-align: center; font: var(--textTheme-bodyMedium); font-weight: 500; color: var(--colorScheme-onSurfaceVariant); }
 .rq__pg { display: flex; gap: var(--spacing-s4); margin-top: var(--spacing-s12); }
