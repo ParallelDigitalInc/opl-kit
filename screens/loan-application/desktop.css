@@ -768,7 +768,12 @@ html:not([data-view="desktop"]) [data-deskonly] { display: none; }
 .dsk-slink small { font: var(--textTheme-bodySmall); font-weight: 400; color: var(--colorScheme-onSurfaceVariant); }
 .dsk-slink > .icon:last-child { color: var(--colorScheme-onSurfaceVariant); }
 .dsk-slink .dsk-rail__i { flex: none; }
-.dsk-sdocs { padding: var(--spacing-s4) var(--spacing-s20); box-shadow: var(--stroke-card), var(--elevation-level1); }
+.dsk-sdocs { list-style: none; margin: 0; padding: 0; display: flex; flex-direction: column; gap: var(--spacing-s12); }
+.dsk-sdocs .dsk-rail__row { align-items: flex-start; }
+.dsk-sdocs__t { min-width: 0; display: flex; flex-direction: column; gap: var(--spacing-s2); padding-top: var(--spacing-s6); }
+.dsk-sdocs__t b { font: var(--textTheme-bodyMedium); font-weight: 400; color: var(--colorScheme-onSurface); }
+.dsk-sdocs__t small { font: var(--textTheme-bodySmall); font-weight: 400; color: var(--colorScheme-onSurfaceVariant); }
+.dsk-rail__t .dsk-count { vertical-align: 1px; }
 .dsk-slink .dsk-rail__i .icon { color: var(--colorScheme-onSurfaceVariant); }
 /* Your estimate: a side drawer over the scheme (Shreya, 13 Dec) */
 .dsk-edrawer { z-index: 31; width: 520px; outline: none; }
