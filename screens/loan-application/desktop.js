@@ -799,9 +799,10 @@ function dialog(id) {
   }
   f.querySelectorAll('[data-act="close-sheet"].iconbtn').forEach((n) => n.remove());
   // Calculate estimate opens as a side drawer, like Your estimate (Shreya, 14 Dec: "This whole calculate estimate flow is a
-  // side drawer"): same 520 panel from the right; the step's dock becomes the drawer's footer.
-  const drawer = id === 'subEst';
-  if (drawer) f.querySelectorAll('.sheet__dock').forEach((d) => d.classList.replace('sheet__dock', 'sheet__actions'));
+  // side drawer"): same 520 panel from the right; the step's dock becomes the drawer's footer. A benefit's rates open the
+  // same way (Shreya, 14 Dec, on Capital subsidy: "Open these also as a side drawer").
+  const drawer = id === 'subEst' || id === 'subBenefit';
+  if (drawer) f.querySelectorAll('.sheet__dock').forEach((d) => { d.classList.replace('sheet__dock', 'sheet__actions'); d.querySelectorAll('.sheet__foot').forEach((p) => { p.classList.add('dsk-sdisc'); f.insertBefore(p, d); }); });
   const actions = f.querySelector('.sheet__actions');
   // No Cancel on desktop (Shreya, 13 Dec: "Do we need cancel if we have a close button?"): the ✕ closes. A Close button
   // stays only when it is the dialog's sole action (the error dialog).

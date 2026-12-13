@@ -812,4 +812,5 @@ html:not([data-view="desktop"]) [data-deskonly] { display: none; }
 [data-view="desktop"] .sheet-scrim.is-closing .dsk-modal--drawer { animation: dsk-drawer-out var(--motion-fast) var(--motion-ease) forwards; }
 @keyframes dsk-drawer-out { to { transform: translateX(24px); opacity: 0; } }
 .dsk-modal--drawer .dsk-modal__foot { padding-top: var(--spacing-s16); box-shadow: inset 0 1px 0 var(--appColors-outlineSubtle); }
+.dsk-modal--drawer .sheet__foot.dsk-sdisc { text-align: left; }
 .dsk-modal--drawer:focus, .dsk-modal--drawer:focus-visible { box-shadow: var(--elevation-level4) !important; }
