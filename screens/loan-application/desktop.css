@@ -775,7 +775,8 @@ html:not([data-view="desktop"]) [data-deskonly] { display: none; }
 .dsk-sdocs__t b { font: var(--textTheme-bodyMedium); font-weight: 400; color: var(--colorScheme-onSurface); }
 .dsk-sdocs__t small { font: var(--textTheme-bodySmall); font-weight: 400; color: var(--colorScheme-onSurfaceVariant); }
 .dsk-rail__t .dsk-count { vertical-align: 1px; }
-.dsk-slink .dsk-rail__i .icon { color: var(--colorScheme-onSurfaceVariant); }
+.dsk-slink .dsk-rail__i { background: var(--colorScheme-primaryContainer); } /* primary subtle tiles on the official links (Shreya, 13 Dec) */
+.dsk-slink .dsk-rail__i .icon { color: var(--colorScheme-onPrimaryContainer); }
 /* Your estimate: a side drawer over the scheme (Shreya, 13 Dec) */
 .dsk-edrawer { z-index: 31; width: 520px; outline: none; }
 [data-view="desktop"] .device .dsk-edrawer:focus, [data-view="desktop"] .device .dsk-edrawer:focus-visible { outline: none; box-shadow: var(--elevation-level4); } /* the drawer takes focus on open; no ring on the panel itself */
