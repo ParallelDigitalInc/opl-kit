@@ -482,7 +482,7 @@ D.track = () => {
   else content = order.map(appCard).join('') + (open || order.every((id) => appState(id) === 'waiting') ? infoRows([['info-circle', 'You can accept the KFS of only one lender this month. When you accept one, your other applications close.']]) : '');
   const n = ui === 'empty' ? 0 : 2;
   return page('track', `<section class="dsk-sec" aria-labelledby="dsk-apps-t">
-      <div class="dsk-sec__head"><h2 class="dsk-sec__title" id="dsk-apps-t">Your applications${n ? `<span class="dsk-cmp__count">${n}</span>` : ''}</h2>
+      <div class="dsk-sec__head"><h2 class="dsk-sec__title" id="dsk-apps-t">Your applications${n ? `<span class="dsk-count dsk-sec__count">${n}</span>` : ''}</h2>
         <div class="dsk-cmp__tools">${ctx.ui.toggle({ label: 'WhatsApp updates', checked: true, attrs: { 'data-act': 'wa' } })}</div></div>
       <div class="dsk-apps">${content}</div>
     </section>`);
