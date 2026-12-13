@@ -447,8 +447,10 @@ const appTag = (id) => ({ waiting: ['Sending', 'info'], kfs: ['Accept by 13 Dec'
 function keySteps(id) {
   const { STAGES } = ctx; const st = appState(id); const at = APP_AT[st] ?? 0;
   const sub = (k, s) => (s === 'done' ? { 1: 'Accepted on 11 Dec', 2: 'Completed on 11 Dec', 3: 'Signed on NeSL, 11 Dec' }[k] : s === 'now' ? { 1: 'Accept by 13 Dec', 2: 'About 5 to 7 working days', 3: 'Sign by 13 Dec' }[k] : { 1: 'Read the offer and its KFS', 2: 'A call or a visit to your unit', 3: 'On NeSL, about 5 minutes' }[k]);
+  // The deadline sits on its step as a tag, not twice (head tag + note) (Shreya, 13 Dec: "make the note a bit like a tag so it's clear and not distant")
+  const due = (k, s) => s === 'now' && (k === 1 || k === 3);
   return `<ol class="dsk-ksteps" aria-label="Progress">${[1, 2, 3].map((k) => { const s = k < at ? 'done' : k === at ? 'now' : 'todo';
-    return `<li class="dsk-kstep is-${s}" ${s === 'now' ? 'aria-current="step"' : ''}><span class="dsk-kstep__node">${ic(s === 'done' ? 'check-circle-bold' : STAGES[k].icon)}</span><span class="dsk-kstep__line" aria-hidden="true"></span><span class="dsk-kstep__t">${s === 'done' ? STAGES[k].done : STAGES[k].label}</span><span class="dsk-kstep__s">${sub(k, s)}</span></li>`; }).join('')}</ol>`;
+    return `<li class="dsk-kstep is-${s}" ${s === 'now' ? 'aria-current="step"' : ''}><span class="dsk-kstep__node">${ic(s === 'done' ? 'check-circle-bold' : STAGES[k].icon)}</span><span class="dsk-kstep__line" aria-hidden="true"></span><span class="dsk-kstep__t">${s === 'done' ? STAGES[k].done : STAGES[k].label}</span>${due(k, s) ? `<span class="tag tag--warning dsk-kstep__due">${sub(k, s)}</span>` : `<span class="dsk-kstep__s">${sub(k, s)}</span>`}</li>`; }).join('')}</ol>`;
 }
 function sendBlock(id) {
   const { S, L } = ctx; const nm = L[id].name; const i = Math.min(S.sending, 3);
@@ -463,7 +465,7 @@ function appCard(id) {
     : st === 'sanctioned' ? ctx.ui.button({ label: 'Sign sanction letter', variant: 'primary', size: 'md', iconRight: 'alt-arrow-right', attrs: { 'data-act': `open-${id}` } })
       : ctx.ui.button({ label: 'View details', variant: 'outline', size: 'md', iconRight: 'alt-arrow-right', attrs: { 'data-act': `open-${id}` } });
   return `<article class="dsk-app">
-    <div class="dsk-app__head">${sky()}${ctx.logo(id, 'md')}<div class="dsk-app__who"><p class="dsk-app__name">${l.name}</p><p class="dsk-app__sub">${l.type}</p></div>${ctx.tag(appTag(id))}</div>
+    <div class="dsk-app__head">${sky()}${ctx.logo(id, 'md')}<div class="dsk-app__who"><p class="dsk-app__name">${l.name}</p><p class="dsk-app__sub">${l.type}</p></div>${st === 'kfs' || st === 'sanctioned' ? '' : ctx.tag(appTag(id))}</div>
     <div class="dsk-app__body"><div class="dsk-app__row">${figRow(appFigs(id))}${sending ? '' : cta}</div>${sending ? sendBlock(id) : keySteps(id)}</div>
   </article>`;
 }

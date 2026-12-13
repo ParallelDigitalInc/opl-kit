@@ -413,7 +413,7 @@
 .dsk-apps { display: flex; flex-direction: column; gap: var(--spacing-s16); }
 .dsk-app { padding: var(--spacing-s4); border-radius: var(--radius-card); background: var(--colorScheme-surface); box-shadow: var(--stroke-card), var(--elevation-level1); }
 .dsk-app__head { position: relative; isolation: isolate; overflow: hidden; display: flex; align-items: center; gap: var(--spacing-s12); padding: var(--spacing-s12) var(--spacing-s16); border-radius: var(--radius-lg);
-  background: linear-gradient(color-mix(in srgb, var(--colorScheme-surface) 35%, transparent), color-mix(in srgb, var(--colorScheme-surface) 35%, transparent)), var(--gradients-skyHero); background-size: 100% 100%, 100% 211%; }
+  background: linear-gradient(color-mix(in srgb, var(--colorScheme-surface) 55%, transparent), color-mix(in srgb, var(--colorScheme-surface) 55%, transparent)), var(--gradients-skyHero); background-size: 100% 100%, 100% 211%; } /* softer band (Shreya, 13 Dec) */
 .dsk-app.is-closed .dsk-app__head, .dsk-app.is-sk .dsk-app__head { background: var(--colorScheme-surfaceContainerLow); }
 .dsk-app__who { flex: 1 1 auto; min-width: 0; display: flex; flex-direction: column; gap: var(--spacing-s2); }
 .dsk-app__name { font: var(--textTheme-titleLarge); font-weight: 300; color: var(--colorScheme-onSurface); }
@@ -441,6 +441,7 @@
 .dsk-kstep.is-todo .dsk-kstep__t { font-weight: 400; color: var(--colorScheme-onSurfaceVariant); }
 .dsk-kstep__s { font: var(--textTheme-bodySmall); font-weight: 400; color: var(--appColors-onSurfaceSubtle); }
 .dsk-kstep.is-now .dsk-kstep__s { color: var(--colorScheme-onPrimaryContainer); }
+.dsk-kstep__due { align-self: flex-start; margin-top: var(--spacing-s4); }
 .dsk-send { padding: 0; background: none; box-shadow: none; }
 .dsk-notes { list-style: none; margin: 0; padding: 0; display: flex; flex-direction: column; gap: var(--spacing-s12); }
 .dsk-notes li { display: flex; align-items: flex-start; gap: var(--spacing-s12); font: var(--textTheme-bodyMedium); font-weight: 400; color: var(--colorScheme-onSurface); }
@@ -462,7 +463,7 @@
 .dsk-detail__main { display: flex; flex-direction: column; gap: var(--spacing-s24); }
 .dsk-dhead { padding: var(--spacing-s4); }
 .dsk-dhead__band { position: relative; isolation: isolate; overflow: hidden; display: flex; align-items: center; gap: var(--spacing-s16); padding: var(--spacing-s24) var(--spacing-s20); border-radius: var(--radius-lg);
-  background: linear-gradient(color-mix(in srgb, var(--colorScheme-surface) 35%, transparent), color-mix(in srgb, var(--colorScheme-surface) 35%, transparent)), var(--gradients-skyHero); background-size: 100% 100%, 100% 211%; }
+  background: linear-gradient(color-mix(in srgb, var(--colorScheme-surface) 55%, transparent), color-mix(in srgb, var(--colorScheme-surface) 55%, transparent)), var(--gradients-skyHero); background-size: 100% 100%, 100% 211%; } /* softer band (Shreya, 13 Dec) */
 .dsk-dhead__name { font: var(--textTheme-headlineSmall); font-weight: 300; color: var(--colorScheme-onSurface); }
 .dsk-dhead__id { align-self: flex-start; padding: var(--spacing-s4) var(--spacing-s10); border-radius: var(--radius-full); background: var(--colorScheme-surface); font: var(--textTheme-bodySmall); font-weight: 400; color: var(--colorScheme-onSurfaceVariant); }
 .dsk-dhead__id b { font-weight: 500; color: var(--colorScheme-onSurface); }
