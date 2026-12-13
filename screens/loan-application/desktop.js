@@ -968,7 +968,6 @@ export function mount(c) {
   });
   const _cmp = ctx.PRESETS.compare; ctx.PRESETS.compare = () => { ctx.S.dDrawer = false; return _cmp(); };
   document.querySelectorAll('[data-deskonly]').forEach((a) => { a.hidden = false; });
-  const sub = document.querySelector('.pres__sub'); if (sub) sub.textContent = 'Loans and subsidies, desktop. Click through the page, or jump to a step.';
   ctx.app.addEventListener('click', onClick);
   ctx.app.addEventListener('keydown', onKey);
   ctx.app.addEventListener('input', (e) => {

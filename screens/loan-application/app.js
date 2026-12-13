@@ -271,7 +271,9 @@ function offerCard(id) {
 //   A · soft secondary ('a2'): the same nudge on secondaryContainer (Shreya: "keep this, but also a soft secondary").
 //   B · sky + button (57:1191): the ruled cloud panel and a white raised "Set amount" pill.
 const NUDGE_OPTS = ['a', 'a2', 'b'];
-let nudgeOpt = new URLSearchParams(location.search).get('nudge') || localStorage.getItem('opl-nudge') || 'a';
+// The nudge is final (Shreya, 13 Dec: "No need for amount nudge anymore. We have a final"): A for everyone; the presenter
+// switch is gone and a stored pick no longer applies. ?nudge= still previews the others.
+let nudgeOpt = new URLSearchParams(location.search).get('nudge') || 'a';
 if (!NUDGE_OPTS.includes(nudgeOpt)) nudgeOpt = 'a';
 const amountNudge = () => (nudgeOpt !== 'b'
   ? `<button type="button" class="nudge nudge--a ${nudgeOpt === 'a2' ? 'nudge--sec' : ''}" data-act="need"><span class="nudge__text"><span class="nudge__row"><span class="nudge__t">How much do you need?</span><span class="nudge__go" aria-hidden="true">${icon('alt-arrow-right', 16)}</span></span><span class="nudge__s">See your EMI with each lender</span></span><img class="nudge__art" src="img/money-bag.png" alt=""></button>`
@@ -1528,23 +1530,48 @@ function currentJump() {
 function markJump() {
   const cur = currentJump();
   document.querySelectorAll('[data-jump]').forEach((a) => { if (a.dataset.jump === cur) a.setAttribute('aria-current', 'step'); else a.removeAttribute('aria-current'); });
+  document.querySelector('.pres')?.sync?.(); // opens the current step's section in the presenter panel
 }
 document.querySelector('[data-reset]')?.addEventListener('click', () => { location.hash = '#home'; location.reload(); });
 
-/* Presenter panel, tidied and collapsible (Shreya, 13 Dec: "I'd very well like an option to hide/unhide this… Needs to be
-   neat"). Built from index.html's markup at load, so the step links other sessions add there keep working: a card with the
-   title row and a hide button, the steps scrolling inside, and the switches + reset in a footer. Hidden, a small round
-   button at the far left brings it back; Shift+P toggles; the choice is remembered. The desktop canvas refits to the room. */
+/* Presenter panel, tidied and collapsible (Shreya, 13 Dec: "an option to hide/unhide… needs to be neat"; then "Keep
+   mobile and desktop switchers on the top. No need for subtext… clean up how the contents are organized coz it's
+   overcrowded and hard to navigate"). Built from index.html's markup at load, so step links other sessions add keep
+   working. Head: title, reset and hide; the Mobile | Desktop switch under it. Steps: Home as a row, every other group a
+   section that opens on click (one at a time, with its step count); the current step's section opens by itself. Hidden, a round button at the far left brings the
+   panel back; Shift+P toggles; remembered. The desktop canvas refits to the room. */
 (function presPanel() {
   const pres = document.querySelector('.pres'); const stage = document.querySelector('.stage'); if (!pres || !stage) return;
   const KEY = 'opl-pres-hidden';
-  const head = pres.querySelector('.pres__head'); const title = head?.querySelector('.pres__title');
-  if (title) { const top = document.createElement('div'); top.className = 'pres__top'; title.replaceWith(top); top.append(title);
-    top.insertAdjacentHTML('beforeend', ui.iconButton({ name: 'sidebar-minimalistic', label: 'Hide steps (Shift+P)', size: 'sm', attrs: { 'data-pres': 'hide' } })); }
+  const head = pres.querySelector('.pres__head'); head.querySelector('.pres__sub')?.remove();
+  const title = head.querySelector('.pres__title');
+  const top = document.createElement('div'); top.className = 'pres__top'; title.replaceWith(top); top.append(title);
+  const tools = document.createElement('div'); tools.className = 'pres__tools'; top.append(tools);
+  const reset = pres.querySelector('[data-reset]');
+  if (reset) { reset.className = 'iconbtn iconbtn--ghost iconbtn--sm'; reset.innerHTML = icon('refresh', 16); reset.setAttribute('aria-label', 'Reset prototype'); reset.title = 'Reset prototype'; tools.append(reset); }
+  tools.insertAdjacentHTML('beforeend', ui.iconButton({ name: 'sidebar-minimalistic', label: 'Hide steps (Shift+P)', size: 'sm', attrs: { 'data-pres': 'hide' } }));
+  const view = pres.querySelector('[data-viewswitch]');
+  if (view) { view.querySelector('.pres__label')?.remove(); view.classList.add('pres__view'); head.append(view); }
   const steps = document.createElement('div'); steps.className = 'pres__steps';
-  const foot = document.createElement('div'); foot.className = 'pres__foot';
-  [...pres.children].forEach((n) => { if (n !== head) (n.matches('nav') ? steps : foot).append(n); });
-  pres.append(steps, foot);
+  [...pres.children].forEach((n) => { if (n !== head) steps.append(n); });
+  pres.append(steps);
+  // Each group becomes a section: its label is the toggle, its rows the panel. A one-row group (Home) stays a plain row.
+  steps.querySelectorAll(':scope > .pres__group').forEach((g, k) => {
+    const label = g.querySelector(':scope > .pres__label'); const rows = [...g.children].filter((n) => n !== label);
+    if (g.matches('nav') && rows.length === 1) { label?.remove(); g.classList.add('is-single'); return; }
+    const n = g.querySelectorAll('[data-jump]').length; const id = `pres-sec-${k}`;
+    const body = document.createElement('div'); body.className = 'pres__items'; body.id = id; rows.forEach((r) => body.append(r));
+    const btn = document.createElement('button'); btn.type = 'button'; btn.className = 'pres__sec'; btn.setAttribute('aria-expanded', 'false'); btn.setAttribute('aria-controls', id);
+    btn.innerHTML = `<span>${label?.textContent || ''}</span>${n ? `<span class="pres__count">${n}</span>` : ''}${icon('alt-arrow-down', 16)}`;
+    label?.remove();
+    g.append(btn, body);
+  });
+  const open = (g) => steps.querySelectorAll('.pres__sec').forEach((b) => b.setAttribute('aria-expanded', String(b.parentElement === g)));
+  steps.addEventListener('click', (e) => { const b = e.target.closest('.pres__sec'); if (!b) return; const was = b.getAttribute('aria-expanded') === 'true';
+    steps.querySelectorAll('.pres__sec').forEach((x) => x.setAttribute('aria-expanded', 'false')); b.setAttribute('aria-expanded', String(!was)); });
+  let curGroup = null; // the section holding the current step opens when the step moves into it
+  pres.sync = () => { const cur = steps.querySelector('[aria-current="step"]'); const g = cur?.closest('.pres__group');
+    if (g && g !== curGroup) { curGroup = g; if (g.querySelector(':scope > .pres__sec')) open(g); cur.scrollIntoView({ block: 'nearest' }); } };
   stage.insertAdjacentHTML('afterbegin', `<button type="button" class="pres-show" data-pres="show" aria-label="Show steps (Shift+P)" title="Show steps (Shift+P)">${icon('sidebar-minimalistic', 20)}</button>`);
   const set = (hide, save = true) => {
     document.documentElement.toggleAttribute('data-pres-hidden', hide);
