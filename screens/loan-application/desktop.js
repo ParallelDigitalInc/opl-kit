@@ -752,10 +752,28 @@ D['sub-estimate'] = () => {
   return subDetail(drawerHtml);
 };
 
+/* Refine your matches, desktop (Shreya, 13 Dec: "It's bad… After clicking 'try now', I don't need one more click. Start
+   away"). No intro step: Try now / Edit answers land on question 1. One head row (title, "Question N of 6", close), a thin
+   progress bar, the question, then Yes / No / Not sure as hairline radio rows (the selection-dialog pattern); picking one
+   moves on (mobile's ref-ans). Back on the left of the footer, Skip or Show my matches on the right. */
+function refineSheet() {
+  const { S, REF_Q, ui } = ctx; if (S.refStep < 0) S.refStep = 0; const q = S.refStep; const a = S.refDraft || (S.refDraft = []);
+  const last = q === REF_Q.length - 1;
+  const opts = ['Yes', 'No', 'Not sure'].map((o) => `<button type="button" class="pick__row dsk-rq__opt" role="radio" aria-checked="${a[q] === o}" data-act="ref-ans" data-id="${o}"><span class="pick__txt"><b>${o}</b></span><span class="pick__radio" aria-hidden="true"></span></button>`).join('');
+  const back = q > 0 ? `<div class="dsk-modal__alt">${ui.button({ label: 'Back', variant: 'ghost', size: 'md', iconLeft: 'alt-arrow-left', attrs: { 'data-act': 'ref-go', 'data-id': String(q - 1) } })}</div>` : '';
+  const next = last ? ui.button({ label: 'Show my matches', variant: 'primary', size: 'md', attrs: { 'data-act': 'ref-apply' } })
+    : ui.button({ label: 'Skip', variant: 'ghost', size: 'md', attrs: { 'data-act': 'ref-go', 'data-id': String(q + 1) } });
+  return `<div class="sheet__head"><h2 class="sheet__title">Refine your matches</h2><p aria-live="polite">Question ${q + 1} of ${REF_Q.length}</p></div>
+    <div class="dsk-rq__pg" aria-hidden="true">${REF_Q.map((_, i) => `<i class="${i < q ? 'is-done' : i === q ? 'is-on' : ''}"></i>`).join('')}</div>
+    <p class="dsk-rq__q" id="rq-q">${REF_Q[q]}</p>
+    <div class="pick dsk-rq__opts" role="radiogroup" aria-labelledby="rq-q">${opts}</div>
+    <div class="sheet__actions">${next}${back}</div>`;
+}
+
 /* ---------------- Desktop dialog (from a mobile sheet) ---------------- */
 function dialog(id) {
   let html;
-  try { html = ctx.SHEETS[id](); } catch (err) { // a sheet that throws must not freeze the page (13 Dec: a pile crash blocked every click)
+  try { html = id === 'subRefine' ? refineSheet() : ctx.SHEETS[id](); } catch (err) { // a sheet that throws must not freeze the page (13 Dec: a pile crash blocked every click)
     console.error(err);
     html = `<h2 class="sheet__title">Something went wrong</h2><p class="body-m body-m--v">This step couldn’t open. Close it and try again.</p><div class="sheet__actions">${ctx.ui.button({ label: 'Close', variant: 'secondary', attrs: { 'data-act': 'close-sheet' } })}</div>`;
   }
@@ -962,6 +980,7 @@ export function mount(c) {
     overlay: (id) => dialog(id),
     after: () => {
       focusModal();
+      if (ctx.S.sheet === 'subRefine' && !ctx.app.querySelector('.dsk-modal')?.contains(document.activeElement)) ctx.app.querySelector('.dsk-rq__opt[aria-checked="true"], .dsk-rq__opt')?.focus({ preventScroll: true }); // each question re-renders; keyboard stays on the answers
       if (ctx.S.route === 'kfs-doc') mountPdf();
       if (ctx.S.route === 'sub-estimate') { ctx.estPlay(); const dr = ctx.app.querySelector('.screen:not(.is-still) .dsk-edrawer'); if (dr && !ctx.S.sheet) dr.focus({ preventScroll: true }); }
       if (ctx.S.route === 'subsidies') ctx.subAfter();
