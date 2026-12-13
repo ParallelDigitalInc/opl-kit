@@ -521,7 +521,8 @@
 .dsk-rail__doc:hover { background: var(--colorScheme-surfaceContainerLow); }
 .dsk-rail__doc .icon:first-child { color: var(--colorScheme-primary); }
 .dsk-rail__wa { padding: var(--spacing-s16) var(--spacing-s20); }
-.dsk-rail__wa .switch { width: 100%; flex-direction: row-reverse; justify-content: space-between; font-weight: 500; }
+.dsk-rail__wa .wa { width: 100%; }
+.dsk-rail__wa .wa__t { flex: 1 1 auto; }
 .dsk-rail__withdraw { align-self: center; padding: var(--spacing-s8); font: var(--textTheme-bodyMedium); font-weight: 500; color: var(--colorScheme-error); }
 /* NeSL over the page */
 .dsk-portal-scrim { position: absolute; inset: 0; z-index: 30; display: grid; place-items: center; padding: var(--spacing-s40); background: color-mix(in srgb, var(--colorScheme-scrim) 40%, transparent); animation: fade-in var(--motion-fast) var(--motion-ease); }

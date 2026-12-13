@@ -41,7 +41,7 @@ const sidebar = (route) => `<aside class="dsk-nav" aria-label="Main">
       ${ctx.ui.avatar({ name: 'Ratan Fabrics', size: 'sm', accent: 'teal' })}<span class="dsk-biz__name">Ratan Fabrics Pvt. Ltd.</span>${ic('alt-arrow-down')}
     </button>
     ${NAV.map(([label, items]) => `<nav class="dsk-nav__group" aria-label="${label}"><p class="dsk-nav__label">${label}</p>${items.map((it) => navItem(it, section(route))).join('')}</nav>`).join('')}
-    <div class="dsk-nav__foot">${navItem(['headphones-round-sound', 'Help & Support'])}${navItem(['settings', 'Settings'])}</div>
+    <div class="dsk-nav__foot">${navItem(['headphones-round', 'Help & Support'])}${navItem(['settings', 'Settings'])}</div>
   </aside>`;
 /* ---------------- Global search (Shreya, 12 Dec: the corner pill, kept over a sidebar row) ----------------
    A compact pill beside the sidebar toggle opens the search window (⌘K / Ctrl K): recent items first, then results
@@ -56,7 +56,7 @@ function searchIndex() {
       .map(([t, icon, to]) => ({ g: 'Pages', t, icon, to })),
     ...ALL.map((id) => ({ g: 'Lenders', t: L[id].name, sub: `${L[id].type} · from ${L[id].rate.toFixed(2)}%`, img: `img/${L[id].img}`, to: 'offers' })),
     ...schemes.map((x) => ({ g: 'Schemes', t: x.name, sub: x.gov, icon: 'hand-stars', to: 'subsidies' })),
-    ...[['Talk to an OPL expert', 'headphones-round-sound', 'help'], ['How loan offers are matched', 'question-circle', 'help']].map(([t, icon, act]) => ({ g: 'Help', t, icon, act })),
+    ...[['Talk to an OPL expert', 'headphones-round', 'help'], ['How loan offers are matched', 'question-circle', 'help']].map(([t, icon, act]) => ({ g: 'Help', t, icon, act })),
   ];
 }
 const RECENT = ['SIDBI', 'Gujarat Textile Policy 2024', 'Loan offers'];
@@ -96,7 +96,7 @@ const topbar = () => `<header class="dsk-top">
     <div class="dsk-top__start">${ctx.ui.iconButton({ name: 'sidebar-minimalistic', label: ctx.S.dskNav ? 'Show sidebar' : 'Hide sidebar', attrs: { 'data-dact': 'nav-toggle' } })}
     ${`<button type="button" class="dsk-searchpill" data-dact="pal-open" aria-keyshortcuts="${MAC ? 'Meta+K' : 'Control+K'}">${ic('magnifer')}<span>Search</span><kbd class="dsk-kbd">${KEY}</kbd></button>`}</div>
     <div class="dsk-top__acts">
-      ${ctx.ui.iconButton({ name: 'headphones-round-sound', label: 'Help & Support', attrs: { 'data-act': 'help' } })}
+      ${ctx.ui.iconButton({ name: 'headphones-round', label: 'Help & Support', attrs: { 'data-act': 'help' } })}
       ${ctx.ui.iconButton({ name: 'bell', label: 'Notifications', dot: true, attrs: { 'data-act': 'home-soon' } })}
       ${ctx.ui.iconButton({ name: 'chat-round-dots', label: 'Messages', dot: true, attrs: { 'data-act': 'home-soon' } })}
       <div class="dsk-lang" role="group" aria-label="Language"><button type="button" aria-pressed="true">EN</button><button type="button" aria-pressed="false" lang="hi" data-act="home-soon">हिं</button></div>
@@ -483,7 +483,7 @@ D.track = () => {
   const n = ui === 'empty' ? 0 : 2;
   return page('track', `<section class="dsk-sec" aria-labelledby="dsk-apps-t">
       <div class="dsk-sec__head"><h2 class="dsk-sec__title" id="dsk-apps-t">Your applications${n ? `<span class="dsk-count dsk-sec__count">${n}</span>` : ''}</h2>
-        <div class="dsk-cmp__tools">${ctx.ui.toggle({ label: 'WhatsApp updates', checked: true, attrs: { 'data-act': 'wa' } })}</div></div>
+        <div class="dsk-cmp__tools">${ctx.waSwitch()}</div></div>
       <div class="dsk-apps">${content}</div>
     </section>`);
 };
@@ -542,7 +542,7 @@ function appPage(id) {
   const rail = `<aside class="dsk-rail">
       ${st === 'closed' ? '' : railCard('Branch details', railRow('phone', '0261 2345 678', copyBtn('Phone number')) + railRow('letter', `ringroad.surat@${id}.example`, copyBtn('Email')))}
       ${keep}${docs}
-      ${st === 'closed' ? '' : `<section class="dsk-card dsk-rail__card dsk-rail__wa">${ctx.ui.toggle({ label: 'Get WhatsApp updates', checked: true, attrs: { 'data-act': 'wa' } })}</section>`}
+      ${st === 'closed' ? '' : `<section class="dsk-card dsk-rail__card dsk-rail__wa">${ctx.waSwitch()}</section>`}
       ${(APP_AT[st] ?? 9) < 4 ? `<button type="button" class="dsk-rail__withdraw" data-act="withdraw" data-id="${id}">Withdraw application</button>` : ''}
     </aside>`;
   return page(id, `<div class="dsk-detail">${back}<div class="dsk-detail__grid"><div class="dsk-detail__main">${headCard}${main}</div>${rail}</div></div>`, { title: '' }) + neslOverlay();

@@ -261,6 +261,10 @@ img.logo { background: var(--colorScheme-surface); outline: 1px solid var(--colo
 .itile--warn { background: var(--appColors-warningContainer); color: var(--appColors-onWarningContainer); }
 .itile--ok { background: var(--appColors-successContainer); color: var(--appColors-success); }
 .rowcard { display: flex; flex-direction: row; align-items: center; justify-content: space-between; gap: var(--spacing-s12); padding: var(--spacing-s12) var(--spacing-s16); }
+.wa { gap: var(--spacing-s12); font: var(--textTheme-bodyMedium); font-weight: 400; color: var(--colorScheme-onSurface); }
+.rowcard > .wa { flex: 1 1 auto; }
+.rowcard > .wa .wa__t { flex: 1 1 auto; }
+.wa__logo { flex: none; width: 24px; height: 24px; }
 .danger-link { align-self: center; color: var(--colorScheme-error); }
 .note { display: flex; gap: var(--spacing-s12); align-items: flex-start; font: var(--textTheme-bodyMedium); font-weight: 400; color: var(--colorScheme-onSurface); }
 /* A note with an icon is a soft tinted panel: the icon sits plain on the first line, no circle (Shreya: "so misaligned") */

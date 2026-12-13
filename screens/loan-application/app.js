@@ -323,7 +323,9 @@ const irows = (items) => items.map(([ic, t, tone]) => `<div class="irow">${itile
 const contact = (domain) => acc('Branch details', `
   <div class="irow">${itile('phone')}<span><a href="tel:02612345678">0261 2345 678</a></span><button type="button" aria-label="Copy phone number" data-act="copy" data-what="Phone number">${icon('copy', 16)}</button></div>
   <div class="irow">${itile('letter')}<span><a href="mailto:ringroad.surat@${domain}">ringroad.surat@${domain}</a></span><button type="button" aria-label="Copy email" data-act="copy" data-what="Email">${icon('copy', 16)}</button></div>`, false);
-const whatsapp = () => `<div class="ccard rowcard"><span class="row gap-12 body-m">${itile('chat-round-dots', 'ok')}Get WhatsApp updates</span>${ui.toggle({ checked: true, attrs: { 'aria-label': 'Get WhatsApp updates', 'data-act': 'wa' } })}</div>`;
+// One WhatsApp updates control everywhere: WhatsApp's own mark, the label, the switch trailing; the whole row toggles (Shreya, 13 Dec)
+const waSwitch = () => `<label class="switch wa"><img class="wa__logo" src="../../assets/img/whatsapp.png" width="24" height="24" alt=""><span class="wa__t">Get WhatsApp updates</span><input type="checkbox" role="switch" checked data-act="wa"><span class="switch__track"></span></label>`;
+const whatsapp = () => `<div class="ccard rowcard">${waSwitch()}</div>`;
 const withdrawBtn = (who) => ui.button({ label: 'Withdraw application', variant: 'ghost', size: 'md', className: 'danger-link', attrs: { 'data-act': 'withdraw', 'data-id': who } });
 const figPanel = (label, value, cells, foot = '') => `<section class="ccard figcard"><div class="skypanel"><p class="lbl">${label}</p><p class="fig--xl">${value}</p></div>
   <div class="figgrid">${cells.map(([l, v]) => `<div><p class="lbl">${l}</p><p class="fig">${v}</p></div>`).join('')}</div>${foot ? `<div class="figcard__foot">${foot}</div>` : ''}</section>`;
@@ -1740,5 +1742,5 @@ mountStates([
 setNudge(nudgeOpt);
 if (VIEW === 'desktop') desk = (await import(`./desktop.js${/[?&]h=full/.test(location.search) ? `?v=${Date.now()}` : ''}`)).mount( // review shots (&h=full) always load it fresh
   { app, S, L, PICKS, ALL, OFFER, CITI, STAGES, SCREENS, SHEETS, PRESETS, inr, lakh, ui, icon,
-  go, render, toast, offerCard, compareTray, logo, tag, sk, offline, STATES, CENTRAL, DOCS, kfsRows, kfsPart2, schedule, DONE_SUB, want });
+  go, render, toast, offerCard, compareTray, logo, tag, sk, offline, STATES, CENTRAL, DOCS, kfsRows, kfsPart2, schedule, DONE_SUB, want, waSwitch });
 if (location.hash.slice(1) && PRESETS[location.hash.slice(1)]) fromHash(); else render();
