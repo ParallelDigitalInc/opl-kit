@@ -710,12 +710,13 @@ html:not([data-view="desktop"]) [data-deskonly] { display: none; }
 .dsk-sgrid .scard:hover .scard__go { transform: translateX(2px); color: var(--colorScheme-onSurface); }
 .dsk-sgrid .scard:focus-visible { outline: none; box-shadow: var(--focusRing); }
 /* Explore band: the factory on its hill (the hill is tertiaryContainer, as drawn) */
-.dsk-sexp { position: relative; overflow: hidden; display: flex; flex-direction: row; align-items: center; gap: var(--spacing-s24); padding-left: var(--spacing-s24); } /* one compact row (Shreya, 13 Dec: "a bit compact") */
-.dsk-sexp__txt { flex: 1 1 auto; min-width: 0; display: flex; flex-direction: column; gap: var(--spacing-s4); padding: var(--spacing-s20) 0; }
+.dsk-sexp { position: relative; isolation: isolate; overflow: hidden; display: flex; flex-direction: row; align-items: stretch; min-height: 128px;
+  background: linear-gradient(90deg, var(--colorScheme-surface) 30%, color-mix(in srgb, var(--colorScheme-surface) 40%, transparent)), var(--gradients-skyHero); background-size: 100% 100%, 100% 211%; } /* Deel-style banner (13 Dec ref): sky from the heroes, text with its action on the left, the scene on the right */
+.dsk-sexp__txt { flex: 1 1 auto; min-width: 0; display: flex; flex-direction: column; align-items: flex-start; justify-content: center; gap: var(--spacing-s4); padding: var(--spacing-s20) var(--spacing-s24); }
 .dsk-sexp__t { font: var(--textTheme-headlineSmall); font-weight: 300; color: var(--colorScheme-onSurface); }
-.dsk-sexp__s { font: var(--textTheme-bodyMedium); font-weight: 400; color: var(--colorScheme-onSurfaceVariant); }
-.dsk-sexp > .btn { flex: none; }
-/* The factory on its hill: the mound sits wholly inside its box, so its curve is never cut (Shreya, 13 Dec: "something wrong with the illustration arc") */
+.dsk-sexp__s { margin-bottom: var(--spacing-s12); font: var(--textTheme-bodyMedium); font-weight: 400; color: var(--colorScheme-onSurfaceVariant); }
+.dsk-sexp .btn { background: var(--colorScheme-surface); }
+/* The factory on its hill: the hill sits wholly inside its box, so its curve is never cut (Shreya, 13 Dec: "something wrong with the illustration arc") */
 .dsk-sexp__art, .dsk-scrit__art { position: relative; flex: none; align-self: stretch; width: 240px; background: radial-gradient(ellipse 104px 28px at 50% 100%, var(--colorScheme-tertiaryContainer) 99%, transparent 100%); }
 .dsk-sexp__art img, .dsk-scrit__art img { position: absolute; left: 50%; bottom: 0; width: 200px; height: auto; translate: -50% 0; pointer-events: none; } /* the drawing fills the lower half of the image */
 /* Listing */
@@ -794,3 +795,5 @@ html:not([data-view="desktop"]) [data-deskonly] { display: none; }
 .dsk-rq__opt:hover .pick__radio { box-shadow: inset 0 0 0 1.5px var(--colorScheme-onSurfaceVariant); }
 .dsk-rq__opt[aria-checked="true"]:hover .pick__radio { box-shadow: inset 0 0 0 6px var(--colorScheme-primary); }
 .dsk-rq__opt:focus-visible { outline: none; box-shadow: var(--focusRing); }
+.dsk-sexp__art { width: 400px; background: radial-gradient(ellipse 190px 40px at 50% 100%, var(--colorScheme-tertiaryContainer) 99%, transparent 100%); }
+.dsk-sexp__art img { width: 236px; }
