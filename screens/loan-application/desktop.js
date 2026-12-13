@@ -806,11 +806,15 @@ function dialog(id) {
   actions?.remove();
   const body = [...f.childNodes].map((n) => n.outerHTML ?? n.textContent).join('').trim();
   const close = ctx.ui.iconButton({ name: 'close', label: 'Close', attrs: { 'data-act': 'close-sheet' } });
-  return `<div class="sheet-scrim dsk-scrim" data-act="scrim"><div class="sheet dsk-modal dsk-modal--${id} ${celebrate ? 'is-celebrate' : ''}" role="dialog" aria-modal="true" tabindex="-1" ${head ? 'aria-labelledby="dsk-modal-t"' : 'aria-label="Dialog"'}>
+  // A dialog that is already open re-renders still: its scrim and scale-in play once, on open (Shreya, 13 Dec: "There's
+  // flicker problem whenever moving from one question to another in refine matches"). Mobile does the same with is-still.
+  const still = shownSheet === id ? 'is-still' : '';
+  return `<div class="sheet-scrim dsk-scrim ${still}" data-act="scrim"><div class="sheet dsk-modal dsk-modal--${id} ${celebrate ? 'is-celebrate' : ''}" role="dialog" aria-modal="true" tabindex="-1" ${head ? 'aria-labelledby="dsk-modal-t"' : 'aria-label="Dialog"'}>
     <div class="dsk-modal__head">${head}${close}</div>
     <div class="dsk-modal__body">${body}</div>${foot}
   </div></div>`;
 }
+let shownSheet = null; // the dialog on screen after the last render
 let modalFor = null; // focus moves into a dialog once, when it opens
 function focusModal() {
   const m = ctx.app.querySelector('.dsk-modal');
@@ -981,6 +985,7 @@ export function mount(c) {
     overlay: (id) => dialog(id),
     after: () => {
       focusModal();
+      shownSheet = ctx.S.sheet || null;
       if (ctx.S.sheet === 'subRefine' && !ctx.app.querySelector('.dsk-modal')?.contains(document.activeElement)) ctx.app.querySelector('.dsk-rq__opt[aria-checked="true"], .dsk-rq__opt')?.focus({ preventScroll: true }); // each question re-renders; keyboard stays on the answers
       if (ctx.S.route === 'kfs-doc') mountPdf();
       if (ctx.S.route === 'sub-estimate') { ctx.estPlay(); const dr = ctx.app.querySelector('.screen:not(.is-still) .dsk-edrawer'); if (dr && !ctx.S.sheet) dr.focus({ preventScroll: true }); }
