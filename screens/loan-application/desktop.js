@@ -650,7 +650,7 @@ function dialog(id) {
   actions?.remove();
   const body = [...f.childNodes].map((n) => n.outerHTML ?? n.textContent).join('').trim();
   const close = ctx.ui.iconButton({ name: 'close', label: 'Close', attrs: { 'data-act': 'close-sheet' } });
-  return `<div class="sheet-scrim dsk-scrim" data-act="scrim"><div class="sheet dsk-modal dsk-modal--${id} ${celebrate ? 'is-celebrate' : ''}" role="dialog" aria-modal="true" ${head ? 'aria-labelledby="dsk-modal-t"' : 'aria-label="Dialog"'}>
+  return `<div class="sheet-scrim dsk-scrim" data-act="scrim"><div class="sheet dsk-modal dsk-modal--${id} ${celebrate ? 'is-celebrate' : ''}" role="dialog" aria-modal="true" tabindex="-1" ${head ? 'aria-labelledby="dsk-modal-t"' : 'aria-label="Dialog"'}>
     <div class="dsk-modal__head">${head}${close}</div>
     <div class="dsk-modal__body">${body}</div>${foot}
   </div></div>`;
@@ -661,9 +661,10 @@ function focusModal() {
   if (!m) { modalFor = null; return; }
   if (modalFor === ctx.S.sheet) return;
   modalFor = ctx.S.sheet;
-  const first = m.querySelector('#amt-input, .dsk-modal__body input:not([type=hidden]), .dsk-modal__body button, .dsk-modal__foot .btn--primary');
-  (first || m.querySelector('.dsk-modal__head .iconbtn'))?.focus({ preventScroll: true });
-  if (first?.id === 'amt-input') first.setSelectionRange(first.value.length, first.value.length); // caret at the end, no select-all (Shreya, 13 Dec: "the weird blue highlight")
+  // The dialog itself takes focus, not a field (Shreya, 13 Dec, via the Loan session: "Can you not keep this in default
+  // focus everytime when it opens up? Desktop mein"). Keyboard and screen readers land in the dialog; Tab reaches the
+  // first control; clicking the amount puts the caret at the end (app.js focusin).
+  m.focus({ preventScroll: true });
 }
 function trapTab(e) { // Tab stays inside an open dialog
   const m = ctx.app.querySelector('.dsk-modal'); if (!m || e.key !== 'Tab') return false;

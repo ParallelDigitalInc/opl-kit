@@ -625,6 +625,7 @@
 .dsk-modal__head { display: flex; align-items: flex-start; justify-content: space-between; gap: var(--spacing-s16); padding: var(--spacing-s24) var(--spacing-s24) 0; }
 .dsk-modal__head > .iconbtn { flex: none; margin: calc(-1 * var(--spacing-s8)) calc(-1 * var(--spacing-s10)) calc(-1 * var(--spacing-s8)) 0; } /* 40px button centred on the 24px title line without adding height; glyph on the content edge */
 .dsk-modal__titles { display: flex; flex-direction: column; align-items: flex-start; gap: var(--spacing-s4); min-width: 0; }
+[data-view="desktop"] .device .dsk-modal:focus, [data-view="desktop"] .device .dsk-modal:focus-visible { outline: none; box-shadow: var(--stroke-card), var(--elevation-level4); } /* focus sits on the dialog without a ring; the shadow stays the dialog's own */
 .dsk-modal .dsk-modal__title { font: var(--textTheme-headlineSmall); font-weight: 300; color: var(--colorScheme-onSurface); text-align: left; }
 .dsk-modal__titles > :not(.dsk-modal__title) { margin: 0; font: var(--textTheme-bodyMedium); font-weight: 400; color: var(--colorScheme-onSurfaceVariant); text-align: left; }
 .dsk-modal__body { flex: 1 1 auto; min-height: 0; overflow-y: auto; display: flex; flex-direction: column; gap: var(--spacing-s16); padding: var(--spacing-s20) var(--spacing-s24) var(--spacing-s24); }
