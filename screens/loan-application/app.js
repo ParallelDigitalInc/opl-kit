@@ -1530,6 +1530,34 @@ function markJump() {
   document.querySelectorAll('[data-jump]').forEach((a) => { if (a.dataset.jump === cur) a.setAttribute('aria-current', 'step'); else a.removeAttribute('aria-current'); });
 }
 document.querySelector('[data-reset]')?.addEventListener('click', () => { location.hash = '#home'; location.reload(); });
+
+/* Presenter panel, tidied and collapsible (Shreya, 13 Dec: "I'd very well like an option to hide/unhide this… Needs to be
+   neat"). Built from index.html's markup at load, so the step links other sessions add there keep working: a card with the
+   title row and a hide button, the steps scrolling inside, and the switches + reset in a footer. Hidden, a small round
+   button at the far left brings it back; Shift+P toggles; the choice is remembered. The desktop canvas refits to the room. */
+(function presPanel() {
+  const pres = document.querySelector('.pres'); const stage = document.querySelector('.stage'); if (!pres || !stage) return;
+  const KEY = 'opl-pres-hidden';
+  const head = pres.querySelector('.pres__head'); const title = head?.querySelector('.pres__title');
+  if (title) { const top = document.createElement('div'); top.className = 'pres__top'; title.replaceWith(top); top.append(title);
+    top.insertAdjacentHTML('beforeend', ui.iconButton({ name: 'sidebar-minimalistic', label: 'Hide steps (Shift+P)', size: 'sm', attrs: { 'data-pres': 'hide' } })); }
+  const steps = document.createElement('div'); steps.className = 'pres__steps';
+  const foot = document.createElement('div'); foot.className = 'pres__foot';
+  [...pres.children].forEach((n) => { if (n !== head) (n.matches('nav') ? steps : foot).append(n); });
+  pres.append(steps, foot);
+  stage.insertAdjacentHTML('afterbegin', `<button type="button" class="pres-show" data-pres="show" aria-label="Show steps (Shift+P)" title="Show steps (Shift+P)">${icon('sidebar-minimalistic', 20)}</button>`);
+  const set = (hide, save = true) => {
+    document.documentElement.toggleAttribute('data-pres-hidden', hide);
+    if (save) { try { localStorage.setItem(KEY, hide ? '1' : '0'); } catch (_) { /* private mode */ } }
+    window.dispatchEvent(new Event('resize'));
+  };
+  let saved = false; try { saved = localStorage.getItem(KEY) === '1'; } catch (_) { /* private mode */ }
+  set(saved, false);
+  document.addEventListener('click', (e) => { const b = e.target.closest('[data-pres]'); if (!b) return;
+    set(b.dataset.pres === 'hide'); (b.dataset.pres === 'hide' ? stage.querySelector('.pres-show') : pres.querySelector('[data-pres="hide"]'))?.focus({ preventScroll: true }); });
+  document.addEventListener('keydown', (e) => { if (e.shiftKey && e.key === 'P' && !e.target.closest?.('input, textarea, [contenteditable]')) set(!document.documentElement.hasAttribute('data-pres-hidden')); });
+})();
+
 function countUp() {
   const el = app.querySelector('[data-count]:not([data-done])'); if (!el || reduced) return;
   el.dataset.done = '1'; const to = +el.dataset.count; const t0 = performance.now(); const dur = 900;
