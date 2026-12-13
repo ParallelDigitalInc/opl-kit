@@ -117,7 +117,7 @@
 .dsk-hero__head { display: flex; flex-direction: column; gap: var(--spacing-s4); padding: var(--spacing-s24); }
 .dsk-hero__lbl { font: var(--textTheme-bodyLarge); font-weight: 500; color: var(--colorScheme-onSurface); }
 .dsk-hero__fig { font: var(--textTheme-displayMedium); font-weight: 300; letter-spacing: -0.01em; color: var(--colorScheme-onSurface); }
-.dsk-hero__glass { display: flex; flex-direction: column; overflow: hidden; border-radius: var(--radius-md); background: var(--colorScheme-surface); box-shadow: var(--elevation-level1); }
+.dsk-hero__glass { margin-top: auto; display: flex; flex-direction: column; overflow: hidden; border-radius: var(--radius-md); background: var(--colorScheme-surface); box-shadow: var(--elevation-level1); }
 .dsk-hero__facts { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); }
 .dsk-fact { display: flex; align-items: center; gap: var(--spacing-s12); padding: var(--spacing-s24); min-width: 0; }
 .dsk-fact + .dsk-fact { box-shadow: inset 1px 0 0 var(--appColors-outlineSubtle); }
