@@ -108,8 +108,8 @@ const tabs = (route) => ctx.ui.tabs({ label: 'Loans', selected: tabOf(route), it
 
 const tray = (route) => ctx.S.compare.size > 0 && ['home', 'loans', 'offers'].includes(route) && !['loading', 'error'].includes(ctx.S.ui);
 // The shell never moves between routes; only the page content crossfades (old desktop rule, kept).
-function page(route, body, { title = section(route) === 'loans' ? 'Loans' : 'Govt. subsidies' } = {}) {
-  return `<section class="screen dsk ${ctx.S.dskNav ? 'is-collapsed' : ''}">
+function page(route, body, { title = section(route) === 'loans' ? 'Loans' : 'Govt. subsidies', cls = '' } = {}) {
+  return `<section class="screen dsk ${cls} ${ctx.S.dskNav ? 'is-collapsed' : ''}">
     ${sidebar(route)}
     <div class="dsk-main body">
       ${topbar()}
@@ -617,6 +617,129 @@ function mountPdf() {
   b.addEventListener('scroll', onScroll, { passive: true }); onScroll();
 }
 
+
+/* ---------------- Govt. subsidies (Phase 5, 13 Dec) ----------------
+   Mobile's sequence, data and handlers (app.js Subsidies block: SUB, matchFor, BEN, DETAIL, estimate, every sub-/crit-/
+   est- data-act); desktop only lays it out. No desktop frames exist for Subsidies (Subsidies session, 13 Dec), so these
+   compose from the Loans desktop parts: Overview's hero + side card, the 3-up card grid, and the Applications detail
+   page (breadcrumb, main column, 360 rail). Mobile sheets open as desktop dialogs. */
+const SUB_BEN_TONE = { Capital: 'info', Interest: 'success', 'Other benefits': 'highlight' };
+function subHero() {
+  const { SUB, crore, subTotal, S } = ctx; const n = SUB.schemes.length;
+  return `<section class="dsk-hero dsk-shero" aria-labelledby="dsk-shero-t">
+    <div class="dsk-hero__sky" aria-hidden="true"><div class="dsk-hero__drift" style="${drift(100, 0)}"><i class="dsk-hero__cloud dsk-hero__cloud--a"></i><i class="dsk-hero__cloud dsk-hero__cloud--b"></i><i class="dsk-hero__cloud dsk-hero__cloud--a2"></i><i class="dsk-hero__cloud dsk-hero__cloud--b2"></i></div></div>
+    <div class="dsk-hero__head"><p class="dsk-hero__lbl" id="dsk-shero-t">Across your ${n} key schemes</p><p class="dsk-hero__fig" ${loading() ? '' : `data-crore="${subTotal()}"`}>${loading() ? ctx.sk('200px', 36) : `Up to ${crore(subTotal())}`}</p></div>
+    <div class="dsk-hero__glass">
+      <div class="dsk-hero__facts">${SUB.benefits.map(([icn, l, c]) => `<button type="button" class="dsk-fact dsk-sben" data-act="sub-benefit" data-id="${l}"><span class="dsk-fact__icon btile__ic--${SUB_BEN_TONE[l]}">${ic(icn, 24)}</span><div><p class="dsk-fact__lbl">${l}</p><p class="dsk-fact__val">${loading() ? ctx.sk('96px', 20) : `${c} ${c === 1 ? 'benefit' : 'benefits'}`}</p></div>${ic('alt-arrow-right', 20)}</button>`).join('')}</div>
+      ${mitraRow('Which subsidy fits my unit best?')}
+    </div>
+  </section>`;
+}
+// Refine: the side card beside the hero (the CIBIL card's place on Loans). Answered, it says so and offers Edit answers.
+const subRefineCard = (wide) => { const done = !!ctx.S.refine;
+  return `<section class="dsk-card dsk-sref ${wide ? 'is-wide' : ''}" aria-labelledby="dsk-sref-t"><div class="dsk-sref__txt"><h2 class="dsk-sref__t" id="dsk-sref-t">${done ? 'Matches refined' : 'Refine your matches'}</h2><p class="dsk-sref__s">${done ? 'Your answers narrow these schemes. Change them any time.' : 'Answer a few questions to get more accurate subsidy matches'}</p>${ctx.ui.button({ label: done ? 'Edit answers' : 'Try now', variant: 'secondary', size: 'md', iconRight: 'alt-arrow-right', attrs: { 'data-act': 'sub-refine' } })}</div><img class="dsk-sref__art" src="img/sub/refine.png" alt=""></section>`; };
+const subLoc = () => { const { S } = ctx; const st = S.subState || 'Gujarat';
+  return `<p class="sub-key__loc dsk-sloc">${ic('map-point')}<span>Based on your unit in ${S.singleGst ? `<b class="sub-key__state is-plain">${st}</b>` : `<button type="button" class="sub-key__state" data-act="sub-loc" aria-label="${st}. Change your unit's state">${st}</button>`}</span></p>`; };
+const subGrid = (list, moved) => `<div class="dsk-grid3 dsk-sgrid ${moved ? 'is-filtered' : ''}">${list.map((x, i) => ctx.subCard(x, i)).join('')}</div>`;
+const subErr = () => `<div class="state dsk-state"><span class="state__icon state__icon--err">${ic('danger-circle', 28)}</span><h2>Couldn’t load your subsidies</h2><p>Check your connection and try again.</p>${ctx.ui.button({ label: 'Try again', variant: 'secondary', attrs: { 'data-act': 'sub-retry' } })}</div>`;
+D.subsidies = () => {
+  const { S, SUB } = ctx;
+  if (S.ui === 'error') return page('subsidies', subErr());
+  if (S.ui === 'empty') return page('subsidies', `<div class="state dsk-state"><span class="state__icon">${ic('document-text', 28)}</span><h2>No schemes match yet</h2><p>Answer a few questions about your business and we’ll match the schemes you can use.</p>${ctx.ui.button({ label: 'Refine your matches', attrs: { 'data-act': 'sub-refine' } })}</div>`);
+  const n = SUB.schemes.length;
+  return page('subsidies', `<div class="dsk-row">${subHero()}${subRefineCard()}</div>
+    <section class="dsk-sec" aria-labelledby="dsk-skey-t">
+      <div class="dsk-sec__head"><div><h2 class="dsk-sec__title" id="dsk-skey-t">Key schemes<span class="dsk-count dsk-sec__count">${n}</span></h2>${subLoc()}</div>${viewAll('View all', 'sub-all')}</div>
+      ${loading() ? `<div class="dsk-grid3">${ctx.subCardSk().repeat(3)}</div>` : subGrid(SUB.schemes, S.subFiltered)}
+    </section>
+    <section class="dsk-card dsk-sexp" aria-labelledby="dsk-sexp-t">
+      <div class="dsk-sexp__txt"><h2 class="dsk-sexp__t" id="dsk-sexp-t">Planning a new unit in another state, or a new product line?</h2><p class="dsk-sexp__s">See the schemes a new unit could get, by state, sector and size.</p>${ctx.ui.button({ label: 'Explore now', variant: 'secondary', size: 'md', iconRight: 'alt-arrow-right', attrs: { 'data-act': 'sub-explore' } })}</div>
+      <div class="dsk-sexp__art" aria-hidden="true"><img src="img/sub/explore.png" alt=""></div>
+    </section>`);
+};
+
+/* Explore listing: one toolbar row (Refine + All / Central / State on the left, the count and the unit's place on the
+   right), then Key schemes and Other schemes on the 3-up grid. Exploring a new unit swaps the toolbar's left side for
+   the four answer chips (mobile's crit row). */
+// Exploring a new unit: the four answers as one card of label/value fields with the factory art, as the old desktop
+// Explore frame 2289:331249 (each field opens its question, the shared crit data-act).
+const critCard = (f, ch) => `<section class="dsk-card dsk-scrit" aria-label="Showing subsidies for">${['state', 'sector', 'activity', 'size'].map((k) => `<button type="button" class="dsk-scrit__f ${ch && ch.includes(k) ? 'is-changed' : ''}" data-act="crit" data-id="${k}" aria-label="${ctx.CRIT[k].label}: ${f[k]}. Change"><span>${ctx.CRIT[k].label}</span><b>${f[k]}${ic('alt-arrow-down')}</b></button>`).join('')}<div class="dsk-scrit__art" aria-hidden="true"><img src="img/sub/explore.png" alt=""></div></section>`;
+const subCrumbs = (last, mid) => crumbs([['Govt. subsidies', 'data-act="home-subsidies"'], ...(mid ? [mid] : []), [last]]);
+D['sub-list'] = () => {
+  const { S, ui } = ctx; const f = S.listFor || ctx.LIST_DEFAULT(); const m = ctx.matchFor(f);
+  const pass = (x) => !S.listFilter || x.gov.startsWith(S.listFilter);
+  const keys = m.keys.filter(pass), others = m.others.filter(pass), n = keys.length + others.length;
+  const ch = S.critChanged; S.critChanged = null; const moved = ch || S.listFiltered;
+  const answered = (S.refine || []).filter(Boolean).length;
+  const gov = ['All', 'Central', 'State'].map((t) => ui.chip({ label: t, selected: (S.listFilter || 'All') === t, attrs: { 'data-act': 'list-filter', 'data-id': t, 'data-static': '' } })).join('');
+  const left = f.mine ? `<button type="button" class="chip lbar__ref" data-act="sub-refine" aria-label="${answered ? `Refined by ${answered} answers. Edit answers` : 'Refine your matches'}">${ic('tuning-2')}<span>Refine</span>${answered ? `<span class="lbar__n" aria-hidden="true">${answered}</span>` : ''}</button><span class="chiprow__div" aria-hidden="true"></span>${gov}`
+    : gov;
+  const right = `<p class="lstat__n ${moved ? 'is-changed' : ''}" aria-live="polite">${loading() ? ctx.sk('96px', 18) : `${n} ${n === 1 ? 'match' : 'matches'}`}</p>${f.mine ? `<button type="button" class="lstat__loc" data-act="sub-basis" aria-label="${ctx.unitPlace(f)}. What these matches are based on">${ic('map-point')}<span>${ctx.unitPlace(f)}</span></button>` : ''}`;
+  let body;
+  if (S.ui === 'error') body = subErr();
+  else if (!m.all.length && !loading()) body = `${f.mine ? '' : critCard(f, ch)}<div class="state dsk-state"><img class="dsk-state__art" src="img/sub/listing-unit.png" alt=""><h2 aria-live="polite">No subsidies match these answers</h2><p>Try another activity or enterprise size.</p>${ui.button({ label: 'Change answers', variant: 'secondary', attrs: { 'data-act': 'crit-all' } })}</div>`;
+  else body = `${f.mine ? '' : critCard(f, ch)}<div class="dsk-sbar" role="toolbar" aria-label="Filter subsidies"><div class="dsk-sbar__l">${left}</div><div class="dsk-sbar__r">${right}</div></div>
+    ${keys.length || loading() ? `<section class="dsk-sec"><h2 class="dsk-sec__title">Key schemes</h2>${loading() ? `<div class="dsk-grid3">${ctx.subCardSk().repeat(3)}</div>` : subGrid(keys, moved)}</section>` : ''}
+    ${others.length ? `<section class="dsk-sec"><h2 class="dsk-sec__title">Other schemes</h2>${subGrid(others, moved)}</section>` : ''}
+    ${!n && !loading() ? `<p class="dsk-snone">No ${S.listFilter.toLowerCase()} government schemes for this unit yet.</p>` : ''}
+    ${f.mine && !answered ? subRefineCard(true) : ''}`;
+  return page('sub-list', `<div class="dsk-detail">${subCrumbs(f.mine ? 'Explore subsidies' : 'Explore for a new unit')}<h2 class="dsk-dtitle">${f.mine ? 'Explore subsidies' : 'Explore subsidies for a new unit'}</h2>${body}</div>`, { title: '' });
+};
+
+/* Scheme detail, laid out as the old desktop frame 2289:331605 (Shreya, 13 Dec: "older screens for subsidies"): the scheme's
+   logo and name as the page title, a sky hero with "Assistance up to" (P0, mobile ruling) and Calculate estimate, the
+   operating period in its glass strip; the first four benefits as tiles, the rest as compact rows under "Other
+   benefits"; documents. The rail: expert help and the official links. Content is mobile's (no How to apply until
+   mobile has it; no expert photo, it would be a stand-in person). */
+const subDisc = '<p class="dsk-sdisc">Estimates are indicative. The final amount depends on policy terms and department procedures.</p>';
+const benRow = (k) => { const b = ctx.BEN[k]; return `<button type="button" class="dsk-sbrow" data-act="sub-ben-open" data-id="${k}"><span class="btile__ic btile__ic--${b.tone}">${ic(b.icon, 20)}</span><span class="dsk-sbrow__t"><b>${b.tile}</b><span>${b.val} ${b.unit}</span></span>${ic('alt-arrow-right')}</button>`; };
+const expertCard = () => `<section class="dsk-card dsk-rail__card dsk-sexpert"><h3 class="dsk-sexpert__t">Get help from our subsidy expert</h3><p class="dsk-rail__p">An expert checks what applies to your unit and helps you apply.</p>${ctx.ui.button({ label: 'Talk to an expert', variant: 'secondary', size: 'md', iconLeft: 'headphones-round', attrs: { 'data-act': 'help' } })}</section>`;
+D['sub-detail'] = () => {
+  const { S, ui, crore } = ctx; const x = ctx.schemeById(S.schemeId) || ctx.schemeById('textile'); const d = ctx.DETAIL[x.id];
+  const est = d && S.estRes && S.estRes.at === x.id ? S.estRes : null;
+  const list = d ? d.benefits : []; const docs = d ? d.docs : ctx.COMMON_DOCS;
+  const cta = est ? `<div class="sest dsk-sest"><button type="button" class="sest__main" data-act="sub-est-view"><span>Your estimate</span><b>${crore(est.total)}</b>${ic('alt-arrow-right')}</button><button type="button" class="sest__mod" data-act="sub-calc">Modify</button></div>`
+    : d ? ui.button({ label: 'Calculate estimate', variant: 'primary', size: 'md', iconRight: 'alt-arrow-right', attrs: { 'data-act': 'sub-calc' } }) : '';
+  const title = `<div class="dsk-stitle">${ctx.schemeLogo(x, 'dsk-stitle__logo')}<div><h2 class="dsk-dtitle">${x.name}</h2><p class="dsk-stitle__s">${x.gov}</p></div></div>`;
+  const hero = `<section class="dsk-hero dsk-sdhero" aria-label="Assistance">
+    <div class="dsk-hero__sky" aria-hidden="true"><div class="dsk-hero__drift" style="${drift(100, 0)}"><i class="dsk-hero__cloud dsk-hero__cloud--a"></i><i class="dsk-hero__cloud dsk-hero__cloud--b"></i><i class="dsk-hero__cloud dsk-hero__cloud--a2"></i><i class="dsk-hero__cloud dsk-hero__cloud--b2"></i></div></div>
+    <div class="dsk-sdhero__top"><div class="dsk-hero__head"><button type="button" class="dsk-hero__lbl dsk-sdhero__lbl" data-act="sub-upto">Assistance up to ${ic('info-circle')}</button><p class="dsk-hero__fig">${crore(x.upto)}</p><div class="dsk-sdhero__cta">${cta}</div></div>
+      <div class="sart dsk-sart" data-act="sub-art" aria-hidden="true"><img class="sart__podium" src="img/sub/detail-art-podium.png" alt=""><img class="sart__cash" src="img/sub/detail-art-cash.png" alt=""><img class="sart__coins" src="img/sub/detail-art-coins.png" alt=""></div></div>
+    ${d ? `<div class="dsk-hero__glass"><div class="dsk-speriod"><span class="dsk-fact__icon">${ic('calendar', 20)}</span><div><p class="dsk-fact__lbl">Operating period</p><p class="dsk-speriod__v">Since ${d.since}</p></div>${ctx.tag(['Ongoing scheme', 'success'])}</div></div>` : ''}
+  </section>`;
+  const main4 = list.slice(0, 4), rest = list.slice(4);
+  const bens = d ? `<section class="dsk-sec"><h2 class="dsk-sec__title dsk-sec__title--sm">Policy benefits<span class="dsk-count dsk-sec__count">${list.length}</span></h2><div class="bgrid dsk-bgrid">${main4.map(ctx.benTile).join('')}</div></section>
+      ${rest.length ? `<section class="dsk-sec"><h2 class="dsk-sec__title dsk-sec__title--xs">Other benefits<span class="dsk-count dsk-sec__count">${rest.length}</span></h2><div class="dsk-sbrows">${rest.map(benRow).join('')}</div></section>` : ''}`
+    : `<section class="dsk-sec"><h2 class="dsk-sec__title dsk-sec__title--sm">Policy benefits</h2><div class="snote"><span class="snote__ic">${ic('info-circle', 20)}</span><p><b>Benefit details aren’t published by the department yet.</b> An expert can confirm what applies to your unit.</p></div></section>`;
+  const docsSec = `<section class="dsk-sec"><h2 class="dsk-sec__title dsk-sec__title--sm">Documents you’ll need<span class="dsk-count dsk-sec__count">${docs.length}</span></h2><ul class="sdocs dsk-sdocs">${docs.map(([nm, sub]) => `<li><span class="sdocs__ic">${ic('document-text', 12)}</span><span class="sdocs__txt"><b>${nm}</b>${sub ? `<span>${sub}</span>` : ''}</span></li>`).join('')}</ul></section>`;
+  const links = `<section class="dsk-card dsk-rail__card">${[['document-add', 'Application portal', `Apply online on the ${x.gov.startsWith('State') ? 'state' : 'government'} portal`], ['global', 'Policy website', 'Read the full policy']].map(([icn, t, sub]) => `<button type="button" class="dsk-rail__doc dsk-slink" data-act="sub-link" data-id="${t}"><span class="dsk-rail__i">${ic(icn)}</span><span><b>${t}</b><small>${sub}</small></span>${ic('arrow-right-up')}</button>`).join('')}</section>`;
+  const rail = `<aside class="dsk-rail">${expertCard()}${links}</aside>`;
+  return page('sub-detail', `<div class="dsk-detail">${subCrumbs(x.name)}${title}<div class="dsk-detail__grid"><div class="dsk-detail__main">${hero}${bens}${docsSec}${subDisc}</div>${rail}</div></div>`, { title: '', cls: 'sdet' });
+};
+
+/* Your estimate: mobile's money pile and count-up in a head card, the breakdown as rows, and the rail with what more
+   could add, Back to scheme and Talk to an expert. estPlay (app.js) runs the count-up; it is called from after(). */
+D['sub-estimate'] = () => {
+  const { S, crore, BEN } = ctx; const r = S.estRes || ctx.estimate(ctx.estDefault()); const x = ctx.schemeById(r.at) || ctx.schemeById('textile'); const all = (ctx.DETAIL[x.id] || ctx.DETAIL.textile).benefits;
+  const got = r.rows.filter((w) => w.amt > 0); const n = got.length; const gap = n > 4 ? 300 : 460; const land = (i) => 420 + i * gap;
+  const step = n > 4 ? 12 : 18; const cum = got.map((_, i) => got.slice(0, i + 1).reduce((t, w) => t + w.amt, 0));
+  const DX = [0, -10, 9, -5, 7, -8, 4, -3];
+  const thud = ['sub-rise 480ms var(--motion-ease) 40ms both', ...got.map((_, i) => `epile-thud 260ms var(--motion-ease) ${land(i)}ms`)].join(', ');
+  const others = all.filter((k) => !got.some((w) => w.k === k)); const end = land(Math.max(n - 1, 0)) + 360;
+  const row = (w) => { const j = got.indexOf(w); return `<div class="ebrk__row ${w.amt ? '' : 'is-na'}" style="--d:${j >= 0 ? land(j) : end}ms"><span class="ebrk__txt"><b>${BEN[w.k].title}</b><span>${w.how}</span></span><span class="ebrk__amt">${w.amt ? crore(w.amt) : 'Not offered'}</span></div>`; };
+  const head = `<section class="dsk-card dsk-shead dsk-ehead"><div class="dsk-shead__band">${sky()}
+      <div class="dsk-shead__txt"><p class="dsk-shead__lbl is-plain">You could get</p>
+        <p class="dsk-shead__fig" data-est-steps="${cum.join(',')}" data-est-at="${got.map((_, i) => land(i)).join(',')}">${crore(r.total)}</p>
+        <p class="dsk-ehead__ctx">From ${n} benefit${n === 1 ? '' : 's'} of ${x.name}</p></div>
+      <div class="epile dsk-epile" data-act="est-pile" aria-hidden="true" style="--thud:${thud};--step:${step}px;--h:${Math.max(152, 91 + (n - 1) * step)}px"><img class="epile__pod" src="img/money/podium.png" alt="">${got.map((w, i) => `<span class="epile__b" style="--i:${i};--dx:${DX[i]}px;--d:${land(i) - 300}ms"><img src="img/money/bundle.png" alt=""></span>`).join('')}</div>
+    </div></section>`;
+  const brk = `<section class="dsk-sec"><div class="dsk-sec__head"><h2 class="dsk-sec__title dsk-sec__title--sm">Breakdown</h2>${ctx.ui.button({ label: 'Edit answers', variant: 'link', iconLeft: 'pen-2', attrs: { 'data-act': 'est-edit' } })}</div>
+    <div class="ebrk dsk-ebrk">${r.rows.map(row).join('')}<div class="ebrk__tot" style="--d:${end}ms"><span>Total estimate</span><b>${crore(r.total)}</b></div></div></section>`;
+  const more = others.length ? `<section class="dsk-card dsk-rail__card"><h3 class="dsk-rail__t">${others.length} more benefit${others.length === 1 ? '' : 's'} could add to this</h3><p class="dsk-rail__p">Like ${others.slice(0, 2).map((k) => { const t = BEN[k].tile; return /^[A-Z][a-z]/.test(t) ? t[0].toLowerCase() + t.slice(1) : t; }).join(' and ')}.</p>${ctx.ui.button({ label: 'Add them', variant: 'secondary', size: 'md', iconRight: 'alt-arrow-right', attrs: { 'data-act': 'sub-calc' } })}</section>` : '';
+  const rail = `<aside class="dsk-rail">${more}${expertCard()}</aside>`;
+  return page('sub-estimate', `<div class="dsk-detail">${subCrumbs('Your estimate', [x.name, 'data-act="back"'])}<h2 class="dsk-dtitle">Your estimate</h2><div class="dsk-detail__grid"><div class="dsk-detail__main">${head}${brk}${subDisc}</div>${rail}</div></div>`, { title: '', cls: 'est' });
+};
+
 /* ---------------- Desktop dialog (from a mobile sheet) ---------------- */
 function dialog(id) {
   let html;
@@ -827,6 +950,8 @@ export function mount(c) {
     after: () => {
       focusModal();
       if (ctx.S.route === 'kfs-doc') mountPdf();
+      if (ctx.S.route === 'sub-estimate') ctx.estPlay();
+      if (ctx.S.route === 'subsidies') ctx.subAfter();
       if (!OVERVIEW.includes(ctx.S.route)) ctx.S.dskGauge = false; // the sweep replays on the next visit to Overview
       else { mountGauge(); mountTrend(); }
       ctx.app.querySelector('.dsk-pop')?.querySelector('button, input')?.focus({ preventScroll: true });

@@ -64,7 +64,7 @@ There's a **review gate at the end of every phase**, not after every screen.
 | 2 | Browse and compare | Loan offers tab (list, sort/filter popovers, compare tray, amount nudge with A/A2/B pills), Compare tab (2–3 lenders), Loan details drawer | Review |
 | 3 | Apply | Loan amount modal → Applications tab with sending progress (a live checklist in place) → offers ready | Review |
 | 4 | After applying | Application detail: KFS ready → KFS reader → verifying → sanctioned modal → NeSL hand-off → disbursal; the SIDBI branch | Review |
-| 5 | Subsidies | Only what mobile has today: home, unit location, one GSTIN, refine, View all, explore for a new unit, explore listing. Then detail, benefits, calculate and estimate, as each lands on mobile. **Desktop stays one step behind mobile and never runs ahead of the mobile rulings.** | Review |
+| 5 | Subsidies | **Built 13 Dec** (home, listing for your unit and a new unit, scheme detail, estimate, every sheet as a dialog; layouts from old desktop frames 2289:329882/331249/331605). Only what mobile has today: home, unit location, one GSTIN, refine, View all, explore for a new unit, explore listing. Then detail, benefits, calculate and estimate, as each lands on mobile. **Desktop stays one step behind mobile and never runs ahead of the mobile rulings.** | Review |
 | 6 | Harden and ship | 1024, 1280 and 1440; keyboard and focus order; reduced motion; full presenter panel; `/impeccable audit`; LEARNING update; push | Go-live OK |
 
 **Pushing:** the View switch stays hidden until Phase 1 is approved, so pushing early can't break the live mobile link. Each push follows the Subsidies routine:
