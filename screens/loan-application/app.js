@@ -184,7 +184,7 @@ const PRESETS = {
   'sub-detail-other': () => { S.schemeId = 'agujarat'; S.benMore = false; return ['sub-detail', null]; },
   'sub-benefit-sheet': () => { S.schemeId = 'textile'; S.benMore = false; S.benId = 'capital'; S.benAct = null; return ['sub-detail', 'subBenefit']; },
   'sub-list-new': () => { S.listFor = { state: 'Maharashtra', sector: 'Manufacturing', activity: 'Textiles', size: 'Medium', mine: false }; S.listFilter = null; return ['sub-list', null]; },
-  'sub-refine-sheet': () => { S.refStep = -1; S.refDraft = S.refine ? [...S.refine] : []; return ['subsidies', 'subRefine']; },
+  'sub-refine-sheet': () => { S.refStep = 0; S.refDraft = S.refine ? [...S.refine] : []; return ['subsidies', 'subRefine']; },
   'sub-units': () => { S.subCounted = false; S.singleGst = false; S.statePick = S.subState || 'Gujarat'; return ['subsidies', 'subState']; },
   'sub-explore-sheet': () => { S.exploreDraft = null; return ['subsidies', 'subExplore']; },
   home: () => { S.homeSlide = 0; S.homeEntered = false; S.homeNudged = false; },
@@ -1101,19 +1101,15 @@ SHEETS.subBasis = () => { const f = S.listFor || LIST_DEFAULT(); const mine = is
   <div class="stack gap-8">${btn('Edit details', 'crit-all')}${mine ? '' : btn('Go back to my unit', 'basis-reset', { variant: 'secondary' })}</div>
   <p class="sheet__foot">Editing here changes your matches only. Your business profile stays as it is.</p>`; };
 
-/* Refine your matches, from the old OPL mobile prototype (opl-finance-hub-prototype, subsidy-list): an intro, then one
-   question a screen. Question N of 6 with a segmented progress bar, back, Yes / No / Not sure as full-width choices that
+/* Refine your matches, from the old OPL mobile prototype (opl-finance-hub-prototype, subsidy-list): one question a
+   screen, starting straight on question 1 (13 Dec, Shreya: "After clicking 'try now', I don't need one more click"). Question N of 6 with a segmented progress bar, back, Yes / No / Not sure as full-width choices that
    move on by themselves, Skip on every question but the last, Show my matches at the end. Answers narrow the list;
    they never touch the business profile. */
 const REF_Q = ['There are subsidies for businesses that have taken, or plan to take, a term loan. Have you?', 'Have you invested in new plant, machinery or equipment in the last 24 months?', 'Do you export, or plan to export, any part of your output?', 'Have you filed, or do you plan to file, a patent, design or trademark?', 'Are you planning to add employees over the next 12 months?', 'Is your unit in a notified industrial area, park or cluster?'];
 SHEETS.subRefine = () => { const q = S.refStep; const a = S.refDraft;
-  if (q < 0) return `<div class="sheet__grab"></div><div class="rin">${ui.iconButton({ name: 'close', label: 'Close', attrs: { 'data-act': 'close-sheet' } })}
-    <img class="rin__art" src="img/sub/refine.png" alt=""><h2 class="rin__title">${S.refine ? 'Your answers' : 'Refine your matches'}</h2>
-    <p class="rin__sub">${S.refine ? 'Change any answer and we’ll update your matches.' : 'We’ll match subsidies to your business.'}</p>
-    ${btn(S.refine ? 'Review answers' : 'Let’s begin', 'ref-go', { iconRight: 'alt-arrow-right', attrs: { 'data-id': '0' } })}</div>`;
   const last = q === REF_Q.length - 1;
   return `<div class="sheet__grab"></div><div class="rq">
-    <div class="rq__top">${ui.iconButton({ name: 'alt-arrow-left', label: 'Previous question', disabled: q === 0, attrs: { 'data-act': 'ref-go', 'data-id': String(q - 1) } })}<span class="rq__n" aria-live="polite">Question ${q + 1} of ${REF_Q.length}</span>${ui.iconButton({ name: 'close', label: 'Close', attrs: { 'data-act': 'close-sheet' } })}</div>
+    <div class="rq__top">${ui.iconButton({ name: 'alt-arrow-left', label: 'Previous question', disabled: q === 0, className: 'rq__back', attrs: { 'data-act': 'ref-go', 'data-id': String(q - 1) } })}<span class="rq__n" aria-live="polite">Question ${q + 1} of ${REF_Q.length}</span>${ui.iconButton({ name: 'close', label: 'Close', attrs: { 'data-act': 'close-sheet' } })}</div>
     <div class="rq__pg" aria-hidden="true">${REF_Q.map((_, i) => `<i class="${i <= q ? 'is-on' : ''}"></i>`).join('')}</div>
     <h2 class="rq__q" id="rq-q">${REF_Q[q]}</h2>
     <div class="rq__opts" role="radiogroup" aria-labelledby="rq-q">${['Yes', 'No', 'Not sure'].map((o) => `<button type="button" class="rch ${a[q] === o ? 'is-on' : ''}" role="radio" aria-checked="${a[q] === o}" data-act="ref-ans" data-id="${o}">${a[q] === o ? icon('check-circle', 20) : ''}<span>${o}</span></button>`).join('')}</div>
@@ -1748,7 +1744,7 @@ app.addEventListener('click', (e) => {
     case 'est-pile': if (reduced || !el.querySelector('.epile__b')) break; el.classList.remove('is-tap'); void el.offsetWidth; el.classList.add('is-tap');
       el.querySelector('.epile__b:last-of-type')?.addEventListener('animationend', () => { el.classList.add('is-rest'); el.classList.remove('is-tap'); }, { once: true }); break;
     case 'sub-link': toast(`${id} opens on the official site`); break;
-    case 'sub-refine': S.refStep = -1; S.refDraft = S.refine ? [...S.refine] : []; openSheet('subRefine'); break;
+    case 'sub-refine': S.refStep = 0; S.refDraft = S.refine ? [...S.refine] : []; openSheet('subRefine'); break;
     case 'ref-go': if (+id >= 0) { S.refStep = +id; render(false); } break;
     case 'ref-ans': { const q = S.refStep; S.refDraft[q] = id; render(false);
       if (q < REF_Q.length - 1) setTimeout(() => { if (S.sheet === 'subRefine' && S.refStep === q) { S.refStep = q + 1; render(false); } }, 380); break; }
