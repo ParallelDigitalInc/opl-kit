@@ -108,7 +108,7 @@ const tabs = (route) => ctx.ui.tabs({ label: 'Loans', selected: tabOf(route), it
 
 const tray = (route) => ctx.S.compare.size > 0 && ['home', 'loans', 'offers'].includes(route) && !['loading', 'error'].includes(ctx.S.ui);
 // The shell never moves between routes; only the page content crossfades (old desktop rule, kept).
-function page(route, body, { title = section(route) === 'loans' ? 'Loans' : 'Govt. subsidies', cls = '' } = {}) {
+function page(route, body, { title = section(route) === 'loans' ? 'Loans' : 'Govt. subsidies', cls = '', overlay = '' } = {}) {
   return `<section class="screen dsk ${cls} ${ctx.S.dskNav ? 'is-collapsed' : ''}">
     ${sidebar(route)}
     <div class="dsk-main body">
@@ -119,7 +119,7 @@ function page(route, body, { title = section(route) === 'loans' ? 'Loans' : 'Gov
       </div>
     </div>
     ${tray(route) ? `<div class="dsk-tray">${ctx.compareTray()}</div>` : ''}
-    ${palette()}${route === 'compare' ? drawer() : ''}
+    ${palette()}${route === 'compare' ? drawer() : ''}${overlay}
   </section>`;
 }
 
@@ -679,10 +679,10 @@ D['sub-list'] = () => {
   if (S.ui === 'error') body = subErr();
   else if (!m.all.length && !loading()) body = `${f.mine ? '' : critCard(f, ch)}<div class="state dsk-state"><img class="dsk-state__art" src="img/sub/listing-unit.png" alt=""><h2 aria-live="polite">No subsidies match these answers</h2><p>Try another activity or enterprise size.</p>${ui.button({ label: 'Change answers', variant: 'secondary', attrs: { 'data-act': 'crit-all' } })}</div>`;
   else body = `${f.mine ? '' : critCard(f, ch)}<div class="dsk-sbar" role="toolbar" aria-label="Filter subsidies"><div class="dsk-sbar__l">${left}</div><div class="dsk-sbar__r">${right}</div></div>
-    ${keys.length || loading() ? `<section class="dsk-sec"><h2 class="dsk-sec__title">Key schemes</h2>${loading() ? `<div class="dsk-grid3">${ctx.subCardSk().repeat(3)}</div>` : subGrid(keys, moved)}</section>` : ''}
+    <div class="dsk-slist">${keys.length || loading() ? `<section class="dsk-sec"><h2 class="dsk-sec__title">Key schemes</h2>${loading() ? `<div class="dsk-grid3">${ctx.subCardSk().repeat(3)}</div>` : subGrid(keys, moved)}</section>` : ''}
     ${others.length ? `<section class="dsk-sec"><h2 class="dsk-sec__title">Other schemes</h2>${subGrid(others, moved)}</section>` : ''}
     ${!n && !loading() ? `<p class="dsk-snone">No ${S.listFilter.toLowerCase()} government schemes for this unit yet.</p>` : ''}
-    ${f.mine && !answered ? subRefineCard(true) : ''}`;
+    ${f.mine && !answered ? subRefineCard(true) : ''}</div>`;
   return page('sub-list', `<div class="dsk-detail">${subCrumbs(f.mine ? 'Explore subsidies' : 'Explore for a new unit')}<h2 class="dsk-dtitle">${f.mine ? 'Explore subsidies' : 'Explore subsidies for a new unit'}</h2>${body}</div>`, { title: '' });
 };
 
@@ -693,8 +693,8 @@ D['sub-list'] = () => {
    mobile has it; no expert photo, it would be a stand-in person). */
 const subDisc = '<p class="dsk-sdisc">Estimates are indicative. The final amount depends on policy terms and department procedures.</p>';
 const benRow = (k) => { const b = ctx.BEN[k]; return `<button type="button" class="dsk-sbrow" data-act="sub-ben-open" data-id="${k}"><span class="btile__ic btile__ic--${b.tone}">${ic(b.icon, 20)}</span><span class="dsk-sbrow__t"><b>${b.tile}</b><span>${b.val} ${b.unit}</span></span>${ic('alt-arrow-right')}</button>`; };
-const expertCard = () => `<section class="dsk-card dsk-rail__card dsk-sexpert"><h3 class="dsk-sexpert__t">Get help from our subsidy expert</h3><p class="dsk-rail__p">An expert checks what applies to your unit and helps you apply.</p>${ctx.ui.button({ label: 'Talk to an expert', variant: 'secondary', size: 'md', iconLeft: 'headphones-round', attrs: { 'data-act': 'help' } })}</section>`;
-D['sub-detail'] = () => {
+const expertCard = () => `<section class="dsk-card dsk-rail__card dsk-sexpert"><h3 class="dsk-rail__t">Get help from our subsidy expert</h3><p class="dsk-rail__p">An expert checks what applies to your unit and helps you apply.</p>${ctx.ui.button({ label: 'Talk to an expert', variant: 'secondary', size: 'md', iconLeft: 'headphones-round', attrs: { 'data-act': 'help' } })}</section>`;
+function subDetail(overlay = '') {
   const { S, ui, crore } = ctx; const x = ctx.schemeById(S.schemeId) || ctx.schemeById('textile'); const d = ctx.DETAIL[x.id];
   const est = d && S.estRes && S.estRes.at === x.id ? S.estRes : null;
   const list = d ? d.benefits : []; const docs = d ? d.docs : ctx.COMMON_DOCS;
@@ -714,30 +714,42 @@ D['sub-detail'] = () => {
   const docsSec = `<section class="dsk-sec"><h2 class="dsk-sec__title dsk-sec__title--sm">Documents you’ll need<span class="dsk-count dsk-sec__count">${docs.length}</span></h2><ul class="sdocs dsk-sdocs">${docs.map(([nm, sub]) => `<li><span class="sdocs__ic">${ic('document-text', 12)}</span><span class="sdocs__txt"><b>${nm}</b>${sub ? `<span>${sub}</span>` : ''}</span></li>`).join('')}</ul></section>`;
   const links = `<section class="dsk-card dsk-rail__card">${[['document-add', 'Application portal', `Apply online on the ${x.gov.startsWith('State') ? 'state' : 'government'} portal`], ['global', 'Policy website', 'Read the full policy']].map(([icn, t, sub]) => `<button type="button" class="dsk-rail__doc dsk-slink" data-act="sub-link" data-id="${t}"><span class="dsk-rail__i">${ic(icn)}</span><span><b>${t}</b><small>${sub}</small></span>${ic('arrow-right-up')}</button>`).join('')}</section>`;
   const rail = `<aside class="dsk-rail">${expertCard()}${links}</aside>`;
-  return page('sub-detail', `<div class="dsk-detail">${subCrumbs(x.name)}${title}<div class="dsk-detail__grid"><div class="dsk-detail__main">${hero}${bens}${docsSec}${subDisc}</div>${rail}</div></div>`, { title: '', cls: 'sdet' });
-};
+  return page(S.route, `<div class="dsk-detail">${subCrumbs(x.name)}${title}<div class="dsk-detail__grid"><div class="dsk-detail__main">${hero}${bens}${docsSec}${subDisc}</div>${rail}</div></div>`, { title: '', cls: overlay ? 'est' : 'sdet', overlay });
+}
+D['sub-detail'] = () => subDetail();
 
-/* Your estimate: mobile's money pile and count-up in a head card, the breakdown as rows, and the rail with what more
-   could add, Back to scheme and Talk to an expert. estPlay (app.js) runs the count-up; it is called from after(). */
+/* Your estimate opens as a side drawer over the scheme (Shreya, 13 Dec: "Your estimate shouldn't be a separate page. It
+   needs to be a side drawer kinda thing"). The route stays sub-estimate, so mobile's flow and handlers are unchanged:
+   See my estimate and the estimate pill open it, close / the scrim / Esc go back to the scheme. Inside: mobile's money
+   pile and count-up (estPlay, called from after()), the breakdown, what more could add, and the actions. */
 D['sub-estimate'] = () => {
   const { S, crore, BEN } = ctx; const r = S.estRes || ctx.estimate(ctx.estDefault()); const x = ctx.schemeById(r.at) || ctx.schemeById('textile'); const all = (ctx.DETAIL[x.id] || ctx.DETAIL.textile).benefits;
+  if (!S.schemeId) S.schemeId = x.id;
   const got = r.rows.filter((w) => w.amt > 0); const n = got.length; const gap = n > 4 ? 300 : 460; const land = (i) => 420 + i * gap;
   const step = n > 4 ? 12 : 18; const cum = got.map((_, i) => got.slice(0, i + 1).reduce((t, w) => t + w.amt, 0));
   const DX = [0, -10, 9, -5, 7, -8, 4, -3];
   const thud = ['sub-rise 480ms var(--motion-ease) 40ms both', ...got.map((_, i) => `epile-thud 260ms var(--motion-ease) ${land(i)}ms`)].join(', ');
   const others = all.filter((k) => !got.some((w) => w.k === k)); const end = land(Math.max(n - 1, 0)) + 360;
   const row = (w) => { const j = got.indexOf(w); return `<div class="ebrk__row ${w.amt ? '' : 'is-na'}" style="--d:${j >= 0 ? land(j) : end}ms"><span class="ebrk__txt"><b>${BEN[w.k].title}</b><span>${w.how}</span></span><span class="ebrk__amt">${w.amt ? crore(w.amt) : 'Not offered'}</span></div>`; };
-  const head = `<section class="dsk-card dsk-shead dsk-ehead"><div class="dsk-shead__band">${sky()}
-      <div class="dsk-shead__txt"><p class="dsk-shead__lbl is-plain">You could get</p>
-        <p class="dsk-shead__fig" data-est-steps="${cum.join(',')}" data-est-at="${got.map((_, i) => land(i)).join(',')}">${crore(r.total)}</p>
-        <p class="dsk-ehead__ctx">From ${n} benefit${n === 1 ? '' : 's'} of ${x.name}</p></div>
-      <div class="epile dsk-epile" data-act="est-pile" aria-hidden="true" style="--thud:${thud};--step:${step}px;--h:${Math.max(152, 91 + (n - 1) * step)}px"><img class="epile__pod" src="img/money/podium.png" alt="">${got.map((w, i) => `<span class="epile__b" style="--i:${i};--dx:${DX[i]}px;--d:${land(i) - 300}ms"><img src="img/money/bundle.png" alt=""></span>`).join('')}</div>
-    </div></section>`;
-  const brk = `<section class="dsk-sec"><div class="dsk-sec__head"><h2 class="dsk-sec__title dsk-sec__title--sm">Breakdown</h2>${ctx.ui.button({ label: 'Edit answers', variant: 'link', iconLeft: 'pen-2', attrs: { 'data-act': 'est-edit' } })}</div>
-    <div class="ebrk dsk-ebrk">${r.rows.map(row).join('')}<div class="ebrk__tot" style="--d:${end}ms"><span>Total estimate</span><b>${crore(r.total)}</b></div></div></section>`;
-  const more = others.length ? `<section class="dsk-card dsk-rail__card"><h3 class="dsk-rail__t">${others.length} more benefit${others.length === 1 ? '' : 's'} could add to this</h3><p class="dsk-rail__p">Like ${others.slice(0, 2).map((k) => { const t = BEN[k].tile; return /^[A-Z][a-z]/.test(t) ? t[0].toLowerCase() + t.slice(1) : t; }).join(' and ')}.</p>${ctx.ui.button({ label: 'Add them', variant: 'secondary', size: 'md', iconRight: 'alt-arrow-right', attrs: { 'data-act': 'sub-calc' } })}</section>` : '';
-  const rail = `<aside class="dsk-rail">${more}${expertCard()}</aside>`;
-  return page('sub-estimate', `<div class="dsk-detail">${subCrumbs('Your estimate', [x.name, 'data-act="back"'])}<h2 class="dsk-dtitle">Your estimate</h2><div class="dsk-detail__grid"><div class="dsk-detail__main">${head}${brk}${subDisc}</div>${rail}</div></div>`, { title: '', cls: 'est' });
+  const lower = (k) => { const t = BEN[k].tile; return /^[A-Z][a-z]/.test(t) ? t[0].toLowerCase() + t.slice(1) : t; };
+  const drawerHtml = `<div class="dsk-drawer-scrim" data-act="back" aria-hidden="true"></div>
+    <aside class="dsk-drawer dsk-edrawer" role="dialog" aria-modal="true" aria-labelledby="dsk-edrawer-t" tabindex="-1">
+      <div class="dsk-modal__head"><div class="dsk-modal__titles"><h2 class="dsk-modal__title" id="dsk-edrawer-t">Your estimate</h2><p>${x.name}</p></div>${ctx.ui.iconButton({ name: 'close', label: 'Close', attrs: { 'data-act': 'back' } })}</div>
+      <div class="dsk-edrawer__body">
+        <div class="dsk-ehero">${sky()}
+          <div class="epile" data-act="est-pile" aria-hidden="true" style="--thud:${thud};--step:${step}px;--h:${Math.max(152, 91 + (n - 1) * step)}px"><img class="epile__pod" src="img/money/podium.png" alt="">${got.map((w, i) => `<span class="epile__b" style="--i:${i};--dx:${DX[i]}px;--d:${land(i) - 300}ms"><img src="img/money/bundle.png" alt=""></span>`).join('')}</div>
+          <p class="dsk-ehero__lbl">You could get</p>
+          <p class="dsk-ehero__fig" data-est-steps="${cum.join(',')}" data-est-at="${got.map((_, i) => land(i)).join(',')}">${crore(r.total)}</p>
+          <p class="dsk-ehero__ctx">From ${n} benefit${n === 1 ? '' : 's'}</p>
+        </div>
+        <div class="dsk-edrawer__sec"><div class="dsk-edrawer__h"><h3 class="dsk-rail__t">Breakdown</h3>${ctx.ui.button({ label: 'Edit answers', variant: 'link', iconLeft: 'pen-2', attrs: { 'data-act': 'est-edit' } })}</div>
+          <div class="ebrk dsk-ebrk">${r.rows.map(row).join('')}<div class="ebrk__tot" style="--d:${end}ms"><span>Total estimate</span><b>${crore(r.total)}</b></div></div></div>
+        ${others.length ? `<div class="snote"><span class="snote__ic">${ic('info-circle', 20)}</span><p><b>${others.length} more benefit${others.length === 1 ? '' : 's'} could add to this,</b> like ${others.slice(0, 2).map(lower).join(' and ')}. <button type="button" class="est__link" data-act="sub-calc">Add them</button></p></div>` : ''}
+        ${subDisc}
+      </div>
+      <div class="dsk-modal__foot dsk-edrawer__foot">${ctx.ui.button({ label: 'Done', variant: 'primary', size: 'md', attrs: { 'data-act': 'back' } })}${ctx.ui.button({ label: 'Talk to an expert', variant: 'outline', size: 'md', iconLeft: 'headphones-round', attrs: { 'data-act': 'help' } })}</div>
+    </aside>`;
+  return subDetail(drawerHtml);
 };
 
 /* ---------------- Desktop dialog (from a mobile sheet) ---------------- */
@@ -905,6 +917,7 @@ function onPalKey(e) {
 function onKey(e) {
   if (onPalKey(e)) return;
   if (ctx.S.dDrawer && e.key === 'Escape') { e.preventDefault(); ctx.S.dDrawer = false; ctx.render(false); return; }
+  if (!ctx.S.sheet && ctx.S.route === 'sub-estimate' && e.key === 'Escape') { e.preventDefault(); ctx.app.querySelector('.dsk-edrawer [data-act="back"]')?.click(); return; }
   if (ctx.S.sheet && e.key === 'Escape') { e.preventDefault(); ctx.app.querySelector('.dsk-modal__head [data-act="close-sheet"]')?.click(); return; }
   if (ctx.S.sheet && trapTab(e)) return;
   if (e.key === 'Escape' && ctx.S.dpop) { ctx.S.dpop = null; ctx.render(false); }
@@ -950,7 +963,7 @@ export function mount(c) {
     after: () => {
       focusModal();
       if (ctx.S.route === 'kfs-doc') mountPdf();
-      if (ctx.S.route === 'sub-estimate') ctx.estPlay();
+      if (ctx.S.route === 'sub-estimate') { ctx.estPlay(); const dr = ctx.app.querySelector('.screen:not(.is-still) .dsk-edrawer'); if (dr && !ctx.S.sheet) dr.focus({ preventScroll: true }); }
       if (ctx.S.route === 'subsidies') ctx.subAfter();
       if (!OVERVIEW.includes(ctx.S.route)) ctx.S.dskGauge = false; // the sweep replays on the next visit to Overview
       else { mountGauge(); mountTrend(); }
