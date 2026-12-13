@@ -741,6 +741,7 @@ html:not([data-view="desktop"]) [data-deskonly] { display: none; }
 .dsk-stitle__logo { flex: none; width: 56px; height: 56px; border-radius: var(--radius-full); object-fit: cover; background: var(--colorScheme-surface); box-shadow: var(--stroke-card); }
 .dsk-stitle__logo.slogo--initials { display: grid; place-items: center; font: var(--textTheme-titleLarge); font-weight: 300; color: var(--colorScheme-onSurface); }
 .dsk-stitle__s { margin-top: var(--spacing-s2); font: var(--textTheme-bodyMedium); font-weight: 400; color: var(--colorScheme-onSurfaceVariant); }
+.dsk-sdhero { background-size: 100% 100%, 100% 125%; } /* the whole sky, blue at the top fading to near white under the panel, as Top picks and mobile's scheme detail (Shreya, 13 Dec: "Improve gradient? Other pages with this had a better one") */
 .dsk-sdhero__top { display: flex; align-items: flex-end; justify-content: space-between; gap: var(--spacing-s24); padding-right: var(--spacing-s24); }
 .dsk-sdhero__lbl { display: inline-flex; align-items: center; gap: var(--spacing-s6); align-self: flex-start; border-radius: var(--radius-xs); }
 .dsk-sdhero__lbl .icon { width: 16px; height: 16px; }
