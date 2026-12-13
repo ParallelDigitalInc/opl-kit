@@ -271,8 +271,9 @@ function offerCard(id) {
 //   A · soft secondary ('a2'): the same nudge on secondaryContainer (Shreya: "keep this, but also a soft secondary").
 //   B · sky + button (57:1191): the ruled cloud panel and a white raised "Set amount" pill.
 const NUDGE_OPTS = ['a', 'a2', 'b'];
-// The nudge is final (Shreya, 13 Dec: "No need for amount nudge anymore. We have a final"): A for everyone; the presenter
-// switch is gone and a stored pick no longer applies. ?nudge= still previews the others.
+// The nudge is final (Shreya, 13 Dec: "No need for amount nudge anymore. We have a final… We went with a neutral"): option A,
+// which renders the neutral surface (.nudge--a on surfaceContainerLow, no stroke, 12 Dec), for everyone. The presenter switch
+// (whose "A · Blue" label was stale) is gone and a stored pick no longer applies. ?nudge= still previews the others.
 let nudgeOpt = new URLSearchParams(location.search).get('nudge') || 'a';
 if (!NUDGE_OPTS.includes(nudgeOpt)) nudgeOpt = 'a';
 const amountNudge = () => (nudgeOpt !== 'b'
