@@ -215,6 +215,9 @@ const logo = (id, size = '') => (L[id].img ? `<img class="logo ${size && `logo--
 const backBtn = () => `<button type="button" class="hdr__back" data-act="back" aria-label="Back">${icon('arrow-left', 24)}</button>`;
 const hbtn = (name, label, act = 'noop') => `<button type="button" class="hbtn" data-act="${act}" aria-label="${label}">${icon(name, 18)}</button>`; // 18px in the 40px disc (Shreya, 12 Dec); off the 16/20/24 icon steps by her call
 const help = () => hbtn('headphones-round', 'Talk to an expert', 'help');
+// The in-page AI Mitra question (Loans overview, 12 Dec; scheme detail, 14 Dec): Mitra's glass row with the one question
+// the data on screen raises. It hands the question to AI Mitra; it doesn't answer in place.
+const mitraAsk = (q) => `<button type="button" class="lov-ask" data-act="mitra" aria-label="Ask AI Mitra: ${q}"><img class="lov-ask__mark" src="../../assets/img/ai-mitra.svg" width="24" height="24" alt=""><span class="grow">${q}</span>${icon('alt-arrow-right', 20)}</button>`;
 const mitra = (cls = '') => ui.aiMitra().replace('class="ai-mitra"', `class="ai-mitra ${cls}" data-act="mitra"`);
 const btn = (label, act, o = {}) => ui.button({ label, size: 'md', ...o, attrs: { 'data-act': act, ...(o.attrs || {}) } });
 const tag = ([label, tone]) => `<span class="tag ${tone ? `tag--${tone}` : ''}">${label}</span>`;
@@ -943,8 +946,8 @@ const AG_BEN = {
     note: 'For units registered as sick by the MSME Commissioner.', docs: [['Draft rehabilitation scheme report']] },
 };
 Object.assign(BEN, AG_BEN);
-const DETAIL = { textile: { since: '2024', benefits: ['capital', 'interest', 'power', 'payroll', 'shg', 'quality', 'energy', 'tech'], docs: [['Udyam registration certificate'], ['GST registration certificate'], ['Term loan sanction letter'], ['CA certificate of capital investment'], ['Proof of commercial production', 'Apply within 1 year of this date']] },
-  agujarat: { since: '2022', until: '2027',
+const DETAIL = { textile: { since: '2024', ask: 'Do I get the garment or the weaving rates?', benefits: ['capital', 'interest', 'power', 'payroll', 'shg', 'quality', 'energy', 'tech'], docs: [['Udyam registration certificate'], ['GST registration certificate'], ['Term loan sanction letter'], ['CA certificate of capital investment'], ['Proof of commercial production', 'Apply within 1 year of this date']] },
+  agujarat: { since: '2022', until: '2027', ask: 'Which of these 17 benefits fit my unit?',
     groups: [['Investment and running costs', ['agCapital', 'agInterest', 'agSgst', 'agEpf', 'agCgtmse', 'agRent', 'agPower', 'agDuty']],
       ['Quality and technology', ['agErp', 'agQuality', 'agZed', 'agIct', 'agTech', 'agPatent', 'agEnergy']], ['Growth and recovery', ['agSme', 'agSick']]],
     docsTitle: 'Common documents', docsLead: 'For the capital, interest and SGST benefits. The others list their own.',
@@ -977,9 +980,11 @@ SCREENS['sub-detail'] = () => {
       ${d ? `<div class="section sdet__sec"><h2 class="sdet__h">Policy benefits <span class="sdet__n">${list.length}</span></h2>
         <div class="bgrid">${shown.map(benTile).join('')}</div>
         ${list.length > LONG_LIST ? ui.button({ label: `See all ${list.length} benefits`, variant: 'secondary', size: 'md', iconRight: 'alt-arrow-right', className: 'sdet__more', attrs: { 'data-act': 'sub-ben-all' } })
-          : list.length > 4 ? ui.button({ label: more ? 'Show fewer benefits' : `See ${list.length - 4} more benefits`, variant: 'secondary', size: 'md', iconRight: more ? 'alt-arrow-up' : 'alt-arrow-down', className: 'sdet__more', attrs: { 'data-act': 'sub-ben-more', 'aria-expanded': String(!!more) } }) : ''}</div>`
+          : list.length > 4 ? ui.button({ label: more ? 'Show fewer benefits' : `See ${list.length - 4} more benefits`, variant: 'secondary', size: 'md', iconRight: more ? 'alt-arrow-up' : 'alt-arrow-down', className: 'sdet__more', attrs: { 'data-act': 'sub-ben-more', 'aria-expanded': String(!!more) } }) : ''}
+        ${d.ask ? mitraAsk(d.ask) : ''}</div>`
       : `<div class="section sdet__sec"><h2 class="sdet__h">Policy benefits</h2>
-        <div class="snote"><span class="snote__ic">${icon('info-circle', 20)}</span><p><b>Benefit details aren’t published by the department yet.</b> An expert can confirm what applies to your unit.</p></div></div>`}
+        <div class="snote"><span class="snote__ic">${icon('info-circle', 20)}</span><p><b>Benefit details aren’t published by the department yet.</b> An expert can confirm what applies to your unit.</p></div>
+        ${mitraAsk('What does this policy offer a unit like mine?')}</div>`}
       <div class="section sdet__sec"><h2 class="sdet__h">${d && d.docsTitle || 'Documents you’ll need'} <span class="sdet__n">${docs.length}</span></h2>
         ${d && d.docsLead ? `<p class="sdet__lead">${d.docsLead}</p>` : ''}<ul class="sdocs">${docs.map(([n, s]) => `<li><span class="sdocs__ic">${icon('document-text', 12)}</span><span class="sdocs__txt"><b>${n}</b>${s ? `<span>${s}</span>` : ''}</span></li>`).join('')}</ul></div>
       <div class="section sdet__sec sdet__links"><h2 class="sdet__h">Official links</h2>
@@ -1402,10 +1407,7 @@ function borrowCard() {
 }
 // AI Mitra inside the card: the one question this data raises (Shreya, 12 Dec: the earlier design's "AI Mitra
 // integration"). It hands the question to AI Mitra; it doesn't answer in place.
-function debtAsk() {
-  const q = `Should I draw my free ${lakhL(BORROW[FREE][2])}?`;
-  return `<button type="button" class="lov-ask" data-act="mitra" aria-label="Ask AI Mitra: ${q}"><img class="lov-ask__mark" src="../../assets/img/ai-mitra.svg" width="24" height="24" alt=""><span class="grow">${q}</span>${icon('alt-arrow-right', 20)}</button>`;
-}
+function debtAsk() { return mitraAsk(`Should I draw my free ${lakhL(BORROW[FREE][2])}?`); }
 function debtSel(k) { // update in place so the sweep doesn't replay and the swap can animate
   S.debtSel = S.debtSel === k ? null : k; const card = app.querySelector('.lov-debt'); if (!card) return;
   const sel = S.debtSel; card.classList.toggle('has-sel', sel != null);
