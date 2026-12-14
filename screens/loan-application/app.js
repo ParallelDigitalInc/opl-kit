@@ -1439,7 +1439,27 @@ const cmrChip = (rank, word) => `<button type="button" class="lov-cmr lov-cmr--$
    card are gone: the chip's own gauge, larger; four rows; the next step is a question for AI Mitra. No account or
    application numbers anywhere (Shreya: "high confidentiality"). The factors are shared with My loans (Loan session),
    which keys its icons on the labels: keep them exact. */
-const CMR = { rank: 2, word: 'Excellent', updated: '1 Dec 2026' }; // the chip on Loans overview says the same
+const CMR = { rank: 2, word: 'Excellent', updated: '25 Sep 2026', angle: 31.8 }; // as desktop's card: needle drawn in 476:200302, degrees up from rank 1
+/* The CMR gauge (Shreya, 14 Dec: "the same gauge component from desktop… why're you re-inventing"): desktop's gauge from
+   the old desktop prototype (476:200254), moved here so mobile and desktop share one component. Ten ranks × two bars
+   (img/desktop/cmr-bars.svg, inlined so each bar animates) sweep in, the needle springs from rank 1 to the rank, the
+   figure and its tag rise in; hovering the settled gauge keeps the rank lit and steps the rest back. */
+let CMR_BARS = ''; fetch('img/desktop/cmr-bars.svg').then((r) => r.text()).then((t) => { CMR_BARS = t; if (S.sheet === 'cmr') render(false); });
+const CMR_POINTER = '<svg viewBox="0 0 8 11" width="8" height="11" aria-hidden="true"><path d="M4 0L8 11H0Z" fill="currentColor"/></svg>'; // narrow, so it points at the rank
+const cmrGauge = (seen) => `<div class="cgauge ${seen ? 'is-in is-settled' : ''}" style="--rank-angle:${CMR.angle}deg" role="img" aria-label="CIBIL MSME Rank ${CMR.rank} on a scale of 1 (lowest risk) to 10. ${CMR.word}.">
+    <div class="cgauge__bars" data-cmr-bars aria-hidden="true"></div>
+    <span class="cgauge__min" aria-hidden="true">01</span><span class="cgauge__max" aria-hidden="true">10</span>
+    <span class="cgauge__needle" aria-hidden="true"><span class="cgauge__tri">${CMR_POINTER}</span></span>
+    <div class="cgauge__read" aria-hidden="true"><p class="cgauge__rank">${CMR.rank}</p>${tag([CMR.word, 'success'])}</div></div>`;
+// Fills the bars and plays the sweep once (seen() / done() hold the caller's once-per-visit flag).
+function mountCmrGauge(root, seen, done) {
+  const g = root.querySelector('.cgauge'); const host = g?.querySelector('[data-cmr-bars]'); if (!g || !host || !CMR_BARS) return;
+  host.innerHTML = CMR_BARS;
+  host.querySelectorAll('path').forEach((p, i) => { if (Math.floor(i / 2) + 1 === CMR.rank) p.classList.add('is-rank'); p.style.setProperty('--i', i); });
+  if (seen()) return; done();
+  if (reduced) { g.classList.add('is-in', 'is-settled'); return; }
+  requestAnimationFrame(() => requestAnimationFrame(() => { g.classList.add('is-in'); setTimeout(() => g.classList.add('is-settled'), 20 * 34 + 600); }));
+}
 const CMR_FACTORS = [ // [label, value, tone ('good' | 'look'), note]
   ['Paid on time', '23 of 24', 'good', 'One EMI was paid late in the last 2 years.'],
   ['Cash credit use', '54%', 'look', 'Lenders like to see under 30% of your limit in use.'],
@@ -1447,15 +1467,13 @@ const CMR_FACTORS = [ // [label, value, tone ('good' | 'look'), note]
   ['Credit mix', 'Balanced', 'good', 'Term loans and a credit line, both handled well.'],
 ];
 const CMR_TONE = { good: ['Good', 'good'], look: ['Needs a look', 'look'] };
-SHEETS.cmr = () => { const r = CMR.rank; const band = r <= 3 ? 'good' : r <= 6 ? 'mid' : 'low';
+SHEETS.cmr = () => { const r = CMR.rank;
   return `<div class="sheet__grab"></div><div class="sheet__head"><h2 class="sheet__title sheet__title--sm">CIBIL MSME Rank</h2>${ui.iconButton({ name: 'close', label: 'Close', attrs: { 'data-act': 'close-sheet' } })}</div>
-  <div class="cmrh lov-cmr--${band}" role="img" aria-label="CMR-${r}, ${CMR.word}. Ranks run from 1, the lowest risk, to 10.">
-    <svg class="cmrh__arc" viewBox="0 0 200 108" aria-hidden="true"><path class="cmrh__trk" d="M 14 100 A 86 86 0 0 1 186 100"/><path class="cmrh__val" pathLength="100" style="--v:${(11 - r) * 10}" d="M 14 100 A 86 86 0 0 1 186 100"/></svg>
-    <span class="cmrh__txt"><b>CMR-${r}</b><span>${CMR.word}</span></span></div>
+  <div class="cmrh">${cmrGauge(S.cmrSeen)}</div>
   <p class="cmrh__lead">Ranks run from 1, the lowest risk, to 10. Lenders read 1 to 3 as low risk.</p>
   <h3 class="bsheet__h">What affects your CMR</h3>
   <ul class="cfac">${CMR_FACTORS.map(([l, v, t, n], i) => { const [w, c] = CMR_TONE[t]; return `<li style="--i:${i}"><span class="cfac__txt"><b>${l}</b><span>${n}</span></span><span class="cfac__v"><b>${v}</b><small class="cfac__w cfac__w--${c}">${w}</small></span></li>`; }).join('')}</ul>
-  ${mitraAsk(`How do I reach CMR-${Math.max(1, r - 1)}?`)}
+  ${mitraAsk('How can I improve my CIBIL MSME Rank?')}
   <p class="cmrh__foot">Updated ${CMR.updated}. Checking it here doesn’t change your rank; CIBIL updates it every month.</p>
   <div class="sheet__dock">${btn(`See loans for CMR-${r}`, 'cmr-offers', { iconRight: 'arrow-right' })}</div>`; };
 // Loan application card (Shreya, 12 Dec: "introduce a loan application card on Loan Overview… we had one in the old
@@ -1628,7 +1646,7 @@ function render(resetTimers = true) {
   countUp();
   if (desk) desk.after(resetTimers);
   else {
-    dockShade(); estPlay(); askReveal();
+    dockShade(); estPlay(); askReveal(); if (S.sheet === 'cmr') mountCmrGauge(app, () => S.cmrSeen, () => { S.cmrSeen = true; });
     if (S.route === 'compare') compareEdges();
     if (S.route === 'subsidies') subAfter();
     if (S.route === 'loans') debtAfter();
@@ -1904,7 +1922,7 @@ app.addEventListener('click', (e) => {
     case 'home-subsidies': S.subCounted = false; S.subSeen = new Set(); go('subsidies'); break;
     case 'home-loan': go('offers'); break;
     case 'home-track': PRESETS.track(); go('track'); break;
-    case 'home-cmr': openSheet('cmr'); break;
+    case 'home-cmr': S.cmrSeen = false; openSheet('cmr'); break;
     case 'cmr-offers': closeSheet(() => { if (S.route !== 'offers') go('offers'); }); break;
     case 'home-soon': toast('Outside this prototype'); break;
     case 'debt-sel': debtSel(+id); break;
@@ -1985,5 +2003,7 @@ if (VIEW === 'desktop') desk = (await import(`./desktop.js${/[?&]h=full/.test(lo
   { app, S, L, PICKS, ALL, OFFER, CITI, STAGES, SCREENS, SHEETS, PRESETS, inr, lakh, ui, icon,
   go, render, toast, offerCard, compareTray, logo, tag, sk, offline, STATES, CENTRAL, DOCS, kfsRows, kfsPart2, schedule, DONE_SUB, want, waSwitch,
   // Subsidies, for the desktop screens (13 Dec)
-  SUB, subCard, subCardSk, crore, subTotal, matchFor, LIST_DEFAULT, unitPlace, critRow, BEN, DETAIL, COMMON_DOCS, schemeById, schemeLogo, benTile, CRIT, REF_Q, estimate, estDefault, estPlay, LONG_LIST, estCfg, subAfter });
+  SUB, subCard, subCardSk, crore, subTotal, matchFor, LIST_DEFAULT, unitPlace, critRow, BEN, DETAIL, COMMON_DOCS, schemeById, schemeLogo, benTile, CRIT, REF_Q, estimate, estDefault, estPlay, LONG_LIST, estCfg, subAfter,
+  // CMR (14 Dec): one gauge for both views, the sheet's data
+  cmrGauge, mountCmrGauge, CMR, CMR_FACTORS });
 if (location.hash.slice(1) && PRESETS[location.hash.slice(1)]) fromHash(); else render();

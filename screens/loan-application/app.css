@@ -953,20 +953,33 @@ img.logo { background: var(--colorScheme-surface); outline: 1px solid var(--colo
 .lov-cmr--mid { --band-ink: var(--appColors-onWarningContainer); } /* amber text needs the darker ink to read */
 .lov-cmr > .icon { color: var(--colorScheme-onSurfaceVariant); margin-left: calc(var(--spacing-s2) * -1); }
 @media (prefers-reduced-motion: reduce) { .lov-cmr__val { animation: none; } }
-/* CMR sheet (14 Dec): the chip's gauge at hero size, same band colours (--band from .lov-cmr--*); the rank in display
-   Light with its word in the band ink under it. Factors are plain hairline rows (One, Oura): name and one line, the value
-   right with its rating word. Entrance once per opening: the arc draws, the rows rise in turn. */
-.cmrh { position: relative; flex: none; align-self: center; width: 232px; height: 126px; margin-top: var(--spacing-s16); --band: var(--appColors-success); }
-.cmrh.lov-cmr--mid { --band: var(--appColors-warning); --band-ink: var(--appColors-onWarningContainer); }
-.cmrh.lov-cmr--low { --band: var(--colorScheme-error); }
-.cmrh__arc { position: absolute; inset: 0; width: 100%; height: 100%; overflow: visible; }
-.cmrh__arc path { fill: none; stroke-width: 12; stroke-linecap: round; }
-.cmrh__trk { stroke: var(--colorScheme-surfaceContainerHigh); }
-.cmrh__val { stroke: var(--band); stroke-dasharray: var(--v) 100; }
-.sheet-scrim:not(.is-still) .cmrh__val { animation: cmr-fill 900ms var(--motion-ease) 200ms both; }
-.cmrh__txt { position: absolute; left: 0; right: 0; bottom: 0; display: flex; flex-direction: column; align-items: center; gap: var(--spacing-s2); }
-.cmrh__txt b { font: var(--textTheme-headlineMedium); font-family: var(--font-display); font-weight: 300; color: var(--colorScheme-onSurface); font-variant-numeric: tabular-nums; }
-.cmrh__txt span { font: var(--textTheme-bodyMedium); font-weight: 500; color: var(--band-ink, var(--band)); }
+/* CMR gauge (14 Dec, Shreya: "the same gauge component from desktop"): desktop's .dsk-gauge (old desktop prototype
+   476:200254), now shared as .cgauge so both views draw one component. Bars sweep in by index, the needle springs to the
+   rank, the figure and tag rise in; hover on the settled gauge keeps the rank lit and steps the rest back. */
+.cgauge { position: relative; width: 180px; height: 118px; }
+.cgauge__bars, .cgauge__bars svg { width: 180px; height: 90px; overflow: visible; }
+.cgauge__bars path { transform-box: view-box; transform-origin: 90px 90px; opacity: 0; transform: scale(.82) rotate(-8deg);
+  transition: opacity 340ms var(--motion-ease) calc(var(--i) * 34ms), transform 560ms var(--motion-ease) calc(var(--i) * 34ms); }
+.cgauge.is-in .cgauge__bars path { opacity: 1; transform: none; }
+.cgauge.is-settled .cgauge__bars path { transition-delay: 0ms; }
+.cgauge.is-settled:hover .cgauge__bars path:not(.is-rank) { opacity: .32; }
+.cgauge.is-settled:hover .cgauge__bars path.is-rank { transform: scale(1.05); }
+.cgauge__min, .cgauge__max { position: absolute; top: 96px; font: var(--textTheme-labelSmall); font-weight: 500; color: var(--appColors-onSurfaceSubtle); }
+.cgauge__min { left: 8px; }
+.cgauge__max { right: 8px; }
+.cgauge__needle { position: absolute; left: 90px; top: 90px; width: 0; height: 0; transform: rotate(0deg); transition: transform 1100ms var(--motion-ease) 520ms; }
+.cgauge.is-in .cgauge__needle { transform: rotate(var(--rank-angle)); }
+.cgauge__tri { position: absolute; left: -54px; top: -6px; display: grid; color: var(--colorScheme-onSurface); transform: rotate(-90deg); opacity: 0; transition: opacity 240ms 480ms; }
+.cgauge.is-in .cgauge__tri { opacity: 1; }
+.cgauge__read { position: absolute; left: 50%; top: 48px; transform: translateX(-50%); display: flex; flex-direction: column; align-items: center; gap: var(--spacing-s4); }
+.cgauge__rank { font: var(--textTheme-displayMedium); font-weight: 300; color: var(--colorScheme-onSurface); opacity: 0; transform: translateY(6px) scale(.9); transition: opacity 300ms 900ms, transform 520ms var(--motion-ease) 900ms; }
+.cgauge .tag { opacity: 0; transform: translateY(4px); transition: opacity 300ms 1100ms, transform 400ms var(--motion-ease) 1100ms; }
+.cgauge.is-in .cgauge__rank, .cgauge.is-in .tag { opacity: 1; transform: none; }
+.cgauge.is-settled .cgauge__rank, .cgauge.is-settled .tag, .cgauge.is-settled .cgauge__needle, .cgauge.is-settled .cgauge__tri { transition: none; }
+@media (prefers-reduced-motion: reduce) { .cgauge * { transition: none !important; } }
+/* CMR sheet (14 Dec): the shared gauge centred at the top; factors are plain hairline rows (One, Oura): name and one line,
+   the value right with its rating word; the rows rise in turn when the sheet opens. */
+.cmrh { flex: none; align-self: center; margin-top: var(--spacing-s8); }
 .cmrh__lead { text-align: center; font: var(--textTheme-bodySmall); font-weight: 400; color: var(--colorScheme-onSurfaceVariant); }
 .cfac { flex: none; list-style: none; margin: 0; padding: 0; display: flex; flex-direction: column; }
 .cfac li { display: flex; align-items: flex-start; gap: var(--spacing-s16); padding: var(--spacing-s12) 0; box-shadow: inset 0 -1px 0 var(--colorScheme-outlineVariant); }
@@ -981,7 +994,7 @@ img.logo { background: var(--colorScheme-surface); outline: 1px solid var(--colo
 .cfac__w--good { color: var(--appColors-success); }
 .cfac__w--look { color: var(--appColors-onWarningContainer); }
 .cmrh__foot { font: var(--textTheme-bodySmall); font-weight: 400; color: var(--colorScheme-onSurfaceVariant); }
-@media (prefers-reduced-motion: reduce) { .cmrh__val, .cfac li { animation: none !important; } }
+@media (prefers-reduced-motion: reduce) { .cfac li { animation: none !important; } }
 .lov .home-picks { padding-top: var(--spacing-s24); }
 .lov-sec { margin-top: var(--spacing-s40); }
 .lov .trust { margin-top: var(--spacing-s40); }
