@@ -1321,7 +1321,7 @@ SHEETS.subState = () => { const cur = S.statePick || S.subState || 'Gujarat'; co
    (opl-finance-hub-prototype, js/screens/home.js): a swipeable hero (Loans, Subsidies) with dots, the figure counting
    up per slide, the offer cards behind the CTA cycling, a one-time entrance, the AI Mitra nudge, and rails you can drag.
    It's the root: Explore loans → Loans overview, Explore subsidies → Subsidies home. Its footer is the platform's. */
-const HOME_QUICK = [['round-graph', 'CMR score', 'home-cmr'], ['banknote', 'Track loans', 'home-track'], ['bill-list', 'Debt snapshot', 'home-soon'], ['chart-2', 'View EMIs', 'home-soon']];
+const HOME_QUICK = [['round-graph', 'CMR score', 'home-cmr'], ['banknote', 'Track loans', 'home-track'], ['bill-list', 'Debt snapshot', 'home-debt'], ['chart-2', 'View EMIs', 'home-emis']]; // both open My loans (14 Dec); View EMIs lands on its EMIs
 const HOME_LOANS = ['citi', 'sidbi', 'bob'];
 // Hero preview cards take a light tint and a fading edge from each logo, as drawn (BoB orange, Citi blue)
 const tint = (top, edge) => `--hc-top:${top};--hc-edge:${edge}`;
@@ -1669,7 +1669,7 @@ SCREENS.mine = () => {
       <div class="section"><div class="ccard mine-facts"><div class="figgrid">${facts.map(([l, v]) => `<div><p class="lbl">${l}</p><p class="fig">${loading ? sk('72px', 20) : v}</p></div>`).join('')}</div></div></div>
       ${e ? '' : mineRemindM()}
       <div class="section lov-sec"><h2 class="section__title">All loans</h2>${borrowCard()}</div>
-      <div class="section lov-sec"><div class="sub-key__head"><h2 class="section__title">EMIs</h2><span class="mine-pill">${inr(P.emi)} / month</span></div>
+      <div class="section lov-sec" id="mine-emis"><div class="sub-key__head"><h2 class="section__title">EMIs</h2><span class="mine-pill">${inr(P.emi)} / month</span></div>
         <div class="ccard mine-list"><ul>${emis}</ul><div class="mine-list__foot"><p>${icon('bell', 16)}<span>${e ? `Reminders on, ${e.lead} day${e.lead > 1 ? 's' : ''} before each` : 'No reminders yet'}</span></p>${ui.button({ label: e ? 'Edit' : 'Set reminders', variant: 'link', className: 'btn--link-dark', attrs: { 'data-act': 'emi-open' } })}</div></div></div>
       <div class="section lov-sec"><div class="sub-key__head"><h2 class="section__title">Limits</h2><span class="mine-pill">${lakhL(P.free)} free</span></div><div class="ccard mine-list"><ul>${lims}</ul></div></div>
       ${trust()}`;
@@ -1823,6 +1823,7 @@ function render(resetTimers = true) {
     if (S.route === 'compare') compareEdges();
     if (S.route === 'subsidies') subAfter();
     if (S.route === 'loans' || S.route === 'mine') debtAfter();
+    if (S.route === 'mine' && S.mineTo) { const to = app.querySelector(`#mine-${S.mineTo}`); S.mineTo = null; if (to) setTimeout(() => to.scrollIntoView({ block: 'start', behavior: reduced ? 'auto' : 'smooth' }), reduced ? 0 : 420); } // View EMIs from home: after the push settles
     if (S.route === 'home') homeAfter(resetTimers);
   }
   markJump();
@@ -2100,7 +2101,8 @@ app.addEventListener('click', (e) => {
     case 'cmr-offers': closeSheet(() => { if (S.route !== 'offers') go('offers'); }); break;
     case 'home-soon': toast('Outside this prototype'); break;
     case 'debt-sel': debtSel(+id); break;
-    case 'to-mine': go('mine'); break;
+    case 'to-mine': case 'home-debt': go('mine'); break;
+    case 'home-emis': S.mineTo = 'emis'; go('mine'); break;
     case 'emi-open': S.emiDraft = emiDraft(); openSheet('emiDates'); break;
     case 'emi-edit': if (S.emiDraft) { S.emiDraft.edit = id || null; S.emiDraft.pick = null; render(false); } break;
     case 'emi-pick': if (S.emiDraft) { S.emiDraft.pick = +id; render(false); } break;
