@@ -222,7 +222,7 @@ const help = () => hbtn('headphones-round', 'Talk to an expert', 'help');
 // Mitra's blue; it arrives in mono and fills with colour, then one shine crosses it, once per visit (askReveal).
 const mitraAsk = (q) => `<button type="button" class="lov-ask ${S.askSeen && S.askSeen.has(q) ? 'is-in is-done' : ''}" data-act="mitra" data-ask="${q}" aria-label="Ask AI Mitra: ${q}"><img class="lov-ask__mark" src="../../assets/img/ai-mitra.svg" width="18" height="18" alt=""><span class="grow">${q}</span>${icon('arrow-right', 16)}</button>`;
 function askReveal() { // fill + shine when the row is mostly on screen; a re-render shows it already filled
-  const rows = app.querySelectorAll('.lov-ask:not(.is-in)'); if (!rows.length) return; S.askSeen ||= new Set();
+  const rows = app.querySelectorAll('.lov-ask:not(.is-in), .dsk-mitrabar:not(.is-in)'); if (!rows.length) return; S.askSeen ||= new Set(); // desktop's bar reveals the same way
   const seen = (el) => { el.classList.add('is-in'); S.askSeen.add(el.dataset.ask); };
   if (reduced || !('IntersectionObserver' in window)) { rows.forEach((el) => { seen(el); el.classList.add('is-done'); }); return; }
   const io = new IntersectionObserver((es) => es.forEach((e) => { if (e.isIntersecting) { seen(e.target); io.unobserve(e.target); } }), { threshold: 0.8 });
@@ -1451,14 +1451,15 @@ const cmrGauge = (seen) => `<div class="cgauge ${seen ? 'is-in is-settled' : ''}
     <span class="cgauge__min" aria-hidden="true">01</span><span class="cgauge__max" aria-hidden="true">10</span>
     <span class="cgauge__needle" aria-hidden="true"><span class="cgauge__tri">${CMR_POINTER}</span></span>
     <div class="cgauge__read" aria-hidden="true"><p class="cgauge__rank">${CMR.rank}</p>${tag([CMR.word, 'success'])}</div></div>`;
-// Fills the bars and plays the sweep once (seen() / done() hold the caller's once-per-visit flag).
+// Fills the bars of every gauge under root and plays their sweep once. Pass the gauge's own container (the Overview card,
+// the sheet or drawer) so each place keeps its own once-per-visit flag: seen() / done() read and set it.
 function mountCmrGauge(root, seen, done) {
-  const g = root.querySelector('.cgauge'); const host = g?.querySelector('[data-cmr-bars]'); if (!g || !host || !CMR_BARS) return;
-  host.innerHTML = CMR_BARS;
-  host.querySelectorAll('path').forEach((p, i) => { if (Math.floor(i / 2) + 1 === CMR.rank) p.classList.add('is-rank'); p.style.setProperty('--i', i); });
+  const gs = [...(root?.querySelectorAll('.cgauge') || [])].filter((g) => g.querySelector('[data-cmr-bars]')); if (!gs.length || !CMR_BARS) return;
+  gs.forEach((g) => { const host = g.querySelector('[data-cmr-bars]'); if (host.firstElementChild) return; host.innerHTML = CMR_BARS;
+    host.querySelectorAll('path').forEach((p, i) => { if (Math.floor(i / 2) + 1 === CMR.rank) p.classList.add('is-rank'); p.style.setProperty('--i', i); }); });
   if (seen()) return; done();
-  if (reduced) { g.classList.add('is-in', 'is-settled'); return; }
-  requestAnimationFrame(() => requestAnimationFrame(() => { g.classList.add('is-in'); setTimeout(() => g.classList.add('is-settled'), 20 * 34 + 600); }));
+  if (reduced) { gs.forEach((g) => g.classList.add('is-in', 'is-settled')); return; }
+  requestAnimationFrame(() => requestAnimationFrame(() => { gs.forEach((g) => g.classList.add('is-in')); setTimeout(() => gs.forEach((g) => g.classList.add('is-settled')), 20 * 34 + 600); }));
 }
 const CMR_FACTORS = [ // [label, value, tone ('good' | 'look'), note]
   ['Paid on time', '23 of 24', 'good', 'One EMI was paid late in the last 2 years.'],
@@ -1644,9 +1645,10 @@ function render(resetTimers = true) {
   if (PRESETS[S.route] && location.hash.slice(1) !== S.route) window.history.replaceState(null, '', `${location.search}#${S.route}`);
   if (resetTimers) after();
   countUp();
+  if (S.sheet === 'cmr') mountCmrGauge(app.querySelector('.cmrh'), () => S.cmrSeen, () => { S.cmrSeen = true; }); // both views: the sheet, or desktop's drawer
   if (desk) desk.after(resetTimers);
   else {
-    dockShade(); estPlay(); askReveal(); if (S.sheet === 'cmr') mountCmrGauge(app, () => S.cmrSeen, () => { S.cmrSeen = true; });
+    dockShade(); estPlay(); askReveal();
     if (S.route === 'compare') compareEdges();
     if (S.route === 'subsidies') subAfter();
     if (S.route === 'loans') debtAfter();
@@ -2003,7 +2005,7 @@ if (VIEW === 'desktop') desk = (await import(`./desktop.js${/[?&]h=full/.test(lo
   { app, S, L, PICKS, ALL, OFFER, CITI, STAGES, SCREENS, SHEETS, PRESETS, inr, lakh, ui, icon,
   go, render, toast, offerCard, compareTray, logo, tag, sk, offline, STATES, CENTRAL, DOCS, kfsRows, kfsPart2, schedule, DONE_SUB, want, waSwitch,
   // Subsidies, for the desktop screens (13 Dec)
-  SUB, subCard, subCardSk, crore, subTotal, matchFor, LIST_DEFAULT, unitPlace, critRow, BEN, DETAIL, COMMON_DOCS, schemeById, schemeLogo, benTile, CRIT, REF_Q, estimate, estDefault, estPlay, LONG_LIST, estCfg, subAfter,
+  SUB, subCard, subCardSk, crore, subTotal, matchFor, LIST_DEFAULT, unitPlace, critRow, BEN, DETAIL, COMMON_DOCS, schemeById, schemeLogo, benTile, CRIT, REF_Q, estimate, estDefault, estPlay, LONG_LIST, estCfg, askReveal, subAfter,
   // CMR (14 Dec): one gauge for both views, the sheet's data
   cmrGauge, mountCmrGauge, CMR, CMR_FACTORS });
 if (location.hash.slice(1) && PRESETS[location.hash.slice(1)]) fromHash(); else render();

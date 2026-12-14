@@ -143,6 +143,7 @@
 .dsk-cmr__date { font: var(--textTheme-bodySmall); font-weight: 400; color: var(--colorScheme-onSurfaceVariant); white-space: nowrap; }
 .dsk-cmr__body { flex: 1 1 auto; display: flex; flex-direction: column; align-items: center; justify-content: center; padding: var(--spacing-s16) 0 var(--spacing-s12); }
 /* Gauge (old desktop 476:200254): 180 × 118, bars about the centre (90, 90), needle 0° = rank 1, 180° = rank 10 */
+.dsk-gauge[data-act] { cursor: pointer; } /* the gauge opens the rank details drawer, as the ⓘ does */
 .dsk-gauge { position: relative; width: 180px; height: 118px; }
 .dsk-gauge__bars, .dsk-gauge__bars svg { width: 180px; height: 90px; overflow: visible; }
 .dsk-gauge__bars path {
@@ -368,11 +369,17 @@
    strength, white inner hairline and a primaryContainer ring; one line of bodyMedium. */
 .dsk-mitrabar { position: relative; isolation: isolate; display: flex; align-items: center; gap: var(--spacing-s10); width: 100%; min-height: 48px; padding: var(--spacing-s8) var(--spacing-s16); border-radius: var(--radius-lg); text-align: left;
   background: var(--colorScheme-surface); box-shadow: inset 0 0 0 1px var(--colorScheme-surface), 0 0 0 1px var(--colorScheme-primaryContainer), var(--shadow-chip); transition: box-shadow var(--motion-fast) var(--motion-ease); }
-.dsk-mitrabar::before { content: ""; position: absolute; inset: 0; z-index: -1; border-radius: inherit; pointer-events: none; opacity: .45;
+.dsk-mitrabar::before { content: ""; position: absolute; inset: 0; z-index: -1; border-radius: inherit; pointer-events: none; opacity: 0; transition: opacity 700ms var(--motion-ease);
   background: var(--gradients-glassSheen), var(--gradients-aiGlow); background-size: 100% 100%, 60% 420%; background-position: 0 0, 0 50%; background-repeat: no-repeat; }
 .dsk-mitrabar:hover { box-shadow: inset 0 0 0 1px var(--colorScheme-surface), 0 0 0 1px var(--colorScheme-primaryContainer), var(--elevation-level2); }
 .dsk-mitrabar:focus-visible { outline: none; box-shadow: inset 0 0 0 1px var(--colorScheme-surface), var(--focusRing); }
-.dsk-mitrabar__mark { flex: none; width: 20px; height: 20px; }
+.dsk-mitrabar { overflow: hidden; } /* the shine stays inside */
+.dsk-mitrabar::after { content: ""; position: absolute; inset: 0; pointer-events: none; transform: translateX(-110%); background: linear-gradient(105deg, transparent 35%, color-mix(in srgb, var(--colorScheme-surface) 85%, transparent) 50%, transparent 65%); }
+.dsk-mitrabar.is-in::before { opacity: .45; }
+.dsk-mitrabar.is-in:not(.is-done)::after { animation: ask-shine 1100ms var(--motion-ease) 500ms both; }
+.dsk-mitrabar__mark { flex: none; width: 18px; height: 18px; filter: grayscale(1); opacity: .5; transition: filter 700ms var(--motion-ease), opacity 700ms var(--motion-ease); }
+.dsk-mitrabar.is-in .dsk-mitrabar__mark { filter: none; opacity: 1; }
+@media (prefers-reduced-motion: reduce) { .dsk-mitrabar::before, .dsk-mitrabar__mark { transition: none; } .dsk-mitrabar::after { display: none; } }
 .dsk-mitrabar__q { flex: 1 1 auto; min-width: 0; font: var(--textTheme-bodyMedium); font-weight: 400; color: var(--colorScheme-onSurface); white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
 .dsk-mitrabar__cta { flex: none; display: inline-flex; align-items: center; gap: var(--spacing-s4); font: var(--textTheme-bodyMedium); font-weight: 500; color: var(--colorScheme-onPrimaryContainer); }
 .dsk-mitrabar__cta .icon { width: 16px; height: 16px; transition: transform var(--motion-fast) var(--motion-ease); }

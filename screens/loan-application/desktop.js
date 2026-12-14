@@ -172,8 +172,8 @@ const POINTER = '<svg viewBox="0 0 8 11" width="8" height="11" aria-hidden="true
 const cmr = () => {
   const seen = ctx.S.dskGauge; // the sweep plays once per visit to Overview; re-renders show it settled
   return `<section class="dsk-cmr" aria-labelledby="dsk-cmr-t">
-    <header class="dsk-cmr__head"><h2 class="dsk-cmr__title" id="dsk-cmr-t">CIBIL MSME Rank<button type="button" class="dsk-info" data-act="home-soon" aria-label="About CIBIL MSME Rank">${ic('info-circle')}</button></h2><p class="dsk-cmr__date">Updated 25 Sep 2026</p></header>
-    <div class="dsk-cmr__body">${loading() ? ctx.sk('180px', 118) : `<div class="dsk-gauge ${seen ? 'is-in is-settled' : ''}" data-rank="${CMR.rank}" style="--rank-angle:${CMR.angle}deg" role="img" aria-label="CIBIL MSME Rank ${CMR.rank} on a scale of 1 (lowest risk) to 10. ${CMR.label}.">
+    <header class="dsk-cmr__head"><h2 class="dsk-cmr__title" id="dsk-cmr-t">CIBIL MSME Rank<button type="button" class="dsk-info" data-act="home-cmr" aria-label="CIBIL MSME Rank details">${ic('info-circle')}</button></h2><p class="dsk-cmr__date">Updated 25 Sep 2026</p></header>
+    <div class="dsk-cmr__body">${loading() ? ctx.sk('180px', 118) : `<div class="dsk-gauge ${seen ? 'is-in is-settled' : ''}" data-act="home-cmr" data-rank="${CMR.rank}" style="--rank-angle:${CMR.angle}deg" role="img" aria-label="CIBIL MSME Rank ${CMR.rank} on a scale of 1 (lowest risk) to 10. ${CMR.label}.">
         <div class="dsk-gauge__bars" data-cmr-bars aria-hidden="true"></div>
         <span class="dsk-gauge__min" aria-hidden="true">01</span><span class="dsk-gauge__max" aria-hidden="true">10</span>
         <span class="dsk-gauge__needle" aria-hidden="true"><span class="dsk-gauge__tri">${POINTER}</span></span>
@@ -366,7 +366,9 @@ function cmpSlot() {
 /* AI Mitra, as an action you can see (Figma 1440:74936 / 75655): a raised bar with the question on the left and
    "Ask AI Mitra" on the right, the one way it reads as clickable. Above the table when it's empty, below it once there's
    something to weigh. */
-const mitraBar = (question) => `<button type="button" class="dsk-mitrabar" data-act="mitra"><img class="dsk-mitrabar__mark" src="../../assets/img/ai-mitra.svg" width="20" height="20" alt=""><span class="dsk-mitrabar__q">${question}</span><span class="dsk-mitrabar__cta">Ask AI Mitra ${ic('arrow-right')}</span></button>`;
+// Same reveal as mobile's Ask row (Shreya, 14 Dec: "Make it a lil elegant / Logo of AI Mitra looks big / Can do with
+// motion"): an 18px mark that arrives in mono and fills with colour, then one shine, once per visit (ctx.askReveal).
+const mitraBar = (question) => `<button type="button" class="dsk-mitrabar ${ctx.S.askSeen && ctx.S.askSeen.has(question) ? 'is-in is-done' : ''}" data-act="mitra" data-ask="${question}" aria-label="Ask AI Mitra: ${question}"><img class="dsk-mitrabar__mark" src="../../assets/img/ai-mitra.svg" width="18" height="18" alt=""><span class="dsk-mitrabar__q">${question}</span><span class="dsk-mitrabar__cta">Ask AI Mitra ${ic('arrow-right')}</span></button>`;
 D.compare = () => {
   const { S } = ctx; const ids = [...S.compare].slice(0, 3);
   let rows = cmpRows(ids);
@@ -832,7 +834,7 @@ function dialog(id) {
   </div></div>`;
 }
 let shownSheet = null; // the dialog on screen after the last render
-const DRAWERS = ['subEst', 'subBenefit', 'subBenAll']; // sheets that open as the right side drawer on desktop
+const DRAWERS = ['subEst', 'subBenefit', 'subBenAll', 'cmr']; // cmr: the rank card's details (14 Dec, mobile's CIBIL MSME Rank sheet) // sheets that open as the right side drawer on desktop
 // Side drawers slide in once, when they open. A re-render underneath (picking an offer, Edit answers opening the
 // calculator over Your estimate) keeps them still (14 Dec, the Subsidies session's "flicker in the BG" fix, same rule).
 let shownDrawer = null;
@@ -1006,6 +1008,7 @@ export function mount(c) {
     overlay: (id) => dialog(id),
     after: () => {
       focusModal();
+      ctx.askReveal();
       shownSheet = ctx.S.sheet || null;
       shownDrawer = ctx.S.route === 'compare' && ctx.S.dDrawer ? 'compare' : ctx.S.route === 'sub-estimate' ? 'est' : null;
       if (ctx.S.sheet === 'subRefine' && !ctx.app.querySelector('.dsk-modal')?.contains(document.activeElement)) ctx.app.querySelector('.dsk-rq__opt[aria-checked="true"], .dsk-rq__opt')?.focus({ preventScroll: true }); // each question re-renders; keyboard stays on the answers
