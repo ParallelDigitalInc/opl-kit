@@ -184,6 +184,8 @@ const PRESETS = {
   'sub-detail-other': () => { S.schemeId = 'gsolar'; S.benMore = false; return ['sub-detail', null]; }, // no published details: the amount-only template
   'sub-detail-ag': () => { S.schemeId = 'agujarat'; S.benMore = false; return ['sub-detail', null]; },
   'sub-ben-all': () => { S.schemeId = 'agujarat'; S.benQ = ''; S.benFrom = null; S.sheetFull = true; return ['sub-detail', 'subBenAll']; },
+  'sub-est-ag': () => { S.schemeId = 'agujarat'; S.est = null; S.estRes = null; S.estDraft = estDefault('agujarat'); S.estStep = 0; return ['sub-detail', 'subEst']; },
+  'sub-estimate-ag': () => { S.schemeId = 'agujarat'; S.est = estDefault('agujarat'); S.est.ben = ['agCapital', 'agInterest', 'agSgst', 'agRent', 'agErp']; S.estRes = estimate(S.est); return ['sub-estimate', null]; },
   'sub-ben-ag': () => { S.schemeId = 'agujarat'; S.benQ = ''; S.benFrom = 'all'; S.benId = 'agErp'; return ['sub-detail', 'subBenefit']; },
   'sub-benefit-sheet': () => { S.schemeId = 'textile'; S.benMore = false; S.benId = 'capital'; S.benAct = null; S.benFrom = null; return ['sub-detail', 'subBenefit']; },
   'sub-list-new': () => { S.listFor = { state: 'Maharashtra', sector: 'Manufacturing', activity: 'Textiles', size: 'Medium', mine: false }; S.listFilter = null; return ['sub-list', null]; },
@@ -193,6 +195,9 @@ const PRESETS = {
   home: () => { S.homeSlide = 0; S.homeEntered = false; S.homeNudged = false; },
 };
 window.addEventListener('hashchange', fromHash);
+// A step whose route shares its URL with the one on screen (e.g. Aatmanirbhar and the textile policy are both
+// #sub-detail) fires no hashchange, so a presenter link to it would do nothing: run the preset directly.
+document.addEventListener('click', (e) => { const a = e.target.closest('a[data-jump]'); if (!a || location.hash.slice(1) !== a.dataset.jump) return; e.preventDefault(); fromHash(); });
 function fromHash() {
   const h = location.hash.slice(1); if (!PRESETS[h]) return;
   const r = PRESETS[h]() || [h, null];
@@ -939,7 +944,7 @@ const AG_BEN = {
 };
 Object.assign(BEN, AG_BEN);
 const DETAIL = { textile: { since: '2024', benefits: ['capital', 'interest', 'power', 'payroll', 'shg', 'quality', 'energy', 'tech'], docs: [['Udyam registration certificate'], ['GST registration certificate'], ['Term loan sanction letter'], ['CA certificate of capital investment'], ['Proof of commercial production', 'Apply within 1 year of this date']] },
-  agujarat: { since: '2022', until: '2027', noEst: true, // the estimate covers the textile policy for now
+  agujarat: { since: '2022', until: '2027',
     groups: [['Investment and running costs', ['agCapital', 'agInterest', 'agSgst', 'agEpf', 'agCgtmse', 'agRent', 'agPower', 'agDuty']],
       ['Quality and technology', ['agErp', 'agQuality', 'agZed', 'agIct', 'agTech', 'agPatent', 'agEnergy']], ['Growth and recovery', ['agSme', 'agSick']]],
     docsTitle: 'Common documents', docsLead: 'For the capital, interest and SGST benefits. The others list their own.',
@@ -1035,20 +1040,34 @@ const critRow = (f, ch) => `<div class="crow" role="group" aria-label="Showing s
 // Every benefit the policy offers (Shreya, 12 Dec: "we should be showing other benefits in this list too… we do need to
 // add it up where it's relevant"). Each one asks for the figure its rate applies to and adds up under its own caps.
 const EST_BEN = ['capital', 'interest', 'power', 'payroll', 'shg', 'quality', 'energy', 'tech'];
-const EST_AMT = ['efci', 'loan', 'kwh', 'shgValue', 'qualCost', 'auditCost', 'equipCost', 'techCost']; // grouped digits
-const EST_COUNT = ['women', 'men', 'shgMembers'];
+const EST_AMT = ['efci', 'loan', 'kwh', 'shgValue', 'qualCost', 'auditCost', 'equipCost', 'techCost', 'sgstYear', 'rentMonth', 'powerCost', 'erpCost', 'zedCost', 'ictCost', 'patentCost', 'listCost', 'reportCost']; // grouped digits
+const EST_COUNT = ['women', 'men', 'shgMembers', 'newEmp'];
 const EST_ZERO_OK = ['women', 'men', 'auditCost', 'equipCost']; // one of each pair may be 0
 // The headline benefit, as the benefit cards state it (Shreya, 12 Dec: "mention just the high level benefit like our card")
 const EST_RULE = { capital: '10–35% of eFCI', interest: '5–7% on term loan', power: '₹1/kWh for 5 years', payroll: 'Up to ₹5,000 per worker a month', shg: 'Up to ₹5,000 per member a month', quality: '50% of certification cost', energy: '75% of audit cost', tech: '65% of technology cost' };
-const estDefault = () => ({ ben: ['capital', 'interest', 'power'], act: 'Garments & apparel', cat: 'Category 2', efci: 20000000, loan: 15000000, rate: 9.45, kwh: 240000, women: 10, men: 5, shgMembers: 20, shgValue: 15000, qualCost: 800000, auditCost: 60000, equipCost: 4000000, techCost: 3000000 });
+/* Aatmanirbhar (14 Dec, Shreya: "Yes, add it"): every benefit with a figure to work from, rates and caps from the GR.
+   Electricity duty is left out: it's an exemption, with nothing to add up. Defaults fit a micro unit (plant and
+   machinery up to ₹1 Crore), which the capital subsidy requires. */
+const AG_EST_BEN = ['agCapital', 'agInterest', 'agSgst', 'agEpf', 'agCgtmse', 'agRent', 'agPower', 'agErp', 'agQuality', 'agZed', 'agIct', 'agTech', 'agPatent', 'agEnergy', 'agSme', 'agSick'];
+const EST = {
+  textile: { ben: EST_BEN, rule: (k) => EST_RULE[k],
+    needs: { capital: ['efci'], interest: ['efci', 'loan', 'rate'], power: ['kwh'], payroll: (a) => (payrollOk(a) ? ['women', 'men'] : []), shg: ['shgMembers', 'shgValue'], quality: ['qualCost'], energy: ['auditCost', 'equipCost'], tech: ['techCost'] },
+    def: () => ({ ben: ['capital', 'interest', 'power'], act: 'Garments & apparel', cat: 'Category 2', efci: 20000000, loan: 15000000, rate: 9.45, kwh: 240000, women: 10, men: 5, shgMembers: 20, shgValue: 15000, qualCost: 800000, auditCost: 60000, equipCost: 4000000, techCost: 3000000 }) },
+  agujarat: { ben: AG_EST_BEN, rule: (k) => `${BEN[k].val}${BEN[k].unit.startsWith('up to') ? ',' : ''} ${BEN[k].unit}`,
+    needs: { agCapital: ['loan'], agInterest: ['loan', 'rate'], agSgst: ['sgstYear', 'efci'], agEpf: ['newEmp'], agCgtmse: ['loan'], agRent: ['rentMonth'], agPower: ['powerCost'], agErp: ['erpCost'], agQuality: ['qualCost'], agZed: ['zedCost'], agIct: ['ictCost'], agTech: ['techCost'], agPatent: ['patentCost'], agEnergy: ['auditCost', 'equipCost'], agSme: ['listCost'], agSick: ['reportCost'] },
+    def: () => ({ ben: ['agCapital', 'agInterest', 'agSgst'], cat: 'Category 2', efci: 8000000, loan: 6000000, rate: 9.45, sgstYear: 400000, newEmp: 10, rentMonth: 40000, powerCost: 300000, erpCost: 150000, qualCost: 800000, zedCost: 80000, ictCost: 400000, techCost: 3000000, patentCost: 500000, auditCost: 60000, equipCost: 4000000, listCost: 2500000, reportCost: 150000 }) },
+};
+const estCfg = (at) => EST[at] || EST.textile;
+const estDefault = (at = 'textile') => ({ at: EST[at] ? at : 'textile', ...estCfg(at).def() });
 const estCopy = (a) => ({ ...a, ben: [...a.ben] });
 const amtWords = (v) => (!v ? '' : v >= 1e7 ? `${+(v / 1e7).toFixed(2)} Crore` : v >= 1e5 ? `${+(v / 1e5).toFixed(2)} Lakh` : '');
 const payrollOk = (a) => a.act === 'Garments & apparel';
-const estNeeds = (a) => [...new Set(a.ben.flatMap((k) => ({ capital: ['efci'], interest: ['efci', 'loan', 'rate'], power: ['kwh'], payroll: payrollOk(a) ? ['women', 'men'] : [], shg: ['shgMembers', 'shgValue'], quality: ['qualCost'], energy: ['auditCost', 'equipCost'], tech: ['techCost'] })[k]))];
+const estNeeds = (a) => { const n = estCfg(a.at).needs; return [...new Set(a.ben.flatMap((k) => (typeof n[k] === 'function' ? n[k](a) : n[k] || [])))]; };
 const estReady = (a) => a.ben.length > 0 && estNeeds(a).every((k) => a[k] != null && (EST_ZERO_OK.includes(k) || a[k] > 0))
-  && (!a.ben.includes('payroll') || !payrollOk(a) || a.women + a.men > 0) && (!a.ben.includes('energy') || a.auditCost + a.equipCost > 0);
+  && (!a.ben.includes('payroll') || !payrollOk(a) || a.women + a.men > 0) && (!a.ben.some((k) => k === 'energy' || k === 'agEnergy') || a.auditCost + a.equipCost > 0);
 const estNextLabel = (n) => (n ? `Continue with ${n} benefit${n > 1 ? 's' : ''}` : 'Pick at least one benefit');
-function estimate(a, at = 'textile') {
+function estimate(a, at = a.at || 'textile') {
+  if (at === 'agujarat') return estimateAg(a);
   const rate = (k) => BEN[k].acts[a.act][1].find((r) => r[0] === a.cat);
   const rows = EST_BEN.filter((k) => a.ben.includes(k)).map((k) => {
     if (k === 'capital') { const r = rate(k); return { k, amt: (a.efci * parseFloat(r[1])) / 100, how: `${r[1]} of ${crore(a.efci)} eFCI` }; }
@@ -1069,15 +1088,54 @@ function estimate(a, at = 'textile') {
   });
   return { rows, total: rows.reduce((s, r) => s + r.amt, 0), at, act: a.act, cat: a.cat };
 }
+/* Aatmanirbhar maths, clause by clause from the GR (rates by taluka category in BEN; caps as the GR states them). */
+function estimateAg(a) {
+  const money = (n) => (n >= 1e5 ? crore(n) : inr(n)); const cat = (k) => BEN[k].rows || BEN[k].groups[0][1];
+  const row = (k) => cat(k).find((r) => r[0] === a.cat) || cat(k)[1];
+  const pct = (cost, p, cap, what, once = '') => { const raw = (cost * p) / 100; const v = Math.min(raw, cap);
+    return { amt: v, how: `${p}% of ${money(cost)} ${what}${raw > cap ? `, capped at ${money(cap)}` : ''}${once}` }; };
+  const calc = {
+    agCapital: () => { const r = row('agCapital'); const p = parseFloat(r[1]); const cap = { '25%': 35e5, '20%': 30e5, '10%': 10e5 }[r[1]]; return pct(a.loan, p, cap, 'term loan'); },
+    agInterest: () => { const r = row('agInterest'); const p = parseFloat(r[1]); const sub = Math.max(0, Math.min(p, a.rate - 2)); const yrs = +/for (\d+) years/.exec(r[2])[1]; const cap = parseFloat(/₹(\d+) Lakh/.exec(r[2])[1]) * 1e5;
+      const raw = (a.loan * sub) / 100; const yr = Math.min(raw, cap);
+      return { amt: yr * yrs, how: `${+sub.toFixed(2)}% of your ${money(a.loan)} loan a year, for ${yrs} years${raw > cap ? `, capped at ${money(cap)} a year` : ''}${sub < p ? ' (you keep paying 2%)' : ''}` }; },
+    agSgst: () => { const r = row('agSgst'); const p = parseFloat(r[1]); const capP = parseFloat(/up to ([\d.]+)%/.exec(r[2])[1]); const raw = (a.sgstYear * p) / 100; const cap = (a.efci * capP) / 100; const yr = Math.min(raw, cap);
+      return { amt: yr * 10, how: `${p}% of ${money(a.sgstYear)} SGST a year, for 10 years${raw > cap ? `, capped at ${capP}% of eFCI` : ''}` }; },
+    agEpf: () => ({ amt: a.newEmp * 1800 * 120, how: `${a.newEmp} new employees at up to ₹1,800 a month, for 10 years` }),
+    agCgtmse: () => (a.loan > 2e7 ? { amt: 0, how: 'Only for collateral-free loans up to ₹2 Crore' }
+      : { amt: a.loan * (0.018 + 0.0085 * 4), how: `The fee on a ${money(a.loan)} loan: 1.8% in year 1, 0.85% for 4 more years` }),
+    agRent: () => { const yr = Math.min(a.rentMonth * 12 * 0.65, 1e5); return { amt: yr * 5, how: `65% of ${money(a.rentMonth)} rent a month${a.rentMonth * 12 * 0.65 > 1e5 ? ', capped at ₹1 Lakh a year' : ''}, for 5 years` }; },
+    agPower: () => pct(a.powerCost, 35, 5e5, 'connection charges'),
+    agErp: () => pct(a.erpCost, 65, 1e5, 'ERP cost'),
+    agQuality: () => pct(a.qualCost, 50, 1e6, 'certification and testing'),
+    agZed: () => pct(a.zedCost, 50, 5e4, 'ZED charges'),
+    agIct: () => pct(a.ictCost, 65, 5e5, 'ICT equipment'),
+    agTech: () => pct(a.techCost, 65, 5e6, 'technology cost'),
+    agPatent: () => pct(a.patentCost, 75, 25e5, 'patent costs'),
+    agEnergy: () => { const au = Math.min(a.auditCost * 0.75, 5e4); const eq = Math.min(a.equipCost * 0.25, 2e6);
+      return { amt: au + eq, how: [a.auditCost ? `75% of a ${money(a.auditCost)} audit${a.auditCost * 0.75 > 5e4 ? ' (capped at ₹50,000)' : ''}` : '', a.equipCost ? `25% of ${money(a.equipCost)} equipment${a.equipCost * 0.25 > 2e6 ? ' (capped at ₹20 Lakh)' : ''}` : ''].filter(Boolean).join(' and ') }; },
+    agSme: () => pct(a.listCost, 25, 5e5, 'listing cost', ', once'),
+    agSick: () => pct(a.reportCost, 50, 1e5, 'report cost'),
+  };
+  const rows = AG_EST_BEN.filter((k) => a.ben.includes(k)).map((k) => ({ k, ...calc[k]() }));
+  return { rows, total: rows.reduce((s, r) => s + r.amt, 0), at: 'agujarat', cat: a.cat };
+}
 const TICK = ui.check({}).match(/<svg[\s\S]*<\/svg>/)?.[0] || '';
 SHEETS.subEst = () => { const a = S.estDraft; const st = S.estStep;
   // The standard sheet header (Shreya, 13 Dec: the stepper and title treatment "not working"): the title in the
   // header row with close, as on every other sheet; step 2 adds back before it. No stepper: two steps, and the back
   // arrow and "Continue with N benefits" already say where you are.
   const head = (backAct, q) => `<div class="sheet__head esh__top">${backAct ? ui.iconButton({ name: 'alt-arrow-left', label: 'Back', className: 'esh__back', attrs: { 'data-act': backAct } }) : ''}<h2 class="sheet__title sheet__title--sm esh__title" id="esh-q">${q}</h2>${ui.iconButton({ name: 'close', label: 'Close', attrs: { 'data-act': 'close-sheet' } })}</div>`;
-  if (st === 0) { const n = a.ben.length;
+  if (st === 0) { const n = a.ben.length; const cfg = estCfg(a.at); const d = DETAIL[a.at];
+    const erow = (k) => { const b = BEN[k]; return `<label class="check erow" data-name="${`${b.tile} ${b.title} ${b.kw || ''}`.toLowerCase()}"><span class="erow__ic btile__ic--${b.tone}">${icon(b.icon, 20)}</span><span class="erow__txt"><b>${b.title}</b><span>${cfg.rule(k)}</span></span><input type="checkbox" data-est-ben="${k}" ${a.ben.includes(k) ? 'checked' : ''}><span class="check__box">${TICK}</span></label>`; };
+    // A long list (Aatmanirbhar's 16) gets the all-benefits treatment: search and the scheme's own groups
+    const long = cfg.ben.length > LONG_LIST && d && d.groups;
+    const list = long ? `<label class="csearch bsearch">${icon('magnifer', 20)}<input type="search" placeholder="Search benefits" aria-label="Search benefits" autocomplete="off" data-est-q></label>
+      <div class="ball" role="group" aria-labelledby="esh-q">${d.groups.map(([g, ks]) => { const own = ks.filter((k) => cfg.ben.includes(k)); return own.length ? `<section class="ball__grp"><h3 class="ball__h">${g}</h3><div class="erows">${own.map(erow).join('')}</div></section>` : ''; }).join('')}
+      <p class="lrows__empty" data-none hidden>No benefit matches that. Try a word like rent, loan or patent.</p></div>`
+      : `<div class="erows" role="group" aria-labelledby="esh-q">${cfg.ben.map(erow).join('')}</div>`;
     return `<div class="sheet__grab" data-drag></div>${head(null, 'What should we estimate?')}
-    <div class="erows" role="group" aria-labelledby="esh-q">${EST_BEN.map((k) => { const b = BEN[k]; return `<label class="check erow"><span class="erow__ic btile__ic--${b.tone}">${icon(b.icon, 20)}</span><span class="erow__txt"><b>${b.title}</b><span>${EST_RULE[k]}</span></span><input type="checkbox" data-est-ben="${k}" ${a.ben.includes(k) ? 'checked' : ''}><span class="check__box">${TICK}</span></label>`; }).join('')}</div>
+    ${list}
     <div class="sheet__dock">${btn(estNextLabel(n), 'est-next', { disabled: !n, attrs: { id: 'est-next' } })}</div>`; }
   const need = estNeeds(a); const has = (k) => need.includes(k);
   const fld = (k, label, { pre = '', suf = '', help = '', half = false } = {}) => { const v = a[k]; const val = v == null ? '' : EST_AMT.includes(k) ? digits(v) : String(v);
@@ -1095,17 +1153,31 @@ SHEETS.subEst = () => { const a = S.estDraft; const st = S.estStep;
       ${has('auditCost') ? fld('auditCost', 'Energy or water audit cost', { pre: '₹' }) : ''}
       ${has('equipCost') ? fld('equipCost', 'Saving equipment cost', { pre: '₹' }) : ''}
       ${has('techCost') ? fld('techCost', 'Technology cost', { pre: '₹', help: 'Including royalty for the first 2 years.' }) : ''}
+      ${has('sgstYear') ? fld('sgstYear', 'Net SGST you pay in a year', { pre: '₹', help: 'In cash, after input tax credit.' }) : ''}
+      ${has('newEmp') ? fld('newEmp', 'New employees you’ll hire') : ''}
+      ${has('rentMonth') ? fld('rentMonth', 'Shed rent a month', { pre: '₹' }) : ''}
+      ${has('powerCost') ? fld('powerCost', 'Power connection charges', { pre: '₹' }) : ''}
+      ${has('erpCost') ? fld('erpCost', 'ERP software and installation', { pre: '₹', help: 'Hardware isn’t counted.' }) : ''}
+      ${has('zedCost') ? fld('zedCost', 'ZED certification charges', { pre: '₹' }) : ''}
+      ${has('ictCost') ? fld('ictCost', 'ICT and cloud equipment', { pre: '₹' }) : ''}
+      ${has('patentCost') ? fld('patentCost', 'Patent costs', { pre: '₹', help: 'Attorney and registration fees.' }) : ''}
+      ${has('listCost') ? fld('listCost', 'Cost of listing on an SME exchange', { pre: '₹' }) : ''}
+      ${has('reportCost') ? fld('reportCost', 'Rehabilitation report cost', { pre: '₹' }) : ''}
     </div>` : ''}
     <div class="sheet__dock">${btn('See my estimate', 'est-go', { disabled: !estReady(a), attrs: { id: 'est-go' } })}</div>`; };
 app.addEventListener('change', (e) => { const k = e.target.dataset?.estBen; if (!k || !S.estDraft) return; const a = S.estDraft;
-  a.ben = EST_BEN.filter((b) => (b === k ? e.target.checked : a.ben.includes(b)));
+  a.ben = estCfg(a.at).ben.filter((b) => (b === k ? e.target.checked : a.ben.includes(b)));
   const b = app.querySelector('#est-next'); if (b) { b.disabled = !a.ben.length; b.querySelector('span').textContent = estNextLabel(a.ben.length); } });
+app.addEventListener('input', (e) => { // step 1 search (long lists): filters in place, ticks are kept
+  if (!e.target.matches('[data-est-q]')) return; const q = e.target.value.trim().toLowerCase(); const list = app.querySelector('.ball'); let n = 0;
+  list.querySelectorAll('.ball__grp').forEach((g) => { let m = 0; g.querySelectorAll('.erow').forEach((r) => { const on = !q || r.dataset.name.includes(q); r.hidden = !on; m += on; }); g.hidden = !m; n += m; });
+  list.querySelector('[data-none]').hidden = n > 0; });
 app.addEventListener('input', (e) => { const k = e.target.dataset?.est; if (!k || !S.estDraft) return; const t = e.target; let v;
   if (k === 'rate') { const s = t.value.replace(/[^\d.]/g, '').replace(/(\..*)\./g, '$1').slice(0, 5); t.value = s; v = s === '' || s === '.' ? null : Math.min(30, parseFloat(s)); }
   else { const d = t.value.replace(/\D/g, '').replace(/^0+(?=\d)/, '').slice(0, EST_COUNT.includes(k) ? 5 : 11); v = d === '' ? null : +d; t.value = d === '' ? '' : EST_AMT.includes(k) ? digits(v) : d; }
   S.estDraft[k] = v; const w = t.parentElement.querySelector('[data-words]'); if (w) w.textContent = amtWords(v);
   const g = app.querySelector('#est-go'); if (g) g.disabled = !estReady(S.estDraft); });
-SCREENS['sub-estimate'] = () => { const r = S.estRes || estimate(estDefault()); const x = schemeById(r.at) || schemeById('textile'); const all = (DETAIL[x.id] || DETAIL.textile).benefits;
+SCREENS['sub-estimate'] = () => { const r = S.estRes || estimate(estDefault()); const x = schemeById(r.at) || schemeById('textile'); const all = estCfg(x.id).ben;
   const got = r.rows.filter((w) => w.amt > 0); const n = got.length; const gap = n > 4 ? 300 : 460; const land = (i) => 420 + i * gap; // ms each bundle touches down; quicker when there are many
   const step = n > 4 ? 12 : 18; // px each bundle sits above the last; tighter for a tall pile
   const cum = got.map((_, i) => got.slice(0, i + 1).reduce((s, w) => s + w.amt, 0));
@@ -1114,7 +1186,7 @@ SCREENS['sub-estimate'] = () => { const r = S.estRes || estimate(estDefault()); 
   const others = all.filter((k) => !got.some((w) => w.k === k)); 
   const end = land(Math.max(n - 1, 0)) + 360;
   const row = (w) => { const j = got.indexOf(w);
-    return `<div class="ebrk__row ${w.amt ? '' : 'is-na'}" style="--d:${j >= 0 ? land(j) : end}ms"><span class="ebrk__txt"><b>${BEN[w.k].title}</b><span>${w.how}</span></span><span class="ebrk__amt">${w.amt ? crore(w.amt) : 'Not offered'}</span></div>`; };
+    return `<div class="ebrk__row ${w.amt ? '' : 'is-na'}" style="--d:${j >= 0 ? land(j) : end}ms"><span class="ebrk__txt"><b>${BEN[w.k].title}</b><span>${w.how}</span></span><span class="ebrk__amt">${w.amt ? (w.amt < 1e5 ? inr(Math.round(w.amt)) : crore(w.amt)) : 'Not offered'}</span></div>`; };
   return `
   <section class="screen sdet est ${S.back ? 'is-back' : ''}">
     ${sky()}${status()}
@@ -1215,7 +1287,7 @@ SHEETS.subCrit = () => { const k = S.critKey; const c = CRIT[k]; const src = S.c
   else body = `<div class="pick" role="radiogroup" aria-label="${c.q}">${c.opts.map(([v, sub]) => row(v, sub)).join('')}</div>`;
   return `<div class="sheet__grab"></div><div class="sheet__head"><h2 class="sheet__title sheet__title--sm">${c.q}</h2>${ui.iconButton({ name: 'close', label: 'Close', attrs: { 'data-act': S.critFor === 'list' ? 'close-sheet' : 'crit-back' } })}</div>${body}`; };
 app.addEventListener('input', (e) => { // state search filters rows in place, so typing never loses focus
-  if (!e.target.closest('.csearch') || e.target.matches('[data-ben-q]')) return; const q = e.target.value.trim().toLowerCase(); const list = app.querySelector('.pick--tall'); let n = 0;
+  if (!e.target.closest('.csearch') || e.target.matches('[data-ben-q], [data-est-q]')) return; const q = e.target.value.trim().toLowerCase(); const list = app.querySelector('.pick--tall'); let n = 0;
   list.querySelectorAll('.pick__row').forEach((r) => { const on = !q || r.dataset.name.includes(q); r.hidden = !on; n += on; });
   list.querySelectorAll('[data-grp]').forEach((g) => { g.hidden = !!q; }); list.querySelector('[data-none]').hidden = n > 0; });
 
@@ -1594,7 +1666,8 @@ function subAfter() {
 function currentJump() {
   if (S.route === 'offers') return S.sheet === 'amount' ? 'amount' : S.need ? 'your-amount' : 'offers';
   if (S.route === 'sub-list') return S.listFor && !S.listFor.mine ? 'sub-list-new' : 'sub-list';
-  if (S.route === 'sub-detail' && S.schemeId === 'agujarat') return S.sheet === 'subBenAll' ? 'sub-ben-all' : S.sheet === 'subBenefit' ? 'sub-ben-ag' : 'sub-detail-ag';
+  if (S.route === 'sub-detail' && S.schemeId === 'agujarat') return S.sheet === 'subBenAll' ? 'sub-ben-all' : S.sheet === 'subBenefit' ? 'sub-ben-ag' : S.sheet === 'subEst' ? 'sub-est-ag' : 'sub-detail-ag';
+  if (S.route === 'sub-estimate' && S.estRes && S.estRes.at === 'agujarat') return 'sub-estimate-ag';
   if (S.route === 'sub-detail') return S.sheet === 'subBenefit' ? 'sub-benefit-sheet' : S.sheet === 'subEst' ? (S.estStep ? 'sub-est-details' : 'sub-est-sheet') : S.schemeId && S.schemeId !== 'textile' ? 'sub-detail-other' : S.estRes ? 'sub-detail-est' : 'sub-detail';
   if (S.route === 'subsidies') return S.sheet === 'subRefine' ? 'sub-refine-sheet' : S.sheet === 'subState' ? 'sub-units' : S.sheet === 'subExplore' ? 'sub-explore-sheet' : S.singleGst ? 'sub-single' : 'subsidies';
   if (S.route === 'citi') return { kfs: 'kfs', verifying: 'verifying', sanctioned: 'sanctioned', disbursing: 'disbursal', disbursed: 'disbursal' }[S.citi] || 'track';
@@ -1814,14 +1887,14 @@ app.addEventListener('click', (e) => {
     case 'ben-all-back': S.swap = true; S.sheet = 'subBenAll'; S.sheetFull = true; render(false); break;
     case 'sub-ben-act': S.benAct = id; render(false); break;
     case 'sub-upto': openSheet('subUpto'); break;
-    case 'sub-calc': S.estDraft = estCopy(S.est || estDefault()); S.estStep = 0; openSheet('subEst'); break;
+    case 'sub-calc': { const at = S.schemeId || 'textile'; S.estDraft = estCopy(S.est && S.est.at === at ? S.est : estDefault(at)); S.estStep = 0; openSheet('subEst'); break; }
     case 'est-next': S.estStep = 1; S.swap = true; render(false); break;
     case 'est-back': S.estStep = 0; S.swap = true; render(false); break;
     case 'est-go': { el.disabled = true; el.querySelector('span').textContent = 'Working it out';
-      setTimeout(() => closeSheet(() => { S.est = estCopy(S.estDraft); S.estRes = estimate(S.est, S.schemeId || 'textile');
+      setTimeout(() => closeSheet(() => { S.est = estCopy(S.estDraft); S.estRes = estimate(S.est);
         if (S.route === 'sub-estimate') { prevRoute = null; render(false); } else go('sub-estimate'); }), 1100); break; }
     case 'sub-est-view': go('sub-estimate'); break;
-    case 'est-edit': S.estDraft = estCopy(S.est || estDefault()); S.estStep = 1; openSheet('subEst'); break;
+    case 'est-edit': S.estDraft = estCopy(S.est || estDefault(S.schemeId)); S.estStep = 1; openSheet('subEst'); break;
     case 'est-pile': if (reduced || !el.querySelector('.epile__b')) break; el.classList.remove('is-tap'); void el.offsetWidth; el.classList.add('is-tap');
       el.querySelector('.epile__b:last-of-type')?.addEventListener('animationend', () => { el.classList.add('is-rest'); el.classList.remove('is-tap'); }, { once: true }); break;
     case 'sub-link': toast(`${id} opens on the official site`); break;
