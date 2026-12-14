@@ -1322,9 +1322,7 @@ SHEETS.subState = () => { const cur = S.statePick || S.subState || 'Gujarat'; co
    (opl-finance-hub-prototype, js/screens/home.js): a swipeable hero (Loans, Subsidies) with dots, the figure counting
    up per slide, the offer cards behind the CTA cycling, a one-time entrance, the AI Mitra nudge, and rails you can drag.
    It's the root: Explore loans → Loans overview, Explore subsidies → Subsidies home. Its footer is the platform's. */
-// Nehal (14 Dec call): Debt snapshot and View EMIs opened the same page, so they're one shortcut, My loans; the freed
-// slot goes to subsidies, so the row isn't loans-only. Find schemes opens the matching questions over the home.
-const HOME_QUICK = [['round-graph', 'CMR score', 'home-cmr'], ['banknote', 'Track loans', 'home-track'], ['bill-list', 'My loans', 'home-debt'], ['hand-money', 'Find schemes', 'sub-refine']];
+const HOME_QUICK = [['round-graph', 'CMR score', 'home-cmr'], ['banknote', 'Track loans', 'home-track'], ['bill-list', 'Debt snapshot', 'home-debt'], ['hand-stars', 'Subsidies', 'home-subsidies']]; // Subsidies replaces View EMIs for now (Shreya, 14 Dec: it sits at the bottom of home); home-emis stays wired for when it returns
 const HOME_LOANS = ['citi', 'sidbi', 'bob'];
 // Hero preview cards take a light tint and a fading edge from each logo, as drawn (BoB orange, Citi blue)
 const tint = (top, edge) => `--hc-top:${top};--hc-edge:${edge}`;
