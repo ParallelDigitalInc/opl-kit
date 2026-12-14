@@ -1143,6 +1143,20 @@ img.logo { background: var(--colorScheme-surface); outline: 1px solid var(--colo
 .erow__txt b { font: var(--textTheme-bodyLarge); font-weight: 500; color: var(--colorScheme-onSurface); }
 .erow__txt span { font: var(--textTheme-bodySmall); font-weight: 400; color: var(--colorScheme-onSurfaceVariant); }
 .erow .check__box { flex: none; }
+/* All benefits (14 Dec): search stays put while the list scrolls under it; groups are the scheme's own; rows reuse the
+   estimate rows (colour-coded icon, title, the tile's figure) with a chevron, since a row opens its benefit sheet. */
+.bsearch { position: sticky; top: 0; z-index: 1; flex: none; box-shadow: 0 0 0 var(--spacing-s8) var(--colorScheme-surface); }
+.ball { display: flex; flex-direction: column; gap: var(--spacing-s16); }
+.ball__grp[hidden], .brow[hidden] { display: none; }
+.ball__h { padding-bottom: var(--spacing-s4); font: var(--textTheme-bodySmall); font-weight: 500; color: var(--colorScheme-onSurfaceVariant); }
+.brow { display: flex; align-items: center; gap: var(--spacing-s12); width: 100%; min-height: 72px; padding: var(--spacing-s12) 0; text-align: left; color: var(--colorScheme-onSurfaceVariant); box-shadow: inset 0 -1px 0 var(--colorScheme-outlineVariant); }
+.ball__grp .brow:last-of-type { box-shadow: none; }
+@media (hover: hover) { .brow:hover .erow__txt b { color: var(--colorScheme-primary); } }
+.brow:focus-visible { outline: none; box-shadow: inset var(--focusRing); border-radius: var(--radius-sm); }
+/* A benefit's own proof (Aatmanirbhar): the documents list sits flat in the sheet, like the rates table */
+.sheet .sdocs { padding: 0 var(--spacing-s16); border-radius: var(--radius-md); box-shadow: inset 0 0 0 1px var(--colorScheme-outlineVariant); }
+.bsheet__plus { margin-top: calc(-1 * var(--spacing-s4)); font: var(--textTheme-bodySmall); font-weight: 400; color: var(--colorScheme-onSurfaceVariant); }
+.sdet__lead { margin-top: calc(-1 * var(--spacing-s4)); font: var(--textTheme-bodySmall); font-weight: 400; color: var(--colorScheme-onSurfaceVariant); }
 .efields { display: grid; grid-template-columns: 1fr 1fr; gap: var(--spacing-s16) var(--spacing-s12); }
 .efields > .field { grid-column: 1 / -1; }
 .efields > .efield--half { grid-column: auto; }

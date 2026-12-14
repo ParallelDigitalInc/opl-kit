@@ -181,8 +181,11 @@ const PRESETS = {
   'sub-est-details': () => { S.schemeId = 'textile'; S.benMore = false; S.est = null; S.estRes = null; S.estDraft = estDefault(); S.estStep = 1; return ['sub-detail', 'subEst']; },
   'sub-estimate': () => { S.schemeId = 'textile'; S.est = estDefault(); S.estRes = estimate(S.est); },
   'sub-detail-est': () => { S.schemeId = 'textile'; S.benMore = false; S.est = estDefault(); S.estRes = estimate(S.est); return ['sub-detail', null]; },
-  'sub-detail-other': () => { S.schemeId = 'agujarat'; S.benMore = false; return ['sub-detail', null]; },
-  'sub-benefit-sheet': () => { S.schemeId = 'textile'; S.benMore = false; S.benId = 'capital'; S.benAct = null; return ['sub-detail', 'subBenefit']; },
+  'sub-detail-other': () => { S.schemeId = 'gsolar'; S.benMore = false; return ['sub-detail', null]; }, // no published details: the amount-only template
+  'sub-detail-ag': () => { S.schemeId = 'agujarat'; S.benMore = false; return ['sub-detail', null]; },
+  'sub-ben-all': () => { S.schemeId = 'agujarat'; S.benQ = ''; S.benFrom = null; S.sheetFull = true; return ['sub-detail', 'subBenAll']; },
+  'sub-ben-ag': () => { S.schemeId = 'agujarat'; S.benQ = ''; S.benFrom = 'all'; S.benId = 'agErp'; return ['sub-detail', 'subBenefit']; },
+  'sub-benefit-sheet': () => { S.schemeId = 'textile'; S.benMore = false; S.benId = 'capital'; S.benAct = null; S.benFrom = null; return ['sub-detail', 'subBenefit']; },
   'sub-list-new': () => { S.listFor = { state: 'Maharashtra', sector: 'Manufacturing', activity: 'Textiles', size: 'Medium', mine: false }; S.listFilter = null; return ['sub-list', null]; },
   'sub-refine-sheet': () => { S.refStep = 0; S.refDraft = S.refine ? [...S.refine] : []; return ['subsidies', 'subRefine']; },
   'sub-units': () => { S.subCounted = false; S.singleGst = false; S.statePick = S.subState || 'Gujarat'; return ['subsidies', 'subState']; },
@@ -888,14 +891,68 @@ const BEN = { // benefit tiles + sheets, Gujarat Textile Policy 2024 (copy from 
   energy: { icon: 'water', tone: 'success', tile: 'Energy & water saving', val: '75%', unit: 'of audit cost', title: 'Energy & water saving', lbl: 'Assistance up to', big: '75%', per: 'of energy or water audit cost', ratesTitle: 'Rates', rows: [['Audit', '75%', 'of cost, up to ₹50,000 an audit, once'], ['Equipment', '25%', 'of cost, up to ₹20 Lakh, once']] },
   tech: { icon: 'cpu', tone: 'warning', tile: 'Technology acquisition', val: '65%', unit: 'of technology cost', title: 'Technology acquisition', lbl: 'Assistance', big: '65%', per: 'of technology cost, up to ₹50 Lakh including royalty for the first 2 years', period: 'During the policy period' },
 };
-const DETAIL = { textile: { since: '2024', benefits: Object.keys(BEN), docs: [['Udyam registration certificate'], ['GST registration certificate'], ['Term loan sanction letter'], ['CA certificate of capital investment'], ['Proof of commercial production', 'Apply within 1 year of this date']] } };
+/* Aatmanirbhar Gujarat Scheme for assistance to MSMEs (Industries & Mines Department GR MIS-102022-1271(1)-I(Ch),
+   5 Oct 2022; operative till 4 Oct 2027). Gajendra's multi-component case (11 Dec): the GR is 15 numbered sub-schemes
+   plus an electricity duty exemption, each with its own rate, cap, deadline and approving office. No activity split;
+   rates vary by taluka category. Documents: the GR's general list (6.1) covers capital, interest and SGST; every
+   other benefit names its own proof, read from its conditions (to confirm with Gajendra). Copy from the GR (14 Dec). */
+const CAT3 = 'Category 3 & city areas';
+const AG_BEN = {
+  agCapital: { icon: 'settings', tone: 'info', tile: 'Capital subsidy', val: '10–25%', unit: 'of term loan', title: 'Capital investment subsidy', lbl: 'Assistance', big: '10–25%', per: 'of your term loan', kw: 'capital investment loan micro',
+    note: 'For micro units: plant and machinery up to ₹1 Crore. Your taluka’s category sets the rate.', ratesTitle: 'By taluka category',
+    rows: [['Category 1', '25%', 'up to ₹35 Lakh'], ['Category 2', '20%', 'up to ₹30 Lakh'], [CAT3, '10%', 'up to ₹10 Lakh']],
+    apply: 'Within 1 year of your first loan disbursement or commercial production', common: true },
+  agInterest: { icon: 'sale', tone: 'success', tile: 'Interest subsidy', val: '5–7%', unit: 'on term loan', title: 'Interest subsidy', lbl: 'Assistance', big: '5–7%', per: 'interest on your term loan', kw: 'interest loan bank',
+    note: 'You pay at least 2% interest yourself. Service units get the same rates on new machinery and equipment.', ratesTitle: 'Rates',
+    groups: [['By taluka category', [['Category 1', '7%', 'up to ₹35 Lakh a year, for 7 years'], ['Category 2', '6%', 'up to ₹30 Lakh a year, for 6 years'], [CAT3, '5%', 'up to ₹25 Lakh a year, for 5 years']]],
+      ['On top', [['Women, differently abled or startup founders', '+1%', ''], ['Founders under 35', '+1%', 'at loan sanction']]]],
+    apply: 'Within 1 year of your first loan disbursement or commercial production', common: true },
+  agSgst: { icon: 'bill-list', tone: 'warning', tile: 'SGST reimbursement', val: '80–100%', unit: 'of net SGST', title: 'Net SGST reimbursement', lbl: 'Assistance', big: '80–100%', per: 'of the net SGST you pay', kw: 'sgst gst tax',
+    note: 'Net SGST is the SGST you pay in cash after using your input tax credit, on goods you make.', period: '10 years from commercial production', ratesTitle: 'By taluka category',
+    rows: [['Category 1', '100%', 'up to 7.5% of eFCI a year'], ['Category 2', '90%', 'up to 6.5% of eFCI a year'], [CAT3, '80%', 'up to 5% of eFCI a year']],
+    apply: 'Eligibility certificate within 1 year of commercial production, then claim every 3 months', docs: [['CA certificate of SGST paid']], common: true },
+  agEpf: { icon: 'users-group-rounded', tone: 'highlight', tile: 'EPF reimbursement', val: '100%', unit: 'of employer’s EPF', title: 'EPF reimbursement', lbl: 'Assistance', big: '100%', per: 'of your EPF contribution for new employees, up to ₹1,800 per employee a month', kw: 'epf provident fund employees staff',
+    note: 'New employees are people who had no UAN before joining you.', period: '10 years from commercial production', apply: 'Claim every 3 months', docs: [['EPF payment receipts']] },
+  agCgtmse: { icon: 'shield-check', tone: 'info', tile: 'CGTMSE fee', val: '100%', unit: 'of annual fee', title: 'CGTMSE fee reimbursement', lbl: 'Assistance', big: '100%', per: 'of the annual guarantee fee on your collateral-free loan', kw: 'cgtmse guarantee collateral loan fee',
+    note: 'CGTMSE guarantees collateral-free loans up to ₹2 Crore. For micro and small manufacturing units.', period: '5 years', apply: 'Within 1 year of your first loan disbursement or commercial production', docs: [['CGTMSE guarantee fee receipt']] },
+  agRent: { icon: 'home-2', tone: 'success', tile: 'Rent assistance', val: '65%', unit: 'of rent', title: 'Rent assistance', lbl: 'Assistance', big: '65%', per: 'of the rent for your manufacturing shed, up to ₹1 Lakh a year', kw: 'rent shed lease',
+    note: 'For micro and small manufacturing units in a rented or leased shed.', period: '5 years', docs: [['Registered rent deed']] },
+  agPower: { icon: 'plug-circle', tone: 'warning', tile: 'Power connection', val: '35%', unit: 'of charges', title: 'Power connection charges', lbl: 'Assistance', big: '35%', per: 'of new connection or extra load charges, up to ₹5 Lakh', kw: 'power electricity connection load',
+    note: 'For units outside GIDC estates and approved industrial parks.', apply: 'Within 1 year of paying the power company', docs: [['Payment receipt from the power company']] },
+  agDuty: { icon: 'bolt', tone: 'warning', tile: 'Electricity duty', val: 'Exempt', unit: 'from the duty', title: 'Electricity duty exemption', lbl: 'Assistance', big: 'Exempt', per: 'from electricity duty, under the Gujarat Electricity Act', kw: 'electricity duty power' },
+  agErp: { icon: 'monitor', tone: 'info', tile: 'ERP software', val: '65%', unit: 'up to ₹1 Lakh', title: 'ERP assistance', lbl: 'Assistance', big: '65%', per: 'of ERP software, installation and service cost, up to ₹1 Lakh', kw: 'erp software accounting inventory',
+    note: 'Hardware isn’t counted. For cloud ERP, the subscription counts.', docs: [['ERP invoice and installation bill']] },
+  agQuality: { icon: 'medal-ribbon-star', tone: 'info', tile: 'Quality certification', val: '50%', unit: 'up to ₹10 Lakh', title: 'Quality certification', lbl: 'Assistance', big: '50%', per: 'of certification fee and testing equipment, up to ₹10 Lakh', kw: 'quality certification bis isi gmp hallmark',
+    note: 'BIS, ISI, WHO-GMP, Hallmark and similar. Renewals and certificates required by law aren’t covered.', apply: 'Within 1 year of getting the certificate', docs: [['Quality certificate'], ['Certification fee receipts']] },
+  agZed: { icon: 'verified-check', tone: 'success', tile: 'ZED certification', val: '50%', unit: 'up to ₹50,000', title: 'ZED certification', lbl: 'Assistance', big: '50%', per: 'of ZED certification charges after central support, up to ₹50,000', kw: 'zed zero defect certification', docs: [['ZED certificate']] },
+  agIct: { icon: 'cloud', tone: 'info', tile: 'ICT and cloud', val: '65%', unit: 'up to ₹5 Lakh', title: 'ICT assistance', lbl: 'Assistance', big: '65%', per: 'of networking and cloud computing hardware, up to ₹5 Lakh', kw: 'ict cloud network computer it', docs: [['ICT purchase invoices']] },
+  agTech: { icon: 'cpu', tone: 'warning', tile: 'Technology acquisition', val: '65%', unit: 'up to ₹50 Lakh', title: 'Technology acquisition', lbl: 'Assistance', big: '65%', per: 'of buying technology from a recognised institution, with 2 years of royalty, up to ₹50 Lakh', kw: 'technology licence royalty',
+    note: 'Plant and machinery aren’t covered.', apply: 'Get MSME Commissionerate approval within 1 year of signing the agreement', docs: [['Agreement with the technology provider']] },
+  agPatent: { icon: 'lightbulb', tone: 'highlight', tile: 'Patent registration', val: '75%', unit: 'up to ₹25 Lakh', title: 'Patent registration', lbl: 'Assistance', big: '75%', per: 'of patent costs, up to ₹25 Lakh', kw: 'patent ip invention',
+    note: 'Half is paid when the patent is published, the rest when it’s granted.', apply: 'Within 1 year of the patent’s publication', docs: [['Patent publication']] },
+  agEnergy: { icon: 'water', tone: 'success', tile: 'Energy & water saving', val: '75%', unit: 'of audit cost', title: 'Energy & water saving', lbl: 'Assistance', big: '75%', per: 'of an energy or water audit', kw: 'energy water audit saving', ratesTitle: 'Rates',
+    rows: [['Audit', '75%', 'of cost, up to ₹50,000 each, once'], ['Equipment', '25%', 'of cost, up to ₹20 Lakh, once']], note: 'Equipment support needs at least a 10% saving.', docs: [['Energy or water audit report']] },
+  agSme: { icon: 'graph-up', tone: 'highlight', tile: 'SME exchange listing', val: '25%', unit: 'up to ₹5 Lakh', title: 'SME exchange listing', lbl: 'Assistance', big: '25%', per: 'of the cost of raising equity on an SME exchange, up to ₹5 Lakh, once', kw: 'sme exchange ipo listing equity',
+    apply: 'Within 1 year of listing', docs: [['SME exchange listing proof']] },
+  agSick: { icon: 'heart-pulse', tone: 'highlight', tile: 'Sick unit rehabilitation', val: '50%', unit: 'up to ₹1 Lakh', title: 'Sick unit rehabilitation', lbl: 'Assistance', big: '50%', per: 'of preparing a rehabilitation report, up to ₹1 Lakh', kw: 'sick rehabilitation revival',
+    note: 'For units registered as sick by the MSME Commissioner.', docs: [['Draft rehabilitation scheme report']] },
+};
+Object.assign(BEN, AG_BEN);
+const DETAIL = { textile: { since: '2024', benefits: ['capital', 'interest', 'power', 'payroll', 'shg', 'quality', 'energy', 'tech'], docs: [['Udyam registration certificate'], ['GST registration certificate'], ['Term loan sanction letter'], ['CA certificate of capital investment'], ['Proof of commercial production', 'Apply within 1 year of this date']] },
+  agujarat: { since: '2022', until: '2027', noEst: true, // the estimate covers the textile policy for now
+    groups: [['Investment and running costs', ['agCapital', 'agInterest', 'agSgst', 'agEpf', 'agCgtmse', 'agRent', 'agPower', 'agDuty']],
+      ['Quality and technology', ['agErp', 'agQuality', 'agZed', 'agIct', 'agTech', 'agPatent', 'agEnergy']], ['Growth and recovery', ['agSme', 'agSick']]],
+    docsTitle: 'Common documents', docsLead: 'For the capital, interest and SGST benefits. The others list their own.',
+    docs: [['Udyam registration certificate'], ['Land or building documents', 'Non-agricultural permission and the purchase, lease or rent deed'], ['Consent to Establish from GPCB', 'If it applies to your unit'], ['Detailed project report'], ['Term loan sanction letter', 'If you have a term loan']] } };
+DETAIL.agujarat.benefits = DETAIL.agujarat.groups.flatMap(([, k]) => k);
+const LONG_LIST = 8; // past this, the page shows 4 and opens the full list in a sheet with search
 const COMMON_DOCS = [['Udyam registration certificate'], ['GST registration certificate']];
 const schemeById = (id) => [...CENTRAL, ...Object.values(STATES).flatMap((s) => s.schemes)].find((x) => x.id === id);
 const benTile = (k, i) => { const b = BEN[k]; return `<button type="button" class="btile" style="--i:${i}" data-act="sub-ben-open" data-id="${k}"><span class="btile__top"><span class="btile__ic btile__ic--${b.tone}">${icon(b.icon, 24)}</span>${icon('alt-arrow-right', 16)}</span><b>${b.tile}</b><span class="btile__fig"><span class="btile__val">${b.val}</span><span class="btile__unit">${b.unit}</span></span></button>`; };
 SCREENS['sub-detail'] = () => {
   const x = schemeById(S.schemeId) || schemeById('textile'); const d = DETAIL[x.id]; const more = S.benMore;
   const est = d && S.estRes && S.estRes.at === x.id ? S.estRes : null; // after an estimate it takes the CTA's place; the policy's ceiling stays the headline (Shreya, 12 Dec: up-to is p0)
-  const list = d ? d.benefits : []; const shown = more ? list : list.slice(0, 4);
+  const list = d ? d.benefits : []; const shown = more && list.length <= LONG_LIST ? list : list.slice(0, 4);
   const docs = d ? d.docs : COMMON_DOCS;
   return `
   <section class="screen sdet ${S.back ? 'is-back' : ''}">
@@ -907,18 +964,19 @@ SCREENS['sub-detail'] = () => {
         <button type="button" class="sdet__lbl" data-act="sub-upto">Assistance up to ${icon('info-circle', 16)}</button>
         <p class="sdet__fig">${crore(x.upto)}</p>
         ${est ? `<div class="sest"><button type="button" class="sest__main" data-act="sub-est-view"><span>Your estimate</span><b>${crore(est.total)}</b>${icon('alt-arrow-right', 16)}</button><button type="button" class="sest__mod" data-act="sub-calc">Modify</button></div>`
-          : d ? btn('Calculate estimate', 'sub-calc', { iconRight: 'alt-arrow-right' }) : ''}
+          : d && !d.noEst ? btn('Calculate estimate', 'sub-calc', { iconRight: 'alt-arrow-right' }) : ''}
       </div>
       ${d ? `<div class="section sdet__sec">
-        <div class="speriod"><span class="speriod__ic">${icon('calendar', 20)}</span><span class="speriod__txt"><span>Operating period</span><b>Since ${d.since}</b></span>${tag(['Ongoing scheme', 'success'])}</div>
+        <div class="speriod"><span class="speriod__ic">${icon('calendar', 20)}</span><span class="speriod__txt"><span>Operating period</span><b>${d.until ? `${d.since} – ${d.until}` : `Since ${d.since}`}</b></span>${tag(['Ongoing scheme', 'success'])}</div>
       </div>` : ''}
       ${d ? `<div class="section sdet__sec"><h2 class="sdet__h">Policy benefits <span class="sdet__n">${list.length}</span></h2>
         <div class="bgrid">${shown.map(benTile).join('')}</div>
-        ${list.length > 4 ? ui.button({ label: more ? 'Show fewer benefits' : `See ${list.length - 4} more benefits`, variant: 'secondary', size: 'md', iconRight: more ? 'alt-arrow-up' : 'alt-arrow-down', className: 'sdet__more', attrs: { 'data-act': 'sub-ben-more', 'aria-expanded': String(!!more) } }) : ''}</div>`
+        ${list.length > LONG_LIST ? ui.button({ label: `See all ${list.length} benefits`, variant: 'secondary', size: 'md', iconRight: 'alt-arrow-right', className: 'sdet__more', attrs: { 'data-act': 'sub-ben-all' } })
+          : list.length > 4 ? ui.button({ label: more ? 'Show fewer benefits' : `See ${list.length - 4} more benefits`, variant: 'secondary', size: 'md', iconRight: more ? 'alt-arrow-up' : 'alt-arrow-down', className: 'sdet__more', attrs: { 'data-act': 'sub-ben-more', 'aria-expanded': String(!!more) } }) : ''}</div>`
       : `<div class="section sdet__sec"><h2 class="sdet__h">Policy benefits</h2>
         <div class="snote"><span class="snote__ic">${icon('info-circle', 20)}</span><p><b>Benefit details aren’t published by the department yet.</b> An expert can confirm what applies to your unit.</p></div></div>`}
-      <div class="section sdet__sec"><h2 class="sdet__h">Documents you’ll need <span class="sdet__n">${docs.length}</span></h2>
-        <ul class="sdocs">${docs.map(([n, s]) => `<li><span class="sdocs__ic">${icon('document-text', 12)}</span><span class="sdocs__txt"><b>${n}</b>${s ? `<span>${s}</span>` : ''}</span></li>`).join('')}</ul></div>
+      <div class="section sdet__sec"><h2 class="sdet__h">${d && d.docsTitle || 'Documents you’ll need'} <span class="sdet__n">${docs.length}</span></h2>
+        ${d && d.docsLead ? `<p class="sdet__lead">${d.docsLead}</p>` : ''}<ul class="sdocs">${docs.map(([n, s]) => `<li><span class="sdocs__ic">${icon('document-text', 12)}</span><span class="sdocs__txt"><b>${n}</b>${s ? `<span>${s}</span>` : ''}</span></li>`).join('')}</ul></div>
       <div class="section sdet__sec sdet__links"><h2 class="sdet__h">Official links</h2>
         <div class="slinks">${[['global', 'Policy website', 'Read the full policy'], ['document-add', 'Application portal', `Apply online on the ${x.gov.startsWith('State') ? 'state' : 'government'} portal`]].map(([ic, t, s]) => `<button type="button" class="slink" data-act="sub-link" data-id="${t}"><span class="slink__top"><span class="slink__ic">${icon(ic, 24)}</span>${icon('arrow-right-up', 20)}</span><span class="slink__txt"><b>${t}</b><span>${s}</span></span></button>`).join('')}</div></div>
       <p class="sdet__disc">Estimates are indicative. The final amount depends on policy terms and department procedures.</p>
@@ -934,13 +992,32 @@ SHEETS.subBenefit = () => { const b = BEN[S.benId] || BEN.capital; const act = b
   const rates = b.acts ? `<div class="chiprow" role="group" aria-label="Activity">${Object.keys(b.acts).map((a) => ui.chip({ label: a, selected: a === act, attrs: { 'data-act': 'sub-ben-act', 'data-id': a, 'data-static': '' } })).join('')}</div><p class="bsheet__desc">${b.acts[act][0]}</p><div class="rtable">${b.acts[act][1].map(rate).join('')}</div>`
     : b.groups ? `<div class="rtable">${b.groups.map(([g, rows]) => `<p class="rtable__grp">${g}</p>${rows.map(rate).join('')}`).join('')}</div>`
     : b.rows ? `<div class="rtable">${b.rows.map(rate).join('')}</div>` : '';
-  return `<div class="sheet__grab"></div><div class="sheet__head"><h2 class="sheet__title sheet__title--sm">${b.title}</h2>${ui.iconButton({ name: 'close', label: 'Close', attrs: { 'data-act': 'close-sheet' } })}</div>
+  const fromAll = S.benFrom === 'all';
+  return `<div class="sheet__grab"></div><div class="sheet__head">${fromAll ? ui.iconButton({ name: 'alt-arrow-left', label: 'All benefits', className: 'esh__back', attrs: { 'data-act': 'ben-all-back' } }) : ''}<h2 class="sheet__title sheet__title--sm ${fromAll ? 'esh__title' : ''}">${b.title}</h2>${ui.iconButton({ name: 'close', label: 'Close', attrs: { 'data-act': 'close-sheet' } })}</div>
   <div class="bhero"><span class="bhero__ic bhero__ic--${b.tone}">${icon(b.icon, 22)}</span><span class="bhero__txt"><span>${b.lbl}</span><b>${b.big}</b><small>${b.per}</small></span></div>
   ${b.note ? `<p class="bsheet__note">${icon('info-circle', 16)}<span>${b.note}</span></p>` : ''}
   ${b.period ? `<div class="bperiod"><span class="bperiod__ic">${icon('calendar', 18)}</span><span><span>Period</span><b>${b.period}</b></span></div>` : ''}
   ${rates ? `<h3 class="bsheet__h">${b.ratesTitle}</h3>${rates}` : ''}
+  ${b.apply ? `<div class="bperiod"><span class="bperiod__ic">${icon('clock-circle', 18)}</span><span><span>Apply</span><b>${b.apply}</b></span></div>` : ''}
+  ${b.docs || b.common ? `<h3 class="bsheet__h">Documents for this</h3>${b.docs ? `<ul class="sdocs">${b.docs.map(([n]) => `<li><span class="sdocs__ic">${icon('document-text', 12)}</span><span class="sdocs__txt"><b>${n}</b></span></li>`).join('')}</ul>` : ''}${b.common ? `<p class="bsheet__plus">${b.docs ? 'Plus the' : 'The'} common documents on the scheme page</p>` : ''}` : ''}
   <div class="sheet__dock">${btn('Talk to an expert', 'help', { iconLeft: 'headphones-round' })}
   <p class="sheet__foot">Estimates are indicative. The final amount depends on policy terms and department procedures.</p></div>`; };
+/* All benefits (14 Dec, for schemes past 8 benefits; Aatmanirbhar has 17): full height, a search field, the scheme's
+   own groups, hairline rows with the benefit colour code. Typing filters in place (focus stays); a group hides when
+   nothing in it matches. A row opens its benefit sheet, whose back arrow returns here with the search kept. */
+SHEETS.subBenAll = () => { const x = schemeById(S.schemeId) || schemeById('textile'); const d = DETAIL[x.id]; const q = (S.benQ || '').toLowerCase();
+  const hit = (k) => !q || `${BEN[k].tile} ${BEN[k].title} ${BEN[k].kw || ''}`.toLowerCase().includes(q);
+  const row = (k) => { const b = BEN[k]; return `<button type="button" class="brow" data-act="sub-ben-open" data-id="${k}" data-name="${`${b.tile} ${b.title} ${b.kw || ''}`.toLowerCase()}" ${hit(k) ? '' : 'hidden'}><span class="erow__ic btile__ic--${b.tone}">${icon(b.icon, 22)}</span><span class="erow__txt"><b>${b.tile}</b><span>${b.val} ${b.unit}</span></span>${icon('alt-arrow-right', 18)}</button>`; };
+  const groups = d.groups || [['', d.benefits]];
+  const none = !groups.some(([, ks]) => ks.some(hit));
+  return `<div class="sheet__grab" data-drag></div><div class="sheet__head"><h2 class="sheet__title sheet__title--sm">Policy benefits <span class="sdet__n">${d.benefits.length}</span></h2>${ui.iconButton({ name: 'close', label: 'Close', attrs: { 'data-act': 'close-sheet' } })}</div>
+  <label class="csearch bsearch">${icon('magnifer', 20)}<input type="search" placeholder="Search benefits" aria-label="Search benefits" autocomplete="off" data-ben-q value="${S.benQ || ''}"></label>
+  <div class="ball">${groups.map(([g, ks]) => `<section class="ball__grp" ${ks.some(hit) ? '' : 'hidden'}>${g ? `<h3 class="ball__h">${g}</h3>` : ''}${ks.map(row).join('')}</section>`).join('')}
+    <p class="lrows__empty" data-none ${none ? '' : 'hidden'}>No benefit matches that. Try a word like rent, loan or patent.</p></div>`; };
+app.addEventListener('input', (e) => { // benefit search filters in place, so typing never loses focus
+  if (!e.target.matches('[data-ben-q]')) return; S.benQ = e.target.value; const q = S.benQ.trim().toLowerCase(); const list = app.querySelector('.ball'); let n = 0;
+  list.querySelectorAll('.ball__grp').forEach((g) => { let m = 0; g.querySelectorAll('.brow').forEach((r) => { const on = !q || r.dataset.name.includes(q); r.hidden = !on; m += on; }); g.hidden = !m; n += m; });
+  list.querySelector('[data-none]').hidden = n > 0; });
 /* "Assistance up to", explained in one place: the scheme's ceiling, not your estimate */
 SHEETS.subUpto = () => `<div class="sheet__grab"></div><div class="sheet__head"><h2 class="sheet__title sheet__title--sm">Assistance up to</h2>${ui.iconButton({ name: 'close', label: 'Close', attrs: { 'data-act': 'close-sheet' } })}</div>
   <p class="sheet__lead">The most this scheme can give a unit, across all its benefits. What you get depends on your investment, your unit’s location and the department’s approval.</p>`; // explains the term only; no CTA (14 Dec: "No need for CTA"; Calculate estimate sits under the figure)
@@ -1138,7 +1215,7 @@ SHEETS.subCrit = () => { const k = S.critKey; const c = CRIT[k]; const src = S.c
   else body = `<div class="pick" role="radiogroup" aria-label="${c.q}">${c.opts.map(([v, sub]) => row(v, sub)).join('')}</div>`;
   return `<div class="sheet__grab"></div><div class="sheet__head"><h2 class="sheet__title sheet__title--sm">${c.q}</h2>${ui.iconButton({ name: 'close', label: 'Close', attrs: { 'data-act': S.critFor === 'list' ? 'close-sheet' : 'crit-back' } })}</div>${body}`; };
 app.addEventListener('input', (e) => { // state search filters rows in place, so typing never loses focus
-  if (!e.target.closest('.csearch')) return; const q = e.target.value.trim().toLowerCase(); const list = app.querySelector('.pick--tall'); let n = 0;
+  if (!e.target.closest('.csearch') || e.target.matches('[data-ben-q]')) return; const q = e.target.value.trim().toLowerCase(); const list = app.querySelector('.pick--tall'); let n = 0;
   list.querySelectorAll('.pick__row').forEach((r) => { const on = !q || r.dataset.name.includes(q); r.hidden = !on; n += on; });
   list.querySelectorAll('[data-grp]').forEach((g) => { g.hidden = !!q; }); list.querySelector('[data-none]').hidden = n > 0; });
 
@@ -1517,6 +1594,7 @@ function subAfter() {
 function currentJump() {
   if (S.route === 'offers') return S.sheet === 'amount' ? 'amount' : S.need ? 'your-amount' : 'offers';
   if (S.route === 'sub-list') return S.listFor && !S.listFor.mine ? 'sub-list-new' : 'sub-list';
+  if (S.route === 'sub-detail' && S.schemeId === 'agujarat') return S.sheet === 'subBenAll' ? 'sub-ben-all' : S.sheet === 'subBenefit' ? 'sub-ben-ag' : 'sub-detail-ag';
   if (S.route === 'sub-detail') return S.sheet === 'subBenefit' ? 'sub-benefit-sheet' : S.sheet === 'subEst' ? (S.estStep ? 'sub-est-details' : 'sub-est-sheet') : S.schemeId && S.schemeId !== 'textile' ? 'sub-detail-other' : S.estRes ? 'sub-detail-est' : 'sub-detail';
   if (S.route === 'subsidies') return S.sheet === 'subRefine' ? 'sub-refine-sheet' : S.sheet === 'subState' ? 'sub-units' : S.sheet === 'subExplore' ? 'sub-explore-sheet' : S.singleGst ? 'sub-single' : 'subsidies';
   if (S.route === 'citi') return { kfs: 'kfs', verifying: 'verifying', sanctioned: 'sanctioned', disbursing: 'disbursal', disbursed: 'disbursal' }[S.citi] || 'track';
@@ -1731,7 +1809,9 @@ app.addEventListener('click', (e) => {
     // Hero art (layers from Playground 7, 337:29599): a tap bounces the cash and clinks the coins, then the float resumes.
     case 'sub-art': if (reduced) break; el.classList.remove('is-tap'); void el.offsetWidth; el.classList.add('is-tap');
       el.querySelector('.sart__coins')?.addEventListener('animationend', () => { el.classList.add('is-rest'); el.classList.remove('is-tap'); }, { once: true }); break;
-    case 'sub-ben-open': S.benId = id; S.benAct = null; openSheet('subBenefit'); break;
+    case 'sub-ben-open': S.benId = id; S.benAct = null; if (S.sheet === 'subBenAll') { S.benFrom = 'all'; S.swap = true; S.sheet = 'subBenefit'; S.sheetFull = false; render(false); } else { S.benFrom = null; openSheet('subBenefit'); } break;
+    case 'sub-ben-all': S.benQ = ''; S.benFrom = null; S.sheet = 'subBenAll'; S.sheetFull = true; render(false); break;
+    case 'ben-all-back': S.swap = true; S.sheet = 'subBenAll'; S.sheetFull = true; render(false); break;
     case 'sub-ben-act': S.benAct = id; render(false); break;
     case 'sub-upto': openSheet('subUpto'); break;
     case 'sub-calc': S.estDraft = estCopy(S.est || estDefault()); S.estStep = 0; openSheet('subEst'); break;
