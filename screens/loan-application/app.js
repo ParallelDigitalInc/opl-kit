@@ -1444,7 +1444,7 @@ const CMR = { rank: 2, word: 'Excellent', updated: '25 Sep 2026', angle: 31.8 };
    the old desktop prototype (476:200254), moved here so mobile and desktop share one component. Ten ranks × two bars
    (img/desktop/cmr-bars.svg, inlined so each bar animates) sweep in, the needle springs from rank 1 to the rank, the
    figure and its tag rise in; hovering the settled gauge keeps the rank lit and steps the rest back. */
-let CMR_BARS = ''; fetch('img/desktop/cmr-bars.svg').then((r) => r.text()).then((t) => { CMR_BARS = t; if (S.sheet === 'cmr') render(false); });
+let CMR_BARS = ''; fetch('img/desktop/cmr-bars.svg').then((r) => r.text()).then((t) => { CMR_BARS = t; if (S.sheet === 'cmr' || app.querySelector('.cgauge [data-cmr-bars]:empty')) render(false); }); // any gauge on screen waiting for its bars
 const CMR_POINTER = '<svg viewBox="0 0 8 11" width="8" height="11" aria-hidden="true"><path d="M4 0L8 11H0Z" fill="currentColor"/></svg>'; // narrow, so it points at the rank
 const cmrGauge = (seen) => `<div class="cgauge ${seen ? 'is-in is-settled' : ''}" style="--rank-angle:${CMR.angle}deg" role="img" aria-label="CIBIL MSME Rank ${CMR.rank} on a scale of 1 (lowest risk) to 10. ${CMR.word}.">
     <div class="cgauge__bars" data-cmr-bars aria-hidden="true"></div>

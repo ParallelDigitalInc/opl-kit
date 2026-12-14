@@ -164,36 +164,18 @@ function hero() {
 // CIBIL MSME Rank: the old desktop prototype's gauge (476:200254), kept with its microinteraction (Shreya, 12 Dec).
 // Ten ranks × two bars sweep in, the needle springs from rank 1 to the rank, then the figure and label rise in.
 // Hover on the settled gauge keeps the business's rank lit and steps the rest of the scale back.
-const CMR = { rank: 2, angle: 31.8, label: 'Excellent' }; // needle as drawn in 476:200302, degrees up from rank 1
-let barsSvg = ''; // cmr-bars.svg, inlined so each bar can animate
-fetch('img/desktop/cmr-bars.svg').then((r) => r.text()).then((t) => { barsSvg = t; if (ctx && OVERVIEW.includes(ctx.S.route)) ctx.render(false); });
-// A narrow pointer: the old equilateral one read as ▼ at rank 2 (31.8°), so it didn't point at the rank.
-const POINTER = '<svg viewBox="0 0 8 11" width="8" height="11" aria-hidden="true"><path d="M4 0L8 11H0Z" fill="currentColor"/></svg>';
+// The rank gauge is shared with mobile (app.js cmrGauge / mountCmrGauge, 14 Dec: Shreya, "same gauge component from
+// desktop. Why're you re-inventing"): one markup, one sweep, on the Overview card, My loans and the CMR sheet or drawer.
 const cmr = () => {
   const seen = ctx.S.dskGauge; // the sweep plays once per visit to Overview; re-renders show it settled
   return `<section class="dsk-cmr" aria-labelledby="dsk-cmr-t">
     <header class="dsk-cmr__head"><h2 class="dsk-cmr__title" id="dsk-cmr-t">CIBIL MSME Rank<button type="button" class="dsk-info" data-act="home-cmr" aria-label="CIBIL MSME Rank details">${ic('info-circle')}</button></h2><p class="dsk-cmr__date">Updated 25 Sep 2026</p></header>
-    <div class="dsk-cmr__body">${loading() ? ctx.sk('180px', 118) : `<div class="dsk-gauge ${seen ? 'is-in is-settled' : ''}" data-act="home-cmr" data-rank="${CMR.rank}" style="--rank-angle:${CMR.angle}deg" role="img" aria-label="CIBIL MSME Rank ${CMR.rank} on a scale of 1 (lowest risk) to 10. ${CMR.label}.">
-        <div class="dsk-gauge__bars" data-cmr-bars aria-hidden="true"></div>
-        <span class="dsk-gauge__min" aria-hidden="true">01</span><span class="dsk-gauge__max" aria-hidden="true">10</span>
-        <span class="dsk-gauge__needle" aria-hidden="true"><span class="dsk-gauge__tri">${POINTER}</span></span>
-        <div class="dsk-gauge__read" aria-hidden="true"><p class="dsk-gauge__rank">${CMR.rank}</p>${ctx.tag([CMR.label, 'success'])}</div>
-      </div>`}</div>
+    <div class="dsk-cmr__body">${loading() ? ctx.sk('180px', 118) : ctx.cmrGauge(seen).replace('class="cgauge ', 'data-act="home-cmr" class="cgauge ')}</div>
     ${mitraRow('How can I improve my CIBIL MSME Rank?')}
   </section>`;
 };
-function mountGauge() {
-  const g = ctx.app.querySelector('.dsk-gauge'); const host = g?.querySelector('[data-cmr-bars]');
-  if (!g || !host || !barsSvg) return;
-  host.innerHTML = barsSvg;
-  host.querySelectorAll('path').forEach((p, i) => { if (Math.floor(i / 2) + 1 === CMR.rank) p.classList.add('is-rank'); p.style.setProperty('--i', i); });
-  if (ctx.S.dskGauge) return;
-  ctx.S.dskGauge = true;
-  if (matchMedia('(prefers-reduced-motion: reduce)').matches) { g.classList.add('is-in', 'is-settled'); return; }
-  requestAnimationFrame(() => requestAnimationFrame(() => {
-    g.classList.add('is-in');
-    setTimeout(() => g.classList.add('is-settled'), 20 * 34 + 600);
-  }));
+function mountGauge() { // the card's own once-per-visit sweep (S.dskGauge); called by after() on Overview and My loans
+  ctx.mountCmrGauge(ctx.app.querySelector('.dsk-cmr'), () => ctx.S.dskGauge, () => { ctx.S.dskGauge = true; });
 }
 
 function popover(kind) {
