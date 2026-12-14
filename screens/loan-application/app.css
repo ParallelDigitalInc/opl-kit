@@ -1384,9 +1384,9 @@ img.logo { background: var(--colorScheme-surface); outline: 1px solid var(--colo
 @media (prefers-reduced-motion: reduce) { .emi-row__txt, .emi-day, .emi-date { transition: none; } }
 
 /* ---------------- My loans, mobile (14 Dec) ---------------- */
-.mine-facts { padding: var(--spacing-s4) var(--spacing-s4) var(--spacing-s4); }
-.mine-facts .fig { font: var(--textTheme-titleLarge); font-weight: 300; font-variant-numeric: tabular-nums; }
-.mine-facts .figgrid { grid-template-columns: auto 1fr; column-gap: var(--spacing-s32); } /* Overdue, Next EMI (critique, 14 Dec: the rest live in EMIs and Limits) */
+.mine-next { margin-top: var(--spacing-s4); font: var(--textTheme-bodyMedium); font-weight: 400; color: var(--colorScheme-onSurfaceVariant); font-variant-numeric: tabular-nums; }
+.mine-next b { font-weight: 500; color: var(--colorScheme-onSurface); }
+.mine .lov-hero + .section { margin-top: var(--spacing-s24); }
 .mine-remind { gap: var(--spacing-s16); padding: var(--spacing-s20); }
 .mine-remind__top { display: flex; align-items: flex-start; gap: var(--spacing-s12); }
 .mine-remind__txt { display: flex; flex-direction: column; gap: var(--spacing-s4); }

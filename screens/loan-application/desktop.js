@@ -311,7 +311,7 @@ const mineHero = () => `<section class="dsk-hero dsk-mine-hero" aria-labelledby=
 const mineRemind = () => { const n = ctx.PORT.LOANS.filter((l) => l.day).length;
   return ctx.S.emi ? '' : `<section class="dsk-card dsk-mine-remind" aria-labelledby="dsk-remind-t">
     <span class="dsk-mine-remind__i" aria-hidden="true">${ic('bell', 20)}</span>
-    <div class="dsk-mine-remind__txt"><h2 class="dsk-card__title" id="dsk-remind-t">Get a reminder before each EMI</h2><p>We have the due dates for your ${n - 1} EMIs and your card bill. Check them once and we’ll message you before each one.</p></div>
+    <div class="dsk-mine-remind__txt"><h2 class="dsk-card__title" id="dsk-remind-t">Get a reminder before each EMI</h2><p>We have the dates for your ${n - 1} EMIs and card bill. Check them and we’ll remind you before each one.</p></div>
     ${ctx.ui.button({ label: 'Check dates', variant: 'primary', size: 'md', attrs: { 'data-act': 'emi-open' } })}
   </section>`; };
 // All loans: the debt donut and its pick (shared with mobile's Debt profile: a click on a sector or a row picks that

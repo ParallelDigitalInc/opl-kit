@@ -1648,11 +1648,13 @@ SCREENS.loans = () => {
    chip, the four facts, the reminder card until the dates are checked, all loans (the same Debt profile card as
    Overview, so the two never disagree), EMIs and limits; the CMR chip opens the CMR sheet. My loans is the fourth tab of the
    Loans nav. No account or application numbers (confidential, 14 Dec). */
-const mineRemindM = () => `<div class="section"><div class="ccard mine-remind"><div class="mine-remind__top">${itile('bell')}<div class="mine-remind__txt"><h2 class="ccard__title">Get a reminder before each EMI</h2><p>We have the due dates for your ${PORT.emis.length} EMIs and your card bill. Check them once and we’ll message you before each one.</p></div></div>${btn('Check dates', 'emi-open', { variant: 'secondary', block: true })}</div></div>`;
+const mineRemindM = () => `<div class="section"><div class="ccard mine-remind"><div class="mine-remind__top">${itile('bell')}<div class="mine-remind__txt"><h2 class="ccard__title">Get a reminder before each EMI</h2><p>We have the dates for your ${PORT.emis.length} EMIs and card bill. Check them and we’ll remind you before each one.</p></div></div>${btn('Check dates', 'emi-open', { variant: 'secondary', block: true })}</div></div>`;
 const bellM = (l) => { const e = S.emi; if (!e || !e.on.has(l.id)) return ''; const d = e.day[l.id] - e.lead; return `<span class="mine-bell">${icon('bell', 16)}<span>Reminder ${d > 0 ? `on the ${ord(d)}` : `${e.lead} days before`}</span></span>`; };
 SCREENS.mine = () => {
   const P = PORT; const loading = S.ui === 'loading'; const next = P.next(); const e = S.emi;
-  const facts = [['Overdue', '₹0'], ['Next EMI', `${dueOn(P.dayOf(next))} · ${inr(next.emi)}`]];
+  // Shreya, 14 Dec (on the facts card, twice: "umm", "still the same"): no third box under the hero. What's next sits
+  // under the amount as one line; "nothing overdue" rides along instead of a ₹0 figure.
+  const due = dueOn(P.dayOf(next)); const nextLine = `Next EMI <b>${inr(next.emi)}</b> ${due === 'Today' ? 'today' : `on ${due}`} · Nothing overdue`;
   const emis = [...P.emis].sort((a, b) => P.untilDue(a) - P.untilDue(b)).map((l) => { const day = P.dayOf(l); const due = dueOn(day); const today = due === 'Today'; const [dd, mm] = today ? [day, 'Dec'] : due.split(' ');
     return `<li class="mine-row"><span class="mine-date ${today ? 'is-due' : ''}" aria-hidden="true"><b>${dd}</b><span>${mm}</span></span>
       <div class="mine-row__txt"><b>${l.name}</b><span class="mine-prog"><span class="mine-prog__bar" aria-hidden="true"><i style="width:${(l.paid / l.of) * 100}%"></i></span>${l.paid} of ${l.of} paid</span></div>
@@ -1664,9 +1666,9 @@ SCREENS.mine = () => {
       <div class="lov-hero">
         <p class="lov-hero__lbl">You owe today</p>
         <p class="lov-hero__fig">${loading ? sk('160px', 36) : lakhL(P.owed)}</p>
+        <p class="mine-next">${loading ? sk('200px', 14) : nextLine}</p>
         ${cmrChip(2, 'Excellent')}
       </div>
-      <div class="section"><div class="ccard mine-facts"><div class="figgrid">${facts.map(([l, v]) => `<div><p class="lbl">${l}</p><p class="fig">${loading ? sk('72px', 20) : v}</p></div>`).join('')}</div></div></div>
       ${e ? '' : mineRemindM()}
       <div class="section lov-sec"><h2 class="section__title">All loans</h2>${borrowCard()}</div>
       <div class="section lov-sec" id="mine-emis"><div class="sub-key__head"><h2 class="section__title">EMIs</h2><span class="mine-pill">${inr(P.emi)} / month</span></div>
