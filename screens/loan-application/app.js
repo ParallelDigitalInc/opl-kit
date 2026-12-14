@@ -1472,34 +1472,37 @@ const CMR_TONE = { good: ['Good', 'good'], look: ['Needs a look', 'look'] };
    and even AI insight showing up with a nice delight"): the old sheet's flip cards and "Biggest lift", in the new VD.
    Per card: its icon, how much lenders weigh it, and what to count up (the number in the value). Keyed by the shared
    labels, so CMR_FACTORS keeps its shape for My loans. */
+// Every factor has its own meter against its healthy line, as health apps show contributors (Oura, Bevel; Shreya, 14 Dec:
+// "health apps and all do a good job… one more push"). meter: [fill %, healthy line %] or a count of segments.
 const CMR_CARD = {
-  'Paid on time': { icon: 'calendar', impact: 'High impact' },
-  'Cash credit use': { icon: 'wallet-money', impact: 'High impact', meter: true }, // in use now, the healthy line
-  'Credit card use': { icon: 'card', impact: 'Medium impact' },
-  'Credit mix': { icon: 'pie-chart', impact: 'Low impact' },
+  'Paid on time': { icon: 'calendar', impact: 'High impact', meter: () => [96, 100] }, // 23 of 24
+  'Cash credit use': { icon: 'wallet-money', impact: 'High impact', meter: () => [CMR_LIFT.from, CMR_LIFT.to] },
+  'Credit card use': { icon: 'card', impact: 'Medium impact', meter: () => [24, 30] },
+  'Credit mix': { icon: 'pie-chart', impact: 'Low impact', segs: [3, 3] }, // term loans, a credit line, a card
 };
 // The insight: the one move that lifts the rank most. Cash credit ₹14.70 L drawn (BORROW) of a ₹27 L limit = 54%.
 // The insight, from the shared loan figures (Loan session's LOANS: cash credit ₹13.50 L drawn of ₹25 L). Until LOANS is on
 // main the same figures stand in, so the sheet reads the same either way.
 const CMR_CC = (typeof LOANS !== 'undefined' && LOANS.find((l) => l.id === 'cc')) || { owed: 13.5e5, limit: 25e5 };
 const CMR_LIFT = (() => { const from = Math.round((CMR_CC.owed / CMR_CC.limit) * 100); const to = 30; const pay = CMR_CC.owed - (to / 100) * CMR_CC.limit;
-  return { title: `Bring cash credit use under ${to}%`, body: `Pay ${lakhL(pay)} of the ${lakhL(CMR_CC.owed)} you’ve drawn. Use falls from ${from}% to ${to}% of your ${lakhL(CMR_CC.limit).replace('.00 L', ' L')} limit.`, from, to }; })();
-const cmrCard = ([l, v, t, n], i) => { const c = CMR_CARD[l] || {}; const [w, tone] = CMR_TONE[t]; const m = /^(\d+)(.*)$/.exec(v);
+  return { title: `Bring cash credit use under ${to}%`, short: `Pay ${lakhL(pay)} of the ${lakhL(CMR_CC.owed)} drawn on your ${lakhL(CMR_CC.limit).replace('.00 L', ' L')} limit.`, body: `Pay ${lakhL(pay)} of the ${lakhL(CMR_CC.owed)} you’ve drawn. Use falls from ${from}% to ${to}% of your ${lakhL(CMR_CC.limit).replace('.00 L', ' L')} limit.`, from, to }; })();
+const cmrCard = ([l, v, t, n], i) => { const c = CMR_CARD[l] || {}; const [w, tone] = CMR_TONE[t]; const m = /^(\d+)(.*)$/.exec(v); const mt = c.meter && c.meter();
   return `<li class="cfc cfc--${tone}" style="--i:${i}"><button type="button" class="cfc__tile" data-act="cmr-flip" aria-pressed="false" aria-label="${l}: ${v}, ${w}, ${c.impact}. Flip to see why">
     <span class="cfc__card">
-      <span class="cfc__face cfc__front"><span class="cfc__top">${itile(c.icon || 'info-circle', t === 'look' ? 'warn' : '')}${icon('info-circle', 16)}</span>
-        <span class="cfc__fig"><b ${m ? `data-to="${m[1]}" data-suf="${m[2]}"` : ''}>${v}</b><i class="cfc__dot" aria-hidden="true"></i></span>
+      <span class="cfc__face cfc__front"><span class="cfc__top">${itile(c.icon || 'info-circle', t === 'look' ? 'warn' : '')}<span class="cfc__st"><i class="cfc__dot" aria-hidden="true"></i>${w}</span></span>
+        <span class="cfc__fig"><b ${m ? `data-to="${m[1]}" data-suf="${m[2]}"` : ''}>${v}</b></span>
         <span class="cfc__cap">${l}</span>
-        ${c.meter ? `<span class="cfc__meter" style="--now:${CMR_LIFT.from}%;--goal:${CMR_LIFT.to}%" aria-hidden="true"><i></i></span>` : ''}
-        <span class="cfc__foot"><span>${c.impact}</span><b>${w}</b></span></span>
+        ${mt ? `<span class="cfc__meter" style="--now:${mt[0]}%;--goal:${mt[1]}%" aria-hidden="true">${mt[1] < 100 ? '<i></i>' : ''}</span>`
+          : c.segs ? `<span class="cfc__segs" aria-hidden="true">${Array.from({ length: c.segs[1] }, (_, k) => `<i class="${k < c.segs[0] ? 'is-on' : ''}"></i>`).join('')}</span>` : ''}
+        <span class="cfc__foot"><span>${c.impact}</span>${icon('refresh', 14)}</span></span>
       <span class="cfc__face cfc__back" aria-hidden="true"><span class="cfc__top"><span class="cfc__imp">${c.impact}</span>${icon('refresh', 16)}</span><span class="cfc__why">${n}</span></span>
     </span></button></li>`; };
 const cmrLift = () => `<article class="cins ${S.cmrLift ? 'is-on is-done' : ''}" style="--from:${CMR_LIFT.from}%;--to:${CMR_LIFT.to}%">
-    <div class="cins__top"><img class="cins__mark" src="../../assets/img/ai-mitra.svg" width="20" height="20" alt=""><span class="cins__tag">AI insight · Biggest lift</span></div>
-    <h4 class="cins__title">${CMR_LIFT.title}</h4><p class="cins__body">${CMR_LIFT.body}</p>
+    <p class="cins__top"><img class="cins__mark" src="../../assets/img/ai-mitra.svg" width="18" height="18" alt="">AI insight</p>
+    <h4 class="cins__title">${CMR_LIFT.title}</h4><p class="cins__body">${CMR_LIFT.short}</p>
     <div class="cins__shift" aria-hidden="true"><div class="cins__track"><span class="cins__fill"></span><span class="cins__mark30"></span></div>
-      <div class="cins__nums"><span class="cins__num"><span data-cmr-shift>${S.cmrLift ? CMR_LIFT.to : CMR_LIFT.from}%</span> in use</span><span class="cins__goal">down from ${CMR_LIFT.from}%</span></div></div>
-    <button type="button" class="cins__link" data-act="mitra">Ask AI Mitra how ${icon('arrow-right', 16)}</button></article>`;
+      <div class="cins__nums"><span class="cins__num"><span data-cmr-shift>${S.cmrLift ? CMR_LIFT.to : CMR_LIFT.from}%</span> in use</span><span class="cins__goal">was ${CMR_LIFT.from}%</span></div></div>
+    <button type="button" class="cins__link" data-act="mitra">Ask AI Mitra how ${icon('arrow-right', 14)}</button></article>`;
 // Figures count up once per opening (fresh); the insight plays once, when it's mostly on screen. A re-render (the gauge's
 // bars arriving, a flip elsewhere) keeps what has played (S.cmrLift) and watches the card that's now on screen.
 const cmrCount = (el, from, to, suf, dur) => { const t0 = performance.now(); const step = (t) => { const p = Math.min(1, (t - t0) / dur); el.textContent = `${Math.round(from + (to - from) * (1 - (1 - p) ** 3))}${suf}`; if (p < 1 && el.isConnected) requestAnimationFrame(step); }; requestAnimationFrame(step); };
