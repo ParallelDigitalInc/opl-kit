@@ -1002,7 +1002,7 @@ SHEETS.subBenefit = () => { const b = BEN[S.benId] || BEN.capital; const act = b
   <div class="bhero"><span class="bhero__ic bhero__ic--${b.tone}">${icon(b.icon, 22)}</span><span class="bhero__txt"><span>${b.lbl}</span><b>${b.big}</b><small>${b.per}</small>${b.cap ? `<small class="bhero__cap">${b.cap}</small>` : ''}</span></div>
   ${b.period || b.note ? `<ul class="bfacts">${b.period ? `<li>${icon('calendar', 16)}<span>For ${b.period}</span></li>` : ''}${b.note ? `<li>${icon('info-circle', 16)}<span>${b.note}</span></li>` : ''}</ul>` : ''}
   ${rates ? `<h3 class="bsheet__h">${b.ratesTitle}</h3>${rates}` : ''}
-  ${b.apply || b.docs || b.common ? `<h3 class="bsheet__h">How to apply</h3>${b.apply ? `<p class="bsheet__lead">${b.apply}</p>` : ''}${b.docs ? `<ul class="sdocs">${b.docs.map(([n]) => `<li><span class="sdocs__ic">${icon('document-text', 12)}</span><span class="sdocs__txt"><b>${n}</b></span></li>`).join('')}</ul>` : ''}${b.common ? `<p class="bsheet__plus">${b.docs ? 'Plus the' : 'Uses the'} common documents on the scheme page.</p>` : ''}` : ''}
+  ${b.docs ? `<h3 class="bsheet__h">Documents for this</h3>${b.docs ? `<ul class="sdocs">${b.docs.map(([n]) => `<li><span class="sdocs__ic">${icon('document-text', 12)}</span><span class="sdocs__txt"><b>${n}</b></span></li>`).join('')}</ul>` : ''}` : ''}
   <div class="sheet__dock">${btn('Talk to an expert', 'help', { iconLeft: 'headphones-round' })}
   <p class="sheet__foot">Estimates are indicative. The final amount depends on policy terms and department procedures.</p></div>`; };
 /* All benefits (14 Dec, for schemes past 8 benefits; Aatmanirbhar has 17): full height, a search field, the scheme's
