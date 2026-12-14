@@ -143,6 +143,7 @@
 .dsk-cmr__date { font: var(--textTheme-bodySmall); font-weight: 400; color: var(--colorScheme-onSurfaceVariant); white-space: nowrap; }
 .dsk-cmr__body { flex: 1 1 auto; display: flex; flex-direction: column; align-items: center; justify-content: center; padding: var(--spacing-s16) 0 var(--spacing-s12); }
 /* Gauge (old desktop 476:200254): 180 × 118, bars about the centre (90, 90), needle 0° = rank 1, 180° = rank 10 */
+.dsk-gauge[data-act] { cursor: pointer; } /* the gauge opens the rank details drawer, as the ⓘ does */
 .dsk-gauge { position: relative; width: 180px; height: 118px; }
 .dsk-gauge__bars, .dsk-gauge__bars svg { width: 180px; height: 90px; overflow: visible; }
 .dsk-gauge__bars path {

@@ -172,8 +172,8 @@ const POINTER = '<svg viewBox="0 0 8 11" width="8" height="11" aria-hidden="true
 const cmr = () => {
   const seen = ctx.S.dskGauge; // the sweep plays once per visit to Overview; re-renders show it settled
   return `<section class="dsk-cmr" aria-labelledby="dsk-cmr-t">
-    <header class="dsk-cmr__head"><h2 class="dsk-cmr__title" id="dsk-cmr-t">CIBIL MSME Rank<button type="button" class="dsk-info" data-act="home-soon" aria-label="About CIBIL MSME Rank">${ic('info-circle')}</button></h2><p class="dsk-cmr__date">Updated 25 Sep 2026</p></header>
-    <div class="dsk-cmr__body">${loading() ? ctx.sk('180px', 118) : `<div class="dsk-gauge ${seen ? 'is-in is-settled' : ''}" data-rank="${CMR.rank}" style="--rank-angle:${CMR.angle}deg" role="img" aria-label="CIBIL MSME Rank ${CMR.rank} on a scale of 1 (lowest risk) to 10. ${CMR.label}.">
+    <header class="dsk-cmr__head"><h2 class="dsk-cmr__title" id="dsk-cmr-t">CIBIL MSME Rank<button type="button" class="dsk-info" data-act="home-cmr" aria-label="CIBIL MSME Rank details">${ic('info-circle')}</button></h2><p class="dsk-cmr__date">Updated 25 Sep 2026</p></header>
+    <div class="dsk-cmr__body">${loading() ? ctx.sk('180px', 118) : `<div class="dsk-gauge ${seen ? 'is-in is-settled' : ''}" data-act="home-cmr" data-rank="${CMR.rank}" style="--rank-angle:${CMR.angle}deg" role="img" aria-label="CIBIL MSME Rank ${CMR.rank} on a scale of 1 (lowest risk) to 10. ${CMR.label}.">
         <div class="dsk-gauge__bars" data-cmr-bars aria-hidden="true"></div>
         <span class="dsk-gauge__min" aria-hidden="true">01</span><span class="dsk-gauge__max" aria-hidden="true">10</span>
         <span class="dsk-gauge__needle" aria-hidden="true"><span class="dsk-gauge__tri">${POINTER}</span></span>
@@ -834,7 +834,7 @@ function dialog(id) {
   </div></div>`;
 }
 let shownSheet = null; // the dialog on screen after the last render
-const DRAWERS = ['subEst', 'subBenefit', 'subBenAll']; // sheets that open as the right side drawer on desktop
+const DRAWERS = ['subEst', 'subBenefit', 'subBenAll', 'cmr']; // cmr: the rank card's details (14 Dec, mobile's CIBIL MSME Rank sheet) // sheets that open as the right side drawer on desktop
 // Side drawers slide in once, when they open. A re-render underneath (picking an offer, Edit answers opening the
 // calculator over Your estimate) keeps them still (14 Dec, the Subsidies session's "flicker in the BG" fix, same rule).
 let shownDrawer = null;
