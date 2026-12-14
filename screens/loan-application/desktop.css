@@ -816,8 +816,7 @@ html:not([data-view="desktop"]) [data-deskonly] { display: none; }
    Overview's parts reused (sky card, CMR gauge, trend chart, the Term loans rows); the rest is cards on the 24 grid,
    titles headlineSmall, figures Stack Sans Light, labels Manrope. */
 .dsk-mine { display: flex; flex-direction: column; gap: var(--spacing-s24); }
-.dsk-mine-hero .dsk-fact { flex-direction: column; align-items: flex-start; gap: var(--spacing-s12); padding: var(--spacing-s20) var(--spacing-s24); }
-.dsk-mine-hero .dsk-fact__icon { width: 40px; height: 40px; }
+.dsk-mine-hero .dsk-hero__facts { grid-template-columns: repeat(2, minmax(0, 1fr)); } /* what you owe now and what's next (critique, 14 Dec) */
 .dsk-mine-hero .dsk-fact__val { font: var(--textTheme-headlineSmall); font-weight: 300; font-variant-numeric: tabular-nums; }
 .dsk-mine-remind { flex-direction: row; align-items: center; gap: var(--spacing-s16); padding: var(--spacing-s20) var(--spacing-s24); }
 .dsk-mine-remind__i { flex: none; width: 40px; height: 40px; display: grid; place-items: center; border-radius: var(--radius-full); background: var(--colorScheme-primaryContainer); color: var(--colorScheme-onPrimaryContainer); }
