@@ -746,6 +746,7 @@ html:not([data-view="desktop"]) [data-deskonly] { display: none; }
 .dsk-sdhero__top { display: flex; align-items: flex-end; justify-content: space-between; gap: var(--spacing-s24); padding-right: var(--spacing-s24); }
 .dsk-sdhero__lbl { display: inline-flex; align-items: center; gap: var(--spacing-s6); align-self: flex-start; border-radius: var(--radius-xs); }
 .dsk-sdhero__lbl .icon { width: 16px; height: 16px; }
+.dsk-sall { display: flex; margin-top: var(--spacing-s16); } /* See all N benefits, under the 4 tiles */
 /* "Assistance up to" explains itself in a tooltip (outside the hero, which clips) on hover or keyboard focus; no dialog, no CTA (Shreya, 14 Dec: "the info
    icon can be a hover tooltip instead. No need for CTA"). Mobile keeps its tap-to-open sheet. Esc hides it. */
 .dsk-sdhero__lbl { cursor: help; }

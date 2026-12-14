@@ -701,21 +701,23 @@ function subDetail(overlay = '') {
   const est = d && S.estRes && S.estRes.at === x.id ? S.estRes : null;
   const list = d ? d.benefits : []; const docs = d ? d.docs : ctx.COMMON_DOCS;
   const cta = est ? `<div class="sest dsk-sest"><button type="button" class="sest__main" data-act="sub-est-view"><span>Your estimate</span><b>${crore(est.total)}</b>${ic('alt-arrow-right')}</button><button type="button" class="sest__mod" data-act="sub-calc">Modify</button></div>`
-    : d ? ui.button({ label: 'Calculate estimate', variant: 'primary', size: 'md', iconRight: 'alt-arrow-right', attrs: { 'data-act': 'sub-calc' } }) : '';
+    : d && !d.noEst ? ui.button({ label: 'Calculate estimate', variant: 'primary', size: 'md', iconRight: 'alt-arrow-right', attrs: { 'data-act': 'sub-calc' } }) : ''; // noEst: the estimate covers the textile policy for now
   const title = `<div class="dsk-stitle">${ctx.schemeLogo(x, 'dsk-stitle__logo')}<div><h2 class="dsk-dtitle">${x.name}</h2><p class="dsk-stitle__s">${x.gov}</p></div></div>`;
   // The tooltip sits outside the hero, which clips its sky; the wrapper anchors it under the label.
   const hero = `<div class="dsk-sdwrap"><section class="dsk-hero dsk-sdhero" aria-label="Assistance">
     <div class="dsk-hero__sky" aria-hidden="true"><div class="dsk-hero__drift" style="${drift(100, 0)}"><i class="dsk-hero__cloud dsk-hero__cloud--a"></i><i class="dsk-hero__cloud dsk-hero__cloud--b"></i><i class="dsk-hero__cloud dsk-hero__cloud--a2"></i><i class="dsk-hero__cloud dsk-hero__cloud--b2"></i></div></div>
-    <div class="dsk-sdhero__top"><div class="dsk-hero__head"><button type="button" class="dsk-hero__lbl dsk-sdhero__lbl" aria-describedby="dsk-upto-tip">Assistance up to ${ic('info-circle')}</button><p class="dsk-hero__fig">${crore(x.upto)}</p><div class="dsk-sdhero__cta">${cta}</div></div>
+    <div class="dsk-sdhero__top"><div class="dsk-hero__head"><button type="button" class="dsk-hero__lbl dsk-sdhero__lbl" aria-describedby="dsk-upto-tip">Assistance up to ${ic('info-circle')}</button><p class="dsk-hero__fig">${crore(x.upto)}</p>${cta ? `<div class="dsk-sdhero__cta">${cta}</div>` : ''}</div>
       <div class="sart dsk-sart" data-act="sub-art" aria-hidden="true"><img class="sart__podium" src="img/sub/detail-art-podium.png" alt=""><img class="sart__cash" src="img/sub/detail-art-cash.png" alt=""><img class="sart__coins" src="img/sub/detail-art-coins.png" alt=""></div></div>
-    ${d ? `<div class="dsk-hero__glass"><div class="dsk-speriod"><span class="dsk-fact__icon">${ic('calendar', 20)}</span><div><p class="dsk-fact__lbl">Operating period</p><p class="dsk-speriod__v">Since ${d.since}</p></div>${ctx.tag(['Ongoing scheme', 'success'])}</div></div>` : ''}
+    ${d ? `<div class="dsk-hero__glass"><div class="dsk-speriod"><span class="dsk-fact__icon">${ic('calendar', 20)}</span><div><p class="dsk-fact__lbl">Operating period</p><p class="dsk-speriod__v">${d.until ? `${d.since} – ${d.until}` : `Since ${d.since}`}</p></div>${ctx.tag(['Ongoing scheme', 'success'])}</div></div>` : ''}
   </section><span class="dsk-tip" role="tooltip" id="dsk-upto-tip">The most this scheme can give a unit, across all its benefits. What you get depends on your investment, your unit's location and the department's approval.</span></div>`;
-  const main4 = list.slice(0, 4), rest = list.slice(4);
-  const bens = d ? `<section class="dsk-sec"><h2 class="dsk-sec__title dsk-sec__title--sm">Policy benefits<span class="dsk-count dsk-sec__count">${list.length}</span></h2><div class="bgrid dsk-bgrid">${main4.map(ctx.benTile).join('')}</div></section>
-      ${rest.length ? `<section class="dsk-sec"><h2 class="dsk-sec__title dsk-sec__title--xs">Other benefits<span class="dsk-count dsk-sec__count">${rest.length}</span></h2><div class="dsk-sbrows">${rest.map(benRow).join('')}</div></section>` : ''}`
+  // A long list (past ctx.LONG_LIST, e.g. Aatmanirbhar's 17) shows 4 tiles and opens the rest in the searchable drawer
+  // (mobile's subBenAll, as a drawer), instead of 13 inline rows.
+  const main4 = list.slice(0, 4), rest = list.slice(4); const long = list.length > ctx.LONG_LIST;
+  const bens = d ? `<section class="dsk-sec"><h2 class="dsk-sec__title dsk-sec__title--sm">Policy benefits<span class="dsk-count dsk-sec__count">${list.length}</span></h2><div class="bgrid dsk-bgrid">${main4.map(ctx.benTile).join('')}</div>${long ? `<div class="dsk-sall">${ui.button({ label: `See all ${list.length} benefits`, variant: 'secondary', size: 'md', iconRight: 'alt-arrow-right', attrs: { 'data-act': 'sub-ben-all' } })}</div>` : ''}</section>
+      ${rest.length && !long ? `<section class="dsk-sec"><h2 class="dsk-sec__title dsk-sec__title--xs">Other benefits<span class="dsk-count dsk-sec__count">${rest.length}</span></h2><div class="dsk-sbrows">${rest.map(benRow).join('')}</div></section>` : ''}`
     : `<section class="dsk-sec"><h2 class="dsk-sec__title dsk-sec__title--sm">Policy benefits</h2><div class="snote"><span class="snote__ic">${ic('info-circle', 20)}</span><p><b>Benefit details aren’t published by the department yet.</b> An expert can confirm what applies to your unit.</p></div></section>`;
   // Documents sit in the rail on desktop (Shreya, 13 Dec: "Documents you need can move to the right panel in the desktop version no?")
-  const docsCard = `<section class="dsk-card dsk-rail__card"><h3 class="dsk-rail__t">Documents you’ll need<span class="dsk-count dsk-sec__count">${docs.length}</span></h3><ul class="dsk-sdocs">${docs.map(([nm, sub]) => `<li class="dsk-rail__row"><span class="dsk-rail__i">${ic('document-text')}</span><span class="dsk-sdocs__t"><b>${nm}</b>${sub ? `<small>${sub}</small>` : ''}</span></li>`).join('')}</ul></section>`;
+  const docsCard = `<section class="dsk-card dsk-rail__card"><h3 class="dsk-rail__t">${d && d.docsTitle || 'Documents you’ll need'}<span class="dsk-count dsk-sec__count">${docs.length}</span></h3>${d && d.docsLead ? `<p class="dsk-rail__p">${d.docsLead}</p>` : ''}<ul class="dsk-sdocs">${docs.map(([nm, sub]) => `<li class="dsk-rail__row"><span class="dsk-rail__i">${ic('document-text')}</span><span class="dsk-sdocs__t"><b>${nm}</b>${sub ? `<small>${sub}</small>` : ''}</span></li>`).join('')}</ul></section>`;
   const links = `<section class="dsk-card dsk-rail__card">${[['global', 'Policy website', 'Read the full policy'], ['document-add', 'Application portal', `Apply online on the ${x.gov.startsWith('State') ? 'state' : 'government'} portal`]].map(([icn, t, sub]) => `<button type="button" class="dsk-rail__doc dsk-slink" data-act="sub-link" data-id="${t}"><span class="dsk-rail__i">${ic(icn)}</span><span><b>${t}</b><small>${sub}</small></span>${ic('arrow-right-up')}</button>`).join('')}</section>`;
   const rail = `<aside class="dsk-rail">${expertCard()}${docsCard}${links}</aside>`;
   return page(S.route, `<div class="dsk-detail">${subCrumbs(x.name)}${title}<div class="dsk-detail__grid"><div class="dsk-detail__main">${hero}${bens}${subDisc}</div>${rail}</div></div>`, { title: '', cls: overlay ? 'est' : 'sdet', overlay });
@@ -804,7 +806,10 @@ function dialog(id) {
   // Calculate estimate opens as a side drawer, like Your estimate (Shreya, 14 Dec: "This whole calculate estimate flow is a
   // side drawer"): same 520 panel from the right; the step's dock becomes the drawer's footer. A benefit's rates open the
   // same way (Shreya, 14 Dec, on Capital subsidy: "Open these also as a side drawer").
-  const drawer = id === 'subEst' || id === 'subBenefit';
+  const drawer = DRAWERS.includes(id);
+  f.querySelectorAll('.sdet__n').forEach((n) => { n.className = 'dsk-count dsk-sec__count'; }); // the desktop count pill
+  // A benefit's own documents use the rail's document rows (icon tile, name, note), not mobile's boxed list.
+  f.querySelectorAll('ul.sdocs').forEach((ul) => { ul.className = 'dsk-sdocs'; ul.querySelectorAll('li').forEach((li) => { const nm = li.querySelector('b')?.textContent || ''; const sub = li.querySelector('.sdocs__txt > span')?.textContent || ''; li.className = 'dsk-rail__row'; li.innerHTML = `<span class="dsk-rail__i">${ic('document-text')}</span><span class="dsk-sdocs__t"><b>${nm}</b>${sub ? `<small>${sub}</small>` : ''}</span>`; }); });
   if (drawer) f.querySelectorAll('.sheet__dock').forEach((d) => { d.classList.replace('sheet__dock', 'sheet__actions'); d.querySelectorAll('.sheet__foot').forEach((p) => { p.classList.add('dsk-sdisc'); f.insertBefore(p, d); }); });
   const actions = f.querySelector('.sheet__actions');
   // No Cancel on desktop (Shreya, 13 Dec: "Do we need cancel if we have a close button?"): the ✕ closes. A Close button
@@ -817,13 +822,14 @@ function dialog(id) {
   const close = ctx.ui.iconButton({ name: 'close', label: 'Close', attrs: { 'data-act': 'close-sheet' } });
   // A dialog that is already open re-renders still: its scrim and scale-in play once, on open (Shreya, 13 Dec: "There's
   // flicker problem whenever moving from one question to another in refine matches"). Mobile does the same with is-still.
-  const still = shownSheet === id ? 'is-still' : '';
+  const still = shownSheet === id || (drawer && DRAWERS.includes(shownSheet)) ? 'is-still' : ''; // drawer to drawer (all benefits ⇄ one benefit) swaps in place
   return `<div class="sheet-scrim dsk-scrim ${drawer ? 'dsk-scrim--drawer' : ''} ${still}" data-act="scrim"><div class="sheet dsk-modal dsk-modal--${id} ${drawer ? 'dsk-modal--drawer' : ''} ${celebrate ? 'is-celebrate' : ''}" role="dialog" aria-modal="true" tabindex="-1" ${head ? 'aria-labelledby="dsk-modal-t"' : 'aria-label="Dialog"'}>
     <div class="dsk-modal__head">${head}${close}</div>
     <div class="dsk-modal__body">${body}</div>${foot}
   </div></div>`;
 }
 let shownSheet = null; // the dialog on screen after the last render
+const DRAWERS = ['subEst', 'subBenefit', 'subBenAll']; // sheets that open as the right side drawer on desktop
 // Side drawers slide in once, when they open. A re-render underneath (picking an offer, Edit answers opening the
 // calculator over Your estimate) keeps them still (14 Dec, the Subsidies session's "flicker in the BG" fix, same rule).
 let shownDrawer = null;
