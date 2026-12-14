@@ -943,8 +943,7 @@ SHEETS.subBenefit = () => { const b = BEN[S.benId] || BEN.capital; const act = b
   <p class="sheet__foot">Estimates are indicative. The final amount depends on policy terms and department procedures.</p></div>`; };
 /* "Assistance up to", explained in one place: the scheme's ceiling, not your estimate */
 SHEETS.subUpto = () => `<div class="sheet__grab"></div><div class="sheet__head"><h2 class="sheet__title sheet__title--sm">Assistance up to</h2>${ui.iconButton({ name: 'close', label: 'Close', attrs: { 'data-act': 'close-sheet' } })}</div>
-  <p class="sheet__lead">The most this scheme can give a unit, across all its benefits. What you get depends on your investment, your unit’s location and the department’s approval.</p>
-  ${btn('Calculate my estimate', 'sub-calc')}`;
+  <p class="sheet__lead">The most this scheme can give a unit, across all its benefits. What you get depends on your investment, your unit’s location and the department’s approval.</p>`; // explains the term only; no CTA (14 Dec: "No need for CTA"; Calculate estimate sits under the figure)
 /* Explore for a new unit: the four answers as chips, each opening its own question */
 const critRow = (f, ch) => `<div class="crow" role="group" aria-label="Showing subsidies for"><button type="button" class="chip cpill cpill--all" data-act="crit-all" aria-label="Edit all four answers">${icon('tuning-2', 18)}</button>${['state', 'sector', 'activity', 'size'].map((k) => `<button type="button" class="chip cpill ${ch && ch.includes(k) ? 'is-changed' : ''}" data-act="crit" data-id="${k}" aria-label="${CRIT[k].label}: ${f[k]}. Change"><span>${f[k]}</span>${icon('alt-arrow-down', 16)}</button>`).join('')}</div>`;
 /* ---------------- Calculate estimate (12 Dec) ----------------
