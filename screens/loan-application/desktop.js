@@ -716,11 +716,14 @@ function subDetail(overlay = '') {
   const bens = d ? `<section class="dsk-sec"><h2 class="dsk-sec__title dsk-sec__title--sm">Policy benefits<span class="dsk-count dsk-sec__count">${list.length}</span></h2><div class="bgrid dsk-bgrid">${main4.map(ctx.benTile).join('')}</div>${long ? `<div class="dsk-sall">${ui.button({ label: `See all ${list.length} benefits`, variant: 'secondary', size: 'md', iconRight: 'alt-arrow-right', attrs: { 'data-act': 'sub-ben-all' } })}</div>` : ''}</section>
       ${rest.length && !long ? `<section class="dsk-sec"><h2 class="dsk-sec__title dsk-sec__title--xs">Other benefits<span class="dsk-count dsk-sec__count">${rest.length}</span></h2><div class="dsk-sbrows">${rest.map(benRow).join('')}</div></section>` : ''}`
     : `<section class="dsk-sec"><h2 class="dsk-sec__title dsk-sec__title--sm">Policy benefits</h2><div class="snote"><span class="snote__ic">${ic('info-circle', 20)}</span><p><b>Benefit details aren’t published by the department yet.</b> An expert can confirm what applies to your unit.</p></div></section>`;
+  // One AI Mitra nudge about this policy, under the benefits (Shreya, 14 Dec: "reusing one of our AI nudge to ask AI Mitra
+  // about the policy might be a value addition in both mobile and desktop"). Same questions as mobile's mitraAsk.
+  const ask = d ? d.ask : 'What does this policy offer a unit like mine?';
   // Documents sit in the rail on desktop (Shreya, 13 Dec: "Documents you need can move to the right panel in the desktop version no?")
   const docsCard = `<section class="dsk-card dsk-rail__card"><h3 class="dsk-rail__t">${d && d.docsTitle || 'Documents you’ll need'}<span class="dsk-count dsk-sec__count">${docs.length}</span></h3>${d && d.docsLead ? `<p class="dsk-rail__p">${d.docsLead}</p>` : ''}<ul class="dsk-sdocs">${docs.map(([nm, sub]) => `<li class="dsk-rail__row"><span class="dsk-rail__i">${ic('document-text')}</span><span class="dsk-sdocs__t"><b>${nm}</b>${sub ? `<small>${sub}</small>` : ''}</span></li>`).join('')}</ul></section>`;
   const links = `<section class="dsk-card dsk-rail__card">${[['global', 'Policy website', 'Read the full policy'], ['document-add', 'Application portal', `Apply online on the ${x.gov.startsWith('State') ? 'state' : 'government'} portal`]].map(([icn, t, sub]) => `<button type="button" class="dsk-rail__doc dsk-slink" data-act="sub-link" data-id="${t}"><span class="dsk-rail__i">${ic(icn)}</span><span><b>${t}</b><small>${sub}</small></span>${ic('arrow-right-up')}</button>`).join('')}</section>`;
   const rail = `<aside class="dsk-rail">${expertCard()}${docsCard}${links}</aside>`;
-  return page(S.route, `<div class="dsk-detail">${subCrumbs(x.name)}${title}<div class="dsk-detail__grid"><div class="dsk-detail__main">${hero}${bens}${subDisc}</div>${rail}</div></div>`, { title: '', cls: overlay ? 'est' : 'sdet', overlay });
+  return page(S.route, `<div class="dsk-detail">${subCrumbs(x.name)}${title}<div class="dsk-detail__grid"><div class="dsk-detail__main">${hero}${bens}${ask ? mitraBar(ask) : ''}${subDisc}</div>${rail}</div></div>`, { title: '', cls: overlay ? 'est' : 'sdet', overlay });
 }
 D['sub-detail'] = () => subDetail();
 
