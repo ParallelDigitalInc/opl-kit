@@ -1322,7 +1322,9 @@ SHEETS.subState = () => { const cur = S.statePick || S.subState || 'Gujarat'; co
    (opl-finance-hub-prototype, js/screens/home.js): a swipeable hero (Loans, Subsidies) with dots, the figure counting
    up per slide, the offer cards behind the CTA cycling, a one-time entrance, the AI Mitra nudge, and rails you can drag.
    It's the root: Explore loans → Loans overview, Explore subsidies → Subsidies home. Its footer is the platform's. */
-const HOME_QUICK = [['round-graph', 'CMR score', 'home-cmr'], ['banknote', 'Track loans', 'home-track'], ['bill-list', 'Debt snapshot', 'home-debt'], ['chart-2', 'View EMIs', 'home-emis']]; // both open My loans (14 Dec); View EMIs lands on its EMIs
+// Nehal (14 Dec call): Debt snapshot and View EMIs opened the same page, so they're one shortcut, My loans; the freed
+// slot goes to subsidies, so the row isn't loans-only. Find schemes opens the matching questions over the home.
+const HOME_QUICK = [['round-graph', 'CMR score', 'home-cmr'], ['banknote', 'Track loans', 'home-track'], ['bill-list', 'My loans', 'home-debt'], ['hand-money', 'Find schemes', 'sub-refine']];
 const HOME_LOANS = ['citi', 'sidbi', 'bob'];
 // Hero preview cards take a light tint and a fading edge from each logo, as drawn (BoB orange, Citi blue)
 const tint = (top, edge) => `--hc-top:${top};--hc-edge:${edge}`;
@@ -1362,14 +1364,10 @@ SCREENS.home = () => {
         <div class="sub-key__head"><h2 class="section__title">Top loan matches</h2>${ui.button({ label: `View all ${ALL.length}`, variant: 'link', iconRight: 'alt-arrow-right', className: 'btn--link-dark', attrs: { 'data-act': 'to-offers' } })}</div>
       </div>
       <div class="picks home-picks">${loading ? subCardSk() + subCardSk() : HOME_LOANS.map(homeLoanCard).join('')}</div>
-      <div class="home-subs">
-        <img class="home-subs__art" src="img/home/schemes.png" alt="">
-        <div class="home-subs__band">
-          <h2 class="home-subs__title">${SUB.schemes.length} key schemes matched</h2>
-          <div class="picks sub-picks">${loading ? subCardSk() + subCardSk() : SUB.schemes.map((x, i) => subCard(x, i)).join('')}</div>
-          <div class="home-subs__all">${ui.button({ label: 'Explore schemes', variant: 'link', iconRight: 'alt-arrow-right', className: 'btn--link-dark', attrs: { 'data-act': 'home-subsidies' } })}</div>
-        </div>
+      <div class="section home-sec">
+        <div class="sub-key__head"><h2 class="section__title">Top scheme matches</h2>${ui.button({ label: `View all ${matchFor(LIST_DEFAULT()).all.length}`, variant: 'link', iconRight: 'alt-arrow-right', className: 'btn--link-dark', attrs: { 'data-act': 'sub-all' } })}</div>
       </div>
+      <div class="picks sub-picks home-picks">${loading ? subCardSk() + subCardSk() : SUB.schemes.map((x, i) => subCard(x, i)).join('')}</div>
       <div class="section"><div class="home-help"><div class="home-help__txt"><h3>Need help?<br>We’re here for you</h3>${btn('Request a call', 'help', { size: 'sm', iconLeft: 'phone' })}</div><img class="home-help__art" src="img/home/help.png" alt=""></div></div>
       ${trust()}`;
   return `
