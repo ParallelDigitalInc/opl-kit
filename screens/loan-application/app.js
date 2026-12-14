@@ -184,6 +184,7 @@ const PRESETS = {
   'sub-detail-other': () => { S.schemeId = 'gsolar'; S.benMore = false; return ['sub-detail', null]; }, // no published details: the amount-only template
   'sub-detail-ag': () => { S.schemeId = 'agujarat'; S.benMore = false; return ['sub-detail', null]; },
   'sub-ben-all': () => { S.schemeId = 'agujarat'; S.benQ = ''; S.benFrom = null; S.sheetFull = true; return ['sub-detail', 'subBenAll']; },
+  'cmr-sheet': () => ['loans', 'cmr'], // CIBIL MSME Rank (14 Dec)
   'sub-est-ag': () => { S.schemeId = 'agujarat'; S.est = null; S.estRes = null; S.estDraft = estDefault('agujarat'); S.estStep = 0; return ['sub-detail', 'subEst']; },
   'sub-estimate-ag': () => { S.schemeId = 'agujarat'; S.est = estDefault('agujarat'); S.est.ben = ['agCapital', 'agInterest', 'agSgst', 'agRent', 'agErp']; S.estRes = estimate(S.est); return ['sub-estimate', null]; },
   'sub-ben-ag': () => { S.schemeId = 'agujarat'; S.benQ = ''; S.benFrom = 'all'; S.benId = 'agErp'; return ['sub-detail', 'subBenefit']; },
@@ -1432,6 +1433,31 @@ function debtSel(k) { // update in place so the sweep doesn't replay and the swa
 // Like CRED, the arc and the word share the band's colour: CMR-1 to 3 success, 4 to 6 warning, 7 to 10 error.
 const cmrChip = (rank, word) => `<button type="button" class="lov-cmr lov-cmr--${rank <= 3 ? 'good' : rank <= 6 ? 'mid' : 'low'}" data-act="home-cmr" aria-label="CMR rank ${rank}, ${word}. See details">
     <svg class="lov-cmr__meter" viewBox="0 0 24 14" aria-hidden="true"><path class="lov-cmr__trk" d="M 3 12 A 9 9 0 0 1 21 12"/><path class="lov-cmr__val" pathLength="100" style="--v:${(11 - rank) * 10}" d="M 3 12 A 9 9 0 0 1 21 12"/></svg><b>CMR-${rank}</b><span class="lov-cmr__word">${word}</span>${icon('alt-arrow-right', 16)}</button>`;
+/* CMR sheet (14 Dec, Shreya: "build the CMR sheet"; content from the old prototype's CIBIL MSME Rank sheet, redrawn).
+   Refs: Lloyds (an arc with the number and one word), One and Oura (factors as plain rows: what it is, the value, a
+   coloured rating word). The old sheet's rainbow 10-segment gauge, five boxed cards that flip, and the "Biggest lift"
+   card are gone: the chip's own gauge, larger; four rows; the next step is a question for AI Mitra. No account or
+   application numbers anywhere (Shreya: "high confidentiality"). The factors are shared with My loans (Loan session),
+   which keys its icons on the labels: keep them exact. */
+const CMR = { rank: 2, word: 'Excellent', updated: '1 Dec 2026' }; // the chip on Loans overview says the same
+const CMR_FACTORS = [ // [label, value, tone ('good' | 'look'), note]
+  ['Paid on time', '23 of 24', 'good', 'One EMI was paid late in the last 2 years.'],
+  ['Cash credit use', '54%', 'look', 'Lenders like to see under 30% of your limit in use.'],
+  ['Credit card use', '24%', 'good', 'Under 30% of your card limits.'],
+  ['Credit mix', 'Balanced', 'good', 'Term loans and a credit line, both handled well.'],
+];
+const CMR_TONE = { good: ['Good', 'good'], look: ['Needs a look', 'look'] };
+SHEETS.cmr = () => { const r = CMR.rank; const band = r <= 3 ? 'good' : r <= 6 ? 'mid' : 'low';
+  return `<div class="sheet__grab"></div><div class="sheet__head"><h2 class="sheet__title sheet__title--sm">CIBIL MSME Rank</h2>${ui.iconButton({ name: 'close', label: 'Close', attrs: { 'data-act': 'close-sheet' } })}</div>
+  <div class="cmrh lov-cmr--${band}" role="img" aria-label="CMR-${r}, ${CMR.word}. Ranks run from 1, the lowest risk, to 10.">
+    <svg class="cmrh__arc" viewBox="0 0 200 108" aria-hidden="true"><path class="cmrh__trk" d="M 14 100 A 86 86 0 0 1 186 100"/><path class="cmrh__val" pathLength="100" style="--v:${(11 - r) * 10}" d="M 14 100 A 86 86 0 0 1 186 100"/></svg>
+    <span class="cmrh__txt"><b>CMR-${r}</b><span>${CMR.word}</span></span></div>
+  <p class="cmrh__lead">Ranks run from 1, the lowest risk, to 10. Lenders read 1 to 3 as low risk.</p>
+  <h3 class="bsheet__h">What affects your CMR</h3>
+  <ul class="cfac">${CMR_FACTORS.map(([l, v, t, n], i) => { const [w, c] = CMR_TONE[t]; return `<li style="--i:${i}"><span class="cfac__txt"><b>${l}</b><span>${n}</span></span><span class="cfac__v"><b>${v}</b><small class="cfac__w cfac__w--${c}">${w}</small></span></li>`; }).join('')}</ul>
+  ${mitraAsk(`How do I reach CMR-${Math.max(1, r - 1)}?`)}
+  <p class="cmrh__foot">Updated ${CMR.updated}. Checking it here doesn’t change your rank; CIBIL updates it every month.</p>
+  <div class="sheet__dock">${btn(`See loans for CMR-${r}`, 'cmr-offers', { iconRight: 'arrow-right' })}</div>`; };
 // Loan application card (Shreya, 12 Dec: "introduce a loan application card on Loan Overview… we had one in the old
 // design; it can lead to tracking all loans"; Playground 7 137:9752). The lead application in its current stage, as on
 // Track, but the card and its one button open Track with every application; no stage CTA, no second link.
@@ -1674,6 +1700,7 @@ function subAfter() {
 function currentJump() {
   if (S.route === 'offers') return S.sheet === 'amount' ? 'amount' : S.need ? 'your-amount' : 'offers';
   if (S.route === 'sub-list') return S.listFor && !S.listFor.mine ? 'sub-list-new' : 'sub-list';
+  if (S.sheet === 'cmr') return 'cmr-sheet';
   if (S.route === 'sub-detail' && S.schemeId === 'agujarat') return S.sheet === 'subBenAll' ? 'sub-ben-all' : S.sheet === 'subBenefit' ? 'sub-ben-ag' : S.sheet === 'subEst' ? 'sub-est-ag' : 'sub-detail-ag';
   if (S.route === 'sub-estimate' && S.estRes && S.estRes.at === 'agujarat') return 'sub-estimate-ag';
   if (S.route === 'sub-detail') return S.sheet === 'subBenefit' ? 'sub-benefit-sheet' : S.sheet === 'subEst' ? (S.estStep ? 'sub-est-details' : 'sub-est-sheet') : S.schemeId && S.schemeId !== 'textile' ? 'sub-detail-other' : S.estRes ? 'sub-detail-est' : 'sub-detail';
@@ -1877,7 +1904,8 @@ app.addEventListener('click', (e) => {
     case 'home-subsidies': S.subCounted = false; S.subSeen = new Set(); go('subsidies'); break;
     case 'home-loan': go('offers'); break;
     case 'home-track': PRESETS.track(); go('track'); break;
-    case 'home-cmr': toast('The CMR score sheet comes in a later build'); break;
+    case 'home-cmr': openSheet('cmr'); break;
+    case 'cmr-offers': closeSheet(() => { if (S.route !== 'offers') go('offers'); }); break;
     case 'home-soon': toast('Outside this prototype'); break;
     case 'debt-sel': debtSel(+id); break;
     case 'home-retry': S.ui = 'loading'; render(false); setTimeout(() => { S.ui = 'default'; render(false); }, 900); break;
