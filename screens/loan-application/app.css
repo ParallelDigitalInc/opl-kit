@@ -1048,7 +1048,7 @@ img.logo { background: var(--colorScheme-surface); outline: 1px solid var(--colo
 .lov .home-picks { padding-top: var(--spacing-s24); }
 .lov-sec { margin-top: var(--spacing-s40); }
 .lov .trust { margin-top: var(--spacing-s40); }
-.lov-debt { --dn-navy: var(--colorScheme-secondary); --dn-blue: var(--colorScheme-primary); --dn-teal: var(--palette-teal500); /* chart series: the tertiary role (#165550) blended into navy and the DS has no data-viz role yet, so this one series uses teal 500 (Shreya, 12 Dec) */ --dn-soft: var(--colorScheme-inversePrimary); gap: var(--spacing-s20); }
+.lov-debt { --dn-navy: var(--colorScheme-secondary); --dn-blue: var(--colorScheme-primary); --dn-teal: var(--palette-teal500); /* chart series: the tertiary role (#165550) blended into navy and the DS has no data-viz role yet, so this one series uses teal 500 (Shreya, 12 Dec) */ --dn-soft: var(--colorScheme-inversePrimary); --dn-sky: var(--palette-teal300); /* the card's limit, beside cash credit's teal (both are limits; 14 Dec) */ gap: var(--spacing-s20); }
 .lov-debt__top { display: flex; align-items: center; justify-content: space-between; gap: var(--spacing-s16); } /* donut sized to the total block and centred on it, so no gap opens under the figure (Shreya, 12 Dec: "awkward spacing") */
 .lov-debt__sum { display: flex; flex-direction: column; gap: var(--spacing-s4); min-width: 0; }
 .lov-debt__sum.is-swap > * { animation: debt-swap 260ms var(--motion-ease) both; }
@@ -1350,3 +1350,76 @@ img.logo { background: var(--colorScheme-surface); outline: 1px solid var(--colo
 .sheet.is-dragging { transition: none; animation: none; }
 /* The phone's general focus ring drew a second box inside text fields; the field's own ring is enough. */
 .device .field__input:focus, .device .field__input:focus-visible { outline: none; box-shadow: none; }
+
+/* ---------------- Check your payment dates (14 Dec) ----------------
+   Ubank-style reminder list (one line per payment, a switch) and an Apple Wallet-style day grid on its own step.
+   Shared by the mobile sheet and the desktop side drawer. */
+.sheet__head--stack { flex-direction: column; align-items: flex-start; gap: var(--spacing-s4); }
+.sheet__head--stack p { font: var(--textTheme-bodyMedium); font-weight: 400; color: var(--colorScheme-onSurfaceVariant); }
+.sheet__head--back { justify-content: flex-start; gap: var(--spacing-s8); margin-left: calc(-1 * var(--spacing-s8)); }
+.emi-list { list-style: none; margin: 0; padding: 0; display: flex; flex-direction: column; }
+.emi-row { display: flex; align-items: center; gap: var(--spacing-s12); min-height: 64px; }
+.emi-row + .emi-row { box-shadow: inset 0 1px 0 var(--appColors-outlineSubtle); }
+.emi-row__main { flex: 1 1 auto; min-width: 0; display: flex; align-items: center; gap: var(--spacing-s12); padding: var(--spacing-s12) 0; text-align: left; border-radius: var(--radius-md); }
+.emi-row__main > .icon { flex: none; color: var(--colorScheme-onSurfaceVariant); }
+.emi-date { flex: none; width: 44px; height: 44px; display: flex; flex-direction: column; align-items: center; justify-content: center; border-radius: var(--radius-md); background: var(--colorScheme-surfaceContainerLow); color: var(--colorScheme-onSurface); transition: background-color var(--motion-fast) var(--motion-ease); }
+.emi-date b { font: var(--textTheme-titleLarge); font-weight: 300; line-height: 20px; font-variant-numeric: tabular-nums; }
+.emi-date span { font: var(--textTheme-labelSmall); font-weight: 500; color: var(--colorScheme-onSurfaceVariant); }
+@media (hover: hover) { .emi-row__main:hover .emi-date { background: var(--colorScheme-primaryContainer); } }
+.emi-row__main:focus-visible { box-shadow: var(--focusRing); outline: none; }
+.emi-row__txt { flex: 1 1 auto; min-width: 0; display: flex; flex-direction: column; gap: var(--spacing-s2); transition: opacity var(--motion-fast) var(--motion-ease); }
+.emi-row__txt b { font: var(--textTheme-bodyLarge); font-weight: 500; color: var(--colorScheme-onSurface); }
+.emi-row__when { font: var(--textTheme-bodySmall); font-weight: 400; color: var(--colorScheme-onSurfaceVariant); font-variant-numeric: tabular-nums; }
+.emi-when { display: flex; flex-direction: column; gap: var(--spacing-s8); padding-top: var(--spacing-s16); box-shadow: inset 0 1px 0 var(--appColors-outlineSubtle); }
+.emi-when__t { font: var(--textTheme-labelLarge); font-weight: 500; color: var(--colorScheme-onSurface); }
+.emi-when__opts { display: flex; flex-wrap: wrap; gap: var(--spacing-s8); }
+.emi-pick__lead { margin-top: calc(-1 * var(--spacing-s8)); font: var(--textTheme-bodyMedium); font-weight: 400; color: var(--colorScheme-onSurfaceVariant); }
+.emi-days { display: grid; grid-template-columns: repeat(7, minmax(0, 1fr)); gap: var(--spacing-s4); }
+.emi-day { height: 44px; display: grid; place-items: center; border-radius: var(--radius-full); font: var(--textTheme-bodyLarge); font-weight: 400; color: var(--colorScheme-onSurface); font-variant-numeric: tabular-nums; transition: background-color var(--motion-fast) var(--motion-ease), color var(--motion-fast) var(--motion-ease); }
+@media (hover: hover) { .emi-day:hover { background: var(--colorScheme-surfaceContainerLow); } }
+.emi-day.is-on { background: var(--colorScheme-primary); color: var(--colorScheme-onPrimary); font-weight: 500; }
+.emi-day:focus-visible { box-shadow: var(--focusRing); outline: none; }
+.emi-pick__say { padding: var(--spacing-s12) var(--spacing-s16); border-radius: var(--radius-md); background: var(--colorScheme-surfaceContainerLow); font: var(--textTheme-bodyMedium); font-weight: 400; color: var(--colorScheme-onSurfaceVariant); }
+.emi-pick__say b { font-weight: 500; color: var(--colorScheme-onSurface); }
+@media (prefers-reduced-motion: reduce) { .emi-row__txt, .emi-day, .emi-date { transition: none; } }
+
+/* ---------------- My loans, mobile (14 Dec) ---------------- */
+.mine-facts { padding: var(--spacing-s4) var(--spacing-s4) var(--spacing-s4); }
+.mine-facts .fig { font: var(--textTheme-titleLarge); font-weight: 300; font-variant-numeric: tabular-nums; }
+.mine-facts .figgrid { grid-template-columns: auto 1fr; column-gap: var(--spacing-s32); } /* Overdue, Next EMI (critique, 14 Dec: the rest live in EMIs and Limits) */
+.mine-remind { gap: var(--spacing-s16); padding: var(--spacing-s20); }
+.mine-remind__top { display: flex; align-items: flex-start; gap: var(--spacing-s12); }
+.mine-remind__txt { display: flex; flex-direction: column; gap: var(--spacing-s4); }
+.mine-remind__txt p { font: var(--textTheme-bodyMedium); font-weight: 400; color: var(--colorScheme-onSurfaceVariant); }
+.mine-pill { display: inline-flex; align-items: center; height: 28px; padding: 0 var(--spacing-s12); border-radius: var(--radius-full); box-shadow: inset 0 0 0 1px var(--colorScheme-outlineVariant); font: var(--textTheme-bodySmall); font-weight: 500; color: var(--colorScheme-onSurfaceVariant); font-variant-numeric: tabular-nums; white-space: nowrap; }
+.mine .sub-key__head { padding: 0; }
+.mine .sub-key__head .section__title { padding: 0; }
+.mine-list { padding: var(--spacing-s4) var(--spacing-s16); gap: 0; }
+.mine-list ul { list-style: none; margin: 0; padding: 0; }
+.mine-row { display: flex; align-items: center; gap: var(--spacing-s12); padding: var(--spacing-s12) 0; }
+.mine-row + .mine-row { box-shadow: inset 0 1px 0 var(--appColors-outlineSubtle); }
+.mine-row__txt { flex: 1 1 auto; min-width: 0; display: flex; flex-direction: column; gap: var(--spacing-s4); }
+.mine-row__txt > b { font: var(--textTheme-bodyLarge); font-weight: 500; color: var(--colorScheme-onSurface); }
+.mine-row__lbl, .mine-row__sub { font: var(--textTheme-bodySmall); font-weight: 400; color: var(--colorScheme-onSurfaceVariant); display: flex; align-items: center; flex-wrap: wrap; gap: var(--spacing-s6); }
+.mine-row__txt > .mine-row__val { font: var(--textTheme-titleLarge); font-weight: 300; font-variant-numeric: tabular-nums; }
+.mine-row__end { flex: none; display: flex; flex-direction: column; align-items: flex-end; gap: var(--spacing-s4); text-align: right; }
+.mine-row__end b { font: var(--textTheme-titleLarge); font-weight: 300; color: var(--colorScheme-onSurface); font-variant-numeric: tabular-nums; }
+.mine-row__end b small { margin-left: var(--spacing-s2); font: var(--textTheme-bodySmall); font-weight: 400; color: var(--colorScheme-onSurfaceVariant); }
+.mine-row__end > span:not(.tag) { font: var(--textTheme-bodySmall); font-weight: 400; color: var(--colorScheme-onSurfaceVariant); }
+.mine-row__end .tag { height: 20px; padding: 0 var(--spacing-s8); }
+.mine-date { flex: none; width: 44px; height: 44px; display: flex; flex-direction: column; align-items: center; justify-content: center; border-radius: var(--radius-md); background: var(--colorScheme-surfaceContainerLow); color: var(--colorScheme-onSurface); }
+.mine-date b { font: var(--textTheme-titleLarge); font-weight: 300; line-height: 20px; font-variant-numeric: tabular-nums; }
+.mine-date span { font: var(--textTheme-labelSmall); font-weight: 500; color: var(--colorScheme-onSurfaceVariant); }
+.mine-date.is-due { background: var(--appColors-warningContainer); color: var(--appColors-onWarningContainer); }
+.mine-date.is-due span { color: var(--appColors-onWarningContainer); }
+.mine-prog { display: flex; align-items: center; gap: var(--spacing-s8); font: var(--textTheme-bodySmall); font-weight: 400; color: var(--colorScheme-onSurfaceVariant); font-variant-numeric: tabular-nums; }
+.mine-prog__bar { flex: none; width: 64px; height: 4px; overflow: hidden; border-radius: var(--radius-full); background: var(--colorScheme-surfaceContainer); }
+.mine-prog__bar i { display: block; height: 100%; border-radius: inherit; background: var(--colorScheme-primary); }
+.mine { --dn-teal: var(--palette-teal500); --dn-sky: var(--palette-teal300); }
+.mine-prog__bar--teal i { background: var(--dn-teal); }
+.mine-prog__bar--sky i { background: var(--dn-sky); }
+.mine-bell { display: inline-flex; align-items: center; gap: var(--spacing-s4); }
+.mine-bell .icon { color: var(--colorScheme-primary); }
+.mine-list__foot { display: flex; align-items: center; justify-content: space-between; gap: var(--spacing-s12); padding: var(--spacing-s12) 0; box-shadow: inset 0 1px 0 var(--appColors-outlineSubtle); }
+.mine-list__foot p { display: flex; align-items: center; gap: var(--spacing-s8); font: var(--textTheme-bodyMedium); font-weight: 400; color: var(--colorScheme-onSurfaceVariant); }
+.mine-list > .lov-ask { margin: var(--spacing-s4) calc(-1 * var(--spacing-s4)) var(--spacing-s12); }

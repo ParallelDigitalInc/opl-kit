@@ -811,3 +811,53 @@ html:not([data-view="desktop"]) [data-deskonly] { display: none; }
 .dsk-modal--drawer .dsk-modal__foot { padding-top: var(--spacing-s16); box-shadow: inset 0 1px 0 var(--appColors-outlineSubtle); }
 .dsk-modal--drawer .sheet__foot.dsk-sdisc { text-align: left; }
 .dsk-modal--drawer:focus, .dsk-modal--drawer:focus-visible { box-shadow: var(--elevation-level4) !important; }
+
+/* ---------------- My loans (14 Dec) ----------------
+   Overview's parts reused (sky card, CMR gauge, trend chart, the Term loans rows); the rest is cards on the 24 grid,
+   titles headlineSmall, figures Stack Sans Light, labels Manrope. */
+.dsk-mine { display: flex; flex-direction: column; gap: var(--spacing-s24); }
+.dsk-mine-hero .dsk-hero__facts { grid-template-columns: repeat(2, minmax(0, 1fr)); } /* what you owe now and what's next (critique, 14 Dec) */
+.dsk-mine-hero .dsk-fact__val { font: var(--textTheme-headlineSmall); font-weight: 300; font-variant-numeric: tabular-nums; }
+.dsk-mine-remind { flex-direction: row; align-items: center; gap: var(--spacing-s16); padding: var(--spacing-s20) var(--spacing-s24); }
+.dsk-mine-remind__i { flex: none; width: 40px; height: 40px; display: grid; place-items: center; border-radius: var(--radius-full); background: var(--colorScheme-primaryContainer); color: var(--colorScheme-onPrimaryContainer); }
+.dsk-mine-remind__txt { flex: 1 1 auto; min-width: 0; display: flex; flex-direction: column; gap: var(--spacing-s4); }
+.dsk-mine-remind__txt p { font: var(--textTheme-bodyMedium); font-weight: 400; color: var(--colorScheme-onSurfaceVariant); }
+.dsk-mine__head { display: flex; align-items: center; justify-content: space-between; gap: var(--spacing-s12); min-height: 36px; }
+.dsk-mine__acts { display: flex; gap: var(--spacing-s20); }
+.dsk-mine-all { padding: var(--spacing-s20) var(--spacing-s24) var(--spacing-s8); gap: var(--spacing-s16); }
+.dsk-mine-all__body { display: grid; grid-template-columns: 220px minmax(0, 1fr); align-items: center; gap: var(--spacing-s40); }
+.dsk-mine-all__chart { display: flex; flex-direction: column; align-items: center; gap: var(--spacing-s16); text-align: center; }
+.dsk-mine-all .lov-donut { width: 160px; height: 160px; }
+.dsk-mine-all .lov-debt__sum { align-items: center; }
+.dsk-mine-all .lov-debt__sum .lbl { font: var(--textTheme-bodySmall); font-weight: 500; color: var(--colorScheme-onSurfaceVariant); }
+.dsk-mine-all__list { margin: 0 calc(-1 * var(--spacing-s12)); }
+.dsk-mine-all__row { min-height: 56px; gap: var(--spacing-s12); padding: 0 var(--spacing-s12); }
+.dsk-mine-all .dsk-mine-all__who { flex: 0 0 240px; display: flex; flex-direction: column; gap: var(--spacing-s2); min-width: 0; }
+.dsk-mine-all .dsk-mine-all__who b { font: var(--textTheme-bodyLarge); font-weight: 500; color: var(--colorScheme-onSurface); }
+.dsk-mine-all__who small { font: var(--textTheme-bodySmall); font-weight: 400; color: var(--colorScheme-onSurfaceVariant); font-variant-numeric: tabular-nums; }
+.dsk-mine-all .dsk-mine-all__amt { flex: 0 0 96px; text-align: right; font: var(--textTheme-headlineSmall); font-weight: 300; font-variant-numeric: tabular-nums; }
+.dsk-mine-all > .dsk-ask, .dsk-mine-pill { display: inline-flex; align-items: center; height: 28px; padding: 0 var(--spacing-s12); border-radius: var(--radius-full); box-shadow: inset 0 0 0 1px var(--colorScheme-outlineVariant); font: var(--textTheme-bodySmall); font-weight: 500; color: var(--colorScheme-onSurfaceVariant); font-variant-numeric: tabular-nums; white-space: nowrap; }
+.dsk-mine-prog { display: flex; align-items: center; gap: var(--spacing-s8); }
+.dsk-mine-prog__bar { flex: none; width: 88px; height: 4px; overflow: hidden; border-radius: var(--radius-full); background: var(--colorScheme-surfaceContainer); }
+.dsk-mine-prog__bar i { display: block; height: 100%; border-radius: inherit; background: var(--colorScheme-primary); }
+.dsk-mine-lim { --dn-teal: var(--palette-teal500); --dn-sky: var(--palette-teal300); } /* the limits' series colours, as in the All loans donut */
+.dsk-mine-emis__end { flex: none; display: flex; flex-direction: column; align-items: flex-end; gap: var(--spacing-s4); }
+.dsk-mine-emis__end .tag { height: 20px; padding: 0 var(--spacing-s8); }
+.dsk-mine-bell { display: inline-flex; align-items: center; gap: var(--spacing-s4); font: var(--textTheme-bodySmall); font-weight: 400; color: var(--colorScheme-onSurfaceVariant); }
+.dsk-mine-bell .icon { color: var(--colorScheme-primary); }
+.dsk-mine-emis__foot { margin-top: auto; display: flex; align-items: center; justify-content: space-between; gap: var(--spacing-s12); padding-top: var(--spacing-s12); box-shadow: inset 0 1px 0 var(--appColors-outlineSubtle); }
+.dsk-mine-emis__foot p { display: flex; align-items: center; gap: var(--spacing-s8); font: var(--textTheme-bodyMedium); font-weight: 400; color: var(--colorScheme-onSurfaceVariant); }
+.dsk-mine-lim__i { flex: none; width: 48px; height: 48px; display: grid; place-items: center; border-radius: var(--radius-md); background: var(--colorScheme-surfaceContainerLow); color: var(--colorScheme-onSurface); }
+.dsk-mine-lim__free { flex: none; display: flex; flex-direction: column; align-items: flex-end; gap: var(--spacing-s2); }
+.dsk-mine-lim__free b { font: var(--textTheme-headlineSmall); font-weight: 300; color: var(--colorScheme-onSurface); font-variant-numeric: tabular-nums; }
+.dsk-mine-lim__free small { font: var(--textTheme-bodySmall); font-weight: 400; color: var(--colorScheme-onSurfaceVariant); }
+
+/* A drawer that re-renders while open stays put: the scrim's is-still covers the sheet, but the drawer's own entrance
+   rule outranked it, so every tick slid it in again (My loans critique, 14 Dec). */
+[data-view="desktop"] .sheet-scrim.is-still .dsk-modal.dsk-modal--drawer { animation: none; }
+/* My loans: one inner edge (24) on every card, and link buttons tall enough to hit (critique, 14 Dec). */
+.dsk-mine .dsk-term { padding: var(--spacing-s20) var(--spacing-s24); }
+.dsk-mine .dsk-trend > .dsk-card__title, .dsk-mine .dsk-trend__fig { padding: 0 var(--spacing-s24); }
+.dsk-mine .btn--link { min-height: 32px; }
+.dsk-mine-trend .dsk-trend__chart { min-height: 168px; }
+.dsk-mine-all__row .dsk-mine-all__who { flex: 1 1 auto; }
