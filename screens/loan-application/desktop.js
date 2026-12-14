@@ -703,12 +703,13 @@ function subDetail(overlay = '') {
   const cta = est ? `<div class="sest dsk-sest"><button type="button" class="sest__main" data-act="sub-est-view"><span>Your estimate</span><b>${crore(est.total)}</b>${ic('alt-arrow-right')}</button><button type="button" class="sest__mod" data-act="sub-calc">Modify</button></div>`
     : d ? ui.button({ label: 'Calculate estimate', variant: 'primary', size: 'md', iconRight: 'alt-arrow-right', attrs: { 'data-act': 'sub-calc' } }) : '';
   const title = `<div class="dsk-stitle">${ctx.schemeLogo(x, 'dsk-stitle__logo')}<div><h2 class="dsk-dtitle">${x.name}</h2><p class="dsk-stitle__s">${x.gov}</p></div></div>`;
-  const hero = `<section class="dsk-hero dsk-sdhero" aria-label="Assistance">
+  // The tooltip sits outside the hero, which clips its sky; the wrapper anchors it under the label.
+  const hero = `<div class="dsk-sdwrap"><section class="dsk-hero dsk-sdhero" aria-label="Assistance">
     <div class="dsk-hero__sky" aria-hidden="true"><div class="dsk-hero__drift" style="${drift(100, 0)}"><i class="dsk-hero__cloud dsk-hero__cloud--a"></i><i class="dsk-hero__cloud dsk-hero__cloud--b"></i><i class="dsk-hero__cloud dsk-hero__cloud--a2"></i><i class="dsk-hero__cloud dsk-hero__cloud--b2"></i></div></div>
-    <div class="dsk-sdhero__top"><div class="dsk-hero__head"><button type="button" class="dsk-hero__lbl dsk-sdhero__lbl" data-act="sub-upto">Assistance up to ${ic('info-circle')}</button><p class="dsk-hero__fig">${crore(x.upto)}</p><div class="dsk-sdhero__cta">${cta}</div></div>
+    <div class="dsk-sdhero__top"><div class="dsk-hero__head"><button type="button" class="dsk-hero__lbl dsk-sdhero__lbl" aria-describedby="dsk-upto-tip">Assistance up to ${ic('info-circle')}</button><p class="dsk-hero__fig">${crore(x.upto)}</p><div class="dsk-sdhero__cta">${cta}</div></div>
       <div class="sart dsk-sart" data-act="sub-art" aria-hidden="true"><img class="sart__podium" src="img/sub/detail-art-podium.png" alt=""><img class="sart__cash" src="img/sub/detail-art-cash.png" alt=""><img class="sart__coins" src="img/sub/detail-art-coins.png" alt=""></div></div>
     ${d ? `<div class="dsk-hero__glass"><div class="dsk-speriod"><span class="dsk-fact__icon">${ic('calendar', 20)}</span><div><p class="dsk-fact__lbl">Operating period</p><p class="dsk-speriod__v">Since ${d.since}</p></div>${ctx.tag(['Ongoing scheme', 'success'])}</div></div>` : ''}
-  </section>`;
+  </section><span class="dsk-tip" role="tooltip" id="dsk-upto-tip">The most this scheme can give a unit, across all its benefits. What you get depends on your investment, your unit's location and the department's approval.</span></div>`;
   const main4 = list.slice(0, 4), rest = list.slice(4);
   const bens = d ? `<section class="dsk-sec"><h2 class="dsk-sec__title dsk-sec__title--sm">Policy benefits<span class="dsk-count dsk-sec__count">${list.length}</span></h2><div class="bgrid dsk-bgrid">${main4.map(ctx.benTile).join('')}</div></section>
       ${rest.length ? `<section class="dsk-sec"><h2 class="dsk-sec__title dsk-sec__title--xs">Other benefits<span class="dsk-count dsk-sec__count">${rest.length}</span></h2><div class="dsk-sbrows">${rest.map(benRow).join('')}</div></section>` : ''}`
@@ -951,7 +952,8 @@ function onPalKey(e) {
 function onKey(e) {
   if (onPalKey(e)) return;
   if (ctx.S.dDrawer && e.key === 'Escape') { e.preventDefault(); ctx.S.dDrawer = false; ctx.render(false); return; }
-  if (!ctx.S.sheet && ctx.S.route === 'sub-estimate' && e.key === 'Escape') { e.preventDefault(); ctx.app.querySelector('.dsk-edrawer [data-act="back"]')?.click(); return; }
+  if (e.key === 'Escape' && document.activeElement?.matches?.('.dsk-sdhero__lbl')) { document.activeElement.blur(); return; }
+    if (!ctx.S.sheet && ctx.S.route === 'sub-estimate' && e.key === 'Escape') { e.preventDefault(); ctx.app.querySelector('.dsk-edrawer [data-act="back"]')?.click(); return; }
   if (ctx.S.sheet && e.key === 'Escape') { e.preventDefault(); ctx.app.querySelector('.dsk-modal__head [data-act="close-sheet"]')?.click(); return; }
   if (ctx.S.sheet && trapTab(e)) return;
   if (e.key === 'Escape' && ctx.S.dpop) { ctx.S.dpop = null; ctx.render(false); }

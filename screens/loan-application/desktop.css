@@ -746,6 +746,13 @@ html:not([data-view="desktop"]) [data-deskonly] { display: none; }
 .dsk-sdhero__top { display: flex; align-items: flex-end; justify-content: space-between; gap: var(--spacing-s24); padding-right: var(--spacing-s24); }
 .dsk-sdhero__lbl { display: inline-flex; align-items: center; gap: var(--spacing-s6); align-self: flex-start; border-radius: var(--radius-xs); }
 .dsk-sdhero__lbl .icon { width: 16px; height: 16px; }
+/* "Assistance up to" explains itself in a tooltip (outside the hero, which clips) on hover or keyboard focus; no dialog, no CTA (Shreya, 14 Dec: "the info
+   icon can be a hover tooltip instead. No need for CTA"). Mobile keeps its tap-to-open sheet. Esc hides it. */
+.dsk-sdhero__lbl { cursor: help; }
+.dsk-sdwrap { position: relative; }
+.dsk-tip { position: absolute; left: var(--spacing-s32); top: calc(var(--spacing-s32) + var(--spacing-s24) + var(--spacing-s8)); z-index: 5; width: 300px; padding: var(--spacing-s12) var(--spacing-s16); border-radius: var(--radius-md); background: var(--colorScheme-surface); box-shadow: var(--stroke-card), var(--elevation-level2); font: var(--textTheme-bodySmall); font-weight: 400; color: var(--colorScheme-onSurface); opacity: 0; visibility: hidden; transform: translateY(-2px); transition: opacity var(--motion-fast) var(--motion-ease), transform var(--motion-fast) var(--motion-ease), visibility 0s linear var(--motion-fast); }
+.dsk-sdwrap:has(.dsk-sdhero__lbl:hover) .dsk-tip, .dsk-sdwrap:has(.dsk-sdhero__lbl:focus-visible) .dsk-tip, .dsk-tip:hover { opacity: 1; visibility: visible; transform: none; transition-delay: 0s; }
+@media (prefers-reduced-motion: reduce) { .dsk-tip { transition: none; transform: none; } }
 .dsk-sdhero__cta { margin-top: var(--spacing-s16); }
 .dsk-sart { margin: 0 0 var(--spacing-s16); }
 .dsk-sest { margin-top: 0; max-width: 360px; background: var(--colorScheme-surface); }
