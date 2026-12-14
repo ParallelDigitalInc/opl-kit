@@ -630,7 +630,7 @@ D['kfs-doc'] = () => {
   const top = `${crumbs([['Loans', 'data-act="nav" data-to="loans"'], ['Applications', 'data-dact="to-track"'], [`Loan details · ${nm}`, `data-act="open-${d}"`], ['Key Fact Statement']])}
     <div class="dsk-kfs__head"><button type="button" class="dsk-kfs__back" data-act="open-${d}" aria-label="Back to ${nm} loan details">${ic('arrow-left', 20)}</button><h2 class="dsk-kfs__title">${nm} Key Fact Statement</h2>
       ${ctx.ui.button({ label: 'Download PDF', variant: 'outline', size: 'sm', iconRight: 'download-minimalistic', attrs: { 'data-act': 'noop' } })}</div>
-    ${ro ? '' : `<div class="dsk-steps"><span class="dsk-steps__s is-now">${ic('document-text')}Step 1 · Accept KFS</span><span class="dsk-steps__s">${ic('pen-2')}Step 2 · Sign sanction letter on NeSL</span></div>`}`;
+    ${ro ? '' : `<div class="dsk-steps" aria-label="Where you are"><span class="dsk-steps__s is-now">${ic('document-text')}Now · Accept KFS</span><span class="dsk-steps__s">${ic('buildings')}Next · ${nm} verifies your details</span></div>`}`;
   if (!S.kfsReady && !ro) return page('kfs-doc', `<div class="dsk-detail">${top}${stateBlock('document-text', 'Getting your KFS', `Fetching it from ${nm}. This can take a few seconds.`)}</div>`, { title: '' });
   const tbl = (r) => `<table class="dsk-doc__tbl">${r.map((x, i) => `<tr><td>${i + 1}</td><td>${x[0]}</td><td>${x[1]}</td></tr>`).join('')}</table>`;
   const sched = (a, b) => `<table class="dsk-doc__tbl is-num"><tr><th>#</th><th>EMI</th><th>Principal</th><th>Interest</th><th>Balance</th></tr>${ctx.schedule(a, b, O).map((r) => `<tr>${r.map((x) => `<td>${x}</td>`).join('')}</tr>`).join('')}</table>`;
