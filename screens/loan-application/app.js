@@ -1428,6 +1428,7 @@ function render(resetTimers = true) {
   S.swap = false;
   const was = app.querySelector(':scope > .fnav'); // the nav that's on screen now, to morph from
   const prevNav = was && { kind: was.dataset.nav, at: +was.dataset.at, items: was.querySelector('.fnav__items').innerHTML };
+  document.documentElement.style.setProperty('--clock', `${-Math.round(performance.now())}ms`); // looping motion keys off one page clock, so a re-render resumes it in phase instead of restarting it
   app.innerHTML = html + t + sh;
   liftNav(prevNav, still);
   if (swapH && !reduced) { // glide from the old step's height to the new one's
