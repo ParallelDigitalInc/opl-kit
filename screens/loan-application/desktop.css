@@ -641,6 +641,9 @@
 .dsk-modal.is-celebrate .dsk-modal__head { position: relative; z-index: 2; }
 .dsk-modal.is-celebrate .dsk-modal__body .btn { width: auto; min-width: 200px; align-self: center; } /* a desktop button, not a full-width bar */
 .dsk-modal.is-celebrate .dsk-modal__body .btn--link { min-width: 0; }
+/* The summary box (signed, disbursed) spans the dialog: centring had shrunk it to its text, label against value (Shreya,
+   14 Dec: "this section's getting cramped in sanction and disbursal screens"). */
+.dsk-modal.is-celebrate .dsk-modal__body .boxed { align-self: stretch; text-align: left; gap: var(--spacing-s12); padding: var(--spacing-s16) var(--spacing-s20); }
 
 /* Amount step inside the dialog: a left-aligned amount field, the slider, then the lenders */
 .dsk-modal .amt__field { justify-content: flex-start; margin: 0; }
