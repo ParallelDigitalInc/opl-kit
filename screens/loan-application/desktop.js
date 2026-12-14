@@ -729,14 +729,14 @@ D['sub-detail'] = () => subDetail();
    See my estimate and the estimate pill open it, close / the scrim / Esc go back to the scheme. Inside: mobile's money
    pile and count-up (estPlay, called from after()), the breakdown, what more could add, and the actions. */
 D['sub-estimate'] = () => {
-  const { S, crore, BEN } = ctx; const r = S.estRes || ctx.estimate(ctx.estDefault()); const x = ctx.schemeById(r.at) || ctx.schemeById('textile'); const all = (ctx.DETAIL[x.id] || ctx.DETAIL.textile).benefits;
+  const { S, crore, BEN } = ctx; const r = S.estRes || ctx.estimate(ctx.estDefault()); const x = ctx.schemeById(r.at) || ctx.schemeById('textile'); const all = ctx.estCfg(x.id).ben; // what the estimator covers for this scheme, same as mobile
   if (!S.schemeId) S.schemeId = x.id;
   const got = r.rows.filter((w) => w.amt > 0); const n = got.length; const gap = n > 4 ? 300 : 460; const land = (i) => 420 + i * gap;
   const step = n > 4 ? 12 : 18; const cum = got.map((_, i) => got.slice(0, i + 1).reduce((t, w) => t + w.amt, 0));
   const DX = [0, -10, 9, -5, 7, -8, 4, -3];
   const thud = ['sub-rise 480ms var(--motion-ease) 40ms both', ...got.map((_, i) => `epile-thud 260ms var(--motion-ease) ${land(i)}ms`)].join(', ');
   const others = all.filter((k) => !got.some((w) => w.k === k)); const end = land(Math.max(n - 1, 0)) + 360;
-  const row = (w) => { const j = got.indexOf(w); return `<div class="ebrk__row ${w.amt ? '' : 'is-na'}" style="--d:${j >= 0 ? land(j) : end}ms"><span class="ebrk__txt"><b>${BEN[w.k].title}</b><span>${w.how}</span></span><span class="ebrk__amt">${w.amt ? crore(w.amt) : 'Not offered'}</span></div>`; };
+  const row = (w) => { const j = got.indexOf(w); return `<div class="ebrk__row ${w.amt ? '' : 'is-na'}" style="--d:${j >= 0 ? land(j) : end}ms"><span class="ebrk__txt"><b>${BEN[w.k].title}</b><span>${w.how}</span></span><span class="ebrk__amt">${w.amt ? (w.amt < 1e5 ? ctx.inr(w.amt) : crore(w.amt)) : 'Not offered'}</span></div>`; };
   const lower = (k) => { const t = BEN[k].tile; return /^[A-Z][a-z]/.test(t) ? t[0].toLowerCase() + t.slice(1) : t; };
   const still = shownDrawer === 'est' ? 'is-still' : '';
   const drawerHtml = `<div class="dsk-drawer-scrim ${still}" data-act="back" aria-hidden="true"></div>
