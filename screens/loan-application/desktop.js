@@ -366,7 +366,9 @@ function cmpSlot() {
 /* AI Mitra, as an action you can see (Figma 1440:74936 / 75655): a raised bar with the question on the left and
    "Ask AI Mitra" on the right, the one way it reads as clickable. Above the table when it's empty, below it once there's
    something to weigh. */
-const mitraBar = (question) => `<button type="button" class="dsk-mitrabar" data-act="mitra"><img class="dsk-mitrabar__mark" src="../../assets/img/ai-mitra.svg" width="20" height="20" alt=""><span class="dsk-mitrabar__q">${question}</span><span class="dsk-mitrabar__cta">Ask AI Mitra ${ic('arrow-right')}</span></button>`;
+// Same reveal as mobile's Ask row (Shreya, 14 Dec: "Make it a lil elegant / Logo of AI Mitra looks big / Can do with
+// motion"): an 18px mark that arrives in mono and fills with colour, then one shine, once per visit (ctx.askReveal).
+const mitraBar = (question) => `<button type="button" class="dsk-mitrabar ${ctx.S.askSeen && ctx.S.askSeen.has(question) ? 'is-in is-done' : ''}" data-act="mitra" data-ask="${question}" aria-label="Ask AI Mitra: ${question}"><img class="dsk-mitrabar__mark" src="../../assets/img/ai-mitra.svg" width="18" height="18" alt=""><span class="dsk-mitrabar__q">${question}</span><span class="dsk-mitrabar__cta">Ask AI Mitra ${ic('arrow-right')}</span></button>`;
 D.compare = () => {
   const { S } = ctx; const ids = [...S.compare].slice(0, 3);
   let rows = cmpRows(ids);
@@ -1006,6 +1008,7 @@ export function mount(c) {
     overlay: (id) => dialog(id),
     after: () => {
       focusModal();
+      ctx.askReveal();
       shownSheet = ctx.S.sheet || null;
       shownDrawer = ctx.S.route === 'compare' && ctx.S.dDrawer ? 'compare' : ctx.S.route === 'sub-estimate' ? 'est' : null;
       if (ctx.S.sheet === 'subRefine' && !ctx.app.querySelector('.dsk-modal')?.contains(document.activeElement)) ctx.app.querySelector('.dsk-rq__opt[aria-checked="true"], .dsk-rq__opt')?.focus({ preventScroll: true }); // each question re-renders; keyboard stays on the answers

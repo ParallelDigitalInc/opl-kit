@@ -221,7 +221,7 @@ const help = () => hbtn('headphones-round', 'Talk to an expert', 'help');
 // Mitra's blue; it arrives in mono and fills with colour, then one shine crosses it, once per visit (askReveal).
 const mitraAsk = (q) => `<button type="button" class="lov-ask ${S.askSeen && S.askSeen.has(q) ? 'is-in is-done' : ''}" data-act="mitra" data-ask="${q}" aria-label="Ask AI Mitra: ${q}"><img class="lov-ask__mark" src="../../assets/img/ai-mitra.svg" width="18" height="18" alt=""><span class="grow">${q}</span>${icon('arrow-right', 16)}</button>`;
 function askReveal() { // fill + shine when the row is mostly on screen; a re-render shows it already filled
-  const rows = app.querySelectorAll('.lov-ask:not(.is-in)'); if (!rows.length) return; S.askSeen ||= new Set();
+  const rows = app.querySelectorAll('.lov-ask:not(.is-in), .dsk-mitrabar:not(.is-in)'); if (!rows.length) return; S.askSeen ||= new Set(); // desktop's bar reveals the same way
   const seen = (el) => { el.classList.add('is-in'); S.askSeen.add(el.dataset.ask); };
   if (reduced || !('IntersectionObserver' in window)) { rows.forEach((el) => { seen(el); el.classList.add('is-done'); }); return; }
   const io = new IntersectionObserver((es) => es.forEach((e) => { if (e.isIntersecting) { seen(e.target); io.unobserve(e.target); } }), { threshold: 0.8 });
@@ -1957,5 +1957,5 @@ if (VIEW === 'desktop') desk = (await import(`./desktop.js${/[?&]h=full/.test(lo
   { app, S, L, PICKS, ALL, OFFER, CITI, STAGES, SCREENS, SHEETS, PRESETS, inr, lakh, ui, icon,
   go, render, toast, offerCard, compareTray, logo, tag, sk, offline, STATES, CENTRAL, DOCS, kfsRows, kfsPart2, schedule, DONE_SUB, want, waSwitch,
   // Subsidies, for the desktop screens (13 Dec)
-  SUB, subCard, subCardSk, crore, subTotal, matchFor, LIST_DEFAULT, unitPlace, critRow, BEN, DETAIL, COMMON_DOCS, schemeById, schemeLogo, benTile, CRIT, REF_Q, estimate, estDefault, estPlay, LONG_LIST, estCfg, subAfter });
+  SUB, subCard, subCardSk, crore, subTotal, matchFor, LIST_DEFAULT, unitPlace, critRow, BEN, DETAIL, COMMON_DOCS, schemeById, schemeLogo, benTile, CRIT, REF_Q, estimate, estDefault, estPlay, LONG_LIST, estCfg, askReveal, subAfter });
 if (location.hash.slice(1) && PRESETS[location.hash.slice(1)]) fromHash(); else render();
