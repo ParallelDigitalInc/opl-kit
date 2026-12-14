@@ -184,7 +184,7 @@ const PRESETS = {
   'sub-detail-other': () => { S.schemeId = 'gsolar'; S.benMore = false; return ['sub-detail', null]; }, // no published details: the amount-only template
   'sub-detail-ag': () => { S.schemeId = 'agujarat'; S.benMore = false; return ['sub-detail', null]; },
   'sub-ben-all': () => { S.schemeId = 'agujarat'; S.benQ = ''; S.benFrom = null; S.sheetFull = true; return ['sub-detail', 'subBenAll']; },
-  'cmr-sheet': () => ['loans', 'cmr'], // CIBIL MSME Rank (14 Dec)
+  'cmr-sheet': () => { S.cmrSeen = false; S.cmrFresh = true; S.cmrLift = false; return ['loans', 'cmr']; }, // CIBIL MSME Rank (14 Dec)
   'sub-est-ag': () => { S.schemeId = 'agujarat'; S.est = null; S.estRes = null; S.estDraft = estDefault('agujarat'); S.estStep = 0; return ['sub-detail', 'subEst']; },
   'sub-estimate-ag': () => { S.schemeId = 'agujarat'; S.est = estDefault('agujarat'); S.est.ben = ['agCapital', 'agInterest', 'agSgst', 'agRent', 'agErp']; S.estRes = estimate(S.est); return ['sub-estimate', null]; },
   'sub-ben-ag': () => { S.schemeId = 'agujarat'; S.benQ = ''; S.benFrom = 'all'; S.benId = 'agErp'; return ['sub-detail', 'subBenefit']; },
@@ -1468,13 +1468,52 @@ const CMR_FACTORS = [ // [label, value, tone ('good' | 'look'), note]
   ['Credit mix', 'Balanced', 'good', 'Term loans and a credit line, both handled well.'],
 ];
 const CMR_TONE = { good: ['Good', 'good'], look: ['Needs a look', 'look'] };
+/* The factor cards and the AI insight (14 Dec, Shreya: "the cards lost their delight… we had flip kind of an interaction
+   and even AI insight showing up with a nice delight"): the old sheet's flip cards and "Biggest lift", in the new VD.
+   Per card: its icon, how much lenders weigh it, and what to count up (the number in the value). Keyed by the shared
+   labels, so CMR_FACTORS keeps its shape for My loans. */
+const CMR_CARD = {
+  'Paid on time': { icon: 'calendar', impact: 'High impact' },
+  'Cash credit use': { icon: 'wallet-money', impact: 'High impact', meter: [54, 30] }, // in use now, the healthy line
+  'Credit card use': { icon: 'card', impact: 'Medium impact' },
+  'Credit mix': { icon: 'pie-chart', impact: 'Low impact' },
+};
+// The insight: the one move that lifts the rank most. Cash credit ₹14.70 L drawn (BORROW) of a ₹27 L limit = 54%.
+const CMR_LIFT = { title: 'Bring cash credit use under 30%', body: 'Pay ₹6.60 L of the ₹14.70 L you’ve drawn. Use falls from 54% to 30% of your ₹27 L limit.', from: 54, to: 30 };
+const cmrCard = ([l, v, t, n], i) => { const c = CMR_CARD[l] || {}; const [w, tone] = CMR_TONE[t]; const m = /^(\d+)(.*)$/.exec(v);
+  return `<li class="cfc cfc--${tone}" style="--i:${i}"><button type="button" class="cfc__tile" data-act="cmr-flip" aria-pressed="false" aria-label="${l}: ${v}, ${w}, ${c.impact}. Flip to see why">
+    <span class="cfc__card">
+      <span class="cfc__face cfc__front"><span class="cfc__top">${itile(c.icon || 'info-circle', t === 'look' ? 'warn' : '')}${icon('info-circle', 16)}</span>
+        <span class="cfc__fig"><b ${m ? `data-to="${m[1]}" data-suf="${m[2]}"` : ''}>${v}</b><i class="cfc__dot" aria-hidden="true"></i></span>
+        <span class="cfc__cap">${l}</span>
+        ${c.meter ? `<span class="cfc__meter" style="--now:${c.meter[0]}%;--goal:${c.meter[1]}%" aria-hidden="true"><i></i></span>` : ''}
+        <span class="cfc__foot"><span>${c.impact}</span><b>${w}</b></span></span>
+      <span class="cfc__face cfc__back" aria-hidden="true"><span class="cfc__top"><span class="cfc__imp">${c.impact}</span>${icon('refresh', 16)}</span><span class="cfc__why">${n}</span></span>
+    </span></button></li>`; };
+const cmrLift = () => `<article class="cins ${S.cmrLift ? 'is-on is-done' : ''}" style="--from:${CMR_LIFT.from}%;--to:${CMR_LIFT.to}%">
+    <div class="cins__top"><img class="cins__mark" src="../../assets/img/ai-mitra.svg" width="20" height="20" alt=""><span class="cins__tag">AI insight · Biggest lift</span></div>
+    <h4 class="cins__title">${CMR_LIFT.title}</h4><p class="cins__body">${CMR_LIFT.body}</p>
+    <div class="cins__shift" aria-hidden="true"><div class="cins__track"><span class="cins__fill"></span><span class="cins__mark30"></span></div>
+      <div class="cins__nums"><span class="cins__num"><span data-cmr-shift>${S.cmrLift ? CMR_LIFT.to : CMR_LIFT.from}%</span> in use</span><span class="cins__goal">down from ${CMR_LIFT.from}%</span></div></div>
+    <button type="button" class="cins__link" data-act="mitra">Ask AI Mitra how ${icon('arrow-right', 16)}</button></article>`;
+// Figures count up once per opening (fresh); the insight plays once, when it's mostly on screen. A re-render (the gauge's
+// bars arriving, a flip elsewhere) keeps what has played (S.cmrLift) and watches the card that's now on screen.
+const cmrCount = (el, from, to, suf, dur) => { const t0 = performance.now(); const step = (t) => { const p = Math.min(1, (t - t0) / dur); el.textContent = `${Math.round(from + (to - from) * (1 - (1 - p) ** 3))}${suf}`; if (p < 1 && el.isConnected) requestAnimationFrame(step); }; requestAnimationFrame(step); };
+let cmrIO = null;
+function cmrPlay(root, fresh) { if (!root) return;
+  if (fresh && !reduced) root.querySelectorAll('.cfc [data-to]').forEach((el, i) => { const to = +el.dataset.to; const suf = el.dataset.suf || ''; el.textContent = `0${suf}`; later(() => cmrCount(el, 0, to, suf, 700), 450 + i * 70); });
+  cmrIO?.disconnect(); const card = root.querySelector('.cins'); if (!card || S.cmrLift) return; const num = card.querySelector('[data-cmr-shift]');
+  const play = () => { S.cmrLift = true; card.classList.add('is-on'); if (reduced) { num.textContent = `${CMR_LIFT.to}%`; return; } setTimeout(() => cmrCount(num, CMR_LIFT.from, CMR_LIFT.to, '%', 900), 250); };
+  if (reduced || !('IntersectionObserver' in window)) { play(); return; }
+  cmrIO = new IntersectionObserver((es) => es.forEach((e) => { if (e.isIntersecting) { play(); cmrIO.disconnect(); } }), { threshold: 0.6 }); cmrIO.observe(card); }
 SHEETS.cmr = () => { const r = CMR.rank;
   return `<div class="sheet__grab"></div><div class="sheet__head"><h2 class="sheet__title sheet__title--sm">CIBIL MSME Rank</h2>${ui.iconButton({ name: 'close', label: 'Close', attrs: { 'data-act': 'close-sheet' } })}</div>
   <div class="cmrh">${cmrGauge(S.cmrSeen)}</div>
   <p class="cmrh__lead">Ranks run from 1, the lowest risk, to 10. Lenders read 1 to 3 as low risk.</p>
-  <h3 class="bsheet__h">What affects your CMR</h3>
-  <ul class="cfac">${CMR_FACTORS.map(([l, v, t, n], i) => { const [w, c] = CMR_TONE[t]; return `<li style="--i:${i}"><span class="cfac__txt"><b>${l}</b><span>${n}</span></span><span class="cfac__v"><b>${v}</b><small class="cfac__w cfac__w--${c}">${w}</small></span></li>`; }).join('')}</ul>
-  ${mitraAsk('How can I improve my CIBIL MSME Rank?')}
+  <div class="cmrh__sec"><h3 class="bsheet__h">What affects your CMR</h3><span class="cmrh__hint">Tap a card to see why</span></div>
+  <ul class="cfcs">${CMR_FACTORS.map(cmrCard).join('')}</ul>
+  <h3 class="bsheet__h">Your path to CMR-${Math.max(1, r - 1)}</h3>
+  ${cmrLift()}
   <p class="cmrh__foot">Updated ${CMR.updated}. Checking it here doesn’t change your rank; CIBIL updates it every month.</p>
   <div class="sheet__dock">${btn(`See loans for CMR-${r}`, 'cmr-offers', { iconRight: 'arrow-right' })}</div>`; };
 // Loan application card (Shreya, 12 Dec: "introduce a loan application card on Loan Overview… we had one in the old
@@ -1645,7 +1684,8 @@ function render(resetTimers = true) {
   if (PRESETS[S.route] && location.hash.slice(1) !== S.route) window.history.replaceState(null, '', `${location.search}#${S.route}`);
   if (resetTimers) after();
   countUp();
-  if (S.sheet === 'cmr') mountCmrGauge(app.querySelector('.cmrh'), () => S.cmrSeen, () => { S.cmrSeen = true; }); // both views: the sheet, or desktop's drawer
+  if (S.sheet === 'cmr') { mountCmrGauge(app.querySelector('.cmrh'), () => S.cmrSeen, () => { S.cmrSeen = true; }); // both views: the sheet, or desktop's drawer
+    cmrPlay(app.querySelector('.cmrh')?.parentElement, S.cmrFresh); S.cmrFresh = false; }
   if (desk) desk.after(resetTimers);
   else {
     dockShade(); estPlay(); askReveal();
@@ -1924,7 +1964,8 @@ app.addEventListener('click', (e) => {
     case 'home-subsidies': S.subCounted = false; S.subSeen = new Set(); go('subsidies'); break;
     case 'home-loan': go('offers'); break;
     case 'home-track': PRESETS.track(); go('track'); break;
-    case 'home-cmr': S.cmrSeen = false; openSheet('cmr'); break;
+    case 'home-cmr': S.cmrSeen = false; S.cmrFresh = true; S.cmrLift = false; openSheet('cmr'); break;
+    case 'cmr-flip': { const li = el.closest('.cfc'); const on = li.classList.toggle('is-flipped'); el.setAttribute('aria-pressed', String(on)); li.querySelector('.cfc__back').setAttribute('aria-hidden', String(!on)); break; } // in place: no re-render
     case 'cmr-offers': closeSheet(() => { if (S.route !== 'offers') go('offers'); }); break;
     case 'home-soon': toast('Outside this prototype'); break;
     case 'debt-sel': debtSel(+id); break;

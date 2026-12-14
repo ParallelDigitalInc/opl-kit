@@ -980,21 +980,76 @@ img.logo { background: var(--colorScheme-surface); outline: 1px solid var(--colo
 /* CMR sheet (14 Dec): the shared gauge centred at the top; factors are plain hairline rows (One, Oura): name and one line,
    the value right with its rating word; the rows rise in turn when the sheet opens. */
 .cmrh { flex: none; align-self: center; margin-top: var(--spacing-s8); }
+.cmrh__sec { display: flex; align-items: baseline; justify-content: space-between; gap: var(--spacing-s8); }
+.cmrh__hint { font: var(--textTheme-bodySmall); font-weight: 400; color: var(--colorScheme-onSurfaceVariant); white-space: nowrap; }
+/* Factor cards (14 Dec, Shreya: "the cards lost their delight… we had flip"): the old flip cards on the card recipe. Tap
+   (or Enter) flips one in 3D with a little spring; on a pointer that hovers, hovering flips it too. Front: the factor's
+   icon, its figure counting up with a status dot that pops in, the label, and for cash credit a meter with the healthy
+   line; the foot says how much lenders weigh it and the rating word. Back: why it matters. */
+.cfcs { flex: none; list-style: none; margin: 0; padding: 0; display: grid; grid-template-columns: 1fr 1fr; gap: var(--spacing-s8); }
+.cfc { min-width: 0; perspective: 900px; }
+.cfc__tile { display: block; width: 100%; height: 100%; padding: 0; text-align: left; border-radius: var(--radius-card); -webkit-tap-highlight-color: transparent; transition: transform 160ms var(--motion-ease); }
+.cfc__tile:active { transform: scale(.97); }
+.cfc__tile:focus-visible { outline: none; box-shadow: var(--focusRing); }
+.cfc__card { position: relative; display: block; height: 100%; min-height: 164px; transform-style: preserve-3d; transition: transform 560ms cubic-bezier(.3, 1.2, .5, 1); }
+.cfc.is-flipped .cfc__card { transform: rotateY(180deg); }
+@media (hover: hover) { .cfc__tile:hover .cfc__card { transform: rotateY(180deg); } .cfc.is-flipped .cfc__tile:hover .cfc__card { transform: none; } }
+.cfc__face { position: absolute; inset: 0; display: flex; flex-direction: column; padding: var(--spacing-s14, 14px); border-radius: var(--radius-card); background: var(--colorScheme-surface);
+  box-shadow: inset 0 0 0 1px var(--colorScheme-outlineVariant), var(--elevation-level1); backface-visibility: hidden; -webkit-backface-visibility: hidden; }
+.cfc__front { position: relative; height: 100%; }
+.cfc__back { transform: rotateY(180deg); gap: var(--spacing-s8); background: var(--colorScheme-surfaceContainerLow); }
+.cfc__top { display: flex; align-items: center; justify-content: space-between; color: var(--colorScheme-onSurfaceVariant); }
+.cfc__fig { display: inline-flex; align-items: center; gap: var(--spacing-s6); margin-top: var(--spacing-s12); }
+.cfc__fig b { font: var(--textTheme-headlineMedium); font-family: var(--font-display); font-weight: 300; color: var(--colorScheme-onSurface); font-variant-numeric: tabular-nums; }
+.cfc__dot { width: 7px; height: 7px; border-radius: var(--radius-full); background: var(--appColors-success); }
+.cfc--look .cfc__dot { background: var(--appColors-warning); }
+.cfc__cap { margin-top: var(--spacing-s2); font: var(--textTheme-bodySmall); font-weight: 400; color: var(--colorScheme-onSurfaceVariant); }
+.cfc__meter { position: relative; display: block; height: 4px; margin-top: var(--spacing-s8); border-radius: var(--radius-full); background: var(--colorScheme-surfaceContainerHigh); }
+.cfc__meter::before { content: ""; position: absolute; inset: 0 auto 0 0; width: var(--now); border-radius: inherit; background: var(--appColors-warning); }
+.cfc__meter i { position: absolute; left: var(--goal); top: -3px; bottom: -3px; width: 2px; margin-left: -1px; border-radius: var(--radius-full); background: var(--appColors-success); }
+.cfc__foot { display: flex; align-items: center; justify-content: space-between; gap: var(--spacing-s6); margin-top: auto; padding-top: var(--spacing-s10); box-shadow: inset 0 1px 0 var(--colorScheme-outlineVariant); }
+.cfc__foot span { font: var(--textTheme-labelSmall); font-weight: 400; color: var(--colorScheme-onSurfaceVariant); white-space: nowrap; }
+.cfc__foot b { font: var(--textTheme-labelSmall); font-weight: 500; color: var(--appColors-success); white-space: nowrap; }
+.cfc--look .cfc__foot b { color: var(--appColors-onWarningContainer); }
+.cfc__imp { font: var(--textTheme-labelSmall); font-weight: 500; color: var(--colorScheme-onPrimaryContainer); }
+.cfc__why { font: var(--textTheme-bodySmall); font-weight: 400; color: var(--colorScheme-onSurface); }
+.sheet-scrim:not(.is-still) .cfc, .dsk-modal .cfc { animation: sub-rise 380ms var(--motion-ease) calc(420ms + var(--i) * 55ms) both; }
+.sheet-scrim:not(.is-still) .cfc__dot { animation: cfc-dot 420ms cubic-bezier(.3, 1.6, .5, 1) calc(1250ms + var(--i) * 70ms) both; }
+.sheet-scrim:not(.is-still) .cfc__meter::before { animation: cfc-fill 800ms var(--motion-ease) 650ms both; }
+@keyframes cfc-dot { from { transform: scale(0); } }
+@keyframes cfc-fill { from { width: 0; } }
+/* AI insight (the old "Biggest lift", now AI Mitra's): Mitra's glass, its mark and an "AI insight" tag. When it comes into
+   view the tag shines once, the bar slides from today's use (warning) to the healthy line (success) as the figure counts
+   down, and "down from" fades in. No halos: the colour change is the delight. */
+.cins { position: relative; flex: none; isolation: isolate; overflow: hidden; display: flex; flex-direction: column; gap: var(--spacing-s8); padding: var(--spacing-s16); border-radius: var(--radius-card);
+  background: var(--colorScheme-surface); box-shadow: inset 0 0 0 1px var(--colorScheme-surface), 0 0 0 1px var(--colorScheme-primaryContainer), var(--shadow-chip); }
+.cins::before { content: ""; position: absolute; inset: 0; z-index: -1; pointer-events: none; opacity: .45;
+  background: var(--gradients-glassSheen), var(--gradients-aiGlow); background-size: 100% 100%, 160% 220%; background-position: 0 0, 100% 0; background-repeat: no-repeat; }
+.cins__top { display: flex; align-items: center; gap: var(--spacing-s8); }
+.cins__mark { width: 20px; height: 20px; flex: none; }
+.cins__tag { position: relative; overflow: hidden; padding: var(--spacing-s2) var(--spacing-s8); border-radius: var(--radius-full); background: var(--colorScheme-primaryContainer); font: var(--textTheme-labelSmall); font-weight: 500; color: var(--colorScheme-onPrimaryContainer); }
+.cins__tag::after { content: ""; position: absolute; inset: 0; transform: translateX(-120%); background: linear-gradient(100deg, transparent 30%, color-mix(in srgb, var(--colorScheme-surface) 70%, transparent) 50%, transparent 70%); }
+.cins.is-on:not(.is-done) .cins__tag::after { animation: cins-shine 1100ms var(--motion-ease) 900ms both; }
+.cins.is-done .cins__fill, .cins.is-done .cins__num, .cins.is-done .cins__goal { transition: none; } /* re-rendered after it played: already settled */
+@keyframes cins-shine { to { transform: translateX(120%); } }
+.cins__title { font: var(--textTheme-bodyLarge); font-weight: 500; color: var(--colorScheme-onSurface); }
+.cins__body { font: var(--textTheme-bodySmall); font-weight: 400; color: var(--colorScheme-onSurfaceVariant); }
+.cins__shift { display: flex; flex-direction: column; gap: var(--spacing-s6); margin-top: var(--spacing-s4); }
+.cins__track { position: relative; height: 8px; border-radius: var(--radius-full); background: var(--colorScheme-surfaceContainerHigh); }
+.cins__fill { position: absolute; inset: 0 auto 0 0; width: var(--from); border-radius: inherit; background: var(--appColors-warning); transition: width 900ms var(--motion-ease) 250ms, background-color 600ms 450ms; }
+.cins.is-on .cins__fill { width: var(--to); background: var(--appColors-success); }
+.cins__mark30 { position: absolute; left: var(--to); top: -3px; bottom: -3px; width: 2px; margin-left: -1px; border-radius: var(--radius-full); background: var(--appColors-success); }
+.cins__nums { display: flex; justify-content: space-between; font: var(--textTheme-bodySmall); font-weight: 500; }
+.cins__num { color: var(--appColors-onWarningContainer); font-variant-numeric: tabular-nums; transition: color 400ms 500ms; }
+.cins.is-on .cins__num { color: var(--appColors-success); }
+.cins__goal { color: var(--colorScheme-onSurfaceVariant); font-weight: 400; opacity: 0; transition: opacity 300ms 1100ms; }
+.cins.is-on .cins__goal { opacity: 1; }
+.cins__link { align-self: flex-start; display: inline-flex; align-items: center; gap: var(--spacing-s6); margin-top: var(--spacing-s4); padding: var(--spacing-s6) 0; font: var(--textTheme-bodyMedium); font-weight: 500; color: var(--colorScheme-onPrimaryContainer); }
+.cins__link .icon { transition: transform var(--motion-fast) var(--motion-ease); }
+@media (hover: hover) { .cins__link:hover .icon { transform: translateX(3px); } }
+@media (prefers-reduced-motion: reduce) { .cfc__card, .cins__fill, .cins__num, .cins__goal { transition: none; } .cfc, .cfc__dot, .cfc__meter::before, .cins__tag::after { animation: none !important; } }
 .cmrh__lead { text-align: center; font: var(--textTheme-bodySmall); font-weight: 400; color: var(--colorScheme-onSurfaceVariant); }
-.cfac { flex: none; list-style: none; margin: 0; padding: 0; display: flex; flex-direction: column; }
-.cfac li { display: flex; align-items: flex-start; gap: var(--spacing-s16); padding: var(--spacing-s12) 0; box-shadow: inset 0 -1px 0 var(--colorScheme-outlineVariant); }
-.cfac li:last-child { box-shadow: none; }
-.sheet-scrim:not(.is-still) .cfac li { animation: sub-rise 400ms var(--motion-ease) calc(500ms + var(--i) * 70ms) both; }
-.cfac__txt { flex: 1 1 auto; min-width: 0; display: flex; flex-direction: column; gap: var(--spacing-s2); }
-.cfac__txt b { font: var(--textTheme-bodyLarge); font-weight: 400; color: var(--colorScheme-onSurface); }
-.cfac__txt span { font: var(--textTheme-bodySmall); font-weight: 400; color: var(--colorScheme-onSurfaceVariant); }
-.cfac__v { flex: none; display: flex; flex-direction: column; align-items: flex-end; gap: var(--spacing-s2); }
-.cfac__v b { font: var(--textTheme-bodyLarge); font-weight: 500; color: var(--colorScheme-onSurface); font-variant-numeric: tabular-nums; }
-.cfac__w { font: var(--textTheme-bodySmall); font-weight: 500; }
-.cfac__w--good { color: var(--appColors-success); }
-.cfac__w--look { color: var(--appColors-onWarningContainer); }
 .cmrh__foot { font: var(--textTheme-bodySmall); font-weight: 400; color: var(--colorScheme-onSurfaceVariant); }
-@media (prefers-reduced-motion: reduce) { .cfac li { animation: none !important; } }
 .lov .home-picks { padding-top: var(--spacing-s24); }
 .lov-sec { margin-top: var(--spacing-s40); }
 .lov .trust { margin-top: var(--spacing-s40); }
