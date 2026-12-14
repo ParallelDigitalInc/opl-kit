@@ -383,6 +383,7 @@
 /* Add offers drawer (1440:75317): from the right, the dialog standard's head and foot */
 .dsk-drawer-scrim { position: absolute; inset: 0; z-index: 30; background: color-mix(in srgb, var(--colorScheme-scrim) 32%, transparent); animation: fade-in var(--motion-fast) var(--motion-ease); }
 .dsk-drawer { position: absolute; top: 0; right: 0; bottom: 0; width: 480px; display: flex; flex-direction: column; border-radius: var(--radius-card) 0 0 var(--radius-card); background: var(--colorScheme-surface); box-shadow: var(--elevation-level4); animation: dsk-drawer-in var(--motion-base) var(--motion-ease); }
+.dsk-drawer-scrim.is-still, .dsk-drawer.is-still { animation: none; }
 @keyframes dsk-drawer-in { from { transform: translateX(24px); opacity: 0; } }
 .dsk-drawer__sub { font: var(--textTheme-bodySmall); font-weight: 400; color: var(--colorScheme-onSurfaceVariant); }
 .dsk-drawer__tools { display: flex; flex-direction: column; gap: var(--spacing-s12); padding: var(--spacing-s20) var(--spacing-s24) var(--spacing-s8); }

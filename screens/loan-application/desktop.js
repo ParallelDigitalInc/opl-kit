@@ -411,7 +411,8 @@ function drawerRows() {
 function drawer() {
   const { S } = ctx; if (!S.dDrawer) return '';
   const n = S.dDraft.size;
-  return `<div class="dsk-drawer-scrim" data-dact="drawer-close"><aside class="dsk-drawer" role="dialog" aria-modal="true" aria-labelledby="dsk-drawer-t">
+  const still = shownDrawer === 'compare' ? 'is-still' : '';
+  return `<div class="dsk-drawer-scrim ${still}" data-dact="drawer-close"><aside class="dsk-drawer ${still}" role="dialog" aria-modal="true" aria-labelledby="dsk-drawer-t">
     <div class="dsk-modal__head"><div class="dsk-modal__titles"><h2 class="dsk-modal__title" id="dsk-drawer-t">Add offers to compare</h2><p class="dsk-drawer__sub">${n} of 3 picked</p></div>${ctx.ui.iconButton({ name: 'close', label: 'Close', attrs: { 'data-dact': 'drawer-close' } })}</div>
     <div class="dsk-drawer__tools"><label class="dsk-drawer__search">${ic('magnifer')}<input type="text" placeholder="Search lender or loan type" value="${(S.dQ || '').replace(/"/g, '&quot;')}" data-drawer-q autocomplete="off" aria-label="Search lender or loan type"></label>
       <div class="dsk-drawer__chips">${DCATS.map(([c]) => ctx.ui.chip({ label: c, selected: (S.dCat || 'All') === c, size: 'sm', attrs: { 'data-dact': 'drawer-cat', 'data-id': c } })).join('')}</div></div>
@@ -734,8 +735,9 @@ D['sub-estimate'] = () => {
   const others = all.filter((k) => !got.some((w) => w.k === k)); const end = land(Math.max(n - 1, 0)) + 360;
   const row = (w) => { const j = got.indexOf(w); return `<div class="ebrk__row ${w.amt ? '' : 'is-na'}" style="--d:${j >= 0 ? land(j) : end}ms"><span class="ebrk__txt"><b>${BEN[w.k].title}</b><span>${w.how}</span></span><span class="ebrk__amt">${w.amt ? crore(w.amt) : 'Not offered'}</span></div>`; };
   const lower = (k) => { const t = BEN[k].tile; return /^[A-Z][a-z]/.test(t) ? t[0].toLowerCase() + t.slice(1) : t; };
-  const drawerHtml = `<div class="dsk-drawer-scrim" data-act="back" aria-hidden="true"></div>
-    <aside class="dsk-drawer dsk-edrawer" role="dialog" aria-modal="true" aria-labelledby="dsk-edrawer-t" tabindex="-1">
+  const still = shownDrawer === 'est' ? 'is-still' : '';
+  const drawerHtml = `<div class="dsk-drawer-scrim ${still}" data-act="back" aria-hidden="true"></div>
+    <aside class="dsk-drawer dsk-edrawer ${still}" role="dialog" aria-modal="true" aria-labelledby="dsk-edrawer-t" tabindex="-1">
       <div class="dsk-modal__head"><div class="dsk-modal__titles"><h2 class="dsk-modal__title" id="dsk-edrawer-t">Your estimate</h2><p>${x.name}</p></div>${ctx.ui.iconButton({ name: 'close', label: 'Close', attrs: { 'data-act': 'back' } })}</div>
       <div class="dsk-edrawer__body">
         <div class="dsk-ehero">${sky()}
@@ -821,6 +823,9 @@ function dialog(id) {
   </div></div>`;
 }
 let shownSheet = null; // the dialog on screen after the last render
+// Side drawers slide in once, when they open. A re-render underneath (picking an offer, Edit answers opening the
+// calculator over Your estimate) keeps them still (14 Dec, the Subsidies session's "flicker in the BG" fix, same rule).
+let shownDrawer = null;
 let modalFor = null; // focus moves into a dialog once, when it opens
 function focusModal() {
   const m = ctx.app.querySelector('.dsk-modal');
@@ -991,6 +996,7 @@ export function mount(c) {
     after: () => {
       focusModal();
       shownSheet = ctx.S.sheet || null;
+      shownDrawer = ctx.S.route === 'compare' && ctx.S.dDrawer ? 'compare' : ctx.S.route === 'sub-estimate' ? 'est' : null;
       if (ctx.S.sheet === 'subRefine' && !ctx.app.querySelector('.dsk-modal')?.contains(document.activeElement)) ctx.app.querySelector('.dsk-rq__opt[aria-checked="true"], .dsk-rq__opt')?.focus({ preventScroll: true }); // each question re-renders; keyboard stays on the answers
       if (ctx.S.route === 'kfs-doc') mountPdf();
       if (ctx.S.route === 'sub-estimate') { ctx.estPlay(); const dr = ctx.app.querySelector('.screen:not(.is-still) .dsk-edrawer'); if (dr && !ctx.S.sheet) dr.focus({ preventScroll: true }); }
