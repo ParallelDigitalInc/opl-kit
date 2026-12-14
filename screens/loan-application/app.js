@@ -1474,19 +1474,23 @@ const CMR_TONE = { good: ['Good', 'good'], look: ['Needs a look', 'look'] };
    labels, so CMR_FACTORS keeps its shape for My loans. */
 const CMR_CARD = {
   'Paid on time': { icon: 'calendar', impact: 'High impact' },
-  'Cash credit use': { icon: 'wallet-money', impact: 'High impact', meter: [54, 30] }, // in use now, the healthy line
+  'Cash credit use': { icon: 'wallet-money', impact: 'High impact', meter: true }, // in use now, the healthy line
   'Credit card use': { icon: 'card', impact: 'Medium impact' },
   'Credit mix': { icon: 'pie-chart', impact: 'Low impact' },
 };
 // The insight: the one move that lifts the rank most. Cash credit ₹14.70 L drawn (BORROW) of a ₹27 L limit = 54%.
-const CMR_LIFT = { title: 'Bring cash credit use under 30%', body: 'Pay ₹6.60 L of the ₹14.70 L you’ve drawn. Use falls from 54% to 30% of your ₹27 L limit.', from: 54, to: 30 };
+// The insight, from the shared loan figures (Loan session's LOANS: cash credit ₹13.50 L drawn of ₹25 L). Until LOANS is on
+// main the same figures stand in, so the sheet reads the same either way.
+const CMR_CC = (typeof LOANS !== 'undefined' && LOANS.find((l) => l.id === 'cc')) || { owed: 13.5e5, limit: 25e5 };
+const CMR_LIFT = (() => { const from = Math.round((CMR_CC.owed / CMR_CC.limit) * 100); const to = 30; const pay = CMR_CC.owed - (to / 100) * CMR_CC.limit;
+  return { title: `Bring cash credit use under ${to}%`, body: `Pay ${lakhL(pay)} of the ${lakhL(CMR_CC.owed)} you’ve drawn. Use falls from ${from}% to ${to}% of your ${lakhL(CMR_CC.limit).replace('.00 L', ' L')} limit.`, from, to }; })();
 const cmrCard = ([l, v, t, n], i) => { const c = CMR_CARD[l] || {}; const [w, tone] = CMR_TONE[t]; const m = /^(\d+)(.*)$/.exec(v);
   return `<li class="cfc cfc--${tone}" style="--i:${i}"><button type="button" class="cfc__tile" data-act="cmr-flip" aria-pressed="false" aria-label="${l}: ${v}, ${w}, ${c.impact}. Flip to see why">
     <span class="cfc__card">
       <span class="cfc__face cfc__front"><span class="cfc__top">${itile(c.icon || 'info-circle', t === 'look' ? 'warn' : '')}${icon('info-circle', 16)}</span>
         <span class="cfc__fig"><b ${m ? `data-to="${m[1]}" data-suf="${m[2]}"` : ''}>${v}</b><i class="cfc__dot" aria-hidden="true"></i></span>
         <span class="cfc__cap">${l}</span>
-        ${c.meter ? `<span class="cfc__meter" style="--now:${c.meter[0]}%;--goal:${c.meter[1]}%" aria-hidden="true"><i></i></span>` : ''}
+        ${c.meter ? `<span class="cfc__meter" style="--now:${CMR_LIFT.from}%;--goal:${CMR_LIFT.to}%" aria-hidden="true"><i></i></span>` : ''}
         <span class="cfc__foot"><span>${c.impact}</span><b>${w}</b></span></span>
       <span class="cfc__face cfc__back" aria-hidden="true"><span class="cfc__top"><span class="cfc__imp">${c.impact}</span>${icon('refresh', 16)}</span><span class="cfc__why">${n}</span></span>
     </span></button></li>`; };
