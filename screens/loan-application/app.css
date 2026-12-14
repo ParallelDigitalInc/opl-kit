@@ -953,6 +953,35 @@ img.logo { background: var(--colorScheme-surface); outline: 1px solid var(--colo
 .lov-cmr--mid { --band-ink: var(--appColors-onWarningContainer); } /* amber text needs the darker ink to read */
 .lov-cmr > .icon { color: var(--colorScheme-onSurfaceVariant); margin-left: calc(var(--spacing-s2) * -1); }
 @media (prefers-reduced-motion: reduce) { .lov-cmr__val { animation: none; } }
+/* CMR sheet (14 Dec): the chip's gauge at hero size, same band colours (--band from .lov-cmr--*); the rank in display
+   Light with its word in the band ink under it. Factors are plain hairline rows (One, Oura): name and one line, the value
+   right with its rating word. Entrance once per opening: the arc draws, the rows rise in turn. */
+.cmrh { position: relative; flex: none; align-self: center; width: 232px; height: 126px; margin-top: var(--spacing-s16); --band: var(--appColors-success); }
+.cmrh.lov-cmr--mid { --band: var(--appColors-warning); --band-ink: var(--appColors-onWarningContainer); }
+.cmrh.lov-cmr--low { --band: var(--colorScheme-error); }
+.cmrh__arc { position: absolute; inset: 0; width: 100%; height: 100%; overflow: visible; }
+.cmrh__arc path { fill: none; stroke-width: 12; stroke-linecap: round; }
+.cmrh__trk { stroke: var(--colorScheme-surfaceContainerHigh); }
+.cmrh__val { stroke: var(--band); stroke-dasharray: var(--v) 100; }
+.sheet-scrim:not(.is-still) .cmrh__val { animation: cmr-fill 900ms var(--motion-ease) 200ms both; }
+.cmrh__txt { position: absolute; left: 0; right: 0; bottom: 0; display: flex; flex-direction: column; align-items: center; gap: var(--spacing-s2); }
+.cmrh__txt b { font: var(--textTheme-headlineMedium); font-family: var(--font-display); font-weight: 300; color: var(--colorScheme-onSurface); font-variant-numeric: tabular-nums; }
+.cmrh__txt span { font: var(--textTheme-bodyMedium); font-weight: 500; color: var(--band-ink, var(--band)); }
+.cmrh__lead { text-align: center; font: var(--textTheme-bodySmall); font-weight: 400; color: var(--colorScheme-onSurfaceVariant); }
+.cfac { flex: none; list-style: none; margin: 0; padding: 0; display: flex; flex-direction: column; }
+.cfac li { display: flex; align-items: flex-start; gap: var(--spacing-s16); padding: var(--spacing-s12) 0; box-shadow: inset 0 -1px 0 var(--colorScheme-outlineVariant); }
+.cfac li:last-child { box-shadow: none; }
+.sheet-scrim:not(.is-still) .cfac li { animation: sub-rise 400ms var(--motion-ease) calc(500ms + var(--i) * 70ms) both; }
+.cfac__txt { flex: 1 1 auto; min-width: 0; display: flex; flex-direction: column; gap: var(--spacing-s2); }
+.cfac__txt b { font: var(--textTheme-bodyLarge); font-weight: 400; color: var(--colorScheme-onSurface); }
+.cfac__txt span { font: var(--textTheme-bodySmall); font-weight: 400; color: var(--colorScheme-onSurfaceVariant); }
+.cfac__v { flex: none; display: flex; flex-direction: column; align-items: flex-end; gap: var(--spacing-s2); }
+.cfac__v b { font: var(--textTheme-bodyLarge); font-weight: 500; color: var(--colorScheme-onSurface); font-variant-numeric: tabular-nums; }
+.cfac__w { font: var(--textTheme-bodySmall); font-weight: 500; }
+.cfac__w--good { color: var(--appColors-success); }
+.cfac__w--look { color: var(--appColors-onWarningContainer); }
+.cmrh__foot { font: var(--textTheme-bodySmall); font-weight: 400; color: var(--colorScheme-onSurfaceVariant); }
+@media (prefers-reduced-motion: reduce) { .cmrh__val, .cfac li { animation: none !important; } }
 .lov .home-picks { padding-top: var(--spacing-s24); }
 .lov-sec { margin-top: var(--spacing-s40); }
 .lov .trust { margin-top: var(--spacing-s40); }
