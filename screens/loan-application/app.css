@@ -1025,38 +1025,24 @@ img.logo { background: var(--colorScheme-surface); outline: 1px solid var(--colo
 @keyframes cfc-seg { from { opacity: 0; transform: scaleX(.4); } }
 @keyframes cfc-dot { from { transform: scale(0); } }
 @keyframes cfc-fill { from { width: 0; } }
-/* AI insight (14 Dec, Shreya: "for AI, needs to look much cleaner"): Mitra's glass row language at card size, kept
-   quiet: the mark and "AI insight" as a small label (no pill), one title, one short line, the bar. When it comes into
-   view: a soft glass fill, one shine across the card, the bar slides from today's use (warning) to the healthy line
-   (success) as the figure counts down, and "was 54%" fades in. */
-.cins { position: relative; flex: none; isolation: isolate; overflow: hidden; display: flex; flex-direction: column; gap: var(--spacing-s6); padding: var(--spacing-s16); border-radius: var(--radius-card);
-  background: var(--colorScheme-surface); box-shadow: inset 0 0 0 1px var(--colorScheme-surface), 0 0 0 1px var(--colorScheme-primaryContainer), var(--shadow-chip); }
-.cins::before { content: ""; position: absolute; inset: 0; z-index: -1; pointer-events: none; opacity: 0; transition: opacity 700ms var(--motion-ease);
-  background: var(--gradients-glassSheen), var(--gradients-aiGlow); background-size: 100% 100%, 160% 220%; background-position: 0 0, 100% 0; background-repeat: no-repeat; }
-.cins.is-on::before { opacity: .4; }
+/* AI insight (14 Dec, from Cleo / Rocket Money / bunq): the card recipe, the mark and a small "AI insight" label, one
+   sentence at full contrast with its figure in Mitra's blue, one outlined action. No chart (the cash credit card has it).
+   In view, once: the mark and the figure fill from grey to colour, then one shine crosses the card. */
+.cins { position: relative; flex: none; overflow: hidden; display: flex; flex-direction: column; align-items: flex-start; gap: var(--spacing-s10); padding: var(--spacing-s16); border-radius: var(--radius-card);
+  background: var(--colorScheme-surface); box-shadow: inset 0 0 0 1px var(--colorScheme-outlineVariant), var(--elevation-level1); }
 .cins::after { content: ""; position: absolute; inset: 0; pointer-events: none; transform: translateX(-110%);
-  background: linear-gradient(105deg, transparent 35%, color-mix(in srgb, var(--colorScheme-surface) 85%, transparent) 50%, transparent 65%); }
-.cins.is-on:not(.is-done)::after { animation: cins-shine 1100ms var(--motion-ease) 500ms both; }
+  background: linear-gradient(105deg, transparent 35%, color-mix(in srgb, var(--colorScheme-primaryContainer) 70%, transparent) 50%, transparent 65%); }
+.cins.is-on:not(.is-done)::after { animation: cins-shine 1100ms var(--motion-ease) 700ms both; }
 @keyframes cins-shine { to { transform: translateX(110%); } }
-.cins__top { display: flex; align-items: center; gap: var(--spacing-s6); font: var(--textTheme-labelSmall); font-weight: 500; color: var(--colorScheme-onPrimaryContainer); }
-.cins__mark { width: 18px; height: 18px; flex: none; }
-.cins__title { margin-top: var(--spacing-s4); font: var(--textTheme-bodyLarge); font-weight: 500; color: var(--colorScheme-onSurface); }
-.cins__body { font: var(--textTheme-bodySmall); font-weight: 400; color: var(--colorScheme-onSurfaceVariant); }
-.cins__shift { display: flex; flex-direction: column; gap: var(--spacing-s6); margin-top: var(--spacing-s8); }
-.cins__track { position: relative; height: 6px; border-radius: var(--radius-full); background: var(--colorScheme-surfaceContainerHigh); }
-.cins__fill { position: absolute; inset: 0 auto 0 0; width: var(--from); border-radius: inherit; background: var(--appColors-warning); transition: width 900ms var(--motion-ease) 250ms, background-color 600ms 450ms; }
-.cins.is-on .cins__fill { width: var(--to); background: var(--appColors-success); }
-.cins__mark30 { position: absolute; left: var(--to); top: -3px; bottom: -3px; width: 2px; margin-left: -1px; border-radius: var(--radius-full); background: var(--appColors-success); }
-.cins__nums { display: flex; justify-content: space-between; font: var(--textTheme-bodySmall); font-weight: 500; }
-.cins__num { color: var(--appColors-onWarningContainer); font-variant-numeric: tabular-nums; transition: color 400ms 500ms; }
-.cins.is-on .cins__num { color: var(--appColors-success); }
-.cins__goal { color: var(--colorScheme-onSurfaceVariant); font-weight: 400; opacity: 0; transition: opacity 300ms 1100ms; }
-.cins.is-on .cins__goal { opacity: 1; }
-.cins.is-done::before, .cins.is-done .cins__fill, .cins.is-done .cins__num, .cins.is-done .cins__goal { transition: none; } /* re-rendered after it played: already settled */
-.cins__link { align-self: flex-start; display: inline-flex; align-items: center; gap: var(--spacing-s4); margin-top: var(--spacing-s6); font: var(--textTheme-bodySmall); font-weight: 500; color: var(--colorScheme-onPrimaryContainer); }
-.cins__link .icon { transition: transform var(--motion-fast) var(--motion-ease); }
-@media (hover: hover) { .cins__link:hover .icon { transform: translateX(2px); } }
-@media (prefers-reduced-motion: reduce) { .cfc__card, .cins::before, .cins__fill, .cins__num, .cins__goal { transition: none; } .cfc, .cfc__dot, .cfc__meter::before, .cfc__segs i, .cins::after { animation: none !important; } }
+.cins__top { display: flex; align-items: center; gap: var(--spacing-s8); font: var(--textTheme-labelSmall); font-weight: 500; color: var(--colorScheme-onSurfaceVariant); }
+.cins__mark { width: 20px; height: 20px; flex: none; filter: grayscale(1); opacity: .5; transition: filter 700ms var(--motion-ease), opacity 700ms var(--motion-ease); }
+.cins.is-on .cins__mark { filter: none; opacity: 1; }
+.cins__say { font: var(--textTheme-bodyLarge); font-weight: 400; color: var(--colorScheme-onSurface); }
+.cins__say b { font-weight: 500; color: var(--colorScheme-onSurfaceVariant); transition: color 700ms var(--motion-ease) 250ms; }
+.cins.is-on .cins__say b { color: var(--colorScheme-onPrimaryContainer); }
+.cins .cins__cta { align-self: flex-start; width: auto; flex: none; } /* sized to its label, as Cleo's */
+.cins.is-done .cins__mark, .cins.is-done .cins__say b { transition: none; } /* re-rendered after it played: already settled */
+@media (prefers-reduced-motion: reduce) { .cfc__card, .cins__mark, .cins__say b { transition: none; } .cfc, .cfc__dot, .cfc__meter::before, .cfc__segs i, .cins::after { animation: none !important; } }
 .cmrh__lead { text-align: center; font: var(--textTheme-bodySmall); font-weight: 400; color: var(--colorScheme-onSurfaceVariant); }
 .cmrh__foot { font: var(--textTheme-bodySmall); font-weight: 400; color: var(--colorScheme-onSurfaceVariant); }
 .lov .home-picks { padding-top: var(--spacing-s24); }

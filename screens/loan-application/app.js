@@ -1497,20 +1497,23 @@ const cmrCard = ([l, v, t, n], i) => { const c = CMR_CARD[l] || {}; const [w, to
         <span class="cfc__foot"><span>${c.impact}</span>${icon('refresh', 14)}</span></span>
       <span class="cfc__face cfc__back" aria-hidden="true"><span class="cfc__top"><span class="cfc__imp">${c.impact}</span>${icon('refresh', 16)}</span><span class="cfc__why">${n}</span></span>
     </span></button></li>`; };
-const cmrLift = () => `<article class="cins ${S.cmrLift ? 'is-on is-done' : ''}" style="--from:${CMR_LIFT.from}%;--to:${CMR_LIFT.to}%">
-    <p class="cins__top"><img class="cins__mark" src="../../assets/img/ai-mitra.svg" width="18" height="18" alt="">AI insight</p>
-    <h4 class="cins__title">${CMR_LIFT.title}</h4><p class="cins__body">${CMR_LIFT.short}</p>
-    <div class="cins__shift" aria-hidden="true"><div class="cins__track"><span class="cins__fill"></span><span class="cins__mark30"></span></div>
-      <div class="cins__nums"><span class="cins__num"><span data-cmr-shift>${S.cmrLift ? CMR_LIFT.to : CMR_LIFT.from}%</span> in use</span><span class="cins__goal">was ${CMR_LIFT.from}%</span></div></div>
-    <button type="button" class="cins__link" data-act="mitra">Ask AI Mitra how ${icon('arrow-right', 14)}</button></article>`;
+/* AI insight, redone from refs (14 Dec, Shreya: "clean this up… contrast and data viz is becoming redundant… you've such
+   great refs"): Cleo's smart insight, Rocket Money's recommendation, bunq. The mark and "AI insight", one plain sentence
+   at full contrast with the figure that matters picked out, and one outlined action. No bar: the cash credit card
+   already draws that meter. Delight per the no-glow rule: the mark and the figure arrive grey and fill with colour, then
+   one shine crosses the card. */
+const cmrLift = () => `<article class="cins ${S.cmrLift ? 'is-on is-done' : ''}">
+    <p class="cins__top"><img class="cins__mark" src="../../assets/img/ai-mitra.svg" width="20" height="20" alt="">AI insight</p>
+    <p class="cins__say">Pay <b>${lakhL(CMR_CC.owed - (CMR_LIFT.to / 100) * CMR_CC.limit)}</b> of your cash credit to bring its use from ${CMR_LIFT.from}% to under ${CMR_LIFT.to}%. It’s the quickest way to CMR-${Math.max(1, CMR.rank - 1)}.</p>
+    ${ui.button({ label: 'Talk me through this', variant: 'outline', size: 'sm', iconRight: 'arrow-right', className: 'cins__cta', attrs: { 'data-act': 'mitra' } })}</article>`;
 // Figures count up once per opening (fresh); the insight plays once, when it's mostly on screen. A re-render (the gauge's
 // bars arriving, a flip elsewhere) keeps what has played (S.cmrLift) and watches the card that's now on screen.
 const cmrCount = (el, from, to, suf, dur) => { const t0 = performance.now(); const step = (t) => { const p = Math.min(1, (t - t0) / dur); el.textContent = `${Math.round(from + (to - from) * (1 - (1 - p) ** 3))}${suf}`; if (p < 1 && el.isConnected) requestAnimationFrame(step); }; requestAnimationFrame(step); };
 let cmrIO = null;
 function cmrPlay(root, fresh) { if (!root) return;
   if (fresh && !reduced) root.querySelectorAll('.cfc [data-to]').forEach((el, i) => { const to = +el.dataset.to; const suf = el.dataset.suf || ''; el.textContent = `0${suf}`; later(() => cmrCount(el, 0, to, suf, 700), 450 + i * 70); });
-  cmrIO?.disconnect(); const card = root.querySelector('.cins'); if (!card || S.cmrLift) return; const num = card.querySelector('[data-cmr-shift]');
-  const play = () => { S.cmrLift = true; card.classList.add('is-on'); if (reduced) { num.textContent = `${CMR_LIFT.to}%`; return; } setTimeout(() => cmrCount(num, CMR_LIFT.from, CMR_LIFT.to, '%', 900), 250); };
+  cmrIO?.disconnect(); const card = root.querySelector('.cins'); if (!card || S.cmrLift) return;
+  const play = () => { S.cmrLift = true; card.classList.add('is-on'); };
   if (reduced || !('IntersectionObserver' in window)) { play(); return; }
   cmrIO = new IntersectionObserver((es) => es.forEach((e) => { if (e.isIntersecting) { play(); cmrIO.disconnect(); } }), { threshold: 0.6 }); cmrIO.observe(card); }
 SHEETS.cmr = () => { const r = CMR.rank;
