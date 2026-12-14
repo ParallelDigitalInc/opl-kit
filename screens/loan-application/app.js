@@ -217,7 +217,15 @@ const hbtn = (name, label, act = 'noop') => `<button type="button" class="hbtn" 
 const help = () => hbtn('headphones-round', 'Talk to an expert', 'help');
 // The in-page AI Mitra question (Loans overview, 12 Dec; scheme detail, 14 Dec): Mitra's glass row with the one question
 // the data on screen raises. It hands the question to AI Mitra; it doesn't answer in place.
-const mitraAsk = (q) => `<button type="button" class="lov-ask" data-act="mitra" aria-label="Ask AI Mitra: ${q}"><img class="lov-ask__mark" src="../../assets/img/ai-mitra.svg" width="24" height="24" alt=""><span class="grow">${q}</span>${icon('alt-arrow-right', 20)}</button>`;
+// 14 Dec (Shreya: "make it a lil elegant / logo looks big / can do with motion"): an 18 mark, regular weight, an arrow in
+// Mitra's blue; it arrives in mono and fills with colour, then one shine crosses it, once per visit (askReveal).
+const mitraAsk = (q) => `<button type="button" class="lov-ask ${S.askSeen && S.askSeen.has(q) ? 'is-in is-done' : ''}" data-act="mitra" data-ask="${q}" aria-label="Ask AI Mitra: ${q}"><img class="lov-ask__mark" src="../../assets/img/ai-mitra.svg" width="18" height="18" alt=""><span class="grow">${q}</span>${icon('arrow-right', 16)}</button>`;
+function askReveal() { // fill + shine when the row is mostly on screen; a re-render shows it already filled
+  const rows = app.querySelectorAll('.lov-ask:not(.is-in)'); if (!rows.length) return; S.askSeen ||= new Set();
+  const seen = (el) => { el.classList.add('is-in'); S.askSeen.add(el.dataset.ask); };
+  if (reduced || !('IntersectionObserver' in window)) { rows.forEach((el) => { seen(el); el.classList.add('is-done'); }); return; }
+  const io = new IntersectionObserver((es) => es.forEach((e) => { if (e.isIntersecting) { seen(e.target); io.unobserve(e.target); } }), { threshold: 0.8 });
+  rows.forEach((el) => io.observe(el)); }
 const mitra = (cls = '') => ui.aiMitra().replace('class="ai-mitra"', `class="ai-mitra ${cls}" data-act="mitra"`);
 const btn = (label, act, o = {}) => ui.button({ label, size: 'md', ...o, attrs: { 'data-act': act, ...(o.attrs || {}) } });
 const tag = ([label, tone]) => `<span class="tag ${tone ? `tag--${tone}` : ''}">${label}</span>`;
@@ -1594,7 +1602,7 @@ function render(resetTimers = true) {
   countUp();
   if (desk) desk.after(resetTimers);
   else {
-    dockShade(); estPlay();
+    dockShade(); estPlay(); askReveal();
     if (S.route === 'compare') compareEdges();
     if (S.route === 'subsidies') subAfter();
     if (S.route === 'loans') debtAfter();
