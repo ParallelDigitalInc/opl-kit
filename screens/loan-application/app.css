@@ -1090,14 +1090,16 @@ img.logo { background: var(--colorScheme-surface); outline: 1px solid var(--colo
 .bhero__txt > span { font: var(--textTheme-bodySmall); font-weight: 500; color: var(--colorScheme-onSurfaceVariant); }
 .bhero__txt > b { font: var(--textTheme-displaySmall); font-weight: 300; color: var(--colorScheme-onSurface); }
 .bhero__txt > small { font: var(--textTheme-bodyMedium); font-weight: 400; color: var(--colorScheme-onSurfaceVariant); }
-.bsheet__note { display: flex; gap: var(--spacing-s8); font: var(--textTheme-bodySmall); font-weight: 400; color: var(--colorScheme-onSurfaceVariant); }
-.bsheet__note > .icon { flex: none; margin-top: 1px; }
-.bperiod { display: flex; align-items: center; gap: var(--spacing-s12); }
-.bperiod__ic { flex: none; width: 40px; height: 40px; border-radius: var(--radius-md); display: grid; place-items: center; background: var(--colorScheme-surfaceContainerLow); color: var(--colorScheme-onSurface); }
-.bperiod > span:last-child { display: flex; flex-direction: column; gap: var(--spacing-s2); }
-.bperiod > span:last-child > span { font: var(--textTheme-bodySmall); font-weight: 500; color: var(--colorScheme-onSurfaceVariant); }
-.bperiod b { font: var(--textTheme-bodyLarge); font-weight: 400; color: var(--colorScheme-onSurface); }
 .bsheet__h { font: var(--textTheme-titleLarge); font-weight: 300; color: var(--colorScheme-onSurface); margin-top: var(--spacing-s8); }
+/* Benefit sheet hygiene (14 Dec, Shreya: "this looks a bit awkward"): the hero says the figure and one short line, the
+   cap sits under it in a quieter line; period and notes are small fact lines (icon + text), not label/value headlines
+   in grey tiles; the deadline and the documents read together under "How to apply". */
+.bhero__txt > small.bhero__cap { margin-top: var(--spacing-s2); font: var(--textTheme-bodySmall); font-weight: 400; color: var(--colorScheme-onSurfaceVariant); }
+.bfacts { list-style: none; margin: 0; padding: 0; display: flex; flex-direction: column; gap: var(--spacing-s8); }
+.bfacts li { display: flex; gap: var(--spacing-s8); font: var(--textTheme-bodyMedium); font-weight: 400; color: var(--colorScheme-onSurfaceVariant); }
+.bfacts .icon { flex: none; margin-top: 2px; }
+.bsheet__lead { margin-top: calc(-1 * var(--spacing-s4)); font: var(--textTheme-bodyMedium); font-weight: 400; color: var(--colorScheme-onSurface); }
+.sheet .sdocs__txt b { font: var(--textTheme-bodyMedium); font-weight: 400; } /* a sheet's lists read at 14, like its rates */
 .bsheet__desc { margin-top: calc(-1 * var(--spacing-s8)); font: var(--textTheme-bodySmall); font-weight: 400; color: var(--colorScheme-onSurfaceVariant); }
 .rtable { flex: none; border-radius: var(--radius-md); border: 1px solid var(--colorScheme-outlineVariant); overflow: hidden; } /* a real border, not an inset shadow: the grey group header painted over the shadow and broke the edge */ /* never shrinks in the sheet's flex column: the sheet scrolls, the table stays whole (Shreya, 12 Dec: "getting cut awkwardly") */
 .rrow { display: flex; align-items: flex-start; justify-content: space-between; gap: var(--spacing-s16); padding: var(--spacing-s14, 14px) var(--spacing-s16); box-shadow: inset 0 -1px 0 var(--colorScheme-outlineVariant); }
