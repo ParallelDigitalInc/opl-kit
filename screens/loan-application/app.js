@@ -15,8 +15,9 @@ const reduced = matchMedia('(prefers-reduced-motion: reduce)').matches;
 const VIEW = new URLSearchParams(location.search).get('view') === 'desktop' ? 'desktop' : 'mobile';
 document.documentElement.dataset.view = VIEW;
 let desk = null; // the desktop renderer, mounted at the end of this file
-// The presenter's View pills show only when the URL carries ?view=, until desktop Phase 1 is approved.
-if (new URLSearchParams(location.search).has('view')) {
+// The presenter's View pills always show (Shreya, 14 Dec: "I am unable to see the switcher in the proto link when I just
+// use loan application one"); before, they showed only when the URL carried ?view=.
+{
   const box = document.querySelector('[data-viewswitch]'); if (box) box.hidden = false;
   document.querySelectorAll('[data-setview]').forEach((b) => {
     b.setAttribute('aria-pressed', String(b.dataset.setview === VIEW));
