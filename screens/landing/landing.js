@@ -207,35 +207,17 @@ if (!reduce && layers.length) {
   drift();
 }
 
-// ---------- 2047: the clouds part as the band comes into view ----------
-const p47 = $('[data-p47]');
-if (p47 && !reduce) {
-  const L = $('.p47__cloud--l', p47), R = $('.p47__cloud--r', p47);
-  let ticking = false;
-  const part = () => {
-    ticking = false;
-    const r = p47.getBoundingClientRect();
-    // 0 when the band's top enters the bottom of the screen, 1 when it reaches the top
-    const t = Math.min(1, Math.max(0, (innerHeight - r.top) / innerHeight));
-    const e = t * t * (3 - 2 * t);
-    L.style.translate = `${(-e * 60).toFixed(1)}% 0`;
-    R.style.translate = `${(e * 60).toFixed(1)}% 0`;
-    L.style.opacity = R.style.opacity = String(1 - e * 0.85);
-  };
-  addEventListener('scroll', () => { if (!ticking) { ticking = true; requestAnimationFrame(part); } }, { passive: true });
-  part();
-}
-
 // ---------- Mobile: sticky CTA once the hero has scrolled away ----------
 const dock = $('#dock');
 const hero = $('.lp-hero');
 const close = $('#start');
-let heroGone = false, closeShown = false;
+let heroGone = false, closeShown = false, footShown = false;
 const setDock = () => {
-  const on = heroGone && !closeShown;
+  const on = heroGone && !closeShown && !footShown;
   dock.classList.toggle('is-on', on);
   dock.setAttribute('aria-hidden', String(!on));
   $('a', dock).tabIndex = on ? 0 : -1;
 };
 new IntersectionObserver(([e]) => { heroGone = !e.isIntersecting; setDock(); }, { threshold: 0.05 }).observe(hero);
 new IntersectionObserver(([e]) => { closeShown = e.isIntersecting; setDock(); }, { threshold: 0.2 }).observe(close);
+new IntersectionObserver(([e]) => { footShown = e.isIntersecting; setDock(); }).observe($('.lp-foot'));
