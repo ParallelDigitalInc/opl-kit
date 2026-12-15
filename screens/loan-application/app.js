@@ -1,8 +1,8 @@
 // Finance Hub · Loan application flow (mobile prototype).
 // Five stages (ruled 11 Dec): Application sent → Accept KFS → Lender verification → Sign sanction letter → Disbursal.
-// offers → compare → amount sheet → apply sheet → sending (live progress) → track → Citi offer ready → KFS (fetch → read → accept)
+// offers → compare → amount sheet → apply sheet → sending (live progress) → track → HDFC offer ready → KFS (fetch → read → accept)
 // → verifying → sanctioned (sheet) → NeSL steps (sheet) → hand-off → NeSL ×6 → confirming → signed (sheet) → disbursal → disbursed (sheet).
-// SIDBI closes when the Citi KFS is accepted. #sidbi shows a separate scenario: a lender verifying on its own platform.
+// SIDBI closes when the HDFC KFS is accepted. #sidbi shows a separate scenario: a lender verifying on its own platform.
 // Review mode (?review or Shift+R) shows the state bar: loading, empty, error and offline (Proposed).
 import * as ui from '../../js/ui.js';
 import { icon, ICONS } from '../../js/icons.js';
@@ -11,6 +11,7 @@ import { init, mountStates } from '../../js/core.js';
 init();
 const app = document.getElementById('app');
 const reduced = matchMedia('(prefers-reduced-motion: reduce)').matches;
+const STILL = /[?&]h=full/.test(location.search); // review shots (&h=full) show the settled state: no first-view reveals
 // View (12 Dec): ?view=desktop renders the same state, routes and actions through desktop.js (see PLAN-desktop.md).
 const VIEW = new URLSearchParams(location.search).get('view') === 'desktop' ? 'desktop' : 'mobile';
 document.documentElement.dataset.view = VIEW;
@@ -32,7 +33,7 @@ const emiOf = (p, rate, months) => { const r = rate / 1200; const f = (1 + r) **
 
 const L = {
   sidbi: { name: 'SIDBI', type: 'Working capital term loan', img: 'sidbi.png', upto: 48e5, rate: 8.9, apr: 9.24, fee: 0.5, tenure: 36, collateral: 'Not needed', cover: 'CGTMSE cover', days: '5–7 days', badge: ['Lowest interest', 'success'] },
-  citi: { name: 'Citi Bank', type: 'Working capital loan', img: 'citi.png', upto: 50e5, rate: 9.45, apr: 10.54, fee: 1.5, tenure: 36, collateral: 'Not needed', cover: 'CGTMSE cover', days: '3–4 days', badge: ['Collateral-free', 'success'] },
+  citi: { name: 'HDFC Bank', type: 'Working capital loan', img: 'hdfc.svg', upto: 50e5, rate: 9.45, apr: 10.54, fee: 1.5, tenure: 36, collateral: 'Not needed', cover: 'CGTMSE cover', days: '3–4 days', badge: ['Collateral-free', 'success'] },
   bob: { name: 'Bank of Baroda', type: 'Term loan', img: 'bob.png', upto: 50e5, rate: 9.8, apr: 10.45, fee: 1, tenure: 36, collateral: 'Needed', cover: 'Property or FD', days: '7–10 days', badge: ['Needs collateral', 'warning'] },
   sbi: { name: 'State Bank of India', type: 'Working capital loan', img: 'sbi.png', upto: 30e5, rate: 10.1, apr: 10.8, fee: 1, tenure: 36, collateral: 'Not needed', cover: 'CGTMSE cover', days: '5–7 days' },
   axis: { name: 'Axis Bank', type: 'Business loan', img: 'axis.png', upto: 20e5, rate: 11.25, apr: 12.6, fee: 2, tenure: 36, collateral: 'Not needed', cover: 'Unsecured', days: '2–3 days' },
@@ -54,13 +55,13 @@ const digits = (n) => Math.round(n).toLocaleString('en-IN');
 const clampAmt = (n) => Math.min(Math.max(n, AMT.min), amtMax());
 
 // Final offers (KFS). Each lender offers what was asked, up to its own cap after its credit check:
-// Citi at most ₹45 Lakh at 9.45%, SIDBI at most ₹40 Lakh at 8.90%, both for 36 months, both reply in under a minute.
-// At the default ask (₹50 Lakh) Citi's KFS is ₹45 Lakh, EMI ₹1,44,043, fee ₹67,500, net ₹44,32,500. price() fills the figures.
+// HDFC Bank at most ₹45 Lakh at 9.45%, SIDBI at most ₹40 Lakh at 8.90%, both for 36 months. Lenders take up to 10 minutes to reply (Nehal's proto, 15 Dec); the prototype shortens the wait.
+// At the default ask (₹50 Lakh) HDFC Bank's KFS is ₹45 Lakh, EMI ₹1,44,043, fee ₹67,500, net ₹44,32,500. price() fills the figures.
 const K = { id: 'citi', cap: 45e5, rate: 9.45, apr: 10.54, months: 36 };
 const KS = { id: 'sidbi', cap: 40e5, rate: 8.9, apr: 9.24, months: 36 };
 const OFFER = { citi: K, sidbi: KS };
 const DOCS = {
-  citi: { no: 'LA-2026-12-2231', entity: 'Citi Bank N.A. · Commercial Bank', officer: 'Nodal Officer, Citi Bank, Mumbai · nodal.officer@citi.example', lsp: 'Citi Bank (no LSP)', bench: 'RBLR' },
+  citi: { no: 'LA-2026-12-2231', entity: 'HDFC Bank Ltd. · Private sector bank', officer: 'Nodal Officer, HDFC Bank, Mumbai · nodal.officer@hdfcbank.example', lsp: 'HDFC Bank (no LSP)', bench: 'RBLR' },
   sidbi: { no: 'LA-2026-12-2232', entity: 'Small Industries Development Bank of India', officer: 'Nodal Officer, SIDBI, Mumbai · nodal.officer@sidbi.example', lsp: 'SIDBI, through its Udyam Credit Line platform', bench: 'SIDBI PLR' },
 };
 
@@ -73,10 +74,10 @@ const STAGES = [
   { label: 'Disbursal', done: 'Disbursed', icon: 'banknote-2', kind: 'progress' },
 ];
 const CITI = {
-  waiting: { at: 0, now: 'Waiting for Citi Bank’s offer', title: 'Citi Bank is preparing your offer', sub: 'Usually under a minute', tag: ['Sending', 'info'] },
+  waiting: { at: 0, now: 'Waiting for HDFC Bank’s offer', title: 'HDFC Bank is preparing your offer', sub: 'This may take up to 10 minutes', tag: ['Sending', 'info'] },
   kfs: { at: 1, now: 'Accept by 13 Dec', title: 'Your offer is ready', sub: 'Read the KFS and accept it by 13 Dec', tag: ['Accept by 13 Dec', 'warning'], cta: 'Review KFS' },
-  verifying: { at: 2, now: 'In progress · about 5 to 7 working days', title: 'Citi Bank is verifying your application', sub: 'They may call you or visit your unit', tag: ['In verification', 'info'] },
-  sanctioned: { at: 3, now: 'Sign on NeSL by 13 Dec', title: 'Citi Bank sanctioned your loan', sub: 'Sign the sanction letter to get the money', tag: ['Sign by 13 Dec', 'warning'], cta: 'Sign sanction letter' },
+  verifying: { at: 2, now: 'In progress · about 5 to 7 working days', title: 'HDFC Bank is verifying your application', sub: 'They may call you or visit your unit', tag: ['In verification', 'info'] },
+  sanctioned: { at: 3, now: 'Sign on NeSL by 13 Dec', title: 'HDFC Bank sanctioned your loan', sub: 'Sign the sanction letter to get the money', tag: ['Sign by 13 Dec', 'warning'], cta: 'Sign sanction letter' },
   disbursing: { at: 4, now: 'Expected by 16 Dec', title: 'Money on its way', sub: 'Into account •••• 4521', tag: ['Disbursal in progress', 'info'] },
   disbursed: { at: 5, now: '', title: 'Loan disbursed', sub: '', tag: ['Disbursed', 'success'], cta: 'View loan' },
 };
@@ -196,8 +197,9 @@ const PRESETS = {
   'sub-explore-sheet': () => { S.exploreDraft = null; return ['subsidies', 'subExplore']; },
   home: () => { S.homeSlide = 0; S.homeEntered = false; S.homeNudged = false; },
   // My loans (14 Dec): reminders not set yet; the dates check open; reminders set
-  mine: () => { S.emi = null; S.emiDraft = null; S.debtSel = null; S.loanNames = null; S.loanState = null; S.loanEmi = null; S.namedLoans = false; S.unplacedDone = false; S.edit = null; S.bmrSeen = false; S.oweCounted = false; },
-  'mine-edit': () => { PRESETS.mine(); S.edit = { id: 'tl', name: '', state: 'run', emi: PORT.LOANS[0].emi }; return ['mine', 'loanEdit']; },
+  mine: () => { S.emi = null; S.emiDraft = null; S.debtSel = null; S.loanNames = null; S.loanState = null; S.loanEmi = null; S.namedLoans = false; S.unplacedDone = false; S.edit = null; S.rv = null; S.bmrSeen = STILL; S.oweCounted = STILL; S.gaugesSeen = STILL; S.needRot = 0; },
+  'mine-review': () => { PRESETS.mine(); S.rv = { i: 0 }; rvDraft(); return ['mine', 'emiReview']; },
+  'mine-edit': () => { PRESETS.mine(); S.edit = { id: 'tl', name: LOAN_NAME.tl, state: 'run', emi: PORT.LOANS[0].emi }; return ['mine', 'loanEdit']; },
   'mine-emi': () => { S.emi = null; S.emiDraft = emiDraft(); S.debtSel = null; return ['mine', 'emiDates']; },
   'mine-set': () => { S.emi = { on: new Set(REMIND.map((l) => l.id)), day: Object.fromEntries(REMIND.map((l) => [l.id, l.day])), lead: 2 }; S.emiDraft = null; S.debtSel = null; return ['mine', null]; },
 };
@@ -515,21 +517,50 @@ app.addEventListener('focusin', (e) => { // caret at the end, not select-all: th
   if (e.target.id === 'amt-input') setTimeout(() => { const n = e.target.value.length; e.target.setSelectionRange(n, n); }, 0); });
 
 /* Sending lives on Track (Shreya, 11 Dec: "this step is supposed to directly take you to loan applications… it's
-   basically the track loan applications page"). Submit lands on Track; each card shows the live step and a bar in place
-   of its stepper, then flips to its offer and KFS. Lenders reply in under a minute, so it always finishes, never waits. */
-// Loader (Shreya: "we can do a better job with the loader… please reference"): a lender-voiced line (Glovo), a bar with one
-// segment per step whose current segment fills over the step (Superpower, DoorDash), and "Usually under a minute". No spinner.
+   basically the track loan applications page"). Submit lands on Track.
+   Waiting (Shreya, 15 Dec, from Nehal's call: "we should tell people they can leave and come back, we'll notify"): until
+   the offers arrive there are no lender cards, only one card for the whole application. Its copy is Nehal's proto's
+   (Shreya: "match this copy for wait state"): "being processed", up to 10 minutes, you can leave, and four steps
+   (submitted, shared securely, lender assessment, final offer and KFS) that tick over as the lenders work; the current
+   step's node carries the spinner. Leave and the offers still arrive: a toast with View, wherever you are. The prototype
+   shortens the wait to a few seconds. */
 const SEND_STEPS = 4;
 const SEND_STEP_MS = 1500;
-const sendLine = (id, i) => { const n = L[id].name; return [`Creating your application`, `Sharing your details with ${n}`, `${n} is checking your profile`, `${n} is preparing your offer and KFS`][i]; };
+const applied = () => (S.applyTo && S.applyTo.length ? S.applyTo : ['citi', 'sidbi']);
+const andList = (ids) => { const n = ids.map((id) => L[id].name); return n.length > 1 ? `${n.slice(0, -1).join(', ')} and ${n[n.length - 1]}` : n[0]; };
+const sendLine = (id, i) => { if (id === 'all') { const ids = applied(); const n = andList(ids); const v = ids.length > 1 ? 'are' : 'is';
+    return [`Sending your ${ids.length > 1 ? 'applications' : 'application'}`, `Sharing your details with ${n}`, `${n} ${v} checking your profile`, `${n} ${v} preparing your ${ids.length > 1 ? 'offers' : 'offer'} and KFS`][i]; }
+  const n = L[id].name; return [`Creating your application`, `Sharing your details with ${n}`, `${n} is checking your profile`, `${n} is preparing your offer and KFS`][i]; };
 const sendSegs = (i) => Array.from({ length: SEND_STEPS }, (_, k) => `<i class="${k < i ? 'is-done' : k === i ? 'is-now' : ''}"></i>`).join('');
-const sendBlock = (id) => { const i = Math.min(S.sending, SEND_STEPS - 1);
-  return `<div class="send" data-send="${id}" role="status"><p class="send__t">${sendLine(id, i)}</p><div class="send__bar" aria-hidden="true">${sendSegs(i)}</div><p class="send__s">Usually under a minute</p></div>`; };
 const sending = () => S.citi === 'waiting' && S.sending < SEND_STEPS;
+const waitSteps = (ids) => { const many = ids.length > 1; return [
+  ['plain', many ? 'Applications submitted' : 'Application submitted', `${ids.length} ${many ? 'applications' : 'application'} created with your consent`],
+  ['shield-check', 'Details shared securely', `Your business, GST and bank details are shared with the selected ${many ? 'lenders' : 'lender'}`],
+  ['user-check-rounded', 'Lender assessment', 'Each lender checks your application to prepare a final offer'],
+  ['document-text', 'Final offer and KFS', 'You can review and accept one KFS']]; };
+// Structure as Nehal's proto (Shreya: "also in terms of structure"): an icon, the title and what to expect centred, the
+// lenders as chips, then the steps. The steps read as status updates (Shreya: "it needs to look like status updates…
+// this is not how it is usually shown"; Public, Plum, Grab, Mercury, Revolut Business): one line joining the nodes, done
+// in success tint, the current one live (a ring turns round its node), pending muted. No row dividers.
+const waitCard = (i = S.sending) => { const ids = applied(); const many = ids.length > 1;
+  const rows = waitSteps(ids).map(([ic, t, sub], k) => { const st = k < i ? 'done' : k === i ? 'progress' : 'todo';
+    return `<div class="tl__row ${st === 'done' ? 'is-done' : st === 'todo' ? 'is-todo' : 'is-now'}"><span class="node node--${st}${st === 'progress' ? ' node--spin' : ''}">${icon(ic, 16)}</span><div class="tl__text"><p class="tl__t">${t}</p><p class="tl__s">${sub}</p></div></div>`; }).join('');
+  return `<div class="twait" data-wait role="status" aria-live="polite">
+    <span class="twait__icon" aria-hidden="true">${icon('plain', 28)}</span>
+    <h2 class="twait__title">Your ${many ? 'applications are' : 'application is'} being processed</h2>
+    <p class="twait__sub">This may take up to 10 minutes. You can leave this page. We’ll notify you by SMS and email once the ${many ? 'lenders respond' : 'lender responds'}.</p>
+    <div class="wchips">${ids.map((id) => `<span class="wchip">${logo(id, 'sm')}<span>${L[id].name} · ${L[id].type}</span></span>`).join('')}</div>
+    <div class="wsteps tl">${rows}</div>
+    ${ui.button({ label: 'Back to Overview', variant: 'secondary', size: 'md', block: true, attrs: { 'data-act': 'nav', 'data-to': 'loans' } })}
+  </div>`; };
+let awayTimer = 0; // the offers arrive even if you've left Track (both views: a toast with View)
+function arriveAway() { awayTimer = 0; if (!sending() || S.route === 'track') return;
+  S.sending = SEND_STEPS; S.citi = 'kfs'; if (S.sidbi === 'waiting') S.sidbi = 'kfs'; toast(`${andList(applied())} sent ${applied().length > 1 ? 'their offers' : 'its offer'} and KFS`, 'lov-track'); }
 function stepSend() { // advance in place so segments fill; at the end both offers arrive together
   if (S.route !== 'track' || !sending() || S.ui !== 'default') return;
   S.sending++;
-  if (S.sending >= SEND_STEPS) { app.querySelectorAll('.send__bar i').forEach((seg) => { seg.className = 'is-done'; }); later(() => { S.citi = 'kfs'; if (S.sidbi === 'waiting') S.sidbi = 'kfs'; toast('Citi Bank and SIDBI sent their offers and KFS'); }, 320); return; }
+  const card = app.querySelector('[data-wait]'); if (card) card.outerHTML = waitCard(); // the steps tick over in place
+  if (S.sending >= SEND_STEPS) { app.querySelectorAll('.send__bar i').forEach((seg) => { seg.className = 'is-done'; }); later(() => { S.citi = 'kfs'; if (S.sidbi === 'waiting') S.sidbi = 'kfs'; toast(`${andList(applied())} sent ${applied().length > 1 ? 'their offers' : 'its offer'} and KFS`); }, 320); return; }
   const i = S.sending;
   app.querySelectorAll('[data-send]').forEach((el) => { el.querySelector('.send__t').textContent = sendLine(el.dataset.send, i); el.querySelector('.send__bar').innerHTML = sendSegs(i); });
   later(stepSend, SEND_STEP_MS);
@@ -540,12 +571,12 @@ function citiCard() {
   if (S.citi === 'closed') return closedCard('citi', 'Closed when you accepted SIDBI’s KFS', lakh(K.amount), '9.45%');
   const c = CITI[S.citi]; const pre = c.at < 1; const states = c.at >= 4 ? ['done', 'done', 'done'] : keyStates(c.at);
   const cta = c.cta ? btn(c.cta, 'open-citi', { iconRight: 'alt-arrow-right' }) : ui.button({ label: 'View details', variant: 'secondary', size: 'md', iconRight: 'alt-arrow-right', attrs: { 'data-act': 'open-citi' } });
-  return `<article class="lcard lcard--l1" data-act="open-citi" role="button" tabindex="0" aria-label="Citi Bank application">
+  return `<article class="lcard lcard--l1" data-act="open-citi" role="button" tabindex="0" aria-label="HDFC Bank application">
     <div class="lcard__head">${logo('citi')}${tag(c.tag)}</div>
-    <div class="lcard__id"><p class="name">Citi Bank</p><p class="sub">${L.citi.type}</p></div>
+    <div class="lcard__id"><p class="name">HDFC Bank</p><p class="sub">${L.citi.type}</p></div>
     <div class="lcard__figs"><div><p class="lbl">${pre ? 'Applied for' : c.at >= 3 ? 'Sanctioned' : 'Offer'}</p><p class="fig">${pre ? lakh(want('citi', S.asked)) : lakh(K.amount)}</p></div><div><p class="lbl">Interest</p><p class="fig">9.45%<small>p.a.</small></p></div></div>
-    ${S.citi === 'waiting' && sending() ? sendBlock('citi') : `${kstep('citi', states)}
-    <div class="lcard__cta">${cta}</div>`}
+    ${kstep('citi', states)}
+    <div class="lcard__cta">${cta}</div>
   </article>`;
 }
 function closedCard(id, why, amount, rate) {
@@ -558,7 +589,7 @@ function closedCard(id, why, amount, rate) {
   </article>`;
 }
 function sidbiCard() {
-  if (S.sidbi === 'closed') return closedCard('sidbi', 'Closed when you accepted Citi Bank’s KFS', lakh(KS.amount), '8.90%');
+  if (S.sidbi === 'closed') return closedCard('sidbi', 'Closed when you accepted HDFC Bank’s KFS', lakh(KS.amount), '8.90%');
   const c = {
     waiting: { tag: ['Sending', 'info'], lbl: 'Applied for', fig: lakh(want('sidbi', S.asked)), states: ['todo', 'todo', 'todo'] },
     kfs: { tag: ['Accept by 13 Dec', 'warning'], lbl: 'Offer', fig: lakh(KS.amount), states: keyStates(1), cta: 'Review KFS' },
@@ -569,8 +600,8 @@ function sidbiCard() {
     <div class="lcard__head">${logo('sidbi')}${tag(c.tag)}</div>
     <div class="lcard__id"><p class="name">SIDBI</p><p class="sub">${L.sidbi.type}</p></div>
     <div class="lcard__figs"><div><p class="lbl">${c.lbl}</p><p class="fig">${c.fig}</p></div><div><p class="lbl">Interest</p><p class="fig">8.90%<small>p.a.</small></p></div></div>
-    ${S.sidbi === 'waiting' && sending() ? sendBlock('sidbi') : `${kstep('sidbi', c.states)}
-    <div class="lcard__cta">${cta}</div>`}
+    ${kstep('sidbi', c.states)}
+    <div class="lcard__cta">${cta}</div>
   </article>`;
 }
 const trackSkeleton = () => [0, 1].map(() => `<div class="skcard"><div class="row" style="justify-content:space-between">${sk('48px', 48, 'sk--c')}${sk('88px', 24, 'sk--c')}</div>${sk('40%', 16)}${sk('60%', 12)}<div class="row gap-32" style="margin-top:var(--spacing-s8)">${sk('30%', 24)}${sk('30%', 24)}</div>${sk('100%', 40, 'sk--c')}<div class="row" style="justify-content:space-between">${sk('30px', 30, 'sk--c')}${sk('30px', 30, 'sk--c')}${sk('30px', 30, 'sk--c')}</div></div>`).join('');
@@ -579,25 +610,25 @@ SCREENS.track = () => {
   let content;
   if (S.ui === 'error') content = errorBlock('your applications');
   else if (S.ui === 'empty') content = `<div class="state"><span class="state__icon">${icon('document-text', 28)}</span><h2>No applications yet</h2><p>Compare offers from up to 3 lenders and apply in one go.</p>${btn('See loan offers', 'to-offers')}</div>`;
-  else content = `<div class="section">${loading ? trackSkeleton() : citiCard() + sidbiCard()}</div>`;
+  else content = `<div class="section">${loading ? trackSkeleton() : sending() ? waitCard() : citiCard() + sidbiCard()}</div>`;
   const ellipsis = S.ui === 'empty' ? '' : ' (2)';
   return `
   <section class="screen ${S.back ? 'is-back' : ''}">
-    ${sky()}${status()}${hdr({ title: `Track applications${ellipsis}`, sub: sending() && S.ui === 'default' ? 'We’ll SMS and email you when offers arrive' : '' })}
+    ${sky()}${status()}${hdr({ title: `Track applications${ellipsis}` })}
     <div class="body on-sky">${offline()}${content}<div class="spacer-nav"></div></div>
     ${mitra()}${fnav('track')}
   </section>`;
 };
 
-/* Citi application detail: one page whose content follows the stage */
+/* HDFC Bank application detail (id stays `citi`: routes, state and presets key on it): one page whose content follows the stage */
 SCREENS.citi = () => {
-  if (S.citi === 'closed') return detailShell('citi', `<div class="section" style="padding-top:var(--spacing-s4)"><section class="ccard"><div class="ccard__head"><h2 class="ccard__title">Application closed</h2><p class="meta">Closed on 11 Dec</p></div><div class="note">${itile('info-circle', 'neutral')}<span>You accepted SIDBI’s KFS, so this application closed. You can apply to Citi Bank again next month.</span></div></section>${acc('Loan application details', kv([['Application no.', 'LA-2026-12-2231'], ['Offer', `${inr(K.amount)} at ${K.rate}% p.a.`], ['Loan type', L.citi.type]]), false)}</div>`);
+  if (S.citi === 'closed') return detailShell('citi', `<div class="section" style="padding-top:var(--spacing-s4)"><section class="ccard"><div class="ccard__head"><h2 class="ccard__title">Application closed</h2><p class="meta">Closed on 11 Dec</p></div><div class="note">${itile('info-circle', 'neutral')}<span>You accepted SIDBI’s KFS, so this application closed. You can apply to HDFC Bank again next month.</span></div></section>${acc('Loan application details', kv([['Application no.', 'LA-2026-12-2231'], ['Offer', `${inr(K.amount)} at ${K.rate}% p.a.`], ['Loan type', L.citi.type]]), false)}</div>`);
   const c = CITI[S.citi];
   if (S.ui === 'error') return detailShell('citi', errorBlock('this application'));
   if (S.ui === 'loading') return detailShell('citi', `<div class="section">${trackSkeleton()}</div>`);
   let content = '';
   if (S.citi === 'waiting') {
-    content = `<div class="section">${acc('What to expect', irows([['clock-circle', 'Citi Bank runs a credit check and sends its offer with the KFS, usually in under a minute.'], ['info-circle', 'You can accept the KFS of only one lender this month. Your other applications close when you do.']]))}
+    content = `<div class="section">${acc('What to expect', irows([['clock-circle', 'HDFC Bank runs a credit check and sends its offer with the KFS, usually within 10 minutes.'], ['info-circle', 'You can accept the KFS of only one lender this month. Your other applications close when you do.']]))}
       ${acc('Loan application details', kv([['Application no.', 'LA-2026-12-2231'], ['Applied for', lakh(want('citi', S.asked))], ['Loan type', L.citi.type]]), false)}</div>`;
   } else if (S.citi === 'kfs') {
     content = `<div class="section"><h2 class="section__title">KFS summary</h2>
@@ -607,7 +638,7 @@ SCREENS.citi = () => {
         <div class="legend"><div class="kv"><span><i class="dot c-loan"></i>Final loan amount</span><b>${inr(K.net)}</b></div><div class="kv"><span><i class="dot c-int"></i>Interest</span><b>${inr(K.interest)}</b></div><div class="kv"><span><i class="dot c-fee"></i>Processing fee</span><b>${inr(K.fee)}</b></div></div></section>
       <div class="note">${itile('info-circle', 'warn')}<span>You can accept the KFS of only one lender this month. Your SIDBI application closes when you accept this one.</span></div></div>`;
   } else if (S.citi === 'verifying') {
-    content = `<div class="section">${acc('What to expect', irows([['phone', 'Citi Bank will call you on •••• 6789.'], ['map-point', 'They may visit your unit on Ring Road, Surat.']]))}
+    content = `<div class="section">${acc('What to expect', irows([['phone', 'HDFC Bank will call you on •••• 6789.'], ['map-point', 'They may visit your unit on Ring Road, Surat.']]))}
       ${acc('Keep these documents ready', irows([['document-text', 'Latest stock statement', 'neutral'], ['document-text', 'Partner KYC (Aadhaar, PAN)', 'neutral'], ['document-text', 'Factory rent agreement', 'neutral']]))}
       ${acc('Your accepted KFS', `${kv([['Loan amount', inr(K.amount)], ['Interest rate', `${K.rate}% p.a.`], ['APR', `${K.apr}%`], ['Monthly EMI', inr(K.emi)]])}${ui.button({ label: 'View KFS', variant: 'link', attrs: { 'data-act': 'open-doc-ro' } })}`, false)}</div>`;
   } else if (S.citi === 'sanctioned') {
@@ -619,12 +650,12 @@ SCREENS.citi = () => {
     const done = S.citi === 'disbursed';
     content = `<div class="section"><h2 class="section__title">Disbursal details</h2>
       ${figPanel('Final loan amount', inr(K.net), [[done ? 'Disbursed on' : 'Expected by', done ? '11 Dec' : '16 Dec'], ['Into account', '•••• 4521'], ['Monthly EMI', inr(K.emi)], ['First EMI', '5 Jan 2027']])}
-      ${done ? '' : `<div class="note">${itile('info-circle')}<span>Citi Bank may call to confirm a few details before it sends the money.</span></div>`}
+      ${done ? '' : `<div class="note">${itile('info-circle')}<span>HDFC Bank may call to confirm a few details before it sends the money.</span></div>`}
       ${acc('Documents', `<div class="list">${['Signed sanction letter', 'Key Fact Statement'].map((d) => `<button type="button" class="lrow" data-act="${d.startsWith('Key') ? 'open-doc-ro' : 'noop'}">${itile('document-text')}<span class="grow body-m">${d}</span>${icon('alt-arrow-right', 16)}</button>`).join('')}</div>`)}</div>`;
   }
   const foot = { kfs: btn('Review KFS', 'open-doc'), sanctioned: btn('Sign sanction letter', 'sanction-sheet', { iconRight: 'arrow-right' }) }[S.citi];
   const top = `<div class="section" style="padding-top:var(--spacing-s4)">${statusCard(c.title, c.sub, timeline(c.at, c.now))}</div>`;
-  const rest = `<div class="section">${contact('citi.example')}${whatsapp()}${c.at < 4 ? withdrawBtn('citi') : ''}</div>`;
+  const rest = `<div class="section">${contact('hdfcbank.example')}${whatsapp()}${c.at < 4 ? withdrawBtn('citi') : ''}</div>`;
   return detailShell('citi', top + content + rest, foot);
 };
 function detailShell(id, inner, foot = '') {
@@ -648,12 +679,12 @@ SCREENS.sidbi = () => {
     body = statusCard('Your offer is ready', 'Read the KFS and accept it by 13 Dec', timeline(1, 'Accept by 13 Dec'))
       + `<h2 class="section__title">KFS summary</h2>`
       + figPanel('APR', `${KS.apr}%`, [['Loan amount', inr(KS.amount)], ['Tenure', `${KS.months}<small>months</small>`], ['Interest rate', `${KS.rate}%<small>p.a.</small>`], ['Monthly EMI', inr(KS.emi)]])
-      + `<div class="note">${itile('info-circle', 'warn')}<span>You can accept the KFS of only one lender this month. Your Citi Bank application closes when you accept this one.</span></div>`;
+      + `<div class="note">${itile('info-circle', 'warn')}<span>You can accept the KFS of only one lender this month. Your HDFC Bank application closes when you accept this one.</span></div>`;
   } else if (S.sidbi === 'closed') {
-    body = `<section class="ccard"><div class="ccard__head"><h2 class="ccard__title">Application closed</h2><p class="meta">Closed on 11 Dec</p></div><div class="note">${itile('info-circle', 'neutral')}<span>You accepted Citi Bank’s KFS, so this application closed. You can apply to SIDBI again next month.</span></div></section>`;
+    body = `<section class="ccard"><div class="ccard__head"><h2 class="ccard__title">Application closed</h2><p class="meta">Closed on 11 Dec</p></div><div class="note">${itile('info-circle', 'neutral')}<span>You accepted HDFC Bank’s KFS, so this application closed. You can apply to SIDBI again next month.</span></div></section>`;
   } else {
-    body = statusCard('SIDBI is preparing your offer', 'Usually under a minute', timeline(0, 'Waiting for SIDBI’s offer'))
-      + acc('What to expect', irows([['clock-circle', 'SIDBI runs a credit check and sends its offer with the KFS, usually in under a minute.'], ['info-circle', 'You can accept the KFS of only one lender this month. Your other applications close when you do.']]));
+    body = statusCard('SIDBI is preparing your offer', 'This may take up to 10 minutes', timeline(0, 'Waiting for SIDBI’s offer'))
+      + acc('What to expect', irows([['clock-circle', 'SIDBI runs a credit check and sends its offer with the KFS, usually within 10 minutes.'], ['info-circle', 'You can accept the KFS of only one lender this month. Your other applications close when you do.']]));
   }
   const details = acc('Loan application details', kv([['Application no.', 'LA-2026-12-2232'], ['Applied for', lakh(want('sidbi', S.asked))], ['Interest rate', 'Floating · 8.90% p.a.'], ['Loan type', L.sidbi.type]]), false);
   const rest = S.sidbi === 'closed' ? details : details + contact('sidbi.example') + whatsapp() + withdrawBtn('sidbi');
@@ -713,7 +744,7 @@ SHEETS.proceed = () => {
   const capped = ids.some((id) => S.amount > L[id].upto);
   const title = n > 1 ? `Apply to ${n} lenders for ${capped ? 'up to ' : ''}${lakh(S.amount)}?` : `Apply to ${one.name} for ${lakh(want(ids[0]))}?`;
   const rows = lenderRows(S.amount); // the same rows as the amount step
-  const notes = [`${n > 1 ? 'Each lender runs a credit check and sends its' : `${one.name} runs a credit check and sends its`} offer with the KFS, usually in under a minute.`,
+  const notes = [`${n > 1 ? 'Each lender runs a credit check and sends its' : `${one.name} runs a credit check and sends its`} offer with the KFS, usually within 10 minutes.`,
     ...(n > 1 ? ['You can accept the KFS of only one lender this month. Your other applications close when you do.'] : [])];
   return `<div class="sheet__sky" aria-hidden="true"></div>
     <div class="sheet__grab sheet__grab--sky"></div>
@@ -724,7 +755,7 @@ SHEETS.proceed = () => {
     <div class="sheet__actions">${btn(n > 1 ? `Submit ${n} applications` : 'Submit application', 'submit', { iconRight: 'alt-arrow-right', disabled: !S.consent })}${ui.button({ label: 'Cancel', variant: 'ghost', size: 'md', attrs: { 'data-act': 'close-sheet' } })}</div>`;
 };
 SHEETS.sanctioned = () => `<div class="sheet__grab"></div>${hero(logo('citi', 'xl'))}
-  <div class="sheet__center ms__copy"><h2 class="sheet__title">Citi Bank sanctioned your loan</h2><p class="ms__amt" data-count="${K.amount}" data-fmt="lakh">${lakh(K.amount)}</p><p class="meta">Same terms as your KFS</p></div>
+  <div class="sheet__center ms__copy"><h2 class="sheet__title">HDFC Bank sanctioned your loan</h2><p class="ms__amt" data-count="${K.amount}" data-fmt="lakh">${lakh(K.amount)}</p><p class="meta">Same terms as your KFS</p></div>
   <div class="mfacts"><div><p class="lbl">Interest</p><p class="fig">${K.rate}%<small>p.a.</small></p></div><div><p class="lbl">APR</p><p class="fig">${K.apr}%</p></div></div>
   <div class="note">${itile('danger-circle', 'warn')}<span>Sign the sanction letter on NeSL by 13 Dec 2026 to get the money.</span></div>
   ${btn('Sign sanction letter', 'sanction-sheet')}${ui.button({ label: 'Later', variant: 'link', attrs: { 'data-act': 'close-sheet' } })}`;
@@ -734,11 +765,11 @@ SHEETS.sanction = () => `<div class="sheet__grab"></div><h2 class="sheet__title"
   <div class="note">${itile('danger-circle', 'warn')}<span>Sign by 13 Dec 2026.</span></div>
   ${btn('Continue to NeSL', 'to-nesl', { iconRight: 'arrow-right' })}${ui.button({ label: 'I’ll come back later', variant: 'link', attrs: { 'data-act': 'close-sheet' } })}`;
 SHEETS.signed = () => `<div class="sheet__grab"></div>${hero(icon('pen-2', 30))}
-  <div class="sheet__center"><h2 class="sheet__title">Sanction letter signed</h2><p class="body-m body-m--v">Citi Bank will contact you before it disburses the money.</p></div>
+  <div class="sheet__center"><h2 class="sheet__title">Sanction letter signed</h2><p class="body-m body-m--v">HDFC Bank will contact you before it disburses the money.</p></div>
   <div class="boxed stack gap-10">${kv([['Final loan amount', inr(K.net)], ['Into account', '•••• 4521'], ['Money in', '3 to 4 working days']])}</div>
   ${btn('View application', 'close-sheet')}${ui.button({ label: 'Done', variant: 'link', attrs: { 'data-act': 'done-track' } })}`;
 SHEETS.received = () => `<div class="sheet__grab"></div>${hero(icon('banknote-2', 30))}
-  <div class="sheet__center"><p class="body-m body-m--v">Citi Bank disbursed your loan</p><p class="fig--xl" data-count="${K.net}">${inr(K.net)}</p><p class="meta">Into account •••• 4521</p></div>
+  <div class="sheet__center"><p class="body-m body-m--v">HDFC Bank disbursed your loan</p><p class="fig--xl" data-count="${K.net}">${inr(K.net)}</p><p class="meta">Into account •••• 4521</p></div>
   <div class="boxed stack gap-10">${kv([['Monthly EMI', inr(K.emi)], ['First EMI', '5 Jan 2027'], ['Number of EMIs', String(K.months)]])}</div>
   ${btn('View my loan', 'close-sheet')}${ui.button({ label: 'Done', variant: 'link', attrs: { 'data-act': 'done-track' } })}`;
 SHEETS.updates = () => `<div class="sheet__grab"></div><h2 class="sheet__title">Updates</h2>
@@ -1325,7 +1356,7 @@ SHEETS.subState = () => { const cur = S.statePick || S.subState || 'Gujarat'; co
    It's the root: Explore loans → Loans overview, Explore subsidies → Subsidies home. Its footer is the platform's. */
 const HOME_QUICK = [['round-graph', 'CMR score', 'home-cmr'], ['banknote', 'Track loans', 'home-track'], ['bill-list', 'Debt snapshot', 'home-debt'], ['hand-stars', 'Subsidies', 'home-subsidies']]; // Subsidies replaces View EMIs for now (Shreya, 14 Dec: it sits at the bottom of home); home-emis stays wired for when it returns
 const HOME_LOANS = ['citi', 'sidbi', 'bob'];
-// Hero preview cards take a light tint and a fading edge from each logo, as drawn (BoB orange, Citi blue)
+// Hero preview cards take a light tint and a fading edge from each logo, as drawn (BoB orange, HDFC blue)
 const tint = (top, edge) => `--hc-top:${top};--hc-edge:${edge}`;
 const HCARD_TINT = { bob: tint('#FEEEE7', '#F26522'), citi: tint('#E3EEFD', '#7FB2F6'), sidbi: tint('#E4EEF9', '#7BA7DA'), sbi: tint('#E3F0FB', '#5FA8E3'), axis: tint('#FBE8EE', '#D9839F'),
   textile: tint('#EDF2F6', '#9DB0C4'), lean: tint('#FFF1E5', '#F0A35E'), zed: tint('#EAF4EE', '#7FBF98') };
@@ -1452,20 +1483,52 @@ const ccUse = () => { const c = PORT.LOANS.find((l) => l.id === 'cc'); return Ma
 
 // BMR as the mobile handoff draws it (OPL Hand-Offs 46:339, badge 46:620); replaces the CMR here (15 Dec)
 const bmrBadge = (word = 'Excellent', size = '', state = '') => `<div class="bmr ${size ? `bmr--${size}` : ''} ${state}" role="img" aria-label="BMR 2, ${word.toLowerCase()}"><span class="bmr__badge"><span class="bmr__crop bmr__crop--mono"><img src="img/bmr/hex.png" alt=""></span><span class="bmr__crop bmr__crop--col"><img src="img/bmr/hex.png" alt=""></span><span class="bmr__shine"></span><img class="bmr__n" src="img/bmr/2.svg" alt=""><span class="bmr__w">BMR</span></span><span class="bmr__pill">${word}</span></div>`;
-// The BMR moment, as the handoff's section (46:339): badge, pill, "Great rank", one tip, Score breakdown. The badge
-// reveals once per visit from faded mono to colour with one shine (BMR home prototype; motion rule: no glows).
-const dpBmr = () => `<div class="dp-bmr">
-  ${bmrBadge('Excellent', '', S.bmrSeen ? '' : 'is-pending')}
-  <p class="dp-bmr__h">Great rank, Ratan Fabrics!</p>
-  <div class="dp-bmr__tip"><p>To maintain your rank</p><p><span class="dp-bmr__ti" aria-hidden="true">${icon('wallet-money', 16)}</span>Pay every EMI on time</p></div>
-  ${ui.button({ label: 'Score breakdown', variant: 'secondary', size: 'md', block: true, iconRight: 'alt-arrow-right', attrs: { 'data-act': 'bmr-open' } })}
-</div>`;
+// Refs (Shreya, 15 Dec: CRED money): the figure is the hero, centred, with three plain stats under a dashed rule
+// (CRED's Invested · Total returns · XIRR), and the analysis as three small gauge tiles with one coloured verdict
+// each (CRED's "Analyse your wealth"). The arcs fill once on first view.
+const GAUGES = () => [
+  ['check-circle', 'On-time payments', 'Excellent', 'ok', 1, '100%'],
+  ['card', 'Credit use', 'Moderate', 'mid', ccUse() / 100, `${ccUse()}% used`],
+  ['magnifer', 'New enquiries', 'Low', 'ok', 0.2, `${HEALTH.enquiries} in 90 days`],
+];
+// Mobile (Shreya, 15 Dec: "BMR placement is looking off. Can you make it slightly smaller, make it a 1st card in the
+// insights"): the badge is the rail's first card, at the gauges' size, not a hero of its own above them.
+const dpBmrCard = () => `<button type="button" class="dp-gauge dp-gauge--bmr" data-act="bmr-open" aria-label="Your BMR is 2, excellent. Score breakdown">
+  <span class="dp-gauge__badge" aria-hidden="true">${bmrBadge('Excellent', '', S.bmrSeen ? '' : 'is-pending')}</span>
+  <span class="dp-gauge__txt"><span class="dp-gauge__t">Your BMR</span><span class="dp-gauge__v">Excellent</span><span class="dp-gauge__s">2 on a scale of 1 to 10</span></span>
+  <span class="dp-gauge__go"><span>View</span>${icon('alt-arrow-right', 14)}</span></button>`;
+const dpGauges = (withBmr = false) => `<div class="dp-gauges ${S.gaugesSeen ? 'is-in' : 'is-pending'}">${withBmr ? dpBmrCard() : ''}${GAUGES().map(([ic, t, v, tone, f, sub]) => `<button type="button" class="dp-gauge dp-gauge--${tone}" data-act="bmr-open" aria-label="${t}: ${v}, ${sub}. Score breakdown">
+  <span class="dp-gauge__arc" aria-hidden="true"><svg viewBox="0 0 88 48" width="88" height="48"><path class="dp-gauge__track" d="M6 44 A38 38 0 0 1 82 44" pathLength="100"/><path class="dp-gauge__fill dp-tone--${tone}" d="M6 44 A38 38 0 0 1 82 44" pathLength="100" style="--f:${Math.round(f * 100)}"/></svg><span class="dp-gauge__i">${icon(ic, 18)}</span></span>
+  <span class="dp-gauge__txt"><span class="dp-gauge__t">${t}</span><span class="dp-gauge__v dp-tone--${tone}">${v}</span><span class="dp-gauge__s">${sub}</span></span>
+  <span class="dp-gauge__go"><span>View</span>${icon('alt-arrow-right', 14)}</span></button>`).join('')}</div>`;
+/* ---- Built from the dashboard's own elements (Shreya, 15 Dec; Playground 7 · 529:5497) ----
+   "To-dos by AI Mitra" is the pattern for Needs action (mobile: a deck, one card at a time; desktop: three compact
+   cards). The glance cards left with Shreya's Figma edit of 15 Dec (547:1237): two plain figures replaced them.
+   Desktop and mobile are separate experiences, not one reflowed layout. */
+const oweLakh = () => `₹${(PORT.owed / 1e5).toFixed(2)} Lakh`;
+// The hero figure rolls into place digit by digit, once per visit (reduced motion: it just reads)
+const rollFig = (txt) => (S.oweCounted || reduced ? txt : `<span class="sr-only">${txt}</span><span class="dp-rollfig" aria-hidden="true">${[...txt].map((ch, i) => (/\d/.test(ch)
+  ? `<span class="dp-roll" style="--d:${ch};--i:${i}"><span>0<br>1<br>2<br>3<br>4<br>5<br>6<br>7<br>8<br>9</span></span>` : `<span>${ch === ' ' ? '&nbsp;' : ch}</span>`)).join('')}</span>`);
+// Needs your input. order: "Later" sends the top card to the back (S.needRot), a done card leaves.
+const needList = () => { const n = NEEDS(); const r = (S.needRot || 0) % Math.max(1, n.length); return [...n.slice(r), ...n.slice(0, r)]; };
+const needCard = ([ic, t, sub, b, act, id], later, variant = 'primary') => `<span class="dp-need__i">${icon(ic, 20)}</span><span class="dp-need__t"><b>${t}</b><small>${sub}</small></span>
+  <span class="dp-need__acts">${ui.button({ label: b, variant, size: 'sm', attrs: { 'data-act': act, 'data-id': id } })}${later ? ui.button({ label: 'Later', variant: 'ghost', size: 'sm', attrs: { 'data-act': 'need-later' } }) : ''}</span>`;
+const dpDeck = () => { const n = needList(); return `<div class="dp-deck" data-n="${Math.min(3, n.length)}">${n.map((x, i) => `<div class="dp-need dp-deck__c" data-pos="${Math.min(i, 3)}" ${i ? 'inert' : ''}>${needCard(x, n.length > 1)}</div>`).join('')}</div>`; };
 // First view: the outstanding figure counts up and the badge reveals, once per visit
 function dpDelight(root) {
   const r = root || app;
-  const fig = r.querySelector('[data-owe]:not([data-done])');
-  if (fig && !S.oweCounted) { S.oweCounted = true; fig.dataset.done = '1'; if (!reduced) { const to = +fig.dataset.owe; const t0 = performance.now();
-    const step = (t) => { const p = Math.min(1, (t - t0) / 900); fig.textContent = lakhL(to * (0.6 + 0.4 * (1 - (1 - p) ** 3))); if (p < 1) requestAnimationFrame(step); }; requestAnimationFrame(step); } }
+  if (!S.oweCounted && r.querySelector('.dp-rollfig')) setTimeout(() => { S.oweCounted = true; }, 1800);
+  // The arcs fill the first time a gauge card is on screen. Measured directly (no IntersectionObserver): on desktop
+  // the wrapper has no box of its own (display: contents), so an observer on it never fired and the arcs stayed empty.
+  r.querySelectorAll('.dp-gauges.is-pending').forEach((g) => {
+    const fire = () => { S.gaugesSeen = true; g.classList.replace('is-pending', 'is-in'); };
+    if (reduced) { fire(); return; }
+    const card = g.firstElementChild || g;
+    const inView = () => { const b = card.getBoundingClientRect(); return b.height > 0 && b.top < innerHeight * 0.92 && b.bottom > 0; };
+    if (inView()) { setTimeout(fire, 200); return; }
+    const onScroll = () => { if (!g.isConnected) { removeEventListener('scroll', onScroll, true); return; } if (inView()) { removeEventListener('scroll', onScroll, true); fire(); } };
+    addEventListener('scroll', onScroll, true);
+  });
   r.querySelectorAll('.bmr.is-pending').forEach((b) => {
     if (reduced) { b.classList.remove('is-pending'); S.bmrSeen = true; return; }
     const io = new IntersectionObserver(([e]) => { if (!e.isIntersecting) return; io.disconnect(); S.bmrSeen = true; b.classList.replace('is-pending', 'is-reveal'); }, { threshold: 0.6 });
@@ -1483,11 +1546,10 @@ const dpFactors = () => `<ul class="dp-factors">
   <li><span>On-time payments</span><b>100%</b></li>
   <li><span>New enquiries (90 days)</span><b>${HEALTH.enquiries}</b></li>
   <li><span>Active accounts</span><b>${PORT.LOANS.length}</b></li></ul>`;
-const dpArt = () => '<img class="dp-art" src="img/desktop/debt-utilised.png" alt="">';
 const BMR_SRC = `On-time payments from your bank statements. Enquiries from your CIBIL report, ${HEALTH.report}.`;
 // What needs me: each item leaves once it's done; the first visit explains the data and that it's editable
 const NEEDS = () => [
-  !S.namedLoans && ['pen-2', `Name your ${PORT.LOANS.length} loans`, 'Give each one a name you know', 'Name loans', 'loan-edit', 'tl'],
+  !S.namedLoans && ['pen-2', 'Review your EMIs', 'Update the names and amounts for accurate tracking going forward', 'Review', 'rv-open', ''],
   !S.unplacedDone && ['question-circle', 'Is this a loan EMI?', `${inr(UNPLACED.amt)} on ${UNPLACED.on}, no loan reference`, 'Review', 'unplaced-open', ''],
   !S.emi && ['bell', 'Check your EMI dates', 'Get a reminder before each one', 'Check dates', 'emi-open', ''],
 ].filter(Boolean);
@@ -1495,82 +1557,115 @@ const dpNeeds = () => `<div class="dp-needs">${S.namedLoans ? '' : '<p class="dp
   <ul>${NEEDS().map(([ic, t, s, b, act, id]) => `<li><span class="dp-needs__i">${icon(ic, 18)}</span><span class="dp-needs__t"><b>${t}</b><small>${s}</small></span>${ui.button({ label: b, variant: 'secondary', size: 'sm', attrs: { 'data-act': act, 'data-id': id } })}</li>`).join('')}</ul></div>`;
 
 // One loan: name (editable), what's due, paid vs left; a credit line: used vs limit, what's available
-const remindNote = (l) => { const e = S.emi; if (!e || !e.on.has(l.id)) return ''; const d = PORT.dayOf(l) - e.lead; return `<span class="dp-bell">${icon('bell', 14)}Reminder ${d > 0 ? `on the ${ord(d)}` : `${e.lead} days before`}</span>`; };
+// One row per loan (Shreya, 15 Dec: "too busy" → option A): when it's due, which loan, how much. The date tile leads
+// (amber when due today), one quiet line under the name, the figure at the right. The row opens the loan, where what's
+// left, the end date and the edits live, so the bar, the status tag, "ends", "left" and the pencil leave the row.
 const dpLoan = (l) => {
   const nm = PORT.name(l); const st = PORT.state(l); const closed = st === 'closed';
-  const head = (amt, unit) => `<div class="dp-loan__top"><span class="dp-loan__nm"><i class="dp-sw dp-sw--${l.id}"></i><b>${nm}</b><button type="button" class="dp-edit" data-act="loan-edit" data-id="${l.id}" aria-label="Edit ${nm}">${icon('pen-2', 16)}</button></span><span class="dp-loan__amt">${amt}<small>${unit}</small></span></div>`;
-  if (l.emi) {
-    const day = PORT.dayOf(l); const today = day === TODAY_D; const paid = day < TODAY_D;
-    const status = closed ? tag(['Closed', '']) : today ? tag(['Due today', 'warning']) : paid ? tag([`Paid ${day} Dec`, 'success']) : tag([`Due ${day} Dec`, '']);
-    const when = closed ? 'Marked closed' : `${paid ? `Next on ${day} Jan` : today ? '' : `Every ${ord(day)}`}${st === 'part' ? ' · part paid early' : ''}`;
-    return `<li class="dp-loan ${closed ? 'is-closed' : ''}">${head(inr(PORT.emiOf(l)), '/mo')}
-      <div class="dp-loan__meta">${status}${when ? `<span>${when}</span>` : ''}${closed ? '' : remindNote(l)}</div>
-      <div class="dp-loan__prog"><span class="dp-meter"><i class="dp-sw--${l.id}" style="width:${(l.paid / l.of) * 100}%"></i></span><span class="dp-loan__pl"><span>${l.paid} of ${l.of} paid · ends ${PORT.lastEmi(l)}</span><span>${lakhL(l.owed)} left</span></span></div></li>`;
-  }
-  const used = Math.round((l.owed / l.limit) * 100); const note = l.day ? ` · bill due ${dueOn(PORT.dayOf(l))}` : '';
-  return `<li class="dp-loan ${closed ? 'is-closed' : ''}">${head(lakhL(l.limit - l.owed), 'available')}
-    ${closed ? `<div class="dp-loan__meta">${tag(['Closed', ''])}</div>` : ''}
-    <div class="dp-loan__prog"><span class="dp-meter"><i class="dp-sw--${l.id}" style="width:${used}%"></i></span><span class="dp-loan__pl"><span>${lakhL(l.owed)} of ${lakhL(l.limit)} used${note}</span><span>${used}%</span></span></div></li>`;
+  const bell = !closed && S.emi && S.emi.on.has(l.id) ? icon('bell', 14) : '';
+  let tile; let sub; let amt; let unit = ''; let say = '';
+  if (l.emi) { const day = PORT.dayOf(l); const today = day === TODAY_D; const mon = day >= TODAY_D ? 'Dec' : 'Jan';
+    tile = closed ? `<span class="dp-tile">${icon('check-circle', 20)}</span>` : `<span class="dp-tile dp-tile--date ${today ? 'is-due' : ''}"><b>${day}</b><span>${mon}</span></span>`;
+    sub = closed ? 'Closed' : `${today ? 'Due today · ' : ''}${l.paid} of ${l.of} paid${st === 'part' ? ' · part paid early' : ''}`;
+    amt = inr(PORT.emiOf(l)); say = closed || today ? '' : `, due ${day} ${mon}`; }
+  else { tile = `<span class="dp-tile">${icon(LOAN_ICON[l.id], 20)}</span>`;
+    const used = Math.round((l.owed / l.limit) * 100); sub = closed ? 'Closed' : l.day ? `${used}% used · bill ${dueOn(PORT.dayOf(l))}` : `${used}% of ${lakhL(l.limit)} used`;
+    amt = lakhL(l.limit - l.owed); unit = 'available'; }
+  return `<li><button type="button" class="dp-row ${closed ? 'is-closed' : ''}" data-act="loan-edit" data-id="${l.id}" aria-label="${nm}${say}. ${sub}. ${amt}${unit ? ` ${unit}` : ' a month'}. Open">
+    ${tile}<span class="dp-row__t"><b>${nm}</b><small>${sub}${bell}</small></span>
+    <span class="dp-row__amt"><b>${amt}</b>${unit ? `<small>${unit}</small>` : ''}</span>${icon('alt-arrow-right', 16)}</button></li>`;
 };
 const dpEmis = () => `<ul class="dp-loans">${PORT.emis.map(dpLoan).join('')}</ul>`;
 const dpLines = () => `<ul class="dp-loans">${PORT.LOANS.filter((l) => l.limit).map(dpLoan).join('')}</ul>`;
 
 // When it ends: two solid steps (paid in the loan's colour, still to pay as its tint), named where they sit
 const [TLN, WCN] = PORT.emis;
-const dpEnd = () => `<div class="dp-end">
-  <div class="dp-end__top"><div class="dp-end__fig"><p>${PORT.lastEmi(TLN)}</p><p>Last EMI</p></div>
-    <div class="dp-end__facts"><div><span>From ${monAt(WCN.endIdx + 1).join(' ')}</span><b>${inr(TLN.emi)} a month</b></div></div></div>
-  <div class="dp-chart" data-emi-end tabindex="0" role="img" aria-label="Monthly EMIs. ${inr(PORT.emi)} a month now; the working capital loan ends in ${PORT.lastEmi(WCN)}, then ${inr(TLN.emi)} a month until the last EMI in ${PORT.lastEmi(TLN)}. Use the arrow keys to read each month."><div class="dp-tip" aria-hidden="true"></div></div>
-</div>`;
-function mountEmiEnd(root) {
-  (root || app).querySelectorAll('[data-emi-end]').forEach((host) => {
-    const W = host.clientWidth; if (!W) return; const compact = W < 520;
-    const H = compact ? 160 : 190; const T = 30; const B = 24; const N = TLN.endIdx + 2; const ph = H - T - B; const step = W / N;
-    const max = PORT.emi * 1.08; const x = (i) => i * step; const y = (v) => T + (1 - v / max) * ph;
-    const blk = (l, lo, hi) => [[l.startIdx, Math.min(TODAY_IDX, l.endIdx + 1), 0], [Math.max(TODAY_IDX, l.startIdx), l.endIdx + 1, 1]].filter(([a, b]) => b > a)
-      .map(([a, b, later]) => `<rect x="${x(a)}" y="${y(hi)}" width="${x(b) - x(a) - (later ? 0 : 2)}" height="${y(lo) - y(hi)}" rx="4" class="dp-sw--${l.id} ${later ? 'is-later' : ''}"/>`).join('');
-    const mid = (a, b) => (y(a) + y(b)) / 2 + 4; const gap = PORT.emi * 0.03;
-    const flag = (i, t, anchor = 'end') => `<text x="${x(i)}" y="${T - 12}" text-anchor="${anchor}" class="ink">${t}</text>`;
-    const short = (i) => { const [m, yr] = monAt(i); return compact ? `${m} ’${String(yr).slice(2)}` : `${m} ${yr}`; };
-    const years = Array.from({ length: 7 }, (_, k) => 2027 + k).filter((yr, k) => !compact || k % 2 === 0);
-    host.querySelector('svg')?.remove();
-    host.insertAdjacentHTML('afterbegin', `<svg width="${W}" height="${H}" viewBox="0 0 ${W} ${H}" aria-hidden="true">
-      ${blk(TLN, 0, TLN.emi)}${blk(WCN, TLN.emi + gap, PORT.emi)}
-      <text class="ink" x="${x(TODAY_IDX) + 12}" y="${mid(TLN.emi + gap, PORT.emi)}">${compact ? '' : `${PORT.name(WCN)} · `}${inr(WCN.emi)}</text>
-      <text class="ink" x="${x(TODAY_IDX) + 12}" y="${mid(0, TLN.emi)}">${compact ? '' : `${PORT.name(TLN)} · `}${inr(TLN.emi)}</text>
-      ${compact ? '' : `<text class="in" x="${x(TLN.startIdx) + 10}" y="${mid(0, TLN.emi)}">Paid</text>`}
-      ${flag(TODAY_IDX, 'Today', 'start')}${flag(WCN.endIdx + 1, `${compact ? '' : 'EMIs drop · '}${short(WCN.endIdx + 1)}`)}${flag(TLN.endIdx + 1, `${compact ? '' : 'Last EMI · '}${short(TLN.endIdx)}`)}
-      ${years.map((yr) => `<text x="${x(12 * (yr - 2026) - 2)}" y="${H - 6}" text-anchor="middle">${compact ? `’${String(yr).slice(2)}` : yr}</text>`).join('')}
-      <line class="cross" x1="0" x2="0" y1="${T - 4}" y2="${y(0)}"/></svg>`);
-    const tip = host.querySelector('.dp-tip'); const cross = host.querySelector('.cross');
-    const show = (i) => { i = Math.max(0, Math.min(N - 2, i)); host.dataset.i = i;
-      const rows = PORT.emis.filter((l) => i >= l.startIdx && i <= l.endIdx);
-      const st = i < TODAY_IDX ? 'Paid' : i === TODAY_IDX ? 'This month' : rows.length ? 'Scheduled' : 'No EMIs';
-      tip.innerHTML = `<p class="dp-tip__h">${monAt(i).join(' ')} · ${st}</p>${rows.map((l) => `<p><i class="dp-sw dp-sw--${l.id}"></i>${PORT.name(l)}<b>${inr(l.emi)}</b></p>`).join('')}<p class="dp-tip__t">Total<b>${inr(rows.reduce((a, l) => a + l.emi, 0))}</b></p>`;
-      const cx = x(i) + step / 2; cross.setAttribute('x1', cx); cross.setAttribute('x2', cx);
-      const tw = tip.offsetWidth || 190; tip.style.left = `${Math.max(0, Math.min(W - tw, cx + 12 > W - tw ? cx - tw - 12 : cx + 12))}px`; host.classList.add('is-hover'); };
-    host.onpointermove = (e) => { const r = host.getBoundingClientRect(); show(Math.floor((e.clientX - r.left) / step)); };
-    host.onpointerleave = () => host.classList.remove('is-hover');
-    host.onkeydown = (e) => { if (!['ArrowLeft', 'ArrowRight'].includes(e.key)) return; e.preventDefault(); show(+(host.dataset.i ?? TODAY_IDX) + (e.key === 'ArrowRight' ? 1 : -1)); };
-    host.onfocus = () => show(+(host.dataset.i ?? TODAY_IDX)); host.onblur = () => host.classList.remove('is-hover');
+// When your EMIs end, at its simplest (Shreya, 15 Dec: "very heavy. simple simpleee please", after "looks heavy" and
+// "They didn't understand it's two loans firstly"). One row per loan: its name, how many EMIs are left, the month it
+// ends, and one hairline-thin bar of how far along it is. No headline figures, no time scale, no axis, no hover.
+const dpEnd = () => `<div class="dp-ends">${PORT.emis.map((l) => `<div class="dp-endrow dp-sw--${l.id}">
+    <p class="dp-endrow__l"><span>${PORT.name(l)}<small>${l.of - l.paid} EMIs left</small></span><b>${PORT.lastEmi(l)}</b></p>
+    <div class="dp-endrow__track" role="img" aria-label="${l.paid} of ${l.of} EMIs paid"><u style="width:${(l.paid / l.of) * 100}%"></u></div></div>`).join('')}</div>`;
+function watchEmiEnd() {} // nothing to mount now; kept for the desktop mount's call
+// Monthly repayment trend, back on My loans (Shreya, 15 Dec: "the repayment trend we had before… beside the EMIs end
+// forecast"; on mobile the trend first, the forecast last). The Overview chart's look (desktop.css dsk-trend*), shared
+// here so mobile draws it too: what went out each month, Apr 2026 to Mar 2027, with this month marked.
+const TRW = 540; const TRH = 104; const TRTOP = 16;
+const trPts = () => { const vals = PORT.trend.map((t) => t[2]); const lo = Math.min(...vals) * 0.8; const hi = Math.max(...vals);
+  return PORT.trend.map((t, i) => [(i / (PORT.trend.length - 1)) * TRW, TRTOP + (1 - (t[2] - lo) / (hi - lo)) * (TRH - TRTOP - 12)]); };
+const trSmooth = (pts) => { let d = `M${pts[0][0]},${pts[0][1]}`;
+  for (let i = 0; i < pts.length - 1; i++) { const p0 = pts[i - 1] || pts[i]; const p1 = pts[i]; const p2 = pts[i + 1]; const p3 = pts[i + 2] || p2; const k = 6;
+    d += ` C${p1[0] + (p2[0] - p0[0]) / k},${p1[1] + (p2[1] - p0[1]) / k} ${p2[0] - (p3[0] - p1[0]) / k},${p2[1] - (p3[1] - p1[1]) / k} ${p2[0]},${p2[1]}`; }
+  return d; };
+const dpTrend = () => { const T = PORT.trend; const now = T[PORT.todayIdx][2]; const line = trSmooth(trPts());
+  return `<div class="dp-trend">
+  <div class="dp-trend__fig"><p>${inr(now)}</p><p>This month: ${inr(PORT.emi)} EMIs + ${inr(now - PORT.emi)} interest</p></div>
+  <div class="dsk-trend__chart" data-dp-trend tabindex="0" role="slider" aria-label="Monthly repayment" aria-valuemin="0" aria-valuemax="${T.length - 1}" aria-valuenow="${PORT.todayIdx}" aria-valuetext="">
+    <svg class="dsk-trend__svg" viewBox="0 0 ${TRW} ${TRH}" preserveAspectRatio="none" aria-hidden="true">
+      <defs><linearGradient id="dp-trend-grad" x1="0" y1="0" x2="0" y2="1"><stop offset="0" class="dsk-trend__stop-a"/><stop offset="1" class="dsk-trend__stop-b"/></linearGradient></defs>
+      <path class="dsk-trend__fill dp-trend__fill" d="${line} L${TRW},${TRH} L0,${TRH} Z"/><path class="dsk-trend__line" d="${line}"/></svg>
+    <span class="dsk-trend__rule" aria-hidden="true"></span><span class="dsk-trend__pin" aria-hidden="true"></span>
+    <span class="dsk-trend__tip" aria-hidden="true"><b></b><span></span></span>
+    <div class="dsk-trend__months" aria-hidden="true">${T.map((t, i) => (i % 3 === 0 ? `<span style="left:${(i / (T.length - 1)) * 100}%">${t[0]} ’${t[1]}</span>` : '')).join('')}</div>
+  </div></div>`; };
+function mountDpTrend(root) {
+  (root || app).querySelectorAll('[data-dp-trend]:not([data-on])').forEach((el) => { el.dataset.on = '1';
+    const T = PORT.trend; const NOW = PORT.todayIdx; const pts = trPts(); const svg = el.querySelector('svg');
+    const [rule, pin, tip] = ['.dsk-trend__rule', '.dsk-trend__pin', '.dsk-trend__tip'].map((q) => el.querySelector(q));
+    const show = (i) => { const w = el.clientWidth; const sh = svg.clientHeight; const top = el.clientHeight - sh - 32;
+      const x = (pts[i][0] / TRW) * w; const y = top + (pts[i][1] / TRH) * sh; const [m, yy, amt] = T[i]; const when = i === NOW ? 'This month' : i > NOW ? 'Scheduled' : 'Paid';
+      rule.style.left = `${x}px`; rule.style.top = `${y}px`; pin.style.left = `${x}px`; pin.style.top = `${y}px`; pin.classList.toggle('is-future', i > NOW);
+      tip.style.left = `${Math.min(Math.max(x, 64), w - 64)}px`; tip.style.top = `${y}px`;
+      tip.querySelector('b').textContent = inr(amt); tip.querySelector('span').textContent = `${m} ’${yy} · ${when}`;
+      el.setAttribute('aria-valuenow', i); el.setAttribute('aria-valuetext', `${m} 20${yy}, ${inr(amt)}, ${when.toLowerCase()}`); el.dataset.i = i; };
+    const at = (e) => { const b = el.getBoundingClientRect(); const z = b.width / el.clientWidth || 1; return Math.round(((e.clientX - b.left) / z / el.clientWidth) * (T.length - 1)); };
+    const clamp = (i) => Math.min(T.length - 1, Math.max(0, i));
+    el.addEventListener('pointermove', (e) => show(clamp(at(e)))); el.addEventListener('pointerleave', () => show(NOW));
+    el.addEventListener('keydown', (e) => { const i = +el.dataset.i; const to = { ArrowLeft: i - 1, ArrowRight: i + 1, Home: 0, End: T.length - 1 }[e.key]; if (to == null) return; e.preventDefault(); show(clamp(to)); });
+    show(NOW);
+    new ResizeObserver(() => show(+el.dataset.i)).observe(el);
   });
 }
-let emiEndRO; // redraw on width changes (desktop/mobile switch, window resize)
-function watchEmiEnd(root) { emiEndRO?.disconnect(); const hosts = [...(root || app).querySelectorAll('[data-emi-end]')]; if (!hosts.length) return; mountEmiEnd(root); emiEndRO = new ResizeObserver(() => mountEmiEnd(root)); hosts.forEach((h) => emiEndRO.observe(h)); }
 
 // Edit a loan (mobile sheet; desktop right drawer)
+// The loan sheet (Shreya, 15 Dec: "Feels sad and has a lot of redundant data"). The loan's own figures lead on the sky
+// panel the loan summaries use (figPanel); below it, only what the owner can change: a name, and whether it's still
+// running. The EMI field appears only for "Paid part early", the one case where it changes. No helper paragraphs, no
+// second summary box, the name not said twice.
 SHEETS.loanEdit = () => { const d = S.edit; const l = PORT.LOANS.find((x) => x.id === d.id); const emi = !!l.emi;
-  const states = emi ? [['run', 'Yes, as usual'], ['part', 'Paid part early'], ['closed', 'Closed']] : [['run', 'Yes, in use'], ['closed', 'Closed']];
-  const val = String(d.name).replace(/"/g, '&quot;');
+  // Shreya, 15 Dec: "EMI amount is editable too. And the name": both are fields, filled with what we have. So the
+  // title is plain and the panel leaves the EMI out, and nothing is said twice.
+  const states = emi ? [['run', 'Running'], ['part', 'Paid part early'], ['closed', 'Closed']] : [['run', 'In use'], ['closed', 'Closed']];
+  const val = String(d.name).replace(/"/g, '&quot;'); const day = l.day ? PORT.dayOf(l) : 0;
+  const panel = emi
+    ? figPanel('Left to pay', lakhL(l.owed), [['Next due', day === TODAY_D ? 'Today' : `${day} ${day > TODAY_D ? 'Dec' : 'Jan'}`], ['EMIs paid', `${l.paid}<small>of ${l.of}</small>`], ['Last EMI', PORT.lastEmi(l)]])
+    : figPanel('Available', lakhL(l.limit - l.owed), [['Used', lakhL(l.owed)], ['Limit', lakhL(l.limit)], ...(day ? [['Bill due', dueOn(day)]] : [])]);
   return `<div class="sheet__grab"></div>
-  <div class="sheet__head sheet__head--stack"><h2 class="sheet__title">Edit loan</h2><p>Changes only update what you see on OPL.</p></div>
+  <div class="sheet__head"><h2 class="sheet__title">Loan details</h2></div>
+  <div class="dp-fig3">${panel}</div>
   <div class="dp-form">
-    <label class="dp-f"><span>Name</span><input id="loan-name" class="dp-in" value="${val}" placeholder="${LOAN_NAME[l.id]}" maxlength="40" autocomplete="off"><small>Machine loan, Shop renovation, or anything you’ll recognise</small></label>
-    <div class="dp-f"><span id="loan-st-t">Is it still running?</span><div class="dp-seg" role="radiogroup" aria-labelledby="loan-st-t">${states.map(([k, t]) => `<button type="button" role="radio" aria-checked="${d.state === k}" class="${d.state === k ? 'is-on' : ''}" data-act="loan-st" data-id="${k}">${t}</button>`).join('')}</div></div>
-    ${emi && d.state !== 'closed' ? `<label class="dp-f"><span>EMI</span><input id="loan-emi" class="dp-in" inputmode="numeric" value="₹${digits(d.emi)}" autocomplete="off"><small>${d.state === 'part' ? 'Paid part early? Enter the new EMI your lender gave you.' : 'Change it if your lender changed it'}</small></label>` : ''}
-    <div class="dp-ro"><p><span>Outstanding</span><b>${lakhL(l.owed)}</b></p>${emi ? `<p><span>EMIs paid</span><b>${l.paid} of ${l.of}</b></p><p><span>Last EMI</span><b>${PORT.lastEmi(l)}</b></p>` : `<p><span>Limit</span><b>${lakhL(l.limit)}</b></p>`}</div>
+    <label class="dp-f"><span>Name</span><input id="loan-name" class="dp-in" value="${val}" placeholder="${LOAN_NAME[l.id]}" maxlength="40" autocomplete="off"></label>
+    ${emi && d.state !== 'closed' ? `<label class="dp-f"><span>EMI amount</span><input id="loan-emi" class="dp-in" inputmode="numeric" value="₹${digits(d.emi)}" autocomplete="off"></label>` : ''}
+    <div class="dp-f"><span id="loan-st-t">Status</span><div class="dp-seg" role="radiogroup" aria-labelledby="loan-st-t">${states.map(([k, t]) => `<button type="button" role="radio" aria-checked="${d.state === k}" class="${d.state === k ? 'is-on' : ''}" data-act="loan-st" data-id="${k}">${t}</button>`).join('')}</div></div>
   </div>
   <div class="sheet__actions">${ui.button({ label: 'Save', variant: 'primary', size: 'lg', block: true, attrs: { 'data-act': 'loan-save' } })}</div>`; };
+const ownName = (id, nm) => (nm && nm !== LOAN_NAME[id] ? nm : undefined); // the numbered default isn't a name the owner gave
+// Review your EMIs (Shreya, 15 Dec): one CTA, then the EMIs one at a time, "like a stack of cards": this EMI's name
+// and amount, Save and next; the next card waits behind. Finishing it clears the nudge (and the mobile card).
+const rvDraft = () => { const l = PORT.emis[S.rv.i]; S.edit = { id: l.id, name: PORT.name(l), state: PORT.state(l), emi: PORT.emiOf(l) }; };
+SHEETS.emiReview = () => { const list = PORT.emis; const i = S.rv.i; const l = list[i]; const d = S.edit; const left = list.length - i - 1;
+  const day = PORT.dayOf(l); const mon = day >= TODAY_D ? 'Dec' : 'Jan'; const val = String(d.name).replace(/"/g, '&quot;');
+  return `<div class="sheet__grab"></div>
+  <div class="sheet__head sheet__head--stack"><h2 class="sheet__title">Review your EMIs</h2><p aria-live="polite">${i + 1} of ${list.length}</p></div>
+  <div class="rv-stack">
+    <div class="rv-card">
+      <div class="rv-card__top"><span class="dp-tile dp-tile--date" aria-hidden="true"><b>${day}</b><span>${mon}</span></span><span class="dp-row__t"><b>${day === TODAY_D ? 'Due today' : `Due ${day} ${mon}`}</b><small>${l.paid} of ${l.of} paid · ${lakhL(l.owed)} left</small></span></div>
+      <label class="dp-f"><span>Name</span><input id="loan-name" class="dp-in" value="${val}" placeholder="${LOAN_NAME[l.id]}" maxlength="40" autocomplete="off"></label>
+      <label class="dp-f"><span>EMI amount</span><input id="loan-emi" class="dp-in" inputmode="numeric" value="₹${digits(d.emi)}" autocomplete="off"></label>
+    </div>
+    ${left > 0 ? '<span class="rv-peek rv-peek--1" aria-hidden="true"></span>' : ''}${left > 1 ? '<span class="rv-peek rv-peek--2" aria-hidden="true"></span>' : ''}
+  </div>
+  <div class="sheet__actions">${ui.button({ label: left ? 'Save and next' : 'Save and finish', variant: 'primary', size: 'lg', block: true, attrs: { 'data-act': 'rv-next' } })}${ui.button({ label: 'Skip this one', variant: 'ghost', size: 'lg', block: true, attrs: { 'data-act': 'rv-skip' } })}</div>`; };
 SHEETS.unplaced = () => `<div class="sheet__grab"></div>
   <div class="sheet__head sheet__head--stack"><h2 class="sheet__title">Is this a loan EMI?</h2><p>${inr(UNPLACED.amt)} went out of your bank account on ${UNPLACED.on} with no loan reference.</p></div>
   <div class="dp-ro"><p><span>Amount</span><b>${inr(UNPLACED.amt)}</b></p><p><span>Date</span><b>${UNPLACED.on} 2026</b></p><p><span>Same amount before</span><b>Sep, Oct, Nov</b></p></div>
@@ -1765,6 +1860,10 @@ SHEETS.cmr = () => { const r = CMR.rank;
 // design; it can lead to tracking all loans"; Playground 7 137:9752). The lead application in its current stage, as on
 // Track, but the card and its one button open Track with every application; no stage CTA, no second link.
 function appsCard() {
+  if (sending()) { const ids = applied(); const many = ids.length > 1; // one summary until the offers arrive, as on Track
+    return `<article class="ccard" data-act="lov-track" role="button" tabindex="0" aria-label="Your ${many ? 'applications are' : 'application is'} being processed. Track loans">
+      <div class="ccard__head"><h2 class="ccard__title">Your ${many ? 'applications are' : 'application is'} being processed</h2><p class="meta">This may take up to 10 minutes</p></div>
+      ${ui.button({ label: 'Track loans', variant: 'secondary', size: 'md', block: true, iconRight: 'alt-arrow-right', attrs: { 'data-act': 'lov-track' } })}</article>`; }
   const lead = S.citi !== 'closed' ? 'citi' : 'sidbi'; const n = 2;
   let html = lead === 'citi' ? citiCard() : sidbiCard();
   const cta = `<div class="lcard__cta">${ui.button({ label: 'Track loans', variant: 'secondary', size: 'md', block: true, iconRight: 'alt-arrow-right', attrs: { 'data-act': 'lov-track' } })}</div>`;
@@ -1807,21 +1906,17 @@ SCREENS.mine = () => {
   const P = PORT; const loading = S.ui === 'loading'; const needs = NEEDS().length; const src = 'From your bank statements, till 12 Dec 2026. You can edit any loan.';
   const sec = (id, title, body) => `<div class="section lov-sec" ${id ? `id="mine-${id}"` : ''}><div class="sub-key__head"><h2 class="section__title">${title}</h2></div><div class="ccard dp-card">${body}</div></div>`;
   const main = S.ui === 'error' ? errorBlock('your loans') : `
-      <div class="dp-mhero">
-        <div class="dp-mhero__owe"><p class="dp-hero__lbl">Total outstanding <button type="button" class="dp-i" aria-label="${src}" title="${src}">${icon('info-circle', 16)}</button></p>
-          <p class="dp-mhero__fig"><span data-owe="${P.owed}">${loading ? sk('140px', 32) : lakhL(P.owed)}</span></p><p class="dp-split">${loading ? sk('160px', 14) : P.split()}</p></div>
-        ${dpArt()}
-      </div>
-      <div class="section"><div class="dp-facts">
-        <div><span>Monthly EMI</span><b>${inr(P.emiNow())}</b></div>
-        <div class="is-ok"><span>Overdue</span><b>₹0</b><small>${icon('check-circle', 14)}All paid</small></div>
-        <div><span>Available credit</span><b>${lakhL(P.free)}</b></div>
+      <div class="sub-hero dp-subhero"><p class="sub-hero__lbl">Total outstanding</p><p class="sub-hero__fig">${loading ? sk('200px', 36) : rollFig(oweLakh())}</p></div>
+      <div class="section"><div class="dp-two">
+        <div><span>Monthly EMIs</span><b>${loading ? sk('96px', 24) : inr(P.emiNow())}</b></div>
+        <div><span>Available credit limit</span><b>${loading ? sk('96px', 24) : inr(P.free)}</b></div>
       </div></div>
-      <div class="section lov-sec"><div class="ccard dp-card dp-card--bmr">${dpBmr()}</div></div>
-      ${needs ? sec('', `Needs your input <span class="dsk-count">${needs}</span>`, dpNeeds()) : ''}
+      <div class="section lov-sec dp-bmrsec"><div class="sub-key__head"><h2 class="section__title">BMR insights</h2></div>
+        ${dpGauges(true)}</div>
+      ${needs ? `<div class="section lov-sec"><div class="sub-key__head"><h2 class="section__title">Needs action <span class="dsk-count dp-count">${needs}</span></h2></div>${dpDeck()}</div>` : ''}
       ${sec('emis', 'EMIs', dpEmis())}
-      ${sec('', 'Credit lines', dpLines())}
-      ${sec('', 'When your EMIs end', dpEnd())}
+      ${sec('lines', 'Credit lines', dpLines())}
+      ${sec('', 'Monthly repayment trend', dpTrend()).replace('ccard dp-card', 'ccard dp-card dp-card--trend')}
       ${trust()}`;
   return `
   <section class="screen lov mine ${S.back ? 'is-back' : ''}">
@@ -1973,7 +2068,7 @@ function render(resetTimers = true) {
     if (S.route === 'compare') compareEdges();
     if (S.route === 'subsidies') subAfter();
     if (S.route === 'loans' || S.route === 'mine') debtAfter();
-    if (S.route === 'mine') { watchEmiEnd(app); dpDelight(app); }
+    if (S.route === 'mine') { watchEmiEnd(app); dpDelight(app); mountDpTrend(app); }
     if (S.route === 'mine' && S.mineTo) { const to = app.querySelector(`#mine-${S.mineTo}`); S.mineTo = null; if (to) setTimeout(() => to.scrollIntoView({ block: 'start', behavior: reduced ? 'auto' : 'smooth' }), reduced ? 0 : 420); } // View EMIs from home: after the push settles
     if (S.route === 'home') homeAfter(resetTimers);
   }
@@ -2123,6 +2218,7 @@ function countUp() {
 function after() {
   if (S.route === 'track' && !S.trackReady && S.ui === 'default') later(() => { S.trackReady = true; render(false); scheduleOffer(); }, 700);
   else if (S.route === 'track') scheduleOffer();
+  if (S.route !== 'track' && sending() && !awayTimer) awayTimer = setTimeout(arriveAway, reduced ? 0 : 6000);
   if (S.route === 'kfs-doc' && !S.kfsReady && S.citi === 'kfs') later(() => { S.kfsReady = true; prevRoute = null; render(false); }, 1100);
   // Verifying gets a moment of its own (Shreya, 11 Dec: "before one can even absorb that screen it happens"): about 7 s,
   // and never while you're scrolling (it waits for 2 quiet seconds). Then the timeline ticks over to sanctioned, and the
@@ -2230,7 +2326,7 @@ app.addEventListener('click', (e) => {
     case 'kfs-agree': e.preventDefault(); if (S.kfsRead) { S.kfsAgree = !S.kfsAgree; const top = app.querySelector('#docbody').scrollTop; render(false); const nb = app.querySelector('#docbody'); nb.scrollTop = top; nb.dispatchEvent(new Event('scroll')); } break;
     case 'accept-kfs': busy(el, 800, () => {
       stack.pop(); S.sheet = null; S.back = true;
-      if (S.docFor === 'sidbi') { S.sidbi = 'lsp'; S.citi = 'closed'; S.route = 'sidbi'; render(); toast('KFS accepted. Your Citi Bank application is now closed.'); }
+      if (S.docFor === 'sidbi') { S.sidbi = 'lsp'; S.citi = 'closed'; S.route = 'sidbi'; render(); toast('KFS accepted. Your HDFC Bank application is now closed.'); }
       else { S.citi = 'verifying'; S.sidbi = 'closed'; S.route = 'citi'; render(); toast('KFS accepted. Your SIDBI application is now closed.'); }
     }); break;
     case 'sanction-sheet': openSheet('sanction'); break;
@@ -2256,14 +2352,25 @@ app.addEventListener('click', (e) => {
     case 'home-emis': S.mineTo = 'emis'; go('mine'); break;
     case 'emi-open': S.emiDraft = emiDraft(); openSheet('emiDates'); break;
     // Debt profile v3 (15 Dec): edit a loan, place an unmatched repayment
-    case 'loan-edit': { const l = PORT.LOANS.find((x) => x.id === id); S.edit = { id, name: S.loanNames?.[id] || '', state: PORT.state(l), emi: PORT.emiOf(l) }; openSheet('loanEdit'); break; }
+    case 'loan-edit': { const l = PORT.LOANS.find((x) => x.id === id); S.edit = { id, name: PORT.name(l), state: PORT.state(l), emi: PORT.emiOf(l) }; openSheet('loanEdit'); break; }
     case 'loan-st': if (S.edit) { S.edit.state = id; render(false); } break;
     case 'loan-save': { const d = S.edit; if (!d) break; const nm = d.name.trim(); const l = PORT.LOANS.find((x) => x.id === d.id);
       busy(el, 500, () => closeSheet(() => {
-        S.loanNames = { ...S.loanNames, [d.id]: nm || undefined }; S.loanState = { ...S.loanState, [d.id]: d.state };
+        S.loanNames = { ...S.loanNames, [d.id]: ownName(d.id, nm) }; S.loanState = { ...S.loanState, [d.id]: d.state };
         if (l.emi && d.emi && d.emi !== l.emi) S.loanEmi = { ...S.loanEmi, [d.id]: d.emi };
         S.namedLoans = true; S.edit = null; render(false); toast(`${nm || LOAN_NAME[d.id]} saved`); })); break; }
+    case 'rv-open': S.rv = { i: 0 }; rvDraft(); openSheet('emiReview'); break;
+    case 'rv-next': case 'rv-skip': { if (!S.rv) break; const d = S.edit; const l = PORT.emis[S.rv.i];
+      if (act === 'rv-next') { const nm = d.name.trim(); S.loanNames = { ...S.loanNames, [l.id]: ownName(l.id, nm) }; if (d.emi && d.emi !== l.emi) S.loanEmi = { ...S.loanEmi, [l.id]: d.emi }; }
+      const card = app.querySelector('.rv-card');
+      const nextCard = () => { if (S.rv.i + 1 >= PORT.emis.length) { closeSheet(() => { S.namedLoans = true; S.edit = null; S.rv = null; render(false); toast('EMIs reviewed. Your tracking is up to date.'); }); return; }
+        S.rv.i += 1; rvDraft(); S.swap = true; render(false); app.querySelector('#loan-name')?.focus({ preventScroll: true }); };
+      if (card && !reduced) { card.classList.add('is-leaving'); setTimeout(nextCard, 240); } else nextCard(); break; }
     case 'unplaced-open': openSheet('unplaced'); break;
+    case 'dp-jump': { const to = app.querySelector(`#mine-${id}, #dsk-dp-${id}`); if (to) (to.closest('.dsk-dp') || to).scrollIntoView({ block: 'start', behavior: reduced ? 'auto' : 'smooth' }); break; }
+    case 'need-later': { const deck = el.closest('.dp-deck'); const cards = deck ? [...deck.children] : []; if (cards.length < 2) break; S.needRot = (S.needRot || 0) + 1;
+      cards.forEach((c) => { const p = +c.dataset.pos; const np = p === 0 ? cards.length - 1 : p - 1; c.dataset.pos = Math.min(np, 3); c.toggleAttribute('inert', np !== 0); if (p === 0) c.classList.add('is-leaving'); });
+      setTimeout(() => { cards.forEach((c) => c.classList.remove('is-leaving')); deck.querySelector('[data-pos="0"] .btn')?.focus({ preventScroll: true }); }, 320); break; }
     case 'bmr-open': openSheet('bmrInfo'); break;
     case 'unplaced-yes': closeSheet(() => { S.unplacedDone = true; render(false); toast(`We’ll track ${inr(UNPLACED.amt)} as an EMI from January`); }); break;
     case 'unplaced-no': closeSheet(() => { S.unplacedDone = true; render(false); toast('Got it. We’ll leave it out'); }); break;
@@ -2357,5 +2464,5 @@ if (VIEW === 'desktop') desk = (await import(`./desktop.js${/[?&]h=full/.test(lo
   // My loans (14 Dec): the shared portfolio, the debt donut and its in-place pick
   PORT, BORROW, FREE, donut, debtText, mitraAsk, itile,
   // Debt profile v3 (15 Dec): one story for both views
-  dpFactors, bmrBadge, BMR_SRC, dpBmr, dpArt, dpDelight, dpNeeds, NEEDS, dpEmis, dpLines, dpEnd, watchEmiEnd, ccUse, LOAN_NAME });
+  dpFactors, bmrBadge, BMR_SRC, HEALTH, dpDelight, dpGauges, rollFig, oweLakh, dpTrend, mountDpTrend, sending, applied, andList, sendLine, waitCard, dpNeeds, NEEDS, dpEmis, dpLines, dpEnd, watchEmiEnd, ccUse, LOAN_NAME });
 if (location.hash.slice(1) && PRESETS[location.hash.slice(1)]) fromHash(); else render();

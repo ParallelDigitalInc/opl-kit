@@ -303,30 +303,39 @@ D.loans = () => page('loans', ctx.S.ui === 'error'
 // Debt profile v3 (Shreya, 15 Dec): the story in order, on the blocks mobile uses (app.js dpHealth, dpNeeds, dpEmis,
 // dpLines, dpEnd), so both views tell it the same way. Where I stand → how lenders see me → what needs me → EMIs →
 // credit lines → when it ends. The hero carries the split as one line (no chart) and the source behind the ⓘ.
-const mineHero = () => { const P = ctx.PORT; const src = 'From your bank statements, till 12 Dec 2026. You can edit any loan.';
-  return `<section class="dsk-hero dsk-dp-hero" aria-labelledby="dsk-owe-t">
+// The hero is the Loans / Subsidies hero (Shreya, 15 Dec: "Use our layout from Loans / subsidies for this part (without
+// icon)"): the sky card, label and figure, and the white facts row. Desktop has the room for four facts.
+const mineHero = () => { const P = ctx.PORT; const active = P.LOANS.filter((l) => P.state(l) !== 'closed').length;
+  const facts = [['Monthly EMIs', ctx.inr(P.emiNow())], ['Available credit limit', ctx.inr(P.free)], ['Active loans', active]]; // New enquiries lives in its gauge card below, not twice
+  return `<section class="dsk-hero dsk-hero--dp" aria-labelledby="dsk-owe-t">
     <div class="dsk-hero__sky" aria-hidden="true"><div class="dsk-hero__drift" style="${drift(100, 0)}"><i class="dsk-hero__cloud dsk-hero__cloud--a"></i><i class="dsk-hero__cloud dsk-hero__cloud--b"></i><i class="dsk-hero__cloud dsk-hero__cloud--a2"></i><i class="dsk-hero__cloud dsk-hero__cloud--b2"></i></div></div>
-    <div class="dsk-hero__head"><p class="dsk-hero__lbl dp-hero__lbl" id="dsk-owe-t">Total outstanding <button type="button" class="dp-i" aria-label="${src}" title="${src}">${ic('info-circle', 16)}</button></p><p class="dsk-hero__fig dp-fig"><span data-owe="${P.owed}">${loading() ? ctx.sk('200px', 36) : P.lakhL(P.owed)}</span></p><p class="dp-split">${P.split()}</p></div>
-    ${ctx.dpArt()}
-    <div class="dsk-hero__glass"><div class="dp-facts dsk-dp-facts">
-      <div><span>Monthly EMI</span><b>${ctx.inr(P.emiNow())}</b></div>
-      <div class="is-ok"><span>Overdue</span><b>₹0</b><small>${ic('check-circle', 14)}All paid</small></div>
-      <div><span>Available credit</span><b>${P.lakhL(P.free)}</b></div>
-    </div></div>
+    <div class="dsk-hero__head"><p class="dsk-hero__lbl" id="dsk-owe-t">Total outstanding</p><p class="dsk-hero__fig">${loading() ? ctx.sk('200px', 36) : ctx.rollFig(ctx.oweLakh())}</p></div>
+    <div class="dsk-hero__glass"><div class="dsk-hero__facts">${facts.map(([l, v]) => `<div class="dsk-fact"><div><p class="dsk-fact__lbl">${l}</p><p class="dsk-fact__val">${loading() ? ctx.sk('96px', 20) : v}</p></div></div>`).join('')}</div></div>
   </section>`; };
 const dpCard = (id, title, body, extra = '') => `<section class="dsk-card dsk-dp" aria-labelledby="dsk-dp-${id}"><div class="dsk-dp__head"><h2 class="dsk-dp__t" id="dsk-dp-${id}">${title}</h2>${extra}</div>${body}</section>`;
-// BMR beside Total outstanding (Shreya, 15 Dec: "Need BMR and Total outstanding as columns"). Refs, desktop: Xero and
-// HoneyBook's top-row tiles (one figure, terse sub-figures, no prose), One's factor rows for what moves a score.
-const mineBmr = () => `<section class="dsk-card dsk-dp-bmr" aria-label="Your BMR">${ctx.dpBmr()}</section>`;
-D.mine = () => { const needs = ctx.NEEDS().length;
-  return page('mine', ctx.S.ui === 'error'
+// BMR beside Total outstanding, as the CIBIL MSME Rank card sits beside the hero on Loans (Shreya, 15 Dec): the same
+// card (title band, the mark, one AI question), with the BMR badge where the gauge was.
+const mineBmr = () => `<section class="dsk-cmr dsk-dp-bmrcard" aria-labelledby="dsk-bmr-t">
+    <header class="dsk-cmr__head"><h2 class="dsk-cmr__title" id="dsk-bmr-t">Your BMR<button type="button" class="dsk-info" data-act="bmr-open" aria-label="Score breakdown">${ic('info-circle', 16)}</button></h2></header>
+    <div class="dsk-cmr__body"><button type="button" class="dp-bmrsec__b" data-act="bmr-open" aria-label="Your BMR is 2, excellent. Score breakdown">${ctx.bmrBadge('Excellent', '', ctx.S.bmrSeen ? '' : 'is-pending')}</button></div>
+    ${mitraRow('How can I improve my BMR?')}
+  </section>`;
+// One nudge in place of the Needs action panel (Shreya, 15 Dec): "Review your EMIs", one CTA. The review goes through
+// the EMIs one at a time (SHEETS.emiReview); the nudge leaves once it's done.
+const mineNudge = () => (ctx.S.namedLoans ? '' : `<section class="dsk-card dsk-mine-remind dsk-dp-nudge" aria-labelledby="dsk-nudge-t">
+    <span class="dsk-mine-remind__i" aria-hidden="true">${ic('pen-2', 20)}</span>
+    <div class="dsk-mine-remind__txt"><h2 class="dsk-dp__t" id="dsk-nudge-t">Review your EMIs</h2><p>Update the names and amounts for accurate tracking going forward.</p></div>
+    <div class="dsk-dp-nudge__acts">${ctx.ui.button({ label: 'Review', variant: 'primary', size: 'md', attrs: { 'data-act': 'rv-open' } })}</div>
+  </section>`);
+D.mine = () => page('mine', ctx.S.ui === 'error'
   ? `<div class="state dsk-state"><span class="state__icon state__icon--err">${ic('danger-circle', 28)}</span><h2>Couldn’t load your loans</h2><p>Check your connection and try again.</p>${ctx.ui.button({ label: 'Try again', variant: 'secondary', attrs: { 'data-act': 'retry' } })}</div>`
   : `<div class="dsk-mine">
       <div class="dsk-row">${mineHero()}${mineBmr()}</div>
-      ${needs ? dpCard('needs', `Needs your input <span class="dsk-count dsk-sec__count">${needs}</span>`, ctx.dpNeeds()) : ''}
+      <section class="dsk-dp-gsec" aria-labelledby="dsk-gauge-t"><h2 class="dsk-dp__t" id="dsk-gauge-t">BMR insights</h2><div class="dsk-dp-bmrrow">${ctx.dpGauges()}</div></section>
+      ${mineNudge()}
       <div class="dsk-grid2">${dpCard('emis', 'EMIs', ctx.dpEmis())}${dpCard('lines', 'Credit lines', ctx.dpLines())}</div>
-      ${dpCard('end', 'When your EMIs end', ctx.dpEnd())}
-    </div>`); };
+      ${dpCard('trend', 'Monthly repayment trend', ctx.dpTrend()).replace('dsk-card dsk-dp', 'dsk-card dsk-dp dsk-dp--trend')}
+    </div>`);
 
 /* ---------------- Compare (Figma 1440:74936 empty · 1440:75096 one · 1440:75317 drawer · 1440:75655 three) ----------------
    Arrangement from the hand-off frames, tokens from the DS, and the mobile nuance kept: you pick one or more columns
@@ -444,7 +453,7 @@ function drawer() {
    NeSL over the page (2289:333365). In the current VD; card heads share the Top picks sky. */
 const appState = (id) => (id === 'citi' ? ctx.S.citi : ctx.S.sidbi);
 const APP_AT = { waiting: 0, kfs: 1, verifying: 2, lsp: 2, sanctioned: 3, disbursing: 4, disbursed: 5 };
-const OTHER = { citi: 'SIDBI', sidbi: 'Citi Bank' };
+const OTHER = { citi: 'SIDBI', sidbi: 'HDFC Bank' };
 const pa = (n) => `${n}<small>p.a.</small>`;
 const sky = () => '<div class="dsk-pick__sky" aria-hidden="true"><i class="dsk-hero__cloud dsk-pick__cloud--a"></i><i class="dsk-hero__cloud dsk-pick__cloud--b"></i></div>';
 const figRow = (cells) => `<div class="dsk-afigs">${cells.map(([l, v, s]) => `<div class="dsk-afig"><p class="dsk-afig__l">${l}</p><p class="dsk-afig__v">${v}</p>${s ? `<p class="dsk-afig__s">${s}</p>` : ''}</div>`).join('')}</div>`;
@@ -471,7 +480,7 @@ function keySteps(id) {
 function sendBlock(id) {
   const { S, L } = ctx; const nm = L[id].name; const i = Math.min(S.sending, 3);
   const line = [`Creating your application`, `Sharing your details with ${nm}`, `${nm} is checking your profile`, `${nm} is preparing your offer and KFS`][i];
-  return `<div class="send dsk-send" data-send="${id}" role="status"><p class="send__t">${line}</p><div class="send__bar" aria-hidden="true">${Array.from({ length: 4 }, (_, k) => `<i class="${k < i ? 'is-done' : k === i ? 'is-now' : ''}"></i>`).join('')}</div><p class="send__s">Usually under a minute</p></div>`;
+  return `<div class="send dsk-send" data-send="${id}" role="status"><p class="send__t">${line}</p><div class="send__bar" aria-hidden="true">${Array.from({ length: 4 }, (_, k) => `<i class="${k < i ? 'is-done' : k === i ? 'is-now' : ''}"></i>`).join('')}</div><p class="send__s">This may take up to 10 minutes</p></div>`;
 }
 function appCard(id) {
   const { S, L } = ctx; const st = appState(id); const l = L[id];
@@ -485,6 +494,11 @@ function appCard(id) {
     <div class="dsk-app__body"><div class="dsk-app__row">${figRow(appFigs(id))}${sending ? '' : cta}</div>${sending ? sendBlock(id) : keySteps(id)}</div>
   </article>`;
 }
+// Waiting for offers (Shreya, 15 Dec: "Yes, match desktop"; "I told in the other chat to match"). Until the offers
+// arrive Track has no lender cards: mobile's wait state as it is (app.js waitCard: icon, title, what to expect, lender
+// chips, the steps as status updates, Back to Overview), in a centred column. Shared markup, so stepSend ticks the
+// steps over in place on both views and the two can't drift apart again.
+const waitApp = () => `<div class="dsk-wait">${ctx.waitCard()}</div>`;
 const skApp = () => `<div class="dsk-app is-sk"><div class="dsk-app__head">${ctx.sk('40px', 40, 'sk--c')}<div class="dsk-app__who">${ctx.sk('30%', 16)}${ctx.sk('20%', 12)}</div></div><div class="dsk-app__body">${ctx.sk('60%', 40)}${ctx.sk('100%', 48)}</div></div>`;
 const stateBlock = (iconName, t, s, action = '') => `<div class="dsk-state">${ic(iconName, 24)}<p class="dsk-state__t">${t}</p><p class="dsk-state__s">${s}</p>${action}</div>`;
 D.track = () => {
@@ -495,6 +509,7 @@ D.track = () => {
   if (ui === 'error') content = stateBlock('danger-circle', 'Couldn’t load your applications', 'Check your connection and try again. Your applications are safe.', ctx.ui.button({ label: 'Try again', variant: 'outline', size: 'md', attrs: { 'data-act': 'retry' } }));
   else if (ui === 'empty') content = stateBlock('document-text', 'No applications yet', 'Compare offers from up to 3 lenders and apply in one go.', ctx.ui.button({ label: 'See loan offers', variant: 'primary', size: 'md', iconRight: 'arrow-right', attrs: { 'data-act': 'to-offers' } }));
   else if (ui === 'loading' || !S.trackReady) content = skApp() + skApp();
+  else if (ctx.sending()) content = waitApp();
   else content = order.map(appCard).join('') + (open || order.every((id) => appState(id) === 'waiting') ? infoRows([['info-circle', 'You can accept the KFS of only one lender this month. When you accept one, your other applications close.']]) : '');
   const n = ui === 'empty' ? 0 : 2;
   return page('track', `<section class="dsk-sec" aria-labelledby="dsk-apps-t">
@@ -508,7 +523,7 @@ D.track = () => {
 const crumbs = (items) => `<nav class="dsk-crumbs" aria-label="Breadcrumb">${items.map(([label, attrs], i) => (i === items.length - 1 ? `<span aria-current="page">${label}</span>` : `<button type="button" ${attrs}>${label}</button>${ic('alt-arrow-right')}`)).join('')}</nav>`;
 function vTimeline(id) {
   const { STAGES, DONE_SUB } = ctx; const st = appState(id); const at = APP_AT[st] ?? 0;
-  const now = { waiting: 'Usually under a minute', kfs: 'Accept by 13 Dec', verifying: 'In progress · about 5 to 7 working days', lsp: 'In progress on SIDBI’s platform · about 5 to 7 working days', sanctioned: 'Sign on NeSL by 13 Dec', disbursing: 'Expected by 16 Dec' }[st] || '';
+  const now = { waiting: 'This may take up to 10 minutes', kfs: 'Accept by 13 Dec', verifying: 'In progress · about 5 to 7 working days', lsp: 'In progress on SIDBI’s platform · about 5 to 7 working days', sanctioned: 'Sign on NeSL by 13 Dec', disbursing: 'Expected by 16 Dec' }[st] || '';
   return `<ol class="dsk-tl">${STAGES.map((s, i) => { const k = i < at ? 'done' : i === at ? 'now' : 'todo';
     const sub = k === 'done' ? (i === 0 ? '9 Dec, 11:40 am' : DONE_SUB[i]) : k === 'now' ? now : '';
     return `<li class="dsk-tl__row is-${k}" ${k === 'now' ? 'aria-current="step"' : ''}><span class="dsk-tl__node">${ic(k === 'done' ? 'check-circle-bold' : s.icon)}</span><div><p class="dsk-tl__t">${k === 'done' ? s.done : s.label}</p>${sub ? `<p class="dsk-tl__s">${sub}</p>` : ''}</div></li>`; }).join('')}</ol>`;
@@ -537,7 +552,7 @@ function appPage(id) {
       : st === 'sanctioned' ? ctx.ui.button({ label: 'Sign sanction letter', variant: 'primary', size: 'md', iconRight: 'alt-arrow-right', attrs: { 'data-act': 'sanction-sheet' } })
         : st === 'disbursed' ? ctx.ui.button({ label: 'Go to my loan', variant: 'primary', size: 'md', iconRight: 'alt-arrow-right', attrs: { 'data-act': 'home-soon' } }) : '';
     const expect = {
-      waiting: ['What to expect', [['clock-circle', `${nm} runs a credit check and sends its offer with the KFS, usually in under a minute.`], ['info-circle', 'You can accept the KFS of only one lender this month. Your other applications close when you do.']]],
+      waiting: ['What to expect', [['clock-circle', `${nm} runs a credit check and sends its offer with the KFS, usually within 10 minutes.`], ['info-circle', 'You can accept the KFS of only one lender this month. Your other applications close when you do.']]],
       kfs: ['Before you accept', [['danger-circle', 'Accept the KFS by 13 Dec 2026.', 'is-warn'], ['info-circle', `You can accept the KFS of only one lender this month. Your ${OTHER[id]} application closes when you accept this one.`]]],
       verifying: ['What to expect', [['phone', `${nm} will call you on •••• 6789.`], ['map-point', 'They may visit your unit on Ring Road, Surat.']]],
       lsp: ['What to expect', [['info-circle', 'You continued on SIDBI’s Udyam Credit Line platform today, 6:01 pm.'], ['phone', 'SIDBI will call you on •••• 6789.'], ['map-point', 'They may visit your unit on Ring Road, Surat.']]],
@@ -847,7 +862,7 @@ function dialog(id) {
   </div></div>`;
 }
 let shownSheet = null; // the dialog on screen after the last render
-const DRAWERS = ['subEst', 'subBenefit', 'subBenAll', 'cmr', 'emiDates', 'loanEdit', 'unplaced', 'bmrInfo']; // sheets that open as the right side drawer on desktop (cmr: the rank card's details, 14 Dec; emiDates: Check your payment dates, 14 Dec)
+const DRAWERS = ['subEst', 'subBenefit', 'subBenAll', 'cmr', 'emiDates', 'unplaced', 'bmrInfo']; // loanEdit and emiReview are centred dialogs (Shreya, 15 Dec: "make this a pop up and not a drawer") // sheets that open as the right side drawer on desktop (cmr: the rank card's details, 14 Dec; emiDates: Check your payment dates, 14 Dec)
 // Side drawers slide in once, when they open. A re-render underneath (picking an offer, Edit answers opening the
 // calculator over Your estimate) keeps them still (14 Dec, the Subsidies session's "flicker in the BG" fix, same rule).
 let shownDrawer = null;
@@ -1031,7 +1046,7 @@ export function mount(c) {
       if (ctx.S.route === 'subsidies') ctx.subAfter();
       if (!OVERVIEW.includes(ctx.S.route)) ctx.S.dskGauge = false; // the sweep replays on the next visit to Overview
       else { mountGauge(); mountTrend(); }
-      if (ctx.S.route === 'mine') { ctx.watchEmiEnd(ctx.app); ctx.dpDelight(ctx.app); }
+      if (ctx.S.route === 'mine') { ctx.watchEmiEnd(ctx.app); ctx.dpDelight(ctx.app); ctx.mountDpTrend(ctx.app); }
       ctx.app.querySelector('.dsk-pop')?.querySelector('button, input')?.focus({ preventScroll: true });
     },
   };
