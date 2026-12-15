@@ -1491,7 +1491,13 @@ const GAUGES = () => [
   ['card', 'Credit use', 'Moderate', 'mid', ccUse() / 100, `${ccUse()}% used`],
   ['magnifer', 'New enquiries', 'Low', 'ok', 0.2, `${HEALTH.enquiries} in 90 days`],
 ];
-const dpGauges = () => `<div class="dp-gauges ${S.gaugesSeen ? 'is-in' : 'is-pending'}">${GAUGES().map(([ic, t, v, tone, f, sub]) => `<button type="button" class="dp-gauge dp-gauge--${tone}" data-act="bmr-open" aria-label="${t}: ${v}, ${sub}. Score breakdown">
+// Mobile (Shreya, 15 Dec: "BMR placement is looking off. Can you make it slightly smaller, make it a 1st card in the
+// insights"): the badge is the rail's first card, at the gauges' size, not a hero of its own above them.
+const dpBmrCard = () => `<button type="button" class="dp-gauge dp-gauge--bmr" data-act="bmr-open" aria-label="Your BMR is 2, excellent. Score breakdown">
+  <span class="dp-gauge__badge" aria-hidden="true">${bmrBadge('Excellent', '', S.bmrSeen ? '' : 'is-pending')}</span>
+  <span class="dp-gauge__txt"><span class="dp-gauge__t">Your BMR</span><span class="dp-gauge__v">Excellent</span><span class="dp-gauge__s">2 on a scale of 1 to 10</span></span>
+  <span class="dp-gauge__go"><span>View</span>${icon('alt-arrow-right', 14)}</span></button>`;
+const dpGauges = (withBmr = false) => `<div class="dp-gauges ${S.gaugesSeen ? 'is-in' : 'is-pending'}">${withBmr ? dpBmrCard() : ''}${GAUGES().map(([ic, t, v, tone, f, sub]) => `<button type="button" class="dp-gauge dp-gauge--${tone}" data-act="bmr-open" aria-label="${t}: ${v}, ${sub}. Score breakdown">
   <span class="dp-gauge__arc" aria-hidden="true"><svg viewBox="0 0 88 48" width="88" height="48"><path class="dp-gauge__track" d="M6 44 A38 38 0 0 1 82 44" pathLength="100"/><path class="dp-gauge__fill dp-tone--${tone}" d="M6 44 A38 38 0 0 1 82 44" pathLength="100" style="--f:${Math.round(f * 100)}"/></svg><span class="dp-gauge__i">${icon(ic, 18)}</span></span>
   <span class="dp-gauge__txt"><span class="dp-gauge__t">${t}</span><span class="dp-gauge__v dp-tone--${tone}">${v}</span><span class="dp-gauge__s">${sub}</span></span>
   <span class="dp-gauge__go"><span>View</span>${icon('alt-arrow-right', 14)}</span></button>`).join('')}</div>`;
@@ -1575,38 +1581,30 @@ const dpLines = () => `<ul class="dp-loans">${PORT.LOANS.filter((l) => l.limit).
 // When it ends: two solid steps (paid in the loan's colour, still to pay as its tint), named where they sit
 const [TLN, WCN] = PORT.emis;
 const dpEnd = () => `<div class="dp-end">
-  <div class="dp-end__top"><div class="dp-end__fig"><p>${PORT.lastEmi(TLN)}</p><p>Last EMI</p></div>
+  <div class="dp-end__top"><div class="dp-end__fig"><p>${PORT.lastEmi(TLN)}</p><p>Last EMI of your ${PORT.emis.length} loans</p></div>
     <div class="dp-end__facts"><div><span>From ${monAt(WCN.endIdx + 1).join(' ')}</span><b>${inr(TLN.emi)} a month</b></div></div></div>
   <div class="dp-chart" data-emi-end tabindex="0" role="img" aria-label="Monthly EMIs. ${inr(PORT.emi)} a month now; the working capital loan ends in ${PORT.lastEmi(WCN)}, then ${inr(TLN.emi)} a month until the last EMI in ${PORT.lastEmi(TLN)}. Use the arrow keys to read each month."><div class="dp-tip" aria-hidden="true"></div></div>
 </div>`;
+// The forecast, lightened (Shreya, 15 Dec: "Feedback is that this looks heavy"). It was two 48px blocks with labels
+// inside, a dark "Paid" block, three flags over it and seven year ticks. Now each loan is one thin track on a shared
+// time scale: what's paid in the loan's colour, what's left in its tint, the name and EMI on a line above. Three dates
+// under it, each said once: today, when the EMIs drop, the last EMI. Hover or arrow keys still read any month.
+// One row per loan, apart, and the head counts them (Shreya: "They didn't understand it's two loans firstly").
 function mountEmiEnd(root) {
-  (root || app).querySelectorAll('[data-emi-end]').forEach((host) => {
-    const W = host.clientWidth; if (!W) return; const compact = W < 520;
-    const H = compact ? 160 : 190; const T = 30; const B = 24; const N = TLN.endIdx + 2; const ph = H - T - B; const step = W / N;
-    const max = PORT.emi * 1.08; const x = (i) => i * step; const y = (v) => T + (1 - v / max) * ph;
-    const blk = (l, lo, hi) => [[l.startIdx, Math.min(TODAY_IDX, l.endIdx + 1), 0], [Math.max(TODAY_IDX, l.startIdx), l.endIdx + 1, 1]].filter(([a, b]) => b > a)
-      .map(([a, b, later]) => `<rect x="${x(a)}" y="${y(hi)}" width="${x(b) - x(a) - (later ? 0 : 2)}" height="${y(lo) - y(hi)}" rx="4" class="dp-sw--${l.id} ${later ? 'is-later' : ''}"/>`).join('');
-    const mid = (a, b) => (y(a) + y(b)) / 2 + 4; const gap = PORT.emi * 0.03;
-    const flag = (i, t, anchor = 'end') => `<text x="${x(i)}" y="${T - 12}" text-anchor="${anchor}" class="ink">${t}</text>`;
-    const short = (i) => { const [m, yr] = monAt(i); return compact ? `${m} ’${String(yr).slice(2)}` : `${m} ${yr}`; };
-    const years = Array.from({ length: 7 }, (_, k) => 2027 + k).filter((yr, k) => !compact || k % 2 === 0);
-    host.querySelector('svg')?.remove();
-    host.insertAdjacentHTML('afterbegin', `<svg width="${W}" height="${H}" viewBox="0 0 ${W} ${H}" aria-hidden="true">
-      ${blk(TLN, 0, TLN.emi)}${blk(WCN, TLN.emi + gap, PORT.emi)}
-      <text class="ink" x="${x(TODAY_IDX) + 12}" y="${mid(TLN.emi + gap, PORT.emi)}">${compact ? '' : `${PORT.name(WCN)} · `}${inr(WCN.emi)}</text>
-      <text class="ink" x="${x(TODAY_IDX) + 12}" y="${mid(0, TLN.emi)}">${compact ? '' : `${PORT.name(TLN)} · `}${inr(TLN.emi)}</text>
-      ${compact ? '' : `<text class="in" x="${x(TLN.startIdx) + 10}" y="${mid(0, TLN.emi)}">Paid</text>`}
-      ${flag(TODAY_IDX, 'Today', 'start')}${flag(WCN.endIdx + 1, `${compact ? '' : 'EMIs drop · '}${short(WCN.endIdx + 1)}`)}${flag(TLN.endIdx + 1, `${compact ? '' : 'Last EMI · '}${short(TLN.endIdx)}`)}
-      ${years.map((yr) => `<text x="${x(12 * (yr - 2026) - 2)}" y="${H - 6}" text-anchor="middle">${compact ? `’${String(yr).slice(2)}` : yr}</text>`).join('')}
-      <line class="cross" x1="0" x2="0" y1="${T - 4}" y2="${y(0)}"/></svg>`);
-    const tip = host.querySelector('.dp-tip'); const cross = host.querySelector('.cross');
-    const show = (i) => { i = Math.max(0, Math.min(N - 2, i)); host.dataset.i = i;
+  (root || app).querySelectorAll('[data-emi-end]:not([data-on])').forEach((host) => { host.dataset.on = '1';
+    const N = TLN.endIdx + 1; const pct = (i) => `${(Math.max(0, Math.min(N, i)) / N) * 100}%`;
+    const row = (l) => { const a = Math.max(0, l.startIdx); const b = l.endIdx + 1; const paid = Math.max(0, Math.min(TODAY_IDX, b) - a);
+      return `<div class="dp-endrow dp-sw--${l.id}"><p class="dp-endrow__l"><span>${PORT.name(l)}</span><b>${inr(l.emi)}<small>a month</small></b></p>
+        <div class="dp-endrow__track"><i style="left:${pct(a)};width:${pct(b - a)}"><u style="width:${(paid / (b - a)) * 100}%"></u></i></div></div>`; };
+    host.insertAdjacentHTML('afterbegin', `<div class="dp-endrows" aria-hidden="true">${row(WCN)}${row(TLN)}
+      <div class="dp-endaxis"><span style="left:${pct(TODAY_IDX)}">Today</span><span style="left:${pct(WCN.endIdx + 1)}">${monAt(WCN.endIdx + 1).join(' ')}</span><span class="is-end">${monAt(TLN.endIdx).join(' ')}</span></div></div>`);
+    const tip = host.querySelector('.dp-tip');
+    const show = (i) => { i = Math.max(0, Math.min(N - 1, i)); host.dataset.i = i; const W = host.clientWidth;
       const rows = PORT.emis.filter((l) => i >= l.startIdx && i <= l.endIdx);
       const st = i < TODAY_IDX ? 'Paid' : i === TODAY_IDX ? 'This month' : rows.length ? 'Scheduled' : 'No EMIs';
-      tip.innerHTML = `<p class="dp-tip__h">${monAt(i).join(' ')} · ${st}</p>${rows.map((l) => `<p><i class="dp-sw dp-sw--${l.id}"></i>${PORT.name(l)}<b>${inr(l.emi)}</b></p>`).join('')}<p class="dp-tip__t">Total<b>${inr(rows.reduce((a, l) => a + l.emi, 0))}</b></p>`;
-      const cx = x(i) + step / 2; cross.setAttribute('x1', cx); cross.setAttribute('x2', cx);
-      const tw = tip.offsetWidth || 190; tip.style.left = `${Math.max(0, Math.min(W - tw, cx + 12 > W - tw ? cx - tw - 12 : cx + 12))}px`; host.classList.add('is-hover'); };
-    host.onpointermove = (e) => { const r = host.getBoundingClientRect(); show(Math.floor((e.clientX - r.left) / step)); };
+      tip.innerHTML = `<p class="dp-tip__h">${monAt(i).join(' ')} · ${st}</p>${rows.map((l) => `<p><i class="dp-sw dp-sw--${l.id}"></i>${PORT.name(l)}<b>${inr(l.emi)}</b></p>`).join('')}<p class="dp-tip__t">Total<b>${inr(rows.reduce((t, l) => t + l.emi, 0))}</b></p>`;
+      const cx = ((i + 0.5) / N) * W; const tw = tip.offsetWidth || 190; tip.style.left = `${Math.max(0, Math.min(W - tw, cx + 12 > W - tw ? cx - tw - 12 : cx + 12))}px`; host.classList.add('is-hover'); };
+    host.onpointermove = (e) => { const r = host.getBoundingClientRect(); show(Math.floor(((e.clientX - r.left) / r.width) * N)); };
     host.onpointerleave = () => host.classList.remove('is-hover');
     host.onkeydown = (e) => { if (!['ArrowLeft', 'ArrowRight'].includes(e.key)) return; e.preventDefault(); show(+(host.dataset.i ?? TODAY_IDX) + (e.key === 'ArrowRight' ? 1 : -1)); };
     host.onfocus = () => show(+(host.dataset.i ?? TODAY_IDX)); host.onblur = () => host.classList.remove('is-hover');
@@ -1651,8 +1649,7 @@ function mountDpTrend(root) {
     new ResizeObserver(() => show(+el.dataset.i)).observe(el);
   });
 }
-let emiEndRO; // redraw on width changes (desktop/mobile switch, window resize)
-function watchEmiEnd(root) { emiEndRO?.disconnect(); const hosts = [...(root || app).querySelectorAll('[data-emi-end]')]; if (!hosts.length) return; mountEmiEnd(root); emiEndRO = new ResizeObserver(() => mountEmiEnd(root)); hosts.forEach((h) => emiEndRO.observe(h)); }
+function watchEmiEnd(root) { mountEmiEnd(root); } // laid out in percentages, so nothing to redraw on resize
 
 // Edit a loan (mobile sheet; desktop right drawer)
 // The loan sheet (Shreya, 15 Dec: "Feels sad and has a lot of redundant data"). The loan's own figures lead on the sky
@@ -1938,9 +1935,8 @@ SCREENS.mine = () => {
         <div><span>Monthly EMIs</span><b>${loading ? sk('96px', 24) : inr(P.emiNow())}</b></div>
         <div><span>Available credit limit</span><b>${loading ? sk('96px', 24) : inr(P.free)}</b></div>
       </div></div>
-      <div class="dp-bmrsec"><h2 class="dp-bmrsec__t">BMR insights</h2>
-        <div class="dp-bmrsec__hill"><button type="button" class="dp-bmrsec__b" data-act="bmr-open" aria-label="Your BMR is 2, excellent. Score breakdown">${bmrBadge('Excellent', '', S.bmrSeen ? '' : 'is-pending')}</button></div>
-        ${dpGauges()}</div>
+      <div class="section lov-sec dp-bmrsec"><div class="sub-key__head"><h2 class="section__title">BMR insights</h2></div>
+        ${dpGauges(true)}</div>
       ${needs ? `<div class="section lov-sec"><div class="sub-key__head"><h2 class="section__title">Needs action <span class="dsk-count dp-count">${needs}</span></h2></div>${dpDeck()}</div>` : ''}
       ${sec('emis', 'EMIs', dpEmis())}
       ${sec('lines', 'Credit lines', dpLines())}
@@ -2493,5 +2489,5 @@ if (VIEW === 'desktop') desk = (await import(`./desktop.js${/[?&]h=full/.test(lo
   // My loans (14 Dec): the shared portfolio, the debt donut and its in-place pick
   PORT, BORROW, FREE, donut, debtText, mitraAsk, itile,
   // Debt profile v3 (15 Dec): one story for both views
-  dpFactors, bmrBadge, BMR_SRC, HEALTH, dpDelight, dpGauges, rollFig, oweLakh, dpTrend, mountDpTrend, sending, applied, andList, sendLine, dpNeeds, NEEDS, dpEmis, dpLines, dpEnd, watchEmiEnd, ccUse, LOAN_NAME });
+  dpFactors, bmrBadge, BMR_SRC, HEALTH, dpDelight, dpGauges, rollFig, oweLakh, dpTrend, mountDpTrend, sending, applied, andList, sendLine, waitCard, dpNeeds, NEEDS, dpEmis, dpLines, dpEnd, watchEmiEnd, ccUse, LOAN_NAME });
 if (location.hash.slice(1) && PRESETS[location.hash.slice(1)]) fromHash(); else render();

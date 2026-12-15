@@ -1492,16 +1492,8 @@ img.logo { background: var(--colorScheme-surface); outline: 1px solid var(--colo
 .dp-end__facts div { display: flex; flex-direction: column; gap: var(--spacing-s2); }
 .dp-end__facts span { font: var(--textTheme-bodySmall); font-weight: 400; color: var(--colorScheme-onSurfaceVariant); }
 .dp-end__facts b { font: var(--textTheme-titleLarge); font-weight: 300; color: var(--colorScheme-onSurface); font-variant-numeric: tabular-nums; }
-.dp-chart { position: relative; min-height: 160px; }
-.dp-chart svg { display: block; overflow: visible; }
+.dp-chart { position: relative; }
 .dp-chart:focus-visible { outline: none; box-shadow: var(--focusRing); border-radius: var(--radius-sm); }
-.dp-chart rect { fill: var(--c); }
-.dp-chart rect.is-later { fill: color-mix(in srgb, var(--c) 20%, var(--colorScheme-surface)); }
-.dp-chart text { font-family: var(--font-ui); font-size: 11px; fill: var(--colorScheme-onSurfaceVariant); font-variant-numeric: tabular-nums; } /* lint-ignore */
-.dp-chart text.ink { font-size: 12px; font-weight: 500; fill: var(--colorScheme-onSurface); } /* lint-ignore */
-.dp-chart text.in { font-size: 12px; font-weight: 500; fill: var(--colorScheme-onPrimary); } /* lint-ignore */
-.dp-chart .cross { stroke: var(--colorScheme-onSurface); stroke-width: 1; opacity: 0; }
-.dp-chart.is-hover .cross { opacity: .5; }
 .dp-tip { position: absolute; top: 0; z-index: 2; min-width: 200px; padding: var(--spacing-s10) var(--spacing-s12); border-radius: var(--radius-md); background: var(--colorScheme-surface); box-shadow: var(--stroke-card), var(--elevation-level3); pointer-events: none; opacity: 0; transition: opacity var(--motion-fast) var(--motion-ease); }
 .dp-chart.is-hover .dp-tip { opacity: 1; }
 .dp-tip p { display: flex; align-items: center; gap: var(--spacing-s8); font: var(--textTheme-bodySmall); font-weight: 400; color: var(--colorScheme-onSurfaceVariant); }
@@ -1720,3 +1712,30 @@ img.logo { background: var(--colorScheme-surface); outline: 1px solid var(--colo
 @media (prefers-reduced-motion: reduce) { .rv-card, .rv-card.is-leaving { animation: none; } }
 .dp-fig3 .figgrid { grid-template-columns: repeat(3, minmax(0, 1fr)); }
 .dp-fig3 + .dp-form { margin-top: var(--spacing-s20); }
+
+/* Mobile BMR insights (Shreya, 15 Dec): the badge is the rail's first card, smaller; card text one step down */
+.mine .dp-bmrsec { margin-top: var(--spacing-s24); }
+.mine .dp-bmrsec .dp-gauges { margin: var(--spacing-s4) calc(-1 * var(--spacing-s20)) 0; }
+.dp-gauge--bmr { --g-top: var(--bmr-tint); }
+.dp-gauge__badge { display: grid; place-items: center; height: 61px; margin-bottom: var(--spacing-s8); }
+.dp-gauge__badge .bmr { zoom: .56; }
+.dp-gauge__badge .bmr__pill { display: none; }
+.dp-gauge--bmr .dp-gauge__v { color: var(--bmr-on-pill); }
+.mine .dp-gauge__v { font: var(--textTheme-headlineSmall); font-weight: 300; }
+.mine .dp-gauge__t { font: var(--textTheme-bodySmall); font-weight: 500; }
+.mine .dp-gauge__s { font: var(--textTheme-labelSmall); font-weight: 400; }
+
+/* When your EMIs end, lightened (15 Dec): thin tracks on one time scale, three dates under them */
+.dp-endrows { display: flex; flex-direction: column; gap: var(--spacing-s16); }
+.dp-endrow { display: flex; flex-direction: column; gap: var(--spacing-s8); }
+.dp-endrow__l { display: flex; justify-content: space-between; gap: var(--spacing-s12); font: var(--textTheme-bodyMedium); font-weight: 400; color: var(--colorScheme-onSurface); }
+.dp-endrow__l b { font-weight: 500; font-variant-numeric: tabular-nums; }
+.dp-endrow__track { position: relative; height: 8px; border-radius: var(--radius-full); background: var(--colorScheme-surfaceContainerLow); }
+.dp-endrow__track i { position: absolute; top: 0; bottom: 0; overflow: hidden; border-radius: var(--radius-full); background: color-mix(in srgb, var(--c) 26%, var(--colorScheme-surface)); }
+.dp-endrow__track u { display: block; height: 100%; border-radius: var(--radius-full); background: var(--c); }
+.dp-endaxis { position: relative; height: 16px; margin-top: calc(-1 * var(--spacing-s4)); font: var(--textTheme-labelSmall); font-weight: 400; color: var(--colorScheme-onSurfaceVariant); font-variant-numeric: tabular-nums; }
+.dp-endaxis span { position: absolute; top: 0; white-space: nowrap; translate: -50% 0; }
+.dp-endaxis span:first-child { translate: 0 0; }
+.dp-endaxis .is-end { right: 0; translate: 0 0; }
+.dp-endrows { gap: var(--spacing-s20); }
+.dp-endrow__l small { margin-left: var(--spacing-s4); font: var(--textTheme-bodySmall); font-weight: 400; color: var(--colorScheme-onSurfaceVariant); }
