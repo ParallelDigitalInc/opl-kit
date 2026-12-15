@@ -453,7 +453,7 @@ function drawer() {
    NeSL over the page (2289:333365). In the current VD; card heads share the Top picks sky. */
 const appState = (id) => (id === 'citi' ? ctx.S.citi : ctx.S.sidbi);
 const APP_AT = { waiting: 0, kfs: 1, verifying: 2, lsp: 2, sanctioned: 3, disbursing: 4, disbursed: 5 };
-const OTHER = { citi: 'SIDBI', sidbi: 'Citi Bank' };
+const OTHER = { citi: 'SIDBI', sidbi: 'HDFC Bank' };
 const pa = (n) => `${n}<small>p.a.</small>`;
 const sky = () => '<div class="dsk-pick__sky" aria-hidden="true"><i class="dsk-hero__cloud dsk-pick__cloud--a"></i><i class="dsk-hero__cloud dsk-pick__cloud--b"></i></div>';
 const figRow = (cells) => `<div class="dsk-afigs">${cells.map(([l, v, s]) => `<div class="dsk-afig"><p class="dsk-afig__l">${l}</p><p class="dsk-afig__v">${v}</p>${s ? `<p class="dsk-afig__s">${s}</p>` : ''}</div>`).join('')}</div>`;
