@@ -1586,16 +1586,23 @@ let emiEndRO; // redraw on width changes (desktop/mobile switch, window resize)
 function watchEmiEnd(root) { emiEndRO?.disconnect(); const hosts = [...(root || app).querySelectorAll('[data-emi-end]')]; if (!hosts.length) return; mountEmiEnd(root); emiEndRO = new ResizeObserver(() => mountEmiEnd(root)); hosts.forEach((h) => emiEndRO.observe(h)); }
 
 // Edit a loan (mobile sheet; desktop right drawer)
+// The loan sheet (Shreya, 15 Dec: "Feels sad and has a lot of redundant data"). The loan's own figures lead on the sky
+// panel the loan summaries use (figPanel); below it, only what the owner can change: a name, and whether it's still
+// running. The EMI field appears only for "Paid part early", the one case where it changes. No helper paragraphs, no
+// second summary box, the name not said twice.
 SHEETS.loanEdit = () => { const d = S.edit; const l = PORT.LOANS.find((x) => x.id === d.id); const emi = !!l.emi;
-  const states = emi ? [['run', 'Yes, as usual'], ['part', 'Paid part early'], ['closed', 'Closed']] : [['run', 'Yes, in use'], ['closed', 'Closed']];
-  const val = String(d.name).replace(/"/g, '&quot;');
+  const states = emi ? [['run', 'Running'], ['part', 'Paid part early'], ['closed', 'Closed']] : [['run', 'In use'], ['closed', 'Closed']];
+  const val = String(d.name).replace(/"/g, '&quot;'); const day = l.day ? PORT.dayOf(l) : 0;
+  const panel = emi
+    ? figPanel('Left to pay', lakhL(l.owed), [['Monthly EMI', inr(PORT.emiOf(l))], ['Next due', day === TODAY_D ? 'Today' : `${day} ${day > TODAY_D ? 'Dec' : 'Jan'}`], ['EMIs paid', `${l.paid}<small>of ${l.of}</small>`], ['Last EMI', PORT.lastEmi(l)]])
+    : figPanel('Available', lakhL(l.limit - l.owed), [['Used', lakhL(l.owed)], ['Limit', lakhL(l.limit)], ...(day ? [['Bill due', dueOn(day)]] : [])]);
   return `<div class="sheet__grab"></div>
-  <div class="sheet__head sheet__head--stack"><h2 class="sheet__title">${PORT.name(l)}</h2><p>Rename it or correct it. Changes only update what you see on OPL.</p></div>
+  <div class="sheet__head"><h2 class="sheet__title">${PORT.name(l)}</h2></div>
+  ${panel}
   <div class="dp-form">
-    <label class="dp-f"><span>Name</span><input id="loan-name" class="dp-in" value="${val}" placeholder="${LOAN_NAME[l.id]}" maxlength="40" autocomplete="off"><small>Machine loan, Shop renovation, or anything you’ll recognise</small></label>
-    <div class="dp-f"><span id="loan-st-t">Is it still running?</span><div class="dp-seg" role="radiogroup" aria-labelledby="loan-st-t">${states.map(([k, t]) => `<button type="button" role="radio" aria-checked="${d.state === k}" class="${d.state === k ? 'is-on' : ''}" data-act="loan-st" data-id="${k}">${t}</button>`).join('')}</div></div>
-    ${emi && d.state !== 'closed' ? `<label class="dp-f"><span>EMI</span><input id="loan-emi" class="dp-in" inputmode="numeric" value="₹${digits(d.emi)}" autocomplete="off"><small>${d.state === 'part' ? 'Paid part early? Enter the new EMI your lender gave you.' : 'Change it if your lender changed it'}</small></label>` : ''}
-    <div class="dp-ro"><p><span>Outstanding</span><b>${lakhL(l.owed)}</b></p>${emi ? `<p><span>EMIs paid</span><b>${l.paid} of ${l.of}</b></p><p><span>Last EMI</span><b>${PORT.lastEmi(l)}</b></p>` : `<p><span>Limit</span><b>${lakhL(l.limit)}</b></p>`}</div>
+    <label class="dp-f"><span>Name</span><input id="loan-name" class="dp-in" value="${val}" placeholder="Machine loan, shop renovation…" maxlength="40" autocomplete="off"></label>
+    <div class="dp-f"><span id="loan-st-t">Status</span><div class="dp-seg" role="radiogroup" aria-labelledby="loan-st-t">${states.map(([k, t]) => `<button type="button" role="radio" aria-checked="${d.state === k}" class="${d.state === k ? 'is-on' : ''}" data-act="loan-st" data-id="${k}">${t}</button>`).join('')}</div></div>
+    ${emi && d.state === 'part' ? `<label class="dp-f"><span>New EMI</span><input id="loan-emi" class="dp-in" inputmode="numeric" value="₹${digits(d.emi)}" autocomplete="off"></label>` : ''}
   </div>
   <div class="sheet__actions">${ui.button({ label: 'Save', variant: 'primary', size: 'lg', block: true, attrs: { 'data-act': 'loan-save' } })}</div>`; };
 SHEETS.unplaced = () => `<div class="sheet__grab"></div>

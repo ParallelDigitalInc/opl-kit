@@ -1671,3 +1671,7 @@ img.logo { background: var(--colorScheme-surface); outline: 1px solid var(--colo
 .dp-gauge__go .icon { flex: none; }
 .dp-subhero { padding-top: var(--spacing-s24); }
 .mine .dp-subhero + .section { margin-top: var(--spacing-s20); }
+
+/* the loan sheet (15 Dec): figures on the sky panel, then only what can change */
+.sheet .figcard + .dp-form { margin-top: var(--spacing-s20); }
+.figgrid .fig small { margin-left: var(--spacing-s4); font: var(--textTheme-bodySmall); font-weight: 400; color: var(--colorScheme-onSurfaceVariant); }
