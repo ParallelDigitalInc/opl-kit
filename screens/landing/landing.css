@@ -77,12 +77,44 @@
 .lp-menu > a:not(.btn) { font: var(--textTheme-bodyLarge); padding: var(--spacing-s12) var(--spacing-s16); color: var(--colorScheme-onSurface); }
 .lp-menu .btn { margin-top: var(--spacing-s8); }
 
-/* ---------- 1 · Hero ---------- */
-.lp-hero { position: relative; min-height: 100svh; display: flex; align-items: center; padding-block: 120px 80px; }
-.lp-hero::after { content: ""; position: absolute; inset: auto 0 0; height: 160px; background: linear-gradient(to bottom, transparent, var(--colorScheme-surface)); pointer-events: none; } /* lint-ignore */
-.lp-hero__grid { position: relative; z-index: 1; display: grid; grid-template-columns: minmax(0, 1.05fr) minmax(0, 0.95fr); align-items: center; gap: var(--spacing-s48); }
-.lp-hero__copy { display: flex; flex-direction: column; gap: var(--spacing-s24); }
-.lp-hero__copy .lp-lead { color: var(--colorScheme-onSurfaceVariant); }
+/* ---------- 1 · Hero: a deeper sky, the product rising out of a cloud bank ---------- */
+.lp-hero {
+  position: relative; overflow: clip; isolation: isolate;
+  display: flex; flex-direction: column; align-items: center;
+  padding-top: clamp(120px, 14vh, calc(80px * 2));
+  background: linear-gradient(180deg, var(--colorScheme-inversePrimary) 0%, transparent 70%), var(--gradients-skyHero);
+}
+.lp-hero__center { position: relative; z-index: 3; display: flex; flex-direction: column; align-items: center; gap: var(--spacing-s24); text-align: center; max-width: 920px; }
+.lp-hero__center .lp-pill { align-self: center; }
+.lp-hero__center .lp-lead { max-width: 60ch; color: var(--colorScheme-onSurfaceVariant); }
+.lp-hero__center .lp-actions { justify-content: center; }
+[data-enter] .lp-hero__center .lp-lead { animation: lp-fade 800ms var(--lp-ease-out) 520ms both; }
+[data-enter] .lp-hero__center .lp-actions { animation: lp-fade 800ms var(--lp-ease-out) 640ms both; }
+
+/* the phone sits low; the bank covers its lower third */
+.lp-stage { position: relative; z-index: 2; width: min(100%, 980px); display: grid; place-items: start center; margin-top: clamp(48px, 7vh, 80px); padding-bottom: calc(120px * 2.6); }
+.lp-phone--hero { width: 320px; }
+
+/* sky layers */
+.hs { position: absolute; inset: 0; z-index: 1; pointer-events: none; }
+.hs > *, .hs-bank, .lp-frag { will-change: transform; }
+.hs-cloud { position: absolute; height: auto; opacity: 0.95; }
+.hs-cloud--1 { width: clamp(420px, 40vw, 720px); left: -14%; top: 30%; }
+.hs-cloud--2 { width: clamp(320px, 30vw, 520px); right: -8%; top: 9%; }
+.hs-cloud--3 { width: clamp(360px, 34vw, 600px); right: -16%; top: 52%; opacity: 0.85; }
+
+
+/* real cards floating beside the phone */
+.lp-frag.shot { padding: 0; gap: 0; display: block; }
+.lp-frag--a { width: 188px; top: 8%; left: 10%; }
+.lp-frag--c { width: 250px; top: 22%; right: 6%; }
+.lp-frag--b { width: 210px; top: 46%; left: 4%; }
+
+/* the bank: melts into the white of the next section */
+.hs-bank { position: absolute; z-index: 4; left: 0; right: 0; bottom: -2px; pointer-events: none; }
+.hs-bank::after { content: ""; position: absolute; left: 0; right: 0; top: calc(100% - 2px); height: calc(120px * 4); background: var(--colorScheme-surface); }
+.hs-bank img { display: block; width: 100%; min-width: 1200px; height: auto; margin-left: 50%; translate: -50% 0; }
+
 .lp-pill {
   align-self: flex-start; display: inline-flex; align-items: center; gap: var(--spacing-s8);
   padding: var(--spacing-s6) var(--spacing-s12) var(--spacing-s6) var(--spacing-s8); border-radius: var(--radius-full);
@@ -97,12 +129,9 @@
 .lp-h1 .w > span { display: inline-block; }
 [data-enter] .lp-h1 .w > span { animation: lp-rise 900ms var(--lp-ease-out) both; animation-delay: calc(120ms + var(--i) * 55ms); }
 [data-enter] .lp-pill { animation: lp-fade 700ms var(--lp-ease-out) both; }
-[data-enter] .lp-hero__copy .lp-lead { animation: lp-fade 800ms var(--lp-ease-out) 520ms both; }
-[data-enter] .lp-hero__copy .lp-actions { animation: lp-fade 800ms var(--lp-ease-out) 640ms both; }
 @keyframes lp-rise { from { opacity: 0; transform: translateY(0.45em); filter: blur(6px); } to { opacity: 1; transform: none; filter: none; } }
 @keyframes lp-fade { from { opacity: 0; transform: translateY(12px); } to { opacity: 1; transform: none; } }
 
-.lp-stage { position: relative; display: grid; place-items: center; min-height: 640px; }
 [data-enter] .lp-phone--hero { animation: lp-phone-in 1100ms var(--lp-ease-out) 260ms both; }
 @keyframes lp-phone-in { from { opacity: 0; transform: translateY(48px) rotate(-2deg) scale(0.96); } to { opacity: 1; transform: none; } }
 
@@ -110,8 +139,8 @@
   position: absolute; z-index: 3; display: flex; align-items: center; gap: var(--spacing-s12);
   padding: var(--spacing-s12) var(--spacing-s16) var(--spacing-s12) var(--spacing-s12);
   background: var(--colorScheme-surface); border-radius: var(--radius-lg); box-shadow: var(--stroke-card), var(--elevation-level4);
-  animation: lp-pop 700ms var(--lp-spring) both, lp-bob 4.2s ease-in-out infinite alternate;
-  animation-delay: calc(1000ms + var(--d) * 180ms), calc(1700ms + var(--d) * 400ms);
+  animation: lp-pop 700ms var(--lp-spring) both;
+  animation-delay: calc(1200ms + var(--d) * 180ms);
 }
 .lp-frag img { width: 32px; height: 32px; border-radius: var(--radius-sm); object-fit: cover; }
 .lp-frag .frag-photo { width: 40px; height: 40px; }
@@ -208,10 +237,6 @@
 @keyframes lp-caret { 50% { opacity: 0; } }
 
 /* hero: real components lift out of the real home screen */
-.lp-frag.shot { padding: 0; gap: 0; display: block; }
-.lp-frag--a { width: 172px; top: 5%; left: -6%; }
-.lp-frag--b { width: 200px; bottom: 4%; left: -10%; }
-.lp-frag--c { width: 236px; top: 52%; right: -14%; }
 
 /* pieces that pop out when their section arrives */
 .lp-pop-in { position: absolute; z-index: 3; opacity: 0; transform: translateY(18px) scale(0.95); transition: opacity 600ms var(--lp-ease-out) 700ms, transform 800ms var(--lp-spring) 700ms; }
@@ -258,7 +283,6 @@
 .lp-stage-sky { background: var(--gradients-cardBlue); }
 .lp-stage-sky::before { content: ""; position: absolute; inset: 0; background: url("../../assets/img/cloud.webp") right -30% top 4% / 70% auto no-repeat, url("../../assets/img/cloud.webp") left -30% bottom 8% / 60% auto no-repeat; mix-blend-mode: hard-light; opacity: 0.9; }
 .lp-stage-green { background: var(--gradients-schemesBand); }
-.lp-split__obj { position: absolute; z-index: 2; left: var(--spacing-s24); bottom: var(--spacing-s32); width: clamp(120px, 12vw, 180px); height: auto; }
 .lp-feats { display: flex; flex-direction: column; gap: var(--spacing-s16); width: 100%; }
 .lp-feats li { display: flex; align-items: center; gap: var(--spacing-s16); padding-bottom: var(--spacing-s16); box-shadow: inset 0 -1px 0 var(--colorScheme-outlineVariant); font: var(--textTheme-bodyLarge); font-weight: 400; }
 .lp-feats .icon { flex: none; color: var(--colorScheme-primary); }
@@ -333,10 +357,24 @@
 .lp-faq__list details p { padding-bottom: var(--spacing-s24); max-width: 60ch; font: var(--textTheme-bodyLarge); font-weight: 400; color: var(--colorScheme-onSurfaceVariant); }
 
 /* ---------- 9 · Closing ---------- */
-.lp-close { padding-block: clamp(96px, 12vw, 120px) clamp(80px, 10vw, 120px); }
-.lp-close__grid { display: grid; grid-template-columns: 1.2fr 1fr; align-items: center; gap: var(--spacing-s48); }
-.lp-close__grid > div { display: flex; flex-direction: column; gap: var(--spacing-s20); }
-.lp-close__obj { justify-self: center; width: clamp(200px, 24vw, 320px); height: auto; animation: lp-bob 4.6s ease-in-out infinite alternate; }
+
+
+/* ---------- Cloud floors: product panels sit on the same clouds as the hero ---------- */
+.lp-stage-sky::after, .lp-bmr__stage::after {
+  content: ""; position: absolute; z-index: 2; left: 0; right: 0; bottom: 0; height: 34%; pointer-events: none;
+  background: url("img/cloud-bank-m.webp") center bottom / 150% auto no-repeat;
+}
+
+/* ---------- 11 · Closing: back up into the sky, the bank melting into the footer ---------- */
+.lp-close__center { position: relative; z-index: 3; display: flex; flex-direction: column; align-items: center; gap: var(--spacing-s20); text-align: center; }
+.lp-close__center > div { display: flex; flex-direction: column; align-items: center; gap: var(--spacing-s20); }
+.lp-close__center .lp-h2 { max-width: 18ch; }
+.lp-close__center .lp-actions { margin-top: var(--spacing-s8); }
+.lp-close__center .lp-actions { justify-content: center; }
+.lp-close { position: relative; overflow: clip; isolation: isolate; padding-block: clamp(96px, 12vw, 120px) clamp(calc(96px * 3), 30vw, calc(120px * 3.6)); background: linear-gradient(180deg, var(--colorScheme-surface) 0%, transparent 18%), linear-gradient(180deg, var(--colorScheme-inversePrimary) 0%, transparent 80%), var(--gradients-skyHero); }
+.hs-cloud--c1 { width: clamp(380px, 36vw, 640px); left: -12%; top: 28%; }
+.hs-cloud--c2 { width: clamp(300px, 28vw, 480px); right: -6%; top: 6%; }
+.hs-bank--close { z-index: 2; }
 
 /* ---------- Footer ---------- */
 .lp-foot { padding-block: 64px var(--spacing-s40); background: var(--colorScheme-surface); }
@@ -355,18 +393,16 @@
 
 /* ---------- Reduced motion: everything rests in its final state ---------- */
 @media (prefers-reduced-motion: reduce) {
-  .lp-frag, .lp-close__obj { animation: none !important; }
+  .lp-frag { animation: none !important; }
   .lp-pop-in, .browser, .lp-phone--reveal .reveal__b { opacity: 1; transform: none; }
 }
 
 /* ---------- Tablet ---------- */
 @media (max-width: 1080px) {
   .lp-nav__links { display: none; }
-  .lp-hero__grid, .lp-split { grid-template-columns: 1fr; }
-  .lp-hero { padding-block: 120px var(--spacing-s48); }
-  .lp-stage { min-height: 600px; }
+  .lp-split { grid-template-columns: 1fr; }
   .lp-ben, .lp-ben:nth-child(n) { grid-column: span 6; }
-  .lp-trust__grid, .lp-faq__grid, .lp-close__grid { grid-template-columns: 1fr; }
+  .lp-trust__grid, .lp-faq__grid { grid-template-columns: 1fr; }
   .lp-faq__side { position: static; }
   .lp-split--flip .lp-split__copy { order: 0; }
 }
@@ -377,20 +413,25 @@
   .lp-nav__bar { padding-left: var(--spacing-s16); gap: var(--spacing-s8); }
   .lp-size, .lp-nav__login { display: none; }
   .lp-nav__menu { display: grid; }
-  .lp-hero { min-height: auto; padding-block: 96px var(--spacing-s32); }
-  .lp-hero__copy { gap: var(--spacing-s20); }
   .lp-actions .btn { width: 100%; }
-  .lp-stage { min-height: 560px; margin-top: var(--spacing-s16); }
   .lp-phone { width: 248px; }
-  .lp-frag--a { width: 132px; }
-  .lp-frag--b { width: 150px; left: -4%; bottom: 2%; }
+  .lp-hero { padding-top: 96px; }
+  .lp-hero__center { gap: var(--spacing-s20); }
+  .lp-stage { margin-top: var(--spacing-s40); padding-bottom: 64px; }
+  .lp-phone--hero { width: 236px; }
+  .hs-cloud--1 { width: 360px; left: -50%; top: 44%; }
+  .hs-cloud--2 { width: 300px; right: -40%; top: 4%; }
+  .hs-cloud--3 { display: none; }
+  .lp-frag--a { width: 122px; top: 10%; left: -2%; }
+  .lp-frag.lp-frag--b, .lp-frag.lp-frag--c { display: none; }
+  .hs-bank img { min-width: 0; }
+  .lp-close { padding-bottom: calc(96px * 3); }
   .lp-loans__float { width: 180px; right: -4%; }
   .lp-subs__float { width: 160px; right: 0; }
   .browser { width: 240%; left: var(--spacing-s16); top: var(--spacing-s24); }
   .lp-market__float { width: 140px; right: var(--spacing-s12); bottom: var(--spacing-s12); }
   .lp-market__stage { min-height: 460px; }
   .lp-frag { padding: var(--spacing-s8) var(--spacing-s12) var(--spacing-s8) var(--spacing-s8); gap: var(--spacing-s8); }
-  .lp-frag.lp-frag--c { display: none; }
   .lp-nav__end > .btn--primary { display: none; }
   .lp-who { padding-top: var(--spacing-s24); }
   .lp-who__line { font: var(--textTheme-displaySmall); font-weight: 300; }
@@ -405,7 +446,6 @@
   .lp-market__stage { min-height: 500px; }
   .lp-stats .lp-num { font: var(--mkt-h3l); } /* lint-ignore */
   .lp-faq__list summary { font: var(--textTheme-titleLarge); font-weight: 300; min-height: 64px; }
-  .lp-close__obj { width: 180px; order: -1; }
   .lp-foot { padding-bottom: 120px; }
   .lp-dock {
     display: block; position: fixed; z-index: 25; left: var(--spacing-s12); right: var(--spacing-s12); bottom: var(--spacing-s12);

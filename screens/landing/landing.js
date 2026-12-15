@@ -119,6 +119,21 @@ if (scroller) {
   addEventListener('resize', () => show(at));
 }
 
+// ---------- Hero sky: layers drift at their own depth as you scroll ----------
+// Positive depth lags behind (sky, clouds, objects on clouds); negative runs ahead (cards, the cloud bank rising over the phone).
+const layers = $$('.lp-hero [data-depth]');
+if (!reduce && layers.length) {
+  const hero = $('.lp-hero');
+  let ticking = false;
+  const drift = () => {
+    ticking = false;
+    const y = Math.min(scrollY, hero.offsetHeight);
+    layers.forEach((l) => { l.style.translate = `0 ${(y * Number(l.dataset.depth)).toFixed(1)}px`; });
+  };
+  addEventListener('scroll', () => { if (!ticking) { ticking = true; requestAnimationFrame(drift); } }, { passive: true });
+  drift();
+}
+
 // ---------- Mobile: sticky CTA once the hero has scrolled away ----------
 const dock = $('#dock');
 const hero = $('.lp-hero');

@@ -48,28 +48,40 @@
 
 <main id="main">
 
-<!-- ============ 1 · Hero ============ -->
-<section class="lp-hero sky sky--clouds" id="top" data-enter>
-  <div class="lp-wrap lp-hero__grid">
-    <div class="lp-hero__copy">
-      <p class="lp-pill"><img src="../../assets/img/ai-mitra.svg" width="16" height="16" alt="">Built by OPL, India’s digital lending infrastructure</p>
-      <h1 class="lp-h1" data-words>Grow your business. Be part of India’s growth story.</h1>
-      <p class="lp-lead">MSME47 helps MSMEs check their business credit health with the Bharat MSME Rank (BMR), apply for capital and government support, and discover trusted networks, so they can start, grow and scale with confidence.</p>
-      <div class="lp-actions">
-        <a class="btn btn--primary btn--lg lp-btn-xl" href="#start"><span>Get early access</span><i data-icon="arrow-right" data-size="20"></i></a>
-        <a class="btn btn--outline btn--lg lp-btn-xl lp-btn-quiet" href="#features"><span>See what you get</span></a>
-      </div>
-    </div>
+<!-- ============ 1 · Hero ============
+     Refs (Shreya, 15 Dec): TaskPilot (product rising from a cloud bank that melts into white), Remy AI (phone out of the
+     clouds), Capsule (clouds framing the sky), Aeline (real cards across the sky). No objects perched on clouds (Shreya).
+     Layers drift at different depths as you scroll; the bank rises over the phone so it sinks into the clouds. -->
+<section class="lp-hero" id="top" data-enter>
+  <div class="hs" aria-hidden="true">
+    <img class="hs-cloud hs-cloud--1" data-depth="0.18" src="img/cloud-a.webp" alt="">
+    <img class="hs-cloud hs-cloud--2" data-depth="0.32" src="img/cloud-b.webp" alt="">
+    <img class="hs-cloud hs-cloud--3" data-depth="0.1" src="img/cloud-a.webp" alt="">
+  </div>
 
-    <div class="lp-stage">
-      <div class="lp-phone lp-phone--hero">
-        <div class="lp-phone__screen"><img src="img/s-dash.jpg" width="390" height="844" alt="MSME47 home: Bharat MSME Rank 2, Excellent, for Ratan Fabrics"></div>
-      </div>
-      <img class="lp-frag shot lp-frag--a" style="--d:0" src="img/c-offer.jpg" width="297" height="380" alt="">
-      <img class="lp-frag shot lp-frag--b" style="--d:1" src="img/c-scheme.jpg" width="344" height="274" alt="">
-      <img class="lp-frag shot lp-frag--c" style="--d:2" src="img/c-todo.jpg" width="374" height="153" alt="">
+  <div class="lp-wrap lp-hero__center">
+    <p class="lp-pill"><img src="../../assets/img/ai-mitra.svg" width="16" height="16" alt="">Built by OPL, India’s digital lending infrastructure</p>
+    <h1 class="lp-h1" data-words>Grow your business. Be part of India’s growth story.</h1>
+    <p class="lp-lead">MSME47 helps MSMEs check their business credit health with the Bharat MSME Rank (BMR), apply for capital and government support, and discover trusted networks, so they can start, grow and scale with confidence.</p>
+    <div class="lp-actions">
+      <a class="btn btn--primary btn--lg lp-btn-xl" href="#start"><span>Get early access</span><i data-icon="arrow-right" data-size="20"></i></a>
+      <a class="btn btn--outline btn--lg lp-btn-xl lp-btn-quiet" href="#features"><span>See what you get</span></a>
     </div>
   </div>
+
+  <div class="lp-stage">
+    <div class="lp-phone lp-phone--hero">
+      <div class="lp-phone__screen"><img src="img/s-dash.jpg" width="390" height="844" alt="MSME47 home: Bharat MSME Rank 2, Excellent, for Ratan Fabrics"></div>
+    </div>
+    <img class="lp-frag shot lp-frag--a" data-depth="-0.1" style="--d:0" src="img/c-offer.jpg" width="297" height="380" alt="">
+    <img class="lp-frag shot lp-frag--c" data-depth="-0.16" style="--d:1" src="img/c-todo.jpg" width="374" height="153" alt="">
+    <img class="lp-frag shot lp-frag--b" data-depth="-0.05" style="--d:2" src="img/c-scheme.jpg" width="344" height="274" alt="">
+  </div>
+
+  <picture class="hs-bank" data-depth="-0.07" aria-hidden="true">
+    <source media="(max-width: 720px)" srcset="img/cloud-bank-m.webp">
+    <img src="img/cloud-bank.webp" alt="">
+  </picture>
 </section>
 
 <!-- ============ 2 · Who it's for ============ -->
@@ -179,7 +191,6 @@
     <div class="lp-split__stage lp-stage-sky" data-moment="offers">
       <div class="lp-phone"><div class="lp-phone__screen"><img src="img/s-offers.jpg" width="390" height="844" alt="Loan offers: SIDBI working capital term loan, up to ₹48 Lakh at 8.90%" loading="lazy"></div></div>
       <img class="shot lp-pop-in lp-loans__float" src="img/c-loanhero.jpg" width="390" height="265" alt="" loading="lazy">
-      <img class="lp-split__obj" src="img/cash.png" alt="" width="200" height="126" loading="lazy">
     </div>
   </div>
 </section>
@@ -278,8 +289,9 @@
 </section>
 
 <!-- ============ 11 · Closing (OPL closing) ============ -->
-<section class="lp-close sky sky--clouds" id="start">
-  <div class="lp-wrap lp-close__grid">
+<section class="lp-close" id="start">
+  <div class="hs" aria-hidden="true"><img class="hs-cloud hs-cloud--c1" src="img/cloud-a.webp" alt="" loading="lazy"><img class="hs-cloud hs-cloud--c2" src="img/cloud-b.webp" alt="" loading="lazy"></div>
+  <div class="lp-wrap lp-close__center">
     <div>
       <h2 class="lp-h2">Everything your business needs. In one place.</h2>
       <p class="lp-lead">Join 52,000+ businesses running on India’s connected growth ecosystem.</p>
@@ -288,8 +300,11 @@
         <button type="button" class="lp-mitra-btn"><span class="ai-mitra" aria-hidden="true"><img class="ai-mitra__mark" src="../../assets/img/ai-mitra.svg" width="24" height="24" alt=""></span>Ask AI Mitra</button>
       </div>
     </div>
-    <img class="lp-close__obj" src="img/shop-growth.png" alt="" width="320" height="273" loading="lazy">
   </div>
+  <picture class="hs-bank hs-bank--close" aria-hidden="true">
+    <source media="(max-width: 720px)" srcset="img/cloud-bank-m.webp">
+    <img src="img/cloud-bank.webp" alt="" loading="lazy">
+  </picture>
 </section>
 
 </main>
