@@ -539,7 +539,7 @@ const waitCard = () => { const ids = applied(); const many = ids.length > 1; con
     ${timeline(1, '', ['Just now'], live)}
     <div class="note">${itile('bell')}<span>You can leave this page. We’ll send you an SMS and email when your ${many ? 'offers arrive' : 'offer arrives'}.</span></div>
   </section>`; };
-let awayTimer = 0; // the offers arrive even if you've left Track (mobile; desktop keeps its own cards)
+let awayTimer = 0; // the offers arrive even if you've left Track (both views: a toast with View)
 function arriveAway() { awayTimer = 0; if (!sending() || S.route === 'track') return;
   S.sending = SEND_STEPS; S.citi = 'kfs'; if (S.sidbi === 'waiting') S.sidbi = 'kfs'; toast(`${andList(applied())} sent ${applied().length > 1 ? 'their offers' : 'its offer'} and KFS`, 'lov-track'); }
 function stepSend() { // advance in place so segments fill; at the end both offers arrive together
@@ -2232,7 +2232,7 @@ function countUp() {
 function after() {
   if (S.route === 'track' && !S.trackReady && S.ui === 'default') later(() => { S.trackReady = true; render(false); scheduleOffer(); }, 700);
   else if (S.route === 'track') scheduleOffer();
-  if (VIEW === 'mobile' && S.route !== 'track' && sending() && !awayTimer) awayTimer = setTimeout(arriveAway, reduced ? 0 : 6000);
+  if (S.route !== 'track' && sending() && !awayTimer) awayTimer = setTimeout(arriveAway, reduced ? 0 : 6000);
   if (S.route === 'kfs-doc' && !S.kfsReady && S.citi === 'kfs') later(() => { S.kfsReady = true; prevRoute = null; render(false); }, 1100);
   // Verifying gets a moment of its own (Shreya, 11 Dec: "before one can even absorb that screen it happens"): about 7 s,
   // and never while you're scrolling (it waits for 2 quiet seconds). Then the timeline ticks over to sanctioned, and the
@@ -2377,9 +2377,9 @@ app.addEventListener('click', (e) => {
     case 'rv-next': case 'rv-skip': { if (!S.rv) break; const d = S.edit; const l = PORT.emis[S.rv.i];
       if (act === 'rv-next') { const nm = d.name.trim(); S.loanNames = { ...S.loanNames, [l.id]: ownName(l.id, nm) }; if (d.emi && d.emi !== l.emi) S.loanEmi = { ...S.loanEmi, [l.id]: d.emi }; }
       const card = app.querySelector('.rv-card');
-      const go = () => { if (S.rv.i + 1 >= PORT.emis.length) { closeSheet(() => { S.namedLoans = true; S.edit = null; S.rv = null; render(false); toast('EMIs reviewed. Your tracking is up to date.'); }); return; }
+      const nextCard = () => { if (S.rv.i + 1 >= PORT.emis.length) { closeSheet(() => { S.namedLoans = true; S.edit = null; S.rv = null; render(false); toast('EMIs reviewed. Your tracking is up to date.'); }); return; }
         S.rv.i += 1; rvDraft(); S.swap = true; render(false); app.querySelector('#loan-name')?.focus({ preventScroll: true }); };
-      if (card && !reduced) { card.classList.add('is-leaving'); setTimeout(go, 240); } else go(); break; }
+      if (card && !reduced) { card.classList.add('is-leaving'); setTimeout(nextCard, 240); } else nextCard(); break; }
     case 'unplaced-open': openSheet('unplaced'); break;
     case 'dp-jump': { const to = app.querySelector(`#mine-${id}, #dsk-dp-${id}`); if (to) (to.closest('.dsk-dp') || to).scrollIntoView({ block: 'start', behavior: reduced ? 'auto' : 'smooth' }); break; }
     case 'need-later': { const deck = el.closest('.dp-deck'); const cards = deck ? [...deck.children] : []; if (cards.length < 2) break; S.needRot = (S.needRot || 0) + 1;
@@ -2478,5 +2478,5 @@ if (VIEW === 'desktop') desk = (await import(`./desktop.js${/[?&]h=full/.test(lo
   // My loans (14 Dec): the shared portfolio, the debt donut and its in-place pick
   PORT, BORROW, FREE, donut, debtText, mitraAsk, itile,
   // Debt profile v3 (15 Dec): one story for both views
-  dpFactors, bmrBadge, BMR_SRC, HEALTH, dpDelight, dpGauges, rollFig, oweLakh, dpTrend, mountDpTrend, dpNeeds, NEEDS, dpEmis, dpLines, dpEnd, watchEmiEnd, ccUse, LOAN_NAME });
+  dpFactors, bmrBadge, BMR_SRC, HEALTH, dpDelight, dpGauges, rollFig, oweLakh, dpTrend, mountDpTrend, sending, applied, andList, sendLine, dpNeeds, NEEDS, dpEmis, dpLines, dpEnd, watchEmiEnd, ccUse, LOAN_NAME });
 if (location.hash.slice(1) && PRESETS[location.hash.slice(1)]) fromHash(); else render();

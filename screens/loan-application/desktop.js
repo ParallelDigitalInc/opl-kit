@@ -480,7 +480,7 @@ function keySteps(id) {
 function sendBlock(id) {
   const { S, L } = ctx; const nm = L[id].name; const i = Math.min(S.sending, 3);
   const line = [`Creating your application`, `Sharing your details with ${nm}`, `${nm} is checking your profile`, `${nm} is preparing your offer and KFS`][i];
-  return `<div class="send dsk-send" data-send="${id}" role="status"><p class="send__t">${line}</p><div class="send__bar" aria-hidden="true">${Array.from({ length: 4 }, (_, k) => `<i class="${k < i ? 'is-done' : k === i ? 'is-now' : ''}"></i>`).join('')}</div><p class="send__s">Usually under a minute</p></div>`;
+  return `<div class="send dsk-send" data-send="${id}" role="status"><p class="send__t">${line}</p><div class="send__bar" aria-hidden="true">${Array.from({ length: 4 }, (_, k) => `<i class="${k < i ? 'is-done' : k === i ? 'is-now' : ''}"></i>`).join('')}</div><p class="send__s">Usually 10 to 20 minutes</p></div>`;
 }
 function appCard(id) {
   const { S, L } = ctx; const st = appState(id); const l = L[id];
@@ -494,6 +494,23 @@ function appCard(id) {
     <div class="dsk-app__body"><div class="dsk-app__row">${figRow(appFigs(id))}${sending ? '' : cta}</div>${sending ? sendBlock(id) : keySteps(id)}</div>
   </article>`;
 }
+// Waiting for offers (Shreya, 15 Dec: "Yes, match desktop"; mobile's waitCard, from Nehal's call: lenders take 10 to
+// 20 minutes, "tell people they can leave and come back, we'll notify"). Until the offers arrive Track has no lender
+// cards: one card with every stage top to bottom (Shreya: "Make the wait state vertical… I told in the other chat to
+// match"), the live line and its bar on the current one, and the note that they can leave. data-send="all" lets
+// app.js stepSend fill it in place.
+function waitApp() {
+  const { S, STAGES } = ctx; const ids = ctx.applied(); const many = ids.length > 1; const i = Math.min(S.sending, 3);
+  const live = `<div class="send send--in dsk-send" data-send="all"><p class="send__t">${ctx.sendLine('all', i)}</p><div class="send__bar" aria-hidden="true">${Array.from({ length: 4 }, (_, k) => `<i class="${k < i ? 'is-done' : k === i ? 'is-now' : ''}"></i>`).join('')}</div></div>`;
+  return `<article class="dsk-app dsk-wait" role="status" aria-live="polite">
+    <div class="dsk-app__head">${sky()}<div class="dsk-app__who"><h3 class="dsk-app__name">Waiting for your ${many ? 'offers' : 'offer'}</h3><p class="dsk-app__sub">${ctx.andList(ids)} usually ${many ? 'reply' : 'replies'} in 10 to 20 minutes</p></div><span class="dsk-wait__logos" aria-hidden="true">${ids.map((id) => ctx.logo(id, 'md')).join('')}</span></div>
+    <div class="dsk-app__body">
+      <ol class="dsk-tl" aria-label="Stages">${STAGES.map((st, k) => { const c = k < 1 ? 'done' : k === 1 ? 'now' : 'todo';
+        return `<li class="dsk-tl__row is-${c}" ${c === 'now' ? 'aria-current="step"' : ''}><span class="dsk-tl__node">${ic(c === 'done' ? 'check-circle-bold' : st.icon)}</span><div class="dsk-wait__txt"><p class="dsk-tl__t">${c === 'done' ? st.done : st.label}</p>${c === 'done' ? '<p class="dsk-tl__s">Just now</p>' : ''}${c === 'now' ? live : ''}</div></li>`; }).join('')}</ol>
+      ${infoRows([['bell', `You can leave this page. We’ll send you an SMS and email when your ${many ? 'offers arrive' : 'offer arrives'}.`]])}
+    </div>
+  </article>`;
+}
 const skApp = () => `<div class="dsk-app is-sk"><div class="dsk-app__head">${ctx.sk('40px', 40, 'sk--c')}<div class="dsk-app__who">${ctx.sk('30%', 16)}${ctx.sk('20%', 12)}</div></div><div class="dsk-app__body">${ctx.sk('60%', 40)}${ctx.sk('100%', 48)}</div></div>`;
 const stateBlock = (iconName, t, s, action = '') => `<div class="dsk-state">${ic(iconName, 24)}<p class="dsk-state__t">${t}</p><p class="dsk-state__s">${s}</p>${action}</div>`;
 D.track = () => {
@@ -504,6 +521,7 @@ D.track = () => {
   if (ui === 'error') content = stateBlock('danger-circle', 'Couldn’t load your applications', 'Check your connection and try again. Your applications are safe.', ctx.ui.button({ label: 'Try again', variant: 'outline', size: 'md', attrs: { 'data-act': 'retry' } }));
   else if (ui === 'empty') content = stateBlock('document-text', 'No applications yet', 'Compare offers from up to 3 lenders and apply in one go.', ctx.ui.button({ label: 'See loan offers', variant: 'primary', size: 'md', iconRight: 'arrow-right', attrs: { 'data-act': 'to-offers' } }));
   else if (ui === 'loading' || !S.trackReady) content = skApp() + skApp();
+  else if (ctx.sending()) content = waitApp();
   else content = order.map(appCard).join('') + (open || order.every((id) => appState(id) === 'waiting') ? infoRows([['info-circle', 'You can accept the KFS of only one lender this month. When you accept one, your other applications close.']]) : '');
   const n = ui === 'empty' ? 0 : 2;
   return page('track', `<section class="dsk-sec" aria-labelledby="dsk-apps-t">
@@ -517,7 +535,7 @@ D.track = () => {
 const crumbs = (items) => `<nav class="dsk-crumbs" aria-label="Breadcrumb">${items.map(([label, attrs], i) => (i === items.length - 1 ? `<span aria-current="page">${label}</span>` : `<button type="button" ${attrs}>${label}</button>${ic('alt-arrow-right')}`)).join('')}</nav>`;
 function vTimeline(id) {
   const { STAGES, DONE_SUB } = ctx; const st = appState(id); const at = APP_AT[st] ?? 0;
-  const now = { waiting: 'Usually under a minute', kfs: 'Accept by 13 Dec', verifying: 'In progress · about 5 to 7 working days', lsp: 'In progress on SIDBI’s platform · about 5 to 7 working days', sanctioned: 'Sign on NeSL by 13 Dec', disbursing: 'Expected by 16 Dec' }[st] || '';
+  const now = { waiting: 'Usually 10 to 20 minutes', kfs: 'Accept by 13 Dec', verifying: 'In progress · about 5 to 7 working days', lsp: 'In progress on SIDBI’s platform · about 5 to 7 working days', sanctioned: 'Sign on NeSL by 13 Dec', disbursing: 'Expected by 16 Dec' }[st] || '';
   return `<ol class="dsk-tl">${STAGES.map((s, i) => { const k = i < at ? 'done' : i === at ? 'now' : 'todo';
     const sub = k === 'done' ? (i === 0 ? '9 Dec, 11:40 am' : DONE_SUB[i]) : k === 'now' ? now : '';
     return `<li class="dsk-tl__row is-${k}" ${k === 'now' ? 'aria-current="step"' : ''}><span class="dsk-tl__node">${ic(k === 'done' ? 'check-circle-bold' : s.icon)}</span><div><p class="dsk-tl__t">${k === 'done' ? s.done : s.label}</p>${sub ? `<p class="dsk-tl__s">${sub}</p>` : ''}</div></li>`; }).join('')}</ol>`;
@@ -546,7 +564,7 @@ function appPage(id) {
       : st === 'sanctioned' ? ctx.ui.button({ label: 'Sign sanction letter', variant: 'primary', size: 'md', iconRight: 'alt-arrow-right', attrs: { 'data-act': 'sanction-sheet' } })
         : st === 'disbursed' ? ctx.ui.button({ label: 'Go to my loan', variant: 'primary', size: 'md', iconRight: 'alt-arrow-right', attrs: { 'data-act': 'home-soon' } }) : '';
     const expect = {
-      waiting: ['What to expect', [['clock-circle', `${nm} runs a credit check and sends its offer with the KFS, usually in under a minute.`], ['info-circle', 'You can accept the KFS of only one lender this month. Your other applications close when you do.']]],
+      waiting: ['What to expect', [['clock-circle', `${nm} runs a credit check and sends its offer with the KFS, usually in 10 to 20 minutes.`], ['info-circle', 'You can accept the KFS of only one lender this month. Your other applications close when you do.']]],
       kfs: ['Before you accept', [['danger-circle', 'Accept the KFS by 13 Dec 2026.', 'is-warn'], ['info-circle', `You can accept the KFS of only one lender this month. Your ${OTHER[id]} application closes when you accept this one.`]]],
       verifying: ['What to expect', [['phone', `${nm} will call you on •••• 6789.`], ['map-point', 'They may visit your unit on Ring Road, Surat.']]],
       lsp: ['What to expect', [['info-circle', 'You continued on SIDBI’s Udyam Credit Line platform today, 6:01 pm.'], ['phone', 'SIDBI will call you on •••• 6789.'], ['map-point', 'They may visit your unit on Ring Road, Surat.']]],
