@@ -1725,17 +1725,12 @@ img.logo { background: var(--colorScheme-surface); outline: 1px solid var(--colo
 .mine .dp-gauge__t { font: var(--textTheme-bodySmall); font-weight: 500; }
 .mine .dp-gauge__s { font: var(--textTheme-labelSmall); font-weight: 400; }
 
-/* When your EMIs end, lightened (15 Dec): thin tracks on one time scale, three dates under them */
-.dp-endrows { display: flex; flex-direction: column; gap: var(--spacing-s16); }
-.dp-endrow { display: flex; flex-direction: column; gap: var(--spacing-s8); }
-.dp-endrow__l { display: flex; justify-content: space-between; gap: var(--spacing-s12); font: var(--textTheme-bodyMedium); font-weight: 400; color: var(--colorScheme-onSurface); }
-.dp-endrow__l b { font-weight: 500; font-variant-numeric: tabular-nums; }
-.dp-endrow__track { position: relative; height: 8px; border-radius: var(--radius-full); background: var(--colorScheme-surfaceContainerLow); }
-.dp-endrow__track i { position: absolute; top: 0; bottom: 0; overflow: hidden; border-radius: var(--radius-full); background: color-mix(in srgb, var(--c) 26%, var(--colorScheme-surface)); }
+/* When your EMIs end, at its simplest (15 Dec): a row per loan, its end month, one thin bar */
+.dp-ends { display: flex; flex-direction: column; gap: var(--spacing-s20); }
+.dp-endrow { display: flex; flex-direction: column; gap: var(--spacing-s10); }
+.dp-endrow__l { display: flex; align-items: flex-end; justify-content: space-between; gap: var(--spacing-s12); }
+.dp-endrow__l span { display: flex; flex-direction: column; gap: var(--spacing-s2); font: var(--textTheme-bodyMedium); font-weight: 500; color: var(--colorScheme-onSurface); }
+.dp-endrow__l small { font: var(--textTheme-bodySmall); font-weight: 400; color: var(--colorScheme-onSurfaceVariant); }
+.dp-endrow__l b { font: var(--textTheme-titleMedium); font-weight: 300; color: var(--colorScheme-onSurface); font-variant-numeric: tabular-nums; }
+.dp-endrow__track { height: 4px; border-radius: var(--radius-full); background: var(--colorScheme-surfaceContainer); overflow: hidden; }
 .dp-endrow__track u { display: block; height: 100%; border-radius: var(--radius-full); background: var(--c); }
-.dp-endaxis { position: relative; height: 16px; margin-top: calc(-1 * var(--spacing-s4)); font: var(--textTheme-labelSmall); font-weight: 400; color: var(--colorScheme-onSurfaceVariant); font-variant-numeric: tabular-nums; }
-.dp-endaxis span { position: absolute; top: 0; white-space: nowrap; translate: -50% 0; }
-.dp-endaxis span:first-child { translate: 0 0; }
-.dp-endaxis .is-end { right: 0; translate: 0 0; }
-.dp-endrows { gap: var(--spacing-s20); }
-.dp-endrow__l small { margin-left: var(--spacing-s4); font: var(--textTheme-bodySmall); font-weight: 400; color: var(--colorScheme-onSurfaceVariant); }

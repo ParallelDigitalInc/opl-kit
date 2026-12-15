@@ -1580,36 +1580,13 @@ const dpLines = () => `<ul class="dp-loans">${PORT.LOANS.filter((l) => l.limit).
 
 // When it ends: two solid steps (paid in the loan's colour, still to pay as its tint), named where they sit
 const [TLN, WCN] = PORT.emis;
-const dpEnd = () => `<div class="dp-end">
-  <div class="dp-end__top"><div class="dp-end__fig"><p>${PORT.lastEmi(TLN)}</p><p>Last EMI of your ${PORT.emis.length} loans</p></div>
-    <div class="dp-end__facts"><div><span>From ${monAt(WCN.endIdx + 1).join(' ')}</span><b>${inr(TLN.emi)} a month</b></div></div></div>
-  <div class="dp-chart" data-emi-end tabindex="0" role="img" aria-label="Monthly EMIs. ${inr(PORT.emi)} a month now; the working capital loan ends in ${PORT.lastEmi(WCN)}, then ${inr(TLN.emi)} a month until the last EMI in ${PORT.lastEmi(TLN)}. Use the arrow keys to read each month."><div class="dp-tip" aria-hidden="true"></div></div>
-</div>`;
-// The forecast, lightened (Shreya, 15 Dec: "Feedback is that this looks heavy"). It was two 48px blocks with labels
-// inside, a dark "Paid" block, three flags over it and seven year ticks. Now each loan is one thin track on a shared
-// time scale: what's paid in the loan's colour, what's left in its tint, the name and EMI on a line above. Three dates
-// under it, each said once: today, when the EMIs drop, the last EMI. Hover or arrow keys still read any month.
-// One row per loan, apart, and the head counts them (Shreya: "They didn't understand it's two loans firstly").
-function mountEmiEnd(root) {
-  (root || app).querySelectorAll('[data-emi-end]:not([data-on])').forEach((host) => { host.dataset.on = '1';
-    const N = TLN.endIdx + 1; const pct = (i) => `${(Math.max(0, Math.min(N, i)) / N) * 100}%`;
-    const row = (l) => { const a = Math.max(0, l.startIdx); const b = l.endIdx + 1; const paid = Math.max(0, Math.min(TODAY_IDX, b) - a);
-      return `<div class="dp-endrow dp-sw--${l.id}"><p class="dp-endrow__l"><span>${PORT.name(l)}</span><b>${inr(l.emi)}<small>a month</small></b></p>
-        <div class="dp-endrow__track"><i style="left:${pct(a)};width:${pct(b - a)}"><u style="width:${(paid / (b - a)) * 100}%"></u></i></div></div>`; };
-    host.insertAdjacentHTML('afterbegin', `<div class="dp-endrows" aria-hidden="true">${row(WCN)}${row(TLN)}
-      <div class="dp-endaxis"><span style="left:${pct(TODAY_IDX)}">Today</span><span style="left:${pct(WCN.endIdx + 1)}">${monAt(WCN.endIdx + 1).join(' ')}</span><span class="is-end">${monAt(TLN.endIdx).join(' ')}</span></div></div>`);
-    const tip = host.querySelector('.dp-tip');
-    const show = (i) => { i = Math.max(0, Math.min(N - 1, i)); host.dataset.i = i; const W = host.clientWidth;
-      const rows = PORT.emis.filter((l) => i >= l.startIdx && i <= l.endIdx);
-      const st = i < TODAY_IDX ? 'Paid' : i === TODAY_IDX ? 'This month' : rows.length ? 'Scheduled' : 'No EMIs';
-      tip.innerHTML = `<p class="dp-tip__h">${monAt(i).join(' ')} · ${st}</p>${rows.map((l) => `<p><i class="dp-sw dp-sw--${l.id}"></i>${PORT.name(l)}<b>${inr(l.emi)}</b></p>`).join('')}<p class="dp-tip__t">Total<b>${inr(rows.reduce((t, l) => t + l.emi, 0))}</b></p>`;
-      const cx = ((i + 0.5) / N) * W; const tw = tip.offsetWidth || 190; tip.style.left = `${Math.max(0, Math.min(W - tw, cx + 12 > W - tw ? cx - tw - 12 : cx + 12))}px`; host.classList.add('is-hover'); };
-    host.onpointermove = (e) => { const r = host.getBoundingClientRect(); show(Math.floor(((e.clientX - r.left) / r.width) * N)); };
-    host.onpointerleave = () => host.classList.remove('is-hover');
-    host.onkeydown = (e) => { if (!['ArrowLeft', 'ArrowRight'].includes(e.key)) return; e.preventDefault(); show(+(host.dataset.i ?? TODAY_IDX) + (e.key === 'ArrowRight' ? 1 : -1)); };
-    host.onfocus = () => show(+(host.dataset.i ?? TODAY_IDX)); host.onblur = () => host.classList.remove('is-hover');
-  });
-}
+// When your EMIs end, at its simplest (Shreya, 15 Dec: "very heavy. simple simpleee please", after "looks heavy" and
+// "They didn't understand it's two loans firstly"). One row per loan: its name, how many EMIs are left, the month it
+// ends, and one hairline-thin bar of how far along it is. No headline figures, no time scale, no axis, no hover.
+const dpEnd = () => `<div class="dp-ends">${PORT.emis.map((l) => `<div class="dp-endrow dp-sw--${l.id}">
+    <p class="dp-endrow__l"><span>${PORT.name(l)}<small>${l.of - l.paid} EMIs left</small></span><b>${PORT.lastEmi(l)}</b></p>
+    <div class="dp-endrow__track" role="img" aria-label="${l.paid} of ${l.of} EMIs paid"><u style="width:${(l.paid / l.of) * 100}%"></u></div></div>`).join('')}</div>`;
+function watchEmiEnd() {} // nothing to mount now; kept for the desktop mount's call
 // Monthly repayment trend, back on My loans (Shreya, 15 Dec: "the repayment trend we had before… beside the EMIs end
 // forecast"; on mobile the trend first, the forecast last). The Overview chart's look (desktop.css dsk-trend*), shared
 // here so mobile draws it too: what went out each month, Apr 2026 to Mar 2027, with this month marked.
@@ -1649,7 +1626,6 @@ function mountDpTrend(root) {
     new ResizeObserver(() => show(+el.dataset.i)).observe(el);
   });
 }
-function watchEmiEnd(root) { mountEmiEnd(root); } // laid out in percentages, so nothing to redraw on resize
 
 // Edit a loan (mobile sheet; desktop right drawer)
 // The loan sheet (Shreya, 15 Dec: "Feels sad and has a lot of redundant data"). The loan's own figures lead on the sky
@@ -1941,7 +1917,6 @@ SCREENS.mine = () => {
       ${sec('emis', 'EMIs', dpEmis())}
       ${sec('lines', 'Credit lines', dpLines())}
       ${sec('', 'Monthly repayment trend', dpTrend()).replace('ccard dp-card', 'ccard dp-card dp-card--trend')}
-      ${sec('', 'When your EMIs end', dpEnd())}
       ${trust()}`;
   return `
   <section class="screen lov mine ${S.back ? 'is-back' : ''}">
