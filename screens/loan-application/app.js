@@ -1453,62 +1453,32 @@ const ccUse = () => { const c = PORT.LOANS.find((l) => l.id === 'cc'); return Ma
 
 // BMR as the mobile handoff draws it (OPL Hand-Offs 46:339, badge 46:620); replaces the CMR here (15 Dec)
 const bmrBadge = (word = 'Excellent', size = '', state = '') => `<div class="bmr ${size ? `bmr--${size}` : ''} ${state}" role="img" aria-label="BMR 2, ${word.toLowerCase()}"><span class="bmr__badge"><span class="bmr__crop bmr__crop--mono"><img src="img/bmr/hex.png" alt=""></span><span class="bmr__crop bmr__crop--col"><img src="img/bmr/hex.png" alt=""></span><span class="bmr__shine"></span><img class="bmr__n" src="img/bmr/2.svg" alt=""><span class="bmr__w">BMR</span></span><span class="bmr__pill">${word}</span></div>`;
-// The BMR moment, as the handoff's section (46:339): badge, pill, "Great rank", one tip, Score breakdown. The badge
-// reveals once per visit from faded mono to colour with one shine (BMR home prototype; motion rule: no glows).
-const dpBmr = () => `<div class="dp-bmr">
-  ${bmrBadge('Excellent', '', S.bmrSeen ? '' : 'is-pending')}
-  <p class="dp-bmr__h">Great rank, Ratan Fabrics!</p>
-  <div class="dp-bmr__tip"><p>To maintain your rank</p><p><span class="dp-bmr__ti" aria-hidden="true">${icon('wallet-money', 16)}</span>Pay every EMI on time</p></div>
-  ${ui.button({ label: 'Score breakdown', variant: 'secondary', size: 'md', block: true, iconRight: 'alt-arrow-right', attrs: { 'data-act': 'bmr-open' } })}
-</div>`;
 // Refs (Shreya, 15 Dec: CRED money): the figure is the hero, centred, with three plain stats under a dashed rule
 // (CRED's Invested · Total returns · XIRR), and the analysis as three small gauge tiles with one coloured verdict
 // each (CRED's "Analyse your wealth"). The arcs fill once on first view.
-const dpStats = () => `<div class="dp-stats">
-  <div><span>Monthly EMI</span><b>${inr(PORT.emiNow())}</b></div>
-  <div class="is-ok"><span>Overdue</span><b>₹0</b></div>
-  <div><span>Available credit</span><b>${lakhL(PORT.free)}</b></div></div>`;
 const GAUGES = () => [
   ['check-circle', 'On-time payments', 'Excellent', 'ok', 1, '100%'],
   ['card', 'Credit use', 'Moderate', 'mid', ccUse() / 100, `${ccUse()}% used`],
   ['magnifer', 'New enquiries', 'Low', 'ok', 0.2, `${HEALTH.enquiries} in 90 days`],
 ];
-const dpGauges = () => `<div class="dp-gauges ${S.gaugesSeen ? 'is-in' : 'is-pending'}">${GAUGES().map(([ic, t, v, tone, f, sub]) => `<button type="button" class="dp-gauge" data-act="bmr-open" aria-label="${t}: ${v}, ${sub}. Score breakdown">
+const dpGauges = () => `<div class="dp-gauges ${S.gaugesSeen ? 'is-in' : 'is-pending'}">${GAUGES().map(([ic, t, v, tone, f, sub]) => `<button type="button" class="dp-gauge dp-gauge--${tone}" data-act="bmr-open" aria-label="${t}: ${v}, ${sub}. Score breakdown">
   <span class="dp-gauge__arc" aria-hidden="true"><svg viewBox="0 0 88 48" width="88" height="48"><path class="dp-gauge__track" d="M6 44 A38 38 0 0 1 82 44" pathLength="100"/><path class="dp-gauge__fill dp-tone--${tone}" d="M6 44 A38 38 0 0 1 82 44" pathLength="100" style="--f:${Math.round(f * 100)}"/></svg><span class="dp-gauge__i">${icon(ic, 18)}</span></span>
-  <span class="dp-gauge__t">${t}</span><span class="dp-gauge__v dp-tone--${tone}">${v}</span><span class="dp-gauge__s">${sub}</span>
-  <span class="dp-gauge__go">View${icon('alt-arrow-right', 14)}</span></button>`).join('')}</div>`;
+  <span class="dp-gauge__txt"><span class="dp-gauge__t">${t}</span><span class="dp-gauge__v dp-tone--${tone}">${v}</span><span class="dp-gauge__s">${sub}</span></span>
+  <span class="dp-gauge__go"><span>View</span>${icon('alt-arrow-right', 14)}</span></button>`).join('')}</div>`;
 /* ---- Built from the dashboard's own elements (Shreya, 15 Dec; Playground 7 · 529:5497) ----
-   "Business at a glance" cards carry the three figures (3D art out of the card, tag, figure, sub-line, one insight,
-   one button); "To-dos by AI Mitra" is the pattern for Needs your input (mobile: a deck, one card at a time; desktop:
-   three compact cards). Desktop and mobile are separate experiences, not one reflowed layout. */
+   "To-dos by AI Mitra" is the pattern for Needs action (mobile: a deck, one card at a time; desktop: three compact
+   cards). The glance cards left with Shreya's Figma edit of 15 Dec (547:1237): two plain figures replaced them.
+   Desktop and mobile are separate experiences, not one reflowed layout. */
 const oweLakh = () => `₹${(PORT.owed / 1e5).toFixed(2)} Lakh`;
 // The hero figure rolls into place digit by digit, once per visit (reduced motion: it just reads)
 const rollFig = (txt) => (S.oweCounted || reduced ? txt : `<span class="sr-only">${txt}</span><span class="dp-rollfig" aria-hidden="true">${[...txt].map((ch, i) => (/\d/.test(ch)
   ? `<span class="dp-roll" style="--d:${ch};--i:${i}"><span>0<br>1<br>2<br>3<br>4<br>5<br>6<br>7<br>8<br>9</span></span>` : `<span>${ch === ' ' ? '&nbsp;' : ch}</span>`)).join('')}</span>`);
-const dpBag = () => '<span class="dp-bag" aria-hidden="true"><img src="img/money-bag.png" alt=""></span>';
-const GLANCE = () => { const run = PORT.emis.filter((l) => PORT.state(l) !== 'closed'); const next = PORT.next(); const lines = PORT.LOANS.filter((l) => l.limit);
-  return [
-    { id: 'emi', art: 'debt-utilised', tag: 'Monthly EMI', val: inr(PORT.emiNow()), sub: `${run.length} EMIs · ${lakhL(PORT.termOwed)} outstanding`,
-      ins: `${inr(PORT.emiOf(next))} is due ${dueOn(PORT.dayOf(next)) === 'Today' ? 'today' : `on ${dueOn(PORT.dayOf(next))}`}. Paying on time keeps your BMR strong.`, btn: 'See EMIs', act: 'dp-jump', to: 'emis' },
-    { id: 'due', art: 'debt-sanctioned', tag: 'Overdue', val: '₹0', chip: 'All paid', sub: `${HEALTH.onTime} of ${HEALTH.onTime} EMIs paid on time`,
-      ins: S.emi ? 'Reminders are on. We’ll message you before each EMI.' : 'A reminder before each EMI helps keep it this way.', btn: S.emi ? 'Edit reminders' : 'Set reminders', act: 'emi-open', to: '' },
-    { id: 'free', art: 'debt-available', tag: 'Available credit', val: lakhL(PORT.free), sub: `${lines.length} credit lines · ${lakhL(PORT.lineOwed)} used`,
-      ins: `Your cash credit is ${ccUse()}% used. Using less of it can lift your BMR.`, btn: 'See credit lines', act: 'dp-jump', to: 'lines' },
-  ]; };
-const dpGlance = () => `<div class="gl-rail">${GLANCE().map((g) => `<article class="gl gl--${g.id}">
-  <span class="gl__art" aria-hidden="true"><img src="img/desktop/${g.art}.png" alt=""></span>
-  <div class="gl__well"><p class="gl__tag">${g.tag}</p>
-    <p class="gl__val"><b>${g.val}</b>${g.chip ? `<span class="gl__chip">${icon('check-circle', 14)}${g.chip}</span>` : ''}</p>
-    <p class="gl__sub">${g.sub}</p></div>
-  <p class="gl__ins">${g.ins}</p>
-  ${ui.button({ label: g.btn, variant: 'outline', size: 'sm', block: true, className: 'gl__btn', attrs: { 'data-act': g.act, 'data-id': g.to } })}
-</article>`).join('')}</div>`;
 // Needs your input. order: "Later" sends the top card to the back (S.needRot), a done card leaves.
 const needList = () => { const n = NEEDS(); const r = (S.needRot || 0) % Math.max(1, n.length); return [...n.slice(r), ...n.slice(0, r)]; };
 const needCard = ([ic, t, sub, b, act, id], later, variant = 'primary') => `<span class="dp-need__i">${icon(ic, 20)}</span><span class="dp-need__t"><b>${t}</b><small>${sub}</small></span>
-  <span class="dp-need__acts">${ui.button({ label: b, variant, size: 'sm', attrs: { 'data-act': act, 'data-id': id } })}${later ? ui.button({ label: 'Later', variant: 'outline', size: 'sm', attrs: { 'data-act': 'need-later' } }) : ''}</span>`;
+  <span class="dp-need__acts">${ui.button({ label: b, variant, size: 'sm', attrs: { 'data-act': act, 'data-id': id } })}${later ? ui.button({ label: 'Later', variant: 'ghost', size: 'sm', attrs: { 'data-act': 'need-later' } }) : ''}</span>`;
 const dpDeck = () => { const n = needList(); return `<div class="dp-deck" data-n="${Math.min(3, n.length)}">${n.map((x, i) => `<div class="dp-need dp-deck__c" data-pos="${Math.min(i, 3)}" ${i ? 'inert' : ''}>${needCard(x, n.length > 1)}</div>`).join('')}</div>`; };
-const dpNeedRow = () => `<div class="dp-needrow">${NEEDS().map((x) => `<div class="dp-need">${needCard(x, false, 'secondary')}</div>`).join('')}</div>`;
+const dpNeedRow = () => `<div class="dp-needrow">${NEEDS().map(([ic, t, sub, b, act, id]) => `<button type="button" class="dp-need dp-need--row" data-act="${act}" data-id="${id}" aria-label="${t}. ${sub}. ${b}"><span class="dp-need__i">${icon(ic, 18)}</span><span class="dp-need__t"><b>${t}</b><small>${sub}</small></span>${icon('alt-arrow-right', 16)}</button>`).join('')}</div>`;
 // First view: the outstanding figure counts up and the badge reveals, once per visit
 function dpDelight(root) {
   const r = root || app;
@@ -1535,11 +1505,10 @@ const dpFactors = () => `<ul class="dp-factors">
   <li><span>On-time payments</span><b>100%</b></li>
   <li><span>New enquiries (90 days)</span><b>${HEALTH.enquiries}</b></li>
   <li><span>Active accounts</span><b>${PORT.LOANS.length}</b></li></ul>`;
-const dpArt = () => '<img class="dp-art" src="img/desktop/debt-utilised.png" alt="">';
 const BMR_SRC = `On-time payments from your bank statements. Enquiries from your CIBIL report, ${HEALTH.report}.`;
 // What needs me: each item leaves once it's done; the first visit explains the data and that it's editable
 const NEEDS = () => [
-  !S.namedLoans && ['pen-2', `Name your ${PORT.LOANS.length} loans`, 'They’re numbered for now', 'Name loans', 'loan-edit', 'tl'],
+  !S.namedLoans && ['pen-2', 'Review your EMIs', 'Update the names and EMI amounts for accurate tracking', 'Review', 'loan-edit', 'tl'],
   !S.unplacedDone && ['question-circle', 'Is this a loan EMI?', `${inr(UNPLACED.amt)} on ${UNPLACED.on}, no loan reference`, 'Review', 'unplaced-open', ''],
   !S.emi && ['bell', 'Check your EMI dates', 'Get a reminder before each one', 'Check dates', 'emi-open', ''],
 ].filter(Boolean);
@@ -1860,16 +1829,15 @@ SCREENS.mine = () => {
   const P = PORT; const loading = S.ui === 'loading'; const needs = NEEDS().length; const src = 'From your bank statements, till 12 Dec 2026. You can edit any loan.';
   const sec = (id, title, body) => `<div class="section lov-sec" ${id ? `id="mine-${id}"` : ''}><div class="sub-key__head"><h2 class="section__title">${title}</h2></div><div class="ccard dp-card">${body}</div></div>`;
   const main = S.ui === 'error' ? errorBlock('your loans') : `
-      <div class="dp-mh">
-        ${dpBag()}
-        <p class="dp-hero__lbl">Total outstanding <button type="button" class="dp-i" aria-label="${src}" title="${src}">${icon('info-circle', 16)}</button></p>
-        <p class="dp-mh__fig">${loading ? sk('200px', 44) : rollFig(oweLakh())}</p>
-        <p class="dp-mh__sub">across ${P.LOANS.length} active loans</p>
-      </div>
-      ${dpGlance()}
-      ${needs ? `<div class="section lov-sec"><div class="sub-key__head"><h2 class="section__title">Needs your input <span class="dsk-count">${needs}</span></h2></div>${dpDeck()}</div>` : ''}
-      <div class="section lov-sec"><div class="ccard dp-card dp-card--bmr">${dpBmr()}</div></div>
-      <div class="lov-sec"><div class="section"><div class="sub-key__head"><h2 class="section__title">What shapes your BMR</h2></div></div>${dpGauges()}</div>
+      <div class="sub-hero dp-subhero"><p class="sub-hero__lbl">Total outstanding</p><p class="sub-hero__fig">${loading ? sk('200px', 36) : rollFig(oweLakh())}</p></div>
+      <div class="section"><div class="dp-two">
+        <div><span>Monthly EMIs</span><b>${loading ? sk('96px', 24) : inr(P.emiNow())}</b></div>
+        <div><span>Available credit limit</span><b>${loading ? sk('96px', 24) : inr(P.free)}</b></div>
+      </div></div>
+      <div class="dp-bmrsec"><h2 class="dp-bmrsec__t">What shapes your BMR</h2>
+        <div class="dp-bmrsec__hill"><button type="button" class="dp-bmrsec__b" data-act="bmr-open" aria-label="Your BMR is 2, excellent. Score breakdown">${bmrBadge('Excellent', '', S.bmrSeen ? '' : 'is-pending')}</button></div>
+        ${dpGauges()}</div>
+      ${needs ? `<div class="section lov-sec"><div class="sub-key__head"><h2 class="section__title">Needs action <span class="dsk-count dp-count">${needs}</span></h2></div>${dpDeck()}</div>` : ''}
       ${sec('emis', 'EMIs', dpEmis())}
       ${sec('lines', 'Credit lines', dpLines())}
       ${sec('', 'When your EMIs end', dpEnd())}
@@ -2412,5 +2380,5 @@ if (VIEW === 'desktop') desk = (await import(`./desktop.js${/[?&]h=full/.test(lo
   // My loans (14 Dec): the shared portfolio, the debt donut and its in-place pick
   PORT, BORROW, FREE, donut, debtText, mitraAsk, itile,
   // Debt profile v3 (15 Dec): one story for both views
-  dpFactors, bmrBadge, BMR_SRC, dpBmr, dpArt, dpDelight, dpStats, dpGauges, rollFig, oweLakh, dpBag, dpGlance, dpNeedRow, dpNeeds, NEEDS, dpEmis, dpLines, dpEnd, watchEmiEnd, ccUse, LOAN_NAME });
+  dpFactors, bmrBadge, BMR_SRC, HEALTH, dpDelight, dpGauges, rollFig, oweLakh, dpNeedRow, dpNeeds, NEEDS, dpEmis, dpLines, dpEnd, watchEmiEnd, ccUse, LOAN_NAME });
 if (location.hash.slice(1) && PRESETS[location.hash.slice(1)]) fromHash(); else render();
