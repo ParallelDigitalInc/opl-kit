@@ -55,7 +55,7 @@ const digits = (n) => Math.round(n).toLocaleString('en-IN');
 const clampAmt = (n) => Math.min(Math.max(n, AMT.min), amtMax());
 
 // Final offers (KFS). Each lender offers what was asked, up to its own cap after its credit check:
-// Citi at most ₹45 Lakh at 9.45%, SIDBI at most ₹40 Lakh at 8.90%, both for 36 months. Lenders take 10 to 20 minutes to reply (Nehal, 14 Dec); the prototype shortens the wait.
+// Citi at most ₹45 Lakh at 9.45%, SIDBI at most ₹40 Lakh at 8.90%, both for 36 months. Lenders take up to 10 minutes to reply (Nehal's proto, 15 Dec); the prototype shortens the wait.
 // At the default ask (₹50 Lakh) Citi's KFS is ₹45 Lakh, EMI ₹1,44,043, fee ₹67,500, net ₹44,32,500. price() fills the figures.
 const K = { id: 'citi', cap: 45e5, rate: 9.45, apr: 10.54, months: 36 };
 const KS = { id: 'sidbi', cap: 40e5, rate: 8.9, apr: 9.24, months: 36 };
@@ -74,7 +74,7 @@ const STAGES = [
   { label: 'Disbursal', done: 'Disbursed', icon: 'banknote-2', kind: 'progress' },
 ];
 const CITI = {
-  waiting: { at: 0, now: 'Waiting for Citi Bank’s offer', title: 'Citi Bank is preparing your offer', sub: 'Usually 10 to 20 minutes', tag: ['Sending', 'info'] },
+  waiting: { at: 0, now: 'Waiting for Citi Bank’s offer', title: 'Citi Bank is preparing your offer', sub: 'This may take up to 10 minutes', tag: ['Sending', 'info'] },
   kfs: { at: 1, now: 'Accept by 13 Dec', title: 'Your offer is ready', sub: 'Read the KFS and accept it by 13 Dec', tag: ['Accept by 13 Dec', 'warning'], cta: 'Review KFS' },
   verifying: { at: 2, now: 'In progress · about 5 to 7 working days', title: 'Citi Bank is verifying your application', sub: 'They may call you or visit your unit', tag: ['In verification', 'info'] },
   sanctioned: { at: 3, now: 'Sign on NeSL by 13 Dec', title: 'Citi Bank sanctioned your loan', sub: 'Sign the sanction letter to get the money', tag: ['Sign by 13 Dec', 'warning'], cta: 'Sign sanction letter' },
@@ -517,11 +517,12 @@ app.addEventListener('focusin', (e) => { // caret at the end, not select-all: th
 
 /* Sending lives on Track (Shreya, 11 Dec: "this step is supposed to directly take you to loan applications… it's
    basically the track loan applications page"). Submit lands on Track.
-   Waiting (Shreya, 15 Dec, from Nehal's call: lenders take 10 to 20 minutes, "we should tell people they can leave and come
-   back, we'll notify"): until the offers arrive there are no lender cards, only one card for the whole application. It shows
-   every stage (sent, then KFS, verification, sanction letter, disbursal), the live line and segmented bar on the current
-   one (the loader Shreya approved earlier: Glovo's voice, Superpower's bar), and a note that they can leave. Leave and the
-   offers still arrive: a toast with View, wherever you are. The prototype shortens the wait to a few seconds. */
+   Waiting (Shreya, 15 Dec, from Nehal's call: "we should tell people they can leave and come back, we'll notify"): until
+   the offers arrive there are no lender cards, only one card for the whole application. Its copy is Nehal's proto's
+   (Shreya: "match this copy for wait state"): "being processed", up to 10 minutes, you can leave, and four steps
+   (submitted, shared securely, lender assessment, final offer and KFS) that tick over as the lenders work; the current
+   step's node carries the spinner. Leave and the offers still arrive: a toast with View, wherever you are. The prototype
+   shortens the wait to a few seconds. */
 const SEND_STEPS = 4;
 const SEND_STEP_MS = 1500;
 const applied = () => (S.applyTo && S.applyTo.length ? S.applyTo : ['citi', 'sidbi']);
@@ -531,19 +532,33 @@ const sendLine = (id, i) => { if (id === 'all') { const ids = applied(); const n
   const n = L[id].name; return [`Creating your application`, `Sharing your details with ${n}`, `${n} is checking your profile`, `${n} is preparing your offer and KFS`][i]; };
 const sendSegs = (i) => Array.from({ length: SEND_STEPS }, (_, k) => `<i class="${k < i ? 'is-done' : k === i ? 'is-now' : ''}"></i>`).join('');
 const sending = () => S.citi === 'waiting' && S.sending < SEND_STEPS;
-const waitCard = () => { const ids = applied(); const many = ids.length > 1; const i = Math.min(S.sending, SEND_STEPS - 1);
-  const live = `<div class="send send--in" data-send="all"><p class="send__t">${sendLine('all', i)}</p><div class="send__bar" aria-hidden="true">${sendSegs(i)}</div></div>`;
-  return `<section class="ccard" role="status" aria-live="polite">
-    <div class="ccard__head"><h2 class="ccard__title">Waiting for your ${many ? 'offers' : 'offer'}</h2><p class="meta">${andList(ids)} usually ${many ? 'reply' : 'replies'} in 10 to 20 minutes</p></div>
-    ${timeline(1, '', ['Just now'], live)}
-    <div class="note">${itile('bell')}<span>You can leave this page. We’ll send you an SMS and email when your ${many ? 'offers arrive' : 'offer arrives'}.</span></div>
-  </section>`; };
+const waitSteps = (ids) => { const many = ids.length > 1; return [
+  ['plain', many ? 'Applications submitted' : 'Application submitted', `${ids.length} ${many ? 'applications' : 'application'} created with your consent`],
+  ['shield-check', 'Details shared securely', `Your business, GST and bank details are shared with the selected ${many ? 'lenders' : 'lender'}`],
+  ['user-check-rounded', 'Lender assessment', 'Each lender checks your application to prepare a final offer'],
+  ['document-text', 'Final offer and KFS', 'You can review and accept one KFS']]; };
+// Structure as Nehal's proto (Shreya: "also in terms of structure"): an icon, the title and what to expect centred, the
+// lenders as chips, then the steps. The steps read as status updates (Shreya: "it needs to look like status updates…
+// this is not how it is usually shown"; Public, Plum, Grab, Mercury, Revolut Business): one line joining the nodes, done
+// in success tint, the current one live (a ring turns round its node), pending muted. No row dividers.
+const waitCard = (i = S.sending) => { const ids = applied(); const many = ids.length > 1;
+  const rows = waitSteps(ids).map(([ic, t, sub], k) => { const st = k < i ? 'done' : k === i ? 'progress' : 'todo';
+    return `<div class="tl__row ${st === 'done' ? 'is-done' : st === 'todo' ? 'is-todo' : 'is-now'}"><span class="node node--${st}${st === 'progress' ? ' node--spin' : ''}">${icon(ic, 16)}</span><div class="tl__text"><p class="tl__t">${t}</p><p class="tl__s">${sub}</p></div></div>`; }).join('');
+  return `<div class="twait" data-wait role="status" aria-live="polite">
+    <span class="twait__icon" aria-hidden="true">${icon('plain', 28)}</span>
+    <h2 class="twait__title">Your ${many ? 'applications are' : 'application is'} being processed</h2>
+    <p class="twait__sub">This may take up to 10 minutes. You can leave this page. We’ll notify you by SMS and email once the ${many ? 'lenders respond' : 'lender responds'}.</p>
+    <div class="wchips">${ids.map((id) => `<span class="wchip">${logo(id, 'sm')}<span>${L[id].name} · ${L[id].type}</span></span>`).join('')}</div>
+    <div class="wsteps tl">${rows}</div>
+    ${ui.button({ label: 'Back to Overview', variant: 'secondary', size: 'md', block: true, attrs: { 'data-act': 'nav', 'data-to': 'loans' } })}
+  </div>`; };
 let awayTimer = 0; // the offers arrive even if you've left Track (mobile; desktop keeps its own cards)
 function arriveAway() { awayTimer = 0; if (!sending() || S.route === 'track') return;
   S.sending = SEND_STEPS; S.citi = 'kfs'; if (S.sidbi === 'waiting') S.sidbi = 'kfs'; toast(`${andList(applied())} sent ${applied().length > 1 ? 'their offers' : 'its offer'} and KFS`, 'lov-track'); }
 function stepSend() { // advance in place so segments fill; at the end both offers arrive together
   if (S.route !== 'track' || !sending() || S.ui !== 'default') return;
   S.sending++;
+  const card = app.querySelector('[data-wait]'); if (card) card.outerHTML = waitCard(); // the steps tick over in place
   if (S.sending >= SEND_STEPS) { app.querySelectorAll('.send__bar i').forEach((seg) => { seg.className = 'is-done'; }); later(() => { S.citi = 'kfs'; if (S.sidbi === 'waiting') S.sidbi = 'kfs'; toast(`${andList(applied())} sent ${applied().length > 1 ? 'their offers' : 'its offer'} and KFS`); }, 320); return; }
   const i = S.sending;
   app.querySelectorAll('[data-send]').forEach((el) => { el.querySelector('.send__t').textContent = sendLine(el.dataset.send, i); el.querySelector('.send__bar').innerHTML = sendSegs(i); });
@@ -612,7 +627,7 @@ SCREENS.citi = () => {
   if (S.ui === 'loading') return detailShell('citi', `<div class="section">${trackSkeleton()}</div>`);
   let content = '';
   if (S.citi === 'waiting') {
-    content = `<div class="section">${acc('What to expect', irows([['clock-circle', 'Citi Bank runs a credit check and sends its offer with the KFS, usually in 10 to 20 minutes.'], ['info-circle', 'You can accept the KFS of only one lender this month. Your other applications close when you do.']]))}
+    content = `<div class="section">${acc('What to expect', irows([['clock-circle', 'Citi Bank runs a credit check and sends its offer with the KFS, usually within 10 minutes.'], ['info-circle', 'You can accept the KFS of only one lender this month. Your other applications close when you do.']]))}
       ${acc('Loan application details', kv([['Application no.', 'LA-2026-12-2231'], ['Applied for', lakh(want('citi', S.asked))], ['Loan type', L.citi.type]]), false)}</div>`;
   } else if (S.citi === 'kfs') {
     content = `<div class="section"><h2 class="section__title">KFS summary</h2>
@@ -667,8 +682,8 @@ SCREENS.sidbi = () => {
   } else if (S.sidbi === 'closed') {
     body = `<section class="ccard"><div class="ccard__head"><h2 class="ccard__title">Application closed</h2><p class="meta">Closed on 11 Dec</p></div><div class="note">${itile('info-circle', 'neutral')}<span>You accepted Citi Bank’s KFS, so this application closed. You can apply to SIDBI again next month.</span></div></section>`;
   } else {
-    body = statusCard('SIDBI is preparing your offer', 'Usually 10 to 20 minutes', timeline(0, 'Waiting for SIDBI’s offer'))
-      + acc('What to expect', irows([['clock-circle', 'SIDBI runs a credit check and sends its offer with the KFS, usually in 10 to 20 minutes.'], ['info-circle', 'You can accept the KFS of only one lender this month. Your other applications close when you do.']]));
+    body = statusCard('SIDBI is preparing your offer', 'This may take up to 10 minutes', timeline(0, 'Waiting for SIDBI’s offer'))
+      + acc('What to expect', irows([['clock-circle', 'SIDBI runs a credit check and sends its offer with the KFS, usually within 10 minutes.'], ['info-circle', 'You can accept the KFS of only one lender this month. Your other applications close when you do.']]));
   }
   const details = acc('Loan application details', kv([['Application no.', 'LA-2026-12-2232'], ['Applied for', lakh(want('sidbi', S.asked))], ['Interest rate', 'Floating · 8.90% p.a.'], ['Loan type', L.sidbi.type]]), false);
   const rest = S.sidbi === 'closed' ? details : details + contact('sidbi.example') + whatsapp() + withdrawBtn('sidbi');
@@ -728,7 +743,7 @@ SHEETS.proceed = () => {
   const capped = ids.some((id) => S.amount > L[id].upto);
   const title = n > 1 ? `Apply to ${n} lenders for ${capped ? 'up to ' : ''}${lakh(S.amount)}?` : `Apply to ${one.name} for ${lakh(want(ids[0]))}?`;
   const rows = lenderRows(S.amount); // the same rows as the amount step
-  const notes = [`${n > 1 ? 'Each lender runs a credit check and sends its' : `${one.name} runs a credit check and sends its`} offer with the KFS, usually in 10 to 20 minutes.`,
+  const notes = [`${n > 1 ? 'Each lender runs a credit check and sends its' : `${one.name} runs a credit check and sends its`} offer with the KFS, usually within 10 minutes.`,
     ...(n > 1 ? ['You can accept the KFS of only one lender this month. Your other applications close when you do.'] : [])];
   return `<div class="sheet__sky" aria-hidden="true"></div>
     <div class="sheet__grab sheet__grab--sky"></div>
@@ -1853,8 +1868,8 @@ SHEETS.cmr = () => { const r = CMR.rank;
 // Track, but the card and its one button open Track with every application; no stage CTA, no second link.
 function appsCard() {
   if (sending()) { const ids = applied(); const many = ids.length > 1; // one summary until the offers arrive, as on Track
-    return `<article class="ccard" data-act="lov-track" role="button" tabindex="0" aria-label="Waiting for your ${many ? 'offers' : 'offer'}. Track loans">
-      <div class="ccard__head"><h2 class="ccard__title">Waiting for your ${many ? 'offers' : 'offer'}</h2><p class="meta">${andList(ids)} usually ${many ? 'reply' : 'replies'} in 10 to 20 minutes</p></div>
+    return `<article class="ccard" data-act="lov-track" role="button" tabindex="0" aria-label="Your ${many ? 'applications are' : 'application is'} being processed. Track loans">
+      <div class="ccard__head"><h2 class="ccard__title">Your ${many ? 'applications are' : 'application is'} being processed</h2><p class="meta">This may take up to 10 minutes</p></div>
       ${ui.button({ label: 'Track loans', variant: 'secondary', size: 'md', block: true, iconRight: 'alt-arrow-right', attrs: { 'data-act': 'lov-track' } })}</article>`; }
   const lead = S.citi !== 'closed' ? 'citi' : 'sidbi'; const n = 2;
   let html = lead === 'citi' ? citiCard() : sidbiCard();
