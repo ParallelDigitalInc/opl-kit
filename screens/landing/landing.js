@@ -4,6 +4,7 @@
 import { icon } from '../../js/icons.js';
 import { CARDS, TODOS, todoCard, sentHTML } from './cards.js';
 import { paintSky } from './sky.js';
+import { mountRank } from './bmr.js';
 
 const reduce = matchMedia('(prefers-reduced-motion: reduce)').matches;
 const $ = (s, r = document) => r.querySelector(s);
@@ -26,6 +27,7 @@ if (win) new ResizeObserver(([e]) => win.style.setProperty('--dz', (e.contentRec
 
 // ---------- Clouds: drawn in code (sky.js) ----------
 paintSky();
+document.querySelectorAll("[data-rank]").forEach(mountRank);
 
 // ---------- Hero headline: word-by-word rise ----------
 $$('[data-words]').forEach((h) => {
@@ -94,6 +96,9 @@ const arrive = new IntersectionObserver((entries) => entries.forEach((e) => {
   const pc = e.target; pc.classList.add('is-live'); arrive.unobserve(pc);
   const fig = $('.hslide__fig', pc); if (fig) countUp(fig, 50e5, (n) => lakhOf(Math.round(n / 1e5) * 1e5));
   const cr = $('.figure i', pc); if (cr) countUp(cr, 12, (n) => String(Math.round(n)));
+  // hero window: the rank counts down to 2 as the badge fills with colour (the BMR moment, in short)
+  const rank = $('.dh-bmr__badge .num b', pc);
+  if (rank && !reduce) { let n = 10; rank.textContent = n; const t = setInterval(() => { rank.textContent = --n; if (n <= 2) clearInterval(t); }, 110); }
 }), { threshold: 0.4 });
 $$('.pc').forEach((pc) => arrive.observe(pc));
 

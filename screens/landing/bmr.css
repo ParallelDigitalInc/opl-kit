@@ -1,0 +1,110 @@
+/* BMR moment (Proposed): the rank gauge that bends into the BMR badge. Drawn at 400px, scaled with --rk-z.
+   Colours: the product's rank scale (BMR intro) and the badge rim; page-local until the DS has rank tokens. */
+.rk {
+  --rk-ex: #69D4DC;     /* lint-ignore */
+  --rk-mod: #FAD978;    /* lint-ignore */
+  --rk-work: #F7C9B5;   /* lint-ignore */
+  --rk-rim: #47CBBB;    /* lint-ignore */
+  --rk-ease: cubic-bezier(.16, 1, .3, 1);
+  --rk-spring: cubic-bezier(.34, 1.56, .64, 1);
+  --rk-c: var(--rk-work);
+  position: relative; z-index: 1; width: 400px; height: 400px; zoom: var(--rk-z, 1);
+  transition: transform 600ms var(--rk-ease);
+}
+.rk[data-band="mod"] { --rk-c: var(--rk-mod); }
+.rk[data-band="ex"] { --rk-c: var(--rk-ex); }
+.rk p { margin: 0; }
+
+/* gauge */
+.rk__svg { position: absolute; inset: 0; width: 400px; height: 400px; overflow: visible; }
+.rk__track, .rk__fill, .rk__knob, .rk__end, .rk__band { transition: opacity 300ms var(--rk-ease); }
+.rk__track path, .rk__fill path { fill: none; stroke-width: 20; }
+.rk__track path { stroke: color-mix(in srgb, var(--colorScheme-surface) 62%, transparent); }
+.rk__fill path { opacity: 0; transition: opacity 160ms linear; }
+.rk__fill path.is-on { opacity: 1; }
+.rk__fill .is-ex { stroke: var(--rk-ex); }
+.rk__fill .is-mod { stroke: var(--rk-mod); }
+.rk__fill .is-work { stroke: var(--rk-work); }
+.rk__knob circle { fill: var(--colorScheme-surface); stroke: var(--rk-c); stroke-width: 4; transition: stroke 200ms linear; }
+.rk__knob path { fill: none; stroke: var(--colorScheme-outline); stroke-width: 1.5; stroke-linecap: round; }
+.rk__knob { filter: drop-shadow(0 2px 3px rgb(16 37 64 / .22)); } /* lint-ignore */
+.rk__end { position: absolute; top: 318px; width: 40px; translate: -50% 0; text-align: center; font: var(--textTheme-labelMedium); font-weight: 500; color: var(--colorScheme-onSurfaceVariant); }
+.rk__end--best { left: 85px; }
+.rk__end--work { left: 315px; }
+
+/* number: big in the gauge, smaller and white on the badge */
+.rk__float { position: absolute; inset: 0; }
+.rk__num { position: absolute; left: 0; right: 0; top: 168px; height: 48px; display: flex; justify-content: center; overflow: visible;
+  font: var(--textTheme-displayLarge); font-weight: 300; color: var(--colorScheme-onSurface); transform: scale(2.3);
+  transition: transform 900ms var(--rk-ease), color 500ms var(--rk-ease); }
+.rk__num span { display: block; font-variant-numeric: tabular-nums; }
+.rk__num span.is-tick { animation: rk-tick 340ms var(--rk-spring); }
+.rk__band { position: absolute; left: 50%; top: 254px; translate: -50% 0; display: inline-flex; align-items: center; gap: var(--spacing-s6); white-space: nowrap;
+  font: var(--textTheme-labelLarge); font-weight: 500; color: var(--colorScheme-onSurfaceVariant); }
+.rk__band i { width: 10px; height: 10px; border-radius: var(--radius-full); background: var(--rk-c); transition: background 200ms linear; }
+
+/* data chips float up as each source is read */
+.rk__chips { position: absolute; left: 0; right: 0; top: 302px; display: grid; place-items: center; pointer-events: none; }
+.rk__chip { grid-area: 1 / 1; display: inline-flex; align-items: center; gap: var(--spacing-s6); padding: var(--spacing-s6) var(--spacing-s12) var(--spacing-s6) var(--spacing-s8); border-radius: var(--radius-full);
+  background: var(--colorScheme-surface); box-shadow: var(--stroke-card), var(--elevation-level2); font: var(--textTheme-labelMedium); font-weight: 500; color: var(--colorScheme-onSurface); white-space: nowrap;
+  animation: rk-chip 1150ms var(--rk-ease) forwards; }
+.rk__chip.is-out { animation: rk-chip-out 260ms var(--rk-ease) forwards; }
+.rk__chip svg { color: var(--appColors-success); }
+
+/* fold: the gauge steps back, one rim stroke bends into the hexagon */
+.rk__morph { fill: none; stroke: var(--rk-rim); stroke-linecap: round; stroke-linejoin: round; opacity: 0; transition: opacity 260ms var(--rk-ease); }
+.rk.is-fold .rk__track, .rk.is-fold .rk__fill, .rk.is-fold .rk__knob, .rk.is-fold .rk__end, .rk.is-fold .rk__band { opacity: 0; }
+.rk.is-fold .rk__morph { opacity: 1; }
+
+/* badge: faded mono, then colour, then a shine; sparkles and the ribbon last */
+.rk__badge { position: absolute; left: 72px; top: 57px; width: 257px; height: 286px; opacity: 0; pointer-events: none; }
+.rk__shine { position: absolute; left: 72px; top: 57px; width: 257px; height: 286px; opacity: 0;
+  -webkit-mask: url("img/ui/d_badge.png") center / contain no-repeat; mask: url("img/ui/d_badge.png") center / contain no-repeat;
+  background: linear-gradient(115deg, transparent 35%, color-mix(in srgb, var(--colorScheme-surface) 60%, transparent) 48%, transparent 60%) no-repeat; background-size: 250% 100%; background-position: 150% 0; }
+.rk.is-badge .rk__morph { opacity: 0; transition-delay: 450ms; transition-duration: 500ms; }
+.rk.is-badge .rk__badge { animation: rk-fill 1100ms var(--rk-ease) both; }
+.rk.is-badge .rk__shine { opacity: 1; animation: rk-shine 5200ms var(--rk-ease) 700ms infinite; }
+.rk.is-badge .rk__num { transform: translateY(-34px) scale(1.6); color: var(--colorScheme-onPrimary); transition-delay: 150ms; }
+.rk.is-badge .rk__float { animation: rk-float 4.8s ease-in-out 1.6s infinite; }
+
+.rk__spark { position: absolute; width: 18px; height: 18px; fill: var(--colorScheme-surface); opacity: 0; transform: scale(0); }
+.rk__spark--0 { left: 70px; top: 92px; }
+.rk__spark--1 { left: 318px; top: 118px; width: 14px; height: 14px; fill: var(--rk-rim); }
+.rk__spark--2 { left: 306px; top: 268px; width: 22px; height: 22px; }
+.rk__spark--3 { left: 86px; top: 262px; width: 12px; height: 12px; fill: var(--rk-rim); }
+.rk__spark--4 { left: 196px; top: 30px; width: 12px; height: 12px; }
+.rk.is-badge .rk__spark { animation: rk-twinkle 5200ms var(--rk-ease) infinite; }
+.rk.is-badge .rk__spark--0 { animation-delay: 650ms; }
+.rk.is-badge .rk__spark--1 { animation-delay: 800ms; }
+.rk.is-badge .rk__spark--2 { animation-delay: 950ms; }
+.rk.is-badge .rk__spark--3 { animation-delay: 1100ms; }
+.rk.is-badge .rk__spark--4 { animation-delay: 1250ms; }
+
+.rk__pill { position: absolute; left: 50%; top: 330px; translate: -50% 0; display: inline-flex; align-items: center; gap: var(--spacing-s6); padding: var(--spacing-s6) var(--spacing-s16) var(--spacing-s6) var(--spacing-s12);
+  border-radius: var(--radius-full); background: var(--appColors-successContainer); color: var(--appColors-success); box-shadow: var(--elevation-level1);
+  font: var(--textTheme-labelLarge); font-weight: 500; white-space: nowrap; opacity: 0; }
+.rk.is-badge .rk__pill { animation: rk-pop 620ms var(--rk-spring) 900ms both; }
+
+@keyframes rk-tick { from { transform: translateY(30%); opacity: .25; } 60% { transform: translateY(-5%); opacity: 1; } }
+@keyframes rk-chip { 0% { opacity: 0; transform: translateY(14px) scale(.9); } 22% { opacity: 1; transform: none; } 70% { opacity: 1; } 100% { opacity: 0; transform: translateY(-22px); } }
+@keyframes rk-chip-out { to { opacity: 0; transform: translateY(-22px) scale(.96); } }
+@keyframes rk-fill { 0% { opacity: 0; transform: scale(.96); filter: grayscale(1) brightness(1.3); } 30% { opacity: .85; filter: grayscale(1) brightness(1.3); } 100% { opacity: 1; transform: none; filter: none; } }
+@keyframes rk-shine { 0% { background-position: 150% 0; } 18%, 100% { background-position: -50% 0; } }
+@keyframes rk-float { 50% { transform: translateY(-6px); } }
+@keyframes rk-twinkle { 0% { opacity: 0; transform: scale(0) rotate(-45deg); } 6% { opacity: 1; transform: scale(1) rotate(0deg); } 15%, 100% { opacity: 0; transform: scale(0) rotate(20deg); } }
+@keyframes rk-pop { from { opacity: 0; transform: translateY(8px) scale(.7); } to { opacity: 1; transform: none; } }
+
+/* on the BMR stage the moment sits above the cloud floor */
+.lp-bmr__stage .rk { z-index: 3; margin-top: calc(var(--spacing-s40) * -1); }
+@media (min-width: 1081px) { .lp-bmr__stage .rk { --rk-z: 1.12; } }
+
+/* the AI Mitra answer sits under the badge */
+.lp-bmr__stage.has-pop .rk { transform: translateY(-70px) scale(.84); }
+
+@media (max-width: 720px) { .rk { --rk-z: .8; } .lp-bmr__stage.has-pop .rk { transform: translateY(-80px) scale(.78); } }
+
+@media (prefers-reduced-motion: reduce) {
+  .rk, .rk *, .rk *::before { transition: none !important; animation: none !important; }
+  .rk.is-badge .rk__badge, .rk.is-badge .rk__pill { opacity: 1; }
+  .rk.is-badge .rk__shine { opacity: 0; }
+}

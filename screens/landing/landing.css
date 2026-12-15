@@ -283,9 +283,6 @@ img[data-cloud]:not(.is-drawn) { opacity: 0; }
 .lp-ben:hover .lp-ben__shot { transform: translateY(-6px); }
 .fan__live { padding: 0; width: 220px; height: auto; inset: auto; top: 0; left: 0; background: none; box-shadow: none; --pc-z: 0.786; }
 
-/* BMR: the product's explainer, then the reveal lands on the dashboard */
-.lp-phone--reveal .reveal__b { position: absolute; inset: 0; opacity: 0; transform: scale(1.04); transition: opacity 900ms var(--lp-ease-out) 1600ms, transform 1200ms var(--lp-ease-out) 1600ms; }
-.is-in .lp-phone--reveal .reveal__b { opacity: 1; transform: none; }
 
 /* dashboard: the real home scrolls to what each line promises */
 .lp-phone--scroll .lp-phone__screen img { position: absolute; top: 0; left: 0; transform: translateY(var(--y, 0px)); transition: transform 1400ms var(--lp-ease-out); }
@@ -428,7 +425,7 @@ img[data-cloud]:not(.is-drawn) { opacity: 0; }
 @media (prefers-reduced-motion: reduce) {
   .lp-frag { animation: none !important; }
   .p47__cloud { display: none; }
-  .lp-pop-in, .browser, .lp-phone--reveal .reveal__b { opacity: 1; transform: none; }
+  .lp-pop-in, .browser { opacity: 1; transform: none; }
 }
 
 /* ---------- Tablet ---------- */
