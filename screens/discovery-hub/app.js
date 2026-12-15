@@ -390,7 +390,7 @@ SCREENS.mybiz = () => {
     : MYCAT.map(([n, s, im], i) => `${i ? '<hr class="dh-div">' : ''}<div class="dh-mbrow ${im == null ? 'is-nophoto' : ''}" style="--i:${i}"><span class="dh-mbrow__img">${im == null ? icon('gallery-remove', 20) : `<img src="${P(im)}" alt="">`}</span><span class="dh-mbrow__t"><b>${n}</b><span>${im == null ? icon('danger-triangle', 14) : ''}${s}</span></span>${ui.toggle({ checked: !S.mbHidden.has(i), attrs: { 'data-act': 'mb-toggle', 'data-i': i, 'aria-label': `Show ${n} on your listing` } })}${ibtn('menu-dots-bold', 'More', 'noop', { size: 36, v: 'ghost' })}</div>`).join('')}</div>`;
   return `<section class="screen dh-mybiz ${grid ? 'is-grid' : ''}">
     ${sky('mybiz')}${status()}
-    ${hubHeader(`<div class="dh-hubhdr__acts dh-hubhdr__acts--10">${hbtn('bell', 'Notifications', 'noop')}${hbtn('headphones-round', 'Help', 'noop')}<span class="dh-me"><img src="${P(48)}" alt=""></span></div>`)}
+    ${appBar('My Business Profile', `<div class="dh-appbar__acts">${ibtn('chat-round-dots', 'Messages', 'to-messages')}${ibtn('menu-dots-bold', 'More', 'mb-more')}</div>`)}
     <div class="body on-sky">
       <div class="dh-mbcontent">
         <div class="dh-mbhead">
@@ -635,6 +635,8 @@ SHEETS.product = () => { const p = SILK[S.product] || SILK[1]; return `<div clas
 // 27 · Contact info
 SHEETS.chatMore = () => { const p = PEOPLE[S.chat] || PEOPLE.aarav; return `<div class="dh-grab dh-grab--menu"><i></i></div><div class="dh-mhead">${p.logo != null ? `<img src="${P(p.logo)}" alt="">` : `<span class="dh-mhead__ph"><b>${initialsOf(p)}</b></span>`}<span><b>${esc(p.name)}</b><span class="dh-mhead__ok">${icon('user-check-rounded', 14)}Connected</span></span></div>
     ${menuItem('document-text', 'Ask for quotation', 'cm-quote')}${menuItem('user-rounded', 'View profile', 'cm-profile')}${menuItem('magnifer', 'Search in chat', 'cm-search', { cls: 'is-subtle' })}${menuItem('bell', S.muted ? 'Unmute notifications' : 'Mute notifications', 'cm-mute', { cls: 'is-subtle' })}<hr class="dh-div dh-div--menu">${menuItem('trash-bin-minimalistic', 'Delete chat', 'cm-delete', { danger: true })}${menuItem('forbidden-circle', 'Block business', 'cm-block', { danger: true })}${menuItem('danger-triangle', 'Report abuse', 'cm-report', { danger: true })}`; };
+SHEETS.mbMore = () => `<div class="dh-grab dh-grab--menu"><i></i></div><div class="dh-mhead"><img src="${P(ME.logo)}" alt=""><span><b>${esc(ME.name)}</b><span class="dh-mhead__ok">${icon('check-circle', 14)}Live on OPL</span></span></div>
+    ${menuItem('eye', 'View as buyers see it', 'mb-view')}${menuItem('share', 'Share profile', 'menu-share')}${menuItem('pen', 'Edit profile', 'mb-edit')}${menuItem('shield-keyhole-minimalistic', 'Privacy & visibility', 'mb-privacy')}${menuItem('bell', 'Notification settings', 'mb-soon', { cls: 'is-subtle' })}${menuItem('headphones-round', 'Help & support', 'mb-soon', { cls: 'is-subtle' })}<hr class="dh-div dh-div--menu">${menuItem('eye-closed', 'Pause my listing', 'mb-pause', { danger: true })}`;
 SHEETS.contact = () => { const b = B[S.chat] || B.aarav; return `${grab()}<div class="dh-snip">
     <div class="dh-snip__cover"><img src="${P(b.covers[0])}" alt=""><img src="${P(b.covers[1])}" alt=""><img src="${P(b.covers[2])}" alt=""></div>
     <div class="dh-snip__body"><div class="dh-snip__id"><div class="dh-snip__top">${avatarRank(b, 48).replace('dh-ar ', 'dh-ar dh-ar--inline ')}${bmr(b.tier)}</div><div class="dh-snip__name"><b>${esc(b.name)}</b><span>${esc(b.loc)}</span></div></div>
@@ -809,6 +811,11 @@ const ACT = {
   'enq-view': () => { S.chat = 'aarav'; go('messages'); },
   'chat-with': (el, e) => { e?.stopPropagation(); const id = el.dataset.id; if (!PEOPLE[id] && B[id]) PEOPLE[id] = { name: B[id].name, logo: B[id].logo }; S.chat = id; S.typing = false; go('chat'); },
   'chat-more': () => openSheet('chatMore'),
+  'mb-more': () => openSheet('mbMore'),
+  'mb-view': () => { S.profile = 'sundar'; closeSheet(() => go('profile')); },
+  'mb-edit': () => closeSheet(() => go('edit')), 'mb-privacy': () => closeSheet(() => go('privacy')),
+  'mb-soon': () => closeSheet(() => toastFor('Coming soon')),
+  'mb-pause': () => closeSheet(() => toastFor('Listing paused. Buyers won’t find you until you resume')),
   'cm-quote': () => { S.quote = { product: null, qty: '', rate: '', gst: '', pick: false }; S.revising = false; swapSheet('quote'); },
   'cm-profile': () => closeSheet(() => { S.profile = B[S.chat] ? S.chat : 'aarav'; go('profile'); }),
   'cm-search': () => closeSheet(() => toastFor('Search in chat is coming soon')),
@@ -930,7 +937,7 @@ const PRESETS = {
   'quote-ready': () => ({ route: 'chat', sheet: 'quote', quote: { product: 0, qty: '1000', rate: '40', gst: '5%', pick: false } }),
   'quote-sent': () => ({ route: 'chat', sent: true }),
   network: () => ({ route: 'network' }), requests: () => ({ route: 'requests' }), messages: () => ({ route: 'messages' }), chat: () => ({ route: 'chat' }), 'chat-more': () => ({ route: 'chat', sheet: 'chatMore' }), contact: () => ({ route: 'chat', sheet: 'contact' }),
-  mybiz: () => ({ route: 'mybiz' }), 'mybiz-grid': () => ({ route: 'mybiz', mbView: 'grid' }), edit: () => ({ route: 'edit' }), privacy: () => ({ route: 'privacy' }),
+  mybiz: () => ({ route: 'mybiz' }), 'mybiz-grid': () => ({ route: 'mybiz', mbView: 'grid' }), 'mybiz-more': () => ({ route: 'mybiz', sheet: 'mbMore' }), edit: () => ({ route: 'edit' }), privacy: () => ({ route: 'privacy' }),
 };
 function fromHash() {
   const id = location.hash.slice(1) || 'home'; const p = PRESETS[id]; if (!p) return;
@@ -952,7 +959,7 @@ function currentJump() {
   if (r === 'ob-buy') return S.ob.buyQ ? 'ob-buy-search' : 'ob-buy';
   if (r === 'profile') { if (B[S.profile]?.kind === 'service') return sh === 'more' ? 'service-more' : 'service'; if (sh === 'enquiry') return S.enq.pick ? 'enquiry-pick' : S.enq.product != null && +S.enq.qty >= 500 ? 'enquiry-ready' : 'enquiry'; if (sh === 'product') return 'product-sheet'; if (S.conn.has(S.profile)) return 'connected'; return S.profile === 'ambica' ? 'profile-private' : S.profile === 'navrang' ? 'profile-nocat' : 'profile'; }
   if (r === 'chat') { if (sh === 'contact') return 'contact'; if (sh === 'chatMore') return 'chat-more'; if (sh === 'quote') { const p = S.quote.product; const q = +S.quote.qty; return S.quote.pick ? 'quote-pick' : p != null && q && q < MINE[p].moq ? 'quote-error' : p != null && q >= MINE[p].moq && +S.quote.rate ? 'quote-ready' : 'quote'; } return (S.msgs.aarav || []).some((m) => m.q) ? 'quote-sent' : 'chat'; }
-  if (r === 'mybiz') return S.mbView === 'grid' ? 'mybiz-grid' : 'mybiz';
+  if (r === 'mybiz') return sh === 'mbMore' ? 'mybiz-more' : S.mbView === 'grid' ? 'mybiz-grid' : 'mybiz';
   return r;
 }
 function markJump(cur) { document.querySelectorAll('[data-jump]').forEach((a) => { if (a.dataset.jump === cur) a.setAttribute('aria-current', 'step'); else a.removeAttribute('aria-current'); }); document.querySelector('.pres')?.sync?.(); }
