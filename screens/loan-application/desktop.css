@@ -906,3 +906,33 @@ html:not([data-view="desktop"]) [data-deskonly] { display: none; }
 .dsk-dp-hero .dp-split span:not(.dp-dot) { display: block; }
 .dsk-dp-hero .dp-dot { display: none; }
 .dsk-dp-hero .dp-art { top: var(--spacing-s32); width: 140px; }
+/* CRED-referenced top (15 Dec) */
+.dsk-dp-chero { justify-content: center; }
+.dsk-dp-chero .dp-chero { padding: var(--spacing-s32) var(--spacing-s32) var(--spacing-s24); }
+.dsk-dp-chero .dp-stats { max-width: 480px; align-self: center; width: 100%; }
+.dsk-dp-gsec { display: flex; flex-direction: column; gap: var(--spacing-s12); }
+.dsk-dp-gsec .dp-gauges { gap: var(--spacing-s16); }
+.dsk-dp-gsec .dp-gauge { padding-top: var(--spacing-s20); }
+.dsk-dp-gsec .dp-gauge__v { font: var(--textTheme-titleLarge); font-weight: 300; }
+
+/* ======== My loans, desktop experience (15 Dec): a band you scan, glance cards in a row, hover and pointer ======== */
+.dsk-dp-top { display: grid; grid-template-columns: minmax(0, 1.45fr) minmax(0, 1fr); gap: var(--spacing-s24); }
+.dsk-dp-band { flex-direction: row; align-items: center; justify-content: space-between; gap: var(--spacing-s24); min-height: 176px; padding: var(--spacing-s24) var(--spacing-s32); }
+.dsk-dp-band__txt { position: relative; display: flex; flex-direction: column; gap: var(--spacing-s4); min-width: 0; }
+.dsk-dp-band .dp-hero__lbl { font: var(--textTheme-bodyLarge); font-weight: 500; color: var(--colorScheme-onSurface); }
+.dsk-dp-band__fig { font: var(--textTheme-displayLarge); font-weight: 300; letter-spacing: -0.01em; color: var(--colorScheme-onSurface); font-variant-numeric: tabular-nums; white-space: nowrap; }
+.dsk-dp-band__sub { font: var(--textTheme-bodyMedium); font-weight: 400; color: var(--on-sky-2); }
+.dsk-dp-band .dp-bag { position: relative; width: 156px; translate: calc(var(--mx, 0) * -16px) calc(var(--my, 0) * -10px); transition: translate 240ms var(--motion-ease); }
+.dsk-dp-bmr2 { flex-direction: row; align-items: center; gap: var(--spacing-s20); padding: var(--spacing-s20) var(--spacing-s24); }
+.dsk-dp-bmr2 .bmr { flex: none; zoom: .85; }
+.dsk-dp-bmr2__txt { display: flex; flex-direction: column; align-items: flex-start; gap: var(--spacing-s10); min-width: 0; }
+.dsk-dp-bmr2__tip { display: flex; align-items: flex-start; gap: var(--spacing-s8); font: var(--textTheme-bodyMedium); font-weight: 400; color: var(--colorScheme-onSurfaceVariant); }
+.dsk-dp-bmr2__tip .icon { flex: none; margin-top: var(--spacing-s2); color: var(--bmr-on-pill); }
+.dsk-mine .gl-rail { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: var(--spacing-s24); overflow: visible; margin: 0; padding: 0; }
+.dsk-mine .gl { flex: none; transition: box-shadow var(--motion-fast) var(--motion-ease); }
+.dsk-mine .gl:hover { box-shadow: var(--stroke-card), var(--elevation-level2); }
+.dsk-mine .gl:hover .gl__art { translate: 0 -4px; rotate: -4deg; }
+.dp-needrow { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: var(--spacing-s16); }
+.dp-needrow .dp-need__acts .btn--primary { flex: none; }
+.dsk-dp-gsec .dp-gauge { padding-top: var(--spacing-s24); }
+@media (prefers-reduced-motion: reduce) { .dsk-dp-band .dp-bag, .gl__art { transition: none; } }

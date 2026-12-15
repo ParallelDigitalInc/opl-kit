@@ -303,27 +303,36 @@ D.loans = () => page('loans', ctx.S.ui === 'error'
 // Debt profile v3 (Shreya, 15 Dec): the story in order, on the blocks mobile uses (app.js dpHealth, dpNeeds, dpEmis,
 // dpLines, dpEnd), so both views tell it the same way. Where I stand → how lenders see me → what needs me → EMIs →
 // credit lines → when it ends. The hero carries the split as one line (no chart) and the source behind the ⓘ.
+// Desktop is its own experience (Shreya, 15 Dec: "It can't simply be responsive"): a wide band you scan left to
+// right. The total reads large at the left with the money bag floating at the right (it follows the pointer a little),
+// the BMR sits beside it, and the three figures are the dashboard's glance cards in one row.
 const mineHero = () => { const P = ctx.PORT; const src = 'From your bank statements, till 12 Dec 2026. You can edit any loan.';
-  return `<section class="dsk-hero dsk-dp-hero" aria-labelledby="dsk-owe-t">
+  return `<section class="dsk-hero dsk-dp-band" aria-labelledby="dsk-owe-t">
     <div class="dsk-hero__sky" aria-hidden="true"><div class="dsk-hero__drift" style="${drift(100, 0)}"><i class="dsk-hero__cloud dsk-hero__cloud--a"></i><i class="dsk-hero__cloud dsk-hero__cloud--b"></i><i class="dsk-hero__cloud dsk-hero__cloud--a2"></i><i class="dsk-hero__cloud dsk-hero__cloud--b2"></i></div></div>
-    <div class="dsk-hero__head"><p class="dsk-hero__lbl dp-hero__lbl" id="dsk-owe-t">Total outstanding <button type="button" class="dp-i" aria-label="${src}" title="${src}">${ic('info-circle', 16)}</button></p><p class="dsk-hero__fig dp-fig"><span data-owe="${P.owed}">${loading() ? ctx.sk('200px', 36) : P.lakhL(P.owed)}</span></p><p class="dp-split">${P.split()}</p></div>
-    ${ctx.dpArt()}
-    <div class="dsk-hero__glass"><div class="dp-facts dsk-dp-facts">
-      <div><span>Monthly EMI</span><b>${ctx.inr(P.emiNow())}</b></div>
-      <div class="is-ok"><span>Overdue</span><b>₹0</b><small>${ic('check-circle', 14)}All paid</small></div>
-      <div><span>Available credit</span><b>${P.lakhL(P.free)}</b></div>
-    </div></div>
+    <div class="dsk-dp-band__txt">
+      <p class="dp-hero__lbl" id="dsk-owe-t">Total outstanding <button type="button" class="dp-i" aria-label="${src}" title="${src}">${ic('info-circle', 16)}</button></p>
+      <p class="dsk-dp-band__fig">${loading() ? ctx.sk('240px', 48) : ctx.rollFig(ctx.oweLakh())}</p>
+      <p class="dsk-dp-band__sub">across ${P.LOANS.length} active loans</p>
+    </div>
+    ${ctx.dpBag()}
   </section>`; };
 const dpCard = (id, title, body, extra = '') => `<section class="dsk-card dsk-dp" aria-labelledby="dsk-dp-${id}"><div class="dsk-dp__head"><h2 class="dsk-dp__t" id="dsk-dp-${id}">${title}</h2>${extra}</div>${body}</section>`;
 // BMR beside Total outstanding (Shreya, 15 Dec: "Need BMR and Total outstanding as columns"). Refs, desktop: Xero and
 // HoneyBook's top-row tiles (one figure, terse sub-figures, no prose), One's factor rows for what moves a score.
-const mineBmr = () => `<section class="dsk-card dsk-dp-bmr" aria-label="Your BMR">${ctx.dpBmr()}</section>`;
+const mineBmr = () => `<section class="dsk-card dsk-dp-bmr2" aria-label="Your BMR">
+    ${ctx.bmrBadge('Excellent', '', ctx.S.bmrSeen ? '' : 'is-pending')}
+    <div class="dsk-dp-bmr2__txt"><p class="dp-bmr__h">Great rank, Ratan Fabrics!</p>
+      <p class="dsk-dp-bmr2__tip">${ic('wallet-money', 16)}To maintain it, pay every EMI on time</p>
+      ${ctx.ui.button({ label: 'Score breakdown', variant: 'secondary', size: 'sm', iconRight: 'alt-arrow-right', attrs: { 'data-act': 'bmr-open' } })}</div>
+  </section>`;
 D.mine = () => { const needs = ctx.NEEDS().length;
   return page('mine', ctx.S.ui === 'error'
   ? `<div class="state dsk-state"><span class="state__icon state__icon--err">${ic('danger-circle', 28)}</span><h2>Couldn’t load your loans</h2><p>Check your connection and try again.</p>${ctx.ui.button({ label: 'Try again', variant: 'secondary', attrs: { 'data-act': 'retry' } })}</div>`
   : `<div class="dsk-mine">
-      <div class="dsk-row">${mineHero()}${mineBmr()}</div>
-      ${needs ? dpCard('needs', `Needs your input <span class="dsk-count dsk-sec__count">${needs}</span>`, ctx.dpNeeds()) : ''}
+      <div class="dsk-dp-top">${mineHero()}${mineBmr()}</div>
+      ${ctx.dpGlance()}
+      ${needs ? `<section class="dsk-dp-gsec" aria-labelledby="dsk-need-t"><h2 class="dsk-dp__t" id="dsk-need-t">Needs your input <span class="dsk-count dsk-sec__count">${needs}</span></h2>${ctx.dpNeedRow()}</section>` : ''}
+      <section class="dsk-dp-gsec" aria-labelledby="dsk-gauge-t"><h2 class="dsk-dp__t" id="dsk-gauge-t">What shapes your BMR</h2>${ctx.dpGauges()}</section>
       <div class="dsk-grid2">${dpCard('emis', 'EMIs', ctx.dpEmis())}${dpCard('lines', 'Credit lines', ctx.dpLines())}</div>
       ${dpCard('end', 'When your EMIs end', ctx.dpEnd())}
     </div>`); };
@@ -1032,6 +1041,11 @@ export function mount(c) {
       if (!OVERVIEW.includes(ctx.S.route)) ctx.S.dskGauge = false; // the sweep replays on the next visit to Overview
       else { mountGauge(); mountTrend(); }
       if (ctx.S.route === 'mine') { ctx.watchEmiEnd(ctx.app); ctx.dpDelight(ctx.app); }
+      const band = ctx.app.querySelector('.dsk-dp-band'); // the money bag leans away from the pointer a little
+      if (band && !matchMedia('(prefers-reduced-motion: reduce)').matches) {
+        band.onpointermove = (e) => { const r = band.getBoundingClientRect(); band.style.setProperty('--mx', ((e.clientX - r.left) / r.width - 0.5).toFixed(3)); band.style.setProperty('--my', ((e.clientY - r.top) / r.height - 0.5).toFixed(3)); };
+        band.onpointerleave = () => { band.style.setProperty('--mx', 0); band.style.setProperty('--my', 0); };
+      }
       ctx.app.querySelector('.dsk-pop')?.querySelector('button, input')?.focus({ preventScroll: true });
     },
   };
