@@ -864,3 +864,19 @@ html:not([data-view="desktop"]) [data-deskonly] { display: none; }
 .dsk-mine .btn--link { min-height: 32px; }
 .dsk-mine-trend .dsk-trend__chart { min-height: 168px; }
 .dsk-mine-all__row .dsk-mine-all__who { flex: 1 1 auto; }
+
+/* ---------------- Debt profile v3 (15 Dec) · desktop layout of the shared dp-* blocks ---------------- */
+.dsk-dp-hero .dsk-hero__head { padding-bottom: var(--spacing-s20); }
+.dsk-dp-facts { border-radius: 0; background: none; box-shadow: none; }
+.dsk-dp-facts > div { padding: var(--spacing-s16) var(--spacing-s24); }
+.dsk-dp-facts b { font: var(--textTheme-headlineSmall); font-weight: 300; }
+.dsk-dp { padding: var(--spacing-s20) var(--spacing-s24) var(--spacing-s24); gap: var(--spacing-s16); }
+.dsk-dp__head { display: flex; align-items: center; justify-content: space-between; gap: var(--spacing-s12); min-height: 36px; }
+.dsk-dp .dp-health__top { flex-direction: row; align-items: center; gap: var(--spacing-s32); }
+.dsk-dp .dp-health__stats { gap: var(--spacing-s24); }
+.dsk-dp .dp-health__stats b { font: var(--textTheme-displaySmall); font-weight: 300; }
+.dsk-dp .dp-needs__lead { max-width: 68ch; }
+.dsk-dp .dp-needs li { flex-wrap: nowrap; }
+.dsk-dp .dp-loan__amt { font: var(--textTheme-headlineSmall); font-weight: 300; }
+.dsk-dp .dsk-ask { margin: calc(-1 * var(--spacing-s8)) calc(-1 * var(--spacing-s12)) calc(-1 * var(--spacing-s12)); }
+.dsk-dp .dp-end__fig p:first-child { font: var(--textTheme-displayMedium); font-weight: 300; }

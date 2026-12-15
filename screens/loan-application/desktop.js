@@ -300,76 +300,31 @@ D.loans = () => page('loans', ctx.S.ui === 'error'
    all loans, then EMIs, limits and what affects your CMR, in today's DS. It reads the shared portfolio (ctx.PORT), the
    same figures as Overview's Debt profile, Term loans and repayment trend, and reuses Overview's sky card, CMR gauge
    and trend chart, so the dashboard's graph connects back here. No account or application numbers (confidential). */
-const mineSum = () => { const P = ctx.PORT; const next = P.next();
-  return [['check-circle', 'Overdue', '₹0'], ['bell', 'Next EMI', `${P.dueOn(P.dayOf(next))} · ${ctx.inr(next.emi)}`]]; };
-const mineHero = () => `<section class="dsk-hero dsk-mine-hero" aria-labelledby="dsk-owe-t">
+// Debt profile v3 (Shreya, 15 Dec): the story in order, on the blocks mobile uses (app.js dpHealth, dpNeeds, dpEmis,
+// dpLines, dpEnd), so both views tell it the same way. Where I stand → how lenders see me → what needs me → EMIs →
+// credit lines → when it ends. The hero carries the split as one line (no chart) and the source behind the ⓘ.
+const mineHero = () => { const P = ctx.PORT; const src = 'From your bank statements, till 12 Dec 2026. You can edit any loan.';
+  return `<section class="dsk-hero dsk-dp-hero" aria-labelledby="dsk-owe-t">
     <div class="dsk-hero__sky" aria-hidden="true"><div class="dsk-hero__drift" style="${drift(100, 0)}"><i class="dsk-hero__cloud dsk-hero__cloud--a"></i><i class="dsk-hero__cloud dsk-hero__cloud--b"></i><i class="dsk-hero__cloud dsk-hero__cloud--a2"></i><i class="dsk-hero__cloud dsk-hero__cloud--b2"></i></div></div>
-    <div class="dsk-hero__head"><p class="dsk-hero__lbl" id="dsk-owe-t">You owe today</p><p class="dsk-hero__fig">${loading() ? ctx.sk('200px', 36) : ctx.PORT.lakhL(ctx.PORT.owed)}</p></div>
-    <div class="dsk-hero__glass"><div class="dsk-hero__facts">${mineSum().map(([icn, l, v]) => `<div class="dsk-fact"><span class="dsk-fact__icon">${ic(icn, 20)}</span><div><p class="dsk-fact__lbl">${l}</p><p class="dsk-fact__val">${loading() ? ctx.sk('80px', 20) : v}</p></div></div>`).join('')}</div></div>
-  </section>`;
-// The reminder card, until the dates are checked (Figma "Confirm your EMI dates"; copy names no source).
-const mineRemind = () => { const n = ctx.PORT.LOANS.filter((l) => l.day).length;
-  return ctx.S.emi ? '' : `<section class="dsk-card dsk-mine-remind" aria-labelledby="dsk-remind-t">
-    <span class="dsk-mine-remind__i" aria-hidden="true">${ic('bell', 20)}</span>
-    <div class="dsk-mine-remind__txt"><h2 class="dsk-card__title" id="dsk-remind-t">Get a reminder before each EMI</h2><p>We have the dates for your ${n - 1} EMIs and card bill. Check them and we’ll remind you before each one.</p></div>
-    ${ctx.ui.button({ label: 'Check dates', variant: 'primary', size: 'md', attrs: { 'data-act': 'emi-open' } })}
+    <div class="dsk-hero__head"><p class="dsk-hero__lbl dp-hero__lbl" id="dsk-owe-t">Total outstanding <button type="button" class="dp-i" aria-label="${src}" title="${src}">${ic('info-circle', 16)}</button></p><p class="dsk-hero__fig">${loading() ? ctx.sk('200px', 36) : P.lakhL(P.owed)}</p><p class="dp-split">${P.split()}</p></div>
+    <div class="dsk-hero__glass"><div class="dp-facts dsk-dp-facts">
+      <div><span>Monthly EMI</span><b>${ctx.inr(P.emiNow())}</b></div>
+      <div class="is-ok"><span>Overdue</span><b>₹0${ic('check-circle', 16)}</b></div>
+      <div><span>Available credit</span><b>${P.lakhL(P.free)}</b></div>
+    </div></div>
   </section>`; };
-// All loans: the debt donut and its pick (shared with mobile's Debt profile: a click on a sector or a row picks that
-// loan in place), each loan with a bar against the largest, and the one question this data raises.
-const mineAll = () => { const { PORT: P, BORROW, FREE, S } = ctx; const sel = S.debtSel ?? null; const [l, f] = ctx.debtText(sel);
-  const max = Math.max(...BORROW.map((b) => b[2]));
-  const sub = (k) => { if (k === FREE) return 'Not borrowed yet'; const x = P.LOANS[k];
-    return x.emi ? `${ctx.inr(x.emi)} EMI · ${x.paid} of ${x.of} paid` : `${P.lakhL(x.owed)} of ${P.lakhL(x.limit)} limit used`; };
-  return `<section class="dsk-card lov-debt dsk-mine-all ${sel != null ? 'has-sel' : ''}" aria-labelledby="dsk-all-loans-t">
-    <div class="dsk-mine__head"><h2 class="dsk-card__title" id="dsk-all-loans-t">All loans</h2>
-      <div class="dsk-mine__acts">${ctx.ui.button({ label: 'Send to my CA', variant: 'link', iconLeft: 'user-rounded', className: 'dsk-viewall', attrs: { 'data-act': 'home-soon' } })}${ctx.ui.button({ label: 'Download summary', variant: 'link', iconLeft: 'download-minimalistic', className: 'dsk-viewall', attrs: { 'data-act': 'home-soon' } })}</div></div>
-    <div class="dsk-mine-all__body">
-      <div class="dsk-mine-all__chart">${ctx.donut(BORROW.map(([, , v, c]) => ({ v, c })))}<div class="lov-debt__sum" aria-live="polite"><p class="lbl">${l}</p><p class="fig--xl">${f}</p></div></div>
-      <ul class="lov-debt__list dsk-mine-all__list">${BORROW.map(([n, , v, c], i) => `<li><button type="button" class="lov-row dsk-mine-all__row" data-act="debt-sel" data-id="${i}" aria-pressed="${sel === i}">
-        <span class="lov-dot" style="background:var(--dn-${c})"></span><span class="dsk-mine-all__who"><b>${n}</b><small>${sub(i)}</small></span>
-        <b class="dsk-mine-all__amt">${P.lakhL(v)}</b></button></li>`).join('')}</ul>
-    </div>
-    ${mitraRow('Which loan should I pay off first?')}
-  </section>`; };
-// One monthly figure (critique, 14 Dec: ₹1,15,014 EMIs and ₹1,28,964 repayments read as a clash): this month's total,
-// with what it is made of. Same title as Overview's card, which opens this page.
-const minePay = () => { const P = ctx.PORT; const v = P.trend[P.todayIdx][2];
-  return `<article class="dsk-card dsk-trend dsk-mine-trend" aria-labelledby="dsk-mtrend-t">
-    <h3 class="dsk-card__title" id="dsk-mtrend-t">Monthly repayment trend</h3>
-    <div class="dsk-trend__fig"><p class="dsk-trend__amt">${loading() ? ctx.sk('160px', 40) : ctx.inr(v)}</p><p class="dsk-trend__lbl">This month: ${ctx.inr(P.emi)} in EMIs and ${ctx.inr(v - P.emi)} cash credit interest</p></div>
-    ${loading() ? `<div class="dsk-trend__chart">${ctx.sk('100%', 120)}</div>` : trendChart()}
-  </article>`; };
-// A reminder, once set: the bell and the day it goes out (2 days before by default).
-const remindOn = (l) => { const e = ctx.S.emi; if (!e || !e.on.has(l.id)) return ''; const d = e.day[l.id] - e.lead; return `<span class="dsk-mine-bell">${ic('bell', 16)}<span>Reminder ${d > 0 ? `on the ${ctx.PORT.ord(d)}` : `${e.lead} days before`}</span></span>`; };
-const mineEmis = () => { const P = ctx.PORT; const rows = [...P.emis].sort((a, b) => P.untilDue(a) - P.untilDue(b));
-  const e = ctx.S.emi;
-  return `<article class="dsk-card dsk-term dsk-mine-emis" aria-labelledby="dsk-emis-t">
-    <div class="dsk-term__head"><h3 class="dsk-card__title" id="dsk-emis-t">EMIs</h3><span class="dsk-mine-pill">${ctx.inr(P.emi)} / month</span></div>
-    <ul class="dsk-term__list">${rows.map((l) => { const day = P.dayOf(l); const due = P.dueOn(day); const today = due === 'Today'; const [dd, mm] = today ? [day, 'Dec'] : due.split(' ');
-      return `<li class="dsk-term__row ${today ? 'is-due' : ''}"><span class="dsk-term__date" aria-hidden="true"><b>${dd}</b><span>${mm}</span></span>
-        <span class="dsk-term__name"><b>${l.name}</b><span class="dsk-mine-prog"><span class="dsk-mine-prog__bar" aria-hidden="true"><i style="width:${(l.paid / l.of) * 100}%"></i></span>${l.paid} of ${l.of} paid</span></span>
-        <span class="dsk-mine-emis__end"><span class="dsk-term__amt">${ctx.inr(l.emi)}<small>/mo</small></span>${today ? '<span class="tag tag--warning">Due today</span>' : remindOn(l) || `<span class="sr-only">Due ${due} </span>`}</span></li>`; }).join('')}</ul>
-    <div class="dsk-mine-emis__foot">${e ? `<p>${ic('bell', 16)}<span>Reminders on, ${e.lead} day${e.lead > 1 ? 's' : ''} before each</span></p>${ctx.ui.button({ label: 'Edit', variant: 'link', className: 'dsk-viewall', attrs: { 'data-act': 'emi-open' } })}`
-      : `<p>${ic('bell', 16)}<span>No reminders yet</span></p>${ctx.ui.button({ label: 'Set reminders', variant: 'link', className: 'dsk-viewall', attrs: { 'data-act': 'emi-open' } })}`}</div>
-  </article>`; };
-const mineLimits = () => { const P = ctx.PORT; const lim = P.LOANS.filter((l) => l.limit); const cap = lim.reduce((a, l) => a + l.limit, 0); const used = lim.reduce((a, l) => a + l.owed, 0);
-  return `<article class="dsk-card dsk-term dsk-mine-lim" aria-labelledby="dsk-lim-t">
-    <div class="dsk-term__head"><h3 class="dsk-card__title" id="dsk-lim-t">Limits</h3><span class="dsk-mine-pill">${P.lakhL(P.free)} free to draw</span></div>
-    <ul class="dsk-term__list">${lim.map((l) => `<li class="dsk-term__row"><span class="dsk-mine-lim__i" aria-hidden="true">${ic(P.icon[l.id], 20)}</span>
-      <span class="dsk-term__name"><b>${l.name}</b><span class="dsk-mine-prog"><span class="dsk-mine-prog__bar" aria-hidden="true"><i style="width:${(l.owed / l.limit) * 100}%;background:var(--dn-${l.c})"></i></span>${P.lakhL(l.owed)} of ${P.lakhL(l.limit)} used</span>${l.day ? `<span>Bill due ${P.dueOn(P.dayOf(l))} ${remindOn(l)}</span>` : ''}</span>
-      <span class="dsk-mine-lim__free"><b>${P.lakhL(l.limit - l.owed)}</b><small>free to draw</small></span></li>`).join('')}</ul>
-  </article>`; };
-// What affects your CMR lives in the CMR sheet (the CIBIL MSME Rank card opens it), not in a second card here
-// (critique, 14 Dec: CMR told twice, with two dates and two thresholds).
-D.mine = () => page('mine', ctx.S.ui === 'error'
+const dpCard = (id, title, body, extra = '') => `<section class="dsk-card dsk-dp" aria-labelledby="dsk-dp-${id}"><div class="dsk-dp__head"><h2 class="dsk-card__title" id="dsk-dp-${id}">${title}</h2>${extra}</div>${body}</section>`;
+D.mine = () => { const P = ctx.PORT; const needs = ctx.NEEDS().length;
+  return page('mine', ctx.S.ui === 'error'
   ? `<div class="state dsk-state"><span class="state__icon state__icon--err">${ic('danger-circle', 28)}</span><h2>Couldn’t load your loans</h2><p>Check your connection and try again.</p>${ctx.ui.button({ label: 'Try again', variant: 'secondary', attrs: { 'data-act': 'retry' } })}</div>`
   : `<div class="dsk-mine">
-      <div class="dsk-row">${mineHero()}${cmr()}</div>
-      ${mineRemind()}
-      ${mineAll()}
-      <div class="dsk-grid2">${mineEmis()}${mineLimits()}</div>
-      ${minePay()}
-    </div>`);
+      ${mineHero()}
+      ${dpCard('health', 'Credit health', ctx.dpHealth(), '<span class="tag tag--success">Good standing</span>')}
+      ${needs ? dpCard('needs', `Needs your input <span class="dsk-count dsk-sec__count">${needs}</span>`, ctx.dpNeeds()) : ''}
+      ${dpCard('emis', 'EMIs', ctx.dpEmis(), `<span class="dsk-mine-pill">${ctx.inr(P.emiNow())} a month</span>`)}
+      ${dpCard('lines', 'Credit lines', `${ctx.dpLines()}${mitraRow(`Does using ${ctx.ccUse()}% of my cash credit affect my BMR?`)}`, `<span class="dsk-mine-pill">${P.lakhL(P.free)} available</span>`)}
+      ${dpCard('end', 'When your EMIs end', ctx.dpEnd())}
+    </div>`); };
 
 /* ---------------- Compare (Figma 1440:74936 empty · 1440:75096 one · 1440:75317 drawer · 1440:75655 three) ----------------
    Arrangement from the hand-off frames, tokens from the DS, and the mobile nuance kept: you pick one or more columns
@@ -890,7 +845,7 @@ function dialog(id) {
   </div></div>`;
 }
 let shownSheet = null; // the dialog on screen after the last render
-const DRAWERS = ['subEst', 'subBenefit', 'subBenAll', 'cmr', 'emiDates']; // sheets that open as the right side drawer on desktop (cmr: the rank card's details, 14 Dec; emiDates: Check your payment dates, 14 Dec)
+const DRAWERS = ['subEst', 'subBenefit', 'subBenAll', 'cmr', 'emiDates', 'loanEdit', 'unplaced']; // sheets that open as the right side drawer on desktop (cmr: the rank card's details, 14 Dec; emiDates: Check your payment dates, 14 Dec)
 // Side drawers slide in once, when they open. A re-render underneath (picking an offer, Edit answers opening the
 // calculator over Your estimate) keeps them still (14 Dec, the Subsidies session's "flicker in the BG" fix, same rule).
 let shownDrawer = null;
@@ -1072,8 +1027,9 @@ export function mount(c) {
       if (ctx.S.route === 'kfs-doc') mountPdf();
       if (ctx.S.route === 'sub-estimate') { ctx.estPlay(); const dr = ctx.app.querySelector('.screen:not(.is-still) .dsk-edrawer'); if (dr && !ctx.S.sheet) dr.focus({ preventScroll: true }); }
       if (ctx.S.route === 'subsidies') ctx.subAfter();
-      if (!OVERVIEW.includes(ctx.S.route) && ctx.S.route !== 'mine') ctx.S.dskGauge = false; // the sweep replays on the next visit to Overview (or My loans, which shows the same gauge and trend)
+      if (!OVERVIEW.includes(ctx.S.route)) ctx.S.dskGauge = false; // the sweep replays on the next visit to Overview
       else { mountGauge(); mountTrend(); }
+      if (ctx.S.route === 'mine') ctx.watchEmiEnd(ctx.app);
       ctx.app.querySelector('.dsk-pop')?.querySelector('button, input')?.focus({ preventScroll: true });
     },
   };

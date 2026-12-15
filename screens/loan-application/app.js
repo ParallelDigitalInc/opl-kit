@@ -196,7 +196,8 @@ const PRESETS = {
   'sub-explore-sheet': () => { S.exploreDraft = null; return ['subsidies', 'subExplore']; },
   home: () => { S.homeSlide = 0; S.homeEntered = false; S.homeNudged = false; },
   // My loans (14 Dec): reminders not set yet; the dates check open; reminders set
-  mine: () => { S.emi = null; S.emiDraft = null; S.debtSel = null; },
+  mine: () => { S.emi = null; S.emiDraft = null; S.debtSel = null; S.loanNames = null; S.loanState = null; S.loanEmi = null; S.namedLoans = false; S.unplacedDone = false; S.edit = null; },
+  'mine-edit': () => { PRESETS.mine(); S.edit = { id: 'tl', name: '', state: 'run', emi: PORT.LOANS[0].emi }; return ['mine', 'loanEdit']; },
   'mine-emi': () => { S.emi = null; S.emiDraft = emiDraft(); S.debtSel = null; return ['mine', 'emiDates']; },
   'mine-set': () => { S.emi = { on: new Set(REMIND.map((l) => l.id)), day: Object.fromEntries(REMIND.map((l) => [l.id, l.day])), lead: 2 }; S.emiDraft = null; S.debtSel = null; return ['mine', null]; },
 };
@@ -1425,6 +1426,141 @@ PORT.dayOf = (l) => (S.emi && S.emi.day[l.id]) || l.day;
 PORT.untilDue = (l) => { const d = PORT.dayOf(l); return d >= TODAY_D ? d - TODAY_D : d + 31 - TODAY_D; };
 PORT.next = () => [...PORT.emis].sort((a, b) => PORT.untilDue(a) - PORT.untilDue(b))[0];
 
+/* ---------------- Debt profile v3 (Shreya, 15 Dec) ----------------
+   One story for desktop and mobile, in the order the owner asks it: where do I stand (total outstanding, monthly EMI,
+   overdue, available credit; the split as one line, no chart), how do lenders see me (BMR, active accounts, on-time
+   payments, new enquiries), what needs me, where my EMIs go, what I can still draw, when it ends. Loans come from the
+   owner's bank statements (saying so is fine, 15 Dec); lender names and account numbers stay hidden, so loans are
+   numbered by type until the owner names them, and every loan can be corrected for what happens offline (paid part
+   early, closed, a new EMI). Proposed for approval: the on-time count, the enquiries and the unplaced ₹36,800. */
+const LOAN_NAME = { tl: 'Term loan 1', wc: 'Working capital loan 1', cc: 'Cash credit 1', card: 'Credit card 1' };
+const MON3 = ['Jan', 'Feb', 'Mar', 'Apr', 'May', 'Jun', 'Jul', 'Aug', 'Sep', 'Oct', 'Nov', 'Dec'];
+const monAt = (i) => { const d = new Date(2026, 2 + i, 1); return [MON3[d.getMonth()], d.getFullYear()]; }; // month 0 = Mar 2026
+const TODAY_IDX = 9; // Dec 2026
+PORT.emis.forEach((l) => { l.startIdx = TODAY_IDX - l.paid + (l.day >= TODAY_D ? 0 : 1); l.endIdx = l.startIdx + l.of - 1; });
+PORT.name = (l) => S.loanNames?.[l.id] || LOAN_NAME[l.id];
+PORT.state = (l) => S.loanState?.[l.id] || 'run';
+PORT.emiOf = (l) => S.loanEmi?.[l.id] || l.emi;
+PORT.lastEmi = (l) => monAt(l.endIdx).join(' ');
+PORT.emiNow = () => PORT.emis.filter((l) => PORT.state(l) !== 'closed').reduce((a, l) => a + PORT.emiOf(l), 0); // follows the owner's edits
+PORT.termOwed = PORT.emis.reduce((a, l) => a + l.owed, 0);
+PORT.lineOwed = PORT.LOANS.filter((l) => l.limit).reduce((a, l) => a + l.owed, 0);
+PORT.split = () => `<span>${lakhL(PORT.termOwed)} in ${PORT.emis.length} loans with EMIs</span><span class="dp-dot" aria-hidden="true"> · </span><span>${lakhL(PORT.lineOwed)} on ${PORT.LOANS.length - PORT.emis.length} credit lines</span>`;
+const HEALTH = { onTime: PORT.emis.reduce((a, l) => a + l.paid, 0), enquiries: 2, report: '25 Sep 2026' };
+const UNPLACED = { amt: 36800, on: '3 Dec' };
+const ccUse = () => { const c = PORT.LOANS.find((l) => l.id === 'cc'); return Math.round((c.owed / c.limit) * 100); };
+
+// BMR as the mobile handoff draws it (OPL Hand-Offs 46:339, badge 46:620); replaces the CMR here (15 Dec)
+const bmrBadge = (word = 'Excellent') => `<div class="bmr" role="img" aria-label="BMR 2, ${word.toLowerCase()}"><span class="bmr__badge"><span class="bmr__crop"><img src="img/bmr/hex.png" alt=""></span><img class="bmr__n" src="img/bmr/2.svg" alt=""><span class="bmr__w">BMR</span></span><span class="bmr__pill">${word}</span></div>`;
+
+// How lenders see me
+const dpHealth = () => `<div class="dp-health">
+  <div class="dp-health__top">${bmrBadge()}<div class="dp-health__stats">
+    <div><span>Active accounts</span><b>${PORT.LOANS.length}</b></div>
+    <div><span>On-time payments</span><b>100%</b><small class="is-ok">${icon('check-circle', 14)}${HEALTH.onTime} of ${HEALTH.onTime} EMIs</small></div>
+    <div><span>New enquiries (90 days)</span><b>${HEALTH.enquiries}</b><small>Lenders checked your credit</small></div>
+  </div></div>
+  <p class="dp-act">${icon('lightbulb', 16)}<span><b>Next step:</b> your cash credit is ${ccUse()}% used. Using less of it can lift your BMR.</span></p>
+  <p class="dp-src">Payments from your bank statements · Enquiries from your CIBIL report, ${HEALTH.report}</p>
+</div>`;
+
+// What needs me: each item leaves once it's done; the first visit explains the data and that it's editable
+const NEEDS = () => [
+  !S.namedLoans && ['pen-2', `Name your ${PORT.LOANS.length} loans`, 'So “Term loan 1” reads as the loan you know', 'Name loans', 'loan-edit', 'tl'],
+  !S.unplacedDone && ['question-circle', 'Is this a loan EMI?', `${inr(UNPLACED.amt)} went out on ${UNPLACED.on} with no loan reference`, 'Review', 'unplaced-open', ''],
+  !S.emi && ['bell', 'Check your EMI dates', 'We’ll remind you on WhatsApp before each one', 'Check dates', 'emi-open', ''],
+].filter(Boolean);
+const dpNeeds = () => `<div class="dp-needs">${S.namedLoans ? '' : '<p class="dp-needs__lead">We’ve put your loans together from your bank statements. Lender names stay hidden, so each loan is numbered. Name them, and correct anything that’s changed.</p>'}
+  <ul>${NEEDS().map(([ic, t, s, b, act, id]) => `<li><span class="dp-needs__i">${icon(ic, 18)}</span><span class="dp-needs__t"><b>${t}</b><small>${s}</small></span>${ui.button({ label: b, variant: 'secondary', size: 'sm', attrs: { 'data-act': act, 'data-id': id } })}</li>`).join('')}</ul></div>`;
+
+// One loan: name (editable), what's due, paid vs left; a credit line: used vs limit, what's available
+const remindNote = (l) => { const e = S.emi; if (!e || !e.on.has(l.id)) return ''; const d = PORT.dayOf(l) - e.lead; return `<span class="dp-bell">${icon('bell', 14)}Reminder ${d > 0 ? `on the ${ord(d)}` : `${e.lead} days before`}</span>`; };
+const dpLoan = (l) => {
+  const nm = PORT.name(l); const st = PORT.state(l); const closed = st === 'closed';
+  const head = (amt, unit) => `<div class="dp-loan__top"><span class="dp-loan__nm"><i class="dp-sw dp-sw--${l.id}"></i><b>${nm}</b><button type="button" class="dp-edit" data-act="loan-edit" data-id="${l.id}" aria-label="Edit ${nm}">${icon('pen-2', 16)}</button></span><span class="dp-loan__amt">${amt}<small>${unit}</small></span></div>`;
+  if (l.emi) {
+    const day = PORT.dayOf(l); const today = day === TODAY_D; const paid = day < TODAY_D;
+    const status = closed ? tag(['Closed', '']) : today ? tag(['Due today', 'warning']) : paid ? tag([`Paid ${day} Dec`, 'success']) : tag([`Due ${day} Dec`, '']);
+    const when = closed ? 'You marked this closed' : `${paid ? `Next on ${day} Jan` : `${ord(day)} of every month`}${st === 'part' ? ' · part paid early' : ''}`;
+    return `<li class="dp-loan ${closed ? 'is-closed' : ''}">${head(inr(PORT.emiOf(l)), '/mo')}
+      <div class="dp-loan__meta">${status}<span>${when}</span>${closed ? '' : remindNote(l)}</div>
+      <div class="dp-loan__prog"><span class="dp-meter"><i class="dp-sw--${l.id}" style="width:${(l.paid / l.of) * 100}%"></i></span><span class="dp-loan__pl"><span>${l.paid} of ${l.of} EMIs paid · ends ${PORT.lastEmi(l)}</span><span>${lakhL(l.owed)} left</span></span></div></li>`;
+  }
+  const used = Math.round((l.owed / l.limit) * 100); const note = l.id === 'cc' ? `Interest this month ${inr(CC_INT[TODAY_IDX - 1])}` : `Bill due ${dueOn(PORT.dayOf(l))}`;
+  return `<li class="dp-loan ${closed ? 'is-closed' : ''}">${head(lakhL(l.limit - l.owed), 'available')}
+    ${closed ? `<div class="dp-loan__meta">${tag(['Closed', ''])}<span>You marked this closed</span></div>` : ''}
+    <div class="dp-loan__prog"><span class="dp-meter"><i class="dp-sw--${l.id}" style="width:${used}%"></i></span><span class="dp-loan__pl"><span>${lakhL(l.owed)} used of ${lakhL(l.limit)} · ${note}</span><span>${used}% used</span></span></div></li>`;
+};
+const dpEmis = () => `<ul class="dp-loans">${PORT.emis.map(dpLoan).join('')}</ul>`;
+const dpLines = () => `<ul class="dp-loans">${PORT.LOANS.filter((l) => l.limit).map(dpLoan).join('')}</ul>`;
+
+// When it ends: two solid steps (paid in the loan's colour, still to pay as its tint), named where they sit
+const [TLN, WCN] = PORT.emis;
+const dpEnd = () => `<div class="dp-end">
+  <div class="dp-end__top"><div class="dp-end__fig"><p>${PORT.lastEmi(TLN)}</p><p>Your last EMI, if each one is paid on time</p></div>
+    <div class="dp-end__facts"><div><span>EMIs now</span><b>${inr(PORT.emiNow())}</b></div><div><span>From ${monAt(WCN.endIdx + 1).join(' ')}</span><b>${inr(TLN.emi)}</b></div></div></div>
+  <div class="dp-chart" data-emi-end tabindex="0" role="img" aria-label="Monthly EMIs. ${inr(PORT.emi)} a month now; the working capital loan ends in ${PORT.lastEmi(WCN)}, then ${inr(TLN.emi)} a month until the last EMI in ${PORT.lastEmi(TLN)}. Use the arrow keys to read each month."><div class="dp-tip" aria-hidden="true"></div></div>
+  <p class="dp-ok">${icon('check-circle', 16)}All ${HEALTH.onTime} EMIs so far paid on time</p>
+</div>`;
+function mountEmiEnd(root) {
+  (root || app).querySelectorAll('[data-emi-end]').forEach((host) => {
+    const W = host.clientWidth; if (!W) return; const compact = W < 520;
+    const H = compact ? 160 : 190; const T = 30; const B = 24; const N = TLN.endIdx + 2; const ph = H - T - B; const step = W / N;
+    const max = PORT.emi * 1.08; const x = (i) => i * step; const y = (v) => T + (1 - v / max) * ph;
+    const blk = (l, lo, hi) => [[l.startIdx, Math.min(TODAY_IDX, l.endIdx + 1), 0], [Math.max(TODAY_IDX, l.startIdx), l.endIdx + 1, 1]].filter(([a, b]) => b > a)
+      .map(([a, b, later]) => `<rect x="${x(a)}" y="${y(hi)}" width="${x(b) - x(a) - (later ? 0 : 2)}" height="${y(lo) - y(hi)}" rx="4" class="dp-sw--${l.id} ${later ? 'is-later' : ''}"/>`).join('');
+    const mid = (a, b) => (y(a) + y(b)) / 2 + 4; const gap = PORT.emi * 0.03;
+    const flag = (i, t, anchor = 'end') => `<text x="${x(i)}" y="${T - 12}" text-anchor="${anchor}" class="ink">${t}</text>`;
+    const short = (i) => { const [m, yr] = monAt(i); return compact ? `${m} ’${String(yr).slice(2)}` : `${m} ${yr}`; };
+    const years = Array.from({ length: 7 }, (_, k) => 2027 + k).filter((yr, k) => !compact || k % 2 === 0);
+    host.querySelector('svg')?.remove();
+    host.insertAdjacentHTML('afterbegin', `<svg width="${W}" height="${H}" viewBox="0 0 ${W} ${H}" aria-hidden="true">
+      ${blk(TLN, 0, TLN.emi)}${blk(WCN, TLN.emi + gap, PORT.emi)}
+      <text class="ink" x="${x(TODAY_IDX) + 12}" y="${mid(TLN.emi + gap, PORT.emi)}">${compact ? '' : `${PORT.name(WCN)} · `}${inr(WCN.emi)}</text>
+      <text class="ink" x="${x(TODAY_IDX) + 12}" y="${mid(0, TLN.emi)}">${compact ? '' : `${PORT.name(TLN)} · `}${inr(TLN.emi)}</text>
+      ${compact ? '' : `<text class="in" x="${x(TLN.startIdx) + 10}" y="${mid(0, TLN.emi)}">Paid</text>`}
+      ${flag(TODAY_IDX, 'Today', 'start')}${flag(WCN.endIdx + 1, `${compact ? '' : 'EMIs drop · '}${short(WCN.endIdx + 1)}`)}${flag(TLN.endIdx + 1, `${compact ? '' : 'Last EMI · '}${short(TLN.endIdx)}`)}
+      ${years.map((yr) => `<text x="${x(12 * (yr - 2026) - 2)}" y="${H - 6}" text-anchor="middle">${compact ? `’${String(yr).slice(2)}` : yr}</text>`).join('')}
+      <line class="cross" x1="0" x2="0" y1="${T - 4}" y2="${y(0)}"/></svg>`);
+    const tip = host.querySelector('.dp-tip'); const cross = host.querySelector('.cross');
+    const show = (i) => { i = Math.max(0, Math.min(N - 2, i)); host.dataset.i = i;
+      const rows = PORT.emis.filter((l) => i >= l.startIdx && i <= l.endIdx);
+      const st = i < TODAY_IDX ? 'Paid' : i === TODAY_IDX ? 'This month' : rows.length ? 'Scheduled' : 'No EMIs';
+      tip.innerHTML = `<p class="dp-tip__h">${monAt(i).join(' ')} · ${st}</p>${rows.map((l) => `<p><i class="dp-sw dp-sw--${l.id}"></i>${PORT.name(l)}<b>${inr(l.emi)}</b></p>`).join('')}<p class="dp-tip__t">Total<b>${inr(rows.reduce((a, l) => a + l.emi, 0))}</b></p>`;
+      const cx = x(i) + step / 2; cross.setAttribute('x1', cx); cross.setAttribute('x2', cx);
+      const tw = tip.offsetWidth || 190; tip.style.left = `${Math.max(0, Math.min(W - tw, cx + 12 > W - tw ? cx - tw - 12 : cx + 12))}px`; host.classList.add('is-hover'); };
+    host.onpointermove = (e) => { const r = host.getBoundingClientRect(); show(Math.floor((e.clientX - r.left) / step)); };
+    host.onpointerleave = () => host.classList.remove('is-hover');
+    host.onkeydown = (e) => { if (!['ArrowLeft', 'ArrowRight'].includes(e.key)) return; e.preventDefault(); show(+(host.dataset.i ?? TODAY_IDX) + (e.key === 'ArrowRight' ? 1 : -1)); };
+    host.onfocus = () => show(+(host.dataset.i ?? TODAY_IDX)); host.onblur = () => host.classList.remove('is-hover');
+  });
+}
+let emiEndRO; // redraw on width changes (desktop/mobile switch, window resize)
+function watchEmiEnd(root) { emiEndRO?.disconnect(); const hosts = [...(root || app).querySelectorAll('[data-emi-end]')]; if (!hosts.length) return; mountEmiEnd(root); emiEndRO = new ResizeObserver(() => mountEmiEnd(root)); hosts.forEach((h) => emiEndRO.observe(h)); }
+
+// Edit a loan (mobile sheet; desktop right drawer)
+SHEETS.loanEdit = () => { const d = S.edit; const l = PORT.LOANS.find((x) => x.id === d.id); const emi = !!l.emi;
+  const states = emi ? [['run', 'Yes, as usual'], ['part', 'Paid part early'], ['closed', 'Closed']] : [['run', 'Yes, in use'], ['closed', 'Closed']];
+  const val = String(d.name).replace(/"/g, '&quot;');
+  return `<div class="sheet__grab"></div>
+  <div class="sheet__head sheet__head--stack"><h2 class="sheet__title">Edit loan</h2><p>Changes only update what you see on OPL.</p></div>
+  <div class="dp-form">
+    <label class="dp-f"><span>Name</span><input id="loan-name" class="dp-in" value="${val}" placeholder="${LOAN_NAME[l.id]}" maxlength="40" autocomplete="off"><small>Machine loan, Shop renovation, or anything you’ll recognise</small></label>
+    <div class="dp-f"><span id="loan-st-t">Is it still running?</span><div class="dp-seg" role="radiogroup" aria-labelledby="loan-st-t">${states.map(([k, t]) => `<button type="button" role="radio" aria-checked="${d.state === k}" class="${d.state === k ? 'is-on' : ''}" data-act="loan-st" data-id="${k}">${t}</button>`).join('')}</div></div>
+    ${emi && d.state !== 'closed' ? `<label class="dp-f"><span>EMI</span><input id="loan-emi" class="dp-in" inputmode="numeric" value="₹${digits(d.emi)}" autocomplete="off"><small>${d.state === 'part' ? 'Paid part early? Enter the new EMI your lender gave you.' : 'Change it if your lender changed it'}</small></label>` : ''}
+    <div class="dp-ro"><p><span>Outstanding</span><b>${lakhL(l.owed)}</b></p>${emi ? `<p><span>EMIs paid</span><b>${l.paid} of ${l.of}</b></p><p><span>Last EMI</span><b>${PORT.lastEmi(l)}</b></p>` : `<p><span>Limit</span><b>${lakhL(l.limit)}</b></p>`}</div>
+  </div>
+  <div class="sheet__actions">${ui.button({ label: 'Save', variant: 'primary', size: 'lg', block: true, attrs: { 'data-act': 'loan-save' } })}</div>`; };
+SHEETS.unplaced = () => `<div class="sheet__grab"></div>
+  <div class="sheet__head sheet__head--stack"><h2 class="sheet__title">Is this a loan EMI?</h2><p>${inr(UNPLACED.amt)} went out of your bank account on ${UNPLACED.on} with no loan reference.</p></div>
+  <div class="dp-ro"><p><span>Amount</span><b>${inr(UNPLACED.amt)}</b></p><p><span>Date</span><b>${UNPLACED.on} 2026</b></p><p><span>Same amount before</span><b>Sep, Oct, Nov</b></p></div>
+  <div class="sheet__actions">${ui.button({ label: 'Yes, track it as a loan', variant: 'primary', size: 'lg', block: true, attrs: { 'data-act': 'unplaced-yes' } })}${ui.button({ label: 'No, it’s something else', variant: 'ghost', size: 'lg', block: true, attrs: { 'data-act': 'unplaced-no' } })}</div>`;
+app.addEventListener('input', (e) => { // edit sheet fields keep their value across re-renders
+  const t = e.target; if (!S.edit) return;
+  if (t.id === 'loan-name') S.edit.name = t.value;
+  if (t.id === 'loan-emi') { const n = +t.value.replace(/\D/g, '').slice(0, 7); S.edit.emi = n; t.value = n ? `₹${digits(n)}` : ''; }
+});
+
 /* Check your EMI dates (Shreya, 14 Dec: the old "Confirm EMI dates" was "extremely bad, and also not great UX"; "10x
    that"). Referenced Copilot Money's recurring list (one tick per payment, detail aside), Quicken and Rocket Money's
    due-date reminders, Revolut's "Confirm · 1". The old one was three small forms (frequency dropdown, date field and a
@@ -1645,32 +1781,27 @@ SCREENS.loans = () => {
    chip, the four facts, the reminder card until the dates are checked, all loans (the same Debt profile card as
    Overview, so the two never disagree), EMIs and limits; the CMR chip opens the CMR sheet. My loans is the fourth tab of the
    Loans nav. No account or application numbers (confidential, 14 Dec). */
-const mineRemindM = () => `<div class="section"><div class="ccard mine-remind"><div class="mine-remind__top">${itile('bell')}<div class="mine-remind__txt"><h2 class="ccard__title">Get a reminder before each EMI</h2><p>We have the dates for your ${PORT.emis.length} EMIs and card bill. Check them and we’ll remind you before each one.</p></div></div>${btn('Check dates', 'emi-open', { variant: 'secondary', block: true })}</div></div>`;
-const bellM = (l) => { const e = S.emi; if (!e || !e.on.has(l.id)) return ''; const d = e.day[l.id] - e.lead; return `<span class="mine-bell">${icon('bell', 16)}<span>Reminder ${d > 0 ? `on the ${ord(d)}` : `${e.lead} days before`}</span></span>`; };
 SCREENS.mine = () => {
-  const P = PORT; const loading = S.ui === 'loading'; const next = P.next(); const e = S.emi;
-  // Shreya, 14 Dec (on the facts card, twice: "umm", "still the same"): no third box under the hero. What's next sits
-  // under the amount as one line; "nothing overdue" rides along instead of a ₹0 figure.
-  const due = dueOn(P.dayOf(next)); const nextLine = `Next EMI <b>${inr(next.emi)}</b> ${due === 'Today' ? 'today' : `on ${due}`} · Nothing overdue`;
-  const emis = [...P.emis].sort((a, b) => P.untilDue(a) - P.untilDue(b)).map((l) => { const day = P.dayOf(l); const due = dueOn(day); const today = due === 'Today'; const [dd, mm] = today ? [day, 'Dec'] : due.split(' ');
-    return `<li class="mine-row"><span class="mine-date ${today ? 'is-due' : ''}" aria-hidden="true"><b>${dd}</b><span>${mm}</span></span>
-      <div class="mine-row__txt"><b>${l.name}</b><span class="mine-prog"><span class="mine-prog__bar" aria-hidden="true"><i style="width:${(l.paid / l.of) * 100}%"></i></span>${l.paid} of ${l.of} paid</span></div>
-      <div class="mine-row__end"><b>${inr(l.emi)}<small>/mo</small></b>${today ? tag(['Due today', 'warning']) : bellM(l) || `<span class="sr-only">Due ${due}</span>`}</div></li>`; }).join('');
-  const lims = P.LOANS.filter((l) => l.limit).map((l) => `<li class="mine-row">${itile(LOAN_ICON[l.id], 'neutral')}
-      <div class="mine-row__txt"><b>${l.name}</b><span class="mine-prog"><span class="mine-prog__bar mine-prog__bar--${l.c}" aria-hidden="true"><i style="width:${(l.owed / l.limit) * 100}%"></i></span>${lakhL(l.owed)} of ${lakhL(l.limit)}</span>${l.day ? `<span class="mine-row__sub">Bill due ${dueOn(P.dayOf(l))} ${bellM(l)}</span>` : ''}</div>
-      <div class="mine-row__end"><b>${lakhL(l.limit - l.owed)}</b><span>free to draw</span></div></li>`).join('');
+  // Debt profile v3 (15 Dec): the story in order. Hero = where I stand; then credit health, what needs me, EMIs,
+  // credit lines and when it ends. The same blocks as desktop (dpHealth, dpNeeds, dpEmis, dpLines, dpEnd).
+  const P = PORT; const loading = S.ui === 'loading'; const needs = NEEDS().length;
+  const sec = (id, title, body, extra = '') => `<div class="section lov-sec" ${id ? `id="mine-${id}"` : ''}><div class="sub-key__head"><h2 class="section__title">${title}</h2>${extra}</div><div class="ccard dp-card">${body}</div></div>`;
   const main = S.ui === 'error' ? errorBlock('your loans') : `
-      <div class="lov-hero">
-        <p class="lov-hero__lbl">You owe today</p>
+      <div class="lov-hero dp-hero">
+        <p class="lov-hero__lbl dp-hero__lbl">Total outstanding <button type="button" class="dp-i" aria-label="From your bank statements, till 12 Dec 2026. You can edit any loan." title="From your bank statements, till 12 Dec 2026. You can edit any loan.">${icon('info-circle', 16)}</button></p>
         <p class="lov-hero__fig">${loading ? sk('160px', 36) : lakhL(P.owed)}</p>
-        <p class="mine-next">${loading ? sk('200px', 14) : nextLine}</p>
-        ${cmrChip(2, 'Excellent')}
+        <p class="dp-split">${loading ? sk('220px', 14) : P.split()}</p>
       </div>
-      ${e ? '' : mineRemindM()}
-      <div class="section lov-sec"><h2 class="section__title">All loans</h2>${borrowCard()}</div>
-      <div class="section lov-sec" id="mine-emis"><div class="sub-key__head"><h2 class="section__title">EMIs</h2><span class="mine-pill">${inr(P.emi)} / month</span></div>
-        <div class="ccard mine-list"><ul>${emis}</ul><div class="mine-list__foot"><p>${icon('bell', 16)}<span>${e ? `Reminders on, ${e.lead} day${e.lead > 1 ? 's' : ''} before each` : 'No reminders yet'}</span></p>${ui.button({ label: e ? 'Edit' : 'Set reminders', variant: 'link', className: 'btn--link-dark', attrs: { 'data-act': 'emi-open' } })}</div></div></div>
-      <div class="section lov-sec"><div class="sub-key__head"><h2 class="section__title">Limits</h2><span class="mine-pill">${lakhL(P.free)} free</span></div><div class="ccard mine-list"><ul>${lims}</ul></div></div>
+      <div class="section"><div class="dp-facts">
+        <div><span>Monthly EMI</span><b>${inr(P.emiNow())}</b></div>
+        <div class="is-ok"><span>Overdue</span><b>₹0${icon('check-circle', 16)}</b></div>
+        <div><span>Available credit</span><b>${lakhL(P.free)}</b></div>
+      </div></div>
+      ${sec('', 'Credit health', dpHealth(), tag(['Good standing', 'success']))}
+      ${needs ? sec('', `Needs your input <span class="dsk-count">${needs}</span>`, dpNeeds()) : ''}
+      ${sec('emis', 'EMIs', dpEmis(), `<span class="mine-pill">${inr(P.emiNow())} / month</span>`)}
+      ${sec('', 'Credit lines', `${dpLines()}${mitraAsk(`Does using ${ccUse()}% of my cash credit affect my BMR?`)}`, `<span class="mine-pill">${lakhL(P.free)} available</span>`)}
+      ${sec('', 'When your EMIs end', dpEnd())}
       ${trust()}`;
   return `
   <section class="screen lov mine ${S.back ? 'is-back' : ''}">
@@ -1822,6 +1953,7 @@ function render(resetTimers = true) {
     if (S.route === 'compare') compareEdges();
     if (S.route === 'subsidies') subAfter();
     if (S.route === 'loans' || S.route === 'mine') debtAfter();
+    if (S.route === 'mine') watchEmiEnd(app);
     if (S.route === 'mine' && S.mineTo) { const to = app.querySelector(`#mine-${S.mineTo}`); S.mineTo = null; if (to) setTimeout(() => to.scrollIntoView({ block: 'start', behavior: reduced ? 'auto' : 'smooth' }), reduced ? 0 : 420); } // View EMIs from home: after the push settles
     if (S.route === 'home') homeAfter(resetTimers);
   }
@@ -2103,6 +2235,17 @@ app.addEventListener('click', (e) => {
     case 'to-mine': case 'home-debt': go('mine'); break;
     case 'home-emis': S.mineTo = 'emis'; go('mine'); break;
     case 'emi-open': S.emiDraft = emiDraft(); openSheet('emiDates'); break;
+    // Debt profile v3 (15 Dec): edit a loan, place an unmatched repayment
+    case 'loan-edit': { const l = PORT.LOANS.find((x) => x.id === id); S.edit = { id, name: S.loanNames?.[id] || '', state: PORT.state(l), emi: PORT.emiOf(l) }; openSheet('loanEdit'); break; }
+    case 'loan-st': if (S.edit) { S.edit.state = id; render(false); } break;
+    case 'loan-save': { const d = S.edit; if (!d) break; const nm = d.name.trim(); const l = PORT.LOANS.find((x) => x.id === d.id);
+      busy(el, 500, () => closeSheet(() => {
+        S.loanNames = { ...S.loanNames, [d.id]: nm || undefined }; S.loanState = { ...S.loanState, [d.id]: d.state };
+        if (l.emi && d.emi && d.emi !== l.emi) S.loanEmi = { ...S.loanEmi, [d.id]: d.emi };
+        S.namedLoans = true; S.edit = null; render(false); toast(`${nm || LOAN_NAME[d.id]} saved`); })); break; }
+    case 'unplaced-open': openSheet('unplaced'); break;
+    case 'unplaced-yes': closeSheet(() => { S.unplacedDone = true; render(false); toast(`We’ll track ${inr(UNPLACED.amt)} as an EMI from January`); }); break;
+    case 'unplaced-no': closeSheet(() => { S.unplacedDone = true; render(false); toast('Got it. We’ll leave it out'); }); break;
     case 'emi-edit': if (S.emiDraft) { S.emiDraft.edit = id || null; S.emiDraft.pick = null; render(false); } break;
     case 'emi-pick': if (S.emiDraft) { S.emiDraft.pick = +id; render(false); } break;
     case 'emi-day-save': { const d = S.emiDraft; if (!d || !d.edit) break; if (d.pick) d.day[d.edit] = d.pick; d.edit = null; d.pick = null; render(false); break; }
@@ -2191,5 +2334,7 @@ if (VIEW === 'desktop') desk = (await import(`./desktop.js${/[?&]h=full/.test(lo
   // CMR (14 Dec): one gauge for both views, the sheet's data
   cmrGauge, mountCmrGauge, CMR, CMR_FACTORS,
   // My loans (14 Dec): the shared portfolio, the debt donut and its in-place pick
-  PORT, BORROW, FREE, donut, debtText, mitraAsk, itile });
+  PORT, BORROW, FREE, donut, debtText, mitraAsk, itile,
+  // Debt profile v3 (15 Dec): one story for both views
+  dpHealth, dpNeeds, NEEDS, dpEmis, dpLines, dpEnd, watchEmiEnd, ccUse, LOAN_NAME });
 if (location.hash.slice(1) && PRESETS[location.hash.slice(1)]) fromHash(); else render();
