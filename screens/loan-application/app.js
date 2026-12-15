@@ -197,9 +197,9 @@ const PRESETS = {
   'sub-explore-sheet': () => { S.exploreDraft = null; return ['subsidies', 'subExplore']; },
   home: () => { S.homeSlide = 0; S.homeEntered = false; S.homeNudged = false; },
   // My loans (14 Dec): reminders not set yet; the dates check open; reminders set
-  mine: () => { S.emi = null; S.emiDraft = null; S.debtSel = null; S.loanNames = null; S.loanState = null; S.loanEmi = null; S.namedLoans = false; S.unplacedDone = false; S.edit = null; S.rv = null; S.bmrSeen = STILL; S.oweCounted = STILL; S.gaugesSeen = STILL; S.needRot = 0; },
-  'mine-review': () => { PRESETS.mine(); S.rv = { i: 0 }; rvDraft(); return ['mine', 'emiReview']; },
-  'mine-edit': () => { PRESETS.mine(); S.edit = { id: 'tl', name: LOAN_NAME.tl, state: 'run', emi: PORT.LOANS[0].emi }; return ['mine', 'loanEdit']; },
+  mine: () => { S.emi = null; S.emiDraft = null; S.debtSel = null; S.loanNames = null; S.loanState = null; S.loanEmi = null; S.namedLoans = false; S.unplacedDone = false; S.edit = null; S.rv = null; S.track = null; S.bureau = null; S.bureauFresh = false; S.bmrSeen = STILL; S.oweCounted = STILL; S.gaugesSeen = STILL; S.needRot = 0; },
+  'mine-review': () => { PRESETS.mine(); S.rv = { ids: PORT.LOANS.map((l) => l.id), i: 0 }; S.edit = trkDraft(PORT.LOANS[0]); return ['mine', 'loanEdit']; },
+  'mine-edit': () => { PRESETS.mine(); S.edit = trkDraft(PORT.LOANS[0]); return ['mine', 'loanEdit']; },
   'mine-emi': () => { S.emi = null; S.emiDraft = emiDraft(); S.debtSel = null; return ['mine', 'emiDates']; },
   'mine-set': () => { S.emi = { on: new Set(REMIND.map((l) => l.id)), day: Object.fromEntries(REMIND.map((l) => [l.id, l.day])), lead: 2 }; S.emiDraft = null; S.debtSel = null; return ['mine', null]; },
 };
@@ -1481,6 +1481,81 @@ const HEALTH = { onTime: PORT.emis.reduce((a, l) => a + l.paid, 0), enquiries: 2
 const UNPLACED = { amt: 36800, on: '3 Dec' };
 const ccUse = () => { const c = PORT.LOANS.find((l) => l.id === 'cc'); return Math.round((c.owed / c.limit) * 100); };
 
+/* ---------------- OPL's planned functionality (Nehal's internal build, EOD sync 15 Dec) ----------------
+   Loan details come from the bureau report; bureaus don't share lender names, so a loan shows by type until the owner
+   adds its lender. The bank-statement analyser suggests the lender, amount, due day and account where it found a match
+   ("Matched from your bank statement"); the owner confirms, and the loan is tracked: repayments confirmed, reminders 3
+   days before each due date. The report refreshes once a calendar month, a soft pull with consent. The bureau rank is
+   a quiet mention (OPL: "subtle, not highlighted"; BMR stays the hero). Shreya, 15 Dec: the statement match and masked
+   account numbers may be shown, as Nehal has them; Lender replaces Name; Status (part-paid, closed) is hidden until OPL
+   decides, since the bureau only reflects it the month after. */
+const BUREAU = { rank: 2, asOn: '25 Mar 2026', dpdOld: 'Feb 2026', fresh: '15 Dec 2026', dpdNew: 'Nov 2026', next: '1 Jan 2027' };
+const ACCTS = ['SBI ••4521', 'HDFC ••0098', 'Other account or cash'];
+const LENDERS = ['State Bank of India', 'HDFC Bank', 'ICICI Bank', 'SIDBI', 'Axis Bank'];
+const KINDS = ['EMI', 'Interest only', 'Varies'];
+const HIST_M = ['Aug', 'Sep', 'Oct', 'Nov'];
+const TRACK = { // per loan: what the bureau gives, and what the statement analyser matched
+  tl: { acct: '3318', sanc: 40e5, matures: 'Feb 2033', guess: 'SIDBI', kind: 'EMI', amt: 65171, due: 12, from: 'SBI ••4521', hist: ['found', 'found', 'found', 'found'] },
+  wc: { acct: '5524', sanc: 15e5, matures: 'Sep 2029', guess: '', kind: 'EMI', amt: 49843, due: 0, from: '', hist: ['found', 'found', 'part', 'check'] },
+  cc: { acct: '7710', matures: '10 Jan 2027', soon: true, guess: 'State Bank of India', kind: 'Interest only', amt: 13950, due: 1, from: 'SBI ••4521', hist: ['found', 'found', 'found', 'found'] },
+  card: { acct: '9042', matures: 'Aug 2029', guess: 'HDFC Bank', kind: 'Varies', amt: 0, due: 20, from: 'HDFC ••0098', hist: ['found', 'found', 'found', 'found'] },
+};
+const trk = (l) => S.track?.[l.id];
+const untracked = () => PORT.LOANS.filter((l) => !trk(l));
+PORT.emiOf = (l) => trk(l)?.amt || S.loanEmi?.[l.id] || l.emi;
+PORT.dayOf = (l) => trk(l)?.due || (S.emi && S.emi.day[l.id]) || l.day;
+const histOf = (l) => (trk(l) ? ['paid', 'paid', 'paid', 'paid'] : TRACK[l.id].hist);
+const histSay = (l) => { const h = histOf(l); if (h.every((x) => x === 'paid')) return 'Paid 4 of 4'; if (h.every((x) => x === 'found')) return '4 found, to confirm';
+  return h.map((x, i) => (x === 'part' ? `${HIST_M[i]} in parts` : x === 'check' ? `${HIST_M[i]} unclear` : '')).filter(Boolean).join(' · '); };
+const histDots = (l) => `<span class="dp-hist" role="img" aria-label="${HIST_M[0]} to ${HIST_M[3]}: ${histSay(l)}">${histOf(l).map((x) => `<i class="dp-hist__d dp-hist__d--${x}"></i>`).join('')}</span>`;
+const trkOk = (d) => !!d.lender.trim() && (d.kind === 'Varies' || d.amt > 0) && d.due >= 1 && d.due <= 31 && !!d.from;
+const trkDraft = (l) => { const t = trk(l); const T = TRACK[l.id]; return t ? { id: l.id, ...t } : { id: l.id, lender: '', kind: T.kind, amt: T.amt, due: 0, from: '' }; };
+const trkMatched = (d) => { const T = TRACK[d.id]; return !!T.guess && d.lender === T.guess && d.amt === T.amt && d.due === T.due && d.from === T.from; };
+// The split of what's owed, by loan type, as one slim bar (OPL: "bifurcation"); no chart
+const dpSplit = () => { const parts = PORT.LOANS.map((l) => [LOAN_NAME[l.id].replace(/ 1$/, ''), Math.round((l.owed / PORT.owed) * 100), l.id]);
+  return `<div class="dp-split"><div class="dp-split__bar" role="img" aria-label="Outstanding by loan type: ${parts.map(([n, v]) => `${n} ${v}%`).join(', ')}">${parts.map(([, v, id]) => `<i class="dp-sw--${id}" style="flex:${Math.max(v, 2)}"></i>`).join('')}</div>
+    <ul class="dp-split__key">${parts.map(([n, v, id]) => `<li><i class="dp-sw dp-sw--${id}"></i>${n} <b>${v}%</b></li>`).join('')}</ul></div>`; };
+// Where the figures come from, how old they are, and the one refresh a month
+const dpSource = () => { const f = S.bureauFresh;
+  return `<div class="dp-src"><div class="dp-src__t"><p>${f ? `Bureau report updated ${BUREAU.fresh}` : `Bureau report as on ${BUREAU.asOn}`}${f ? '' : tag(['Outdated', 'warning'])}</p>${f ? `<p>Next refresh from ${BUREAU.next}</p>` : ''}</div>
+    ${ui.button({ label: f ? 'Refreshed this month' : 'Refresh', variant: 'secondary', size: 'sm', iconLeft: 'refresh', disabled: f, attrs: { 'data-act': 'bureau-open' } })}</div>`; };
+// Nehal's page as the base (Shreya, 15 Dec: "His page plus our extras"; "use Nehal's table for EMI and Credit Lines but
+// better"). The hero's quiet line, the tracking count, the tracking note with the one Review action, and his table,
+// once for loans with EMIs and once for credit lines, each with the columns that fit it.
+const dpSub = () => `${PORT.LOANS.length} active loans · Bureau rank ${BUREAU.rank} of 10`;
+const dpTrackHead = () => { const n = PORT.LOANS.length; const k = n - untracked().length;
+  return `<span class="dp-trk" role="img" aria-label="EMI tracking: ${k} of ${n} loans tracked"><span>EMI tracking ${k}/${n}</span><span class="dp-trk__segs" aria-hidden="true">${PORT.LOANS.map((_, i) => `<i class="${i < k ? 'is-on' : ''}"></i>`).join('')}</span></span>`; };
+const dpTrackNote = () => { const u = untracked().length; const n = PORT.LOANS.length;
+  return u ? `<div class="dp-trkn"><p><b>${u} of ${n} loans not tracked yet.</b> Add lender details to confirm repayments and get due-date reminders.</p>${ui.button({ label: 'Review', variant: 'primary', size: 'sm', attrs: { 'data-act': 'rv-open' } })}</div>`
+    : `<div class="dp-trkn dp-trkn--ok"><p><b>All loans tracked.</b> Reminders go out 3 days before each due date.</p></div>`; };
+const dpHistKey = () => `<ul class="dp-key" aria-label="Payment marks">${[['paid', 'Paid'], ['found', 'Found, to confirm'], ['part', 'Paid in parts'], ['check', 'Unclear']].map(([k, t]) => `<li><i class="dp-hist__d dp-hist__d--${k}"></i>${t}</li>`).join('')}</ul>`;
+const dpWho = (l) => { const t = trk(l); const T = TRACK[l.id];
+  return t ? `<span class="dp-tbl__who">${t.lender}<button type="button" class="dp-tbl__edit" data-act="loan-edit" data-id="${l.id}" aria-label="Edit ${LOAN_NAME[l.id]}">Edit</button></span>`
+    : `<span class="dp-tbl__who">${T.guess ? 'Repayment found' : 'Lender not added'}<button type="button" class="dp-tbl__edit" data-act="loan-edit" data-id="${l.id}" aria-label="Add lender for ${LOAN_NAME[l.id]}">Add lender</button></span>`; };
+const dpTable = (kind) => { const emi = kind === 'emis'; const rows = emi ? PORT.emis : PORT.LOANS.filter((l) => l.limit);
+  const dpd = S.bureauFresh ? BUREAU.dpdNew : BUREAU.dpdOld;
+  const cell = (b, sm = '') => `<td><b>${b}</b>${sm ? `<small>${sm}</small>` : ''}</td>`;
+  return `<table class="dp-tbl">
+    <thead><tr><th scope="col">${emi ? 'Loan' : 'Credit line'}</th><th scope="col">${emi ? 'Outstanding' : 'Used'}</th><th scope="col">${emi ? 'EMI' : 'Available'}</th><th scope="col">${HIST_M[0]} to ${HIST_M[3]}</th><th scope="col">Past due</th><th scope="col">${emi ? 'Matures' : 'Renew by'}</th></tr></thead>
+    <tbody>${rows.map((l) => { const t = trk(l); const T = TRACK[l.id];
+      return `<tr><th scope="row"><span class="dp-tbl__name">${LOAN_NAME[l.id]}<span class="dp-acctno">••${T.acct}</span></span>${dpWho(l)}</th>
+        ${emi ? cell(lakhL(l.owed), `of ${lakhL(T.sanc)}`) : cell(lakhL(l.owed), `${Math.round((l.owed / l.limit) * 100)}% of limit`)}
+        ${emi ? cell(inr(PORT.emiOf(l)), t ? `${ord(t.due)} · ${t.from}` : 'No due date yet') : cell(lakhL(l.limit - l.owed), t ? `${t.kind === 'Varies' ? 'Bill' : 'Interest'} on the ${ord(t.due)}` : 'No due date yet')}
+        <td><span class="dp-tbl__hist">${histDots(l)}<small>${histSay(l)}</small></span></td>
+        ${cell('0 days', dpd)}
+        <td><b>${T.matures}</b>${T.soon ? tag(['Renew soon', 'warning']) : ''}</td></tr>`; }).join('')}</tbody></table>`; };
+const dpBureauNote = () => `<div class="note dp-bnote">${itile('info-circle', 'neutral')}<span>Loan details come from your bureau report, as your lenders report them. Bureaus don’t share lender names, so loans show by type until you add the lender. The report updates once a month, so you can refresh it once every calendar month.</span></div>`;
+SHEETS.bureau = () => { const b = S.bureau || { step: 'idle', consent: false };
+  if (b.step === 'busy') return `<div class="sheet__grab"></div><div class="dp-wait" role="status"><div class="dp-wait__bar" aria-hidden="true"><i></i></div><p>Fetching your bureau report</p></div>`;
+  if (b.step === 'done') return `<div class="sheet__grab"></div>
+    <div class="sheet__head sheet__head--stack"><h2 class="sheet__title">Updated today</h2><p>Data as on ${BUREAU.fresh}. No enquiry added. Next refresh from ${BUREAU.next}.</p></div>
+    <div class="sheet__actions">${ui.button({ label: 'Done', variant: 'primary', size: 'lg', block: true, attrs: { 'data-act': 'close-sheet' } })}</div>`;
+  return `<div class="sheet__grab"></div>
+    <div class="sheet__head sheet__head--stack"><h2 class="sheet__title">Refresh bureau report</h2><p>You can refresh once every calendar month.</p></div>
+    <div class="note">${itile('shield-check', 'ok')}<span><b>Soft pull.</b> Your bureau rank doesn’t change, no enquiry is added and lenders can’t see it.</span></div>
+    <div class="sheet__consent">${ui.check({ label: 'I allow OPL to fetch my business’s bureau report.', checked: b.consent, attrs: { 'data-act': 'bureau-consent' } })}</div>
+    <div class="sheet__actions">${ui.button({ label: 'Refresh now', variant: 'primary', size: 'lg', block: true, disabled: !b.consent, attrs: { 'data-act': 'bureau-go' } })}${ui.button({ label: 'Cancel', variant: 'ghost', size: 'md', attrs: { 'data-act': 'close-sheet' } })}</div>`; };
+
 // BMR as the mobile handoff draws it (OPL Hand-Offs 46:339, badge 46:620); replaces the CMR here (15 Dec)
 const bmrBadge = (word = 'Excellent', size = '', state = '') => `<div class="bmr ${size ? `bmr--${size}` : ''} ${state}" role="img" aria-label="BMR 2, ${word.toLowerCase()}"><span class="bmr__badge"><span class="bmr__crop bmr__crop--mono"><img src="img/bmr/hex.png" alt=""></span><span class="bmr__crop bmr__crop--col"><img src="img/bmr/hex.png" alt=""></span><span class="bmr__shine"></span><img class="bmr__n" src="img/bmr/2.svg" alt=""><span class="bmr__w">BMR</span></span><span class="bmr__pill">${word}</span></div>`;
 // Refs (Shreya, 15 Dec: CRED money): the figure is the hero, centred, with three plain stats under a dashed rule
@@ -1549,11 +1624,11 @@ const dpFactors = () => `<ul class="dp-factors">
 const BMR_SRC = `On-time payments from your bank statements. Enquiries from your CIBIL report, ${HEALTH.report}.`;
 // What needs me: each item leaves once it's done; the first visit explains the data and that it's editable
 const NEEDS = () => [
-  !S.namedLoans && ['pen-2', 'Review your EMIs', 'Update the names and amounts for accurate tracking going forward', 'Review', 'rv-open', ''],
+  untracked().length && ['pen-2', 'Review your EMIs', `${untracked().length} of ${PORT.LOANS.length} loans not tracked yet. Add lender details to confirm repayments and get reminders`, 'Review', 'rv-open', ''],
   !S.unplacedDone && ['question-circle', 'Is this a loan EMI?', `${inr(UNPLACED.amt)} on ${UNPLACED.on}, no loan reference`, 'Review', 'unplaced-open', ''],
   !S.emi && ['bell', 'Check your EMI dates', 'Get a reminder before each one', 'Check dates', 'emi-open', ''],
 ].filter(Boolean);
-const dpNeeds = () => `<div class="dp-needs">${S.namedLoans ? '' : '<p class="dp-needs__lead">Built from your bank statements. Lender names stay hidden, so loans are numbered. You can rename or correct any of them.</p>'}
+const dpNeeds = () => `<div class="dp-needs">${untracked().length ? '<p class="dp-needs__lead">From your bureau report. Bureaus don’t share lender names, so loans show by type until you add the lender.</p>' : ''}
   <ul>${NEEDS().map(([ic, t, s, b, act, id]) => `<li><span class="dp-needs__i">${icon(ic, 18)}</span><span class="dp-needs__t"><b>${t}</b><small>${s}</small></span>${ui.button({ label: b, variant: 'secondary', size: 'sm', attrs: { 'data-act': act, 'data-id': id } })}</li>`).join('')}</ul></div>`;
 
 // One loan: name (editable), what's due, paid vs left; a credit line: used vs limit, what's available
@@ -1561,18 +1636,20 @@ const dpNeeds = () => `<div class="dp-needs">${S.namedLoans ? '' : '<p class="dp
 // (amber when due today), one quiet line under the name, the figure at the right. The row opens the loan, where what's
 // left, the end date and the edits live, so the bar, the status tag, "ends", "left" and the pencil leave the row.
 const dpLoan = (l) => {
-  const nm = PORT.name(l); const st = PORT.state(l); const closed = st === 'closed';
+  const nm = PORT.name(l); const st = PORT.state(l); const closed = st === 'closed'; const t = trk(l); const T = TRACK[l.id];
   const bell = !closed && S.emi && S.emi.on.has(l.id) ? icon('bell', 14) : '';
   let tile; let sub; let amt; let unit = ''; let say = '';
   if (l.emi) { const day = PORT.dayOf(l); const today = day === TODAY_D; const mon = day >= TODAY_D ? 'Dec' : 'Jan';
     tile = closed ? `<span class="dp-tile">${icon('check-circle', 20)}</span>` : `<span class="dp-tile dp-tile--date ${today ? 'is-due' : ''}"><b>${day}</b><span>${mon}</span></span>`;
-    sub = closed ? 'Closed' : `${today ? 'Due today · ' : ''}${l.paid} of ${l.of} paid${st === 'part' ? ' · part paid early' : ''}`;
+    sub = closed ? 'Closed' : `${today ? 'Due today · ' : ''}${l.paid} of ${l.of} paid`;
     amt = inr(PORT.emiOf(l)); say = closed || today ? '' : `, due ${day} ${mon}`; }
   else { tile = `<span class="dp-tile">${icon(LOAN_ICON[l.id], 20)}</span>`;
     const used = Math.round((l.owed / l.limit) * 100); sub = closed ? 'Closed' : l.day ? `${used}% used · bill ${dueOn(PORT.dayOf(l))}` : `${used}% of ${lakhL(l.limit)} used`;
     amt = lakhL(l.limit - l.owed); unit = 'available'; }
-  return `<li><button type="button" class="dp-row ${closed ? 'is-closed' : ''}" data-act="loan-edit" data-id="${l.id}" aria-label="${nm}${say}. ${sub}. ${amt}${unit ? ` ${unit}` : ' a month'}. Open">
-    ${tile}<span class="dp-row__t"><b>${nm}</b><small>${sub}${bell}</small></span>
+  // Tracked: the lender the owner confirmed leads the quiet line. Not yet: one plain cue to add it.
+  const who = `<small>${sub}${bell}</small><small class="dp-row__l3">${histDots(l)}${t ? `<em class="dp-row__who">${t.lender}</em>` : ''}<span class="dp-row__ac">••${T.acct}</span>${t ? '' : '<em class="dp-row__add">Add lender</em>'}</small>`;
+  return `<li><button type="button" class="dp-row ${closed ? 'is-closed' : ''}" data-act="loan-edit" data-id="${l.id}" aria-label="${nm}, account ending ${T.acct}${say}. ${t ? `${t.lender}. ` : 'Lender not added. '}${sub}. ${amt}${unit ? ` ${unit}` : ' a month'}. Open">
+    ${tile}<span class="dp-row__t"><b>${nm}</b>${who}</span>
     <span class="dp-row__amt"><b>${amt}</b>${unit ? `<small>${unit}</small>` : ''}</span>${icon('alt-arrow-right', 16)}</button></li>`;
 };
 const dpEmis = () => `<ul class="dp-loans">${PORT.emis.map(dpLoan).join('')}</ul>`;
@@ -1627,53 +1704,58 @@ function mountDpTrend(root) {
   });
 }
 
-// Edit a loan (mobile sheet; desktop right drawer)
-// The loan sheet (Shreya, 15 Dec: "Feels sad and has a lot of redundant data"). The loan's own figures lead on the sky
-// panel the loan summaries use (figPanel); below it, only what the owner can change: a name, and whether it's still
-// running. The EMI field appears only for "Paid part early", the one case where it changes. No helper paragraphs, no
-// second summary box, the name not said twice.
-SHEETS.loanEdit = () => { const d = S.edit; const l = PORT.LOANS.find((x) => x.id === d.id); const emi = !!l.emi;
-  // Shreya, 15 Dec: "EMI amount is editable too. And the name": both are fields, filled with what we have. So the
-  // title is plain and the panel leaves the EMI out, and nothing is said twice.
-  const states = emi ? [['run', 'Running'], ['part', 'Paid part early'], ['closed', 'Closed']] : [['run', 'In use'], ['closed', 'Closed']];
-  const val = String(d.name).replace(/"/g, '&quot;'); const day = l.day ? PORT.dayOf(l) : 0;
-  const panel = emi
-    ? figPanel('Left to pay', lakhL(l.owed), [['Next due', day === TODAY_D ? 'Today' : `${day} ${day > TODAY_D ? 'Dec' : 'Jan'}`], ['EMIs paid', `${l.paid}<small>of ${l.of}</small>`], ['Last EMI', PORT.lastEmi(l)]])
-    : figPanel('Available', lakhL(l.limit - l.owed), [['Used', lakhL(l.owed)], ['Limit', lakhL(l.limit)], ...(day ? [['Bill due', dueOn(day)]] : [])]);
+// Loan details (OPL's "Add lender", EOD sync 15 Dec; Shreya: a pop-up on desktop, Lender replaces Name, Status hidden).
+// The bureau's figures lead on the sky panel; then the last four months as found in the statement; then, where the
+// analyser found a match, its suggestion, one tap to accept; then the owner's own fields. Saving tracks the loan.
+// Review your EMIs walks the loans not yet tracked through this same pop-up, one at a time (S.rv).
+SHEETS.loanEdit = () => { const d = S.edit; const l = PORT.LOANS.find((x) => x.id === d.id); const T = TRACK[l.id]; const done = !!trk(l); const rv = S.rv;
+  const dpd = `0<small>${S.bureauFresh ? BUREAU.dpdNew : BUREAU.dpdOld}</small>`;
+  const panel = l.emi
+    ? figPanel('Outstanding', lakhL(l.owed), [['Sanctioned', lakhL(T.sanc)], ['Matures', T.matures], ['Days past due', dpd]])
+    : figPanel('Outstanding', lakhL(l.owed), [['Limit', lakhL(l.limit)], [T.soon ? 'Renew by' : 'Valid till', T.matures], ['Days past due', dpd]]);
+  const match = done ? '' : T.guess ? `<section class="dp-match" aria-labelledby="dp-match-t"><h3 id="dp-match-t">Matched from your bank statement</h3>
+      <dl><div><dt>Lender</dt><dd>${T.guess}</dd></div><div><dt>Amount</dt><dd>${T.amt ? inr(T.amt) : 'Varies'}</dd></div><div><dt>Due</dt><dd>${ord(T.due)} of every month</dd></div><div><dt>Paid from</dt><dd>${T.from}</dd></div></dl>
+      ${ui.button({ label: trkMatched(d) ? 'Details added below' : 'Use these details', variant: 'primary', size: 'sm', disabled: trkMatched(d), attrs: { 'data-act': 'trk-use', id: 'trk-use' } })}</section>`
+    : `<div class="note dp-nomatch">${itile('info-circle', 'neutral')}<span>Repayments for this loan vary, so we couldn’t match it. Add the details below.</span></div>`;
+  const last = rv && rv.i + 1 >= rv.ids.length;
   return `<div class="sheet__grab"></div>
-  <div class="sheet__head"><h2 class="sheet__title">Loan details</h2></div>
+  <div class="sheet__head sheet__head--stack"><h2 class="sheet__title">${LOAN_NAME[l.id]} <span class="dp-acctno">••${T.acct}</span></h2>${rv ? `<p aria-live="polite">${rv.i + 1} of ${rv.ids.length}</p>` : ''}</div>
   <div class="dp-fig3">${panel}</div>
+  <p class="dp-histrow">${histDots(l)}<span>${HIST_M[0]} to ${HIST_M[3]} · ${histSay(l)}</span></p>
+  ${match}
   <div class="dp-form">
-    <label class="dp-f"><span>Name</span><input id="loan-name" class="dp-in" value="${val}" placeholder="${LOAN_NAME[l.id]}" maxlength="40" autocomplete="off"></label>
-    ${emi && d.state !== 'closed' ? `<label class="dp-f"><span>EMI amount</span><input id="loan-emi" class="dp-in" inputmode="numeric" value="₹${digits(d.emi)}" autocomplete="off"></label>` : ''}
-    <div class="dp-f"><span id="loan-st-t">Status</span><div class="dp-seg" role="radiogroup" aria-labelledby="loan-st-t">${states.map(([k, t]) => `<button type="button" role="radio" aria-checked="${d.state === k}" class="${d.state === k ? 'is-on' : ''}" data-act="loan-st" data-id="${k}">${t}</button>`).join('')}</div></div>
+    <div class="dp-f"><label for="trk-lender">Lender</label><input id="trk-lender" class="dp-in" value="${String(d.lender).replace(/"/g, '&quot;')}" placeholder="Bank or NBFC name" maxlength="40" autocomplete="off">
+      <div class="dp-chips">${LENDERS.map((n) => ui.chip({ label: n, size: 'sm', selected: d.lender === n, attrs: { 'data-act': 'trk-lender', 'data-id': n } })).join('')}</div></div>
+    <div class="dp-f"><span id="trk-kind-t">Repayment</span><div class="dp-seg" role="radiogroup" aria-labelledby="trk-kind-t">${KINDS.map((k) => `<button type="button" role="radio" aria-checked="${d.kind === k}" class="${d.kind === k ? 'is-on' : ''}" data-act="trk-kind" data-id="${k}">${k}</button>`).join('')}</div></div>
+    <div class="dp-two-f"><div class="dp-f"><label for="trk-amt">Amount</label><input id="trk-amt" class="dp-in" inputmode="numeric" value="${d.amt ? `₹${digits(d.amt)}` : ''}" placeholder="${d.kind === 'Varies' ? 'Varies' : '₹'}" autocomplete="off"></div>
+      <div class="dp-f"><label for="trk-due">Due day</label><input id="trk-due" class="dp-in" inputmode="numeric" value="${d.due || ''}" placeholder="1 to 31" autocomplete="off"></div></div>
+    <div class="dp-f"><span id="trk-from-t">Paid from</span><div class="dp-accts" role="radiogroup" aria-labelledby="trk-from-t">${ACCTS.map((a) => `<button type="button" role="radio" aria-checked="${d.from === a}" class="dp-acct ${d.from === a ? 'is-on' : ''}" data-act="trk-from" data-id="${a}"><i aria-hidden="true"></i><span>${a}</span></button>`).join('')}</div></div>
   </div>
-  <div class="sheet__actions">${ui.button({ label: 'Save', variant: 'primary', size: 'lg', block: true, attrs: { 'data-act': 'loan-save' } })}</div>`; };
-const ownName = (id, nm) => (nm && nm !== LOAN_NAME[id] ? nm : undefined); // the numbered default isn't a name the owner gave
-// Review your EMIs (Shreya, 15 Dec): one CTA, then the EMIs one at a time, "like a stack of cards": this EMI's name
-// and amount, Save and next; the next card waits behind. Finishing it clears the nudge (and the mobile card).
-const rvDraft = () => { const l = PORT.emis[S.rv.i]; S.edit = { id: l.id, name: PORT.name(l), state: PORT.state(l), emi: PORT.emiOf(l) }; };
-SHEETS.emiReview = () => { const list = PORT.emis; const i = S.rv.i; const l = list[i]; const d = S.edit; const left = list.length - i - 1;
-  const day = PORT.dayOf(l); const mon = day >= TODAY_D ? 'Dec' : 'Jan'; const val = String(d.name).replace(/"/g, '&quot;');
-  return `<div class="sheet__grab"></div>
-  <div class="sheet__head sheet__head--stack"><h2 class="sheet__title">Review your EMIs</h2><p aria-live="polite">${i + 1} of ${list.length}</p></div>
-  <div class="rv-stack">
-    <div class="rv-card">
-      <div class="rv-card__top"><span class="dp-tile dp-tile--date" aria-hidden="true"><b>${day}</b><span>${mon}</span></span><span class="dp-row__t"><b>${day === TODAY_D ? 'Due today' : `Due ${day} ${mon}`}</b><small>${l.paid} of ${l.of} paid · ${lakhL(l.owed)} left</small></span></div>
-      <label class="dp-f"><span>Name</span><input id="loan-name" class="dp-in" value="${val}" placeholder="${LOAN_NAME[l.id]}" maxlength="40" autocomplete="off"></label>
-      <label class="dp-f"><span>EMI amount</span><input id="loan-emi" class="dp-in" inputmode="numeric" value="₹${digits(d.emi)}" autocomplete="off"></label>
-    </div>
-    ${left > 0 ? '<span class="rv-peek rv-peek--1" aria-hidden="true"></span>' : ''}${left > 1 ? '<span class="rv-peek rv-peek--2" aria-hidden="true"></span>' : ''}
-  </div>
-  <div class="sheet__actions">${ui.button({ label: left ? 'Save and next' : 'Save and finish', variant: 'primary', size: 'lg', block: true, attrs: { 'data-act': 'rv-next' } })}${ui.button({ label: 'Skip this one', variant: 'ghost', size: 'lg', block: true, attrs: { 'data-act': 'rv-skip' } })}</div>`; };
+  <div class="sheet__actions">${ui.button({ label: rv ? (last ? 'Save and finish' : 'Save and next') : 'Save details', variant: 'primary', size: 'lg', block: true, disabled: !trkOk(d), attrs: { 'data-act': 'loan-save', id: 'trk-save' } })}${rv ? ui.button({ label: 'Skip this one', variant: 'ghost', size: 'md', attrs: { 'data-act': 'rv-skip' } }) : ''}</div>
+  <p class="dp-foot">We’ll remind you 3 days before each due date.</p>`; };
+SHEETS.emiReview = SHEETS.loanEdit; // the review is this pop-up, loan by loan
+// Field changes repaint in place, so the pop-up keeps its scroll and the caret
+function trkPaint() { const d = S.edit; if (!d) return; const q = (x) => app.querySelector(x);
+  const set = (id, v) => { const el = q(id); if (el && document.activeElement !== el) el.value = v; };
+  set('#trk-lender', d.lender); set('#trk-amt', d.amt ? `₹${digits(d.amt)}` : ''); set('#trk-due', d.due || '');
+  app.querySelectorAll('[data-act="trk-lender"]').forEach((c) => { const on = c.dataset.id === d.lender; c.classList.toggle('is-selected', on); c.setAttribute('aria-pressed', on); });
+  app.querySelectorAll('[data-act="trk-kind"]').forEach((c) => { const on = c.dataset.id === d.kind; c.classList.toggle('is-on', on); c.setAttribute('aria-checked', on); });
+  app.querySelectorAll('[data-act="trk-from"]').forEach((c) => { const on = c.dataset.id === d.from; c.classList.toggle('is-on', on); c.setAttribute('aria-checked', on); });
+  const use = q('#trk-use'); if (use) { const m = trkMatched(d); use.disabled = m; use.querySelector('span').textContent = m ? 'Details added below' : 'Use these details'; }
+  const amt = q('#trk-amt'); if (amt) amt.placeholder = d.kind === 'Varies' ? 'Varies' : '₹';
+  const save = q('#trk-save'); if (save) save.disabled = !trkOk(d); }
+function rvStep() { const rv = S.rv; if (!rv) return;
+  if (rv.i + 1 >= rv.ids.length) { closeSheet(() => { S.rv = null; S.edit = null; render(false); const n = untracked().length; toast(n ? `${n} ${n > 1 ? 'loans' : 'loan'} still to track` : 'All loans tracked. Reminders go out 3 days before each due date.'); }); return; }
+  rv.i += 1; S.edit = trkDraft(PORT.LOANS.find((l) => l.id === rv.ids[rv.i])); S.swap = true; render(false); app.querySelector('.sheet')?.scrollTo?.(0, 0); }
 SHEETS.unplaced = () => `<div class="sheet__grab"></div>
   <div class="sheet__head sheet__head--stack"><h2 class="sheet__title">Is this a loan EMI?</h2><p>${inr(UNPLACED.amt)} went out of your bank account on ${UNPLACED.on} with no loan reference.</p></div>
   <div class="dp-ro"><p><span>Amount</span><b>${inr(UNPLACED.amt)}</b></p><p><span>Date</span><b>${UNPLACED.on} 2026</b></p><p><span>Same amount before</span><b>Sep, Oct, Nov</b></p></div>
   <div class="sheet__actions">${ui.button({ label: 'Yes, track it as a loan', variant: 'primary', size: 'lg', block: true, attrs: { 'data-act': 'unplaced-yes' } })}${ui.button({ label: 'No, it’s something else', variant: 'ghost', size: 'lg', block: true, attrs: { 'data-act': 'unplaced-no' } })}</div>`;
 app.addEventListener('input', (e) => { // edit sheet fields keep their value across re-renders
   const t = e.target; if (!S.edit) return;
-  if (t.id === 'loan-name') S.edit.name = t.value;
-  if (t.id === 'loan-emi') { const n = +t.value.replace(/\D/g, '').slice(0, 7); S.edit.emi = n; t.value = n ? `₹${digits(n)}` : ''; }
+  if (t.id === 'trk-lender') { S.edit.lender = t.value; trkPaint(); }
+  if (t.id === 'trk-amt') { const n = +t.value.replace(/\D/g, '').slice(0, 7); S.edit.amt = n; t.value = n ? `₹${digits(n)}` : ''; trkPaint(); }
+  if (t.id === 'trk-due') { const n = Math.min(31, +t.value.replace(/\D/g, '').slice(0, 2)); S.edit.due = n; t.value = n || ''; trkPaint(); }
 });
 
 /* Check your EMI dates (Shreya, 14 Dec: the old "Confirm EMI dates" was "extremely bad, and also not great UX"; "10x
@@ -1906,17 +1988,18 @@ SCREENS.mine = () => {
   const P = PORT; const loading = S.ui === 'loading'; const needs = NEEDS().length; const src = 'From your bank statements, till 12 Dec 2026. You can edit any loan.';
   const sec = (id, title, body) => `<div class="section lov-sec" ${id ? `id="mine-${id}"` : ''}><div class="sub-key__head"><h2 class="section__title">${title}</h2></div><div class="ccard dp-card">${body}</div></div>`;
   const main = S.ui === 'error' ? errorBlock('your loans') : `
-      <div class="sub-hero dp-subhero"><p class="sub-hero__lbl">Total outstanding</p><p class="sub-hero__fig">${loading ? sk('200px', 36) : rollFig(oweLakh())}</p></div>
-      <div class="section"><div class="dp-two">
-        <div><span>Monthly EMIs</span><b>${loading ? sk('96px', 24) : inr(P.emiNow())}</b></div>
-        <div><span>Available credit limit</span><b>${loading ? sk('96px', 24) : inr(P.free)}</b></div>
-      </div></div>
+      <div class="sub-hero dp-subhero"><p class="sub-hero__lbl">Total outstanding</p><p class="sub-hero__fig">${loading ? sk('200px', 36) : rollFig(oweLakh())}</p><p class="dp-subhero__sub">${dpSub()}</p></div>
+      <div class="section"><div class="ccard dp-card dp-sum">
+        <div class="dp-two"><div><span>Monthly EMIs</span><b>${loading ? sk('96px', 24) : inr(P.emiNow())}</b></div><div><span>Available credit limit</span><b>${loading ? sk('96px', 24) : inr(P.free)}</b></div></div>
+        ${dpSplit()}${dpSource()}</div></div>
+      <div class="section lov-sec" id="mine-loans"><div class="sub-key__head"><h2 class="section__title">Your loans</h2>${dpTrackHead()}</div>
+        ${dpTrackNote()}
+        <div class="ccard dp-card"><ul class="dp-loans">${PORT.LOANS.map(dpLoan).join('')}</ul></div>
+        ${dpHistKey()}</div>
       <div class="section lov-sec dp-bmrsec"><div class="sub-key__head"><h2 class="section__title">BMR insights</h2></div>
         ${dpGauges(true)}</div>
-      ${needs ? `<div class="section lov-sec"><div class="sub-key__head"><h2 class="section__title">Needs action <span class="dsk-count dp-count">${needs}</span></h2></div>${dpDeck()}</div>` : ''}
-      ${sec('emis', 'EMIs', dpEmis())}
-      ${sec('lines', 'Credit lines', dpLines())}
       ${sec('', 'Monthly repayment trend', dpTrend()).replace('ccard dp-card', 'ccard dp-card dp-card--trend')}
+      <div class="section">${dpBureauNote()}</div>
       ${trust()}`;
   return `
   <section class="screen lov mine ${S.back ? 'is-back' : ''}">
@@ -2352,20 +2435,20 @@ app.addEventListener('click', (e) => {
     case 'home-emis': S.mineTo = 'emis'; go('mine'); break;
     case 'emi-open': S.emiDraft = emiDraft(); openSheet('emiDates'); break;
     // Debt profile v3 (15 Dec): edit a loan, place an unmatched repayment
-    case 'loan-edit': { const l = PORT.LOANS.find((x) => x.id === id); S.edit = { id, name: PORT.name(l), state: PORT.state(l), emi: PORT.emiOf(l) }; openSheet('loanEdit'); break; }
-    case 'loan-st': if (S.edit) { S.edit.state = id; render(false); } break;
-    case 'loan-save': { const d = S.edit; if (!d) break; const nm = d.name.trim(); const l = PORT.LOANS.find((x) => x.id === d.id);
-      busy(el, 500, () => closeSheet(() => {
-        S.loanNames = { ...S.loanNames, [d.id]: ownName(d.id, nm) }; S.loanState = { ...S.loanState, [d.id]: d.state };
-        if (l.emi && d.emi && d.emi !== l.emi) S.loanEmi = { ...S.loanEmi, [d.id]: d.emi };
-        S.namedLoans = true; S.edit = null; render(false); toast(`${nm || LOAN_NAME[d.id]} saved`); })); break; }
-    case 'rv-open': S.rv = { i: 0 }; rvDraft(); openSheet('emiReview'); break;
-    case 'rv-next': case 'rv-skip': { if (!S.rv) break; const d = S.edit; const l = PORT.emis[S.rv.i];
-      if (act === 'rv-next') { const nm = d.name.trim(); S.loanNames = { ...S.loanNames, [l.id]: ownName(l.id, nm) }; if (d.emi && d.emi !== l.emi) S.loanEmi = { ...S.loanEmi, [l.id]: d.emi }; }
-      const card = app.querySelector('.rv-card');
-      const nextCard = () => { if (S.rv.i + 1 >= PORT.emis.length) { closeSheet(() => { S.namedLoans = true; S.edit = null; S.rv = null; render(false); toast('EMIs reviewed. Your tracking is up to date.'); }); return; }
-        S.rv.i += 1; rvDraft(); S.swap = true; render(false); app.querySelector('#loan-name')?.focus({ preventScroll: true }); };
-      if (card && !reduced) { card.classList.add('is-leaving'); setTimeout(nextCard, 240); } else nextCard(); break; }
+    case 'loan-edit': { const l = PORT.LOANS.find((x) => x.id === id); S.rv = null; S.edit = trkDraft(l); openSheet('loanEdit'); break; }
+    case 'trk-use': { if (!S.edit) break; const T = TRACK[S.edit.id]; Object.assign(S.edit, { lender: T.guess, kind: T.kind, amt: T.amt, due: T.due, from: T.from }); trkPaint(); break; }
+    case 'trk-lender': if (S.edit) { S.edit.lender = id; trkPaint(); } break;
+    case 'trk-kind': if (S.edit) { S.edit.kind = id; trkPaint(); } break;
+    case 'trk-from': if (S.edit) { S.edit.from = id; trkPaint(); } break;
+    case 'loan-save': { const d = S.edit; if (!d || !trkOk(d)) break;
+      const commit = () => { S.track = { ...S.track, [d.id]: { lender: d.lender.trim(), kind: d.kind, amt: d.kind === 'Varies' ? 0 : d.amt, due: d.due, from: d.from } }; };
+      if (S.rv) { commit(); rvStep(); break; }
+      busy(el, 500, () => closeSheet(() => { commit(); S.edit = null; render(false); toast(`${LOAN_NAME[d.id]} is now tracked`); })); break; }
+    case 'rv-open': { const ids = untracked().map((l) => l.id); if (!ids.length) break; S.rv = { ids, i: 0 }; S.edit = trkDraft(PORT.LOANS.find((l) => l.id === ids[0])); openSheet('loanEdit'); break; }
+    case 'rv-skip': rvStep(); break;
+    case 'bureau-open': if (!S.bureauFresh) { S.bureau = { step: 'idle', consent: false }; openSheet('bureau'); } break;
+    case 'bureau-consent': if (S.bureau) { S.bureau.consent = !S.bureau.consent; render(false); } break;
+    case 'bureau-go': if (S.bureau?.consent) { S.bureau.step = 'busy'; render(false); later(() => { S.bureauFresh = true; S.bureau.step = 'done'; render(false); }, reduced ? 0 : 1800); } break;
     case 'unplaced-open': openSheet('unplaced'); break;
     case 'dp-jump': { const to = app.querySelector(`#mine-${id}, #dsk-dp-${id}`); if (to) (to.closest('.dsk-dp') || to).scrollIntoView({ block: 'start', behavior: reduced ? 'auto' : 'smooth' }); break; }
     case 'need-later': { const deck = el.closest('.dp-deck'); const cards = deck ? [...deck.children] : []; if (cards.length < 2) break; S.needRot = (S.needRot || 0) + 1;
@@ -2464,5 +2547,5 @@ if (VIEW === 'desktop') desk = (await import(`./desktop.js${/[?&]h=full/.test(lo
   // My loans (14 Dec): the shared portfolio, the debt donut and its in-place pick
   PORT, BORROW, FREE, donut, debtText, mitraAsk, itile,
   // Debt profile v3 (15 Dec): one story for both views
-  dpFactors, bmrBadge, BMR_SRC, HEALTH, dpDelight, dpGauges, rollFig, oweLakh, dpTrend, mountDpTrend, sending, applied, andList, sendLine, waitCard, dpNeeds, NEEDS, dpEmis, dpLines, dpEnd, watchEmiEnd, ccUse, LOAN_NAME });
+  dpFactors, bmrBadge, BMR_SRC, HEALTH, dpDelight, dpGauges, rollFig, oweLakh, dpTrend, mountDpTrend, sending, applied, andList, sendLine, waitCard, untracked, dpSplit, dpSource, dpBureauNote, dpSub, dpTrackHead, dpTrackNote, dpHistKey, dpTable, dpNeeds, NEEDS, dpEmis, dpLines, dpEnd, watchEmiEnd, ccUse, LOAN_NAME });
 if (location.hash.slice(1) && PRESETS[location.hash.slice(1)]) fromHash(); else render();

@@ -952,3 +952,25 @@ html:not([data-view="desktop"]) [data-deskonly] { display: none; }
 .dsk-wait .twait__sub { max-width: 44ch; }
 .dsk-wait .twait > .btn { width: auto; align-self: center; }
 .dsk-wait .twait__icon { background: var(--colorScheme-primaryContainer); box-shadow: none; }
+
+/* Overview's Debt profile: My loans' four summary figures, nothing else (EOD sync, 15 Dec) */
+.dsk-grid4 { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: var(--spacing-s24); }
+.dsk-debt--plain { width: 100%; text-align: left; transition: background-color var(--motion-base) var(--motion-ease); }
+.dsk-debt--plain > span { display: flex; flex-direction: column; }
+.dsk-debt--plain .dsk-debt__fig, .dsk-debt--plain .dsk-debt__lbl { display: block; }
+.dsk-debt--plain:hover { background: var(--colorScheme-surfaceContainer); }
+.dsk-debt--plain:focus-visible { outline: none; box-shadow: var(--focusRing); }
+
+/* My loans: the split and the bureau source in one slim strip under the hero (EOD sync, 15 Dec) */
+.dsk-dp-bureau { display: flex; flex-direction: row; align-items: center; gap: var(--spacing-s32); padding: var(--spacing-s16) var(--spacing-s20); }
+.dsk-dp-bureau .dp-split { flex: 1 1 0; }
+.dsk-dp-bureau .dp-src { flex: none; gap: var(--spacing-s16); }
+
+/* My loans on Nehal's structure (15 Dec): the hero carries the split and the source; one card holds both tables */
+.dsk-hero__sub { margin-top: var(--spacing-s4); font: var(--textTheme-bodyMedium); font-weight: 400; color: var(--colorScheme-onSurfaceVariant); }
+.dsk-hero--dp .dsk-hero__facts { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+.dsk-hero__more { display: flex; flex-direction: column; gap: var(--spacing-s16); padding: var(--spacing-s16) var(--spacing-s20) var(--spacing-s20); background: var(--colorScheme-surfaceContainerLow); }
+.dsk-dp-loans { gap: var(--spacing-s16); }
+.dsk-dp-loans .dsk-dp__head { display: flex; align-items: center; justify-content: space-between; gap: var(--spacing-s16); }
+.dsk-dp-loans__g { margin-top: var(--spacing-s8); font: var(--textTheme-titleMedium); font-weight: 500; color: var(--colorScheme-onSurface); }
+.dsk-dp-loans .dp-key { margin-top: 0; }

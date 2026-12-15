@@ -175,7 +175,8 @@ const cmr = () => {
   </section>`;
 };
 function mountGauge() { // the card's own once-per-visit sweep (S.dskGauge); called by after() on Overview and My loans
-  ctx.mountCmrGauge(ctx.app.querySelector('.dsk-cmr'), () => ctx.S.dskGauge, () => { ctx.S.dskGauge = true; });
+  const card = ctx.app.querySelector('.dsk-cmr'); if (!card?.querySelector('.cgauge')) return; // Overview's card is the BMR badge now
+  ctx.mountCmrGauge(card, () => ctx.S.dskGauge, () => { ctx.S.dskGauge = true; });
 }
 
 function popover(kind) {
@@ -274,25 +275,19 @@ function mountTrend() {
   });
   show(TODAY);
 }
-const debtSection = () => `<section class="dsk-sec" aria-labelledby="dsk-debt-t">
+// Debt profile on Overview (EOD sync, 15 Dec: Nehal, "monthly repayment plan aap idhar bhi dikha rahe ho"; Shreya, "out of
+// context here… the most important numbers, then View all"). Only My loans' own summary figures (the same PORT values,
+// so the two pages agree) and View all. The repayment trend and the Term loans list live on My loans.
+const debtSection = () => { const P = ctx.PORT; const active = P.LOANS.filter((l) => P.state(l) !== 'closed').length;
+  const figs = [[ctx.oweLakh(), 'Total outstanding'], [active, 'Active loans'], [ctx.inr(P.emiNow()), 'Monthly EMIs'], [ctx.inr(P.free), 'Available credit limit']];
+  return `<section class="dsk-sec" aria-labelledby="dsk-debt-t">
     <div class="dsk-sec__head"><h2 class="dsk-sec__title" id="dsk-debt-t">Debt profile</h2>${viewAll('View all', 'to-mine')}</div>
-    <div class="dsk-grid3">${DEBT.map(([v, l, img]) => `<div class="dsk-debt"><div><p class="dsk-debt__fig">${loading() ? ctx.sk('80px', 24) : v}</p><p class="dsk-debt__lbl">${l}</p></div><img class="dsk-debt__art" src="img/desktop/${img}.png" alt=""></div>`).join('')}</div>
-    <div class="dsk-grid2">
-      <article class="dsk-card dsk-trend">
-        <h3 class="dsk-card__title">Monthly repayment trend<button type="button" class="dsk-info" data-act="home-soon" aria-label="About the repayment trend">${ic('info-circle', 20)}</button></h3>
-        <div class="dsk-trend__fig"><p class="dsk-trend__amt">${loading() ? ctx.sk('160px', 40) : '₹65,171'}</p><p class="dsk-trend__lbl">Amount due today</p></div>
-        ${loading() ? `<div class="dsk-trend__chart">${ctx.sk('100%', 120)}</div>` : trendChart()}
-      </article>
-      <article class="dsk-card dsk-term">
-        <div class="dsk-term__head"><h3 class="dsk-card__title">Term loans <span class="dsk-count">${TERM.length}</span></h3>${viewAll('View all', 'to-mine')}</div>
-        <ul class="dsk-term__list">${TERM.map((t) => `<li class="dsk-term__row ${t.today ? 'is-due' : ''}"><span class="dsk-term__date" aria-hidden="true"><b>${t.day}</b><span>${t.mon}</span></span><span class="dsk-term__name"><b>${t.name}</b>${t.today ? '<span><span class="tag tag--warning">Due today</span></span>' : `<span class="sr-only">Due ${t.day} ${t.mon} ${t.mon === 'Jan' ? 2027 : 2026}</span>`}</span><span class="dsk-term__amt">${loading() ? ctx.sk('72px', 20) : `${t.amt}<small>${t.per}</small>`}</span></li>`).join('')}</ul>
-      </article>
-    </div>
-  </section>`;
+    <div class="dsk-grid4">${figs.map(([v, l]) => `<button type="button" class="dsk-debt dsk-debt--plain" data-act="to-mine"><span><span class="dsk-debt__fig">${loading() ? ctx.sk('80px', 24) : v}</span><span class="dsk-debt__lbl">${l}</span></span></button>`).join('')}</div>
+  </section>`; };
 
 D.loans = () => page('loans', ctx.S.ui === 'error'
   ? `<div class="state dsk-state"><span class="state__icon state__icon--err">${ic('danger-circle', 28)}</span><h2>Couldn’t load your loans</h2><p>Check your connection and try again.</p>${ctx.ui.button({ label: 'Try again', variant: 'secondary', attrs: { 'data-act': 'home-retry' } })}</div>`
-  : `<div class="dsk-row">${hero()}${cmr()}</div>${matchesSection()}${debtSection()}`);
+  : `<div class="dsk-row">${hero()}${mineBmr(true)}</div>${matchesSection()}${debtSection()}`); // BMR beside the hero, not the CIBIL MSME Rank card (EOD sync, 15 Dec: "yahan BMR karna hai"; OPL wants BMR highlighted)
 
 /* ---------------- My loans (14 Dec) ----------------
    Shreya, 14 Dec: "We haven't build the debt profile page I remembered (My Loans page)… Let's start with desktop".
@@ -306,34 +301,41 @@ D.loans = () => page('loans', ctx.S.ui === 'error'
 // The hero is the Loans / Subsidies hero (Shreya, 15 Dec: "Use our layout from Loans / subsidies for this part (without
 // icon)"): the sky card, label and figure, and the white facts row. Desktop has the room for four facts.
 const mineHero = () => { const P = ctx.PORT; const active = P.LOANS.filter((l) => P.state(l) !== 'closed').length;
-  const facts = [['Monthly EMIs', ctx.inr(P.emiNow())], ['Available credit limit', ctx.inr(P.free)], ['Active loans', active]]; // New enquiries lives in its gauge card below, not twice
+  const facts = [['Monthly EMIs', ctx.inr(P.emiNow())], ['Available credit limit', ctx.inr(P.free)]]; // active loans and the bureau rank are the quiet line under the figure (Nehal's hero)
   return `<section class="dsk-hero dsk-hero--dp" aria-labelledby="dsk-owe-t">
     <div class="dsk-hero__sky" aria-hidden="true"><div class="dsk-hero__drift" style="${drift(100, 0)}"><i class="dsk-hero__cloud dsk-hero__cloud--a"></i><i class="dsk-hero__cloud dsk-hero__cloud--b"></i><i class="dsk-hero__cloud dsk-hero__cloud--a2"></i><i class="dsk-hero__cloud dsk-hero__cloud--b2"></i></div></div>
-    <div class="dsk-hero__head"><p class="dsk-hero__lbl" id="dsk-owe-t">Total outstanding</p><p class="dsk-hero__fig">${loading() ? ctx.sk('200px', 36) : ctx.rollFig(ctx.oweLakh())}</p></div>
-    <div class="dsk-hero__glass"><div class="dsk-hero__facts">${facts.map(([l, v]) => `<div class="dsk-fact"><div><p class="dsk-fact__lbl">${l}</p><p class="dsk-fact__val">${loading() ? ctx.sk('96px', 20) : v}</p></div></div>`).join('')}</div></div>
+    <div class="dsk-hero__head"><p class="dsk-hero__lbl" id="dsk-owe-t">Total outstanding</p><p class="dsk-hero__fig">${loading() ? ctx.sk('200px', 36) : ctx.rollFig(ctx.oweLakh())}</p><p class="dsk-hero__sub">${ctx.dpSub()}</p></div>
+    <div class="dsk-hero__glass"><div class="dsk-hero__facts">${facts.map(([l, v]) => `<div class="dsk-fact"><div><p class="dsk-fact__lbl">${l}</p><p class="dsk-fact__val">${loading() ? ctx.sk('96px', 20) : v}</p></div></div>`).join('')}</div>
+      <div class="dsk-hero__more">${ctx.dpSplit()}${ctx.dpSource()}</div></div>
   </section>`; };
 const dpCard = (id, title, body, extra = '') => `<section class="dsk-card dsk-dp" aria-labelledby="dsk-dp-${id}"><div class="dsk-dp__head"><h2 class="dsk-dp__t" id="dsk-dp-${id}">${title}</h2>${extra}</div>${body}</section>`;
 // BMR beside Total outstanding, as the CIBIL MSME Rank card sits beside the hero on Loans (Shreya, 15 Dec): the same
 // card (title band, the mark, one AI question), with the BMR badge where the gauge was.
-const mineBmr = () => `<section class="dsk-cmr dsk-dp-bmrcard" aria-labelledby="dsk-bmr-t">
+const mineBmr = (settled = false) => `<section class="dsk-cmr dsk-dp-bmrcard" aria-labelledby="dsk-bmr-t">
     <header class="dsk-cmr__head"><h2 class="dsk-cmr__title" id="dsk-bmr-t">Your BMR<button type="button" class="dsk-info" data-act="bmr-open" aria-label="Score breakdown">${ic('info-circle', 16)}</button></h2></header>
-    <div class="dsk-cmr__body"><button type="button" class="dp-bmrsec__b" data-act="bmr-open" aria-label="Your BMR is 2, excellent. Score breakdown">${ctx.bmrBadge('Excellent', '', ctx.S.bmrSeen ? '' : 'is-pending')}</button></div>
+    <div class="dsk-cmr__body"><button type="button" class="dp-bmrsec__b" data-act="bmr-open" aria-label="Your BMR is 2, excellent. Score breakdown">${ctx.bmrBadge('Excellent', '', settled || ctx.S.bmrSeen ? '' : 'is-pending')}</button></div>
     ${mitraRow('How can I improve my BMR?')}
   </section>`;
 // One nudge in place of the Needs action panel (Shreya, 15 Dec): "Review your EMIs", one CTA. The review goes through
 // the EMIs one at a time (SHEETS.emiReview); the nudge leaves once it's done.
-const mineNudge = () => (ctx.S.namedLoans ? '' : `<section class="dsk-card dsk-mine-remind dsk-dp-nudge" aria-labelledby="dsk-nudge-t">
+const mineNudge = () => { const n = ctx.untracked().length; return n ? `<section class="dsk-card dsk-mine-remind dsk-dp-nudge" aria-labelledby="dsk-nudge-t">
     <span class="dsk-mine-remind__i" aria-hidden="true">${ic('pen-2', 20)}</span>
-    <div class="dsk-mine-remind__txt"><h2 class="dsk-dp__t" id="dsk-nudge-t">Review your EMIs</h2><p>Update the names and amounts for accurate tracking going forward.</p></div>
+    <div class="dsk-mine-remind__txt"><h2 class="dsk-dp__t" id="dsk-nudge-t">Review your EMIs</h2><p>${n} of ${ctx.PORT.LOANS.length} loans not tracked yet. Add lender details to confirm repayments and get due-date reminders.</p></div>
     <div class="dsk-dp-nudge__acts">${ctx.ui.button({ label: 'Review', variant: 'primary', size: 'md', attrs: { 'data-act': 'rv-open' } })}</div>
-  </section>`);
+  </section>` : ''; };
 D.mine = () => page('mine', ctx.S.ui === 'error'
   ? `<div class="state dsk-state"><span class="state__icon state__icon--err">${ic('danger-circle', 28)}</span><h2>Couldn’t load your loans</h2><p>Check your connection and try again.</p>${ctx.ui.button({ label: 'Try again', variant: 'secondary', attrs: { 'data-act': 'retry' } })}</div>`
   : `<div class="dsk-mine">
       <div class="dsk-row">${mineHero()}${mineBmr()}</div>
+      <section class="dsk-card dsk-dp dsk-dp-loans" aria-labelledby="dsk-dp-loans">
+        <div class="dsk-dp__head"><h2 class="dsk-dp__t" id="dsk-dp-loans">Your loans</h2>${ctx.dpTrackHead()}</div>
+        ${ctx.dpTrackNote()}
+        <h3 class="dsk-dp-loans__g">EMIs</h3>${ctx.dpTable('emis')}
+        <h3 class="dsk-dp-loans__g">Credit lines</h3>${ctx.dpTable('lines')}
+        ${ctx.dpHistKey()}
+        ${ctx.dpBureauNote()}
+      </section>
       <section class="dsk-dp-gsec" aria-labelledby="dsk-gauge-t"><h2 class="dsk-dp__t" id="dsk-gauge-t">BMR insights</h2><div class="dsk-dp-bmrrow">${ctx.dpGauges()}</div></section>
-      ${mineNudge()}
-      <div class="dsk-grid2">${dpCard('emis', 'EMIs', ctx.dpEmis())}${dpCard('lines', 'Credit lines', ctx.dpLines())}</div>
       ${dpCard('trend', 'Monthly repayment trend', ctx.dpTrend()).replace('dsk-card dsk-dp', 'dsk-card dsk-dp dsk-dp--trend')}
     </div>`);
 
@@ -862,7 +864,7 @@ function dialog(id) {
   </div></div>`;
 }
 let shownSheet = null; // the dialog on screen after the last render
-const DRAWERS = ['subEst', 'subBenefit', 'subBenAll', 'cmr', 'emiDates', 'unplaced', 'bmrInfo']; // loanEdit and emiReview are centred dialogs (Shreya, 15 Dec: "make this a pop up and not a drawer") // sheets that open as the right side drawer on desktop (cmr: the rank card's details, 14 Dec; emiDates: Check your payment dates, 14 Dec)
+const DRAWERS = ['subEst', 'subBenefit', 'subBenAll', 'cmr', 'emiDates', 'unplaced', 'bmrInfo', 'loanEdit']; // loanEdit is a side drawer again: it carries OPL's whole lender form now (EOD sync: "lender confirmation via side drawer") // sheets that open as the right side drawer on desktop (cmr: the rank card's details, 14 Dec; emiDates: Check your payment dates, 14 Dec)
 // Side drawers slide in once, when they open. A re-render underneath (picking an offer, Edit answers opening the
 // calculator over Your estimate) keeps them still (14 Dec, the Subsidies session's "flicker in the BG" fix, same rule).
 let shownDrawer = null;
