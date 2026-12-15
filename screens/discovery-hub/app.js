@@ -463,7 +463,11 @@ const obBar = () => `<header class="dh-obbar">${ibtn('alt-arrow-left', 'Back', '
 const obHead = (title, sub) => `<div class="dh-obhead"><h1>${title}</h1><p>${sub}</p></div>`;
 const radios = (key, opts) => `<div class="dh-radios" role="radiogroup">${opts.map((o, i) => ui.check({ type: 'radio', label: o, name: `vis-${key}`, checked: S.ob.vis[key] === i, attrs: { 'data-act': 'ob-vis', 'data-k': key, 'data-i': i } })).join('')}</div>`;
 const vis = (key, opts = ['Public', 'Connections only', 'No one'], o = {}) => `<div class="dh-vis ${o.rule ? 'dh-vis--rule' : ''}">${o.rule ? '<hr class="dh-div">' : ''}<p>Who can see this</p>${radios(key, opts)}</div>`;
-const obScreen = (inner, foot, o = {}) => `<section class="screen dh-ob">${sky('ob')}${status()}${obBar()}<div class="body"><div class="on-sky">${inner}</div><div class="dh-spacer-120"></div></div><div class="dh-actionbar dh-actionbar--ob ${o.two ? 'dh-actionbar--two' : ''}">${foot}</div></section>`;
+// Go-live progress: a thin blue line on the top edge of the footer, one fifth per step; it grows from the last step's width.
+const OB_STEP = { 'ob-details': 1, 'ob-locations': 2, 'ob-products': 3, 'ob-review': 3, 'ob-catalogue': 3, 'ob-buy': 4, 'ob-privacy': 5 };
+let lastObP = 0;
+const obProgress = () => { const n = OB_STEP[S.route] || 1; const p = n / 5; const from = lastObP; lastObP = p; return `<div class="dh-obprog" role="progressbar" aria-label="Go live progress" aria-valuemin="0" aria-valuemax="5" aria-valuenow="${n}" aria-valuetext="Step ${n} of 5"><i style="--p:${p};--p0:${from}"></i></div>`; };
+const obScreen = (inner, foot, o = {}) => `<section class="screen dh-ob">${sky('ob')}${status()}${obBar()}<div class="body"><div class="on-sky">${inner}</div><div class="dh-spacer-120"></div></div><div class="dh-actionbar dh-actionbar--ob ${o.two ? 'dh-actionbar--two' : ''}">${obProgress()}${foot}</div></section>`;
 const contBtn = (act = 'ob-next', o = {}) => btn('Continue', act, { block: true, iconRight: 'alt-arrow-right', ...o });
 const toggleRow = (ic, label, key, i, sub, badge, on) => `<div class="dh-place ${on ? '' : 'is-off'}"><span class="dh-place__i ${on ? 'is-on' : ''}">${icon(ic, 16)}</span><span class="dh-place__t"><span class="dh-place__name"><b>${label}</b>${badge ? tag(badge) : ''}</span>${sub ? `<span class="dh-addr-line ${S.ob.hideAddr ? 'is-hidden' : ''}">${sub}</span>` : ''}</span>${ui.toggle({ checked: on, attrs: { 'data-act': key, 'data-i': i, 'aria-label': label } })}</div>`;
 

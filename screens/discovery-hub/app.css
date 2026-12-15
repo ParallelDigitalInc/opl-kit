@@ -797,3 +797,7 @@ button.dh-field { cursor: text; }
 .dh-catoff__i { color: var(--colorScheme-onSurfaceVariant); }
 .dh-catoff__acts { display: flex; gap: var(--spacing-s8); flex-wrap: wrap; justify-content: center; }
 #app .dh-catoff .btn, #app .dh-catlock .btn { width: auto; }
+/* go-live progress on the footer's top edge (Figma: a short blue stroke above Continue) */
+.dh-obprog { position: absolute; left: 0; right: 0; top: 0; height: 2px; pointer-events: none; }
+.dh-obprog i { display: block; height: 100%; width: calc(var(--p) * 100%); border-radius: 0 var(--radius-full) var(--radius-full) 0; background: var(--appColors-info); animation: dh-prog 600ms var(--motion-ease) both; }
+@keyframes dh-prog { from { width: calc(var(--p0) * 100%); } }
