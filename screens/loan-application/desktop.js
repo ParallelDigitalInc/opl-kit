@@ -320,14 +320,13 @@ const mineBmr = () => `<section class="dsk-cmr dsk-dp-bmrcard" aria-labelledby="
     <div class="dsk-cmr__body"><button type="button" class="dp-bmrsec__b" data-act="bmr-open" aria-label="Your BMR is 2, excellent. Score breakdown">${ctx.bmrBadge('Excellent', '', ctx.S.bmrSeen ? '' : 'is-pending')}</button></div>
     ${mitraRow('How can I improve my BMR?')}
   </section>`;
-// One nudge in place of the Needs action panel (Shreya, 15 Dec): name the EMIs and check their dates. Each button
-// leaves once its part is done; the card leaves with the last one.
-const mineNudge = () => { const S = ctx.S; if (S.namedLoans && S.emi) return '';
-  return `<section class="dsk-card dsk-mine-remind dsk-dp-nudge" aria-labelledby="dsk-nudge-t">
+// One nudge in place of the Needs action panel (Shreya, 15 Dec): "Review your EMIs", one CTA. The review goes through
+// the EMIs one at a time (SHEETS.emiReview); the nudge leaves once it's done.
+const mineNudge = () => (ctx.S.namedLoans ? '' : `<section class="dsk-card dsk-mine-remind dsk-dp-nudge" aria-labelledby="dsk-nudge-t">
     <span class="dsk-mine-remind__i" aria-hidden="true">${ic('pen-2', 20)}</span>
-    <div class="dsk-mine-remind__txt"><h2 class="dsk-dp__t" id="dsk-nudge-t">Update your EMI names and dates</h2><p>Your loans are numbered for now. Name them and check the due dates, so tracking and reminders stay accurate.</p></div>
-    <div class="dsk-dp-nudge__acts">${S.namedLoans ? '' : ctx.ui.button({ label: 'Name loans', variant: 'secondary', size: 'md', attrs: { 'data-act': 'loan-edit', 'data-id': 'tl' } })}${S.emi ? '' : ctx.ui.button({ label: 'Check dates', variant: 'secondary', size: 'md', attrs: { 'data-act': 'emi-open' } })}</div>
-  </section>`; };
+    <div class="dsk-mine-remind__txt"><h2 class="dsk-dp__t" id="dsk-nudge-t">Review your EMIs</h2><p>Update the names and amounts for accurate tracking going forward.</p></div>
+    <div class="dsk-dp-nudge__acts">${ctx.ui.button({ label: 'Review', variant: 'primary', size: 'md', attrs: { 'data-act': 'rv-open' } })}</div>
+  </section>`);
 D.mine = () => page('mine', ctx.S.ui === 'error'
   ? `<div class="state dsk-state"><span class="state__icon state__icon--err">${ic('danger-circle', 28)}</span><h2>Couldn’t load your loans</h2><p>Check your connection and try again.</p>${ctx.ui.button({ label: 'Try again', variant: 'secondary', attrs: { 'data-act': 'retry' } })}</div>`
   : `<div class="dsk-mine">
@@ -857,7 +856,7 @@ function dialog(id) {
   </div></div>`;
 }
 let shownSheet = null; // the dialog on screen after the last render
-const DRAWERS = ['subEst', 'subBenefit', 'subBenAll', 'cmr', 'emiDates', 'loanEdit', 'unplaced', 'bmrInfo']; // sheets that open as the right side drawer on desktop (cmr: the rank card's details, 14 Dec; emiDates: Check your payment dates, 14 Dec)
+const DRAWERS = ['subEst', 'subBenefit', 'subBenAll', 'cmr', 'emiDates', 'unplaced', 'bmrInfo']; // loanEdit and emiReview are centred dialogs (Shreya, 15 Dec: "make this a pop up and not a drawer") // sheets that open as the right side drawer on desktop (cmr: the rank card's details, 14 Dec; emiDates: Check your payment dates, 14 Dec)
 // Side drawers slide in once, when they open. A re-render underneath (picking an offer, Edit answers opening the
 // calculator over Your estimate) keeps them still (14 Dec, the Subsidies session's "flicker in the BG" fix, same rule).
 let shownDrawer = null;

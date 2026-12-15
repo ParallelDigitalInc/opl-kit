@@ -1693,3 +1693,16 @@ img.logo { background: var(--colorScheme-surface); outline: 1px solid var(--colo
 .mine .dp-gauges { scroll-padding: 0 var(--spacing-s20); }
 .dp-gauge__go { background: none; padding: 0 0 var(--spacing-s12); color: var(--colorScheme-onSurface); }
 .dp-gauge__s { margin-bottom: var(--spacing-s8); }
+
+/* Review your EMIs: one card at a time, the next waiting behind (15 Dec) */
+.rv-stack { position: relative; margin-bottom: var(--spacing-s20); }
+.rv-card { position: relative; z-index: 2; display: flex; flex-direction: column; gap: var(--spacing-s16); padding: var(--spacing-s16); border-radius: var(--radius-card); background: var(--colorScheme-surface); box-shadow: var(--stroke-card), var(--elevation-level2); animation: rv-in 320ms var(--motion-ease) both; }
+.rv-card.is-leaving { animation: rv-out 240ms var(--motion-ease) both; }
+.rv-card__top { display: flex; align-items: center; gap: var(--spacing-s12); }
+.rv-peek { position: absolute; left: var(--spacing-s12); right: var(--spacing-s12); bottom: calc(-1 * var(--spacing-s8)); z-index: 1; height: 40px; border-radius: var(--radius-card); background: var(--colorScheme-surface); box-shadow: var(--stroke-card), var(--elevation-level1); }
+.rv-peek--2 { left: var(--spacing-s24); right: var(--spacing-s24); bottom: calc(-1 * var(--spacing-s16)); z-index: 0; }
+@keyframes rv-in { from { opacity: 0; translate: 0 8px; scale: .97; } }
+@keyframes rv-out { to { opacity: 0; translate: -32% 0; rotate: -3deg; } }
+@media (prefers-reduced-motion: reduce) { .rv-card, .rv-card.is-leaving { animation: none; } }
+.dp-fig3 .figgrid { grid-template-columns: repeat(3, minmax(0, 1fr)); }
+.dp-fig3 + .dp-form { margin-top: var(--spacing-s20); }
