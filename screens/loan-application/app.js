@@ -197,8 +197,9 @@ const PRESETS = {
   'sub-explore-sheet': () => { S.exploreDraft = null; return ['subsidies', 'subExplore']; },
   home: () => { S.homeSlide = 0; S.homeEntered = false; S.homeNudged = false; },
   // My loans (14 Dec): reminders not set yet; the dates check open; reminders set
-  mine: () => { S.emi = null; S.emiDraft = null; S.debtSel = null; S.loanNames = null; S.loanState = null; S.loanEmi = null; S.namedLoans = false; S.unplacedDone = false; S.edit = null; S.bmrSeen = STILL; S.oweCounted = STILL; S.gaugesSeen = STILL; S.needRot = 0; },
-  'mine-edit': () => { PRESETS.mine(); S.edit = { id: 'tl', name: '', state: 'run', emi: PORT.LOANS[0].emi }; return ['mine', 'loanEdit']; },
+  mine: () => { S.emi = null; S.emiDraft = null; S.debtSel = null; S.loanNames = null; S.loanState = null; S.loanEmi = null; S.namedLoans = false; S.unplacedDone = false; S.edit = null; S.rv = null; S.bmrSeen = STILL; S.oweCounted = STILL; S.gaugesSeen = STILL; S.needRot = 0; },
+  'mine-review': () => { PRESETS.mine(); S.rv = { i: 0 }; rvDraft(); return ['mine', 'emiReview']; },
+  'mine-edit': () => { PRESETS.mine(); S.edit = { id: 'tl', name: LOAN_NAME.tl, state: 'run', emi: PORT.LOANS[0].emi }; return ['mine', 'loanEdit']; },
   'mine-emi': () => { S.emi = null; S.emiDraft = emiDraft(); S.debtSel = null; return ['mine', 'emiDates']; },
   'mine-set': () => { S.emi = { on: new Set(REMIND.map((l) => l.id)), day: Object.fromEntries(REMIND.map((l) => [l.id, l.day])), lead: 2 }; S.emiDraft = null; S.debtSel = null; return ['mine', null]; },
 };
@@ -552,7 +553,7 @@ const waitCard = (i = S.sending) => { const ids = applied(); const many = ids.le
     <div class="wsteps tl">${rows}</div>
     ${ui.button({ label: 'Back to Overview', variant: 'secondary', size: 'md', block: true, attrs: { 'data-act': 'nav', 'data-to': 'loans' } })}
   </div>`; };
-let awayTimer = 0; // the offers arrive even if you've left Track (mobile; desktop keeps its own cards)
+let awayTimer = 0; // the offers arrive even if you've left Track (both views: a toast with View)
 function arriveAway() { awayTimer = 0; if (!sending() || S.route === 'track') return;
   S.sending = SEND_STEPS; S.citi = 'kfs'; if (S.sidbi === 'waiting') S.sidbi = 'kfs'; toast(`${andList(applied())} sent ${applied().length > 1 ? 'their offers' : 'its offer'} and KFS`, 'lov-track'); }
 function stepSend() { // advance in place so segments fill; at the end both offers arrive together
@@ -1542,7 +1543,7 @@ const dpFactors = () => `<ul class="dp-factors">
 const BMR_SRC = `On-time payments from your bank statements. Enquiries from your CIBIL report, ${HEALTH.report}.`;
 // What needs me: each item leaves once it's done; the first visit explains the data and that it's editable
 const NEEDS = () => [
-  !S.namedLoans && ['pen-2', 'Review your EMIs', 'Update the names and EMI amounts for accurate tracking', 'Review', 'loan-edit', 'tl'],
+  !S.namedLoans && ['pen-2', 'Review your EMIs', 'Update the names and amounts for accurate tracking going forward', 'Review', 'rv-open', ''],
   !S.unplacedDone && ['question-circle', 'Is this a loan EMI?', `${inr(UNPLACED.amt)} on ${UNPLACED.on}, no loan reference`, 'Review', 'unplaced-open', ''],
   !S.emi && ['bell', 'Check your EMI dates', 'Get a reminder before each one', 'Check dates', 'emi-open', ''],
 ].filter(Boolean);
@@ -1659,20 +1660,39 @@ function watchEmiEnd(root) { emiEndRO?.disconnect(); const hosts = [...(root || 
 // running. The EMI field appears only for "Paid part early", the one case where it changes. No helper paragraphs, no
 // second summary box, the name not said twice.
 SHEETS.loanEdit = () => { const d = S.edit; const l = PORT.LOANS.find((x) => x.id === d.id); const emi = !!l.emi;
+  // Shreya, 15 Dec: "EMI amount is editable too. And the name": both are fields, filled with what we have. So the
+  // title is plain and the panel leaves the EMI out, and nothing is said twice.
   const states = emi ? [['run', 'Running'], ['part', 'Paid part early'], ['closed', 'Closed']] : [['run', 'In use'], ['closed', 'Closed']];
   const val = String(d.name).replace(/"/g, '&quot;'); const day = l.day ? PORT.dayOf(l) : 0;
   const panel = emi
-    ? figPanel('Left to pay', lakhL(l.owed), [['Monthly EMI', inr(PORT.emiOf(l))], ['Next due', day === TODAY_D ? 'Today' : `${day} ${day > TODAY_D ? 'Dec' : 'Jan'}`], ['EMIs paid', `${l.paid}<small>of ${l.of}</small>`], ['Last EMI', PORT.lastEmi(l)]])
+    ? figPanel('Left to pay', lakhL(l.owed), [['Next due', day === TODAY_D ? 'Today' : `${day} ${day > TODAY_D ? 'Dec' : 'Jan'}`], ['EMIs paid', `${l.paid}<small>of ${l.of}</small>`], ['Last EMI', PORT.lastEmi(l)]])
     : figPanel('Available', lakhL(l.limit - l.owed), [['Used', lakhL(l.owed)], ['Limit', lakhL(l.limit)], ...(day ? [['Bill due', dueOn(day)]] : [])]);
   return `<div class="sheet__grab"></div>
-  <div class="sheet__head"><h2 class="sheet__title">${PORT.name(l)}</h2></div>
-  ${panel}
+  <div class="sheet__head"><h2 class="sheet__title">Loan details</h2></div>
+  <div class="dp-fig3">${panel}</div>
   <div class="dp-form">
-    <label class="dp-f"><span>Name</span><input id="loan-name" class="dp-in" value="${val}" placeholder="Machine loan, shop renovation…" maxlength="40" autocomplete="off"></label>
+    <label class="dp-f"><span>Name</span><input id="loan-name" class="dp-in" value="${val}" placeholder="${LOAN_NAME[l.id]}" maxlength="40" autocomplete="off"></label>
+    ${emi && d.state !== 'closed' ? `<label class="dp-f"><span>EMI amount</span><input id="loan-emi" class="dp-in" inputmode="numeric" value="₹${digits(d.emi)}" autocomplete="off"></label>` : ''}
     <div class="dp-f"><span id="loan-st-t">Status</span><div class="dp-seg" role="radiogroup" aria-labelledby="loan-st-t">${states.map(([k, t]) => `<button type="button" role="radio" aria-checked="${d.state === k}" class="${d.state === k ? 'is-on' : ''}" data-act="loan-st" data-id="${k}">${t}</button>`).join('')}</div></div>
-    ${emi && d.state === 'part' ? `<label class="dp-f"><span>New EMI</span><input id="loan-emi" class="dp-in" inputmode="numeric" value="₹${digits(d.emi)}" autocomplete="off"></label>` : ''}
   </div>
   <div class="sheet__actions">${ui.button({ label: 'Save', variant: 'primary', size: 'lg', block: true, attrs: { 'data-act': 'loan-save' } })}</div>`; };
+const ownName = (id, nm) => (nm && nm !== LOAN_NAME[id] ? nm : undefined); // the numbered default isn't a name the owner gave
+// Review your EMIs (Shreya, 15 Dec): one CTA, then the EMIs one at a time, "like a stack of cards": this EMI's name
+// and amount, Save and next; the next card waits behind. Finishing it clears the nudge (and the mobile card).
+const rvDraft = () => { const l = PORT.emis[S.rv.i]; S.edit = { id: l.id, name: PORT.name(l), state: PORT.state(l), emi: PORT.emiOf(l) }; };
+SHEETS.emiReview = () => { const list = PORT.emis; const i = S.rv.i; const l = list[i]; const d = S.edit; const left = list.length - i - 1;
+  const day = PORT.dayOf(l); const mon = day >= TODAY_D ? 'Dec' : 'Jan'; const val = String(d.name).replace(/"/g, '&quot;');
+  return `<div class="sheet__grab"></div>
+  <div class="sheet__head sheet__head--stack"><h2 class="sheet__title">Review your EMIs</h2><p aria-live="polite">${i + 1} of ${list.length}</p></div>
+  <div class="rv-stack">
+    <div class="rv-card">
+      <div class="rv-card__top"><span class="dp-tile dp-tile--date" aria-hidden="true"><b>${day}</b><span>${mon}</span></span><span class="dp-row__t"><b>${day === TODAY_D ? 'Due today' : `Due ${day} ${mon}`}</b><small>${l.paid} of ${l.of} paid · ${lakhL(l.owed)} left</small></span></div>
+      <label class="dp-f"><span>Name</span><input id="loan-name" class="dp-in" value="${val}" placeholder="${LOAN_NAME[l.id]}" maxlength="40" autocomplete="off"></label>
+      <label class="dp-f"><span>EMI amount</span><input id="loan-emi" class="dp-in" inputmode="numeric" value="₹${digits(d.emi)}" autocomplete="off"></label>
+    </div>
+    ${left > 0 ? '<span class="rv-peek rv-peek--1" aria-hidden="true"></span>' : ''}${left > 1 ? '<span class="rv-peek rv-peek--2" aria-hidden="true"></span>' : ''}
+  </div>
+  <div class="sheet__actions">${ui.button({ label: left ? 'Save and next' : 'Save and finish', variant: 'primary', size: 'lg', block: true, attrs: { 'data-act': 'rv-next' } })}${ui.button({ label: 'Skip this one', variant: 'ghost', size: 'lg', block: true, attrs: { 'data-act': 'rv-skip' } })}</div>`; };
 SHEETS.unplaced = () => `<div class="sheet__grab"></div>
   <div class="sheet__head sheet__head--stack"><h2 class="sheet__title">Is this a loan EMI?</h2><p>${inr(UNPLACED.amt)} went out of your bank account on ${UNPLACED.on} with no loan reference.</p></div>
   <div class="dp-ro"><p><span>Amount</span><b>${inr(UNPLACED.amt)}</b></p><p><span>Date</span><b>${UNPLACED.on} 2026</b></p><p><span>Same amount before</span><b>Sep, Oct, Nov</b></p></div>
@@ -2227,7 +2247,7 @@ function countUp() {
 function after() {
   if (S.route === 'track' && !S.trackReady && S.ui === 'default') later(() => { S.trackReady = true; render(false); scheduleOffer(); }, 700);
   else if (S.route === 'track') scheduleOffer();
-  if (VIEW === 'mobile' && S.route !== 'track' && sending() && !awayTimer) awayTimer = setTimeout(arriveAway, reduced ? 0 : 6000);
+  if (S.route !== 'track' && sending() && !awayTimer) awayTimer = setTimeout(arriveAway, reduced ? 0 : 6000);
   if (S.route === 'kfs-doc' && !S.kfsReady && S.citi === 'kfs') later(() => { S.kfsReady = true; prevRoute = null; render(false); }, 1100);
   // Verifying gets a moment of its own (Shreya, 11 Dec: "before one can even absorb that screen it happens"): about 7 s,
   // and never while you're scrolling (it waits for 2 quiet seconds). Then the timeline ticks over to sanctioned, and the
@@ -2361,13 +2381,20 @@ app.addEventListener('click', (e) => {
     case 'home-emis': S.mineTo = 'emis'; go('mine'); break;
     case 'emi-open': S.emiDraft = emiDraft(); openSheet('emiDates'); break;
     // Debt profile v3 (15 Dec): edit a loan, place an unmatched repayment
-    case 'loan-edit': { const l = PORT.LOANS.find((x) => x.id === id); S.edit = { id, name: S.loanNames?.[id] || '', state: PORT.state(l), emi: PORT.emiOf(l) }; openSheet('loanEdit'); break; }
+    case 'loan-edit': { const l = PORT.LOANS.find((x) => x.id === id); S.edit = { id, name: PORT.name(l), state: PORT.state(l), emi: PORT.emiOf(l) }; openSheet('loanEdit'); break; }
     case 'loan-st': if (S.edit) { S.edit.state = id; render(false); } break;
     case 'loan-save': { const d = S.edit; if (!d) break; const nm = d.name.trim(); const l = PORT.LOANS.find((x) => x.id === d.id);
       busy(el, 500, () => closeSheet(() => {
-        S.loanNames = { ...S.loanNames, [d.id]: nm || undefined }; S.loanState = { ...S.loanState, [d.id]: d.state };
+        S.loanNames = { ...S.loanNames, [d.id]: ownName(d.id, nm) }; S.loanState = { ...S.loanState, [d.id]: d.state };
         if (l.emi && d.emi && d.emi !== l.emi) S.loanEmi = { ...S.loanEmi, [d.id]: d.emi };
         S.namedLoans = true; S.edit = null; render(false); toast(`${nm || LOAN_NAME[d.id]} saved`); })); break; }
+    case 'rv-open': S.rv = { i: 0 }; rvDraft(); openSheet('emiReview'); break;
+    case 'rv-next': case 'rv-skip': { if (!S.rv) break; const d = S.edit; const l = PORT.emis[S.rv.i];
+      if (act === 'rv-next') { const nm = d.name.trim(); S.loanNames = { ...S.loanNames, [l.id]: ownName(l.id, nm) }; if (d.emi && d.emi !== l.emi) S.loanEmi = { ...S.loanEmi, [l.id]: d.emi }; }
+      const card = app.querySelector('.rv-card');
+      const nextCard = () => { if (S.rv.i + 1 >= PORT.emis.length) { closeSheet(() => { S.namedLoans = true; S.edit = null; S.rv = null; render(false); toast('EMIs reviewed. Your tracking is up to date.'); }); return; }
+        S.rv.i += 1; rvDraft(); S.swap = true; render(false); app.querySelector('#loan-name')?.focus({ preventScroll: true }); };
+      if (card && !reduced) { card.classList.add('is-leaving'); setTimeout(nextCard, 240); } else nextCard(); break; }
     case 'unplaced-open': openSheet('unplaced'); break;
     case 'dp-jump': { const to = app.querySelector(`#mine-${id}, #dsk-dp-${id}`); if (to) (to.closest('.dsk-dp') || to).scrollIntoView({ block: 'start', behavior: reduced ? 'auto' : 'smooth' }); break; }
     case 'need-later': { const deck = el.closest('.dp-deck'); const cards = deck ? [...deck.children] : []; if (cards.length < 2) break; S.needRot = (S.needRot || 0) + 1;
@@ -2466,5 +2493,5 @@ if (VIEW === 'desktop') desk = (await import(`./desktop.js${/[?&]h=full/.test(lo
   // My loans (14 Dec): the shared portfolio, the debt donut and its in-place pick
   PORT, BORROW, FREE, donut, debtText, mitraAsk, itile,
   // Debt profile v3 (15 Dec): one story for both views
-  dpFactors, bmrBadge, BMR_SRC, HEALTH, dpDelight, dpGauges, rollFig, oweLakh, dpTrend, mountDpTrend, dpNeeds, NEEDS, dpEmis, dpLines, dpEnd, watchEmiEnd, ccUse, LOAN_NAME });
+  dpFactors, bmrBadge, BMR_SRC, HEALTH, dpDelight, dpGauges, rollFig, oweLakh, dpTrend, mountDpTrend, sending, applied, andList, sendLine, dpNeeds, NEEDS, dpEmis, dpLines, dpEnd, watchEmiEnd, ccUse, LOAN_NAME });
 if (location.hash.slice(1) && PRESETS[location.hash.slice(1)]) fromHash(); else render();

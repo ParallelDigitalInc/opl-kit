@@ -945,3 +945,11 @@ html:not([data-view="desktop"]) [data-deskonly] { display: none; }
 .dsk-dp-bmrrow .dp-gauge__v { font: var(--textTheme-headlineMedium); font-weight: 300; }
 .dsk-dp-bmrrow .dp-gauge__arc { flex: none; width: 96px; height: 52px; }
 .dsk-dp-bmrrow .dp-gauge__txt { flex: 1 1 auto; min-width: 0; }
+
+/* Track while the offers are on their way: one waiting card, stages top to bottom as on mobile (15 Dec) */
+.dsk-wait .dsk-app__body { gap: var(--spacing-s20); }
+.dsk-wait__txt { flex: 1 1 auto; min-width: 0; }
+.dsk-wait .dsk-send { max-width: 480px; margin-top: var(--spacing-s10); gap: var(--spacing-s8); }
+.dsk-wait__logos { display: flex; gap: var(--spacing-s8); }
+.dsk-wait .dsk-notes { padding: var(--spacing-s12) var(--spacing-s16); border-radius: var(--radius-lg); background: var(--colorScheme-primaryContainer); }
+.dsk-wait .dsk-notes__i { background: none; color: var(--colorScheme-primary); }

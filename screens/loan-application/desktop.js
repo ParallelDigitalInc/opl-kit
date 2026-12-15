@@ -320,14 +320,13 @@ const mineBmr = () => `<section class="dsk-cmr dsk-dp-bmrcard" aria-labelledby="
     <div class="dsk-cmr__body"><button type="button" class="dp-bmrsec__b" data-act="bmr-open" aria-label="Your BMR is 2, excellent. Score breakdown">${ctx.bmrBadge('Excellent', '', ctx.S.bmrSeen ? '' : 'is-pending')}</button></div>
     ${mitraRow('How can I improve my BMR?')}
   </section>`;
-// One nudge in place of the Needs action panel (Shreya, 15 Dec): name the EMIs and check their dates. Each button
-// leaves once its part is done; the card leaves with the last one.
-const mineNudge = () => { const S = ctx.S; if (S.namedLoans && S.emi) return '';
-  return `<section class="dsk-card dsk-mine-remind dsk-dp-nudge" aria-labelledby="dsk-nudge-t">
+// One nudge in place of the Needs action panel (Shreya, 15 Dec): "Review your EMIs", one CTA. The review goes through
+// the EMIs one at a time (SHEETS.emiReview); the nudge leaves once it's done.
+const mineNudge = () => (ctx.S.namedLoans ? '' : `<section class="dsk-card dsk-mine-remind dsk-dp-nudge" aria-labelledby="dsk-nudge-t">
     <span class="dsk-mine-remind__i" aria-hidden="true">${ic('pen-2', 20)}</span>
-    <div class="dsk-mine-remind__txt"><h2 class="dsk-dp__t" id="dsk-nudge-t">Update your EMI names and dates</h2><p>Your loans are numbered for now. Name them and check the due dates, so tracking and reminders stay accurate.</p></div>
-    <div class="dsk-dp-nudge__acts">${S.namedLoans ? '' : ctx.ui.button({ label: 'Name loans', variant: 'secondary', size: 'md', attrs: { 'data-act': 'loan-edit', 'data-id': 'tl' } })}${S.emi ? '' : ctx.ui.button({ label: 'Check dates', variant: 'secondary', size: 'md', attrs: { 'data-act': 'emi-open' } })}</div>
-  </section>`; };
+    <div class="dsk-mine-remind__txt"><h2 class="dsk-dp__t" id="dsk-nudge-t">Review your EMIs</h2><p>Update the names and amounts for accurate tracking going forward.</p></div>
+    <div class="dsk-dp-nudge__acts">${ctx.ui.button({ label: 'Review', variant: 'primary', size: 'md', attrs: { 'data-act': 'rv-open' } })}</div>
+  </section>`);
 D.mine = () => page('mine', ctx.S.ui === 'error'
   ? `<div class="state dsk-state"><span class="state__icon state__icon--err">${ic('danger-circle', 28)}</span><h2>Couldn’t load your loans</h2><p>Check your connection and try again.</p>${ctx.ui.button({ label: 'Try again', variant: 'secondary', attrs: { 'data-act': 'retry' } })}</div>`
   : `<div class="dsk-mine">
@@ -481,7 +480,7 @@ function keySteps(id) {
 function sendBlock(id) {
   const { S, L } = ctx; const nm = L[id].name; const i = Math.min(S.sending, 3);
   const line = [`Creating your application`, `Sharing your details with ${nm}`, `${nm} is checking your profile`, `${nm} is preparing your offer and KFS`][i];
-  return `<div class="send dsk-send" data-send="${id}" role="status"><p class="send__t">${line}</p><div class="send__bar" aria-hidden="true">${Array.from({ length: 4 }, (_, k) => `<i class="${k < i ? 'is-done' : k === i ? 'is-now' : ''}"></i>`).join('')}</div><p class="send__s">Usually under a minute</p></div>`;
+  return `<div class="send dsk-send" data-send="${id}" role="status"><p class="send__t">${line}</p><div class="send__bar" aria-hidden="true">${Array.from({ length: 4 }, (_, k) => `<i class="${k < i ? 'is-done' : k === i ? 'is-now' : ''}"></i>`).join('')}</div><p class="send__s">Usually 10 to 20 minutes</p></div>`;
 }
 function appCard(id) {
   const { S, L } = ctx; const st = appState(id); const l = L[id];
@@ -495,6 +494,23 @@ function appCard(id) {
     <div class="dsk-app__body"><div class="dsk-app__row">${figRow(appFigs(id))}${sending ? '' : cta}</div>${sending ? sendBlock(id) : keySteps(id)}</div>
   </article>`;
 }
+// Waiting for offers (Shreya, 15 Dec: "Yes, match desktop"; mobile's waitCard, from Nehal's call: lenders take 10 to
+// 20 minutes, "tell people they can leave and come back, we'll notify"). Until the offers arrive Track has no lender
+// cards: one card with every stage top to bottom (Shreya: "Make the wait state vertical… I told in the other chat to
+// match"), the live line and its bar on the current one, and the note that they can leave. data-send="all" lets
+// app.js stepSend fill it in place.
+function waitApp() {
+  const { S, STAGES } = ctx; const ids = ctx.applied(); const many = ids.length > 1; const i = Math.min(S.sending, 3);
+  const live = `<div class="send send--in dsk-send" data-send="all"><p class="send__t">${ctx.sendLine('all', i)}</p><div class="send__bar" aria-hidden="true">${Array.from({ length: 4 }, (_, k) => `<i class="${k < i ? 'is-done' : k === i ? 'is-now' : ''}"></i>`).join('')}</div></div>`;
+  return `<article class="dsk-app dsk-wait" role="status" aria-live="polite">
+    <div class="dsk-app__head">${sky()}<div class="dsk-app__who"><h3 class="dsk-app__name">Waiting for your ${many ? 'offers' : 'offer'}</h3><p class="dsk-app__sub">${ctx.andList(ids)} usually ${many ? 'reply' : 'replies'} in 10 to 20 minutes</p></div><span class="dsk-wait__logos" aria-hidden="true">${ids.map((id) => ctx.logo(id, 'md')).join('')}</span></div>
+    <div class="dsk-app__body">
+      <ol class="dsk-tl" aria-label="Stages">${STAGES.map((st, k) => { const c = k < 1 ? 'done' : k === 1 ? 'now' : 'todo';
+        return `<li class="dsk-tl__row is-${c}" ${c === 'now' ? 'aria-current="step"' : ''}><span class="dsk-tl__node">${ic(c === 'done' ? 'check-circle-bold' : st.icon)}</span><div class="dsk-wait__txt"><p class="dsk-tl__t">${c === 'done' ? st.done : st.label}</p>${c === 'done' ? '<p class="dsk-tl__s">Just now</p>' : ''}${c === 'now' ? live : ''}</div></li>`; }).join('')}</ol>
+      ${infoRows([['bell', `You can leave this page. We’ll send you an SMS and email when your ${many ? 'offers arrive' : 'offer arrives'}.`]])}
+    </div>
+  </article>`;
+}
 const skApp = () => `<div class="dsk-app is-sk"><div class="dsk-app__head">${ctx.sk('40px', 40, 'sk--c')}<div class="dsk-app__who">${ctx.sk('30%', 16)}${ctx.sk('20%', 12)}</div></div><div class="dsk-app__body">${ctx.sk('60%', 40)}${ctx.sk('100%', 48)}</div></div>`;
 const stateBlock = (iconName, t, s, action = '') => `<div class="dsk-state">${ic(iconName, 24)}<p class="dsk-state__t">${t}</p><p class="dsk-state__s">${s}</p>${action}</div>`;
 D.track = () => {
@@ -505,6 +521,7 @@ D.track = () => {
   if (ui === 'error') content = stateBlock('danger-circle', 'Couldn’t load your applications', 'Check your connection and try again. Your applications are safe.', ctx.ui.button({ label: 'Try again', variant: 'outline', size: 'md', attrs: { 'data-act': 'retry' } }));
   else if (ui === 'empty') content = stateBlock('document-text', 'No applications yet', 'Compare offers from up to 3 lenders and apply in one go.', ctx.ui.button({ label: 'See loan offers', variant: 'primary', size: 'md', iconRight: 'arrow-right', attrs: { 'data-act': 'to-offers' } }));
   else if (ui === 'loading' || !S.trackReady) content = skApp() + skApp();
+  else if (ctx.sending()) content = waitApp();
   else content = order.map(appCard).join('') + (open || order.every((id) => appState(id) === 'waiting') ? infoRows([['info-circle', 'You can accept the KFS of only one lender this month. When you accept one, your other applications close.']]) : '');
   const n = ui === 'empty' ? 0 : 2;
   return page('track', `<section class="dsk-sec" aria-labelledby="dsk-apps-t">
@@ -518,7 +535,7 @@ D.track = () => {
 const crumbs = (items) => `<nav class="dsk-crumbs" aria-label="Breadcrumb">${items.map(([label, attrs], i) => (i === items.length - 1 ? `<span aria-current="page">${label}</span>` : `<button type="button" ${attrs}>${label}</button>${ic('alt-arrow-right')}`)).join('')}</nav>`;
 function vTimeline(id) {
   const { STAGES, DONE_SUB } = ctx; const st = appState(id); const at = APP_AT[st] ?? 0;
-  const now = { waiting: 'Usually under a minute', kfs: 'Accept by 13 Dec', verifying: 'In progress · about 5 to 7 working days', lsp: 'In progress on SIDBI’s platform · about 5 to 7 working days', sanctioned: 'Sign on NeSL by 13 Dec', disbursing: 'Expected by 16 Dec' }[st] || '';
+  const now = { waiting: 'Usually 10 to 20 minutes', kfs: 'Accept by 13 Dec', verifying: 'In progress · about 5 to 7 working days', lsp: 'In progress on SIDBI’s platform · about 5 to 7 working days', sanctioned: 'Sign on NeSL by 13 Dec', disbursing: 'Expected by 16 Dec' }[st] || '';
   return `<ol class="dsk-tl">${STAGES.map((s, i) => { const k = i < at ? 'done' : i === at ? 'now' : 'todo';
     const sub = k === 'done' ? (i === 0 ? '9 Dec, 11:40 am' : DONE_SUB[i]) : k === 'now' ? now : '';
     return `<li class="dsk-tl__row is-${k}" ${k === 'now' ? 'aria-current="step"' : ''}><span class="dsk-tl__node">${ic(k === 'done' ? 'check-circle-bold' : s.icon)}</span><div><p class="dsk-tl__t">${k === 'done' ? s.done : s.label}</p>${sub ? `<p class="dsk-tl__s">${sub}</p>` : ''}</div></li>`; }).join('')}</ol>`;
@@ -547,7 +564,7 @@ function appPage(id) {
       : st === 'sanctioned' ? ctx.ui.button({ label: 'Sign sanction letter', variant: 'primary', size: 'md', iconRight: 'alt-arrow-right', attrs: { 'data-act': 'sanction-sheet' } })
         : st === 'disbursed' ? ctx.ui.button({ label: 'Go to my loan', variant: 'primary', size: 'md', iconRight: 'alt-arrow-right', attrs: { 'data-act': 'home-soon' } }) : '';
     const expect = {
-      waiting: ['What to expect', [['clock-circle', `${nm} runs a credit check and sends its offer with the KFS, usually in under a minute.`], ['info-circle', 'You can accept the KFS of only one lender this month. Your other applications close when you do.']]],
+      waiting: ['What to expect', [['clock-circle', `${nm} runs a credit check and sends its offer with the KFS, usually in 10 to 20 minutes.`], ['info-circle', 'You can accept the KFS of only one lender this month. Your other applications close when you do.']]],
       kfs: ['Before you accept', [['danger-circle', 'Accept the KFS by 13 Dec 2026.', 'is-warn'], ['info-circle', `You can accept the KFS of only one lender this month. Your ${OTHER[id]} application closes when you accept this one.`]]],
       verifying: ['What to expect', [['phone', `${nm} will call you on •••• 6789.`], ['map-point', 'They may visit your unit on Ring Road, Surat.']]],
       lsp: ['What to expect', [['info-circle', 'You continued on SIDBI’s Udyam Credit Line platform today, 6:01 pm.'], ['phone', 'SIDBI will call you on •••• 6789.'], ['map-point', 'They may visit your unit on Ring Road, Surat.']]],
@@ -857,7 +874,7 @@ function dialog(id) {
   </div></div>`;
 }
 let shownSheet = null; // the dialog on screen after the last render
-const DRAWERS = ['subEst', 'subBenefit', 'subBenAll', 'cmr', 'emiDates', 'loanEdit', 'unplaced', 'bmrInfo']; // sheets that open as the right side drawer on desktop (cmr: the rank card's details, 14 Dec; emiDates: Check your payment dates, 14 Dec)
+const DRAWERS = ['subEst', 'subBenefit', 'subBenAll', 'cmr', 'emiDates', 'unplaced', 'bmrInfo']; // loanEdit and emiReview are centred dialogs (Shreya, 15 Dec: "make this a pop up and not a drawer") // sheets that open as the right side drawer on desktop (cmr: the rank card's details, 14 Dec; emiDates: Check your payment dates, 14 Dec)
 // Side drawers slide in once, when they open. A re-render underneath (picking an offer, Edit answers opening the
 // calculator over Your estimate) keeps them still (14 Dec, the Subsidies session's "flicker in the BG" fix, same rule).
 let shownDrawer = null;
