@@ -1544,3 +1544,15 @@ img.logo { background: var(--colorScheme-surface); outline: 1px solid var(--colo
 .mine .dp-health__stats span { font: var(--textTheme-bodyMedium); font-weight: 400; color: var(--colorScheme-onSurface); }
 .mine .dp-health__stats b { grid-row: 1 / span 2; grid-column: 2; font: var(--textTheme-headlineSmall); font-weight: 300; }
 .mine .dp-health__stats small { grid-column: 1; }
+/* tightened (15 Dec): factor rows, the small badge, the two-column mobile hero */
+.dp-factors { list-style: none; margin: 0; padding: 0; display: flex; flex-direction: column; }
+.dp-factors li { display: flex; align-items: baseline; justify-content: space-between; gap: var(--spacing-s12); padding: var(--spacing-s8) 0; font: var(--textTheme-bodyMedium); font-weight: 400; color: var(--colorScheme-onSurfaceVariant); }
+.dp-factors li + li { box-shadow: inset 0 1px 0 var(--appColors-outlineSubtle); }
+.dp-factors b { font: var(--textTheme-titleMedium); font-weight: 300; color: var(--colorScheme-onSurface); font-variant-numeric: tabular-nums; }
+.bmr--sm { zoom: .72; }
+.dp-mhero { display: flex; align-items: center; justify-content: space-between; gap: var(--spacing-s12); padding: var(--spacing-s8) var(--spacing-s20) 0; }
+.dp-mhero__owe { display: flex; flex-direction: column; gap: var(--spacing-s4); min-width: 0; }
+.dp-mhero__owe .dp-hero__lbl { font: var(--textTheme-bodyMedium); font-weight: 500; color: var(--colorScheme-onSurface); }
+.dp-mhero__fig { font: var(--textTheme-displaySmall); font-weight: 300; color: var(--colorScheme-onSurface); font-variant-numeric: tabular-nums; }
+.mine .dp-mhero + .section { margin-top: var(--spacing-s16); }
+.mine .dp-card { gap: var(--spacing-s12); }

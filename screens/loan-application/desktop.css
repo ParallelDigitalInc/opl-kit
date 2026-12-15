@@ -880,3 +880,20 @@ html:not([data-view="desktop"]) [data-deskonly] { display: none; }
 .dsk-dp .dp-loan__amt { font: var(--textTheme-headlineSmall); font-weight: 300; }
 .dsk-dp .dsk-ask { margin: calc(-1 * var(--spacing-s8)) calc(-1 * var(--spacing-s12)) calc(-1 * var(--spacing-s12)); }
 .dsk-dp .dp-end__fig p:first-child { font: var(--textTheme-displayMedium); font-weight: 300; }
+/* tightened (15 Dec): BMR beside Total outstanding, card titles at titleLarge 16, smaller gaps */
+.dsk-mine { gap: var(--spacing-s20); }
+.dsk-dp { padding: var(--spacing-s20); gap: var(--spacing-s12); }
+.dsk-dp__t { display: flex; align-items: center; gap: var(--spacing-s8); font: var(--textTheme-titleLarge); font-weight: 300; color: var(--colorScheme-onSurface); }
+.dsk-dp__head { min-height: 32px; }
+.dsk-dp-bmr__body { flex: 1 1 auto; display: flex; flex-direction: column; align-items: center; gap: var(--spacing-s12); padding: var(--spacing-s12) var(--spacing-s20) var(--spacing-s4); }
+.dsk-dp-bmr .dp-factors { width: 100%; }
+.dsk-dp-hero .dsk-hero__head { padding: var(--spacing-s24) var(--spacing-s24) var(--spacing-s16); }
+.dsk-dp-facts > div { padding: var(--spacing-s12) var(--spacing-s20); }
+.dsk-dp-facts b { font: var(--textTheme-titleLarge); font-weight: 300; }
+.dsk-dp .dp-loan__amt { font: var(--textTheme-titleLarge); font-weight: 300; }
+.dsk-dp .dp-end__fig p:first-child { font: var(--textTheme-headlineLarge); font-weight: 300; }
+.dsk-grid2 .dsk-dp .dp-loans { gap: var(--spacing-s16); }
+.dsk-dp-bmr .bmr--sm { zoom: .6; }
+.dsk-dp-bmr__body { gap: var(--spacing-s8); padding-top: var(--spacing-s10); }
+.dsk-dp-bmr .dp-factors li { padding: var(--spacing-s6) 0; }
+.dsk-dp-bmr .dsk-cmr__head { padding: var(--spacing-s12) var(--spacing-s20); }

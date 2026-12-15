@@ -313,16 +313,21 @@ const mineHero = () => { const P = ctx.PORT; const src = 'From your bank stateme
       <div><span>Available credit</span><b>${P.lakhL(P.free)}</b></div>
     </div></div>
   </section>`; };
-const dpCard = (id, title, body, extra = '') => `<section class="dsk-card dsk-dp" aria-labelledby="dsk-dp-${id}"><div class="dsk-dp__head"><h2 class="dsk-card__title" id="dsk-dp-${id}">${title}</h2>${extra}</div>${body}</section>`;
-D.mine = () => { const P = ctx.PORT; const needs = ctx.NEEDS().length;
+const dpCard = (id, title, body, extra = '') => `<section class="dsk-card dsk-dp" aria-labelledby="dsk-dp-${id}"><div class="dsk-dp__head"><h2 class="dsk-dp__t" id="dsk-dp-${id}">${title}</h2>${extra}</div>${body}</section>`;
+// BMR beside Total outstanding (Shreya, 15 Dec: "Need BMR and Total outstanding as columns"). Refs, desktop: Xero and
+// HoneyBook's top-row tiles (one figure, terse sub-figures, no prose), One's factor rows for what moves a score.
+const mineBmr = () => `<section class="dsk-cmr dsk-dp-bmr" aria-labelledby="dsk-bmr-t">
+    <header class="dsk-cmr__head"><h2 class="dsk-cmr__title" id="dsk-bmr-t">Your BMR<button type="button" class="dsk-info" aria-label="${ctx.BMR_SRC}" title="${ctx.BMR_SRC}">${ic('info-circle', 16)}</button></h2></header>
+    <div class="dsk-dp-bmr__body">${ctx.bmrBadge('Excellent', 'sm')}${ctx.dpFactors()}</div>
+    ${mitraRow('How can I improve my BMR?')}
+  </section>`;
+D.mine = () => { const needs = ctx.NEEDS().length;
   return page('mine', ctx.S.ui === 'error'
   ? `<div class="state dsk-state"><span class="state__icon state__icon--err">${ic('danger-circle', 28)}</span><h2>Couldn’t load your loans</h2><p>Check your connection and try again.</p>${ctx.ui.button({ label: 'Try again', variant: 'secondary', attrs: { 'data-act': 'retry' } })}</div>`
   : `<div class="dsk-mine">
-      ${mineHero()}
-      ${dpCard('health', 'Credit health', ctx.dpHealth(), '<span class="tag tag--success">Good standing</span>')}
+      <div class="dsk-row">${mineHero()}${mineBmr()}</div>
       ${needs ? dpCard('needs', `Needs your input <span class="dsk-count dsk-sec__count">${needs}</span>`, ctx.dpNeeds()) : ''}
-      ${dpCard('emis', 'EMIs', ctx.dpEmis(), `<span class="dsk-mine-pill">${ctx.inr(P.emiNow())} a month</span>`)}
-      ${dpCard('lines', 'Credit lines', `${ctx.dpLines()}${mitraRow(`Does using ${ctx.ccUse()}% of my cash credit affect my BMR?`)}`, `<span class="dsk-mine-pill">${P.lakhL(P.free)} available</span>`)}
+      <div class="dsk-grid2">${dpCard('emis', 'EMIs', ctx.dpEmis())}${dpCard('lines', 'Credit lines', ctx.dpLines())}</div>
       ${dpCard('end', 'When your EMIs end', ctx.dpEnd())}
     </div>`); };
 

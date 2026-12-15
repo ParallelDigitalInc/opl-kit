@@ -1451,26 +1451,21 @@ const UNPLACED = { amt: 36800, on: '3 Dec' };
 const ccUse = () => { const c = PORT.LOANS.find((l) => l.id === 'cc'); return Math.round((c.owed / c.limit) * 100); };
 
 // BMR as the mobile handoff draws it (OPL Hand-Offs 46:339, badge 46:620); replaces the CMR here (15 Dec)
-const bmrBadge = (word = 'Excellent') => `<div class="bmr" role="img" aria-label="BMR 2, ${word.toLowerCase()}"><span class="bmr__badge"><span class="bmr__crop"><img src="img/bmr/hex.png" alt=""></span><img class="bmr__n" src="img/bmr/2.svg" alt=""><span class="bmr__w">BMR</span></span><span class="bmr__pill">${word}</span></div>`;
+const bmrBadge = (word = 'Excellent', size = '') => `<div class="bmr ${size ? `bmr--${size}` : ''}" role="img" aria-label="BMR 2, ${word.toLowerCase()}"><span class="bmr__badge"><span class="bmr__crop"><img src="img/bmr/hex.png" alt=""></span><img class="bmr__n" src="img/bmr/2.svg" alt=""><span class="bmr__w">BMR</span></span><span class="bmr__pill">${word}</span></div>`;
 
-// How lenders see me
-const dpHealth = () => `<div class="dp-health">
-  <div class="dp-health__top">${bmrBadge()}<div class="dp-health__stats">
-    <div><span>Active accounts</span><b>${PORT.LOANS.length}</b></div>
-    <div><span>On-time payments</span><b>100%</b><small class="is-ok">${icon('check-circle', 14)}${HEALTH.onTime} of ${HEALTH.onTime} EMIs</small></div>
-    <div><span>New enquiries (90 days)</span><b>${HEALTH.enquiries}</b><small>Lenders checked your credit</small></div>
-  </div></div>
-  <p class="dp-act">${icon('lightbulb', 16)}<span><b>Next step:</b> your cash credit is ${ccUse()}% used. Using less of it can lift your BMR.</span></p>
-  <p class="dp-src">Payments from your bank statements · Enquiries from your CIBIL report, ${HEALTH.report}</p>
-</div>`;
-
+// How lenders see me: three terse rows beside or under the BMR (refs: One "factors", Credit Karma, Xero/HoneyBook tiles)
+const dpFactors = () => `<ul class="dp-factors">
+  <li><span>On-time payments</span><b>100%</b></li>
+  <li><span>New enquiries (90 days)</span><b>${HEALTH.enquiries}</b></li>
+  <li><span>Active accounts</span><b>${PORT.LOANS.length}</b></li></ul>`;
+const BMR_SRC = `On-time payments from your bank statements. Enquiries from your CIBIL report, ${HEALTH.report}.`;
 // What needs me: each item leaves once it's done; the first visit explains the data and that it's editable
 const NEEDS = () => [
-  !S.namedLoans && ['pen-2', `Name your ${PORT.LOANS.length} loans`, 'So “Term loan 1” reads as the loan you know', 'Name loans', 'loan-edit', 'tl'],
-  !S.unplacedDone && ['question-circle', 'Is this a loan EMI?', `${inr(UNPLACED.amt)} went out on ${UNPLACED.on} with no loan reference`, 'Review', 'unplaced-open', ''],
-  !S.emi && ['bell', 'Check your EMI dates', 'We’ll remind you on WhatsApp before each one', 'Check dates', 'emi-open', ''],
+  !S.namedLoans && ['pen-2', `Name your ${PORT.LOANS.length} loans`, 'Give each one a name you know', 'Name loans', 'loan-edit', 'tl'],
+  !S.unplacedDone && ['question-circle', 'Is this a loan EMI?', `${inr(UNPLACED.amt)} on ${UNPLACED.on}, no loan reference`, 'Review', 'unplaced-open', ''],
+  !S.emi && ['bell', 'Check your EMI dates', 'Get a reminder before each one', 'Check dates', 'emi-open', ''],
 ].filter(Boolean);
-const dpNeeds = () => `<div class="dp-needs">${S.namedLoans ? '' : '<p class="dp-needs__lead">We’ve put your loans together from your bank statements. Lender names stay hidden, so each loan is numbered. Name them, and correct anything that’s changed.</p>'}
+const dpNeeds = () => `<div class="dp-needs">${S.namedLoans ? '' : '<p class="dp-needs__lead">Built from your bank statements. Lender names stay hidden, so loans are numbered. You can rename or correct any of them.</p>'}
   <ul>${NEEDS().map(([ic, t, s, b, act, id]) => `<li><span class="dp-needs__i">${icon(ic, 18)}</span><span class="dp-needs__t"><b>${t}</b><small>${s}</small></span>${ui.button({ label: b, variant: 'secondary', size: 'sm', attrs: { 'data-act': act, 'data-id': id } })}</li>`).join('')}</ul></div>`;
 
 // One loan: name (editable), what's due, paid vs left; a credit line: used vs limit, what's available
@@ -1481,15 +1476,15 @@ const dpLoan = (l) => {
   if (l.emi) {
     const day = PORT.dayOf(l); const today = day === TODAY_D; const paid = day < TODAY_D;
     const status = closed ? tag(['Closed', '']) : today ? tag(['Due today', 'warning']) : paid ? tag([`Paid ${day} Dec`, 'success']) : tag([`Due ${day} Dec`, '']);
-    const when = closed ? 'You marked this closed' : `${paid ? `Next on ${day} Jan` : `${ord(day)} of every month`}${st === 'part' ? ' · part paid early' : ''}`;
+    const when = closed ? 'Marked closed' : `${paid ? `Next on ${day} Jan` : today ? '' : `Every ${ord(day)}`}${st === 'part' ? ' · part paid early' : ''}`;
     return `<li class="dp-loan ${closed ? 'is-closed' : ''}">${head(inr(PORT.emiOf(l)), '/mo')}
-      <div class="dp-loan__meta">${status}<span>${when}</span>${closed ? '' : remindNote(l)}</div>
-      <div class="dp-loan__prog"><span class="dp-meter"><i class="dp-sw--${l.id}" style="width:${(l.paid / l.of) * 100}%"></i></span><span class="dp-loan__pl"><span>${l.paid} of ${l.of} EMIs paid · ends ${PORT.lastEmi(l)}</span><span>${lakhL(l.owed)} left</span></span></div></li>`;
+      <div class="dp-loan__meta">${status}${when ? `<span>${when}</span>` : ''}${closed ? '' : remindNote(l)}</div>
+      <div class="dp-loan__prog"><span class="dp-meter"><i class="dp-sw--${l.id}" style="width:${(l.paid / l.of) * 100}%"></i></span><span class="dp-loan__pl"><span>${l.paid} of ${l.of} paid · ends ${PORT.lastEmi(l)}</span><span>${lakhL(l.owed)} left</span></span></div></li>`;
   }
-  const used = Math.round((l.owed / l.limit) * 100); const note = l.id === 'cc' ? `Interest this month ${inr(CC_INT[TODAY_IDX - 1])}` : `Bill due ${dueOn(PORT.dayOf(l))}`;
+  const used = Math.round((l.owed / l.limit) * 100); const note = l.day ? ` · bill due ${dueOn(PORT.dayOf(l))}` : '';
   return `<li class="dp-loan ${closed ? 'is-closed' : ''}">${head(lakhL(l.limit - l.owed), 'available')}
-    ${closed ? `<div class="dp-loan__meta">${tag(['Closed', ''])}<span>You marked this closed</span></div>` : ''}
-    <div class="dp-loan__prog"><span class="dp-meter"><i class="dp-sw--${l.id}" style="width:${used}%"></i></span><span class="dp-loan__pl"><span>${lakhL(l.owed)} used of ${lakhL(l.limit)} · ${note}</span><span>${used}% used</span></span></div></li>`;
+    ${closed ? `<div class="dp-loan__meta">${tag(['Closed', ''])}</div>` : ''}
+    <div class="dp-loan__prog"><span class="dp-meter"><i class="dp-sw--${l.id}" style="width:${used}%"></i></span><span class="dp-loan__pl"><span>${lakhL(l.owed)} of ${lakhL(l.limit)} used${note}</span><span>${used}%</span></span></div></li>`;
 };
 const dpEmis = () => `<ul class="dp-loans">${PORT.emis.map(dpLoan).join('')}</ul>`;
 const dpLines = () => `<ul class="dp-loans">${PORT.LOANS.filter((l) => l.limit).map(dpLoan).join('')}</ul>`;
@@ -1497,10 +1492,9 @@ const dpLines = () => `<ul class="dp-loans">${PORT.LOANS.filter((l) => l.limit).
 // When it ends: two solid steps (paid in the loan's colour, still to pay as its tint), named where they sit
 const [TLN, WCN] = PORT.emis;
 const dpEnd = () => `<div class="dp-end">
-  <div class="dp-end__top"><div class="dp-end__fig"><p>${PORT.lastEmi(TLN)}</p><p>Your last EMI, if each one is paid on time</p></div>
-    <div class="dp-end__facts"><div><span>EMIs now</span><b>${inr(PORT.emiNow())}</b></div><div><span>From ${monAt(WCN.endIdx + 1).join(' ')}</span><b>${inr(TLN.emi)}</b></div></div></div>
+  <div class="dp-end__top"><div class="dp-end__fig"><p>${PORT.lastEmi(TLN)}</p><p>Last EMI</p></div>
+    <div class="dp-end__facts"><div><span>From ${monAt(WCN.endIdx + 1).join(' ')}</span><b>${inr(TLN.emi)} a month</b></div></div></div>
   <div class="dp-chart" data-emi-end tabindex="0" role="img" aria-label="Monthly EMIs. ${inr(PORT.emi)} a month now; the working capital loan ends in ${PORT.lastEmi(WCN)}, then ${inr(TLN.emi)} a month until the last EMI in ${PORT.lastEmi(TLN)}. Use the arrow keys to read each month."><div class="dp-tip" aria-hidden="true"></div></div>
-  <p class="dp-ok">${icon('check-circle', 16)}All ${HEALTH.onTime} EMIs so far paid on time</p>
 </div>`;
 function mountEmiEnd(root) {
   (root || app).querySelectorAll('[data-emi-end]').forEach((host) => {
@@ -1782,25 +1776,25 @@ SCREENS.loans = () => {
    Overview, so the two never disagree), EMIs and limits; the CMR chip opens the CMR sheet. My loans is the fourth tab of the
    Loans nav. No account or application numbers (confidential, 14 Dec). */
 SCREENS.mine = () => {
-  // Debt profile v3 (15 Dec): the story in order. Hero = where I stand; then credit health, what needs me, EMIs,
-  // credit lines and when it ends. The same blocks as desktop (dpHealth, dpNeeds, dpEmis, dpLines, dpEnd).
-  const P = PORT; const loading = S.ui === 'loading'; const needs = NEEDS().length;
-  const sec = (id, title, body, extra = '') => `<div class="section lov-sec" ${id ? `id="mine-${id}"` : ''}><div class="sub-key__head"><h2 class="section__title">${title}</h2>${extra}</div><div class="ccard dp-card">${body}</div></div>`;
+  // Debt profile v3, tightened (15 Dec: "BMR and Total outstanding as columns… huge and tacky with redundant text").
+  // Refs, mobile: Monzo's two score tiles side by side, Credit Karma's score + three small stats, One's factor rows.
+  const P = PORT; const loading = S.ui === 'loading'; const needs = NEEDS().length; const src = 'From your bank statements, till 12 Dec 2026. You can edit any loan.';
+  const sec = (id, title, body) => `<div class="section lov-sec" ${id ? `id="mine-${id}"` : ''}><div class="sub-key__head"><h2 class="section__title">${title}</h2></div><div class="ccard dp-card">${body}</div></div>`;
   const main = S.ui === 'error' ? errorBlock('your loans') : `
-      <div class="lov-hero dp-hero">
-        <p class="lov-hero__lbl dp-hero__lbl">Total outstanding <button type="button" class="dp-i" aria-label="From your bank statements, till 12 Dec 2026. You can edit any loan." title="From your bank statements, till 12 Dec 2026. You can edit any loan.">${icon('info-circle', 16)}</button></p>
-        <p class="lov-hero__fig">${loading ? sk('160px', 36) : lakhL(P.owed)}</p>
-        <p class="dp-split">${loading ? sk('220px', 14) : P.split()}</p>
+      <div class="dp-mhero">
+        <div class="dp-mhero__owe"><p class="dp-hero__lbl">Total outstanding <button type="button" class="dp-i" aria-label="${src}" title="${src}">${icon('info-circle', 16)}</button></p>
+          <p class="dp-mhero__fig">${loading ? sk('140px', 32) : lakhL(P.owed)}</p><p class="dp-split">${loading ? sk('160px', 14) : P.split()}</p></div>
+        ${bmrBadge('Excellent', 'sm')}
       </div>
       <div class="section"><div class="dp-facts">
         <div><span>Monthly EMI</span><b>${inr(P.emiNow())}</b></div>
         <div class="is-ok"><span>Overdue</span><b>₹0${icon('check-circle', 16)}</b></div>
         <div><span>Available credit</span><b>${lakhL(P.free)}</b></div>
       </div></div>
-      ${sec('', 'Credit health', dpHealth(), tag(['Good standing', 'success']))}
+      ${sec('', `Your BMR <button type="button" class="dp-i" aria-label="${BMR_SRC}" title="${BMR_SRC}">${icon('info-circle', 16)}</button>`, `${dpFactors()}${mitraAsk('How can I improve my BMR?')}`)}
       ${needs ? sec('', `Needs your input <span class="dsk-count">${needs}</span>`, dpNeeds()) : ''}
-      ${sec('emis', 'EMIs', dpEmis(), `<span class="mine-pill">${inr(P.emiNow())} / month</span>`)}
-      ${sec('', 'Credit lines', `${dpLines()}${mitraAsk(`Does using ${ccUse()}% of my cash credit affect my BMR?`)}`, `<span class="mine-pill">${lakhL(P.free)} available</span>`)}
+      ${sec('emis', 'EMIs', dpEmis())}
+      ${sec('', 'Credit lines', dpLines())}
       ${sec('', 'When your EMIs end', dpEnd())}
       ${trust()}`;
   return `
@@ -2336,5 +2330,5 @@ if (VIEW === 'desktop') desk = (await import(`./desktop.js${/[?&]h=full/.test(lo
   // My loans (14 Dec): the shared portfolio, the debt donut and its in-place pick
   PORT, BORROW, FREE, donut, debtText, mitraAsk, itile,
   // Debt profile v3 (15 Dec): one story for both views
-  dpHealth, dpNeeds, NEEDS, dpEmis, dpLines, dpEnd, watchEmiEnd, ccUse, LOAN_NAME });
+  dpFactors, bmrBadge, BMR_SRC, dpNeeds, NEEDS, dpEmis, dpLines, dpEnd, watchEmiEnd, ccUse, LOAN_NAME });
 if (location.hash.slice(1) && PRESETS[location.hash.slice(1)]) fromHash(); else render();
