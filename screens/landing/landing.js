@@ -70,17 +70,6 @@ function whileVisible(el, start, stop) {
   if (reduce) return;
   new IntersectionObserver(([e]) => (e.isIntersecting ? start() : stop()), { threshold: 0.4 }).observe(el);
 }
-// Buyer card: Connect -> Request sent -> back again (DesignBookmark "Loading to success").
-const buyer = $('.buyer');
-if (buyer) {
-  let timer;
-  whileVisible(buyer, () => {
-    clearInterval(timer);
-    timer = setInterval(() => buyer.classList.toggle('is-sent'), 2600);
-  }, () => clearInterval(timer));
-  if (reduce) buyer.classList.add('is-sent');
-}
-
 // ---------- BMR: "Ask AI Mitra" opens a small chat that streams its answer ----------
 let streamTimer;
 function stream(el) {
@@ -108,27 +97,26 @@ $$('[data-mitra]').forEach((b) => b.addEventListener('click', () => {
   stream($('.mitra-a__text', pop));
 }));
 
-// ---------- Schemes: one-question match ----------
-const quiz = $('#quiz');
-if (quiz) {
-  const go = $('[type="submit"]', quiz);
-  const first = $('[data-step="1"]', quiz);
-  const done = $('[data-step="done"]', quiz);
-  quiz.addEventListener('change', () => { go.disabled = !quiz.kind.value; });
-  quiz.addEventListener('submit', (e) => {
-    e.preventDefault();
-    $('[data-kind]', quiz).textContent = quiz.kind.value;
-    first.hidden = true;
-    done.hidden = false;
-    done.classList.add('is-on');
-    $('a', done).focus({ preventScroll: true });
-  });
-  $('[data-again]', quiz).addEventListener('click', () => {
-    quiz.reset();
-    go.disabled = true;
-    done.hidden = true;
-    first.hidden = false;
-  });
+// ---------- Dashboard: the real home scrolls to what each line promises ----------
+const scroller = $('[data-scroll]');
+if (scroller) {
+  const img = $('img', scroller);
+  const screen = $('.lp-phone__screen', scroller);
+  const stops = [0, 0.2, 0.355, 0.535]; // BMR, business at a glance, to-dos, money for your business
+  const ticks = $$('[data-stop]');
+  let at = 0, timer, pausedUntil = 0;
+  const show = (n) => {
+    at = n;
+    const max = img.offsetHeight - screen.offsetHeight;
+    img.style.setProperty('--y', `-${Math.min(stops[n] * img.offsetHeight, max)}px`);
+    ticks.forEach((t) => t.setAttribute('aria-pressed', String(Number(t.dataset.stop) === n)));
+  };
+  ticks.forEach((t) => t.addEventListener('click', () => { pausedUntil = Date.now() + 9000; show(Number(t.dataset.stop)); }));
+  whileVisible(scroller, () => {
+    clearInterval(timer);
+    timer = setInterval(() => { if (Date.now() > pausedUntil) show((at + 1) % stops.length); }, 3400);
+  }, () => clearInterval(timer));
+  addEventListener('resize', () => show(at));
 }
 
 // ---------- Mobile: sticky CTA once the hero has scrolled away ----------
