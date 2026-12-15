@@ -84,7 +84,7 @@ const ME = { name: 'Ratan Fabrics Pvt. Ltd.', loc: 'Surat, Gujarat', logo: 24, t
 /* ---------------- State ---------------- */
 const fresh = () => ({
   route: 'home', sheet: null, toast: null,
-  live: false, conn: new Set(['aarav']), req: new Set(), saved: new Set(), homeEntered: false, heroOrder: [0, 1, 2],
+  live: false, notify: false, muted: false, catReq: new Set(), conn: new Set(['aarav']), req: new Set(), saved: new Set(), homeEntered: false, heroOrder: [0, 1, 2],
   q: '', results: 'ready', moreResults: false, sort: 'Relevance',
   filt: { look: new Set(['Sellers']), act: new Set(['Manufacturing']), loc: ['Gujarat', 'Maharashtra'], dist: 'Within 100 km', ent: new Set(['Small']), bmr: new Set(), years: '5+' },
   profile: 'sundar', product: 1, prodSaved: true,
@@ -146,7 +146,7 @@ function cardCover(b, id, still, chrome = true) {
   const save = !chrome ? '' : still ? `<span class="dh-save">${icon('bookmark', 16)}</span>` : `<button type="button" class="dh-save ${S.saved.has(id) ? 'is-on' : ''}" data-act="save" data-id="${id}" aria-pressed="${S.saved.has(id)}" aria-label="Save ${esc(b.name)}">${icon(S.saved.has(id) ? 'bookmark-bold' : 'bookmark', 16)}</button>`;
   if (b.noCat) return `<div class="dh-cover dh-cover--empty"><span>Catalogue unavailable</span>${save}</div>`;
   const [a, c, d] = b.covers;
-  return `<div class="dh-cover"><img src="${P(a)}" alt=""><img src="${P(c)}" alt=""><img src="${P(d)}" alt="">${b.priv ? `<span class="dh-private">${icon('lock-keyhole', 14)}Private</span>` : chrome ? '<span class="dh-more">+12</span>' : ''}${save}</div>`;
+  return `<div class="dh-cover ${b.priv ? 'is-private' : ''}"><img src="${P(a)}" alt=""><img src="${P(c)}" alt=""><img src="${P(d)}" alt="">${b.priv ? `<span class="dh-private">${icon('lock-keyhole', 14)}Private</span>` : chrome ? '<span class="dh-more">+12</span>' : ''}${save}</div>`;
 }
 const cardBody = (b, cta) => `<div class="dh-card__body"><div class="dh-card__info">
     <div class="dh-card__id"><div class="dh-card__name"><h3>${esc(b.name)}</h3><p>${esc(b.loc)}</p></div>${b.tier ? bmr(b.tier) : ''}</div>
@@ -170,10 +170,10 @@ const hbtn = (name, label, act) => `<button type="button" class="hbtn" data-act=
 const POS = ['left', 'centre', 'right'];
 SCREENS.home = () => {
   const enter = !S.homeEntered;
-  const quick = [['users-group-two-rounded', 'My Network', 'to-network'], ['lock-keyhole-minimalistic', 'Requests', 'to-requests'], ['buildings', 'My Business', 'to-mybiz'], ['shield-keyhole-minimalistic', 'Settings', 'to-privacy']];
+  const quick = [['users-group-two-rounded', 'My Network', 'to-network'], ['lock-keyhole-minimalistic', 'Requests', 'to-requests', S.notify ? 2 : 0], ['buildings', 'My Business', 'to-mybiz'], ['shield-keyhole-minimalistic', 'Settings', 'to-privacy']];
   return `<section class="screen dh-home ${enter ? 'is-entering' : ''}">
     ${sky('home')}${status()}
-    ${hubHeader(`<div class="dh-hubhdr__acts">${hbtn('magnifer', 'Search', 'to-search')}${hbtn('chat-round-dots', 'Messages', 'to-messages')}</div>`)}
+    ${hubHeader(`<div class="dh-hubhdr__acts">${hbtn('magnifer', 'Search', 'to-search')}${hbtn('chat-round-dots', S.notify ? 'Messages, 3 unread' : 'Messages', 'to-messages').replace('</button>', S.notify ? '<b class="dh-badgecount dh-badgecount--hb" aria-hidden="true">3</b></button>' : '</button>')}</div>`)}
     <div class="body on-sky">
       <div class="dh-promo">
         <div class="dh-promo__head"><p class="dh-promo__lbl">Discover</p><p class="dh-promo__fig">${enter && !reduced ? '0' : '500'}+ MSMEs</p></div>
@@ -254,15 +254,21 @@ SCREENS.filters = () => `<section class="screen">
 // 5/6/7/8/9 · Business profile (474:15697 seller, 474:16452 service, 474:16598 connected) and its sheets
 const fact = (k, v) => `<div class="dh-fact"><span>${k}</span><b>${esc(v)}</b></div>`;
 const secTitle = (t, n, ui2 = 'stack') => `<div class="dh-ptitle"><h3 class="${ui2 === 'ui' ? 'is-ui' : ''}">${t}</h3>${n != null ? count(n) : ''}</div>`;
+// Private profile: the catalogue stays behind a blur until you connect.
+const lockedCat = (id) => `<div class="dh-catlock"><div class="dh-catlock__grid" aria-hidden="true">${[42, 43, 44, 45].map((n) => `<span><img src="${P(n)}" alt=""></span>`).join('')}</div>
+  <div class="dh-catlock__card"><span class="dh-catlock__i">${icon('lock-keyhole', 20)}</span><b>This profile is private</b><p>Connect to see their catalogue and details</p></div></div>`;
+// Catalogue hidden by the business: nothing to show, ask for it instead.
+const hiddenCat = (id, b) => `<div class="dh-catoff"><span class="dh-catoff__i">${icon('gallery-remove', 22)}</span><b>Catalogue unavailable</b><p>${esc(b.name)} hasn’t shared their catalogue yet.</p>
+  <div class="dh-catoff__acts">${S.catReq.has(id) ? btn('Catalogue requested', 'noop', { size: 'sm', variant: 'secondary', iconLeft: 'clock-circle', disabled: true }) : btn('Request catalogue', 'cat-request', { size: 'sm', variant: 'outline', iconLeft: 'notebook', attrs: { 'data-id': id } })}</div></div>`;
 function profileScreen(id) {
-  const b = B[id] || B.sundar; const conn = S.conn.has(id); const svc = b.kind === 'service';
+  const b = B[id] || B.sundar; const conn = S.conn.has(id); const svc = b.kind === 'service'; const locked = b.priv && !conn; const noCat = b.noCat && !conn;
   const cat = id === 'sundar' || !b.covers.length ? SILK : SILK.map((p, i) => [p[0], p[1], b.covers[i % b.covers.length]]);
   const services = [['box-minimalistic', 'Part-load (LTL)', 'SAC 9965 · Goods transport by road'], ['delivery', 'Full truck load', 'SAC 9965 · Goods transport by road'], ['routing-2', 'Daily Mumbai service', 'SAC 9965 · Scheduled route'], ['box', 'Warehousing', 'SAC 9967 · Storage and warehousing']];
   const contactRows = `<div class="dh-crow"><span class="dh-crow__i">${icon('user', 16)}</span><b class="grow">${esc(b.owner || 'Ramesh Sundaram')}</b></div>` + (conn
     ? `<div class="dh-crow is-new"><span class="dh-crow__i">${icon('phone', 16)}</span><b class="grow">${esc(b.phone || '022 2456 7810')}</b>${ibtn('copy', 'Copy phone', 'copy', { size: 36, v: 'ghost', attrs: ' data-v="Phone number"' })}</div><div class="dh-crow is-new"><span class="dh-crow__i">${icon('letter', 16)}</span><b class="grow">${esc(b.email || 'sales@sundartextiles.in')}</b>${ibtn('copy', 'Copy email', 'copy', { size: 36, v: 'ghost', attrs: ' data-v="Email"' })}</div>`
     : `<div class="dh-locked">${icon('lock-keyhole', 16)}<span>Phone and email are shared once you connect</span></div>`);
   const mutual = `<div class="dh-mutual"><span class="dh-stack">${[23, 41, 23, 41].map((n) => `<img src="${P(n)}" alt="">`).join('')}</span><span>14 mutual connections</span></div>`;
-  const rest = conn
+  const rest = locked ? `<div class="dh-pmore"><div class="dh-pblock dh-pblock--contact"><h3>Contact</h3>${contactRows}</div></div>` : conn
     ? `<div class="dh-pmore dh-pmore--conn">
         <div class="dh-pblock"><h4>About</h4><p>${esc(b.about || '')}</p></div><hr class="dh-div">
         <div class="dh-pblock"><h4>Also buys</h4><div class="dh-tags">${(b.buys || ['Cotton yarn', 'Dyes', 'Packaging']).map(tag).join('')}</div></div><hr class="dh-div">
@@ -283,12 +289,13 @@ function profileScreen(id) {
         <div class="dh-pfacts ${conn || svc ? '' : 'dh-pfacts--card'}">
           <div class="dh-pfacts__row">${fact('Experience', b.exp || '09 years')}${fact('Enterprise type', b.ent)}</div>
           <div class="dh-pfacts__row">${fact('Sector', b.sector)}${fact('Constitution', b.cons || 'Partnership')}</div>
-          <div class="dh-pfacts__row">${fact(svc ? 'Service area' : 'Sells in', svc ? 'Gujarat, Maharashtra +1' : (b.sells || 'Gujarat, Maharashtra +3'))}</div>
+          ${locked ? '' : `<div class="dh-pfacts__row">${fact(svc ? 'Service area' : 'Sells in', svc ? 'Gujarat, Maharashtra +1' : (b.sells || 'Gujarat, Maharashtra +3'))}</div>`}
         </div>
       </div>
       <div class="dh-pbody">
         ${svc ? `<section class="dh-psec">${secTitle('Services', 4)}<div class="dh-svcs">${services.map(([ic, t, s], i) => `${i ? '<hr class="dh-div">' : ''}<div class="dh-svc"><span class="dh-svc__i">${icon(ic, 22)}</span><div><b>${t}</b><span>${s}</span></div></div>`).join('')}</div></section>
           <section class="dh-psec"><h3 class="dh-h16">Coverage</h3><div class="dh-cov"><div class="dh-cov__row"><p>Routes</p><div class="dh-tags">${['Surat → Mumbai', 'Surat → Delhi', 'Surat → Ahmedabad'].map(tag).join('')}</div></div><div class="dh-cov__row"><p>Pickup from</p><div class="dh-tags">${['Sachin', 'Pandesara', 'Udhna', 'Kadodara'].map(tag).join('')}</div></div></div></section>`
+    : locked || noCat ? `<section class="dh-psec">${secTitle('Catalogue')}${locked ? lockedCat(id) : hiddenCat(id, b)}</section>`
     : `<section class="dh-psec">${secTitle('Catalogue', 12)}
           <div class="dh-tools">${searchField({ h: 40, ph: 'Search products', cls: 'grow' })}${ibtn('filter', 'Filter', 'noop')}</div>
           <div class="dh-grid ${conn ? 'dh-grid--12' : ''}">${cat.map(([n, m, im], i) => `<article class="dh-prod" style="--i:${i}"><div class="dh-prod__img"><img src="${P(im)}" alt="" loading="lazy">${conn ? ibtn('menu-dots-bold', `More for ${n}`, 'product', { size: 36, cls: 'dh-prod__more', attrs: ` data-i="${i}"`, icon: 16 }) : ''}</div><div class="dh-prod__t"><b>${n}</b><span>${m}</span></div></article>`).join('')}</div>
@@ -311,7 +318,7 @@ function networkList() {
 }
 SCREENS.network = () => `<section class="screen">
     ${sky('sub')}${status()}
-    ${appBar('My network', ibtn('lock-keyhole-minimalistic', 'Requests', 'to-requests', { size: 36 }), { h52: true })}
+    ${appBar('My network', ibtn('lock-keyhole-minimalistic', S.notify ? 'Requests, 2 new' : 'Requests', 'to-requests', { size: 36, extra: S.notify ? '<b class="dh-badgecount dh-badgecount--ib" aria-hidden="true">2</b>' : '' }), { h52: true })}
     <div class="body on-sky dh-subbody">
       <div class="dh-stack12">
         <div class="dh-chiprow dh-chiprow--8">${[['conn', 'Connections', 48], ['saved', 'Saved', S.saved.size || 6], ['sent', 'Sent', S.req.size || 2]].map(([k, l, n]) => chipBtn(`${l} ${n}`, { on: S.net === k, charcoal: true, act: 'net-tab', data: ` data-id="${k}"` })).join('')}</div>
@@ -364,7 +371,7 @@ SCREENS.chat = () => {
   const id = S.chat; const p = PEOPLE[id] || { name: nameOf(id) };
   return `<section class="screen dh-chat">
     ${sky('sub')}${status()}
-    ${appBar('', ibtn('menu-dots-bold', 'More', 'noop'), { contact: `<button type="button" class="dh-contact" data-act="contact" aria-label="${esc(p.name)}, contact info"><span class="dh-contact__av">${p.logo != null ? `<img src="${P(p.logo)}" alt="">` : `<b>${initialsOf(p)}</b>`}</span><span class="dh-contact__t"><b>${esc(p.name)}</b><span>Active now</span></span></button>` })}
+    ${appBar('', ibtn('menu-dots-bold', 'More', 'chat-more'), { contact: `<button type="button" class="dh-contact" data-act="contact" aria-label="${esc(p.name)}, contact info"><span class="dh-contact__av">${p.logo != null ? `<img src="${P(p.logo)}" alt="">` : `<b>${initialsOf(p)}</b>`}</span><span class="dh-contact__t"><b>${esc(p.name)}</b><span>Active now</span></span></button>` })}
     <div class="body on-sky dh-convo">
       <div class="dh-sys"><span class="dh-tag">You accepted their request · 2 Dec</span></div>
       ${msgsOf(id).map((m) => (m.q ? `<div class="dh-msg dh-msg--out">${quoteCard(m)}</div>` : `<div class="dh-msg ${m.in ? 'dh-msg--in' : 'dh-msg--out'}"><div class="dh-bubble ${m.fresh ? 'is-new' : ''}"><p>${esc(m.t)}</p><span>${m.at}</span></div></div>`)).join('')}
@@ -622,6 +629,8 @@ SHEETS.more = () => { const b = B[S.profile] || B.sundar; return `<div class="dh
 SHEETS.product = () => { const p = SILK[S.product] || SILK[1]; return `<div class="dh-grab dh-grab--menu"><i></i></div><div class="dh-mhead"><img src="${P(p[2])}" alt=""><span><b>${p[0]}</b><span>${p[1]}</span></span></div>
     ${menuItem('document-text', 'Ask for quote', 'enquiry', { data: ` data-id="${S.profile}" data-p="${S.product}"` })}${menuItem(S.prodSaved ? 'bookmark-bold' : 'bookmark', S.prodSaved ? 'Saved' : 'Save product', 'save-product', { cls: S.prodSaved ? 'is-on' : '' })}${menuItem('share', 'Share product', 'menu-share')}`; };
 // 27 · Contact info
+SHEETS.chatMore = () => { const p = PEOPLE[S.chat] || PEOPLE.aarav; return `<div class="dh-grab dh-grab--menu"><i></i></div><div class="dh-mhead">${p.logo != null ? `<img src="${P(p.logo)}" alt="">` : `<span class="dh-mhead__ph"><b>${initialsOf(p)}</b></span>`}<span><b>${esc(p.name)}</b><span class="dh-mhead__ok">${icon('user-check-rounded', 14)}Connected</span></span></div>
+    ${menuItem('document-text', 'Ask for quotation', 'cm-quote')}${menuItem('user-rounded', 'View profile', 'cm-profile')}${menuItem('magnifer', 'Search in chat', 'cm-search', { cls: 'is-subtle' })}${menuItem('bell', S.muted ? 'Unmute notifications' : 'Mute notifications', 'cm-mute', { cls: 'is-subtle' })}<hr class="dh-div dh-div--menu">${menuItem('trash-bin-minimalistic', 'Delete chat', 'cm-delete', { danger: true })}${menuItem('forbidden-circle', 'Block business', 'cm-block', { danger: true })}${menuItem('danger-triangle', 'Report abuse', 'cm-report', { danger: true })}`; };
 SHEETS.contact = () => { const b = B[S.chat] || B.aarav; return `${grab()}<div class="dh-snip">
     <div class="dh-snip__cover"><img src="${P(b.covers[0])}" alt=""><img src="${P(b.covers[1])}" alt=""><img src="${P(b.covers[2])}" alt=""></div>
     <div class="dh-snip__body"><div class="dh-snip__id"><div class="dh-snip__top">${avatarRank(b, 48).replace('dh-ar ', 'dh-ar dh-ar--inline ')}${bmr(b.tier)}</div><div class="dh-snip__name"><b>${esc(b.name)}</b><span>${esc(b.loc)}</span></div></div>
@@ -795,6 +804,15 @@ const ACT = {
   'enq-send': (el) => busy(el, 800, () => closeSheet(() => toastFor(`Enquiry sent to ${(B[S.profile] || B.sundar).name}`, ['View', 'enq-view']))),
   'enq-view': () => { S.chat = 'aarav'; go('messages'); },
   'chat-with': (el, e) => { e?.stopPropagation(); const id = el.dataset.id; if (!PEOPLE[id] && B[id]) PEOPLE[id] = { name: B[id].name, logo: B[id].logo }; S.chat = id; S.typing = false; go('chat'); },
+  'chat-more': () => openSheet('chatMore'),
+  'cm-quote': () => { S.quote = { product: null, qty: '', rate: '', gst: '', pick: false }; S.revising = false; swapSheet('quote'); },
+  'cm-profile': () => closeSheet(() => { S.profile = B[S.chat] ? S.chat : 'aarav'; go('profile'); }),
+  'cm-search': () => closeSheet(() => toastFor('Search in chat is coming soon')),
+  'cm-mute': () => closeSheet(() => { S.muted = !S.muted; toastFor(S.muted ? 'Notifications muted' : 'Notifications on'); }),
+  'cm-delete': () => closeSheet(() => { S.msgs[S.chat] = []; toastFor('Chat deleted'); go('messages'); }),
+  'cm-block': () => closeSheet(() => { toastFor(`${(PEOPLE[S.chat] || PEOPLE.aarav).name} blocked`); go('messages'); }),
+  'cm-report': () => closeSheet(() => toastFor('Thanks. We’ll review this chat')),
+  'cat-request': (el) => { S.catReq.add(el.dataset.id); render(false); toastFor('Catalogue requested'); },
   contact: () => openSheet('contact'), 'contact-profile': () => closeSheet(() => { S.profile = 'aarav'; go('profile'); }),
   quote: () => { S.quote = { product: null, qty: '', rate: '', gst: '', pick: false }; S.revising = false; if (S.sheet) swapSheet('quote'); else openSheet('quote'); },
   'quote-revise': () => { const last = (S.msgs[S.chat] || []).filter((m) => m.q).pop(); S.quote = { ...last.q, qty: String(last.q.qty), rate: String(last.q.rate), pick: false }; S.revising = true; openSheet('quote'); },
@@ -899,7 +917,7 @@ const PRESETS = {
   'ob-review': () => ({ route: 'ob-review' }), 'ob-catalogue': () => ({ route: 'ob-catalogue' }),
   'ob-buy': () => ({ route: 'ob-buy' }), 'ob-buy-search': () => ({ route: 'ob-buy', buyQ: 'yarn' }), 'ob-privacy': () => ({ route: 'ob-privacy' }),
   'ob-live': () => ({ live: true, sheet: 'liveDone' }),
-  profile: () => ({ route: 'profile', profile: 'sundar' }), service: () => ({ route: 'profile', profile: 'patel' }), 'service-more': () => ({ route: 'profile', profile: 'patel', sheet: 'more' }),
+  profile: () => ({ route: 'profile', profile: 'sundar' }), 'profile-private': () => ({ route: 'profile', profile: 'ambica' }), 'profile-nocat': () => ({ route: 'profile', profile: 'navrang' }), 'home-notify': () => ({ route: 'home', notify: true }), service: () => ({ route: 'profile', profile: 'patel' }), 'service-more': () => ({ route: 'profile', profile: 'patel', sheet: 'more' }),
   connected: () => ({ route: 'profile', profile: 'sundar', conn: true }), 'product-sheet': () => ({ route: 'profile', profile: 'sundar', conn: true, sheet: 'product' }),
   enquiry: () => ({ route: 'profile', profile: 'sundar', conn: true, sheet: 'enquiry' }), 'enquiry-pick': () => ({ route: 'profile', profile: 'sundar', conn: true, sheet: 'enquiry', enq: { product: null, qty: '', pick: true } }),
   'enquiry-ready': () => ({ route: 'profile', profile: 'sundar', conn: true, sheet: 'enquiry', enq: { product: 0, qty: '1000', pick: false } }),
@@ -907,29 +925,29 @@ const PRESETS = {
   'quote-error': () => ({ route: 'chat', sheet: 'quote', quote: { product: 0, qty: '100', rate: '40', gst: '5%', pick: false } }),
   'quote-ready': () => ({ route: 'chat', sheet: 'quote', quote: { product: 0, qty: '1000', rate: '40', gst: '5%', pick: false } }),
   'quote-sent': () => ({ route: 'chat', sent: true }),
-  network: () => ({ route: 'network' }), requests: () => ({ route: 'requests' }), messages: () => ({ route: 'messages' }), chat: () => ({ route: 'chat' }), contact: () => ({ route: 'chat', sheet: 'contact' }),
+  network: () => ({ route: 'network' }), requests: () => ({ route: 'requests' }), messages: () => ({ route: 'messages' }), chat: () => ({ route: 'chat' }), 'chat-more': () => ({ route: 'chat', sheet: 'chatMore' }), contact: () => ({ route: 'chat', sheet: 'contact' }),
   mybiz: () => ({ route: 'mybiz' }), 'mybiz-grid': () => ({ route: 'mybiz', mbView: 'grid' }), edit: () => ({ route: 'edit' }), privacy: () => ({ route: 'privacy' }),
 };
 function fromHash() {
   const id = location.hash.slice(1) || 'home'; const p = PRESETS[id]; if (!p) return;
-  const keepSaved = S.saved; S = fresh(); S.saved = keepSaved; S.homeEntered = id !== 'home';
+  const keepSaved = S.saved; S = fresh(); S.saved = keepSaved; S.homeEntered = id !== 'home' && id !== 'home-notify';
   const o = p(); stack.length = 0;
   if (o.route && o.route !== 'home') stack.push(o.route === 'chat' ? 'messages' : 'home');
   S.route = o.route || 'home'; S.sheet = o.sheet || null;
   if (o.profile) S.profile = o.profile; if (o.conn) S.conn.add(S.profile); if (o.buyQ) S.ob.buyQ = o.buyQ;
-  if (o.enq) S.enq = o.enq; if (o.quote) S.quote = o.quote; if (o.q != null) S.q = o.q; if (o.live) S.live = true; if (o.mbView) S.mbView = o.mbView;
+  if (o.enq) S.enq = o.enq; if (o.quote) S.quote = o.quote; if (o.q != null) S.q = o.q; if (o.live) S.live = true; if (o.notify) S.notify = true; if (o.mbView) S.mbView = o.mbView;
   if (o.sent) S.msgs.aarav = [{ q: { product: 0, qty: 1000, rate: 40, gst: '5%' }, at: 'Just now' }];
   prevRoute = null; render();
 }
 function currentJump() {
   const r = S.route; const sh = S.sheet;
-  if (r === 'home') return sh === 'intro' ? 'ob-intro' : sh === 'liveDone' ? 'ob-live' : 'home';
+  if (r === 'home') return sh === 'intro' ? 'ob-intro' : sh === 'liveDone' ? 'ob-live' : S.notify ? 'home-notify' : 'home';
   if (r === 'ob-details') return sh === 'preview' ? 'ob-preview' : 'ob-details';
   if (r === 'ob-locations') return sh === 'exit' ? 'ob-exit' : 'ob-locations';
   if (r === 'ob-products') return sh === 'addProduct' ? 'ob-add' : 'ob-products';
   if (r === 'ob-buy') return S.ob.buyQ ? 'ob-buy-search' : 'ob-buy';
-  if (r === 'profile') { if (B[S.profile]?.kind === 'service') return sh === 'more' ? 'service-more' : 'service'; if (sh === 'enquiry') return S.enq.pick ? 'enquiry-pick' : S.enq.product != null && +S.enq.qty >= 500 ? 'enquiry-ready' : 'enquiry'; if (sh === 'product') return 'product-sheet'; return S.conn.has(S.profile) ? 'connected' : 'profile'; }
-  if (r === 'chat') { if (sh === 'contact') return 'contact'; if (sh === 'quote') { const p = S.quote.product; const q = +S.quote.qty; return S.quote.pick ? 'quote-pick' : p != null && q && q < MINE[p].moq ? 'quote-error' : p != null && q >= MINE[p].moq && +S.quote.rate ? 'quote-ready' : 'quote'; } return (S.msgs.aarav || []).some((m) => m.q) ? 'quote-sent' : 'chat'; }
+  if (r === 'profile') { if (B[S.profile]?.kind === 'service') return sh === 'more' ? 'service-more' : 'service'; if (sh === 'enquiry') return S.enq.pick ? 'enquiry-pick' : S.enq.product != null && +S.enq.qty >= 500 ? 'enquiry-ready' : 'enquiry'; if (sh === 'product') return 'product-sheet'; if (S.conn.has(S.profile)) return 'connected'; return S.profile === 'ambica' ? 'profile-private' : S.profile === 'navrang' ? 'profile-nocat' : 'profile'; }
+  if (r === 'chat') { if (sh === 'contact') return 'contact'; if (sh === 'chatMore') return 'chat-more'; if (sh === 'quote') { const p = S.quote.product; const q = +S.quote.qty; return S.quote.pick ? 'quote-pick' : p != null && q && q < MINE[p].moq ? 'quote-error' : p != null && q >= MINE[p].moq && +S.quote.rate ? 'quote-ready' : 'quote'; } return (S.msgs.aarav || []).some((m) => m.q) ? 'quote-sent' : 'chat'; }
   if (r === 'mybiz') return S.mbView === 'grid' ? 'mybiz-grid' : 'mybiz';
   return r;
 }

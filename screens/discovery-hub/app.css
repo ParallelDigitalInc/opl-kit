@@ -775,3 +775,25 @@ button.dh-field { cursor: text; }
 /* go live: more breathing room between sections */
 .dh-obbody { gap: var(--spacing-s24); }
 .dh-obsec { padding: var(--spacing-s16) 0; gap: var(--spacing-s20); }
+
+/* ---------- 15 Dec: unread badges, chat menu, private and hidden catalogues ---------- */
+.dh-badgecount--hb { top: -4px; right: -4px; animation: pop 320ms var(--motion-ease) both; }
+.quick__tile { position: relative; }
+.quick__tile .dh-badgecount { animation: pop 320ms var(--motion-ease) both; }
+.dh-mhead > span .dh-mhead__ok { display: inline-flex; align-items: center; gap: var(--spacing-s4); color: var(--appColors-success); }
+/* private: covers stay blurred everywhere */
+.dh-cover.is-private img { filter: blur(10px) saturate(.8); transform: scale(1.15); }
+.dh-cover.is-private { isolation: isolate; overflow: hidden; }
+.dh-cover.is-private .dh-private { z-index: 2; }
+.dh-catlock { position: relative; border-radius: var(--radius-lg); overflow: hidden; box-shadow: var(--stroke-card); }
+.dh-catlock__grid { display: grid; grid-template-columns: 1fr 1fr; gap: var(--spacing-s12); padding: var(--spacing-s12); }
+.dh-catlock__grid span { aspect-ratio: 1; border-radius: var(--radius-md); overflow: hidden; }
+.dh-catlock__grid img { width: 100%; height: 100%; object-fit: cover; filter: blur(14px) saturate(.7); transform: scale(1.2); }
+.dh-catlock__card { position: absolute; inset: 0; display: flex; flex-direction: column; align-items: center; justify-content: center; gap: var(--spacing-s8); padding: var(--spacing-s24); text-align: center; background: color-mix(in srgb, var(--colorScheme-surface) 72%, transparent); }
+.dh-catlock__i, .dh-catoff__i { width: 44px; height: 44px; border-radius: var(--radius-full); display: grid; place-items: center; background: var(--colorScheme-surface); color: var(--colorScheme-onSurface); box-shadow: var(--stroke-card); margin-bottom: var(--spacing-s4); }
+.dh-catlock__card b, .dh-catoff b { font: var(--textTheme-titleMedium); font-weight: 500; color: var(--colorScheme-onSurface); }
+.dh-catlock__card p, .dh-catoff p { font: var(--textTheme-bodySmall); font-weight: 400; color: var(--colorScheme-onSurfaceVariant); max-width: 260px; margin-bottom: var(--spacing-s8); }
+.dh-catoff { display: flex; flex-direction: column; align-items: center; gap: var(--spacing-s8); padding: var(--spacing-s32) var(--spacing-s20); text-align: center; border-radius: var(--radius-lg); background: var(--colorScheme-surfaceContainerLow); }
+.dh-catoff__i { color: var(--colorScheme-onSurfaceVariant); }
+.dh-catoff__acts { display: flex; gap: var(--spacing-s8); flex-wrap: wrap; justify-content: center; }
+#app .dh-catoff .btn, #app .dh-catlock .btn { width: auto; }
