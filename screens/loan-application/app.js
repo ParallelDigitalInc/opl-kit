@@ -1594,7 +1594,7 @@ const trSmooth = (pts) => { let d = `M${pts[0][0]},${pts[0][1]}`;
   return d; };
 const dpTrend = () => { const T = PORT.trend; const now = T[PORT.todayIdx][2]; const line = trSmooth(trPts());
   return `<div class="dp-trend">
-  <div class="dp-trend__fig"><p>${inr(now)}</p><p>This month, with cash credit interest</p></div>
+  <div class="dp-trend__fig"><p>${inr(now)}</p><p>This month: ${inr(PORT.emi)} EMIs + ${inr(now - PORT.emi)} interest</p></div>
   <div class="dsk-trend__chart" data-dp-trend tabindex="0" role="slider" aria-label="Monthly repayment" aria-valuemin="0" aria-valuemax="${T.length - 1}" aria-valuenow="${PORT.todayIdx}" aria-valuetext="">
     <svg class="dsk-trend__svg" viewBox="0 0 ${TRW} ${TRH}" preserveAspectRatio="none" aria-hidden="true">
       <defs><linearGradient id="dp-trend-grad" x1="0" y1="0" x2="0" y2="1"><stop offset="0" class="dsk-trend__stop-a"/><stop offset="1" class="dsk-trend__stop-b"/></linearGradient></defs>
