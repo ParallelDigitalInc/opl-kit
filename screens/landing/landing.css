@@ -170,16 +170,35 @@
 }
 .lp-tag .icon { color: var(--colorScheme-primary); }
 .lp-tag--sm { font: var(--textTheme-bodyMedium); padding: var(--spacing-s6) var(--spacing-s12) var(--spacing-s6) var(--spacing-s8); gap: var(--spacing-s6); margin: 0; }
-.lp-who__photos { display: grid; grid-template-columns: repeat(5, 1fr); gap: var(--spacing-s16); margin-top: var(--spacing-s48); }
-.lp-who__photos li { position: relative; aspect-ratio: 4 / 5; border-radius: var(--radius-xl); overflow: hidden; background: var(--colorScheme-surfaceContainer); }
-.lp-who__photos li:nth-child(even) { translate: 0 var(--spacing-s32); }
-.lp-who__photos img { width: 100%; height: 100%; object-fit: cover; transition: transform 700ms var(--lp-ease-out); }
-.lp-who__photos li:hover img { transform: scale(1.04); }
-.lp-who__photos span {
-  position: absolute; left: var(--spacing-s12); bottom: var(--spacing-s12); padding: var(--spacing-s4) var(--spacing-s10); border-radius: var(--radius-full);
-  background: color-mix(in srgb, var(--colorScheme-surface) 88%, transparent); backdrop-filter: blur(8px); -webkit-backdrop-filter: blur(8px);
-  font: var(--textTheme-bodySmall); color: var(--colorScheme-onSurface);
-}
+
+/* hero horizon: the country, far away behind the clouds */
+.hs-horizon { position: absolute; left: 0; width: 100%; height: auto; bottom: clamp(320px, 30vw, 440px); opacity: 1;
+  -webkit-mask: linear-gradient(to bottom, transparent 0%, black 30%); mask: linear-gradient(to bottom, transparent 0%, black 30%); }
+
+/* ---------- Faces of 2047 ---------- */
+.faces { display: grid; grid-template-columns: repeat(6, 1fr); gap: var(--spacing-s16); margin-top: var(--spacing-s48); }
+.face { position: relative; aspect-ratio: 3 / 4; border-radius: var(--radius-xl); overflow: hidden; background: var(--colorScheme-surfaceContainer); box-shadow: var(--shadow-card); }
+.face:nth-child(even) { translate: 0 var(--spacing-s40); }
+.face img { width: 100%; height: 100%; object-fit: cover; transition: transform 900ms var(--lp-ease-out); }
+.face:hover img { transform: scale(1.04); }
+.face__tag { position: absolute; left: var(--spacing-s12); bottom: var(--spacing-s12); padding: var(--spacing-s4) var(--spacing-s10); border-radius: var(--radius-full); background: color-mix(in srgb, var(--colorScheme-surface) 88%, transparent); backdrop-filter: blur(8px); -webkit-backdrop-filter: blur(8px); font: var(--textTheme-bodySmall); color: var(--colorScheme-onSurface); }
+
+/* ---------- 2047 ---------- */
+.p47 { position: relative; overflow: clip; isolation: isolate; min-height: max(760px, 108vh); display: flex; flex-direction: column; justify-content: space-between; padding-block: clamp(80px, 9vw, 120px) clamp(40px, 5vw, 64px); }
+.p47__img { position: absolute; inset: 0; z-index: -2; width: 100%; height: 100%; object-fit: cover; object-position: center 70%; }
+.p47::before { content: ""; position: absolute; inset: 0; z-index: -1; pointer-events: none;
+  background: linear-gradient(180deg, var(--colorScheme-surface) 0%, color-mix(in srgb, var(--colorScheme-surface) 55%, transparent) 16%, transparent 38%, transparent 78%, var(--colorScheme-surface) 100%); }
+.p47__cloud { position: absolute; z-index: 1; height: auto; pointer-events: none; top: 6%; width: clamp(560px, 62vw, 1100px); transition: translate 80ms linear; }
+.p47__cloud--l { left: -6%; }
+.p47__cloud--r { right: -8%; top: 14%; }
+.p47__copy { position: relative; z-index: 2; display: flex; flex-direction: column; align-items: center; text-align: center; gap: var(--spacing-s8); }
+.p47__year { font: var(--mkt-name); letter-spacing: -0.05em; color: var(--colorScheme-secondary); } /* lint-ignore */
+.p47__copy .lp-h2 { max-width: 20ch; }
+.p47__stats { position: relative; z-index: 2; display: grid; grid-template-columns: repeat(3, 1fr); gap: var(--spacing-s16); }
+.p47__stat { display: flex; flex-direction: column; gap: var(--spacing-s4); padding: var(--spacing-s20) var(--spacing-s24); border-radius: var(--radius-xl);
+  background: color-mix(in srgb, var(--colorScheme-surface) 82%, transparent); backdrop-filter: blur(14px); -webkit-backdrop-filter: blur(14px); box-shadow: var(--stroke-card), var(--elevation-level3); }
+.p47__stat b { font: var(--textTheme-displayMedium); font-weight: 300; white-space: nowrap; }
+.p47__stat span { font: var(--textTheme-bodyMedium); font-weight: 400; color: var(--colorScheme-onSurfaceVariant); }
 
 /* ---------- Sections ---------- */
 .lp-sec { padding-block: clamp(80px, 10vw, 120px); }
@@ -394,6 +413,7 @@
 /* ---------- Reduced motion: everything rests in its final state ---------- */
 @media (prefers-reduced-motion: reduce) {
   .lp-frag { animation: none !important; }
+  .p47__cloud { display: none; }
   .lp-pop-in, .browser, .lp-phone--reveal .reveal__b { opacity: 1; transform: none; }
 }
 
@@ -434,11 +454,19 @@
   .lp-frag { padding: var(--spacing-s8) var(--spacing-s12) var(--spacing-s8) var(--spacing-s8); gap: var(--spacing-s8); }
   .lp-nav__end > .btn--primary { display: none; }
   .lp-who { padding-top: var(--spacing-s24); }
+  .hs-horizon { bottom: 190px; width: 220%; left: -60%; }
+  .faces { display: flex; gap: var(--spacing-s12); overflow-x: auto; scroll-snap-type: x mandatory; margin-inline: calc(-1 * var(--lp-gutter)); padding: 0 var(--lp-gutter) var(--spacing-s8); scrollbar-width: none; margin-top: var(--spacing-s32); }
+  .face { flex: 0 0 68%; scroll-snap-align: center; }
+  .face:nth-child(even) { translate: 0 0; }
+  .p47 { min-height: 100svh; }
+  .p47__img { object-position: 42% 75%; }
+  .p47__cloud { width: 140%; }
+  .p47__stats { grid-template-columns: 1fr; gap: var(--spacing-s8); }
+  .p47__stat { flex-direction: row; align-items: baseline; justify-content: space-between; padding: var(--spacing-s12) var(--spacing-s16); }
+  .p47__stat b { font: var(--textTheme-headlineLarge); font-weight: 300; }
+
   .lp-who__line { font: var(--textTheme-displaySmall); font-weight: 300; }
   .lp-tag { padding: var(--spacing-s2) var(--spacing-s12) var(--spacing-s2) var(--spacing-s8); gap: var(--spacing-s6); }
-  .lp-who__photos { grid-template-columns: repeat(2, 1fr); gap: var(--spacing-s12); margin-top: var(--spacing-s32); }
-  .lp-who__photos li:nth-child(even) { translate: 0 0; }
-  .lp-who__photos li:last-child { grid-column: span 2; aspect-ratio: 16 / 9; }
   .lp-ben, .lp-ben:nth-child(n) { grid-column: span 12; padding: var(--spacing-s16) var(--spacing-s16) var(--spacing-s24); }
   .lp-ben__vis { height: 230px; }
   .lp-ben__obj { width: 84px; }
