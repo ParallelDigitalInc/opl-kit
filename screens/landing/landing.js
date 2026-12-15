@@ -41,7 +41,6 @@ $$('a', menu).forEach((a) => a.addEventListener('click', () => { menu.hidden = t
 // ---------- Moments: once, when the object comes into view ----------
 const moments = {
   numbers(el) { $$('[data-count]', el).forEach(odometer); },
-  steps(el) { typeInto($('[data-type]', el)); setTimeout(() => { const c = $('.mini-consent__input', el); if (c) c.checked = true; }, reduce ? 0 : 1300); },
 };
 const seen = new IntersectionObserver((entries) => {
   entries.forEach((e) => {
@@ -50,7 +49,7 @@ const seen = new IntersectionObserver((entries) => {
     moments[e.target.dataset.moment]?.(e.target);
     seen.unobserve(e.target);
   });
-}, { threshold: 0.35 });
+}, { threshold: 0.3 });
 $$('[data-moment]').forEach((el) => seen.observe(el));
 
 // Odometer: each digit rolls to its value (DesignBookmark "Odometer").
@@ -66,21 +65,12 @@ function odometer(el) {
   }));
 }
 
-// Typed value (GST number) for the "Verify" step.
-function typeInto(el) {
-  if (!el) return;
-  const text = el.dataset.type;
-  if (reduce) { el.textContent = text; return; }
-  let i = 0;
-  const t = setInterval(() => { el.textContent = text.slice(0, ++i); if (i >= text.length) clearInterval(t); }, 55);
-}
-
 // ---------- Loops that run only while visible ----------
 function whileVisible(el, start, stop) {
   if (reduce) return;
   new IntersectionObserver(([e]) => (e.isIntersecting ? start() : stop()), { threshold: 0.4 }).observe(el);
 }
-// Buyer card: Connect -> Request sent -> reset (DesignBookmark "Loading to success").
+// Buyer card: Connect -> Request sent -> back again (DesignBookmark "Loading to success").
 const buyer = $('.buyer');
 if (buyer) {
   let timer;
@@ -91,50 +81,12 @@ if (buyer) {
   if (reduce) buyer.classList.add('is-sent');
 }
 
-// ---------- Product tour: tab pill with a sliding indicator ----------
-const tablist = $('.lp-pills');
-const tabsEls = $$('[role="tab"]', tablist);
-const ind = $('.lp-pills__ind', tablist);
-const screens = $$('.app--tour');
-function placeIndicator(tab) {
-  ind.style.setProperty('--x', `${tab.offsetLeft}px`);
-  ind.style.setProperty('--w', `${tab.offsetWidth}px`);
-}
-function selectTab(tab, focus) {
-  tabsEls.forEach((t) => {
-    const on = t === tab;
-    t.setAttribute('aria-selected', String(on));
-    t.tabIndex = on ? 0 : -1;
-    $('#' + t.getAttribute('aria-controls')).hidden = !on;
-  });
-  const id = tab.id.replace('t-', '');
-  screens.forEach((s) => s.classList.toggle('is-on', s.dataset.screen === id));
-  placeIndicator(tab);
-  if (focus) tab.focus();
-  tab.scrollIntoView({ block: 'nearest', inline: 'nearest', behavior: reduce ? 'auto' : 'smooth' });
-  if (id === 'mitra') stream($('.mitra-a__text'));
-}
-tabsEls.forEach((t, i) => {
-  t.addEventListener('click', () => selectTab(t));
-  t.addEventListener('keydown', (e) => {
-    const k = { ArrowRight: 1, ArrowLeft: -1 }[e.key];
-    if (k) { e.preventDefault(); selectTab(tabsEls[(i + k + tabsEls.length) % tabsEls.length], true); }
-    if (e.key === 'Home') { e.preventDefault(); selectTab(tabsEls[0], true); }
-    if (e.key === 'End') { e.preventDefault(); selectTab(tabsEls.at(-1), true); }
-  });
-});
-const firstTab = tabsEls.find((t) => t.getAttribute('aria-selected') === 'true');
-document.fonts.ready.then(() => placeIndicator(firstTab));
-addEventListener('resize', () => placeIndicator(tabsEls.find((t) => t.getAttribute('aria-selected') === 'true')));
-
-// AI Mitra answer streams in word by word (DesignBookmark "Streaming reply").
+// ---------- BMR: "Ask AI Mitra" opens a small chat that streams its answer ----------
 let streamTimer;
 function stream(el) {
   const full = el.dataset.stream;
-  const card = el.closest('.mitra-a');
   clearInterval(streamTimer);
-  card.classList.remove('is-done');
-  if (reduce) { el.textContent = full; card.classList.add('is-done'); return; }
+  if (reduce) { el.textContent = full; return; }
   const words = full.split(' ');
   let i = 0;
   el.textContent = '';
@@ -142,9 +94,41 @@ function stream(el) {
   setTimeout(() => {
     streamTimer = setInterval(() => {
       el.textContent = words.slice(0, ++i).join(' ');
-      if (i >= words.length) { clearInterval(streamTimer); el.classList.remove('is-streaming'); card.classList.add('is-done'); }
+      if (i >= words.length) { clearInterval(streamTimer); el.classList.remove('is-streaming'); }
     }, 70);
-  }, 450);
+  }, 350);
+}
+const pop = $('#mitra-pop');
+$$('[data-mitra]').forEach((b) => b.addEventListener('click', () => {
+  pop.hidden = false;
+  pop.closest('.lp-bmr__stage').classList.add('has-pop');
+  pop.style.animation = 'none';
+  void pop.offsetWidth;
+  pop.style.animation = '';
+  stream($('.mitra-a__text', pop));
+}));
+
+// ---------- Schemes: one-question match ----------
+const quiz = $('#quiz');
+if (quiz) {
+  const go = $('[type="submit"]', quiz);
+  const first = $('[data-step="1"]', quiz);
+  const done = $('[data-step="done"]', quiz);
+  quiz.addEventListener('change', () => { go.disabled = !quiz.kind.value; });
+  quiz.addEventListener('submit', (e) => {
+    e.preventDefault();
+    $('[data-kind]', quiz).textContent = quiz.kind.value;
+    first.hidden = true;
+    done.hidden = false;
+    done.classList.add('is-on');
+    $('a', done).focus({ preventScroll: true });
+  });
+  $('[data-again]', quiz).addEventListener('click', () => {
+    quiz.reset();
+    go.disabled = true;
+    done.hidden = true;
+    first.hidden = false;
+  });
 }
 
 // ---------- Mobile: sticky CTA once the hero has scrolled away ----------
