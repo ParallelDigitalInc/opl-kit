@@ -1582,6 +1582,45 @@ function mountEmiEnd(root) {
     host.onfocus = () => show(+(host.dataset.i ?? TODAY_IDX)); host.onblur = () => host.classList.remove('is-hover');
   });
 }
+// Monthly repayment trend, back on My loans (Shreya, 15 Dec: "the repayment trend we had before… beside the EMIs end
+// forecast"; on mobile the trend first, the forecast last). The Overview chart's look (desktop.css dsk-trend*), shared
+// here so mobile draws it too: what went out each month, Apr 2026 to Mar 2027, with this month marked.
+const TRW = 540; const TRH = 104; const TRTOP = 16;
+const trPts = () => { const vals = PORT.trend.map((t) => t[2]); const lo = Math.min(...vals) * 0.8; const hi = Math.max(...vals);
+  return PORT.trend.map((t, i) => [(i / (PORT.trend.length - 1)) * TRW, TRTOP + (1 - (t[2] - lo) / (hi - lo)) * (TRH - TRTOP - 12)]); };
+const trSmooth = (pts) => { let d = `M${pts[0][0]},${pts[0][1]}`;
+  for (let i = 0; i < pts.length - 1; i++) { const p0 = pts[i - 1] || pts[i]; const p1 = pts[i]; const p2 = pts[i + 1]; const p3 = pts[i + 2] || p2; const k = 6;
+    d += ` C${p1[0] + (p2[0] - p0[0]) / k},${p1[1] + (p2[1] - p0[1]) / k} ${p2[0] - (p3[0] - p1[0]) / k},${p2[1] - (p3[1] - p1[1]) / k} ${p2[0]},${p2[1]}`; }
+  return d; };
+const dpTrend = () => { const T = PORT.trend; const now = T[PORT.todayIdx][2]; const line = trSmooth(trPts());
+  return `<div class="dp-trend">
+  <div class="dp-trend__fig"><p>${inr(now)}</p><p>This month, with cash credit interest</p></div>
+  <div class="dsk-trend__chart" data-dp-trend tabindex="0" role="slider" aria-label="Monthly repayment" aria-valuemin="0" aria-valuemax="${T.length - 1}" aria-valuenow="${PORT.todayIdx}" aria-valuetext="">
+    <svg class="dsk-trend__svg" viewBox="0 0 ${TRW} ${TRH}" preserveAspectRatio="none" aria-hidden="true">
+      <defs><linearGradient id="dp-trend-grad" x1="0" y1="0" x2="0" y2="1"><stop offset="0" class="dsk-trend__stop-a"/><stop offset="1" class="dsk-trend__stop-b"/></linearGradient></defs>
+      <path class="dsk-trend__fill dp-trend__fill" d="${line} L${TRW},${TRH} L0,${TRH} Z"/><path class="dsk-trend__line" d="${line}"/></svg>
+    <span class="dsk-trend__rule" aria-hidden="true"></span><span class="dsk-trend__pin" aria-hidden="true"></span>
+    <span class="dsk-trend__tip" aria-hidden="true"><b></b><span></span></span>
+    <div class="dsk-trend__months" aria-hidden="true">${T.map((t, i) => (i % 3 === 0 ? `<span style="left:${(i / (T.length - 1)) * 100}%">${t[0]} ’${t[1]}</span>` : '')).join('')}</div>
+  </div></div>`; };
+function mountDpTrend(root) {
+  (root || app).querySelectorAll('[data-dp-trend]:not([data-on])').forEach((el) => { el.dataset.on = '1';
+    const T = PORT.trend; const NOW = PORT.todayIdx; const pts = trPts(); const svg = el.querySelector('svg');
+    const [rule, pin, tip] = ['.dsk-trend__rule', '.dsk-trend__pin', '.dsk-trend__tip'].map((q) => el.querySelector(q));
+    const show = (i) => { const w = el.clientWidth; const sh = svg.clientHeight; const top = el.clientHeight - sh - 32;
+      const x = (pts[i][0] / TRW) * w; const y = top + (pts[i][1] / TRH) * sh; const [m, yy, amt] = T[i]; const when = i === NOW ? 'This month' : i > NOW ? 'Scheduled' : 'Paid';
+      rule.style.left = `${x}px`; rule.style.top = `${y}px`; pin.style.left = `${x}px`; pin.style.top = `${y}px`; pin.classList.toggle('is-future', i > NOW);
+      tip.style.left = `${Math.min(Math.max(x, 64), w - 64)}px`; tip.style.top = `${y}px`;
+      tip.querySelector('b').textContent = inr(amt); tip.querySelector('span').textContent = `${m} ’${yy} · ${when}`;
+      el.setAttribute('aria-valuenow', i); el.setAttribute('aria-valuetext', `${m} 20${yy}, ${inr(amt)}, ${when.toLowerCase()}`); el.dataset.i = i; };
+    const at = (e) => { const b = el.getBoundingClientRect(); const z = b.width / el.clientWidth || 1; return Math.round(((e.clientX - b.left) / z / el.clientWidth) * (T.length - 1)); };
+    const clamp = (i) => Math.min(T.length - 1, Math.max(0, i));
+    el.addEventListener('pointermove', (e) => show(clamp(at(e)))); el.addEventListener('pointerleave', () => show(NOW));
+    el.addEventListener('keydown', (e) => { const i = +el.dataset.i; const to = { ArrowLeft: i - 1, ArrowRight: i + 1, Home: 0, End: T.length - 1 }[e.key]; if (to == null) return; e.preventDefault(); show(clamp(to)); });
+    show(NOW);
+    new ResizeObserver(() => show(+el.dataset.i)).observe(el);
+  });
+}
 let emiEndRO; // redraw on width changes (desktop/mobile switch, window resize)
 function watchEmiEnd(root) { emiEndRO?.disconnect(); const hosts = [...(root || app).querySelectorAll('[data-emi-end]')]; if (!hosts.length) return; mountEmiEnd(root); emiEndRO = new ResizeObserver(() => mountEmiEnd(root)); hosts.forEach((h) => emiEndRO.observe(h)); }
 
@@ -1852,6 +1891,7 @@ SCREENS.mine = () => {
       ${needs ? `<div class="section lov-sec"><div class="sub-key__head"><h2 class="section__title">Needs action <span class="dsk-count dp-count">${needs}</span></h2></div>${dpDeck()}</div>` : ''}
       ${sec('emis', 'EMIs', dpEmis())}
       ${sec('lines', 'Credit lines', dpLines())}
+      ${sec('', 'Monthly repayment trend', dpTrend()).replace('ccard dp-card', 'ccard dp-card dp-card--trend')}
       ${sec('', 'When your EMIs end', dpEnd())}
       ${trust()}`;
   return `
@@ -2004,7 +2044,7 @@ function render(resetTimers = true) {
     if (S.route === 'compare') compareEdges();
     if (S.route === 'subsidies') subAfter();
     if (S.route === 'loans' || S.route === 'mine') debtAfter();
-    if (S.route === 'mine') { watchEmiEnd(app); dpDelight(app); }
+    if (S.route === 'mine') { watchEmiEnd(app); dpDelight(app); mountDpTrend(app); }
     if (S.route === 'mine' && S.mineTo) { const to = app.querySelector(`#mine-${S.mineTo}`); S.mineTo = null; if (to) setTimeout(() => to.scrollIntoView({ block: 'start', behavior: reduced ? 'auto' : 'smooth' }), reduced ? 0 : 420); } // View EMIs from home: after the push settles
     if (S.route === 'home') homeAfter(resetTimers);
   }
@@ -2392,5 +2432,5 @@ if (VIEW === 'desktop') desk = (await import(`./desktop.js${/[?&]h=full/.test(lo
   // My loans (14 Dec): the shared portfolio, the debt donut and its in-place pick
   PORT, BORROW, FREE, donut, debtText, mitraAsk, itile,
   // Debt profile v3 (15 Dec): one story for both views
-  dpFactors, bmrBadge, BMR_SRC, HEALTH, dpDelight, dpGauges, rollFig, oweLakh, dpNeeds, NEEDS, dpEmis, dpLines, dpEnd, watchEmiEnd, ccUse, LOAN_NAME });
+  dpFactors, bmrBadge, BMR_SRC, HEALTH, dpDelight, dpGauges, rollFig, oweLakh, dpTrend, mountDpTrend, dpNeeds, NEEDS, dpEmis, dpLines, dpEnd, watchEmiEnd, ccUse, LOAN_NAME });
 if (location.hash.slice(1) && PRESETS[location.hash.slice(1)]) fromHash(); else render();

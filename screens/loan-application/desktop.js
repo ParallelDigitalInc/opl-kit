@@ -335,7 +335,7 @@ D.mine = () => page('mine', ctx.S.ui === 'error'
       <section class="dsk-dp-gsec" aria-labelledby="dsk-gauge-t"><h2 class="dsk-dp__t" id="dsk-gauge-t">BMR insights</h2><div class="dsk-dp-bmrrow">${ctx.dpGauges()}</div></section>
       ${mineNudge()}
       <div class="dsk-grid2">${dpCard('emis', 'EMIs', ctx.dpEmis())}${dpCard('lines', 'Credit lines', ctx.dpLines())}</div>
-      ${dpCard('end', 'When your EMIs end', ctx.dpEnd())}
+      <div class="dsk-grid2">${dpCard('trend', 'Monthly repayment trend', ctx.dpTrend()).replace('dsk-card dsk-dp', 'dsk-card dsk-dp dsk-dp--trend')}${dpCard('end', 'When your EMIs end', ctx.dpEnd())}</div>
     </div>`);
 
 /* ---------------- Compare (Figma 1440:74936 empty · 1440:75096 one · 1440:75317 drawer · 1440:75655 three) ----------------
@@ -1041,7 +1041,7 @@ export function mount(c) {
       if (ctx.S.route === 'subsidies') ctx.subAfter();
       if (!OVERVIEW.includes(ctx.S.route)) ctx.S.dskGauge = false; // the sweep replays on the next visit to Overview
       else { mountGauge(); mountTrend(); }
-      if (ctx.S.route === 'mine') { ctx.watchEmiEnd(ctx.app); ctx.dpDelight(ctx.app); }
+      if (ctx.S.route === 'mine') { ctx.watchEmiEnd(ctx.app); ctx.dpDelight(ctx.app); ctx.mountDpTrend(ctx.app); }
       ctx.app.querySelector('.dsk-pop')?.querySelector('button, input')?.focus({ preventScroll: true });
     },
   };

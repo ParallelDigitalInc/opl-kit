@@ -926,3 +926,9 @@ html:not([data-view="desktop"]) [data-deskonly] { display: none; }
 .dsk-mine .dsk-grid2 { align-items: start; }
 .dsk-hero--dp .dsk-fact { padding: var(--spacing-s20) var(--spacing-s16) var(--spacing-s20) var(--spacing-s20); }
 .dsk-hero--dp .dsk-fact__lbl { white-space: nowrap; }
+
+/* trend beside the forecast (15 Dec) */
+.dsk-dp--trend { overflow: hidden; }
+.dsk-dp--trend .dp-trend { flex: 1 1 auto; }
+.dsk-dp--trend .dsk-trend__chart { margin: 0 calc(-1 * var(--spacing-s20)) calc(-1 * var(--spacing-s16)); }
+.dsk-mine .dsk-grid2 > .dsk-dp { align-self: stretch; }
