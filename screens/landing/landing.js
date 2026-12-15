@@ -3,6 +3,7 @@
 // loops run only while on screen; everything rests in its final state under reduced motion.
 import { icon } from '../../js/icons.js';
 import { CARDS, TODOS, todoCard, sentHTML } from './cards.js';
+import { paintSky } from './sky.js';
 
 const reduce = matchMedia('(prefers-reduced-motion: reduce)').matches;
 const $ = (s, r = document) => r.querySelector(s);
@@ -19,6 +20,9 @@ $$('[data-icon]').forEach((el) => {
 
 // ---------- Live product cards (cards.js): the product's own markup in place of screenshots ----------
 $$('[data-card]').forEach((el) => { el.innerHTML = CARDS[el.dataset.card](); });
+
+// ---------- Clouds: drawn in code (sky.js) ----------
+paintSky();
 
 // ---------- Hero headline: word-by-word rise ----------
 $$('[data-words]').forEach((h) => {

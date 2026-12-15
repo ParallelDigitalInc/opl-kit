@@ -99,6 +99,9 @@
 .hs { position: absolute; inset: 0; z-index: 1; pointer-events: none; }
 .hs > *, .hs-bank, .lp-frag { will-change: transform; }
 .hs-cloud { position: absolute; height: auto; opacity: 0.95; }
+/* clouds are drawn in code (sky.js) and fade in when ready */
+img[data-cloud] { transition: opacity 900ms var(--lp-ease-out); }
+img[data-cloud]:not(.is-drawn) { opacity: 0; }
 .hs-cloud--1 { width: clamp(420px, 40vw, 720px); left: -14%; top: 30%; }
 .hs-cloud--2 { width: clamp(320px, 30vw, 520px); right: -8%; top: 9%; }
 .hs-cloud--3 { width: clamp(360px, 34vw, 600px); right: -16%; top: 52%; opacity: 0.85; }
@@ -176,7 +179,7 @@
 
 /* hero horizon: the country, far away behind the clouds */
 .hs-horizon { position: absolute; left: 0; width: 100%; height: auto; bottom: clamp(320px, 30vw, 440px); opacity: 0.8;
-  -webkit-mask: linear-gradient(to bottom, transparent 0%, black 30%); mask: linear-gradient(to bottom, transparent 0%, black 30%); }
+  -webkit-mask: linear-gradient(to bottom, transparent 0%, black 30%, black 55%, transparent 92%); mask: linear-gradient(to bottom, transparent 0%, black 30%, black 55%, transparent 92%); }
 
 /* ---------- Faces of 2047 ---------- */
 .faces { display: grid; grid-template-columns: repeat(6, 1fr); gap: var(--spacing-s16); margin-top: var(--spacing-s48); }
@@ -386,7 +389,7 @@
 /* ---------- Cloud floors: product panels sit on the same clouds as the hero ---------- */
 .lp-stage-sky::after, .lp-bmr__stage::after {
   content: ""; position: absolute; z-index: 2; left: 0; right: 0; bottom: 0; height: 34%; pointer-events: none;
-  background: url("img/cloud-bank-m.webp") center bottom / 150% auto no-repeat;
+  background: var(--cloud-floor) center bottom / 170% auto no-repeat;
 }
 
 /* ---------- 11 · Closing: back up into the sky, the bank melting into the footer ---------- */
@@ -449,7 +452,7 @@
   .hs-cloud--3 { display: none; }
   .lp-frag--a { width: 122px; top: 10%; left: -2%; --pc-z: 0.407; }
   .lp-frag.lp-frag--b, .lp-frag.lp-frag--c { display: none; }
-  .hs-bank img { min-width: 0; }
+  .hs-bank img { min-width: 860px; }
   .lp-close { padding-bottom: calc(96px * 3); }
   .lp-loans__float { width: 180px; right: -4%; --pc-z: 0.6; }
   .lp-subs__float { width: 160px; right: 0; --pc-z: 0.571; }
