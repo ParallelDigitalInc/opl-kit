@@ -877,7 +877,6 @@ html:not([data-view="desktop"]) [data-deskonly] { display: none; }
 .dsk-dp .dp-health__stats b { font: var(--textTheme-displaySmall); font-weight: 300; }
 .dsk-dp .dp-needs__lead { max-width: 68ch; }
 .dsk-dp .dp-needs li { flex-wrap: nowrap; }
-.dsk-dp .dp-loan__amt { font: var(--textTheme-headlineSmall); font-weight: 300; }
 .dsk-dp .dsk-ask { margin: calc(-1 * var(--spacing-s8)) calc(-1 * var(--spacing-s12)) calc(-1 * var(--spacing-s12)); }
 .dsk-dp .dp-end__fig p:first-child { font: var(--textTheme-displayMedium); font-weight: 300; }
 /* tightened (15 Dec): BMR beside Total outstanding, card titles at titleLarge 16, smaller gaps */
@@ -890,9 +889,7 @@ html:not([data-view="desktop"]) [data-deskonly] { display: none; }
 .dsk-dp-hero .dsk-hero__head { padding: var(--spacing-s24) var(--spacing-s24) var(--spacing-s16); }
 .dsk-dp-facts > div { padding: var(--spacing-s12) var(--spacing-s20); }
 .dsk-dp-facts b { font: var(--textTheme-titleLarge); font-weight: 300; }
-.dsk-dp .dp-loan__amt { font: var(--textTheme-titleLarge); font-weight: 300; }
 .dsk-dp .dp-end__fig p:first-child { font: var(--textTheme-headlineLarge); font-weight: 300; }
-.dsk-grid2 .dsk-dp .dp-loans { gap: var(--spacing-s16); }
 .dsk-dp-bmr .bmr--sm { zoom: .6; }
 .dsk-dp-bmr__body { gap: var(--spacing-s8); padding-top: var(--spacing-s10); }
 .dsk-dp-bmr .dp-factors li { padding: var(--spacing-s6) 0; }

@@ -1547,22 +1547,23 @@ const dpNeeds = () => `<div class="dp-needs">${S.namedLoans ? '' : '<p class="dp
   <ul>${NEEDS().map(([ic, t, s, b, act, id]) => `<li><span class="dp-needs__i">${icon(ic, 18)}</span><span class="dp-needs__t"><b>${t}</b><small>${s}</small></span>${ui.button({ label: b, variant: 'secondary', size: 'sm', attrs: { 'data-act': act, 'data-id': id } })}</li>`).join('')}</ul></div>`;
 
 // One loan: name (editable), what's due, paid vs left; a credit line: used vs limit, what's available
-const remindNote = (l) => { const e = S.emi; if (!e || !e.on.has(l.id)) return ''; const d = PORT.dayOf(l) - e.lead; return `<span class="dp-bell">${icon('bell', 14)}Reminder ${d > 0 ? `on the ${ord(d)}` : `${e.lead} days before`}</span>`; };
+// One row per loan (Shreya, 15 Dec: "too busy" → option A): when it's due, which loan, how much. The date tile leads
+// (amber when due today), one quiet line under the name, the figure at the right. The row opens the loan, where what's
+// left, the end date and the edits live, so the bar, the status tag, "ends", "left" and the pencil leave the row.
 const dpLoan = (l) => {
   const nm = PORT.name(l); const st = PORT.state(l); const closed = st === 'closed';
-  const head = (amt, unit) => `<div class="dp-loan__top"><span class="dp-loan__nm"><i class="dp-sw dp-sw--${l.id}"></i><b>${nm}</b><button type="button" class="dp-edit" data-act="loan-edit" data-id="${l.id}" aria-label="Edit ${nm}">${icon('pen-2', 16)}</button></span><span class="dp-loan__amt">${amt}<small>${unit}</small></span></div>`;
-  if (l.emi) {
-    const day = PORT.dayOf(l); const today = day === TODAY_D; const paid = day < TODAY_D;
-    const status = closed ? tag(['Closed', '']) : today ? tag(['Due today', 'warning']) : paid ? tag([`Paid ${day} Dec`, 'success']) : tag([`Due ${day} Dec`, '']);
-    const when = closed ? 'Marked closed' : `${paid ? `Next on ${day} Jan` : today ? '' : `Every ${ord(day)}`}${st === 'part' ? ' · part paid early' : ''}`;
-    return `<li class="dp-loan ${closed ? 'is-closed' : ''}">${head(inr(PORT.emiOf(l)), '/mo')}
-      <div class="dp-loan__meta">${status}${when ? `<span>${when}</span>` : ''}${closed ? '' : remindNote(l)}</div>
-      <div class="dp-loan__prog"><span class="dp-meter"><i class="dp-sw--${l.id}" style="width:${(l.paid / l.of) * 100}%"></i></span><span class="dp-loan__pl"><span>${l.paid} of ${l.of} paid · ends ${PORT.lastEmi(l)}</span><span>${lakhL(l.owed)} left</span></span></div></li>`;
-  }
-  const used = Math.round((l.owed / l.limit) * 100); const note = l.day ? ` · bill due ${dueOn(PORT.dayOf(l))}` : '';
-  return `<li class="dp-loan ${closed ? 'is-closed' : ''}">${head(lakhL(l.limit - l.owed), 'available')}
-    ${closed ? `<div class="dp-loan__meta">${tag(['Closed', ''])}</div>` : ''}
-    <div class="dp-loan__prog"><span class="dp-meter"><i class="dp-sw--${l.id}" style="width:${used}%"></i></span><span class="dp-loan__pl"><span>${lakhL(l.owed)} of ${lakhL(l.limit)} used${note}</span><span>${used}%</span></span></div></li>`;
+  const bell = !closed && S.emi && S.emi.on.has(l.id) ? icon('bell', 14) : '';
+  let tile; let sub; let amt; let unit = ''; let say = '';
+  if (l.emi) { const day = PORT.dayOf(l); const today = day === TODAY_D; const mon = day >= TODAY_D ? 'Dec' : 'Jan';
+    tile = closed ? `<span class="dp-tile">${icon('check-circle', 20)}</span>` : `<span class="dp-tile dp-tile--date ${today ? 'is-due' : ''}"><b>${day}</b><span>${mon}</span></span>`;
+    sub = closed ? 'Closed' : `${today ? 'Due today · ' : ''}${l.paid} of ${l.of} paid${st === 'part' ? ' · part paid early' : ''}`;
+    amt = inr(PORT.emiOf(l)); say = closed || today ? '' : `, due ${day} ${mon}`; }
+  else { tile = `<span class="dp-tile">${icon(LOAN_ICON[l.id], 20)}</span>`;
+    const used = Math.round((l.owed / l.limit) * 100); sub = closed ? 'Closed' : l.day ? `${used}% used · bill ${dueOn(PORT.dayOf(l))}` : `${used}% of ${lakhL(l.limit)} used`;
+    amt = lakhL(l.limit - l.owed); unit = 'available'; }
+  return `<li><button type="button" class="dp-row ${closed ? 'is-closed' : ''}" data-act="loan-edit" data-id="${l.id}" aria-label="${nm}${say}. ${sub}. ${amt}${unit ? ` ${unit}` : ' a month'}. Open">
+    ${tile}<span class="dp-row__t"><b>${nm}</b><small>${sub}${bell}</small></span>
+    <span class="dp-row__amt"><b>${amt}</b>${unit ? `<small>${unit}</small>` : ''}</span>${icon('alt-arrow-right', 16)}</button></li>`;
 };
 const dpEmis = () => `<ul class="dp-loans">${PORT.emis.map(dpLoan).join('')}</ul>`;
 const dpLines = () => `<ul class="dp-loans">${PORT.LOANS.filter((l) => l.limit).map(dpLoan).join('')}</ul>`;
@@ -1615,7 +1616,7 @@ SHEETS.loanEdit = () => { const d = S.edit; const l = PORT.LOANS.find((x) => x.i
   const states = emi ? [['run', 'Yes, as usual'], ['part', 'Paid part early'], ['closed', 'Closed']] : [['run', 'Yes, in use'], ['closed', 'Closed']];
   const val = String(d.name).replace(/"/g, '&quot;');
   return `<div class="sheet__grab"></div>
-  <div class="sheet__head sheet__head--stack"><h2 class="sheet__title">Edit loan</h2><p>Changes only update what you see on OPL.</p></div>
+  <div class="sheet__head sheet__head--stack"><h2 class="sheet__title">${PORT.name(l)}</h2><p>Rename it or correct it. Changes only update what you see on OPL.</p></div>
   <div class="dp-form">
     <label class="dp-f"><span>Name</span><input id="loan-name" class="dp-in" value="${val}" placeholder="${LOAN_NAME[l.id]}" maxlength="40" autocomplete="off"><small>Machine loan, Shop renovation, or anything you’ll recognise</small></label>
     <div class="dp-f"><span id="loan-st-t">Is it still running?</span><div class="dp-seg" role="radiogroup" aria-labelledby="loan-st-t">${states.map(([k, t]) => `<button type="button" role="radio" aria-checked="${d.state === k}" class="${d.state === k ? 'is-on' : ''}" data-act="loan-st" data-id="${k}">${t}</button>`).join('')}</div></div>
