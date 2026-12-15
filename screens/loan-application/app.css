@@ -1834,3 +1834,30 @@ img.logo { background: var(--colorScheme-surface); outline: 1px solid var(--colo
 .dp-tbl th:nth-child(5), .dp-tbl td:nth-child(5) { width: 10%; }
 .dp-tbl__hist small { white-space: normal; }
 .dp-tbl td b { white-space: nowrap; }
+
+/* ---- After the self-review (16 Dec): one meaning per colour, a table that scans, nothing said twice ---- */
+.dp-trkn { background: var(--colorScheme-primaryContainer); } /* a to-do, not a deadline: amber is kept for "act by a date" */
+.dp-trkn--ok { background: var(--appColors-successContainer); }
+.dp-hist__d--check { background: var(--colorScheme-onSurfaceVariant); } /* unclear is unknown, not missed: red is kept for a payment past due */
+.dp-tbl__edit, .dp-row__add { color: var(--colorScheme-onPrimaryContainer); } /* the lighter blue was under AA at this size */
+.dp-tbl .is-num { text-align: right; font-variant-numeric: tabular-nums; }
+.dp-tbl tbody tr { cursor: pointer; }
+.dp-tbl tbody tr:hover > * { background: var(--colorScheme-surfaceContainerLow); }
+.dp-tbl th:first-child, .dp-tbl td:first-child { width: 28%; }
+.dp-tbl th:nth-child(2), .dp-tbl td:nth-child(2) { width: 13%; }
+.dp-tbl th:nth-child(3), .dp-tbl td:nth-child(3) { width: 12%; padding-right: var(--spacing-s24); }
+.dp-tbl th:nth-child(4), .dp-tbl td:nth-child(4) { width: 17%; }
+.dp-tbl th:nth-child(5), .dp-tbl td:nth-child(5) { width: 18%; }
+.dp-tbl__who { margin-top: var(--spacing-s2); }
+.dp-dpd { display: flex; align-items: center; gap: var(--spacing-s6); font: var(--textTheme-bodySmall); font-weight: 400; color: var(--colorScheme-onSurfaceVariant); }
+.dp-dpd .icon { flex: none; color: var(--appColors-success); }
+.dp-row__amt small { display: block; }
+.device:not(.device--desktop) .dp-stick { position: sticky; bottom: 0; z-index: 2; margin: 0 calc(-1 * var(--spacing-s20)); padding: var(--spacing-s12) var(--spacing-s20); background: var(--colorScheme-surface); }
+.dp-tbl th:nth-child(4), .dp-tbl td:nth-child(4) { width: 15%; }
+.dp-tbl th:nth-child(5), .dp-tbl td:nth-child(5) { width: 21%; }
+.dp-tbl th:first-child, .dp-tbl td:first-child { width: 27%; }
+/* From the measured check (16 Dec): 44px targets on the phone, no collision in the figures at 320, Manrope never Light */
+.mine .dp-src .btn, .mine .dp-trkn .btn { min-height: 44px; }
+.device:not(.device--desktop) .dp-chips .chip, .device:not(.device--desktop) .dp-seg button { min-height: 44px; }
+.dp-fig3 .figgrid { grid-template-columns: repeat(auto-fit, minmax(84px, 1fr)); }
+.bmr__w { font-weight: 400; }

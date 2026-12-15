@@ -311,10 +311,14 @@ const mineHero = () => { const P = ctx.PORT; const active = P.LOANS.filter((l) =
 const dpCard = (id, title, body, extra = '') => `<section class="dsk-card dsk-dp" aria-labelledby="dsk-dp-${id}"><div class="dsk-dp__head"><h2 class="dsk-dp__t" id="dsk-dp-${id}">${title}</h2>${extra}</div>${body}</section>`;
 // BMR beside Total outstanding, as the CIBIL MSME Rank card sits beside the hero on Loans (Shreya, 15 Dec): the same
 // card (title band, the mark, one AI question), with the BMR badge where the gauge was.
-const mineBmr = (settled = false) => `<section class="dsk-cmr dsk-dp-bmrcard" aria-labelledby="dsk-bmr-t">
+// On My loans the card also holds the three insights (Shreya, 16 Dec: "u dun find issues in the space...?": the card was a
+// badge in a mostly empty column, and BMR came back as its own section lower down). One place for BMR: the badge, what
+// shapes it, the question for AI Mitra. Overview keeps the plain card (its hero row is shorter).
+const mineBmr = (settled = false, insights = false) => `<section class="dsk-cmr dsk-dp-bmrcard ${insights ? 'dsk-dp-bmrcard--full' : ''}" aria-labelledby="dsk-bmr-t">
     <header class="dsk-cmr__head"><h2 class="dsk-cmr__title" id="dsk-bmr-t">Your BMR<button type="button" class="dsk-info" data-act="bmr-open" aria-label="Score breakdown">${ic('info-circle', 16)}</button></h2></header>
     <div class="dsk-cmr__body"><button type="button" class="dp-bmrsec__b" data-act="bmr-open" aria-label="Your BMR is 2, excellent. Score breakdown">${ctx.bmrBadge('Excellent', '', settled || ctx.S.bmrSeen ? '' : 'is-pending')}</button></div>
-    ${mitraRow('How can I improve my BMR?')}
+    ${insights ? `<div class="dsk-dp-bmrlist" aria-label="What shapes your BMR">${ctx.dpGauges()}</div>` : ''}
+    ${mitraRow('How can I improve it?')}
   </section>`;
 // One nudge in place of the Needs action panel (Shreya, 15 Dec): "Review your EMIs", one CTA. The review goes through
 // the EMIs one at a time (SHEETS.emiReview); the nudge leaves once it's done.
@@ -326,16 +330,15 @@ const mineNudge = () => { const n = ctx.untracked().length; return n ? `<section
 D.mine = () => page('mine', ctx.S.ui === 'error'
   ? `<div class="state dsk-state"><span class="state__icon state__icon--err">${ic('danger-circle', 28)}</span><h2>Couldn’t load your loans</h2><p>Check your connection and try again.</p>${ctx.ui.button({ label: 'Try again', variant: 'secondary', attrs: { 'data-act': 'retry' } })}</div>`
   : `<div class="dsk-mine">
-      <div class="dsk-row">${mineHero()}${mineBmr()}</div>
+      <div class="dsk-row">${mineHero()}${mineBmr(false, true)}</div>
       <section class="dsk-card dsk-dp dsk-dp-loans" aria-labelledby="dsk-dp-loans">
         <div class="dsk-dp__head"><h2 class="dsk-dp__t" id="dsk-dp-loans">Your loans</h2>${ctx.dpTrackHead()}</div>
         ${ctx.dpTrackNote()}
         <h3 class="dsk-dp-loans__g">EMIs</h3>${ctx.dpTable('emis')}
         <h3 class="dsk-dp-loans__g">Credit lines</h3>${ctx.dpTable('lines')}
-        ${ctx.dpHistKey()}
+        <div class="dsk-dp-loans__foot">${ctx.dpHistKey()}${ctx.dpPastDue()}</div>
         ${ctx.dpBureauNote()}
       </section>
-      <section class="dsk-dp-gsec" aria-labelledby="dsk-gauge-t"><h2 class="dsk-dp__t" id="dsk-gauge-t">BMR insights</h2><div class="dsk-dp-bmrrow">${ctx.dpGauges()}</div></section>
       ${dpCard('trend', 'Monthly repayment trend', ctx.dpTrend()).replace('dsk-card dsk-dp', 'dsk-card dsk-dp dsk-dp--trend')}
     </div>`);
 

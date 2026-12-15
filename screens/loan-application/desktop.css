@@ -974,3 +974,23 @@ html:not([data-view="desktop"]) [data-deskonly] { display: none; }
 .dsk-dp-loans .dsk-dp__head { display: flex; align-items: center; justify-content: space-between; gap: var(--spacing-s16); }
 .dsk-dp-loans__g { margin-top: var(--spacing-s8); font: var(--textTheme-titleMedium); font-weight: 500; color: var(--colorScheme-onSurface); }
 .dsk-dp-loans .dp-key { margin-top: 0; }
+.dsk-dp-loans__foot { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: var(--spacing-s8) var(--spacing-s24); }
+.dsk-dp-loans__foot .dp-key { margin-top: 0; }
+
+/* Your BMR on My loans: the badge, then what shapes it, in one card (16 Dec) */
+.dsk-dp-bmrcard--full .dsk-cmr__body { flex: none; padding: var(--spacing-s16) 0 var(--spacing-s8); }
+.dsk-dp-bmrlist { flex: 1 1 auto; display: flex; flex-direction: column; justify-content: center; padding: 0 var(--spacing-s8); }
+.dsk-dp-bmrlist .dp-gauges { display: flex; flex-direction: column; gap: 0; }
+.dsk-dp-bmrlist .dp-gauge { flex-direction: row; align-items: center; justify-content: space-between; gap: var(--spacing-s12); padding: var(--spacing-s10) var(--spacing-s12); border-radius: var(--radius-md); background: none; box-shadow: none; text-align: left; overflow: visible; }
+.dsk-dp-bmrlist .dp-gauge:hover { background: var(--colorScheme-surfaceContainerLow); box-shadow: none; }
+.dsk-dp-bmrlist .dp-gauge__arc { order: 2; flex: none; width: 48px; height: 26px; margin: 0; }
+.dsk-dp-bmrlist .dp-gauge__i, .dsk-dp-bmrlist .dp-gauge__go { display: none; }
+.dsk-dp-bmrlist .dp-gauge__txt { flex: 1 1 auto; min-width: 0; align-items: flex-start; gap: 0; }
+.dsk-dp-bmrlist .dp-gauge__t { font: var(--textTheme-bodySmall); font-weight: 400; color: var(--colorScheme-onSurfaceVariant); }
+.dsk-dp-bmrlist .dp-gauge__v { font: var(--textTheme-bodyLarge); font-weight: 500; }
+.dsk-dp-bmrlist .dp-gauge__s { margin: 0; font: var(--textTheme-bodySmall); font-weight: 400; }
+.dsk-dp-bmrcard--full .bmr { zoom: .68; }
+.dsk-dp-bmrcard--full .dsk-cmr__body { padding: var(--spacing-s12) 0 var(--spacing-s4); }
+.dsk-dp-bmrlist .dp-gauge { padding: var(--spacing-s6) var(--spacing-s12); }
+.dsk-dp-bmrlist .dp-gauge__txt { flex-direction: row; flex-wrap: wrap; align-items: baseline; gap: 0 var(--spacing-s8); }
+.dsk-dp-bmrlist .dp-gauge__t { flex: 1 0 100%; }
