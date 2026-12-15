@@ -932,3 +932,16 @@ html:not([data-view="desktop"]) [data-deskonly] { display: none; }
 .dsk-dp--trend .dp-trend { flex: 1 1 auto; }
 .dsk-dp--trend .dsk-trend__chart { margin: 0 calc(-1 * var(--spacing-s20)) calc(-1 * var(--spacing-s16)); }
 .dsk-mine .dsk-grid2 > .dsk-dp { align-self: stretch; }
+
+/* BMR insights cards on desktop (Shreya, 15 Dec: "better layout… Icons are also gone"): the words at the left, a
+   larger arc with its icon at the right, the tint from the top as on mobile */
+.dsk-dp-bmrrow .dp-gauge { justify-content: space-between; gap: var(--spacing-s16); padding: var(--spacing-s16) var(--spacing-s20); background: linear-gradient(180deg, var(--g-top, var(--colorScheme-surface)) 0, var(--colorScheme-surface) 72%); }
+.dsk-dp-bmrrow .dp-gauge:hover { box-shadow: var(--stroke-card), var(--elevation-level2); }
+.dsk-dp-bmrrow .dp-gauge__arc { order: 2; width: 104px; height: 57px; }
+.dsk-dp-bmrrow .dp-gauge__i { display: grid; width: 28px; height: 28px; bottom: calc(-1 * var(--spacing-s2)); }
+.dsk-dp-bmrrow .dp-gauge__i .icon { width: 16px; height: 16px; }
+.dsk-dp-bmrrow .dp-gauge__txt { gap: var(--spacing-s2); }
+.dsk-dp-bmrrow .dp-gauge__t { font: var(--textTheme-bodyMedium); font-weight: 500; color: var(--colorScheme-onSurface); }
+.dsk-dp-bmrrow .dp-gauge__v { font: var(--textTheme-headlineMedium); font-weight: 300; }
+.dsk-dp-bmrrow .dp-gauge__arc { flex: none; width: 96px; height: 52px; }
+.dsk-dp-bmrrow .dp-gauge__txt { flex: 1 1 auto; min-width: 0; }

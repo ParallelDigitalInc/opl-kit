@@ -1688,3 +1688,9 @@ img.logo { background: var(--colorScheme-surface); outline: 1px solid var(--colo
 .dp-trend .dp-trend__fill { fill: url(#dp-trend-grad); }
 .dp-trend .dsk-trend__chart { min-height: 184px; }
 .dp-trend .dsk-trend__months span:last-child { transform: translate(-50%, -50%); }
+/* mobile BMR insights rail (Shreya, 15 Dec): narrower cards so the third one peeks in and the swipe reads; "View"
+   is plain text inside the card (the grey strip painted over the card's outline) */
+.mine .dp-gauge { flex: 0 0 148px; }
+.mine .dp-gauges { scroll-padding: 0 var(--spacing-s20); }
+.dp-gauge__go { background: none; padding: 0 0 var(--spacing-s12); color: var(--colorScheme-onSurface); }
+.dp-gauge__s { margin-bottom: var(--spacing-s8); }
