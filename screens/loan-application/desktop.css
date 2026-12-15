@@ -897,3 +897,12 @@ html:not([data-view="desktop"]) [data-deskonly] { display: none; }
 .dsk-dp-bmr__body { gap: var(--spacing-s8); padding-top: var(--spacing-s10); }
 .dsk-dp-bmr .dp-factors li { padding: var(--spacing-s6) 0; }
 .dsk-dp-bmr .dsk-cmr__head { padding: var(--spacing-s12) var(--spacing-s20); }
+/* delight pass (15 Dec): hero art and the BMR moment card */
+.dsk-dp-hero { position: relative; }
+.dsk-dp-hero .dp-art { position: absolute; right: var(--spacing-s32); top: var(--spacing-s20); width: 156px; }
+.dsk-dp-bmr { padding: var(--spacing-s20); justify-content: center; }
+.dsk-dp-bmr .bmr { zoom: .85; }
+.dsk-dp-bmr .dp-bmr { gap: var(--spacing-s10); }
+.dsk-dp-hero .dp-split span:not(.dp-dot) { display: block; }
+.dsk-dp-hero .dp-dot { display: none; }
+.dsk-dp-hero .dp-art { top: var(--spacing-s32); width: 140px; }

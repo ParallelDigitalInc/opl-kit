@@ -306,21 +306,18 @@ D.loans = () => page('loans', ctx.S.ui === 'error'
 const mineHero = () => { const P = ctx.PORT; const src = 'From your bank statements, till 12 Dec 2026. You can edit any loan.';
   return `<section class="dsk-hero dsk-dp-hero" aria-labelledby="dsk-owe-t">
     <div class="dsk-hero__sky" aria-hidden="true"><div class="dsk-hero__drift" style="${drift(100, 0)}"><i class="dsk-hero__cloud dsk-hero__cloud--a"></i><i class="dsk-hero__cloud dsk-hero__cloud--b"></i><i class="dsk-hero__cloud dsk-hero__cloud--a2"></i><i class="dsk-hero__cloud dsk-hero__cloud--b2"></i></div></div>
-    <div class="dsk-hero__head"><p class="dsk-hero__lbl dp-hero__lbl" id="dsk-owe-t">Total outstanding <button type="button" class="dp-i" aria-label="${src}" title="${src}">${ic('info-circle', 16)}</button></p><p class="dsk-hero__fig">${loading() ? ctx.sk('200px', 36) : P.lakhL(P.owed)}</p><p class="dp-split">${P.split()}</p></div>
+    <div class="dsk-hero__head"><p class="dsk-hero__lbl dp-hero__lbl" id="dsk-owe-t">Total outstanding <button type="button" class="dp-i" aria-label="${src}" title="${src}">${ic('info-circle', 16)}</button></p><p class="dsk-hero__fig dp-fig"><span data-owe="${P.owed}">${loading() ? ctx.sk('200px', 36) : P.lakhL(P.owed)}</span></p><p class="dp-split">${P.split()}</p></div>
+    ${ctx.dpArt()}
     <div class="dsk-hero__glass"><div class="dp-facts dsk-dp-facts">
       <div><span>Monthly EMI</span><b>${ctx.inr(P.emiNow())}</b></div>
-      <div class="is-ok"><span>Overdue</span><b>₹0${ic('check-circle', 16)}</b></div>
+      <div class="is-ok"><span>Overdue</span><b>₹0</b><small>${ic('check-circle', 14)}All paid</small></div>
       <div><span>Available credit</span><b>${P.lakhL(P.free)}</b></div>
     </div></div>
   </section>`; };
 const dpCard = (id, title, body, extra = '') => `<section class="dsk-card dsk-dp" aria-labelledby="dsk-dp-${id}"><div class="dsk-dp__head"><h2 class="dsk-dp__t" id="dsk-dp-${id}">${title}</h2>${extra}</div>${body}</section>`;
 // BMR beside Total outstanding (Shreya, 15 Dec: "Need BMR and Total outstanding as columns"). Refs, desktop: Xero and
 // HoneyBook's top-row tiles (one figure, terse sub-figures, no prose), One's factor rows for what moves a score.
-const mineBmr = () => `<section class="dsk-cmr dsk-dp-bmr" aria-labelledby="dsk-bmr-t">
-    <header class="dsk-cmr__head"><h2 class="dsk-cmr__title" id="dsk-bmr-t">Your BMR<button type="button" class="dsk-info" aria-label="${ctx.BMR_SRC}" title="${ctx.BMR_SRC}">${ic('info-circle', 16)}</button></h2></header>
-    <div class="dsk-dp-bmr__body">${ctx.bmrBadge('Excellent', 'sm')}${ctx.dpFactors()}</div>
-    ${mitraRow('How can I improve my BMR?')}
-  </section>`;
+const mineBmr = () => `<section class="dsk-card dsk-dp-bmr" aria-label="Your BMR">${ctx.dpBmr()}</section>`;
 D.mine = () => { const needs = ctx.NEEDS().length;
   return page('mine', ctx.S.ui === 'error'
   ? `<div class="state dsk-state"><span class="state__icon state__icon--err">${ic('danger-circle', 28)}</span><h2>Couldn’t load your loans</h2><p>Check your connection and try again.</p>${ctx.ui.button({ label: 'Try again', variant: 'secondary', attrs: { 'data-act': 'retry' } })}</div>`
@@ -850,7 +847,7 @@ function dialog(id) {
   </div></div>`;
 }
 let shownSheet = null; // the dialog on screen after the last render
-const DRAWERS = ['subEst', 'subBenefit', 'subBenAll', 'cmr', 'emiDates', 'loanEdit', 'unplaced']; // sheets that open as the right side drawer on desktop (cmr: the rank card's details, 14 Dec; emiDates: Check your payment dates, 14 Dec)
+const DRAWERS = ['subEst', 'subBenefit', 'subBenAll', 'cmr', 'emiDates', 'loanEdit', 'unplaced', 'bmrInfo']; // sheets that open as the right side drawer on desktop (cmr: the rank card's details, 14 Dec; emiDates: Check your payment dates, 14 Dec)
 // Side drawers slide in once, when they open. A re-render underneath (picking an offer, Edit answers opening the
 // calculator over Your estimate) keeps them still (14 Dec, the Subsidies session's "flicker in the BG" fix, same rule).
 let shownDrawer = null;
@@ -1034,7 +1031,7 @@ export function mount(c) {
       if (ctx.S.route === 'subsidies') ctx.subAfter();
       if (!OVERVIEW.includes(ctx.S.route)) ctx.S.dskGauge = false; // the sweep replays on the next visit to Overview
       else { mountGauge(); mountTrend(); }
-      if (ctx.S.route === 'mine') ctx.watchEmiEnd(ctx.app);
+      if (ctx.S.route === 'mine') { ctx.watchEmiEnd(ctx.app); ctx.dpDelight(ctx.app); }
       ctx.app.querySelector('.dsk-pop')?.querySelector('button, input')?.focus({ preventScroll: true });
     },
   };

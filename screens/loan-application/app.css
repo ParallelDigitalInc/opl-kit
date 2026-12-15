@@ -1556,3 +1556,34 @@ img.logo { background: var(--colorScheme-surface); outline: 1px solid var(--colo
 .dp-mhero__fig { font: var(--textTheme-displaySmall); font-weight: 300; color: var(--colorScheme-onSurface); font-variant-numeric: tabular-nums; }
 .mine .dp-mhero + .section { margin-top: var(--spacing-s16); }
 .mine .dp-card { gap: var(--spacing-s12); }
+/* ---- delight pass (15 Dec, refs: Pinterest credit and balance cards, BMR home prototype, Hand-Offs 46:339) ---- */
+/* BMR badge reveal: faded mono → colour fill → one shine, masked to the hexagon (no glow, no halo) */
+.bmr__crop--mono img { filter: grayscale(1); opacity: .45; }
+.bmr__crop--col { transition: opacity 700ms var(--motion-ease); }
+.bmr.is-pending .bmr__crop--col { opacity: 0; }
+.bmr.is-pending .bmr__n, .bmr.is-pending .bmr__w { opacity: .55; }
+.bmr.is-reveal .bmr__crop--col { animation: bmr-fill 800ms var(--motion-ease) both; }
+.bmr.is-reveal .bmr__n, .bmr.is-reveal .bmr__w { transition: opacity 600ms var(--motion-ease) 200ms; }
+.bmr__shine { position: absolute; inset: 0; pointer-events: none; -webkit-mask: url("img/bmr/hex.png") -42.5px -44.3px / 189.5px 206.9px no-repeat; mask: url("img/bmr/hex.png") -42.5px -44.3px / 189.5px 206.9px no-repeat; background: linear-gradient(110deg, transparent 35%, color-mix(in srgb, var(--colorScheme-surface) 70%, transparent) 50%, transparent 65%) -150% 0 / 250% 100% no-repeat; opacity: 0; }
+.bmr.is-reveal .bmr__shine { animation: bmr-shine 900ms var(--motion-ease) 650ms both; }
+.bmr.is-reveal .bmr__pill { animation: bmr-pill 500ms var(--motion-ease) 500ms both; }
+@keyframes bmr-fill { from { opacity: 0; } to { opacity: 1; } }
+@keyframes bmr-shine { 0% { opacity: 1; background-position: -150% 0; } 100% { opacity: 1; background-position: 150% 0; } }
+@keyframes bmr-pill { from { opacity: 0; translate: 0 4px; } to { opacity: 1; translate: 0 0; } }
+@media (prefers-reduced-motion: reduce) { .bmr.is-reveal .bmr__crop--col, .bmr.is-reveal .bmr__shine, .bmr.is-reveal .bmr__pill { animation: none; } }
+
+/* the BMR moment */
+.dp-bmr { display: flex; flex-direction: column; align-items: center; gap: var(--spacing-s12); text-align: center; }
+.dp-bmr__h { font: var(--textTheme-titleLarge); font-weight: 300; color: var(--colorScheme-onSurface); }
+.dp-bmr__tip { align-self: stretch; display: flex; flex-direction: column; gap: var(--spacing-s8); padding: var(--spacing-s12); border-radius: var(--radius-md); background: var(--bmr-tint); text-align: left; }
+.dp-bmr__tip p:first-child { font: var(--textTheme-bodySmall); font-weight: 400; color: var(--colorScheme-onSurfaceVariant); }
+.dp-bmr__tip p + p { display: flex; align-items: center; gap: var(--spacing-s8); font: var(--textTheme-bodyMedium); font-weight: 400; color: var(--colorScheme-onSurface); }
+.dp-bmr__ti { flex: none; display: grid; place-items: center; width: 28px; height: 28px; border-radius: var(--radius-full); background: var(--colorScheme-surface); color: var(--bmr-on-pill); }
+.dp-bmr .btn { align-self: stretch; }
+.dp-card--bmr { padding: var(--spacing-s20) var(--spacing-s16) var(--spacing-s16); }
+
+/* hero: the 3D money (the old Debt profile tiles' imagery) fills the sky's empty side */
+.dp-art { flex: none; width: 96px; height: auto; pointer-events: none; }
+.dp-facts .is-ok small { display: flex; align-items: center; gap: var(--spacing-s4); font: var(--textTheme-labelSmall); font-weight: 500; color: var(--appColors-onSuccessContainer); }
+.dp-facts .is-ok small .icon { color: var(--appColors-success); }
+.dp-mhero .dp-art { width: 88px; margin-right: calc(-1 * var(--spacing-s4)); }

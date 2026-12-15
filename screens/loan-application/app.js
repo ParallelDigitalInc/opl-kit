@@ -196,7 +196,7 @@ const PRESETS = {
   'sub-explore-sheet': () => { S.exploreDraft = null; return ['subsidies', 'subExplore']; },
   home: () => { S.homeSlide = 0; S.homeEntered = false; S.homeNudged = false; },
   // My loans (14 Dec): reminders not set yet; the dates check open; reminders set
-  mine: () => { S.emi = null; S.emiDraft = null; S.debtSel = null; S.loanNames = null; S.loanState = null; S.loanEmi = null; S.namedLoans = false; S.unplacedDone = false; S.edit = null; },
+  mine: () => { S.emi = null; S.emiDraft = null; S.debtSel = null; S.loanNames = null; S.loanState = null; S.loanEmi = null; S.namedLoans = false; S.unplacedDone = false; S.edit = null; S.bmrSeen = false; S.oweCounted = false; },
   'mine-edit': () => { PRESETS.mine(); S.edit = { id: 'tl', name: '', state: 'run', emi: PORT.LOANS[0].emi }; return ['mine', 'loanEdit']; },
   'mine-emi': () => { S.emi = null; S.emiDraft = emiDraft(); S.debtSel = null; return ['mine', 'emiDates']; },
   'mine-set': () => { S.emi = { on: new Set(REMIND.map((l) => l.id)), day: Object.fromEntries(REMIND.map((l) => [l.id, l.day])), lead: 2 }; S.emiDraft = null; S.debtSel = null; return ['mine', null]; },
@@ -1451,13 +1451,39 @@ const UNPLACED = { amt: 36800, on: '3 Dec' };
 const ccUse = () => { const c = PORT.LOANS.find((l) => l.id === 'cc'); return Math.round((c.owed / c.limit) * 100); };
 
 // BMR as the mobile handoff draws it (OPL Hand-Offs 46:339, badge 46:620); replaces the CMR here (15 Dec)
-const bmrBadge = (word = 'Excellent', size = '') => `<div class="bmr ${size ? `bmr--${size}` : ''}" role="img" aria-label="BMR 2, ${word.toLowerCase()}"><span class="bmr__badge"><span class="bmr__crop"><img src="img/bmr/hex.png" alt=""></span><img class="bmr__n" src="img/bmr/2.svg" alt=""><span class="bmr__w">BMR</span></span><span class="bmr__pill">${word}</span></div>`;
+const bmrBadge = (word = 'Excellent', size = '', state = '') => `<div class="bmr ${size ? `bmr--${size}` : ''} ${state}" role="img" aria-label="BMR 2, ${word.toLowerCase()}"><span class="bmr__badge"><span class="bmr__crop bmr__crop--mono"><img src="img/bmr/hex.png" alt=""></span><span class="bmr__crop bmr__crop--col"><img src="img/bmr/hex.png" alt=""></span><span class="bmr__shine"></span><img class="bmr__n" src="img/bmr/2.svg" alt=""><span class="bmr__w">BMR</span></span><span class="bmr__pill">${word}</span></div>`;
+// The BMR moment, as the handoff's section (46:339): badge, pill, "Great rank", one tip, Score breakdown. The badge
+// reveals once per visit from faded mono to colour with one shine (BMR home prototype; motion rule: no glows).
+const dpBmr = () => `<div class="dp-bmr">
+  ${bmrBadge('Excellent', '', S.bmrSeen ? '' : 'is-pending')}
+  <p class="dp-bmr__h">Great rank, Ratan Fabrics!</p>
+  <div class="dp-bmr__tip"><p>To maintain your rank</p><p><span class="dp-bmr__ti" aria-hidden="true">${icon('wallet-money', 16)}</span>Pay every EMI on time</p></div>
+  ${ui.button({ label: 'Score breakdown', variant: 'secondary', size: 'md', block: true, iconRight: 'alt-arrow-right', attrs: { 'data-act': 'bmr-open' } })}
+</div>`;
+// First view: the outstanding figure counts up and the badge reveals, once per visit
+function dpDelight(root) {
+  const r = root || app;
+  const fig = r.querySelector('[data-owe]:not([data-done])');
+  if (fig && !S.oweCounted) { S.oweCounted = true; fig.dataset.done = '1'; if (!reduced) { const to = +fig.dataset.owe; const t0 = performance.now();
+    const step = (t) => { const p = Math.min(1, (t - t0) / 900); fig.textContent = lakhL(to * (0.6 + 0.4 * (1 - (1 - p) ** 3))); if (p < 1) requestAnimationFrame(step); }; requestAnimationFrame(step); } }
+  r.querySelectorAll('.bmr.is-pending').forEach((b) => {
+    if (reduced) { b.classList.remove('is-pending'); S.bmrSeen = true; return; }
+    const io = new IntersectionObserver(([e]) => { if (!e.isIntersecting) return; io.disconnect(); S.bmrSeen = true; b.classList.replace('is-pending', 'is-reveal'); }, { threshold: 0.6 });
+    io.observe(b);
+  });
+}
+SHEETS.bmrInfo = () => `<div class="sheet__grab"></div>
+  <div class="sheet__head sheet__head--stack"><h2 class="sheet__title">Score breakdown</h2><p>Your Bharat MSME Rank is 2. The closer to 1, the better.</p></div>
+  ${dpFactors()}
+  <p class="dp-src">${BMR_SRC}</p>
+  ${mitraAsk('How can I improve my BMR?')}`;
 
 // How lenders see me: three terse rows beside or under the BMR (refs: One "factors", Credit Karma, Xero/HoneyBook tiles)
 const dpFactors = () => `<ul class="dp-factors">
   <li><span>On-time payments</span><b>100%</b></li>
   <li><span>New enquiries (90 days)</span><b>${HEALTH.enquiries}</b></li>
   <li><span>Active accounts</span><b>${PORT.LOANS.length}</b></li></ul>`;
+const dpArt = () => '<img class="dp-art" src="img/desktop/debt-utilised.png" alt="">';
 const BMR_SRC = `On-time payments from your bank statements. Enquiries from your CIBIL report, ${HEALTH.report}.`;
 // What needs me: each item leaves once it's done; the first visit explains the data and that it's editable
 const NEEDS = () => [
@@ -1783,15 +1809,15 @@ SCREENS.mine = () => {
   const main = S.ui === 'error' ? errorBlock('your loans') : `
       <div class="dp-mhero">
         <div class="dp-mhero__owe"><p class="dp-hero__lbl">Total outstanding <button type="button" class="dp-i" aria-label="${src}" title="${src}">${icon('info-circle', 16)}</button></p>
-          <p class="dp-mhero__fig">${loading ? sk('140px', 32) : lakhL(P.owed)}</p><p class="dp-split">${loading ? sk('160px', 14) : P.split()}</p></div>
-        ${bmrBadge('Excellent', 'sm')}
+          <p class="dp-mhero__fig"><span data-owe="${P.owed}">${loading ? sk('140px', 32) : lakhL(P.owed)}</span></p><p class="dp-split">${loading ? sk('160px', 14) : P.split()}</p></div>
+        ${dpArt()}
       </div>
       <div class="section"><div class="dp-facts">
         <div><span>Monthly EMI</span><b>${inr(P.emiNow())}</b></div>
-        <div class="is-ok"><span>Overdue</span><b>₹0${icon('check-circle', 16)}</b></div>
+        <div class="is-ok"><span>Overdue</span><b>₹0</b><small>${icon('check-circle', 14)}All paid</small></div>
         <div><span>Available credit</span><b>${lakhL(P.free)}</b></div>
       </div></div>
-      ${sec('', `Your BMR <button type="button" class="dp-i" aria-label="${BMR_SRC}" title="${BMR_SRC}">${icon('info-circle', 16)}</button>`, `${dpFactors()}${mitraAsk('How can I improve my BMR?')}`)}
+      <div class="section lov-sec"><div class="ccard dp-card dp-card--bmr">${dpBmr()}</div></div>
       ${needs ? sec('', `Needs your input <span class="dsk-count">${needs}</span>`, dpNeeds()) : ''}
       ${sec('emis', 'EMIs', dpEmis())}
       ${sec('', 'Credit lines', dpLines())}
@@ -1947,7 +1973,7 @@ function render(resetTimers = true) {
     if (S.route === 'compare') compareEdges();
     if (S.route === 'subsidies') subAfter();
     if (S.route === 'loans' || S.route === 'mine') debtAfter();
-    if (S.route === 'mine') watchEmiEnd(app);
+    if (S.route === 'mine') { watchEmiEnd(app); dpDelight(app); }
     if (S.route === 'mine' && S.mineTo) { const to = app.querySelector(`#mine-${S.mineTo}`); S.mineTo = null; if (to) setTimeout(() => to.scrollIntoView({ block: 'start', behavior: reduced ? 'auto' : 'smooth' }), reduced ? 0 : 420); } // View EMIs from home: after the push settles
     if (S.route === 'home') homeAfter(resetTimers);
   }
@@ -2238,6 +2264,7 @@ app.addEventListener('click', (e) => {
         if (l.emi && d.emi && d.emi !== l.emi) S.loanEmi = { ...S.loanEmi, [d.id]: d.emi };
         S.namedLoans = true; S.edit = null; render(false); toast(`${nm || LOAN_NAME[d.id]} saved`); })); break; }
     case 'unplaced-open': openSheet('unplaced'); break;
+    case 'bmr-open': openSheet('bmrInfo'); break;
     case 'unplaced-yes': closeSheet(() => { S.unplacedDone = true; render(false); toast(`We’ll track ${inr(UNPLACED.amt)} as an EMI from January`); }); break;
     case 'unplaced-no': closeSheet(() => { S.unplacedDone = true; render(false); toast('Got it. We’ll leave it out'); }); break;
     case 'emi-edit': if (S.emiDraft) { S.emiDraft.edit = id || null; S.emiDraft.pick = null; render(false); } break;
@@ -2330,5 +2357,5 @@ if (VIEW === 'desktop') desk = (await import(`./desktop.js${/[?&]h=full/.test(lo
   // My loans (14 Dec): the shared portfolio, the debt donut and its in-place pick
   PORT, BORROW, FREE, donut, debtText, mitraAsk, itile,
   // Debt profile v3 (15 Dec): one story for both views
-  dpFactors, bmrBadge, BMR_SRC, dpNeeds, NEEDS, dpEmis, dpLines, dpEnd, watchEmiEnd, ccUse, LOAN_NAME });
+  dpFactors, bmrBadge, BMR_SRC, dpBmr, dpArt, dpDelight, dpNeeds, NEEDS, dpEmis, dpLines, dpEnd, watchEmiEnd, ccUse, LOAN_NAME });
 if (location.hash.slice(1) && PRESETS[location.hash.slice(1)]) fromHash(); else render();
