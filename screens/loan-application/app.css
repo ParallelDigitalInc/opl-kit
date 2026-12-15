@@ -525,6 +525,7 @@ img.logo { background: var(--colorScheme-surface); outline: 1px solid var(--colo
 .send { margin-top: var(--spacing-s20); padding-top: var(--spacing-s16); border-top: 1px solid var(--colorScheme-surfaceContainer); display: flex; flex-direction: column; gap: var(--spacing-s10); }
 .send__t { font: var(--textTheme-bodyMedium); font-weight: 500; color: var(--colorScheme-onSurface); }
 .send__s { font: var(--textTheme-bodySmall); font-weight: 400; color: var(--colorScheme-onSurfaceVariant); }
+.send--in { margin-top: 0; padding-top: 0; border-top: 0; gap: var(--spacing-s8); } /* inside the waiting card's current stage */
 .send__bar { display: grid; grid-template-columns: repeat(4, 1fr); gap: var(--spacing-s4); }
 .send__bar i { position: relative; height: 4px; border-radius: var(--radius-full); background: var(--colorScheme-primaryContainer); overflow: hidden; transition: background-color var(--motion-base) var(--motion-ease); }
 .send__bar i.is-done { background: var(--colorScheme-primary); }
