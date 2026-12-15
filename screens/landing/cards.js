@@ -176,4 +176,7 @@ export function desktopHome() {
   </div>`;
 }
 
-export const CARDS = { offer, loanStack, scheme, todos, subsidies, network, desktopHome };
+// Benefits: one Business at a glance card from the same home (Revenue, with its insight)
+export function glance() { return gcard(GLANCE[0]); }
+
+export const CARDS = { offer, loanStack, scheme, todos, subsidies, network, desktopHome, glance };
