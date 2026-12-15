@@ -20,6 +20,9 @@ $$('[data-icon]').forEach((el) => {
 
 // ---------- Live product cards (cards.js): the product's own markup in place of screenshots ----------
 $$('[data-card]').forEach((el) => { el.innerHTML = CARDS[el.dataset.card](); });
+// the desktop window draws a 1280px-wide product at whatever width the window has
+const win = $('.lp-window');
+if (win) new ResizeObserver(([e]) => win.style.setProperty('--dz', (e.contentRect.width / 1280).toFixed(4))).observe(win);
 
 // ---------- Clouds: drawn in code (sky.js) ----------
 paintSky();

@@ -6,7 +6,7 @@
 //                               with that prototype's own SVGs (caret, wallet, user-plus, chat-call) in img/ui.
 // Data is copied from those sources as they stood on 15 Dec. Cards are illustrations: inert, hidden from assistive tech
 // (the section copy carries the meaning), and they rest in their final state under reduced motion.
-import { button, check } from '../../js/ui.js';
+import { button, check, iconButton, avatar } from '../../js/ui.js';
 import { icon } from '../../js/icons.js';
 
 const LA = '../loan-application/img/';
@@ -99,4 +99,81 @@ export function network() {
   </article>`;
 }
 
-export const CARDS = { offer, loanStack, scheme, todos, subsidies, network };
+// ---------- Desktop home (Proposed, 15 Dec) ----------
+// There is no new-VD desktop dashboard yet, so the desktop hero composes one from pieces that exist, on Shreya's call:
+// the Finance Hub desktop shell (loan-application/desktop.js: sidebar, search pill, top bar) around the mobile home's
+// own sections (BMR hero, To-dos by AI Mitra, Business at a glance, Finance your business) from the BMR home prototype.
+// Data is that prototype's, except the loans figure, which follows Finance Hub (₹50 Lakh, its real lenders).
+const NAV = [
+  ['Know your business', [['home-angle', 'Dashboard', true], ['round-graph', 'BMR insights'], ['money-bag', 'GST'], ['bill', 'Taxes'], ['buildings', 'Bank']]],
+  ['Get financing', [['banknote-2', 'Loans'], ['hand-stars', 'Govt. subsidies'], ['pie-chart', 'Equity'], ['shield-star', 'Insurance']]],
+  ['Grow business', [['shop-2', 'Discovery Hub'], ['feed', 'News']]],
+];
+const navItem = ([ic, label, on]) => `<span class="dsk-nav__item" ${on ? 'aria-current="page"' : ''}>${icon(ic, 20)}<span>${label}</span></span>`;
+const TIPS = [['wallet-money', 'Keep filing GST on time every month'], ['wallet-money', 'Maintain a steady cash flow'], ['wallet-money', 'Continue paying your EMIs on time']];
+const GLANCE = [
+  { tag: 'Revenue', ink: 'navy', icon: 'wallet-navy.svg', art: 'rupee-coin.png', fig: '₹4.2 crore', delta: ['↑ 12%', 'up'], sub: 'Last 12 months · from GST returns', ins: 'Your sales usually dip in March. Plan your cash ahead.', cta: 'See monthly sales' },
+  { tag: 'Bank Summary', ink: 'brown', icon: 'book-brown.svg', art: 'bank.png', pair: [['₹42 lakh', 'Received'], ['₹39 lakh', 'Paid']], ins: 'Your biggest payment in November was ₹18 lakh, to Shah Yarns', cta: 'See payments' },
+  { tag: 'Average balance', ink: 'olive', icon: 'book-olive.svg', art: 'piggy.png', fig: '₹6.1 lakh', delta: ['↓ 8%', 'down'], sub: 'Last 6 months · from bank statements', ins: 'Sales are up but cash is down. Buyers may be paying you later', cta: 'See monthly balance' },
+];
+const gcard = (g) => `<article class="gcard">
+    <div class="well"></div>
+    <div class="tagwrap"><div class="tg"><img class="notch" src="${UI}tag-notch.svg" alt=""><span class="gtag gtag--${g.ink}"><img src="${UI}${g.icon}" width="16" height="16" alt="">${g.tag}</span></div><img class="notch" src="${UI}tag-notch.svg" alt=""></div>
+    <img class="art" src="${UI}${g.art}" alt="">
+    <div class="val">${g.pair
+    ? `<div class="pair">${g.pair.map(([f, l]) => `<div><span class="figure">${f}</span><span class="sub">${l}</span></div>`).join('')}</div>`
+    : `<div class="figrow"><span class="figure">${g.fig}</span><span class="delta delta--${g.delta[1]}">${g.delta[0]}</span></div><span class="sub">${g.sub}</span>`}</div>
+    <p class="ai-text insight">${g.ins}</p>
+    <span class="ghost wide">${g.cta}</span>
+  </article>`;
+const loansFcard = () => `<article class="fcard">
+    <span class="kind"><img src="${UI}wallet-dark.svg" width="16" height="16" alt="">Loans</span>
+    <div class="amt"><span class="sub">Borrow up to</span><span class="figure">Up to ₹50 Lakh</span></div>
+    <i class="hr"></i>
+    <div class="logos"><span class="st">${['sidbi', 'hdfc', 'bob', 'sbi'].map((id) => `<span class="logo"><img class="cover" src="${LA}${L[id].img}" alt=""></span>`).join('')}</span><em>+ 1</em></div>
+    <p class="proof">1200+ businesses applied for loans<br>through OPL</p>
+    <span class="pbtn">See all offers ${caret}</span>
+  </article>`;
+
+export function desktopHome() {
+  return `<div class="dh">
+    <aside class="dsk-nav">
+      <span class="dsk-biz">${avatar({ name: 'Ratan Fabrics', size: 'sm', accent: 'teal' })}<span class="dsk-biz__name">Ratan Fabrics Pvt. Ltd.</span>${icon('alt-arrow-down', 20)}</span>
+      ${NAV.map(([label, items]) => `<div class="dsk-nav__group"><p class="dsk-nav__label">${label}</p>${items.map(navItem).join('')}</div>`).join('')}
+      <div class="dsk-nav__foot">${navItem(['headphones-round', 'Help & Support'])}${navItem(['settings', 'Settings'])}</div>
+    </aside>
+    <div class="dh__main">
+      <header class="dsk-top">
+        <div class="dsk-top__start">${iconButton({ name: 'sidebar-minimalistic', label: 'Hide sidebar' })}<span class="dsk-searchpill">${icon('magnifer', 20)}<span>Search</span><kbd class="dsk-kbd">⌘K</kbd></span></div>
+        <div class="dsk-top__acts">${iconButton({ name: 'headphones-round', label: 'Help' })}${iconButton({ name: 'bell', label: 'Notifications', dot: true })}${iconButton({ name: 'chat-round-dots', label: 'Messages', dot: true })}<span class="dsk-lang"><span aria-pressed="true">EN</span><span>हिं</span></span></div>
+      </header>
+      <div class="dh__body">
+        <div class="dh__row">
+          <section class="dh-bmr">
+            <img class="dh-bmr__cloud dh-bmr__cloud--a" data-cloud="puff-wide" data-seed="21" alt="">
+            <img class="dh-bmr__cloud dh-bmr__cloud--b" data-cloud="puff" data-seed="23" alt="">
+            <div class="dh-bmr__badge"><span class="bmrb"><img src="${UI}d_badge.png" alt=""><i class="shine"></i></span><span class="num"><b>2</b></span></div>
+            <div class="dh-bmr__msg">
+              <span class="pill">Excellent</span>
+              <p class="dh-bmr__title">Great rank, Ratan Fabrics!</p>
+              <p class="dh-bmr__meta">Bharat MSME Rank · 1 is the best, 10 needs work</p>
+              <div class="dh-bmr__tips"><p class="kick">To maintain your rank</p>${TIPS.map(([ic, t]) => `<div class="tip"><span class="dot"><img src="${UI}${ic}.svg" width="16" height="16" alt=""></span><span>${t}</span></div>`).join('')}</div>
+              <span class="pbtn">Score breakdown ${caret}</span>
+            </div>
+          </section>
+          <section class="dh-todos">
+            <p class="ai-text dh-todos__h">To-dos by AI Mitra</p>
+            <p class="dh-todos__lead">2 tax deadlines are coming up. Missing them adds a fine or interest.</p>
+            ${todos()}
+          </section>
+        </div>
+        <p class="dh-h">Business at a glance</p>
+        <div class="dh__grid">${GLANCE.map(gcard).join('')}</div>
+        <p class="dh-h">Finance your business</p>
+        <div class="dh__grid">${subsidies()}${loansFcard()}${network()}</div>
+      </div>
+    </div>
+  </div>`;
+}
+
+export const CARDS = { offer, loanStack, scheme, todos, subsidies, network, desktopHome };

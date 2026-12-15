@@ -107,6 +107,12 @@ img[data-cloud]:not(.is-drawn) { opacity: 0; }
 .hs-cloud--3 { width: clamp(360px, 34vw, 600px); right: -16%; top: 52%; opacity: 0.85; }
 
 
+/* desktop: the window is wider than the phone, so the cards hang off its edges */
+@media (min-width: 1081px) {
+  .lp-stage { width: min(100%, 1120px); }
+  .lp-stage .lp-frag--a { left: max(-15%, calc((100% - 100vw) / 2 + 24px)); top: 34%; }
+  .lp-stage .lp-frag--b { left: auto; right: max(-16%, calc((100% - 100vw) / 2 + 24px)); top: 50%; }
+}
 /* real cards floating beside the phone */
 .lp-frag.lp-frag--live { padding: 0; gap: 0; display: block; background: none; border-radius: 0; box-shadow: none; }
 .lp-frag--a { --pc-z: 0.627; }
@@ -138,7 +144,7 @@ img[data-cloud]:not(.is-drawn) { opacity: 0; }
 @keyframes lp-rise { from { opacity: 0; transform: translateY(0.45em); filter: blur(6px); } to { opacity: 1; transform: none; filter: none; } }
 @keyframes lp-fade { from { opacity: 0; transform: translateY(12px); } to { opacity: 1; transform: none; } }
 
-[data-enter] .lp-phone--hero { animation: lp-phone-in 1100ms var(--lp-ease-out) 260ms both; }
+[data-enter] .lp-phone--hero, [data-enter] .lp-window { animation: lp-phone-in 1100ms var(--lp-ease-out) 260ms both; }
 @keyframes lp-phone-in { from { opacity: 0; transform: translateY(48px) rotate(-2deg) scale(0.96); } to { opacity: 1; transform: none; } }
 
 .lp-frag {
