@@ -1478,15 +1478,20 @@ const needList = () => { const n = NEEDS(); const r = (S.needRot || 0) % Math.ma
 const needCard = ([ic, t, sub, b, act, id], later, variant = 'primary') => `<span class="dp-need__i">${icon(ic, 20)}</span><span class="dp-need__t"><b>${t}</b><small>${sub}</small></span>
   <span class="dp-need__acts">${ui.button({ label: b, variant, size: 'sm', attrs: { 'data-act': act, 'data-id': id } })}${later ? ui.button({ label: 'Later', variant: 'ghost', size: 'sm', attrs: { 'data-act': 'need-later' } }) : ''}</span>`;
 const dpDeck = () => { const n = needList(); return `<div class="dp-deck" data-n="${Math.min(3, n.length)}">${n.map((x, i) => `<div class="dp-need dp-deck__c" data-pos="${Math.min(i, 3)}" ${i ? 'inert' : ''}>${needCard(x, n.length > 1)}</div>`).join('')}</div>`; };
-const dpNeedRow = () => `<div class="dp-needrow">${NEEDS().map(([ic, t, sub, b, act, id]) => `<button type="button" class="dp-need dp-need--row" data-act="${act}" data-id="${id}" aria-label="${t}. ${sub}. ${b}"><span class="dp-need__i">${icon(ic, 18)}</span><span class="dp-need__t"><b>${t}</b><small>${sub}</small></span>${icon('alt-arrow-right', 16)}</button>`).join('')}</div>`;
 // First view: the outstanding figure counts up and the badge reveals, once per visit
 function dpDelight(root) {
   const r = root || app;
   if (!S.oweCounted && r.querySelector('.dp-rollfig')) setTimeout(() => { S.oweCounted = true; }, 1800);
+  // The arcs fill the first time a gauge card is on screen. Measured directly (no IntersectionObserver): on desktop
+  // the wrapper has no box of its own (display: contents), so an observer on it never fired and the arcs stayed empty.
   r.querySelectorAll('.dp-gauges.is-pending').forEach((g) => {
-    if (reduced) { g.classList.replace('is-pending', 'is-in'); S.gaugesSeen = true; return; }
-    const io = new IntersectionObserver(([e]) => { if (!e.isIntersecting) return; io.disconnect(); S.gaugesSeen = true; g.classList.replace('is-pending', 'is-in'); }, { threshold: 0.5 });
-    io.observe(g);
+    const fire = () => { S.gaugesSeen = true; g.classList.replace('is-pending', 'is-in'); };
+    if (reduced) { fire(); return; }
+    const card = g.firstElementChild || g;
+    const inView = () => { const b = card.getBoundingClientRect(); return b.height > 0 && b.top < innerHeight * 0.92 && b.bottom > 0; };
+    if (inView()) { setTimeout(fire, 200); return; }
+    const onScroll = () => { if (!g.isConnected) { removeEventListener('scroll', onScroll, true); return; } if (inView()) { removeEventListener('scroll', onScroll, true); fire(); } };
+    addEventListener('scroll', onScroll, true);
   });
   r.querySelectorAll('.bmr.is-pending').forEach((b) => {
     if (reduced) { b.classList.remove('is-pending'); S.bmrSeen = true; return; }
@@ -1834,7 +1839,7 @@ SCREENS.mine = () => {
         <div><span>Monthly EMIs</span><b>${loading ? sk('96px', 24) : inr(P.emiNow())}</b></div>
         <div><span>Available credit limit</span><b>${loading ? sk('96px', 24) : inr(P.free)}</b></div>
       </div></div>
-      <div class="dp-bmrsec"><h2 class="dp-bmrsec__t">What shapes your BMR</h2>
+      <div class="dp-bmrsec"><h2 class="dp-bmrsec__t">BMR insights</h2>
         <div class="dp-bmrsec__hill"><button type="button" class="dp-bmrsec__b" data-act="bmr-open" aria-label="Your BMR is 2, excellent. Score breakdown">${bmrBadge('Excellent', '', S.bmrSeen ? '' : 'is-pending')}</button></div>
         ${dpGauges()}</div>
       ${needs ? `<div class="section lov-sec"><div class="sub-key__head"><h2 class="section__title">Needs action <span class="dsk-count dp-count">${needs}</span></h2></div>${dpDeck()}</div>` : ''}
@@ -2380,5 +2385,5 @@ if (VIEW === 'desktop') desk = (await import(`./desktop.js${/[?&]h=full/.test(lo
   // My loans (14 Dec): the shared portfolio, the debt donut and its in-place pick
   PORT, BORROW, FREE, donut, debtText, mitraAsk, itile,
   // Debt profile v3 (15 Dec): one story for both views
-  dpFactors, bmrBadge, BMR_SRC, HEALTH, dpDelight, dpGauges, rollFig, oweLakh, dpNeedRow, dpNeeds, NEEDS, dpEmis, dpLines, dpEnd, watchEmiEnd, ccUse, LOAN_NAME });
+  dpFactors, bmrBadge, BMR_SRC, HEALTH, dpDelight, dpGauges, rollFig, oweLakh, dpNeeds, NEEDS, dpEmis, dpLines, dpEnd, watchEmiEnd, ccUse, LOAN_NAME });
 if (location.hash.slice(1) && PRESETS[location.hash.slice(1)]) fromHash(); else render();
