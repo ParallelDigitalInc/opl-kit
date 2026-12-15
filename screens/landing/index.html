@@ -13,6 +13,7 @@
 <link rel="stylesheet" href="../../css/base.css">
 <link rel="stylesheet" href="../../css/components.css">
 <link rel="stylesheet" href="landing.css">
+<link rel="stylesheet" href="cards.css">
 </head>
 <body class="lp">
 <a class="lp-skip" href="#main">Skip to content</a>
@@ -74,9 +75,9 @@
     <div class="lp-phone lp-phone--hero">
       <div class="lp-phone__screen"><img src="img/s-dash.jpg" width="390" height="844" alt="MSME47 home: Bharat MSME Rank 2, Excellent, for Ratan Fabrics"></div>
     </div>
-    <img class="lp-frag shot lp-frag--a" data-depth="-0.1" style="--d:0" src="img/c-offer.jpg" width="297" height="380" alt="">
-    <img class="lp-frag shot lp-frag--c" data-depth="-0.16" style="--d:1" src="img/c-todo.jpg" width="374" height="153" alt="">
-    <img class="lp-frag shot lp-frag--b" data-depth="-0.05" style="--d:2" src="img/c-scheme.jpg" width="344" height="274" alt="">
+    <div class="lp-frag lp-frag--live pc lp-frag--a" data-depth="-0.1" style="--d:0" data-card="offer" aria-hidden="true" inert></div>
+    <div class="lp-frag lp-frag--live pc lp-frag--c" data-depth="-0.16" style="--d:1" data-card="todos" aria-hidden="true" inert></div>
+    <div class="lp-frag lp-frag--live pc lp-frag--b" data-depth="-0.05" style="--d:2" data-card="scheme" aria-hidden="true" inert></div>
   </div>
 
   <picture class="hs-bank" data-depth="-0.07" aria-hidden="true">
@@ -122,7 +123,7 @@
           <div class="fan" aria-hidden="true">
             <div class="fan__card fan__card--back"></div>
             <div class="fan__card fan__card--back"></div>
-            <img class="fan__card fan__card--top fan__shot" src="img/c-scheme.jpg" width="344" height="274" alt="">
+            <div class="fan__card fan__card--top fan__live pc pc--flow" data-card="scheme"></div>
           </div>
         </div>
         <h3 class="lp-h3">Get government support</h3>
@@ -139,7 +140,7 @@
 
       <article class="lp-ben card">
         <div class="lp-ben__vis lp-ben__vis--chat lp-ben__vis--shot">
-          <img class="lp-ben__shot" src="img/c-network.jpg" width="270" height="455" alt="" loading="lazy">
+          <div class="lp-ben__shot pc pc--flow" data-card="network" aria-hidden="true" inert></div>
         </div>
         <h3 class="lp-h3">Grow together</h3>
         <p class="lp-body">Connect with other business owners and experts, learn from each other and do business together.</p>
@@ -213,7 +214,7 @@
     </div>
     <div class="lp-split__stage lp-stage-sky" data-moment="offers">
       <div class="lp-phone"><div class="lp-phone__screen"><img src="img/s-offers.jpg" width="390" height="844" alt="Loan offers: SIDBI working capital term loan, up to ₹48 Lakh at 8.90%" loading="lazy"></div></div>
-      <img class="shot lp-pop-in lp-loans__float" src="img/c-loanhero.jpg" width="390" height="265" alt="" loading="lazy">
+      <div class="lp-pop-in lp-loans__float pc" data-card="loanStack" aria-hidden="true" inert></div>
     </div>
   </div>
 </section>
@@ -233,7 +234,7 @@
     </div>
     <div class="lp-split__stage lp-stage-green" data-moment="subs">
       <div class="lp-phone"><div class="lp-phone__screen"><img src="img/s-subs.jpg" width="390" height="844" alt="Explore subsidies: 8 matches near Surat, including the MSME Competitive Lean Scheme" loading="lazy"></div></div>
-      <img class="shot lp-pop-in lp-subs__float" src="img/c-money.jpg" width="295" height="285" alt="" loading="lazy">
+      <div class="lp-pop-in lp-subs__float pc" data-card="subsidies" aria-hidden="true" inert></div>
     </div>
   </div>
 </section>
@@ -272,7 +273,7 @@
         <div class="browser__bar" aria-hidden="true"><span></span><span></span><span></span></div>
         <img src="img/s-discovery.jpg" width="2000" height="1177" alt="Discovery Hub on desktop: verified businesses like Sundar Textiles Co. and Shree Ambica Packaging, with Connect" loading="lazy">
       </div>
-      <img class="shot lp-pop-in lp-market__float" src="img/c-network.jpg" width="270" height="455" alt="" loading="lazy">
+      <div class="lp-pop-in lp-market__float pc" data-card="network" aria-hidden="true" inert></div>
     </div>
   </div>
 </section>

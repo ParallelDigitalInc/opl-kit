@@ -2,6 +2,7 @@
 // Motion rules: the hero enters once on load; each section has at most one moment, triggered when it comes into view;
 // loops run only while on screen; everything rests in its final state under reduced motion.
 import { icon } from '../../js/icons.js';
+import { CARDS, TODOS, todoCard, sentHTML } from './cards.js';
 
 const reduce = matchMedia('(prefers-reduced-motion: reduce)').matches;
 const $ = (s, r = document) => r.querySelector(s);
@@ -15,6 +16,9 @@ $$('[data-icon]').forEach((el) => {
   const name = el.dataset.icon;
   el.outerHTML = name === 'hamburger' ? HAMBURGER : icon(name, Number(el.dataset.size || 20));
 });
+
+// ---------- Live product cards (cards.js): the product's own markup in place of screenshots ----------
+$$('[data-card]').forEach((el) => { el.innerHTML = CARDS[el.dataset.card](); });
 
 // ---------- Hero headline: word-by-word rise ----------
 $$('[data-words]').forEach((h) => {
@@ -70,6 +74,63 @@ function whileVisible(el, start, stop) {
   if (reduce) return;
   new IntersectionObserver(([e]) => (e.isIntersecting ? start() : stop()), { threshold: 0.4 }).observe(el);
 }
+// ---------- Live cards: what each one does while it is on screen (the product's own behaviour) ----------
+const lakhOf = (n) => `₹${+(n / 1e5).toFixed(2)} Lakh`;
+function countUp(el, to, fmt, ms = 1100) {
+  if (reduce) { el.textContent = fmt(to); return; }
+  const t0 = performance.now();
+  const tick = (t) => { const p = Math.min(1, (t - t0) / ms); el.textContent = fmt(to * (1 - (1 - p) ** 3)); if (p < 1) requestAnimationFrame(tick); };
+  requestAnimationFrame(tick);
+}
+const arrive = new IntersectionObserver((entries) => entries.forEach((e) => {
+  if (!e.isIntersecting) return;
+  const pc = e.target; pc.classList.add('is-live'); arrive.unobserve(pc);
+  const fig = $('.hslide__fig', pc); if (fig) countUp(fig, 50e5, (n) => lakhOf(Math.round(n / 1e5) * 1e5));
+  const cr = $('.figure i', pc); if (cr) countUp(cr, 12, (n) => String(Math.round(n)));
+}), { threshold: 0.4 });
+$$('.pc').forEach((pc) => arrive.observe(pc));
+
+// Finance Hub hero: the front lender card drops away and the next comes forward (app.js home stack)
+$$('.pc [data-cycle]').forEach((box) => {
+  let order = [...box.children].map((_, j) => j); let timer;
+  const step = () => {
+    const items = [...box.children];
+    items[order[0]].dataset.pos = 'leave'; order.push(order.shift());
+    items[order[0]].dataset.pos = 'front'; items[order[1]].dataset.pos = 'back';
+    const gone = items[order[order.length - 1]];
+    setTimeout(() => { gone.classList.add('is-instant'); gone.dataset.pos = 'queue'; void gone.offsetWidth; gone.classList.remove('is-instant'); }, 700);
+  };
+  whileVisible(box, () => { timer = setInterval(step, 2600); }, () => clearInterval(timer));
+});
+
+// To-dos by AI Mitra: Send to CA presses, the tick draws, the card flies off and tucks in at the back (BMR home)
+$$('.pc [data-todos]').forEach((stack) => {
+  const cards = TODOS.map((_, i) => $(`.tc[data-i="${i}"]`, stack));
+  let order = [0, 1, 2]; let timer;
+  const layout = () => order.forEach((ci, pos) => { cards[ci].dataset.pos = pos; });
+  const step = () => {
+    const ci = order[0]; const el = cards[ci]; const t = TODOS[ci];
+    const send = $('.send', el); send.classList.add('is-press');
+    setTimeout(() => {
+      send.outerHTML = sentHTML(t.urgent); el.classList.add('sent'); $('.due', el).textContent = 'Sent to CA';
+      setTimeout(() => {
+        el.classList.add('out-r'); order.push(order.shift()); order.slice(0, 2).forEach((c, pos) => { cards[c].dataset.pos = pos; });
+        setTimeout(() => {
+          el.classList.add('instant'); el.classList.remove('out-r', 'sent'); el.innerHTML = todoCard(t);
+          el.dataset.pos = 2; void el.offsetWidth; el.classList.remove('instant'); layout();
+        }, 380);
+      }, 950);
+    }, 180);
+  };
+  whileVisible(stack, () => { timer = setInterval(step, 3600); }, () => clearInterval(timer));
+});
+
+// Offer card: Compare ticks on, then off again
+$$('.pc .lcard').forEach((card) => {
+  const box = $('.check input', card); let timer;
+  whileVisible(card, () => { timer = setInterval(() => { box.checked = !box.checked; card.classList.toggle('is-picked', box.checked); }, 2400); }, () => clearInterval(timer));
+});
+
 // ---------- BMR: "Ask AI Mitra" opens a small chat that streams its answer ----------
 let streamTimer;
 function stream(el) {
