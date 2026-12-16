@@ -51,6 +51,16 @@ export function loanStack() {
   </div>`;
 }
 
+// Benefits card: the BMR and what it is built from (Proposed 16 Dec: composed from the BMR home's badge and pill;
+// the "built from" rows follow the sources named in the content doc).
+export function benBmr() {
+  const src = [['document-text', 'GST returns'], ['bill', 'ITR'], ['buildings', 'Bank statements']];
+  return `<article class="bbr">
+    <div class="bbr__rank"><span class="bbr__badge"><img src="${UI}d_badge.png" alt=""><i class="shine"></i><b>2</b></span><span class="pill">Excellent</span></div>
+    <div class="bbr__src"><p class="bbr__k">Your BMR, built from</p><ul>${src.map(([ic, t]) => `<li><span class="bbr__ic">${icon(ic, 16)}</span><span class="bbr__t">${t}</span><i class="bbr__ok"></i></li>`).join('')}</ul></div>
+  </article>`;
+}
+
 export function scheme() {
   return `<article class="scard">
     <div class="scard__media"><img class="scard__photo" src="${LA}sub/photo-lean.jpg" alt=""><span class="scard__gov">Central Government</span></div>
@@ -268,4 +278,4 @@ export function matchRow() {
   </article>`).join('');
 }
 
-export const CARDS = { offer, loanStack, scheme, todos, subsidies, network, desktopHome, glance, consent, offers, askBiz, matches, dashBmr, dashGlance, dashTodos, dashSales, meCard, matchRow };
+export const CARDS = { offer, loanStack, scheme, todos, subsidies, network, desktopHome, glance, benBmr, consent, offers, askBiz, matches, dashBmr, dashGlance, dashTodos, dashSales, meCard, matchRow };

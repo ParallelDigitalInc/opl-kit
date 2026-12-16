@@ -59,16 +59,14 @@ const lag = (el) => Number(el.style.getPropertyValue('--lag') || 0) * 1300;
 {
   const card = $('[data-loop="health"]');
   if (card) {
-    const rows = $$('.ben-src li', card);
-    const fig = $('.gcard .figure', card);
+    const rows = $$('.bbr__src li', card);
     loop(card, {
-      reset: () => { rows.forEach((r) => r.classList.remove('is-on')); card.classList.remove('is-done'); fig._count++; fig.textContent = '₹0 crore'; },
+      reset: () => { rows.forEach((r) => r.classList.remove('is-on')); card.classList.remove('is-done'); },
       play: (at) => {
-        rows.forEach((r, i) => at(300 + i * 450, () => r.classList.add('is-on')));
-        at(1650, () => count(fig, 4.2, (n) => `₹${n.toFixed(1)} crore`, 1200));
-        at(2900, () => card.classList.add('is-done'));
+        rows.forEach((r, i) => at(400 + i * 500, () => r.classList.add('is-on')));
+        at(2000, () => card.classList.add('is-done'));
       },
-      end: () => { rows.forEach((r) => r.classList.add('is-on')); fig.textContent = '₹4.2 crore'; card.classList.add('is-done'); },
+      end: () => { rows.forEach((r) => r.classList.add('is-on')); card.classList.add('is-done'); },
     }, { lag: lag(card) });
   }
 }
