@@ -1354,7 +1354,7 @@ SHEETS.subState = () => { const cur = S.statePick || S.subState || 'Gujarat'; co
    (opl-finance-hub-prototype, js/screens/home.js): a swipeable hero (Loans, Subsidies) with dots, the figure counting
    up per slide, the offer cards behind the CTA cycling, a one-time entrance, the AI Mitra nudge, and rails you can drag.
    It's the root: Explore loans → Loans overview, Explore subsidies → Subsidies home. Its footer is the platform's. */
-const HOME_QUICK = [['round-graph', 'CMR score', 'home-cmr'], ['banknote', 'Track loans', 'home-track'], ['bill-list', 'Debt snapshot', 'home-debt'], ['hand-stars', 'Subsidies', 'home-subsidies']]; // Subsidies replaces View EMIs for now (Shreya, 14 Dec: it sits at the bottom of home); home-emis stays wired for when it returns
+const HOME_QUICK = [['round-graph', 'Bureau rank', 'home-cmr'], ['banknote', 'Track loans', 'home-track'], ['bill-list', 'Debt snapshot', 'home-debt'], ['hand-stars', 'Subsidies', 'home-subsidies']]; // Subsidies replaces View EMIs for now (Shreya, 14 Dec: it sits at the bottom of home); home-emis stays wired for when it returns
 const HOME_LOANS = ['citi', 'sidbi', 'bob'];
 // Hero preview cards take a light tint and a fading edge from each logo, as drawn (BoB orange, HDFC blue)
 const tint = (top, edge) => `--hc-top:${top};--hc-edge:${edge}`;
@@ -1847,8 +1847,8 @@ function debtSel(k) { // update in place so the sweep doesn't replay and the swa
 // track, beside the word that interprets it. CMR-1 to CMR-10, 1 is best: CMR-2 fills 90%. No "/10": "2/10" reads as bad.
 // Copy (Shreya, 12 Dec): "just say CMR-2 and the excellent thing", no "CMR rank" label.
 // Like CRED, the arc and the word share the band's colour: CMR-1 to 3 success, 4 to 6 warning, 7 to 10 error.
-const cmrChip = (rank, word) => `<button type="button" class="lov-cmr lov-cmr--${rank <= 3 ? 'good' : rank <= 6 ? 'mid' : 'low'}" data-act="home-cmr" aria-label="CMR rank ${rank}, ${word}. See details">
-    <svg class="lov-cmr__meter" viewBox="0 0 24 14" aria-hidden="true"><path class="lov-cmr__trk" d="M 3 12 A 9 9 0 0 1 21 12"/><path class="lov-cmr__val" pathLength="100" style="--v:${(11 - rank) * 10}" d="M 3 12 A 9 9 0 0 1 21 12"/></svg><b>CMR-${rank}</b><span class="lov-cmr__word">${word}</span>${icon('alt-arrow-right', 16)}</button>`;
+const cmrChip = (rank, word) => `<button type="button" class="lov-cmr lov-cmr--${rank <= 3 ? 'good' : rank <= 6 ? 'mid' : 'low'}" data-act="home-cmr" aria-label="Bureau rank ${rank}, ${word}. See details">
+    <svg class="lov-cmr__meter" viewBox="0 0 24 14" aria-hidden="true"><path class="lov-cmr__trk" d="M 3 12 A 9 9 0 0 1 21 12"/><path class="lov-cmr__val" pathLength="100" style="--v:${(11 - rank) * 10}" d="M 3 12 A 9 9 0 0 1 21 12"/></svg><b>Bureau rank ${rank}</b><span class="lov-cmr__word">${word}</span>${icon('alt-arrow-right', 16)}</button>`;
 /* CMR sheet (14 Dec, Shreya: "build the CMR sheet"; content from the old prototype's CIBIL MSME Rank sheet, redrawn).
    Refs: Lloyds (an arc with the number and one word), One and Oura (factors as plain rows: what it is, the value, a
    coloured rating word). The old sheet's rainbow 10-segment gauge, five boxed cards that flip, and the "Biggest lift"
@@ -1862,7 +1862,7 @@ const CMR = { rank: 2, word: 'Excellent', updated: '25 Sep 2026', angle: 31.8 };
    figure and its tag rise in; hovering the settled gauge keeps the rank lit and steps the rest back. */
 let CMR_BARS = ''; fetch('img/desktop/cmr-bars.svg').then((r) => r.text()).then((t) => { CMR_BARS = t; if (S.sheet === 'cmr' || app.querySelector('.cgauge [data-cmr-bars]:empty')) render(false); }); // any gauge on screen waiting for its bars
 const CMR_POINTER = '<svg viewBox="0 0 8 11" width="8" height="11" aria-hidden="true"><path d="M4 0L8 11H0Z" fill="currentColor"/></svg>'; // narrow, so it points at the rank
-const cmrGauge = (seen) => `<div class="cgauge ${seen ? 'is-in is-settled' : ''}" style="--rank-angle:${CMR.angle}deg" role="img" aria-label="CIBIL MSME Rank ${CMR.rank} on a scale of 1 (lowest risk) to 10. ${CMR.word}.">
+const cmrGauge = (seen) => `<div class="cgauge ${seen ? 'is-in is-settled' : ''}" style="--rank-angle:${CMR.angle}deg" role="img" aria-label="Bureau rank ${CMR.rank} on a scale of 1 (lowest risk) to 10. ${CMR.word}.">
     <div class="cgauge__bars" data-cmr-bars aria-hidden="true"></div>
     <span class="cgauge__min" aria-hidden="true">01</span><span class="cgauge__max" aria-hidden="true">10</span>
     <span class="cgauge__needle" aria-hidden="true"><span class="cgauge__tri">${CMR_POINTER}</span></span>
@@ -1920,7 +1920,7 @@ const cmrCard = ([l, v, t, n], i) => { const c = CMR_CARD[l] || {}; const [w, to
    one shine crosses the card. */
 const cmrLift = () => `<article class="cins ${S.cmrLift ? 'is-on is-done' : ''}">
     <p class="cins__top"><img class="cins__mark" src="../../assets/img/ai-mitra.svg" width="20" height="20" alt="">AI insight</p>
-    <p class="cins__say">Pay <b>${lakhL(CMR_CC.owed - (CMR_LIFT.to / 100) * CMR_CC.limit)}</b> of your cash credit to bring its use from ${CMR_LIFT.from}% to under ${CMR_LIFT.to}%. It’s the quickest way to CMR-${Math.max(1, CMR.rank - 1)}.</p>
+    <p class="cins__say">Pay <b>${lakhL(CMR_CC.owed - (CMR_LIFT.to / 100) * CMR_CC.limit)}</b> of your cash credit to bring its use from ${CMR_LIFT.from}% to under ${CMR_LIFT.to}%. It’s the quickest way to bureau rank ${Math.max(1, CMR.rank - 1)}.</p>
     ${ui.button({ label: 'Talk me through this', variant: 'outline', size: 'sm', iconRight: 'arrow-right', className: 'cins__cta', attrs: { 'data-act': 'mitra' } })}</article>`;
 // Figures count up once per opening (fresh); the insight plays once, when it's mostly on screen. A re-render (the gauge's
 // bars arriving, a flip elsewhere) keeps what has played (S.cmrLift) and watches the card that's now on screen.
@@ -1933,15 +1933,15 @@ function cmrPlay(root, fresh) { if (!root) return;
   if (reduced || !('IntersectionObserver' in window)) { play(); return; }
   cmrIO = new IntersectionObserver((es) => es.forEach((e) => { if (e.isIntersecting) { play(); cmrIO.disconnect(); } }), { threshold: 0.6 }); cmrIO.observe(card); }
 SHEETS.cmr = () => { const r = CMR.rank;
-  return `<div class="sheet__grab"></div><div class="sheet__head"><h2 class="sheet__title sheet__title--sm">CIBIL MSME Rank</h2>${ui.iconButton({ name: 'close', label: 'Close', attrs: { 'data-act': 'close-sheet' } })}</div>
+  return `<div class="sheet__grab"></div><div class="sheet__head"><h2 class="sheet__title sheet__title--sm">Bureau rank</h2>${ui.iconButton({ name: 'close', label: 'Close', attrs: { 'data-act': 'close-sheet' } })}</div>
   <div class="cmrh">${cmrGauge(S.cmrSeen)}</div>
   <p class="cmrh__lead">Ranks run from 1, the lowest risk, to 10. Lenders read 1 to 3 as low risk.</p>
-  <div class="cmrh__sec"><h3 class="bsheet__h">What affects your CMR</h3><span class="cmrh__hint">Tap a card to see why</span></div>
+  <div class="cmrh__sec"><h3 class="bsheet__h">What affects your rank</h3><span class="cmrh__hint">Tap a card to see why</span></div>
   <ul class="cfcs">${CMR_FACTORS.map(cmrCard).join('')}</ul>
-  <h3 class="bsheet__h">Your path to CMR-${Math.max(1, r - 1)}</h3>
+  <h3 class="bsheet__h">Your path to bureau rank ${Math.max(1, r - 1)}</h3>
   ${cmrLift()}
   <p class="cmrh__foot">Updated ${CMR.updated}. Checking it here doesn’t change your rank; CIBIL updates it every month.</p>
-  <div class="sheet__dock">${btn(`See loans for CMR-${r}`, 'cmr-offers', { iconRight: 'arrow-right' })}</div>`; };
+  <div class="sheet__dock">${btn(`See loans for bureau rank ${r}`, 'cmr-offers', { iconRight: 'arrow-right' })}</div>`; };
 // Loan application card (Shreya, 12 Dec: "introduce a loan application card on Loan Overview… we had one in the old
 // design; it can lead to tracking all loans"; Playground 7 137:9752). The lead application in its current stage, as on
 // Track, but the card and its one button open Track with every application; no stage CTA, no second link.
@@ -1994,8 +1994,8 @@ const mlSplit = () => { const parts = [['EMI loans', PORT.termOwed, 'emi'], ['Cr
 const mlSource = () => { const f = S.bureauFresh;
   return `<div class="dp-src ml-src"><p>${f ? `Bureau report updated ${BUREAU.fresh}` : `Bureau report from ${BUREAU.asOn}`}</p>${f ? `<p class="ml-src__next">Next refresh from ${BUREAU.next}</p>`
     : ui.button({ label: 'Refresh', variant: 'secondary', size: 'sm', iconRight: 'refresh', attrs: { 'data-act': 'bureau-open' } })}</div>`; };
-const mlCmr = () => `<button type="button" class="lov-cmr lov-cmr--good ml-cmr" data-act="home-cmr" aria-label="CMR rank ${CMR.rank}, ${CMR.word}. See details">
-    <svg class="lov-cmr__meter" viewBox="0 0 24 14" aria-hidden="true"><path class="lov-cmr__trk" d="M 3 12 A 9 9 0 0 1 21 12"/><path class="lov-cmr__val" pathLength="100" style="--v:${(11 - CMR.rank) * 10}" d="M 3 12 A 9 9 0 0 1 21 12"/></svg><b>CMR-${CMR.rank}</b>${tag([CMR.word, 'success'])}${icon('alt-arrow-right', 16)}</button>`;
+const mlCmr = () => `<button type="button" class="lov-cmr lov-cmr--good ml-cmr" data-act="home-cmr" aria-label="Bureau rank ${CMR.rank}, ${CMR.word}. See details">
+    <svg class="lov-cmr__meter" viewBox="0 0 24 14" aria-hidden="true"><path class="lov-cmr__trk" d="M 3 12 A 9 9 0 0 1 21 12"/><path class="lov-cmr__val" pathLength="100" style="--v:${(11 - CMR.rank) * 10}" d="M 3 12 A 9 9 0 0 1 21 12"/></svg><b>Bureau rank ${CMR.rank}</b>${tag([CMR.word, 'success'])}${icon('alt-arrow-right', 16)}</button>`;
 const mlReview = () => { const u = untracked().length;
   return u ? `<div class="dp-trkn ml-rev"><p>Review lender and loan details for ${u} ${u > 1 ? 'loans' : 'loan'} for accurate tracking</p>${ui.button({ label: 'Add now', variant: 'primary', size: 'sm', attrs: { 'data-act': 'rv-open' } })}</div>`
     : `<div class="dp-trkn dp-trkn--ok"><p><b>All loans tracked.</b> Reminders go out 3 days before each due date.</p></div>`; };

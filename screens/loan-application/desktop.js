@@ -169,9 +169,9 @@ function hero() {
 const cmr = () => {
   const seen = ctx.S.dskGauge; // the sweep plays once per visit to Overview; re-renders show it settled
   return `<section class="dsk-cmr" aria-labelledby="dsk-cmr-t">
-    <header class="dsk-cmr__head"><h2 class="dsk-cmr__title" id="dsk-cmr-t">CIBIL MSME Rank<button type="button" class="dsk-info" data-act="home-cmr" aria-label="CIBIL MSME Rank details">${ic('info-circle')}</button></h2><p class="dsk-cmr__date">Updated 25 Sep 2026</p></header>
+    <header class="dsk-cmr__head"><h2 class="dsk-cmr__title" id="dsk-cmr-t">Bureau rank<button type="button" class="dsk-info" data-act="home-cmr" aria-label="Bureau rank details">${ic('info-circle')}</button></h2><p class="dsk-cmr__date">Updated 25 Sep 2026</p></header>
     <div class="dsk-cmr__body">${loading() ? ctx.sk('180px', 118) : ctx.cmrGauge(seen).replace('class="cgauge ', 'data-act="home-cmr" class="cgauge ')}</div>
-    ${mitraRow('How can I improve my CIBIL MSME Rank?')}
+    ${mitraRow('How can I improve my bureau rank?')}
   </section>`;
 };
 function mountGauge() { // the card's own once-per-visit sweep (S.dskGauge); called by after() on Overview and My loans
