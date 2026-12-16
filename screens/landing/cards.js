@@ -222,17 +222,17 @@ export function matches() {
 }
 
 // ---------- Dashboard states (BMR home prototype) ----------
+// One white card on the panel's sky (no sky card inside a sky panel, no cloud behind text). Tips from the BMR home.
 export function dashBmr() {
-  return `<section class="dh-bmr dsh-bmr">
-    <img class="dh-bmr__cloud dh-bmr__cloud--a" data-cloud="puff-wide" data-seed="31" alt="">
-    <div class="dh-bmr__badge"><span class="bmrb"><img src="${UI}d_badge.png" alt=""><i class="shine"></i></span><span class="num"><b>2</b></span></div>
-    <div class="dh-bmr__msg">
-      <span class="pill">Excellent</span>
-      <p class="dh-bmr__title">Great rank, Ratan Fabrics!</p>
-      <p class="dh-bmr__meta">Bharat MSME Rank · 1 is the best, 10 needs work</p>
-      <div class="dh-bmr__tips"><p class="kick">To maintain your rank</p>${TIPS.map(([ic, t]) => `<div class="tip"><span class="dot"><img src="${UI}${ic}.svg" width="16" height="16" alt=""></span><span>${t}</span></div>`).join('')}</div>
+  const tips = [['document-text', 'Keep filing GST on time every month'], ['wallet-money', 'Maintain a steady cash flow'], ['calendar', 'Continue paying your EMIs on time']];
+  return `<article class="dsb">
+    <div class="dsb__top">
+      <span class="dsb__badge"><img src="${UI}d_badge.png" alt=""><i class="shine"></i><b>2</b></span>
+      <div class="dsb__id"><span class="pill">Excellent</span><p class="dsb__title">Great rank, Ratan Fabrics!</p><p class="dsb__meta">Bharat MSME Rank · 1 is the best, 10 needs work</p></div>
     </div>
-  </section>`;
+    <p class="dsb__kick">To maintain your rank</p>
+    <ul class="dsb__tips">${tips.map(([ic, t]) => `<li><span class="dsb__ic">${icon(ic, 20)}</span>${t}</li>`).join('')}</ul>
+  </article>`;
 }
 export function dashGlance() { return `<div class="dsh-pair">${gcard(GLANCE[0])}${gcard(GLANCE[2])}</div>`; }
 export function dashTodos() {
