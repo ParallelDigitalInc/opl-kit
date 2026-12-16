@@ -110,11 +110,12 @@ img[data-cloud]:not(.is-drawn) { opacity: 0; }
 
 
 /* desktop: the window is wider than the phone, so the cards hang off its edges */
+/* desktop window parked for now (Shreya 16 Dec: "Make mobile view for now"); the phone leads at every width.
 @media (min-width: 1081px) {
   .lp-stage { width: min(100%, 1120px); }
   .lp-stage .lp-frag--a { left: max(-15%, calc((100% - 100vw) / 2 + 24px)); top: 34%; }
   .lp-stage .lp-frag--b { left: auto; right: max(-16%, calc((100% - 100vw) / 2 + 24px)); top: 50%; }
-}
+} */
 /* real cards floating beside the phone */
 .lp-frag.lp-frag--live { padding: 0; gap: 0; display: block; background: none; border-radius: 0; box-shadow: none; }
 .lp-frag--a { --pc-z: 0.627; }
@@ -192,9 +193,10 @@ img[data-cloud]:not(.is-drawn) { opacity: 0; }
 .lp-ben:nth-child(2), .lp-ben:nth-child(3) { grid-column: span 5; }
 .lp-ben:hover { transform: translateY(-2px); box-shadow: var(--stroke-card), var(--elevation-level3); }
 .lp-ben__vis { position: relative; height: 280px; margin-bottom: var(--spacing-s16); border-radius: var(--radius-lg); overflow: hidden; display: grid; place-items: center; }
-.lp-ben__vis--rank { background: var(--gradients-cardBlueLight); }
+/* blue budget: sky only at the hero, the BMR card and the close; panels are neutral */
+.lp-ben__vis--rank { background: var(--colorScheme-surfaceContainer); }
 .lp-ben__vis--schemes { background: var(--gradients-schemesBand); }
-.lp-ben__vis--buyer { background: var(--gradients-surfaceSubtle); }
+.lp-ben__vis--buyer { background: var(--colorScheme-surfaceContainer); }
 .lp-ben__vis--photo { background: var(--colorScheme-surfaceContainer); }
 .lp-ben__vis--photo img { position: absolute; inset: 0; width: 100%; height: 100%; object-fit: cover; object-position: center 40%; transition: transform 900ms var(--lp-ease-out); }
 .lp-ben:hover .lp-ben__vis--photo img { transform: scale(1.03); }
@@ -272,7 +274,7 @@ img[data-cloud]:not(.is-drawn) { opacity: 0; }
 .lp-stats .lp-num { font: var(--mkt-h2); line-height: 1; } /* lint-ignore */
 
 /* ---------- Dashboard ---------- */
-.lp-dash { background: var(--gradients-surfaceSubtle); }
+.lp-dash { background: var(--colorScheme-surface); }
 
 /* ---------- Buyers and suppliers ---------- */
 .lp-trust__lead { margin-top: var(--spacing-s20); color: color-mix(in srgb, var(--colorScheme-onSecondary) 74%, transparent); }

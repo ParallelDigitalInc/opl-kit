@@ -54,9 +54,10 @@
   display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 1.15fr); gap: var(--spacing-s48); align-items: center;
   min-height: 560px; padding: var(--spacing-s48); border-radius: var(--radius-xxl); overflow: hidden; box-shadow: var(--stroke-card), var(--elevation-level2);
 }
-.how__card--1 { background: var(--gradients-cardBlueLight); }
+/* blue budget: only the BMR card keeps the sky */
+.how__card--1 { background: var(--colorScheme-surfaceContainer); }
 .how__card--2 { background: var(--gradients-cardBlue); }
-.how__card--3 { background: var(--gradients-skyHero); }
+.how__card--3 { background: var(--colorScheme-surfaceContainer); }
 @media (min-width: 1081px) {
   .how__card { position: sticky; top: calc(var(--spacing-s48) * 2); }
   .how__card--2 { top: calc(var(--spacing-s48) * 2 + var(--spacing-s20)); }
@@ -121,7 +122,7 @@
 .pc .olist.is-in .olist__foot { opacity: 1; }
 
 /* ---------- 2047: number reel ---------- */
-.p47 { position: relative; padding: 0; background: var(--gradients-skyHero); }
+.p47 { position: relative; padding: 0; background: var(--colorScheme-surface); }
 .p47__pin { display: grid; place-items: center; padding-block: clamp(96px, 11vw, calc(var(--spacing-s40) * 4)) var(--spacing-s48); }
 .p47__frame { display: flex; flex-direction: column; align-items: center; gap: var(--spacing-s40); text-align: center; }
 .p47__frame .lp-h2 { max-width: 20ch; }
@@ -150,12 +151,12 @@
 
 /* ---------- Loans: one offer settles into a row of three ---------- */
 .lrow { display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 1.25fr) minmax(0, 1fr); gap: var(--spacing-s20); }
-.lrow__side { display: flex; flex-direction: column; gap: var(--spacing-s8); min-height: 440px; padding: var(--spacing-s32); border-radius: var(--radius-xxl); background: var(--gradients-surfaceSubtle); box-shadow: var(--stroke-card);
+.lrow__side { display: flex; flex-direction: column; gap: var(--spacing-s8); min-height: 440px; padding: var(--spacing-s32); border-radius: var(--radius-xxl); background: var(--colorScheme-surfaceContainer); box-shadow: var(--stroke-card);
   opacity: 0; transform: translateY(12px); transition: opacity 500ms var(--lp-ease-out) 450ms, transform 600ms var(--lp-ease-out) 450ms; }
 .lrow__fig { margin-bottom: auto; font: var(--mkt-num); letter-spacing: -0.03em; color: var(--colorScheme-secondary); font-variant-numeric: tabular-nums; } /* lint-ignore */
 .lrow__fig small { margin-left: var(--spacing-s6); font: var(--mkt-h3l); letter-spacing: -0.01em; color: var(--colorScheme-onSurfaceVariant); } /* lint-ignore */
 .lrow__mid { position: relative; z-index: 1; display: grid; place-items: center; min-height: 440px; }
-.lrow__mid::before { content: ""; position: absolute; z-index: -1; top: 0; bottom: 0; left: calc(-80% - var(--spacing-s20)); right: calc(-80% - var(--spacing-s20)); border-radius: var(--radius-xxl); background: var(--gradients-cardBlue);
+.lrow__mid::before { content: ""; position: absolute; z-index: -1; top: 0; bottom: 0; left: calc(-80% - var(--spacing-s20)); right: calc(-80% - var(--spacing-s20)); border-radius: var(--radius-xxl); background: var(--colorScheme-surfaceContainer);
   transition: left 800ms var(--lp-ease-out), right 800ms var(--lp-ease-out); }
 .lrow__offer { --pc-z: 1.08; transform: scale(1.1); transition: transform 800ms var(--lp-ease-out); }
 .lrow.is-in .lrow__mid::before { left: 0; right: 0; }
@@ -215,7 +216,7 @@
 .dsh__step:nth-child(4) .dsh__text { grid-row: 4; }
 .dsh__state {
   grid-column: 1; grid-row: 1 / span 4; align-self: start; position: sticky; top: calc(50vh - 280px);
-  height: 560px; display: grid; place-items: center; overflow: hidden; border-radius: var(--radius-xxl); background: var(--gradients-cardBlue); box-shadow: var(--stroke-card);
+  height: 560px; display: grid; place-items: center; overflow: hidden; border-radius: var(--radius-xxl); background: var(--colorScheme-surfaceContainer); box-shadow: var(--stroke-card);
   opacity: 0; transition: opacity 500ms var(--lp-ease-out);
 }
 .dsh__state.is-on { opacity: 1; z-index: 1; }
@@ -254,7 +255,7 @@
 .dsh__state.is-on .sales__bars i { transform: none; }
 
 /* ---------- Buyers and suppliers: matches as live cards ---------- */
-.mk { display: flex; flex-direction: column; align-items: center; padding: var(--spacing-s40); border-radius: var(--radius-xxl); background: var(--gradients-cardBlue); box-shadow: var(--stroke-card); }
+.mk { display: flex; flex-direction: column; align-items: center; padding: var(--spacing-s40); border-radius: var(--radius-xxl); background: var(--colorScheme-surfaceContainer); box-shadow: var(--stroke-card); }
 .pc .me { display: flex; align-items: center; gap: var(--spacing-s12); padding: var(--spacing-s10) var(--spacing-s12) var(--spacing-s10) var(--spacing-s10); border-radius: var(--radius-full); background: var(--colorScheme-surface); box-shadow: var(--stroke-card), var(--elevation-level3); }
 .pc .me__av { display: grid; place-items: center; width: 44px; height: 44px; border-radius: var(--radius-full); background: var(--colorScheme-primaryContainer); color: var(--colorScheme-onPrimaryContainer); font: var(--textTheme-labelLarge); font-weight: 500; }
 .pc .me b { display: block; font: var(--textTheme-bodyLarge); font-weight: 500; color: var(--colorScheme-onSurface); }
