@@ -207,7 +207,7 @@ img[data-cloud]:not(.is-drawn) { opacity: 0; }
 .lp-ben__vis--schemes { background: var(--gradients-schemesBand); }
 .lp-ben__vis--buyer { background: var(--colorScheme-surfaceContainer); }
 .lp-ben__vis--photo { background: var(--colorScheme-surfaceContainer); }
-.lp-ben__vis--photo img { position: absolute; inset: 0; width: 100%; height: 100%; object-fit: cover; object-position: center 40%; transition: transform 900ms var(--lp-ease-out); }
+.lp-ben__vis--photo img { position: absolute; inset: 0; width: 100%; height: 100%; object-fit: cover; object-position: center 62%; transition: transform 900ms var(--lp-ease-out); }
 .lp-ben:hover .lp-ben__vis--photo img { transform: scale(1.03); }
 .lp-ben__card { transition: transform 700ms var(--lp-ease-out); }
 .lp-ben:hover .lp-ben__card { transform: translateY(-4px); }
