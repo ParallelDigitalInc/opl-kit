@@ -21,8 +21,8 @@
 //   start    the hub /app/ opens on (in the desktop view, the first hub built for desktop when the start hub isn't)
 export const HUBS = [
   { id: 'landing', label: 'Landing page', icon: 'global', path: 'screens/landing/', views: ['desktop'], panel: false },
-  // Round 4, as shared on 15 Dec (ported: ports/onboarding). The new onboarding replaces it when it lands.
-  { id: 'onboarding', label: 'Onboarding', icon: 'user-plus-rounded', path: 'screens/onboarding/', views: ['mobile'] },
+  // Not in the link yet (Shreya, 16 Dec): the new onboarding goes here when it lands.
+  { id: 'onboarding', label: 'Onboarding', icon: 'user-plus-rounded', path: null, views: ['mobile'] },
   // Mobile Home, built in the kit (16 Dec). Desktop joins when Shreya's desktop dashboard is in.
   // The BMR intro and first rank reveal (v3, 15 Dec, ported: ports/bmr-intro) is the dashboard's first visit.
   { id: 'home', label: 'Dashboard', icon: 'widget', path: 'screens/dashboard/', also: ['screens/bmr-intro/'], views: ['mobile'], nav: 'home', side: 'Dashboard', start: true },
@@ -36,7 +36,7 @@ export const ready = (h) => !!(h.path || h.url);
 
 /** Pages that run a ported prototype (js/port.js). They are heavy (a whole prototype in a frame), so other hubs don't
  *  build them in the background: they load when opened. */
-export const PORTS = ['screens/onboarding/', 'screens/bmr-intro/', 'screens/discovery-desktop/'];
+export const PORTS = ['screens/bmr-intro/', 'screens/discovery-desktop/'];
 
 /** Every page of a hub, from the kit root. */
 export const pagesOf = (h) => [h.path, h.dpath, ...(h.also || [])].filter(Boolean);

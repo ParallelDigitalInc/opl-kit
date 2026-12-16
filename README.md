@@ -22,7 +22,7 @@ The shared kit for OPL's hand-off prototypes. It is built from the Revised DS (F
 | `tools/` | `build-tokens.mjs`, `build-icons.mjs`, `lint.mjs`. |
 | `js/hubs.js` | The platform: every hub, its folder, its views and which nav opens it. Add a hub here when it's ready. |
 | `js/shell.js`, `css/shell.css` | The platform shell each hub page loads: hub menu in the presenter panel, footer and sidebar nav across hubs, Present mode (Shift+F), PageDown / PageUp through steps, hub-to-hub transitions and prefetch. |
-| `js/port.js`, `css/port.css`, `ports/` | Prototypes OPL has already seen (onboarding round 4, the BMR intro v3, desktop Discovery go-live v2), copied as built into `ports/` and run inside a kit hub page (`screens/onboarding/`, `screens/bmr-intro/`, `screens/discovery-desktop/`) with the kit panel, frame and shell. See `ports/README.md`. |
+| `js/port.js`, `css/port.css`, `ports/` | Prototypes OPL has already seen (the BMR intro v3, desktop Discovery go-live v2), copied as built into `ports/` and run inside a kit hub page (`screens/bmr-intro/`, `screens/discovery-desktop/`) with the kit panel, frame and shell. See `ports/README.md`. |
 | `app/` | The one link for OPL: opens the start hub in the presenter's last view. `?view=desktop`, `?hub=discovery`. |
 
 ## Commands
