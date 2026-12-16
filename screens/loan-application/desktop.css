@@ -1004,10 +1004,7 @@ html:not([data-view="desktop"]) [data-deskonly] { display: none; }
 .dsk-hero__src .btn { background: var(--colorScheme-surface); box-shadow: var(--elevation-level1); }
 .dsk-hero__src .btn:hover { background: var(--colorScheme-surfaceContainerLow); }
 .dsk-hero--dp .dsk-hero__facts { grid-template-columns: repeat(2, minmax(0, 1fr)); }
-.dsk-hero--dp .dsk-fact { padding: var(--spacing-s16) var(--spacing-s20) var(--spacing-s12); }
-.dsk-hero--dp .dsk-fact + .dsk-fact { box-shadow: none; } /* the bar below ties the two figures together; no divider */
-.dsk-hero__split { padding: 0 var(--spacing-s20) var(--spacing-s16); } /* as mobile's summary card: the bar under both figures, its key on their columns */
-.dsk-hero__split .dp-split__key { gap: var(--spacing-s4) var(--spacing-s40); }
+.dsk-hero--dp .dsk-fact { padding: var(--spacing-s16) var(--spacing-s20); }
 .dsk-hero--dp .dsk-ask { margin: calc(-1 * var(--spacing-s4)) var(--spacing-s8) var(--spacing-s8); }
 .dsk-vsw { flex: none; padding: var(--spacing-s2); gap: var(--spacing-s2); }
 .dsk-vsw button { flex: none; display: inline-flex; align-items: center; gap: var(--spacing-s6); min-height: 32px; padding: 0 var(--spacing-s12); font: var(--textTheme-labelLarge); font-weight: 500; }
@@ -1081,3 +1078,18 @@ html:not([data-view="desktop"]) [data-deskonly] { display: none; }
 .dsk-dt__foot { display: flex; align-items: center; justify-content: space-between; gap: var(--spacing-s16); padding: var(--spacing-s12) var(--spacing-s16); font: var(--textTheme-bodySmall); font-weight: 400; color: var(--appColors-onSurfaceSubtle); }
 .dsk-dt__foot b { font-weight: 500; color: var(--colorScheme-onSurface); }
 .dsk-dt__foot .dp-dpd { margin: 0; }
+
+/* ---- Total outstanding by loan: the breakdown under Your loans (16 Dec) ---- */
+.dsk-bd { gap: var(--spacing-s16); padding: var(--spacing-s20) var(--spacing-s24); }
+.dsk-bd__head { display: flex; align-items: baseline; justify-content: space-between; gap: var(--spacing-s16); }
+.dsk-bd__sum { font: var(--textTheme-headlineSmall); font-weight: 300; color: var(--colorScheme-onSurface); font-variant-numeric: tabular-nums; }
+.dsk-bd__bar { display: flex; gap: var(--spacing-s2); height: 8px; }
+.dsk-bd__bar i { min-width: 8px; border-radius: var(--radius-full); background: var(--c); }
+.dsk-bd__list { list-style: none; margin: 0; padding: 0; display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: var(--spacing-s16); }
+.dsk-bd__list li { display: flex; flex-direction: column; gap: var(--spacing-s4); min-width: 0; }
+.dsk-bd__k { display: flex; align-items: center; gap: var(--spacing-s8); font: var(--textTheme-bodySmall); font-weight: 400; color: var(--colorScheme-onSurfaceVariant); white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+.dsk-bd__k > span { color: var(--appColors-onSurfaceSubtle); font-variant-numeric: tabular-nums; }
+.dsk-bd__k .dp-sw { width: 8px; height: 8px; border-radius: var(--radius-full); }
+.dsk-bd__v { display: flex; align-items: baseline; gap: var(--spacing-s6); padding-left: var(--spacing-s16); }
+.dsk-bd__v b { font: var(--textTheme-titleLarge); font-weight: 300; color: var(--colorScheme-onSurface); font-variant-numeric: tabular-nums; }
+.dsk-bd__v small { font: var(--textTheme-bodySmall); font-weight: 400; color: var(--appColors-onSurfaceSubtle); font-variant-numeric: tabular-nums; }

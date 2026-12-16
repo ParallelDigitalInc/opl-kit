@@ -314,7 +314,6 @@ const mineHero = () => { const P = ctx.PORT;
     <div class="dsk-hero__sky" aria-hidden="true"><div class="dsk-hero__drift" style="${drift(100, 0)}"><i class="dsk-hero__cloud dsk-hero__cloud--a"></i><i class="dsk-hero__cloud dsk-hero__cloud--b"></i><i class="dsk-hero__cloud dsk-hero__cloud--a2"></i><i class="dsk-hero__cloud dsk-hero__cloud--b2"></i></div></div>
     <div class="dsk-hero__head dsk-hero__head--row"><div class="dsk-hero__headl"><p class="dsk-hero__lbl" id="dsk-owe-t">Total outstanding</p><p class="dsk-hero__fig">${loading() ? ctx.sk('200px', 36) : ctx.rollFig(ctx.oweLakh())}</p></div>${mineSource()}</div>
     <div class="dsk-hero__glass"><div class="dsk-hero__facts">${facts.map(([l, v]) => `<div class="dsk-fact"><div><p class="dsk-fact__lbl">${l}</p><p class="dsk-fact__val">${loading() ? ctx.sk('96px', 20) : v}</p></div></div>`).join('')}</div>
-      <div class="dsk-hero__split">${loading() ? ctx.sk('100%', 6) : ctx.mlSplit()}</div>
       ${mitraRow('Which loan should I close first?')}</div>
   </section>`; };
 const dpCard = (id, title, body, extra = '') => `<section class="dsk-card dsk-dp" aria-labelledby="dsk-dp-${id}"><div class="dsk-dp__head"><h2 class="dsk-dp__t" id="dsk-dp-${id}">${title}</h2>${extra}</div>${body}</section>`;
@@ -379,14 +378,25 @@ const mineLoans = () => { const P = ctx.PORT; const cards = loanView() === 'card
         <div class="dsk-dp__head"><h2 class="dsk-dp__t" id="dsk-dp-loans">Your loans</h2>${viewSwitch()}</div>
         ${ctx.dpTrackNote()}
         ${cards ? `<ul class="ml-cards dsk-lcards">${P.LOANS.map((l) => ctx.mlCard(l, true)).join('')}</ul><div class="dsk-dp-loans__foot">${ctx.dpPastDue()}</div>` : mineTable()}
-        ${ctx.dpBureauNote()}
       </section>`; };
+// The breakdown, as its own widget under Your loans (Shreya, 16 Dec: "math's not mathing. Keep it simple, limited to two
+// metrics. If needed, make a widget below your loans for breakdown. Remove money repayment thing"). The hero keeps Monthly
+// EMIs and Available credit limit only; here, what makes up the total outstanding, loan by loan, adding up to the hero's
+// figure. The repayment trend left the page.
+const mineBreakdown = () => { const P = ctx.PORT; const lak = (n) => `₹${+(n / 1e5).toFixed(2)} L`;
+  const parts = P.LOANS.map((l) => ({ l, pct: Math.round((l.owed / P.owed) * 100), T: ctx.TRACK[l.id] }));
+  return `<section class="dsk-card dsk-bd" aria-labelledby="dsk-bd-t">
+    <div class="dsk-bd__head"><h2 class="dsk-dp__t" id="dsk-bd-t">Total outstanding by loan</h2><p class="dsk-bd__sum">${loading() ? ctx.sk('96px', 20) : ctx.oweLakh()}</p></div>
+    <div class="dsk-bd__bar" role="img" aria-label="${parts.map((x) => `${ctx.PORT.name(x.l)} ${lak(x.l.owed)}, ${x.pct}%`).join('; ')}">${parts.map((x) => `<i class="dp-sw--${x.l.id}" style="flex:${Math.max(x.l.owed / 1e3, 1)}"></i>`).join('')}</div>
+    <ul class="dsk-bd__list">${parts.map((x) => `<li><span class="dsk-bd__k"><i class="dp-sw dp-sw--${x.l.id}"></i>${ctx.PORT.name(x.l)} <span>••${x.T.acct}</span></span><span class="dsk-bd__v"><b>${lak(x.l.owed)}</b><small>${x.pct}%</small></span></li>`).join('')}</ul>
+  </section>`; };
 D.mine = () => page('mine', ctx.S.ui === 'error'
   ? `<div class="state dsk-state"><span class="state__icon state__icon--err">${ic('danger-circle', 28)}</span><h2>Couldn’t load your loans</h2><p>Check your connection and try again.</p>${ctx.ui.button({ label: 'Try again', variant: 'secondary', attrs: { 'data-act': 'retry' } })}</div>`
   : `<div class="dsk-mine">
       <div class="dsk-row">${mineHero()}${cmr()}</div>
       ${mineLoans()}
-      ${dpCard('trend', 'Monthly repayment trend', ctx.dpTrend()).replace('dsk-card dsk-dp', 'dsk-card dsk-dp dsk-dp--trend')}
+      ${mineBreakdown()}
+      ${ctx.dpBureauNote()}
     </div>`);
 
 /* ---------------- Compare (Figma 1440:74936 empty · 1440:75096 one · 1440:75317 drawer · 1440:75655 three) ----------------
@@ -1098,7 +1108,7 @@ export function mount(c) {
       if (ctx.S.route === 'subsidies') ctx.subAfter();
       if (![...OVERVIEW, 'mine'].includes(ctx.S.route)) ctx.S.dskGauge = false; // the sweep replays on the next visit to Overview or My loans
       else { mountGauge(); if (OVERVIEW.includes(ctx.S.route)) mountTrend(); }
-      if (ctx.S.route === 'mine') { ctx.watchEmiEnd(ctx.app); ctx.dpDelight(ctx.app); ctx.mountDpTrend(ctx.app); }
+      if (ctx.S.route === 'mine') { ctx.watchEmiEnd(ctx.app); ctx.dpDelight(ctx.app); }
       ctx.app.querySelector('.dsk-pop')?.querySelector('button, input')?.focus({ preventScroll: true });
     },
   };

@@ -2033,8 +2033,7 @@ SCREENS.mine = () => {
   const main = S.ui === 'error' ? errorBlock('your loans') : `
       <div class="sub-hero dp-subhero"><p class="sub-hero__lbl ml-lbl"><span>Total outstanding</span><button type="button" class="ml-info" data-act="mine-info" aria-label="Where this figure comes from">${icon('info-circle', 16)}</button></p><p class="sub-hero__fig">${loading ? sk('200px', 36) : rollFig(oweLakh())}</p></div>
       <div class="section ml-top"><div class="ccard dp-card dp-sum">
-        <div class="ml-sumtop"><div class="dp-two"><div><span>Monthly EMIs</span><b>${loading ? sk('96px', 24) : inr(P.emiNow())}</b></div><div><span>Available credit limit</span><b>${loading ? sk('96px', 24) : inr(P.free)}</b></div></div>
-        ${loading ? sk('100%', 6) : mlSplit()}</div>${mlSource()}</div>
+        <div class="ml-sumtop"><div class="dp-two"><div><span>Monthly EMIs</span><b>${loading ? sk('96px', 24) : inr(P.emiNow())}</b></div><div><span>Available credit limit</span><b>${loading ? sk('96px', 24) : inr(P.free)}</b></div></div></div>${mlSource()}</div>
         ${mlCmr()}</div>
       <div class="section lov-sec" id="mine-loans"><div class="ml-head"><h2 class="section__title">Your loans</h2>${loading ? '' : tag([String(P.LOANS.length)])}</div>
         ${loading ? '' : mlReview()}
@@ -2588,7 +2587,7 @@ if (VIEW === 'desktop') desk = (await import(`./desktop.js${/[?&]h=full/.test(lo
   SUB, subCard, subCardSk, crore, subTotal, matchFor, LIST_DEFAULT, unitPlace, critRow, BEN, DETAIL, COMMON_DOCS, schemeById, schemeLogo, benTile, CRIT, REF_Q, estimate, estDefault, estPlay, LONG_LIST, estCfg, askReveal, subAfter,
   // CMR (14 Dec): one gauge for both views, the sheet's data
   cmrGauge, mountCmrGauge, CMR, CMR_FACTORS,
-  mlCard, mlParts, mlSplit, BUREAU, HIST_M, histDots, // My loans: the loan card and the two-part split, shared with desktop (16 Dec)
+  mlCard, mlParts, mlSplit, BUREAU, HIST_M, histDots, TRACK, // My loans: the loan card and the two-part split, shared with desktop (16 Dec)
   // My loans (14 Dec): the shared portfolio, the debt donut and its in-place pick
   PORT, BORROW, FREE, donut, debtText, mitraAsk, itile,
   // Debt profile v3 (15 Dec): one story for both views
