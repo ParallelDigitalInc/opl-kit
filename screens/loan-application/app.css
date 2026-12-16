@@ -1836,7 +1836,7 @@ img.logo { background: var(--colorScheme-surface); outline: 1px solid var(--colo
 .dp-tbl td b { white-space: nowrap; }
 
 /* ---- After the self-review (16 Dec): one meaning per colour, a table that scans, nothing said twice ---- */
-.dp-trkn { background: var(--colorScheme-primaryContainer); } /* a to-do, not a deadline: amber is kept for "act by a date" */
+.dp-trkn { background: var(--appColors-warningContainer); } /* a warning nudge, on every view (Shreya, 16 Dec: "warning bg color"; the blue "to-do" reading was mine and wrong) */
 .dp-trkn--ok { background: var(--appColors-successContainer); }
 .dp-hist__d--check { background: var(--colorScheme-onSurfaceVariant); } /* unclear is unknown, not missed: red is kept for a payment past due */
 .dp-tbl__edit, .dp-row__add { color: var(--colorScheme-onPrimaryContainer); } /* the lighter blue was under AA at this size */

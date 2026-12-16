@@ -1143,3 +1143,15 @@ html:not([data-view="desktop"]) [data-deskonly] { display: none; }
 .dsk-bd .dsk-bd__k { font: var(--textTheme-bodyMedium); font-weight: 400; }
 .dsk-bd .dsk-bd__v { padding-left: 0; }
 .dsk-bd .dsk-bd__v b { font: var(--textTheme-bodyLarge); font-weight: 500; }
+
+/* the table's final clean-up (16 Dec) */
+.dsk-dt__name b span.dsk-dt__nm { color: var(--colorScheme-onSurface); font-weight: 500; } /* the loan name reads at full strength; only the account ending is quiet */
+.dsk-dt__name b span.dsk-dt__ac { flex: none; font-weight: 400; color: var(--appColors-onSurfaceSubtle); font-variant-numeric: tabular-nums; }
+.dsk-dt__reg { font-variant-numeric: tabular-nums; color: var(--colorScheme-onSurface); }
+.dsk-dt__c-o { width: 112px; } .dsk-dt__c-s { width: 104px; } .dsk-dt__c-m { width: 104px; } .dsk-dt__c-due { width: 84px; } .dsk-dt__c-end { width: 104px; } .dsk-dt__c-hist { width: 116px; } .dsk-dt__c-st { width: 140px; } .dsk-dt__c-act { width: 56px; }
+.dsk-dt__t th:nth-child(5), .dsk-dt__t td:nth-child(5) { padding-left: var(--spacing-s24); } /* a little air after the money columns */
+.dsk-dt__hist { flex-direction: column; align-items: flex-start; gap: var(--spacing-s4); }
+.dp-hist--quiet { gap: var(--spacing-s4); opacity: .7; }
+.dp-hist--quiet .dp-hist__d { width: 6px; height: 6px; }
+.dp-hist--quiet .dp-hist__d--found { box-shadow: inset 0 0 0 1px var(--colorScheme-outline); }
+.dsk-dt__t tr > :last-child { padding-right: var(--spacing-s16); } /* the arrow sits off the card's edge */
