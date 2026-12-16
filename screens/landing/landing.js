@@ -170,28 +170,6 @@ $$('[data-mitra]').forEach((b) => b.addEventListener('click', () => {
   stream($('.mitra-a__text', pop));
 }));
 
-// ---------- Dashboard: the real home scrolls to what each line promises ----------
-const scroller = $('[data-scroll]');
-if (scroller) {
-  const img = $('img', scroller);
-  const screen = $('.lp-phone__screen', scroller);
-  const stops = [0, 0.2, 0.355, 0.535]; // BMR, business at a glance, to-dos, money for your business
-  const ticks = $$('[data-stop]');
-  let at = 0, timer, pausedUntil = 0;
-  const show = (n) => {
-    at = n;
-    const max = img.offsetHeight - screen.offsetHeight;
-    img.style.setProperty('--y', `-${Math.min(stops[n] * img.offsetHeight, max)}px`);
-    ticks.forEach((t) => t.setAttribute('aria-pressed', String(Number(t.dataset.stop) === n)));
-  };
-  ticks.forEach((t) => t.addEventListener('click', () => { pausedUntil = Date.now() + 9000; show(Number(t.dataset.stop)); }));
-  whileVisible(scroller, () => {
-    clearInterval(timer);
-    timer = setInterval(() => { if (Date.now() > pausedUntil) show((at + 1) % stops.length); }, 3400);
-  }, () => clearInterval(timer));
-  addEventListener('resize', () => show(at));
-}
-
 // ---------- Hero sky: layers drift at their own depth as you scroll ----------
 // Positive depth lags behind (sky, clouds, objects on clouds); negative runs ahead (cards, the cloud bank rising over the phone).
 const layers = $$('.lp-hero [data-depth]');

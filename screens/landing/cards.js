@@ -179,4 +179,93 @@ export function desktopHome() {
 // Benefits: one Business at a glance card from the same home (Revenue, with its insight)
 export function glance() { return gcard(GLANCE[0]); }
 
-export const CARDS = { offer, loanStack, scheme, todos, subsidies, network, desktopHome, glance };
+
+// ---------- How it works ----------
+const tick16 = '<svg viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M3.5 8.5l3 3 6-7"/></svg>';
+// Consent sheet (Proposed: no consent screen exists in the prototypes yet). Sources and periods follow the home's own cards.
+export function consent() {
+  const rows = [['document-text', 'GST returns', 'Last 12 months'], ['bill', 'ITR', 'Latest return'], ['buildings', 'Bank statements', 'Last 6 months'], ['shield-check', 'Bureau data', 'Credit report']];
+  return `<article class="csheet" data-consent>
+    <div class="csheet__head"><span class="csheet__ic">${icon('lock-keyhole-minimalistic', 20)}</span><div><b>Share data with MSME47</b><span>To calculate your Bharat MSME Rank</span></div></div>
+    <ul class="csheet__rows">${rows.map(([ic, t, s]) => `<li><span class="csheet__ric">${icon(ic, 20)}</span><span class="csheet__t"><b>${t}</b><span>${s}</span></span><span class="csheet__box">${tick16}</span></li>`).join('')}</ul>
+    <p class="csheet__note">${icon('info-circle', 16)}Used only for your BMR. Revoke access any time.</p>
+    <span class="csheet__btn"><span class="a">Allow access</span><span class="b">${tick16}Shared with consent</span></span>
+  </article>`;
+}
+// Offers matched to the rank: lenders and figures from Finance Hub (app.js L).
+export function offers() {
+  const row = (id, fig, sub, tagged) => `<li class="orow">${logo(id)}<span class="orow__t"><b>${L[id].name}</b><span>${L[id].type}</span></span><span class="orow__f"><b>${fig}</b><span>${sub}</span></span>${tagged ? `<span class="orow__tag">${tag(L[id].badge)}</span>` : ''}</li>`;
+  return `<article class="olist" data-offers>
+    <div class="olist__h"><b>Loan offers for you</b><span class="olist__rank">BMR 2 · Excellent</span></div>
+    <ul>${row('sidbi', lakh(48e5), '8.90% p.a.', true)}${row('hdfc', lakh(50e5), 'Up to')}${row('bob', lakh(50e5), 'Up to')}${row('sbi', lakh(30e5), 'Up to')}</ul>
+    <p class="olist__foot">${icon('stopwatch', 16)}Digital approval within 30 minutes</p>
+  </article>`;
+}
+
+// ---------- Subsidies grid (Finance Hub schemes data, app.js) ----------
+// The question card is Proposed UI: the answers drive the match card beside it.
+export function askBiz() {
+  const opts = ['Manufacturing', 'Trading', 'Services'];
+  return `<article class="qcard" data-ask>
+    <p class="qcard__step">Question 1 of 3</p>
+    <p class="qcard__q">What does your business do?</p>
+    <div class="qcard__opts">${opts.map((o) => `<span class="qopt">${o}<i>${tick16}</i></span>`).join('')}</div>
+    <span class="pbtn qcard__go">Next ${caret}</span>
+  </article>`;
+}
+const SCHEMES = [['photo-lean.jpg', 'MSME Competitive Lean Scheme', 'Central Government'], ['photo-zed.jpg', 'ZED Certification Scheme', 'Central Government'], ['photo-mas.jpg', 'Marketing Assistance Scheme', 'Central Government']];
+export function matches() {
+  return `<article class="mcount" data-matches>
+    <p class="mcount__h"><span class="mcount__n" data-n>0</span><span>schemes match your business</span></p>
+    <ul>${SCHEMES.map(([p, n, g]) => `<li><img src="${LA}sub/${p}" alt=""><span><b>${n}</b><span>${g}</span></span></li>`).join('')}</ul>
+  </article>`;
+}
+
+// ---------- Dashboard states (BMR home prototype) ----------
+// One white card on the panel's sky (no sky card inside a sky panel, no cloud behind text). Tips from the BMR home.
+export function dashBmr() {
+  const tips = [['document-text', 'Keep filing GST on time every month'], ['wallet-money', 'Maintain a steady cash flow'], ['calendar', 'Continue paying your EMIs on time']];
+  return `<article class="dsb">
+    <div class="dsb__top">
+      <span class="dsb__badge"><img src="${UI}d_badge.png" alt=""><i class="shine"></i><b>2</b></span>
+      <div class="dsb__id"><span class="pill">Excellent</span><p class="dsb__title">Great rank, Ratan Fabrics!</p><p class="dsb__meta">Bharat MSME Rank · 1 is the best, 10 needs work</p></div>
+    </div>
+    <p class="dsb__kick">To maintain your rank</p>
+    <ul class="dsb__tips">${tips.map(([ic, t]) => `<li><span class="dsb__ic">${icon(ic, 20)}</span>${t}</li>`).join('')}</ul>
+  </article>`;
+}
+export function dashGlance() { return `<div class="dsh-pair">${gcard(GLANCE[0])}${gcard(GLANCE[2])}</div>`; }
+export function dashTodos() {
+  return `<div class="dsh-todos"><p class="ai-text dh-todos__h">To-dos by AI Mitra</p><p class="dh-todos__lead">2 tax deadlines are coming up. Missing them adds a fine or interest.</p>${todos()}</div>`;
+}
+// Proposed: a monthly sales chart behind the home's own insight ("Your sales usually dip in March"). Shape only, no axis figures.
+const SALES = [62, 66, 70, 64, 72, 78, 74, 80, 84, 88, 52, 76];
+const MONTHS = ['A', 'M', 'J', 'J', 'A', 'S', 'O', 'N', 'D', 'J', 'F', 'M'];
+export function dashSales() {
+  return `<article class="sales">
+    <div class="sales__head"><span class="gtag gtag--navy"><img src="${UI}wallet-navy.svg" width="16" height="16" alt="">Revenue</span><span class="sales__fig">₹4.2 crore <span class="delta delta--up">↑ 12%</span></span></div>
+    <div class="sales__bars">${SALES.map((v, i) => `<span class="${i === 11 ? 'is-dip' : ''}" style="--h:${v}%;--i:${i}"><i></i><em>${MONTHS[i]}</em></span>`).join('')}</div>
+    <p class="ai-text sales__ins">Your sales usually dip in March. Plan your cash ahead.</p>
+    <span class="pbtn">Plan with AI Mitra ${caret}</span>
+  </article>`;
+}
+
+// ---------- Buyers and suppliers (Discovery Hub prototype) ----------
+export function meCard() {
+  return `<article class="me"><span class="me__av">RF</span><span><b>Ratan Fabrics Pvt. Ltd.</b><span>Your profile · Cotton poplin</span></span><span class="me__live">${icon('radar', 16)}Matching</span></article>`;
+}
+const MATCHES = [
+  { name: 'Vijay Shirts', place: 'Kolkata, West Bengal', img: 'logo-net-1.png', exp: '9+ years', ind: 'Textile - Shirts', rank: null, kind: 'Buyer', why: 'Buys cotton poplin regularly. Their unit is located 40km from your unit.', best: true },
+  { name: 'Sundar Textiles Co.', place: 'Mumbai, Maharashtra', av: 'ST', exp: '9 years', ind: 'Silk weaving', rank: [2, 'Excellent', 'ex'], kind: 'Buyer', why: 'Looks for cotton blends to pair with silk for festive wear.' },
+  { name: 'Shree Ambica Packaging', place: 'Vapi, Gujarat', av: 'SA', exp: '6 years', ind: 'Corrugated packaging', rank: [4, 'Moderate', 'mod'], kind: 'Supplier', why: 'Makes corrugated boxes sized for fabric rolls.' },
+];
+export function matchRow() {
+  return MATCHES.map((m, i) => `<article class="mcard${m.best ? ' is-best' : ''}" style="--i:${i}">
+    <div class="mcard__top"><span class="mcard__logo">${m.img ? `<img src="${UI}${m.img}" alt="">` : m.av}</span><span class="mcard__id"><b>${m.name}</b><span>${m.place}</span></span></div>
+    <div class="mcard__figs"><div><span>Match</span><b>${m.kind}</b></div><div><span>BMR</span>${m.rank ? `<b class="mcard__rank mcard__rank--${m.rank[2]}"><i>${m.rank[0]}</i>${m.rank[1]}</b>` : '<b>Not shared</b>'}</div><div><span>Industry</span><b>${m.ind}</b></div></div>
+    <p class="ai-text mcard__why">${m.why}</p>
+    <span class="mcard__cta"><span class="pbtn a"><img src="${UI}user-plus.svg" width="16" height="16" alt="">Connect</span><span class="sent b">${tick16}Request sent</span></span>
+  </article>`).join('');
+}
+
+export const CARDS = { offer, loanStack, scheme, todos, subsidies, network, desktopHome, glance, consent, offers, askBiz, matches, dashBmr, dashGlance, dashTodos, dashSales, meCard, matchRow };

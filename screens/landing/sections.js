@@ -1,0 +1,364 @@
+// MSME47 landing · section moments (16 Dec, from the options board's recommended set).
+// Rules: every animation moves between two real product states; loops run only while on screen, never in sync, and
+// restart on hover; the page's one long scroll moment is the dashboard; under reduced motion everything rests on its
+// final, readable state.
+import { icon } from '../../js/icons.js';
+
+const reduce = matchMedia('(prefers-reduced-motion: reduce)').matches;
+const $ = (s, r = document) => r.querySelector(s);
+const $$ = (s, r = document) => [...r.querySelectorAll(s)];
+const clamp = (v, a = 0, b = 1) => Math.min(b, Math.max(a, v));
+const smooth = (t) => t * t * (3 - 2 * t);
+const easeOut = (p) => 1 - (1 - p) ** 3;
+const lakh = (n) => `₹${+(n / 1e5).toFixed(2)} Lakh`;
+
+// count a figure up once (never down: a rate or a rank never "improves" on screen)
+function count(el, to, fmt, ms = 1200) {
+  if (!el) return;
+  const id = (el._count = (el._count || 0) + 1);
+  if (reduce) { el.textContent = fmt(to); return; }
+  const t0 = performance.now();
+  const step = (t) => {
+    if (id !== el._count) return;
+    const p = Math.min(1, (t - t0) / ms);
+    el.textContent = fmt(to * easeOut(p));
+    if (p < 1) requestAnimationFrame(step);
+  };
+  requestAnimationFrame(step);
+}
+
+// A short timeline that loops while its element is on screen: reset → play, every `period` ms.
+// `lag` offsets the first play so neighbouring cards never pulse together; hover restarts it.
+function loop(root, { reset, play, end }, { period = 6000, lag = 0, threshold = 0.4 } = {}) {
+  if (!root) return;
+  reset();
+  if (reduce) { end(); return; }
+  let timers = [], every, on = false;
+  const at = (ms, fn) => timers.push(setTimeout(fn, ms));
+  const clear = () => { timers.forEach(clearTimeout); timers = []; clearInterval(every); };
+  const run = () => { timers.forEach(clearTimeout); timers = []; reset(); play(at); };
+  const start = (delay) => { clear(); at(delay, () => { run(); every = setInterval(run, period); }); };
+  new IntersectionObserver(([e]) => {
+    if (e.isIntersecting && !on) { on = true; start(lag); }
+    else if (!e.isIntersecting && on) { on = false; clear(); }
+  }, { threshold }).observe(root);
+  root.addEventListener('mouseenter', () => { if (on) start(0); });
+}
+
+const once = (el, fn, threshold = 0.3) => {
+  if (!el) return;
+  new IntersectionObserver(([e], io) => { if (e.isIntersecting) { fn(); io.disconnect(); } }, { threshold }).observe(el);
+};
+
+// ---------- Who it's for: chips rise one by one as the row arrives ----------
+$$('[data-faces] .fchip').forEach((c, i) => c.style.setProperty('--i', i));
+once($('[data-faces]'), () => $('[data-faces]').classList.add('is-in'), 0.25);
+
+// ---------- Benefits: in-card loops ----------
+const lag = (el) => Number(el.style.getPropertyValue('--lag') || 0) * 1300;
+{
+  const card = $('[data-loop="health"]');
+  if (card) {
+    const rows = $$('.ben-src li', card);
+    const fig = $('.gcard .figure', card);
+    loop(card, {
+      reset: () => { rows.forEach((r) => r.classList.remove('is-on')); card.classList.remove('is-done'); fig._count++; fig.textContent = '₹0 crore'; },
+      play: (at) => {
+        rows.forEach((r, i) => at(300 + i * 450, () => r.classList.add('is-on')));
+        at(1650, () => count(fig, 4.2, (n) => `₹${n.toFixed(1)} crore`, 1200));
+        at(2900, () => card.classList.add('is-done'));
+      },
+      end: () => { rows.forEach((r) => r.classList.add('is-on')); fig.textContent = '₹4.2 crore'; card.classList.add('is-done'); },
+    }, { lag: lag(card) });
+  }
+}
+{
+  const card = $('[data-loop="schemes"]');
+  if (card) {
+    const fig = $('.scard__fig', card);
+    loop(card, {
+      reset: () => { card.classList.remove('is-in'); fig._count++; fig.textContent = '₹0 Lakh'; },
+      play: (at) => {
+        at(200, () => card.classList.add('is-in'));
+        at(900, () => count(fig, 2.4, (n) => `₹${n.toFixed(1)} Lakh`, 1100));
+      },
+      end: () => { card.classList.add('is-in'); fig.textContent = '₹2.4 Lakh'; },
+    }, { lag: lag(card) });
+  }
+}
+{
+  const card = $('[data-loop="connect"]');
+  if (card) {
+    const pc = $('.pc', card);
+    const foot = $('.ncard .foot', card);
+    const html = foot.innerHTML;
+    loop(card, {
+      reset: () => { pc.classList.remove('is-live'); foot.innerHTML = html; },
+      play: (at) => {
+        at(200, () => pc.classList.add('is-live'));
+        at(2300, () => $('.pbtn', foot).classList.add('is-press'));
+        at(2480, () => { $('.pbtn', foot).outerHTML = `<span class="pbtn is-sent"><span class="ok"><svg viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"><path d="M3.5 8.5l3 3 6-7"/></svg>Request sent</span></span>`; });
+      },
+      end: () => pc.classList.add('is-live'),
+    }, { lag: lag(card) });
+  }
+}
+
+// ---------- How it works: each card's UI plays when the card is on screen ----------
+{
+  const sheet = $('[data-consent]');
+  if (sheet) {
+    const rows = $$('.csheet__rows li', sheet);
+    const btn = $('.csheet__btn', sheet);
+    loop(sheet, {
+      reset: () => { rows.forEach((r) => r.classList.remove('is-on')); btn.classList.remove('is-press', 'is-done'); },
+      play: (at) => {
+        rows.forEach((r, i) => at(500 + i * 450, () => r.classList.add('is-on')));
+        at(2400, () => btn.classList.add('is-press'));
+        at(2600, () => { btn.classList.remove('is-press'); btn.classList.add('is-done'); });
+      },
+      end: () => { rows.forEach((r) => r.classList.add('is-on')); btn.classList.add('is-done'); },
+    }, { period: 7000, threshold: 0.6 });
+  }
+  const list = $('[data-offers]');
+  if (list) {
+    loop(list, {
+      reset: () => list.classList.remove('is-in'),
+      play: (at) => at(250, () => list.classList.add('is-in')),
+      end: () => list.classList.add('is-in'),
+    }, { period: 7000, threshold: 0.6 });
+  }
+}
+
+// ---------- 2047: the number reel follows the scroll ----------
+{
+  const reel = $('[data-reel]');
+  if (reel && !reduce) {
+    reel.classList.add('is-reel');
+    const track = $('[data-reel-track]', reel);
+    const n = $('[data-reel-n]', reel);
+    const labels = $$('[data-reel-labels] p', reel);
+    const next = $('[data-reel-next]', reel);
+    const last = labels.length - 1;
+    let shown = -1, ticking = false;
+    const progress = () => {
+      const total = reel.offsetHeight - innerHeight;
+      return total > 0 ? clamp(-reel.getBoundingClientRect().top / total) : 0;
+    };
+    const update = () => {
+      ticking = false;
+      const f = progress() * last;
+      const seg = Math.min(last - 1, Math.floor(f));
+      const pos = seg + smooth(clamp((f - seg - 0.3) / 0.4)); // each figure holds, then rolls to the next
+      track.style.setProperty('--pos', pos.toFixed(4));
+      const i = Math.round(pos);
+      if (i !== shown) {
+        shown = i;
+        n.textContent = String(i + 1).padStart(2, '0');
+        labels.forEach((l, k) => l.classList.toggle('is-on', k === i));
+        next.hidden = i === last;
+      }
+    };
+    addEventListener('scroll', () => { if (!ticking) { ticking = true; requestAnimationFrame(update); } }, { passive: true });
+    addEventListener('resize', update);
+    update();
+    next.addEventListener('click', () => {
+      const total = reel.offsetHeight - innerHeight;
+      const target = Math.min(last, shown + 1) / last;
+      scrollTo({ top: reel.offsetTop + target * total + 2, behavior: 'smooth' });
+    });
+  }
+}
+
+// ---------- Loans: one offer settles into a row of three ----------
+{
+  const row = $('[data-lrow]');
+  once(row, () => {
+    row.classList.add('is-in');
+    setTimeout(() => {
+      $$('[data-up]', row).forEach((s) => count(s, Number(s.dataset.up), (v) => String(Math.round(v))));
+      count($('.lcard__figs .fig', row), 48e5, (v) => lakh(Math.round(v / 1e5) * 1e5), 1300);
+    }, reduce ? 0 : 500);
+  });
+}
+
+// ---------- Subsidies: a live grid of the search working ----------
+{
+  const ask = $('[data-ask]');
+  if (ask) {
+    const opts = $$('.qopt', ask);
+    const go = $('.qcard__go', ask);
+    let k = 0;
+    loop(ask, {
+      reset: () => { opts.forEach((o) => o.classList.remove('is-on')); go.classList.remove('is-press', 'is-ready'); },
+      play: (at) => {
+        const pick = opts[k++ % opts.length];
+        at(700, () => pick.classList.add('is-on'));
+        at(1100, () => go.classList.add('is-ready'));
+        at(2000, () => go.classList.add('is-press'));
+        at(2180, () => go.classList.remove('is-press'));
+      },
+      end: () => { opts[0].classList.add('is-on'); go.classList.add('is-ready'); },
+    }, { period: 4200, lag: 0 });
+  }
+  const m = $('[data-matches]');
+  if (m) {
+    const num = $('[data-n]', m);
+    loop(m, {
+      reset: () => { m.classList.remove('is-in'); num._count++; num.textContent = '0'; },
+      play: (at) => {
+        at(300, () => m.classList.add('is-in'));
+        at(300, () => count(num, 8, (v) => String(Math.round(v)), 1000));
+      },
+      end: () => { m.classList.add('is-in'); num.textContent = '8'; },
+    }, { period: 5200, lag: 900 });
+  }
+  const swap = $('[data-tile="swap"] .scard');
+  if (swap && !reduce) {
+    const S = [
+      ['photo-lean.jpg', 'MSME Competitive Lean Scheme', '₹2.4 Lakh'],
+      ['photo-zed.jpg', 'ZED Certification Scheme', '₹5 Lakh'],
+    ];
+    let i = 0, every;
+    const flip = () => {
+      swap.classList.add('is-flip');
+      setTimeout(() => {
+        i = (i + 1) % S.length;
+        $('.scard__photo', swap).src = `../loan-application/img/sub/${S[i][0]}`;
+        $('.scard__name', swap).textContent = S[i][1];
+        $('.scard__fig', swap).textContent = S[i][2];
+        swap.classList.remove('is-flip');
+      }, 450);
+    };
+    new IntersectionObserver(([e]) => { clearInterval(every); if (e.isIntersecting) every = setInterval(flip, 3000); }, { threshold: 0.4 }).observe(swap);
+  }
+}
+
+// ---------- Dashboard: the heading nearest the middle of the screen picks the panel's state ----------
+{
+  const dash = $('[data-dash]');
+  if (dash) {
+    const texts = $$('[data-step]', dash);
+    const states = $$('[data-state]', dash);
+    const set = (i) => {
+      texts.forEach((t, k) => t.classList.toggle('is-on', k === i));
+      states.forEach((s, k) => s.classList.toggle('is-on', k === i));
+    };
+    set(0);
+    const io = new IntersectionObserver((entries) => {
+      entries.forEach((e) => { if (e.isIntersecting) set(Number(e.target.dataset.step)); });
+    }, { rootMargin: '-45% 0px -45% 0px' });
+    texts.forEach((t) => io.observe(t));
+    // the revenue figure counts each time its state comes up
+    const glance = $('[data-state="1"]', dash);
+    const fig = $('.gcard .figure', glance);
+    new MutationObserver(() => {
+      if (glance.classList.contains('is-on')) count(fig, 4.2, (v) => `₹${v.toFixed(1)} crore`, 1100);
+    }).observe(glance, { attributes: true, attributeFilter: ['class'] });
+  }
+}
+
+// ---------- Buyers and suppliers: your profile, a line to the best match, the cards deal in ----------
+{
+  const mk = $('[data-market]');
+  if (mk) {
+    once(mk, () => mk.classList.add('is-in'), 0.25);
+    const best = $('.mcard.is-best', mk);
+    loop(best, {
+      reset: () => best.classList.remove('is-sent'),
+      play: (at) => at(2200, () => best.classList.add('is-sent')),
+      end: () => {},
+    }, { period: 5000, lag: 1800 });
+  }
+}
+
+// ---------- Trust: a live consent log, permissions you can revoke, shareholders in colour ----------
+{
+  const log = $('[data-log]');
+  const KIND = {
+    share: ['check-circle', 'is-share'],
+    revoke: ['forbidden-circle', 'is-revoke'],
+    view: ['eye', 'is-view'],
+  };
+  const POOL = [
+    ['share', 'GST returns shared with SIDBI'],
+    ['view', 'ITR viewed by Bank of Baroda'],
+    ['revoke', 'Bank statements access revoked for HDFC Bank'],
+    ['share', 'Bank statements shared with State Bank of India'],
+    ['view', 'GST returns viewed by SIDBI'],
+    ['revoke', 'ITR access expired for Axis Bank'],
+  ];
+  let clock = 10 * 60 + 36, p = 0;
+  const time = () => `${String(Math.floor(clock / 60)).padStart(2, '0')}:${String(clock % 60).padStart(2, '0')}`;
+  const add = ([kind, text], fresh = true) => {
+    clock += 1 + (p % 3);
+    const li = document.createElement('li');
+    if (fresh) li.className = 'is-new';
+    li.innerHTML = `<span class="tlog__ic ${KIND[kind][1]}">${icon(KIND[kind][0], 16)}</span><span class="tlog__t"><b>${text}</b><span>Today, ${time()}</span></span>`;
+    log.prepend(li);
+    while (log.children.length > 5) log.lastElementChild.remove();
+  };
+  if (log) {
+    for (let i = 0; i < 4; i++) add(POOL[p++ % POOL.length], false);
+    let every;
+    if (!reduce) {
+      new IntersectionObserver(([e]) => {
+        clearInterval(every);
+        if (e.isIntersecting) every = setInterval(() => add(POOL[p++ % POOL.length]), 1800);
+      }, { threshold: 0.4 }).observe(log);
+    }
+  }
+  // Revoke is a real control: it changes the status and writes to the log.
+  $$('[data-perms] li').forEach((li) => {
+    const btn = $('[data-revoke]', li);
+    if (!btn) return;
+    const status = $('[data-status]', li);
+    const was = status.textContent;
+    const doc = li.dataset.doc;
+    btn.addEventListener('click', () => {
+      const revoked = li.classList.toggle('is-revoked');
+      status.textContent = revoked ? 'Revoked for all lenders' : was;
+      btn.textContent = revoked ? 'Undo' : 'Revoke';
+      btn.setAttribute('aria-label', revoked ? `Undo revoking ${doc}` : `Revoke ${doc}`);
+      if (log) add(revoked ? ['revoke', `${doc} access revoked for all lenders`] : ['share', `${doc} access restored`]);
+    });
+    btn.setAttribute('aria-label', `Revoke ${doc}`);
+  });
+  const shw = $('[data-shw]');
+  $$('li img', shw).forEach((img, i) => img.style.setProperty('--i', i));
+  once(shw, () => shw.classList.add('is-in'), 0.35);
+}
+
+// ---------- Closing: lender discs orbit the BMR badge; the pill names who has which document ----------
+{
+  const orb = $('[data-orbit]');
+  if (orb) {
+    const discs = $$('.orb__disc', orb);
+    const text = $('[data-orbit-text]', orb);
+    const STATES = [
+      'GST returns shared with SIDBI',
+      'ITR shared with HDFC Bank',
+      'Bank statements shared with Bank of Baroda',
+      'GST returns shared with State Bank of India',
+      'ITR shared with Axis Bank',
+    ];
+    // slots round the hub: the first is the one in focus (front, largest)
+    const SLOTS = [[50, 94, 1.25], [10, 62, 0.9], [22, 12, 0.75], [78, 12, 0.75], [90, 62, 0.9]];
+    let at = 0, every;
+    const lay = () => {
+      discs.forEach((d, i) => {
+        const [x, y, s] = SLOTS[(i - at + discs.length) % discs.length];
+        d.style.setProperty('--x', `${x}%`); d.style.setProperty('--y', `${y}%`); d.style.setProperty('--s', s);
+        d.classList.toggle('is-focus', (i - at + discs.length) % discs.length === 0);
+      });
+    };
+    const step = () => {
+      at = (at + 1) % discs.length;
+      lay();
+      text.classList.add('is-out');
+      setTimeout(() => { text.textContent = STATES[at]; text.classList.remove('is-out'); }, 300);
+    };
+    lay();
+    if (!reduce) new IntersectionObserver(([e]) => { clearInterval(every); if (e.isIntersecting) every = setInterval(step, 2200); }, { threshold: 0.3 }).observe(orb);
+  }
+}
