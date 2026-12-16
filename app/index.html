@@ -1,0 +1,21 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+  <title>OPL · MSME platform prototype</title>
+  <!-- The one link: opens the start hub (js/hubs.js) in the presenter's last view.
+       ?view=desktop or ?view=mobile picks the view; ?hub=<id> opens another hub (e.g. ?hub=discovery). -->
+  <style>html { background: #f0f2f5; }</style>
+  <script type="module">
+    import { HUBS, ready, hubUrl } from '../js/hubs.js';
+    const q = new URLSearchParams(location.search);
+    let saved = null; try { saved = localStorage.getItem('opl-view'); } catch (_) { /* private mode */ }
+    const view = q.get('view') || saved || 'mobile';
+    try { localStorage.setItem('opl-view', view); } catch (_) { /* private mode */ }
+    const h = HUBS.find((x) => x.id === q.get('hub') && ready(x)) || HUBS.find((x) => x.start && ready(x)) || HUBS.find(ready);
+    location.replace(hubUrl(h, new URL('../', import.meta.url), view, location.hash.slice(1)));
+  </script>
+</head>
+<body></body>
+</html>

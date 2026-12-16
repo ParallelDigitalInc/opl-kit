@@ -1,0 +1,144 @@
+/* OPL platform shell: the layer that makes the separate hub pages one prototype.
+   Every hub page loads it after its own app.js:
+     <link rel="stylesheet" href="../../css/shell.css">            (after the hub's CSS)
+     <script type="module" src="../../js/shell.js"></script>       (after app.js)
+   plus the one-line boot script in <head> (see screens/loan-application/index.html), so Present mode is on before the
+   first paint when you arrive from another hub.
+
+   What it adds, without touching a hub's own code:
+   - Hub menu: the presenter panel's title opens a list of the hubs (js/hubs.js).
+   - Platform nav: the mobile footer (Home / Business / Finance / Grow) and the desktop sidebar open the other hubs.
+     A hub that isn't ready, or isn't built for the view on screen, still gets the hub's own "outside this prototype".
+   - Present mode (Shift+F, or the button beside Hide): the panel leaves and comes back as an overlay from the left edge
+     (or Shift+P); the phone scales to the window's height; the desktop canvas fills the window edge to edge.
+     Remembered across hubs. Pair it with the browser's own full screen (⌃⌘F in Chrome on a Mac, F11 elsewhere),
+     which, unlike the page's fullscreen API, stays on when the page changes.
+   - PageDown / PageUp: next and previous step in the panel (what presentation clickers send).
+   - Smooth hub changes: cross-document view transitions (shell.css) and the other hubs prefetched when idle. */
+import { HUBS, ready, hubUrl } from './hubs.js';
+import { icon } from './icons.js';
+import * as ui from './ui.js';
+
+const ROOT = new URL('../', import.meta.url);
+const html = document.documentElement;
+const store = {
+  get: (k) => { try { return localStorage.getItem(k); } catch (_) { return null; } },
+  set: (k, v) => { try { localStorage.setItem(k, v); } catch (_) { /* private mode */ } },
+};
+const typing = (t) => !!t?.closest?.('input, textarea, select, [contenteditable]');
+
+/* ---------- Where we are ---------- */
+const cur = HUBS.find((h) => ready(h) && location.pathname.startsWith(new URL(h.path, ROOT).pathname)) || null;
+const urlView = new URLSearchParams(location.search).get('view') === 'desktop' ? 'desktop' : 'mobile';
+// The view on screen. Pages without a panel (the landing page) carry the presenter's last view through.
+const view = !cur || cur.panel === false ? (store.get('opl-view') || 'mobile') : cur.views.length > 1 ? urlView : cur.views[0];
+if (cur && cur.views.length > 1) store.set('opl-view', view);
+const go = (h, hash) => { location.href = hubUrl(h, ROOT, view, hash); };
+
+/* ---------- Platform nav: other hubs open from the footer and the sidebar ---------- */
+// Capture phase, so it answers before the hub's own handler (which would toast "outside this prototype").
+window.addEventListener('click', (e) => {
+  const el = e.target.closest?.('nav[data-nav="main"] [data-to], .dsk-nav__item[title]');
+  if (!el) return;
+  const h = el.dataset.to ? HUBS.find((x) => x.nav === el.dataset.to) : HUBS.find((x) => x.side === el.title);
+  if (!h || !ready(h) || h === cur || !h.views.includes(view)) return;
+  e.preventDefault(); e.stopImmediatePropagation();
+  go(h);
+}, true);
+
+/* ---------- Presenter panel: hub menu and Present button ---------- */
+const pres = document.querySelector('.pres');
+const head = pres?.querySelector('.pres__head');
+const title = pres?.querySelector('.pres__title');
+if (pres && head && title) {
+  const hubs = HUBS.filter(ready);
+  const row = (h) => `<a class="shell-menu__row" role="menuitem" href="${hubUrl(h, ROOT, view)}"${h === cur ? ' aria-current="page"' : ''}>${icon(h.icon, 16)}<span>${h.label}</span>${h === cur ? icon('check-circle', 16) : ''}</a>`;
+  const label = title.textContent.trim();
+  title.innerHTML = `<button type="button" class="shell-hub" aria-haspopup="menu" aria-expanded="false" aria-controls="shell-menu"><span>${label}</span>${icon('alt-arrow-down', 16)}</button>`;
+  head.insertAdjacentHTML('beforeend', `<div class="shell-menu" id="shell-menu" role="menu" aria-label="Hubs" hidden><p class="shell-menu__label">OPL platform</p>${hubs.map(row).join('')}</div>`);
+  const btn = title.querySelector('.shell-hub'); const menu = head.querySelector('.shell-menu');
+  const openMenu = (on) => { menu.hidden = !on; btn.setAttribute('aria-expanded', String(on)); if (on) menu.querySelector('[aria-current]')?.focus({ preventScroll: true }); };
+  btn.addEventListener('click', () => openMenu(menu.hidden));
+  document.addEventListener('click', (e) => { if (!menu.hidden && !e.target.closest('.shell-menu, .shell-hub')) openMenu(false); });
+  menu.addEventListener('keydown', (e) => {
+    const rows = [...menu.querySelectorAll('.shell-menu__row')]; const i = rows.indexOf(document.activeElement);
+    if (e.key === 'Escape') { e.preventDefault(); openMenu(false); btn.focus(); }
+    if (e.key === 'ArrowDown' || e.key === 'ArrowUp') { e.preventDefault(); rows[(i + (e.key === 'ArrowDown' ? 1 : -1) + rows.length) % rows.length]?.focus(); }
+  });
+
+  const tools = pres.querySelector('.pres__tools');
+  const hide = tools?.querySelector('[data-pres="hide"]');
+  const presentBtn = ui.iconButton({ name: 'maximize-square-minimalistic', label: 'Present (Shift+F)', size: 'sm', attrs: { 'data-shell': 'present' } });
+  if (hide) hide.insertAdjacentHTML('beforebegin', presentBtn); else tools?.insertAdjacentHTML('beforeend', presentBtn);
+}
+
+/* ---------- Present mode ---------- */
+const app = document.getElementById('app');
+const PHONE = { w: 390, h: 844 };
+function fit() {
+  const W = window.innerWidth; const H = window.innerHeight;
+  html.style.setProperty('--present-m', Math.min((H - 32) / PHONE.h, (W - 32) / PHONE.w).toFixed(4));
+  const cw = parseFloat(app && getComputedStyle(app).getPropertyValue('--dsk-w')) || 1440;
+  const zd = W / cw;
+  html.style.setProperty('--present-d', zd.toFixed(4));
+  html.style.setProperty('--present-dh', `${(H / zd).toFixed(2)}px`);
+}
+let hintTimer = 0;
+function hint() {
+  let el = document.querySelector('.shell-hint');
+  if (!el) { document.body.insertAdjacentHTML('beforeend', '<div class="shell-hint" role="status"></div>'); el = document.querySelector('.shell-hint'); }
+  const mac = /Mac|iPhone|iPad/.test(navigator.platform || navigator.userAgent);
+  el.innerHTML = `<span>Present mode</span><span>Steps: left edge or Shift+P</span><span>Leave: Shift+F</span><span>Full screen: ${mac ? '⌃⌘F' : 'F11'}</span>`;
+  el.classList.add('is-on'); clearTimeout(hintTimer); hintTimer = setTimeout(() => el.classList.remove('is-on'), 3200);
+}
+function setPresent(on, { save = true, announce = true } = {}) {
+  html.toggleAttribute('data-present', on);
+  if (save) store.set('opl-present', on ? '1' : '0');
+  pres?.classList.remove('is-peek');
+  const b = pres?.querySelector('[data-shell="present"]');
+  if (b) { b.setAttribute('aria-pressed', String(on)); b.innerHTML = icon(on ? 'minimize-square-minimalistic' : 'maximize-square-minimalistic', 16); const t = on ? 'Leave present mode (Shift+F)' : 'Present (Shift+F)'; b.title = t; b.setAttribute('aria-label', t); }
+  fit();
+  window.dispatchEvent(new Event('resize')); // the desktop canvas refits
+  if (on && announce) hint();
+}
+fit(); window.addEventListener('resize', fit);
+setPresent(store.get('opl-present') === '1', { save: false, announce: false });
+document.addEventListener('click', (e) => { if (e.target.closest('[data-shell="present"]')) setPresent(!html.hasAttribute('data-present')); });
+
+// The panel as an overlay while presenting: it slides in from the left edge, and out once the pointer leaves it.
+if (pres) {
+  document.body.insertAdjacentHTML('beforeend', '<div class="shell-edge" aria-hidden="true"></div>');
+  const peek = (on) => { pres.classList.toggle('is-peek', on); if (!on) head?.querySelector('.shell-menu')?.setAttribute('hidden', ''); };
+  let leave = 0;
+  document.querySelector('.shell-edge').addEventListener('pointerenter', () => { clearTimeout(leave); peek(true); });
+  pres.addEventListener('pointerenter', () => clearTimeout(leave));
+  pres.addEventListener('pointerleave', () => { if (html.hasAttribute('data-present')) leave = setTimeout(() => peek(false), 280); });
+  // Shift+P opens and closes the overlay while presenting (the hub's own Shift+P hides the docked panel otherwise).
+  window.addEventListener('keydown', (e) => {
+    if (!(e.shiftKey && e.key === 'P') || typing(e.target) || !html.hasAttribute('data-present')) return;
+    e.preventDefault(); e.stopImmediatePropagation(); peek(!pres.classList.contains('is-peek'));
+  }, true);
+}
+
+/* ---------- Keys ---------- */
+const steps = () => [...document.querySelectorAll('.pres a[data-jump]')].filter((a) => !a.hidden && !a.closest('[hidden]'));
+window.addEventListener('keydown', (e) => {
+  if (typing(e.target) || e.metaKey || e.ctrlKey || e.altKey) return;
+  if (e.shiftKey && e.key === 'F') { e.preventDefault(); setPresent(!html.hasAttribute('data-present')); return; }
+  if (e.key === 'PageDown' || e.key === 'PageUp') {
+    const list = steps(); if (!list.length) return;
+    const i = list.findIndex((a) => a.getAttribute('aria-current') === 'step');
+    const next = list[e.key === 'PageDown' ? Math.min(list.length - 1, i + 1) : Math.max(0, i - 1)];
+    if (next && next !== list[i]) { e.preventDefault(); next.click(); }
+  }
+});
+
+/* ---------- The other hubs, fetched while idle so changing hub is instant ---------- */
+const idle = window.requestIdleCallback || ((f) => setTimeout(f, 1200));
+idle(() => {
+  HUBS.filter((h) => ready(h) && h !== cur && h.panel !== false).forEach((h) => {
+    ['', 'app.css', 'app.js'].forEach((f) => {
+      const l = document.createElement('link'); l.rel = 'prefetch'; l.href = new URL(h.path + f, ROOT).href; document.head.append(l);
+    });
+  });
+});
