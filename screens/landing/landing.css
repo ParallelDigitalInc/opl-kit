@@ -178,8 +178,10 @@ img[data-cloud]:not(.is-drawn) { opacity: 0; }
 .lp-tag .icon { color: var(--colorScheme-primary); }
 
 /* hero horizon: the country, far away behind the clouds */
-.hs-horizon { position: absolute; left: 0; width: 100%; height: auto; bottom: clamp(320px, 30vw, 440px); opacity: 0.8;
-  -webkit-mask: linear-gradient(to bottom, transparent 0%, black 30%, black 55%, transparent 92%); mask: linear-gradient(to bottom, transparent 0%, black 30%, black 55%, transparent 92%); }
+/* the looping video, kept far away: only its distant band (city, turbines, viaduct), faded into the sky above the
+   cloud bank; the busy foreground (solar fields, warehouses) is cropped out (Shreya, 16 Dec: "looks very busy") */
+.hs-horizon { position: absolute; left: 0; width: 100%; height: auto; aspect-ratio: 1920 / 380; object-fit: cover; object-position: center 51%; bottom: clamp(420px, 38vw, 560px); opacity: 0.6;
+  -webkit-mask: linear-gradient(to bottom, transparent 0%, black 40%, black 70%, transparent 100%); mask: linear-gradient(to bottom, transparent 0%, black 40%, black 70%, transparent 100%); }
 
 /* ---------- Faces of 2047 ---------- */
 .faces { display: grid; grid-template-columns: repeat(6, 1fr); gap: var(--spacing-s16); margin-top: var(--spacing-s48); }
@@ -209,26 +211,9 @@ img[data-cloud]:not(.is-drawn) { opacity: 0; }
 .lp-ben:hover .lp-ben__vis--photo img { transform: scale(1.03); }
 .lp-ben__card { transition: transform 700ms var(--lp-ease-out); }
 .lp-ben:hover .lp-ben__card { transform: translateY(-4px); }
-.lp-ben__card--glance { width: 300px; margin-top: var(--spacing-s24); --pc-z: 0.86; }
-.lp-ben__card--net { --pc-z: 0.66; }
 
 /* rank: faded mono -> colour fill (feathered) -> shine. Never a glow (DESIGN.md §2). */
 @keyframes lp-shine { from { transform: translateX(-60%); } to { transform: translateX(60%); } }
-
-/* schemes: fan cards spread when in view */
-.fan { position: relative; width: 220px; height: 180px; }
-.fan__card {
-  position: absolute; inset: 0; display: flex; flex-direction: column; justify-content: flex-end; gap: var(--spacing-s2);
-  padding: var(--spacing-s16); background: var(--colorScheme-surface); border-radius: var(--radius-lg); box-shadow: var(--stroke-card), var(--elevation-level2);
-  transition: transform 800ms var(--lp-spring);
-}
-.fan__card--back { background: var(--colorScheme-surface); }
-.fan__card--back:first-child { background: var(--colorScheme-tertiaryContainer); }
-.fan__card--top { box-shadow: var(--stroke-card), var(--elevation-level4); }
-.is-in .fan__card:nth-child(1) { transform: rotate(-9deg) translate(-38px, 10px); }
-.is-in .fan__card:nth-child(2) { transform: rotate(7deg) translate(36px, 6px); }
-.lp-ben:hover .fan__card:nth-child(1) { transform: rotate(-12deg) translate(-52px, 12px); }
-.lp-ben:hover .fan__card:nth-child(2) { transform: rotate(10deg) translate(50px, 8px); }
 
 /* buyer: Connect -> Request sent, looping while in view */
 
@@ -257,7 +242,6 @@ img[data-cloud]:not(.is-drawn) { opacity: 0; }
 .is-in .lp-pop-in { opacity: 1; transform: none; }
 
 /* benefits */
-.fan__live { padding: 0; width: 220px; height: auto; inset: auto; top: 0; left: 0; background: none; box-shadow: none; --pc-z: 0.786; }
 
 
 /* dashboard: the real home scrolls to what each line promises */
