@@ -175,7 +175,7 @@ function stream(el) {
   }, 350);
 }
 const pop = $('#mitra-pop');
-$$('[data-mitra]').forEach((b) => b.addEventListener('click', () => {
+if (pop) $$('[data-mitra]').forEach((b) => b.addEventListener('click', () => {
   pop.hidden = false;
   pop.closest('.lp-bmr__stage').classList.add('has-pop');
   pop.style.animation = 'none';
@@ -206,9 +206,9 @@ if (!reduce && layers.length) {
 // ---------- Mobile: sticky CTA (the hero has no buttons of its own), hidden at the closing CTA and the footer ----------
 const dock = $('#dock');
 const close = $('#start');
-let closeShown = false, footShown = false;
+let closeShown = false, footShown = false, bmrShown = false;
 const setDock = () => {
-  const on = !closeShown && !footShown;
+  const on = !closeShown && !footShown && !bmrShown;
   dock.classList.toggle('is-on', on);
   dock.setAttribute('aria-hidden', String(!on));
   $('a', dock).tabIndex = on ? 0 : -1;
@@ -216,3 +216,6 @@ const setDock = () => {
 setDock();
 new IntersectionObserver(([e]) => { closeShown = e.isIntersecting; setDock(); }, { threshold: 0.2 }).observe(close);
 new IntersectionObserver(([e]) => { footShown = e.isIntersecting; setDock(); }).observe($('.lp-foot'));
+// the pinned BMR section carries its own CTA at the bottom of the screen, so the dock steps aside there
+const bms = $('[data-bms]');
+if (bms) new IntersectionObserver(([e]) => { bmrShown = e.isIntersecting && e.intersectionRect.height > innerHeight * 0.6; setDock(); }, { threshold: [0, 0.05, 0.1, 0.2, 0.4, 0.6, 0.8, 1] }).observe(bms);

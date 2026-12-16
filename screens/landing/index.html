@@ -18,6 +18,7 @@
 <link rel="stylesheet" href="sections.css">
 <link rel="stylesheet" href="hero.css">
 <link rel="stylesheet" href="benefits-v1.css">
+<link rel="stylesheet" href="bmr-sec.css">
 <script type="importmap">{ "imports": { "three": "./vendor/three/three.module.min.js" } }</script>
 </head>
 <body class="lp">
@@ -241,50 +242,52 @@
   <div class="pin" id="bv1-pin"><div class="pin__stage"><div class="bx" id="bv1"></div></div></div>
 </section>
 
-<!-- ============ 4 · BMR (OPL Section 3), told as three stacked steps ============
-     Copy is OPL's Section 3, split across the steps.
-     Three cards stack as you scroll (sticky, no scroll-jacking): consent first, then the BMR moment, then offers.
-     Refs: Understory stacked steps, Adapt step panels. The consent sheet is Proposed UI (no consent screen exists yet). -->
-<section class="lp-sec lp-how" id="bmr" aria-labelledby="how-h">
-  <div class="lp-wrap">
-    <div class="lp-head">
-      <h2 class="lp-h2" id="how-h">Know your business health. Unlock better opportunities.</h2>
-      <p class="lp-lead">Turn your GST returns, ITR, bank statements and bureau data into a business health rank that gets you better loan offers, faster approvals, and trust of your industry network.</p>
+<!-- ============ 4 · Know your business health: the one BMR section (Proposed motion, 16 Dec) ============
+     Storyboard v2: Figma playground 7, 988:5401. Copy: OPL content doc, revised structure tab (section 3).
+     Pins for a few screens of scroll: documents stack up → a 3D gauge sweeps to the rank → two swift turns into the BMR
+     badge → a shimmer. Script: bmr-sec.js. Stage labels (document names, status line, sample rank 2) are Proposed. -->
+<section class="bms" id="bmr" aria-labelledby="bms-h" data-bms>
+  <div class="bms__pin">
+    <div class="bms__grid lp-wrap">
+      <div class="bms__copy">
+        <h2 class="lp-h2 bms__title" id="bms-h">Know your business health.</h2>
+        <div class="bms__progress" aria-hidden="true"><i data-on="1"></i><i></i><i></i></div>
+        <div class="bms__beats">
+          <div class="bms__beat" data-on="1">
+            <p class="bms__p">This infrastructure is now pioneering holistic business growth by providing a 360-degree view of business health, enabling enterprises to assess their strengths, identify improvement areas, and make informed decisions for sustainable growth.</p>
+          </div>
+          <div class="bms__beat" inert>
+            <h3 class="bms__q">What is BMR?</h3>
+            <p class="bms__p">Bharat MSME Rank scores your business on a scale of 1 to 10 using GST data, ITRs, financial data, etc, with 1 indicating excellent business health and 10 indicating poor business health.</p>
+          </div>
+          <div class="bms__beat" inert>
+            <p class="bms__p">The Bharat MSME Rank (BMR) turns business health into a clear, trusted measure. This helps MSMEs that have never had a formal credit history become visible and bankable, so lenders and policymakers can back them with confidence.</p>
+            <a class="btn btn--primary lp-btn-xl bms__cta" href="#start"><span>Check your BMR – Ask AI Mitra</span></a>
+          </div>
+        </div>
+      </div>
+
+      <div class="bms__stage" role="img" aria-label="Bharat MSME Rank 2 out of 10: Excellent. Read from GST returns, ITR and bank statements.">
+        <canvas class="bms__canvas"></canvas>
+        <img class="bms__poster" src="img/bmr3d/poster.webp" width="840" height="840" alt="">
+        <p class="bms__num" aria-hidden="true">10</p>
+        <p class="bms__band" aria-hidden="true"><i></i><span>Needs work</span></p>
+        <span class="bms__end bms__end--1" aria-hidden="true">1</span>
+        <span class="bms__end bms__end--10" aria-hidden="true">10</span>
+        <div class="bms__docs" aria-hidden="true">
+          <div class="bms__stack">
+            <div class="bms__doc" data-state="up"><span class="bms__tile"><i data-icon="document-text" data-size="24"></i></span><span class="bms__txt"><b>GST returns</b><small class="is-up">Uploading</small><small class="is-ok">Read</small><small class="is-next">Next</small></span><span class="bms__ok"><i data-icon="check-circle-bold" data-size="24"></i></span><span class="bms__bar"></span></div>
+            <div class="bms__doc" data-state="queued"><span class="bms__tile"><i data-icon="bill-list" data-size="24"></i></span><span class="bms__txt"><b>ITR</b><small class="is-up">Uploading</small><small class="is-ok">Read</small><small class="is-next">Next</small></span><span class="bms__ok"><i data-icon="check-circle-bold" data-size="24"></i></span><span class="bms__bar"></span></div>
+            <div class="bms__doc" data-state="queued"><span class="bms__tile"><i data-icon="card" data-size="24"></i></span><span class="bms__txt"><b>Bank statements</b><small class="is-up">Uploading</small><small class="is-ok">Read</small><small class="is-next">Next</small></span><span class="bms__ok"><i data-icon="check-circle-bold" data-size="24"></i></span><span class="bms__bar"></span></div>
+          </div>
+          <p class="bms__status">Reading your business · 0 of 3</p>
+        </div>
+        <div class="bms__after" data-on="0" aria-hidden="true">
+          <span class="bms__pill"><i data-icon="medal-ribbon-star" data-size="18"></i>Excellent</span>
+          <small>Bharat MSME Rank · 1 is best</small>
+        </div>
+      </div>
     </div>
-    <ol class="how">
-      <li class="how__card how__card--1" data-how>
-        <div class="how__copy">
-          <p class="how__n">01</p>
-          <h3 class="lp-h3l">Your GST returns, ITR, bank statements and bureau data</h3>
-        </div>
-        <div class="how__stage"><div class="pc pc--flow how__ui" data-card="consent" aria-hidden="true" inert></div></div>
-      </li>
-      <li class="how__card how__card--2" data-how>
-        <div class="how__copy">
-          <p class="how__n">02</p>
-          <h3 class="lp-h3l">What is BMR?</h3>
-          <p class="lp-body">Bharat MSME Rank scores your business on a scale of 1 to 10 using verified GST filings, ITRs, and financial data, with 1 indicating excellent business health and 10 indicating poor business health.</p>
-          <div class="lp-actions lp-actions--mitra">
-            <a class="btn btn--primary btn--lg lp-btn-xl" href="#start"><span>Check your BMR</span><i data-icon="arrow-right" data-size="20"></i></a>
-            <button type="button" class="lp-mitra-btn" data-mitra><span class="ai-mitra" aria-hidden="true"><img class="ai-mitra__mark" src="../../assets/img/ai-mitra.svg" width="24" height="24" alt=""></span>Ask AI Mitra</button>
-          </div>
-        </div>
-        <div class="how__stage lp-bmr__stage">
-          <div class="rk" data-rank role="img" aria-label="Bharat MSME Rank 2 out of 10: Excellent. The rank is read from GST returns, ITR and bank statements."></div>
-          <div class="lp-mitra-pop card" id="mitra-pop" hidden>
-            <p class="lp-mitra-pop__head"><img src="../../assets/img/ai-mitra.svg" width="20" height="20" alt="">AI Mitra</p>
-            <p class="mitra-a__text" data-stream="Happy to check your BMR. Share your GST number and I’ll fetch your returns, ITR and bank data with your consent. It takes a few minutes."></p>
-          </div>
-        </div>
-      </li>
-      <li class="how__card how__card--3" data-how>
-        <div class="how__copy">
-          <p class="how__n">03</p>
-          <h3 class="lp-h3l">Better loan offers, faster approvals, and trust of your industry network</h3>
-        </div>
-        <div class="how__stage"><div class="pc pc--flow how__ui" data-card="offers" aria-hidden="true" inert></div></div>
-      </li>
-    </ol>
   </div>
 </section>
 
@@ -544,5 +547,6 @@
 <script type="module" src="landing.js"></script>
 <script type="module" src="sections.js"></script>
 <script type="module" src="benefits-v1.js"></script>
+<script type="module">import { mountBmrSection } from './bmr-sec.js'; document.querySelectorAll('[data-bms]').forEach(mountBmrSection);</script>
 </body>
 </html>

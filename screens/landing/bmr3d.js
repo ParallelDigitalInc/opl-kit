@@ -3,7 +3,7 @@
 // shader (copied verbatim below), camera, pose maths and 6s sway. Added here: it waits for reveal() (the card's sources
 // tick first), turns in from edge-on, then sways; the pointer tilts it a little. three.js loads only when the card is
 // near the screen. Before that, if WebGL fails, and under reduced motion, the viewer's own poster stands in.
-const VERT = `
+export const VERT = `
 centroid varying vec3 vLocal;
 centroid varying vec3 vNormal;
 centroid varying vec3 vEye;
@@ -17,7 +17,7 @@ void main() {
   gl_Position = projectionMatrix * p;
 }
 `;
-const FRAG = `
+export const FRAG = `
 centroid varying vec3 vLocal;
 centroid varying vec3 vNormal;
 centroid varying vec3 vEye;
