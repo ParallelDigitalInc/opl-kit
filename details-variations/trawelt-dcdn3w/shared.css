@@ -1,0 +1,54 @@
+/* MSME47 · shared look for every view: the client's fonts, tokens and content in the reference's arrangement.
+   Arrangement values are the reference's (style.css 4297-4411): 348px slides, background row at 40% and scale .8,
+   a 385px overlay with a top panel, a body behind the active slide and a bottom panel, hairlines inset 30px. */
+@font-face { font-family: "Manrope"; src: url("fonts/manrope-latin.woff2") format("woff2"); font-weight: 200 800; font-display: swap; }
+@font-face { font-family: "Stack Sans Text"; src: url("fonts/stack-sans-text-latin.woff2") format("woff2"); font-weight: 200 700; font-display: swap; }
+*, *::before, *::after { box-sizing: border-box; }
+html, body { margin: 0; background: var(--colorScheme-surface); color: var(--colorScheme-onSurface); font: var(--textTheme-bodyLarge); font-weight: 400; -webkit-font-smoothing: antialiased; }
+h2, h3, p { margin: 0; }
+.space { height: 100vh; }
+.bx { position: relative; padding-block: 160px 400px; overflow-x: clip; }
+.bx__sr { position: absolute; width: 1px; height: 1px; overflow: hidden; clip: rect(0 0 0 0); white-space: nowrap; }
+.bx__outside { position: relative; }
+.bx__wrap { position: relative; transform: scale(.9); opacity: 0; visibility: hidden; }
+
+/* background row: every benefit, dimmed and set back */
+.bx__bg { opacity: .4; overflow: visible !important; }
+.bx__bg .swiper-slide { width: 348px; max-width: 63.85vw; scale: .8; }
+.bx__slide-title { margin-bottom: 10px; font: var(--textTheme-headlineMedium); font-weight: 300; letter-spacing: -.01em; color: var(--colorScheme-onSurface); white-space: nowrap; }
+.bx__media { overflow: hidden; border-radius: var(--radius-lg); background: var(--colorScheme-surfaceContainer); }
+.bx__media img { display: block; width: 100%; aspect-ratio: 280 / 180; object-fit: cover; object-position: center; }
+.is-bmr .bx__media { background: linear-gradient(180deg, var(--colorScheme-primaryContainer), var(--colorScheme-surfaceContainerLow)); }
+.is-bmr .bx__media img { object-fit: contain; padding: 6px; }
+
+/* the frame: the section heading split around the active benefit */
+.bx__overlay { position: absolute; left: 50%; transform: translateX(-50%); top: calc(-1lh - 45px); width: 385px; max-width: 74.1vw; z-index: 1; display: flex; flex-direction: column; }
+.bx__ov-top, .bx__ov-bottom { padding: 15px; border-radius: 15px; overflow: hidden; background: var(--colorScheme-surface); box-shadow: var(--stroke-card), var(--elevation-level3); }
+.bx__ov-top-wrap { position: relative; }
+.bx__ov-top-wrap::after, .bx__ov-bottom::after { content: ""; position: absolute; left: 50%; transform: translateX(-50%); z-index: 2; width: calc(100% - 30px); border-bottom: 1px solid var(--colorScheme-outlineVariant); }
+.bx__ov-top-wrap::after { bottom: -15px; }
+.bx__ov-bottom::after { top: 0; }
+.bx__ov-body { display: block; width: 100%; height: 360px; border-radius: 15px; background: var(--colorScheme-surface); box-shadow: var(--stroke-card), var(--elevation-level3); }
+.bx__ov-bottom { position: relative; display: flex; align-items: center; justify-content: space-between; gap: 15px; }
+.bx__frame-t { font: var(--textTheme-displaySmall); font-weight: 300; letter-spacing: -.02em; color: var(--colorScheme-onSurface); }
+
+/* the active benefit, full strength inside the frame */
+.bx__fg { position: absolute !important; left: 50%; transform: translateX(-50%); top: 0; width: 348px; max-width: 63.85vw; z-index: 3 !important; }
+.bx__fg .swiper-slide { width: 348px; max-width: 63.85vw; }
+.bx__fg .bx__media img { aspect-ratio: 348 / 224; }
+.bx__slide-text { margin-top: 12px; font: var(--textTheme-bodyMedium); font-weight: 400; color: var(--colorScheme-onSurfaceVariant); text-wrap: pretty; }
+
+@media (max-width: 640px) {
+    .bx__frame-t { font: var(--textTheme-headlineLarge); font-weight: 300; }
+  .bx__ov-body { height: 340px; }
+}
+
+/* the opening: the heading reads as one sentence before it parts to make the frame */
+.bx__intro { position: absolute; left: 0; right: 0; z-index: 5; margin: 0 auto; max-width: min(1100px, 92vw); translate: 0 -50%; text-align: center; font: var(--textTheme-displayLarge); font-weight: 300; letter-spacing: -.025em; color: var(--colorScheme-onSurface); pointer-events: none; text-wrap: balance; }
+.bx__intro span { display: inline-block; white-space: nowrap; }
+
+/* the live 3D badge sits over the BMR card's picture; the still image only steps aside once the badge is drawn */
+.bx__b3d { position: absolute; z-index: 4; opacity: 0; pointer-events: none; transition: opacity .15s ease-out; }
+.bx__b3d canvas { display: block; width: 100%; height: 100%; }
+.bx__b3d.is-on { opacity: 1; }
+.bx__wrap:has(.bx__b3d.is-on) .js-fg .swiper-slide-active.is-bmr .bx__media img { opacity: 0; }

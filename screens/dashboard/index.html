@@ -1,0 +1,40 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+  <title>Dashboard · OPL prototype</title>
+  <link rel="stylesheet" href="../../css/tokens.css">
+  <link rel="stylesheet" href="../../css/base.css">
+  <link rel="stylesheet" href="../../css/components.css">
+  <!-- The shell (stage, device, presenter, header, sky, sheets, nav, toast, BMR badge) is shared with Finance Hub, as
+       Discovery Hub does, so the three read as one app. The dashboard's own parts live in app.css. -->
+  <link rel="stylesheet" href="../loan-application/app.css">
+  <link rel="stylesheet" href="app.css">
+  <link rel="stylesheet" href="../../css/shell.css">
+  <!-- OPL shell boot: Present mode, the panel and the view before the first paint; marks hub-to-hub arrivals (js/boot.js) -->
+  <script src="../../js/boot.js"></script>
+  <!-- The hub draws before its first paint (render-blocking modules must sit in <head>), so a switch never shows an empty phone -->
+  <script type="module" src="app.js" blocking="render"></script>
+  <script type="module" src="../../js/shell.js" blocking="render"></script>
+</head>
+<body>
+  <div class="stage">
+    <aside class="pres" aria-label="Presenter panel">
+      <div class="pres__head">
+        <h1 class="pres__title">Dashboard</h1>
+      </div>
+      <nav class="pres__group" aria-label="Home">
+        <p class="pres__label">Home</p>
+        <a class="pres__link" href="#home" data-jump="home">Dashboard</a>
+        <a class="pres__link pres__link--sub" href="#reveal" data-jump="reveal">BMR reveal</a>
+        <a class="pres__link pres__link--sub" href="#tips" data-jump="tips">To maintain your rank</a>
+        <a class="pres__link pres__link--sub" href="#breakdown" data-jump="breakdown">Score breakdown</a>
+        <a class="pres__link pres__link--sub" href="#todos" data-jump="todos">To-dos · all 3</a>
+      </nav>
+      <button type="button" class="pres__reset" data-reset>Reset prototype</button>
+    </aside>
+    <main class="device" id="app" aria-live="polite"></main>
+  </div>
+</body>
+</html>

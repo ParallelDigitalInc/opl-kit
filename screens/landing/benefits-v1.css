@@ -1,0 +1,72 @@
+/* MSME47 landing · benefits section, Option 1 "Scroll steps" (from the Trawelt options, details-variations/trawelt-dcdn3w/01).
+   Shown only when the presenter toggle is on Option 1; the current section stays the default. Values are the reference's
+   own (348px slides, 40% row, 385px frame), so most lines carry lint-ignore. */
+.bv1 { position: relative; } /* lint-ignore */
+.bv1 .pin { height: 400vh; } /* lint-ignore */
+.bv1 .pin__stage { position: sticky; top: 0; height: 100vh; display: grid; grid-template-columns: minmax(0, 1fr); align-content: center; overflow: clip; } /* lint-ignore */
+.bv1 .bx { position: relative; overflow-x: clip; } /* lint-ignore */
+.bv1 .bx__sr { position: absolute; width: 1px; height: 1px; overflow: hidden; clip: rect(0 0 0 0); white-space: nowrap; } /* lint-ignore */
+.bv1 .bx__outside { position: relative; } /* lint-ignore */
+.bv1 .bx__wrap { position: relative; opacity: 0; visibility: hidden; } /* lint-ignore */
+
+/* background row: every benefit, dimmed and set back */
+.bv1 .bx__bg { opacity: .4; overflow: visible !important; } /* lint-ignore */
+.bv1 .bx__bg .swiper-slide { width: 348px; max-width: 63.85vw; scale: .8; } /* lint-ignore */
+.bv1 .bx__slide-title { margin-bottom: 10px; font: var(--textTheme-headlineMedium); font-weight: 300; letter-spacing: -.01em; color: var(--colorScheme-onSurface); white-space: nowrap; } /* lint-ignore */
+.bv1 .bx__media { overflow: hidden; border-radius: var(--radius-lg); background: var(--colorScheme-surfaceContainer); } /* lint-ignore */
+.bv1 .bx__media img { display: block; width: 100%; aspect-ratio: 280 / 180; object-fit: cover; object-position: center; } /* lint-ignore */
+.bv1 .is-bmr .bx__media { background: linear-gradient(180deg, var(--colorScheme-primaryContainer), var(--colorScheme-surfaceContainerLow)); } /* lint-ignore */
+.bv1 .is-bmr .bx__media img { object-fit: contain; padding: 6px; } /* lint-ignore */
+
+/* the frame: the section heading split around the active benefit */
+.bv1 .bx__overlay { position: absolute; left: 50%; transform: translateX(-50%); top: calc(-1lh - 45px); width: 385px; max-width: 74.1vw; z-index: 1; display: flex; flex-direction: column; } /* lint-ignore */
+.bv1 .bx__ov-top, .bv1 .bx__ov-bottom { padding: 15px; border-radius: 15px; overflow: hidden; background: var(--colorScheme-surface); box-shadow: var(--stroke-card), var(--elevation-level3); } /* lint-ignore */
+.bv1 .bx__ov-top-wrap { position: relative; } /* lint-ignore */
+.bv1 .bx__ov-top-wrap::after, .bv1 .bx__ov-bottom::after { content: ""; position: absolute; left: 50%; transform: translateX(-50%); z-index: 2; width: calc(100% - 30px); border-bottom: 1px solid var(--colorScheme-outlineVariant); } /* lint-ignore */
+.bv1 .bx__ov-top-wrap::after { bottom: -15px; } /* lint-ignore */
+.bv1 .bx__ov-bottom::after { top: 0; } /* lint-ignore */
+.bv1 .bx__ov-body { display: block; width: 100%; height: 360px; border-radius: 15px; background: var(--colorScheme-surface); box-shadow: var(--stroke-card), var(--elevation-level3); } /* lint-ignore */
+.bv1 .bx__ov-bottom { position: relative; display: flex; align-items: center; justify-content: space-between; gap: 15px; } /* lint-ignore */
+.bv1 .bx__frame-t { font: var(--textTheme-displaySmall); font-weight: 300; letter-spacing: -.02em; color: var(--colorScheme-onSurface); } /* lint-ignore */
+
+/* the active benefit, full strength inside the frame */
+.bv1 .bx__fg { position: absolute !important; left: 50%; transform: translateX(-50%); top: 0; width: 348px; max-width: 63.85vw; z-index: 3 !important; } /* lint-ignore */
+.bv1 .bx__fg .swiper-slide { width: 348px; max-width: 63.85vw; } /* lint-ignore */
+.bv1 .bx__fg .bx__media img { aspect-ratio: 348 / 224; } /* lint-ignore */
+.bv1 .bx__slide-text { margin-top: 12px; font: var(--textTheme-bodyMedium); font-weight: 400; color: var(--colorScheme-onSurfaceVariant); text-wrap: pretty; } /* lint-ignore */
+
+@media (max-width: 640px) {
+  .bv1 .bx__frame-t { font: var(--textTheme-headlineLarge); font-weight: 300; } /* lint-ignore */
+  .bv1 .bx__ov-body { height: 340px; } /* lint-ignore */
+}
+
+/* the opening: the heading reads as one sentence before it parts to make the frame */
+.bv1 .bx__intro { position: absolute; left: 0; right: 0; z-index: 5; margin: 0 auto; max-width: min(1100px, 92vw); translate: 0 -50%; text-align: center; font: var(--textTheme-displayLarge); font-weight: 300; letter-spacing: -.025em; color: var(--colorScheme-onSurface); pointer-events: none; text-wrap: balance; } /* lint-ignore */
+.bv1 .bx__intro span { display: inline-block; white-space: nowrap; } /* lint-ignore */
+
+/* the live 3D badge sits over the BMR card's picture; the still image only steps aside once the badge is drawn */
+.bv1 .bx__b3d { position: absolute; z-index: 4; opacity: 0; pointer-events: none; transition: opacity .15s ease-out; } /* lint-ignore */
+.bv1 .bx__b3d canvas { display: block; width: 100%; height: 100%; } /* lint-ignore */
+.bv1 .bx__b3d.is-on { opacity: 1; } /* lint-ignore */
+.bv1 .bx__wrap:has(.bx__b3d.is-on) .js-fg .swiper-slide-active.is-bmr .bx__media img { opacity: 0; } /* lint-ignore */
+
+/* ---------- presenter: the Finance Hub panel's look (loan-application/app.css .pres), one group here ---------- */
+.lp-pres { position: fixed; left: var(--spacing-s16); bottom: var(--spacing-s16); z-index: 60; width: 248px; display: flex; flex-direction: column; gap: var(--spacing-s8); padding: var(--spacing-s12) var(--spacing-s12) var(--spacing-s16) var(--spacing-s16); border-radius: var(--radius-card); background: var(--colorScheme-surface); box-shadow: var(--stroke-card), var(--elevation-level3); }
+.lp-pres[hidden] { display: none; }
+.lp-pres__top { display: flex; align-items: center; justify-content: space-between; }
+.lp-pres__title { font: var(--textTheme-headlineSmall); font-weight: 300; color: var(--colorScheme-onSurface); }
+.lp-pres__hide { display: grid; place-items: center; width: 32px; height: 32px; border-radius: var(--radius-full); color: var(--colorScheme-onSurfaceVariant); }
+.lp-pres__hide:hover { background: var(--colorScheme-surfaceContainerLow); color: var(--colorScheme-onSurface); }
+.lp-pres__label { margin-top: var(--spacing-s4); font: var(--textTheme-bodySmall); font-weight: 500; color: var(--colorScheme-onSurfaceVariant); }
+.lp-pres__seg { display: grid; grid-template-columns: 1fr 1fr; gap: var(--spacing-s2); padding: var(--spacing-s2); border-radius: var(--radius-full); background: var(--colorScheme-surfaceContainer); }
+.lp-pres__seg button { height: 32px; border-radius: var(--radius-full); font: var(--textTheme-labelLarge); font-weight: 500; color: var(--colorScheme-onSurfaceVariant); transition: background-color var(--motion-fast) var(--motion-ease), color var(--motion-fast) var(--motion-ease); }
+.lp-pres__seg button:hover { color: var(--colorScheme-onSurface); }
+.lp-pres__seg button[aria-pressed="true"] { background: var(--colorScheme-surface); color: var(--colorScheme-onSurface); box-shadow: var(--elevation-level1); }
+.lp-pres__seg button:focus-visible, .lp-pres__hide:focus-visible, .lp-pres-show:focus-visible { outline: none; box-shadow: var(--focusRing); }
+.lp-pres-show { position: fixed; left: var(--spacing-s16); bottom: var(--spacing-s16); z-index: 60; display: grid; place-items: center; width: 40px; height: 40px; border-radius: var(--radius-full); background: var(--colorScheme-surface); color: var(--colorScheme-onSurfaceVariant); box-shadow: var(--stroke-card), var(--elevation-level2); }
+.lp-pres-show[hidden] { display: none; }
+/* phones: the sticky CTA owns the bottom, so the panel sits at the top under the nav */
+@media (max-width: 720px) {
+  .lp-pres, .lp-pres-show { bottom: auto; top: calc(var(--spacing-s48) + var(--spacing-s32)); left: var(--spacing-s10); }
+  .lp-pres { width: 220px; }
+}

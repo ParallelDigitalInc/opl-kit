@@ -51,12 +51,11 @@ export function loanStack() {
   </div>`;
 }
 
-// Benefits card: the BMR and what it is built from (Proposed 16 Dec: composed from the BMR home's badge and pill;
-// the "built from" rows follow the sources named in the content doc).
+// Benefits card: what the BMR is built from (Proposed 16 Dec; the sources follow the content doc). The badge beside
+// it is the 3D badge (bmr3d.js).
 export function benBmr() {
   const src = [['document-text', 'GST returns'], ['bill', 'ITR'], ['buildings', 'Bank statements']];
   return `<article class="bbr">
-    <div class="bbr__rank"><span class="bbr__badge"><img src="${UI}d_badge.png" alt=""><i class="shine"></i><b>2</b></span><span class="pill">Excellent</span></div>
     <div class="bbr__src"><p class="bbr__k">Your BMR, built from</p><ul>${src.map(([ic, t]) => `<li><span class="bbr__ic">${icon(ic, 16)}</span><span class="bbr__t">${t}</span><i class="bbr__ok"></i></li>`).join('')}</ul></div>
   </article>`;
 }

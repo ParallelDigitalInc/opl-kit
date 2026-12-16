@@ -24,6 +24,7 @@ widget hand-money clipboard-list wallet-money pen-2
 sale gift calendar medal-ribbon
 bill-list chart-2 card money-bag bolt
 shop course-up case-round
+maximize-square-minimalistic minimize-square-minimalistic smartphone history arrow-up like dislike
 monitor cloud lightbulb plug-circle heart-pulse graph-up home-2
 shield-keyhole-minimalistic stars camera routing-2 delivery diploma-verified magic-stick gallery-remove list chat-round-line user user-plus pen inbox lock-keyhole lock-keyhole-unlocked notebook card-search hamburger-menu hourglass-line box-minimalistic radar
 `.trim().split(/\s+/);

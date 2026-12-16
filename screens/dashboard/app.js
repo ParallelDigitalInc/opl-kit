@@ -1,0 +1,283 @@
+// Dashboard · the platform's Home (mobile), 16 Dec.
+// Rebuilt in the kit from the BMR dashboard prototype (dashboard-intro-opl / opl-bmr-intro, 11 Dec, Figma image slices)
+// and its markup version (bmr-home-proto, 4 Dec): Welcome header, the BMR badge with "To maintain your rank", Score
+// breakdown, Business at a glance, To-dos by AI Mitra, Money for your business, Your network.
+// Figures follow the rest of the prototype, so one story holds across hubs: Finance Hub's "Get assistance up to
+// ₹1.27 Crore" and "Get a loan up to ₹50 Lakh" (the image slices said ₹12 crore and ₹12 lakhs), Discovery Hub's
+// businesses, and the prototype's today, 12 Dec 2026. The shell (sky, header, sheets, nav, toast, BMR badge) is Finance
+// Hub's; js/shell.js connects the footer to the other hubs and opens AI Mitra.
+import * as ui from '../../js/ui.js';
+import { icon } from '../../js/icons.js';
+import { init } from '../../js/core.js';
+
+init();
+const app = document.getElementById('app');
+const reduced = matchMedia('(prefers-reduced-motion: reduce)').matches;
+const esc = ui.esc;
+const asset = (p) => new URL(p, import.meta.url).href;
+const FH = (p) => asset(`../loan-application/img/${p}`);
+const DH = (n) => asset(`../discovery-hub/img/p/${String(n).padStart(2, '0')}.jpg`);
+const hub = (h, hash) => `${asset(`../${h}/`)}#${hash}`;
+
+/* ---------------- Data ---------------- */
+const BIZ = 'Ratan Fabrics';
+const TIPS = [['bill-list', 'Keep filing GST on time every month'], ['wallet-money', 'Keep a steady cash flow'], ['calendar', 'Keep paying your EMIs on time']];
+// Prototype today: 12 Dec 2026. Nearest first.
+const TODOS = [
+  { id: 'tax', day: '15', mon: 'Dec', title: 'Pay advance tax', sub: '3rd instalment · interest if late', due: 'Due in 3 days', urgent: true },
+  { id: 'licence', day: '31', mon: 'Dec', title: 'Renew trade licence', sub: 'Renewal costs more after the due date', due: 'In 19 days' },
+  { id: 'gstr1', day: '11', mon: 'Jan', title: 'File GSTR-1', sub: 'Filing late adds a fine for every day', due: 'In 30 days' },
+];
+const GLANCE = [
+  { tone: 'blue', art: 'rupee-coin.png', tag: 'Revenue', figs: [['₹4.2 Crore', '', ['up', '12%']]], sub: 'Last 12 months · from GST returns', insight: 'Your sales usually dip in March. Plan your cash ahead.', cta: 'See monthly sales' },
+  { tone: 'amber', art: 'bank.png', tag: 'Bank summary', figs: [['₹42 Lakh', 'Received'], ['₹39 Lakh', 'Paid']], insight: 'Your biggest payment in November was ₹18 Lakh, to Shah Yarns.', cta: 'See payments' },
+  { tone: 'green', art: 'piggy.png', tag: 'Average balance', figs: [['₹6.1 Lakh', '', ['down', '8%']]], sub: 'Last 6 months · from bank statements', insight: 'Sales are up but cash is down. Buyers may be paying you later.', cta: 'See monthly balance' },
+];
+// Discovery Hub's businesses (screens/discovery-hub, B): the first is its demo profile
+const NET = [
+  { id: 'sundar', name: 'Sundar Textiles Co.', loc: 'Mumbai, Maharashtra', exp: '9 years', sector: 'Silk weaving', logo: 17, covers: [49, 36, 52], more: 4, note: 'Sells silk fabric across Gujarat and Maharashtra.' },
+  { id: 'cottonking', name: 'Cotton King Mills', loc: 'Ahmedabad, Gujarat', exp: '18 years', sector: 'Cotton fabric', logo: 3, covers: [0, 1, 2], more: 6, note: 'Makes cotton fabric in Ahmedabad, 260 km from your unit.' },
+];
+const RECORDS = [['bill-list', 'GST returns', 'Filed on time every month', true], ['buildings', 'Bank statements', 'Steady cash flow', true], ['document-text', 'Income tax returns', 'Filed on time', true], ['round-graph', 'Credit bureau report', 'You use 54% of your cash credit limit', false]];
+
+/* ---------------- State and routing ---------------- */
+const fresh = () => ({ route: 'home', sheet: null, tipsOpen: false, tip: 0, todo: 0, sent: new Set(), asked: new Set(), revealed: false, toast: null });
+let S = fresh();
+let timers = [];
+const later = (fn, ms) => timers.push(setTimeout(fn, ms));
+const clearTimers = () => { timers.forEach(clearTimeout); timers = []; };
+const PRESETS = {
+  home: () => ({}),
+  reveal: () => ({ revealed: false }),
+  tips: () => ({ tipsOpen: true }),
+  breakdown: () => ({ sheet: 'breakdown' }),
+  todos: () => ({ sheet: 'todos' }),
+};
+const currentJump = () => (S.sheet === 'breakdown' ? 'breakdown' : S.sheet === 'todos' ? 'todos' : S.tipsOpen ? 'tips' : 'home');
+
+/* ---------------- Atoms (Finance Hub's shell) ---------------- */
+const status = () => '<div class="status" aria-hidden="true"><span>9:41</span><span class="status__icons"><i></i><i></i><i></i></span></div>';
+const T0 = performance.now();
+const drift = (period, p0) => `animation-delay:-${((p0 * period + (performance.now() - T0) / 1000) % period).toFixed(2)}s`;
+const sky = () => `<div class="skytop" aria-hidden="true"><i class="cloud cloud--r" style="${drift(106, 702 / 850)}"></i><i class="cloud cloud--l" style="${drift(85, 182 / 682)}"></i></div>`;
+const hbtn = (name, label, act = 'soon') => `<button type="button" class="hbtn" data-act="${act}" aria-label="${label}">${icon(name, 18)}</button>`;
+const btn = (label, act, o = {}) => ui.button({ label, size: o.size || 'md', variant: o.variant || 'primary', iconLeft: o.iconLeft, iconRight: o.iconRight, block: o.block, className: o.className, attrs: { 'data-act': act, ...(o.attrs || {}) } });
+const mitra = () => ui.aiMitra().replace('class="ai-mitra"', 'class="ai-mitra" data-act="mitra"');
+const NAV = [['home', 'Home', 'home-angle'], ['business', 'Business', 'shop'], ['finance', 'Finance', 'banknote-2'], ['grow', 'Grow', 'course-up']];
+const nav = () => `<div class="fnav-fade" aria-hidden="true"></div><nav class="fnav glass-nav" data-nav="main" data-at="0" style="--at:0" aria-label="Main"><span class="fnav__blob" aria-hidden="true"></span><div class="fnav__items">${NAV.map(([r, l, i]) => `<button type="button" data-act="nav" data-to="${r}"${r === 'home' ? ' aria-current="page"' : ''}>${icon(r === 'home' ? `${i}-bold` : i, 20)}<span>${l}</span></button>`).join('')}</div></nav>`;
+const bmrBadge = () => `<div class="bmr ${S.revealed || reduced ? '' : 'is-pending'}" role="img" aria-label="BMR 2, excellent"><span class="bmr__badge"><span class="bmr__crop bmr__crop--mono"><img src="${FH('bmr/hex.png')}" alt=""></span><span class="bmr__crop bmr__crop--col"><img src="${FH('bmr/hex.png')}" alt=""></span><span class="bmr__shine"></span><img class="bmr__n" src="${FH('bmr/2.svg')}" alt=""><span class="bmr__w">BMR</span></span><span class="bmr__pill">Excellent</span></div>`;
+
+/* ---------------- Sections ---------------- */
+const tipsCard = () => `<div class="db-tips ${S.tipsOpen ? 'is-open' : ''}">
+    <button type="button" class="db-tips__head" data-act="tips" aria-expanded="${S.tipsOpen}"><span>To maintain your rank</span>${icon('alt-arrow-down', 16)}</button>
+    <ul class="db-tips__list">${(S.tipsOpen ? TIPS : [TIPS[S.tip]]).map(([ic, t], i) => `<li class="${S.tipsOpen ? '' : 'is-rot'}" style="--i:${i}"><span class="db-tips__i">${icon(ic, 16)}</span><span>${t}</span></li>`).join('')}</ul>
+  </div>`;
+const hero = () => `<section class="db-hero">
+    ${bmrBadge()}
+    <h2 class="db-hero__t">Great rank, ${BIZ}!</h2>
+    ${tipsCard()}
+    ${btn('Score breakdown', 'breakdown', { iconRight: 'alt-arrow-right', block: true, className: 'db-hero__cta' })}
+  </section>`;
+const delta = ([dir, v]) => `<span class="db-delta db-delta--${dir}">${icon(dir === 'up' ? 'alt-arrow-up' : 'alt-arrow-down', 12)}${v}</span>`;
+const glanceCard = (g, i) => `<article class="db-glance db-glance--${g.tone}" style="--i:${i}">
+    <div class="db-glance__well">
+      <img class="db-glance__art" src="${asset(`img/${g.art}`)}" alt="">
+      <span class="db-glance__tag">${g.tag}</span>
+      <div class="db-glance__figs">${g.figs.map(([f, l, d]) => `<div><span class="db-glance__fig">${f}${d ? delta(d) : ''}</span>${l ? `<span class="db-glance__sub">${l}</span>` : ''}</div>`).join('')}</div>
+      ${g.sub ? `<span class="db-glance__sub">${g.sub}</span>` : ''}
+    </div>
+    <p class="db-glance__ins">${g.insight}</p>
+    ${btn(g.cta, 'glance', { variant: 'secondary', block: true, attrs: { 'data-id': g.tag } })}
+  </article>`;
+const open = () => TODOS.filter((t) => !S.sent.has(t.id));
+const todoCard = (t, pos) => `<div class="db-todo ${t.urgent ? 'is-urgent' : ''}" data-pos="${pos}" ${pos ? 'inert' : ''}>
+    <span class="db-todo__due">${t.due}</span>
+    <div class="db-todo__top"><span class="db-todo__date"><b>${t.day}</b><small>${t.mon}</small></span><span class="db-todo__t"><b>${t.title}</b><small>${t.sub}</small></span></div>
+    <div class="db-todo__acts">${btn('Send to CA', 'send-ca', { iconRight: 'alt-arrow-right', attrs: { 'data-id': t.id }, className: 'grow' })}${btn('Later', 'todo-later', { variant: 'secondary' })}</div>
+  </div>`;
+const todos = () => {
+  const list = open(); const r = list.length ? S.todo % list.length : 0; const deck = [...list.slice(r), ...list.slice(0, r)];
+  return `<section class="db-sec db-todos">
+    <p class="db-ai">To-dos by AI Mitra</p>
+    <h2 class="db-lead">${list.length ? `${list.length === 1 ? '1 deadline is' : `${list.length} deadlines are`} coming up. Missing them adds a fine or interest.` : 'You’re all caught up. Your CA has your deadlines.'}</h2>
+    ${list.length ? `<div class="db-deck" data-n="${Math.min(3, deck.length)}">${deck.map((t, i) => todoCard(t, Math.min(i, 2))).join('')}</div>` : ''}
+    <button type="button" class="db-viewall" data-act="todos">View all (${TODOS.length})</button>
+  </section>`;
+};
+const logoStack = (srcs, more) => `<div class="db-logos"><span>${srcs.map((s) => `<img src="${s}" alt="">`).join('')}</span><em>+ ${more}</em></div>`;
+const money = () => `<section class="db-money">
+    <div class="db-money__art" aria-hidden="true"><img src="${asset('img/building.png')}" alt=""></div>
+    <h2 class="db-money__t">Money for your business</h2>
+    <div class="db-rail">
+      <article class="db-fin">
+        <span class="db-kind">${icon('hand-stars', 16)}Subsidies</span>
+        <div class="db-fin__amt"><small>Get assistance</small><b>Up to ₹1.27 Crore</b></div>
+        ${logoStack([FH('sub/logo-gujarat.png'), FH('sub/logo-msme.png')], 7)}
+        <p class="db-fin__proof">800+ businesses found subsidies through OPL</p>
+        ${btn('See all subsidies', 'to-finance', { iconRight: 'alt-arrow-right', block: true, attrs: { 'data-id': 'subsidies' } })}
+      </article>
+      <article class="db-fin">
+        <span class="db-kind">${icon('banknote', 16)}Loans</span>
+        <div class="db-fin__amt"><small>Borrow up to</small><b>Up to ₹50 Lakh</b></div>
+        ${logoStack([FH('sidbi.png'), FH('hdfc.svg'), FH('bob.png'), FH('sbi.png')], 1)}
+        <p class="db-fin__proof">1,200+ businesses applied for loans through OPL</p>
+        ${btn('See all offers', 'to-finance', { iconRight: 'alt-arrow-right', block: true, attrs: { 'data-id': 'offers' } })}
+      </article>
+    </div>
+  </section>`;
+const netCard = (b) => `<article class="db-net" role="link" tabindex="0" data-act="open-biz" data-id="${b.id}" aria-label="${esc(b.name)}, ${esc(b.loc)}">
+    <div class="db-net__id"><img src="${DH(b.logo)}" alt=""><span><b>${esc(b.name)}</b><small>${esc(b.loc)}</small></span></div>
+    <div class="db-net__figs"><span><small>Experience</small><b>${b.exp}</b></span><span><small>Industry</small><b>${b.sector}</b></span></div>
+    <div class="db-net__ph">${b.covers.map((c) => `<img src="${DH(c)}" alt="">`).join('')}<span>+${b.more}</span></div>
+    <p class="db-net__note">${b.note}</p>
+    <div class="db-net__acts">${S.asked.has(b.id) ? btn('Request sent', 'noop', { variant: 'secondary', iconLeft: 'check-circle', className: 'grow' }) : btn('Connect', 'connect', { iconLeft: 'user-plus', attrs: { 'data-id': b.id }, className: 'grow' })}<button type="button" class="db-net__msg" data-act="open-biz" data-id="${b.id}" aria-label="Message ${esc(b.name)}">${icon('chat-round-line', 18)}</button></div>
+  </article>`;
+const network = () => `<section class="db-sec">
+    <p class="db-kicker">Your network</p>
+    <h2 class="db-lead">1,240 textile businesses in Gujarat are on OPL</h2>
+    <div class="db-peers"><span>${[17, 3, 21, 11].map((n) => `<img src="${DH(n)}" alt="">`).join('')}</span><p>14 could be buyers or suppliers for you</p></div>
+  </section>
+  <div class="db-rail db-rail--net">${NET.map(netCard).join('')}</div>`;
+
+const SCREENS = {
+  home: () => `<section class="screen db-home ${S.entered ? '' : 'is-entering'}">
+    ${sky()}${status()}
+    <header class="hdr on-sky"><div class="grow" style="min-width:0"><h1 class="hdr__title">Welcome!</h1></div>${hbtn('bell', 'Notifications')}${hbtn('headphones-round', 'Talk to an expert')}<button type="button" class="hdr__avatar" data-act="soon" aria-label="Your profile"><img src="${FH('home/avatar.jpg')}" alt=""></button></header>
+    <div class="body on-sky">
+      ${hero()}
+      <section class="db-sec"><h2 class="db-h">Business at a glance</h2></section>
+      <div class="db-rail db-rail--glance">${GLANCE.map(glanceCard).join('')}</div>
+      ${todos()}
+      ${money()}
+      ${network()}
+      <div class="spacer-nav"></div>
+    </div>
+    <div class="mitra-wrap">${mitra()}</div>
+    ${nav()}
+  </section>`,
+};
+const SHEETS = {
+  breakdown: () => `<div class="sheet__grab"></div>
+    <div class="sheet__head sheet__head--stack"><h2 class="sheet__title">Score breakdown</h2><p>Your Bharat MSME Rank is 2. The closer to 1, the better.</p></div>
+    <ul class="db-recs">${RECORDS.map(([ic, t, s, ok]) => `<li class="${ok ? '' : 'is-warn'}"><span class="db-recs__i">${icon(ic, 20)}</span><span class="grow"><b>${t}</b><small>${s}</small></span>${icon(ok ? 'check-circle' : 'danger-circle', 20)}</li>`).join('')}</ul>
+    <p class="db-src">From your GST returns, bank statements, income tax returns and credit bureau report. Updated every month.</p>
+    <button type="button" class="db-ask" data-act="mitra" data-ask="How can I improve my BMR?"><img src="${asset('../../assets/img/ai-mitra.svg')}" alt="">How can I improve my BMR?${icon('alt-arrow-right', 16)}</button>`,
+  todos: () => `<div class="sheet__grab"></div>
+    <div class="sheet__head sheet__head--stack"><h2 class="sheet__title">To-dos by AI Mitra</h2><p>Your tax and licence deadlines, nearest first.</p></div>
+    <ul class="db-tlist">${TODOS.map((t) => `<li><span class="db-todo__date"><b>${t.day}</b><small>${t.mon}</small></span><span class="grow"><b>${t.title}</b><small>${S.sent.has(t.id) ? 'Sent to your CA' : t.due}</small></span>${S.sent.has(t.id) ? icon('check-circle', 20) : btn('Send to CA', 'send-ca', { size: 'sm', variant: 'secondary', attrs: { 'data-id': t.id } })}</li>`).join('')}</ul>`,
+};
+
+/* ---------------- Render ---------------- */
+let prevSheet = null;
+function render(resetTimers = true) {
+  if (resetTimers) clearTimers();
+  const body = app.querySelector('.body'); const scroll = !resetTimers && body ? body.scrollTop : 0;
+  const rails = [...app.querySelectorAll('.db-rail')].map((r) => r.scrollLeft);
+  let html = SCREENS[S.route]();
+  if (!resetTimers) html = html.replace('class="screen', 'class="screen is-still');
+  const sh = S.sheet ? `<div class="sheet-scrim ${prevSheet === S.sheet ? 'is-still' : ''}" data-act="scrim"><div class="sheet db-sheet" role="dialog" aria-modal="true">${SHEETS[S.sheet]()}</div></div>` : '';
+  app.innerHTML = html + sh;
+  const scr = app.querySelector('.screen'); const nv = scr.querySelector('.fnav'); scr.after(...[scr.querySelector('.fnav-fade'), nv].filter(Boolean));
+  if (scroll) app.querySelector('.body').scrollTop = scroll;
+  app.querySelectorAll('.db-rail').forEach((r, i) => { if (rails[i]) r.scrollLeft = rails[i]; });
+  prevSheet = S.sheet;
+  renderToast();
+  const cur = currentJump(); if (location.hash.slice(1) !== cur && location.hash.slice(1) !== 'reveal') history.replaceState(null, '', `${location.search}#${cur}`);
+  document.querySelectorAll('[data-jump]').forEach((a) => { if (a.dataset.jump === cur) a.setAttribute('aria-current', 'step'); else a.removeAttribute('aria-current'); });
+  document.querySelector('.pres')?.sync?.();
+  after(resetTimers);
+}
+function renderToast() {
+  app.querySelector('.toast-app')?.remove(); const t = S.toast; if (!t) return;
+  app.insertAdjacentHTML('beforeend', `<div class="toast-app is-still" role="status"><span class="itile">${icon('check-circle', 16)}</span><span>${esc(t)}</span></div>`);
+  clearTimeout(renderToast.t); renderToast.t = setTimeout(() => { const el = app.querySelector('.toast-app'); if (!el) return; el.classList.add('is-leaving'); setTimeout(() => { if (S.toast === t) { S.toast = null; el.remove(); } }, 240); }, 2400);
+}
+const toast = (t) => { S.toast = t; renderToast(); };
+function after(freshRender) {
+  // first view: the badge fills in once it's on screen (the kit's reveal), then stays filled
+  const b = app.querySelector('.bmr.is-pending');
+  if (b) { const io = new IntersectionObserver(([e]) => { if (!e.isIntersecting) return; io.disconnect(); S.revealed = true; b.classList.replace('is-pending', 'is-reveal'); }, { threshold: 0.6 }); io.observe(b); }
+  if (freshRender && !S.entered) later(() => { S.entered = true; app.querySelector('.db-home')?.classList.remove('is-entering'); }, 1600);
+  // the sky fades as the page scrolls, as in the other hubs
+  const sk = app.querySelector('.skytop'); const body = app.querySelector('.body');
+  if (sk && body) { const set = () => sk.style.setProperty('--fade', Math.max(0, 1 - body.scrollTop / 200).toFixed(3)); set(); body.addEventListener('scroll', set, { passive: true }); }
+  // "To maintain your rank" walks through its tips while closed
+  if (!S.tipsOpen && !reduced) { const tick = () => { if (S.tipsOpen || S.sheet) return later(tick, 3200); S.tip = (S.tip + 1) % TIPS.length; const ul = app.querySelector('.db-tips__list'); if (ul) { const [ic, t] = TIPS[S.tip]; ul.innerHTML = `<li class="is-rot"><span class="db-tips__i">${icon(ic, 16)}</span><span>${t}</span></li>`; } later(tick, 3200); }; later(tick, 3200); }
+  app.querySelectorAll('.db-rail').forEach(dragScroll);
+}
+function dragScroll(el) {
+  if (el.dataset.drag) return; el.dataset.drag = '1';
+  let down = false; let sx = 0; let sl = 0; let moved = false;
+  el.addEventListener('pointerdown', (e) => { if (e.pointerType !== 'mouse') return; down = true; moved = false; sx = e.clientX; sl = el.scrollLeft; el.style.scrollSnapType = 'none'; });
+  window.addEventListener('pointermove', (e) => { if (!down) return; const dx = e.clientX - sx; if (Math.abs(dx) > 4) moved = true; el.scrollLeft = sl - dx; });
+  window.addEventListener('pointerup', () => { if (!down) return; down = false; el.style.scrollSnapType = ''; if (moved) el.addEventListener('click', (e) => { e.stopPropagation(); e.preventDefault(); }, { capture: true, once: true }); });
+}
+function openSheet(name) { S.sheet = name; render(false); }
+function closeSheet(then) { const sc = app.querySelector('.sheet-scrim'); const finish = () => { S.sheet = null; render(false); then?.(); }; if (!sc || reduced) { finish(); return; } sc.classList.add('is-closing'); setTimeout(finish, 220); }
+function busy(el, ms, then) { if (!el) { then(); return; } el.classList.add('is-busy'); el.setAttribute('aria-busy', 'true'); el.disabled = true; setTimeout(then, reduced ? 0 : ms); }
+
+/* ---------------- Actions ---------------- */
+const ACTS = {
+  noop: () => {},
+  soon: () => toast('Coming in the next version'),
+  // the footer: Finance and Grow open their hubs (js/shell.js); Home is here; Business waits for the Intelligence Hub
+  nav: (el) => { if (el.dataset.to === 'home') app.querySelector('.body')?.scrollTo({ top: 0, behavior: reduced ? 'auto' : 'smooth' }); else toast('The Intelligence Hub is coming next'); },
+  scrim: (el, e) => { if (e.target === el) closeSheet(); },
+  tips: () => { S.tipsOpen = !S.tipsOpen; render(false); },
+  breakdown: () => openSheet('breakdown'),
+  todos: () => openSheet('todos'),
+  glance: () => toast('Your business numbers open in the Intelligence Hub, coming next'),
+  'send-ca': (el) => busy(el, 700, () => { const id = el.dataset.id; S.sent.add(id); const t = TODOS.find((x) => x.id === id); S.todo = 0; S.toast = `${t.title} sent to your CA`; render(false); }),
+  'todo-later': () => { const deck = app.querySelector('.db-deck'); const go = () => { S.todo += 1; render(false); }; if (!deck || reduced) return go(); deck.classList.add('is-shuffling'); setTimeout(go, 260); },
+  // Into the other hubs, inside the same link
+  'to-finance': (el) => { location.href = hub('loan-application', el.dataset.id); },
+  'open-biz': (el) => { location.href = hub('discovery-hub', el.dataset.id === 'sundar' ? 'profile' : 'home'); },
+  connect: (el) => busy(el, 600, () => { S.asked.add(el.dataset.id); S.toast = `Request sent to ${NET.find((b) => b.id === el.dataset.id).name}`; render(false); }),
+};
+app.addEventListener('click', (e) => {
+  const el = e.target.closest('[data-act]'); if (!el || !app.contains(el)) return;
+  const fn = ACTS[el.dataset.act]; if (!fn) return; e.preventDefault(); e.stopPropagation(); fn(el, e);
+});
+app.addEventListener('keydown', (e) => { if ((e.key === 'Enter' || e.key === ' ') && e.target.matches('[role="link"][data-act]')) { e.preventDefault(); e.target.click(); } if (e.key === 'Escape' && S.sheet) closeSheet(); });
+
+function fromHash() {
+  const h = location.hash.slice(1) || 'home'; const p = PRESETS[h] || PRESETS.home;
+  const keep = { sent: S.sent, asked: S.asked, entered: S.entered, revealed: S.revealed };
+  S = { ...fresh(), ...keep, ...p() };
+  if (h === 'reveal') { S.revealed = false; app.querySelector('.body')?.scrollTo({ top: 0 }); }
+  render();
+}
+window.addEventListener('hashchange', fromHash);
+document.addEventListener('click', (e) => { const a = e.target.closest('a[data-jump]'); if (!a || location.hash.slice(1) !== a.dataset.jump) return; e.preventDefault(); fromHash(); });
+document.querySelector('[data-reset]')?.addEventListener('click', () => { location.hash = '#home'; location.reload(); });
+
+/* Presenter panel: the Finance Hub pattern (sections open one at a time, the current step's opens itself; Shift+P hides it). */
+(function presPanel() {
+  const pres = document.querySelector('.pres'); const stage = document.querySelector('.stage'); if (!pres || !stage) return;
+  const KEY = 'opl-pres-hidden';
+  const head = pres.querySelector('.pres__head'); const title = head.querySelector('.pres__title');
+  const top = document.createElement('div'); top.className = 'pres__top'; title.replaceWith(top); top.append(title);
+  const tools = document.createElement('div'); tools.className = 'pres__tools'; top.append(tools);
+  const reset = pres.querySelector('[data-reset]');
+  if (reset) { reset.className = 'iconbtn iconbtn--ghost iconbtn--sm'; reset.innerHTML = icon('refresh', 16); reset.setAttribute('aria-label', 'Reset prototype'); reset.title = 'Reset prototype'; tools.append(reset); }
+  tools.insertAdjacentHTML('beforeend', ui.iconButton({ name: 'sidebar-minimalistic', label: 'Hide steps (Shift+P)', size: 'sm', attrs: { 'data-pres': 'hide' } }));
+  const steps = document.createElement('div'); steps.className = 'pres__steps';
+  [...pres.children].forEach((n) => { if (n !== head) steps.append(n); }); pres.append(steps);
+  steps.querySelectorAll(':scope > .pres__group').forEach((g, k) => {
+    const label = g.querySelector(':scope > .pres__label'); const rows = [...g.children].filter((n) => n !== label);
+    const n = g.querySelectorAll('[data-jump]').length; const id = `pres-sec-${k}`;
+    const body = document.createElement('div'); body.className = 'pres__items'; body.id = id; rows.forEach((r) => body.append(r));
+    const b = document.createElement('button'); b.type = 'button'; b.className = 'pres__sec'; b.setAttribute('aria-expanded', 'true'); b.setAttribute('aria-controls', id);
+    b.innerHTML = `<span>${label?.textContent || ''}</span>${n ? `<span class="pres__count">${n}</span>` : ''}${icon('alt-arrow-down', 16)}`; label?.remove(); g.append(b, body);
+  });
+  steps.addEventListener('click', (e) => { const b = e.target.closest('.pres__sec'); if (!b) return; b.setAttribute('aria-expanded', String(b.getAttribute('aria-expanded') !== 'true')); });
+  pres.sync = () => { steps.querySelector('[aria-current="step"]')?.scrollIntoView({ block: 'nearest' }); };
+  stage.insertAdjacentHTML('afterbegin', `<button type="button" class="pres-show" data-pres="show" aria-label="Show steps (Shift+P)" title="Show steps (Shift+P)">${icon('sidebar-minimalistic', 20)}</button>`);
+  const set = (hide, save = true) => { document.documentElement.toggleAttribute('data-pres-hidden', hide); if (save) { try { localStorage.setItem(KEY, hide ? '1' : '0'); } catch (_) { /* private mode */ } } };
+  let saved = false; try { saved = localStorage.getItem(KEY) === '1'; } catch (_) { /* private mode */ }
+  set(saved, false);
+  document.addEventListener('click', (e) => { const b = e.target.closest('[data-pres]'); if (b) set(b.dataset.pres === 'hide'); });
+  document.addEventListener('keydown', (e) => { if (e.shiftKey && e.key === 'P' && !e.target.closest?.('input, textarea, [contenteditable]')) set(!document.documentElement.hasAttribute('data-pres-hidden')); });
+})();
+
+fromHash();

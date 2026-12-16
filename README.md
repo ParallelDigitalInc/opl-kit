@@ -20,6 +20,9 @@ The shared kit for OPL's hand-off prototypes. It is built from the Revised DS (F
 | `assets/fonts` | Manrope and Stack Sans Text as Latin-subset variable woff2 files (OFL), 60 KB together. |
 | `assets/icons` | Generated. One SVG per icon, for developers. |
 | `tools/` | `build-tokens.mjs`, `build-icons.mjs`, `lint.mjs`. |
+| `js/hubs.js` | The platform: every hub, its folder, its views and which nav opens it. Add a hub here when it's ready. |
+| `js/shell.js`, `css/shell.css` | The platform shell each hub page loads: hub menu in the presenter panel, footer and sidebar nav across hubs, Present mode (Shift+F), PageDown / PageUp through steps, hub-to-hub transitions and prefetch. |
+| `app/` | The one link for OPL: opens the start hub in the presenter's last view. `?view=desktop`, `?hub=discovery`. |
 
 ## Commands
 

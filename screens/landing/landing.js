@@ -31,10 +31,24 @@ document.querySelectorAll("[data-rank]").forEach(mountRank);
 
 // ---------- Hero headline: word-by-word rise ----------
 $$('[data-words]').forEach((h) => {
-  const words = h.textContent.trim().split(/\s+/);
-  h.setAttribute('aria-label', h.textContent.trim());
-  h.innerHTML = words.map((w, i) => `<span class="w" aria-hidden="true"><span style="--i:${i}">${w}</span></span>`).join(' ');
+  // lines (.l) keep their own break; words rise one after another across lines
+  const lines = h.querySelector('.l') ? $$('.l', h) : [h];
+  h.setAttribute('aria-label', h.textContent.trim().replace(/\s+/g, ' '));
+  let i = 0;
+  lines.forEach((line) => {
+    const words = line.textContent.trim().split(/\s+/);
+    line.innerHTML = words.map((w) => `<span class="w" aria-hidden="true"><span style="--i:${i++}">${w}</span></span>`).join(' ');
+  });
 });
+
+// ---------- Hero: the 1440 frame scales down between 1081 and 1439 ----------
+const fitHero = () => document.documentElement.style.setProperty('--hz', Math.min(1, innerWidth / 1440).toFixed(4));
+fitHero(); addEventListener('resize', fitHero, { passive: true });
+
+// ---------- Nav: clear over the hero sky, a soft lift once the page scrolls under it ----------
+const nav = $('#nav');
+const lift = () => nav.classList.toggle('is-scrolled', scrollY > 40);
+lift(); addEventListener('scroll', lift, { passive: true });
 
 // ---------- Nav: text size, menu, shadow on scroll ----------
 $$('.lp-size button').forEach((b) => b.addEventListener('click', () => {
@@ -189,17 +203,16 @@ if (!reduce && layers.length) {
   drift();
 }
 
-// ---------- Mobile: sticky CTA once the hero has scrolled away ----------
+// ---------- Mobile: sticky CTA (the hero has no buttons of its own), hidden at the closing CTA and the footer ----------
 const dock = $('#dock');
-const hero = $('.lp-hero');
 const close = $('#start');
-let heroGone = false, closeShown = false, footShown = false;
+let closeShown = false, footShown = false;
 const setDock = () => {
-  const on = heroGone && !closeShown && !footShown;
+  const on = !closeShown && !footShown;
   dock.classList.toggle('is-on', on);
   dock.setAttribute('aria-hidden', String(!on));
   $('a', dock).tabIndex = on ? 0 : -1;
 };
-new IntersectionObserver(([e]) => { heroGone = !e.isIntersecting; setDock(); }, { threshold: 0.05 }).observe(hero);
+setDock();
 new IntersectionObserver(([e]) => { closeShown = e.isIntersecting; setDock(); }, { threshold: 0.2 }).observe(close);
 new IntersectionObserver(([e]) => { footShown = e.isIntersecting; setDock(); }).observe($('.lp-foot'));

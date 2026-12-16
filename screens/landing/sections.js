@@ -3,6 +3,7 @@
 // restart on hover; the page's one long scroll moment is the dashboard; under reduced motion everything rests on its
 // final, readable state.
 import { icon } from '../../js/icons.js';
+import { mountBadge } from './bmr3d.js';
 
 const reduce = matchMedia('(prefers-reduced-motion: reduce)').matches;
 const $ = (s, r = document) => r.querySelector(s);
@@ -65,13 +66,15 @@ const lag = (el) => Number(el.style.getPropertyValue('--lag') || 0) * 1300;
   const card = $('[data-loop="health"]');
   if (card) {
     const rows = $$('.bbr__src li', card);
+    const badge = mountBadge($('[data-b3d]', card), { tilt: card });
+    const done = () => { card.classList.add('is-done'); badge.reveal(); };
     loop(card, {
       reset: () => { rows.forEach((r) => r.classList.remove('is-on')); card.classList.remove('is-done'); },
       play: (at) => {
         rows.forEach((r, i) => at(400 + i * 500, () => r.classList.add('is-on')));
-        at(2000, () => card.classList.add('is-done'));
+        at(1900, done);
       },
-      end: () => { rows.forEach((r) => r.classList.add('is-on')); card.classList.add('is-done'); },
+      end: () => { rows.forEach((r) => r.classList.add('is-on')); done(); },
     }, { lag: lag(card) / 3, once: true });
   }
 }
