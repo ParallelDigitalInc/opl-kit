@@ -2084,15 +2084,12 @@ const mlCard = (l, wide = false) => { const { t, T, who, nm, mark, tone, sub, du
 };
 // The breakdown, under the loans (Shreya, 16 Dec, asked three times: "make a widget below your loans for breakdown",
 // "Yes, mobile too"). What makes up Total outstanding, loan by loan; the four figures add up to the hero's.
-const mlBreakdown = () => { const L2 = (n) => `₹${+(n / 1e5).toFixed(2)} L`;
-  const parts = PORT.LOANS.map((l) => ({ l, pct: Math.round((l.owed / PORT.owed) * 100), T: TRACK[l.id] }));
+const mlBreakdown = () => { const L2 = (n) => `₹${+(n / 1e5).toFixed(2)} L`; // as the Overview card: the ring, then each loan (Shreya, 16 Dec: "Ring, as Overview card")
   return `<section class="ccard ml-bd" aria-labelledby="ml-bd-t">
-    <div class="ml-bd__head"><h3 id="ml-bd-t">Total outstanding by loan</h3><b>${oweLakh()}</b></div>
-    <div class="ml-bd__bar" role="img" aria-label="${parts.map((x) => `${PORT.name(x.l)} ${L2(x.l.owed)}, ${x.pct}%`).join('; ')}">${parts.map((x) => `<i class="dp-sw--${x.l.id}" style="flex:${Math.max(x.l.owed / 1e3, 1)}"></i>`).join('')}</div>
-    <ul class="ml-bd__list">${parts.map((x) => `<li><span class="ml-bd__k"><i class="dp-sw dp-sw--${x.l.id}"></i>${PORT.name(x.l)} <span>••${x.T.acct}</span></span><span class="ml-bd__v"><b>${L2(x.l.owed)}</b><small>${x.pct}%</small></span></li>`).join('')}</ul>
+    <div class="ml-bd__head"><h3 id="ml-bd-t">Total outstanding by loan</h3></div>
+    <div class="ml-entry__body">${mlRing()}<div class="ml-entry__data"><p class="ml-entry__fig"><small>Total outstanding</small><b>${oweLakh()}</b></p>
+      <ul class="ml-entry__key" aria-label="Outstanding by loan">${PORT.LOANS.map((l) => `<li><i class="dp-sw dp-sw--${l.id}"></i><span class="ml-entry__kn">${PORT.name(l)}</span><b>${L2(l.owed)}</b></li>`).join('')}</ul></div></div>
   </section>`; };
-// The way into My loans from Overview (Shreya, 16 Dec: "a small entry point to this section on the overview page. We currently
-// have a redundant widget there"): one card, the total and the one thing that needs her now. Same figures as My loans.
 // The ring for the preview (Shreya, 16 Dec: "Uhh, round chart? And a proper CTA?"): one segment a loan with a small gap,
 // the loan count inside. Static: the whole card is the way in, so the ring takes no taps of its own.
 const mlRing = () => { const tot = PORT.owed; const gap = 1.6; let run = 0;
@@ -2681,7 +2678,7 @@ if (VIEW === 'desktop') desk = (await import(`./desktop.js${/[?&]h=full/.test(lo
   SUB, subCard, subCardSk, crore, subTotal, matchFor, LIST_DEFAULT, unitPlace, critRow, BEN, DETAIL, COMMON_DOCS, schemeById, schemeLogo, benTile, CRIT, REF_Q, estimate, estDefault, estPlay, LONG_LIST, estCfg, askReveal, subAfter,
   // CMR (14 Dec): one gauge for both views, the sheet's data
   cmrGauge, mountCmrGauge, CMR, CMR_FACTORS,
-  mlCard, mlParts, mlSplit, BUREAU, HIST_M, histDots, TRACK, mlEntry, stmtLine, // My loans: the loan card and the two-part split, shared with desktop (16 Dec)
+  mlCard, mlParts, mlSplit, BUREAU, HIST_M, histDots, TRACK, mlEntry, stmtLine, mlRing, // My loans: the loan card and the two-part split, shared with desktop (16 Dec)
   // My loans (14 Dec): the shared portfolio, the debt donut and its in-place pick
   PORT, BORROW, FREE, donut, debtText, mitraAsk, itile,
   // Debt profile v3 (15 Dec): one story for both views

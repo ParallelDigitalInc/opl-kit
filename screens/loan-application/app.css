@@ -2029,3 +2029,5 @@ img.logo { background: var(--colorScheme-surface); outline: 1px solid var(--colo
 .dp-stmt__link:focus-visible { outline: none; box-shadow: var(--focusRing); }
 .ml-cards + .dp-stmt { padding: 0 var(--spacing-s4); }
 @media (max-width: 374px) { .ml-entry:not(.ml-entry--wide) .ml-entry__body { gap: var(--spacing-s12); } .ml-entry:not(.ml-entry--wide) .ml-ring { width: 76px; height: 76px; } .ml-entry:not(.ml-entry--wide) { padding: var(--spacing-s16); } } /* narrow phones: the ring gives way so loan names stay whole */
+.ml-bd .ml-entry__body { margin-top: calc(-1 * var(--spacing-s4)); }
+@media (max-width: 374px) { .ml-bd .ml-entry__body { gap: var(--spacing-s12); } .ml-bd .ml-ring { width: 76px; height: 76px; } .ml-bd { padding: var(--spacing-s16); } }

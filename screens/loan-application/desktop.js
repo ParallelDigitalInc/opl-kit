@@ -384,12 +384,13 @@ const mineLoans = () => { const P = ctx.PORT; const cards = loanView() === 'card
 // EMIs and Available credit limit only; here, what makes up the total outstanding, loan by loan, adding up to the hero's
 // figure. The repayment trend left the page.
 const mineBreakdown = () => { const P = ctx.PORT; const lak = (n) => `₹${+(n / 1e5).toFixed(2)} L`;
-  const parts = P.LOANS.map((l) => ({ l, pct: Math.round((l.owed / P.owed) * 100), T: ctx.TRACK[l.id] }));
+  // the ring, as on the Overview card (Shreya, 16 Dec: "Ring, as Overview card"); desktop has room for each loan's account and share
   return `<section class="dsk-card dsk-bd" aria-labelledby="dsk-bd-t">
-    <div class="dsk-bd__head"><h2 class="dsk-dp__t" id="dsk-bd-t">Total outstanding by loan</h2><p class="dsk-bd__sum">${loading() ? ctx.sk('96px', 20) : ctx.oweLakh()}</p></div>
-    <div class="dsk-bd__bar" role="img" aria-label="${parts.map((x) => `${ctx.PORT.name(x.l)} ${lak(x.l.owed)}, ${x.pct}%`).join('; ')}">${parts.map((x) => `<i class="dp-sw--${x.l.id}" style="flex:${Math.max(x.l.owed / 1e3, 1)}"></i>`).join('')}</div>
-    <ul class="dsk-bd__list">${parts.map((x) => `<li><span class="dsk-bd__k"><i class="dp-sw dp-sw--${x.l.id}"></i>${ctx.PORT.name(x.l)} <span>••${x.T.acct}</span></span><span class="dsk-bd__v"><b>${lak(x.l.owed)}</b><small>${x.pct}%</small></span></li>`).join('')}</ul>
+    <h2 class="dsk-dp__t" id="dsk-bd-t">Total outstanding by loan</h2>
+    <div class="dsk-bd__body">${ctx.mlRing()}<p class="dsk-bd__sum"><small>Total outstanding</small><b>${loading() ? ctx.sk('96px', 20) : ctx.oweLakh()}</b></p>
+      <ul class="dsk-bd__list">${P.LOANS.map((l) => { const pct = Math.round((l.owed / P.owed) * 100); return `<li><span class="dsk-bd__k"><i class="dp-sw dp-sw--${l.id}"></i>${P.name(l)} <span>••${ctx.TRACK[l.id].acct}</span></span><span class="dsk-bd__v"><b>${lak(l.owed)}</b><small>${pct}%</small></span></li>`; }).join('')}</ul></div>
   </section>`; };
+
 D.mine = () => page('mine', ctx.S.ui === 'error'
   ? `<div class="state dsk-state"><span class="state__icon state__icon--err">${ic('danger-circle', 28)}</span><h2>Couldn’t load your loans</h2><p>Check your connection and try again.</p>${ctx.ui.button({ label: 'Try again', variant: 'secondary', attrs: { 'data-act': 'retry' } })}</div>`
   : `<div class="dsk-mine">

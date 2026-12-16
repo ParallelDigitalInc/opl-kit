@@ -1131,3 +1131,15 @@ html:not([data-view="desktop"]) [data-deskonly] { display: none; }
 .ml-entry--wide .ml-entry__key li { font: var(--textTheme-bodyMedium); font-weight: 400; gap: var(--spacing-s8); }
 .ml-entry--wide .ml-entry__key b { margin-left: var(--spacing-s16); }
 .ml-entry--wide .ml-entry__cta { grid-area: cta; align-self: center; }
+
+/* Total outstanding by loan, as the Overview card: ring | total | loans (16 Dec) */
+.dsk-bd__body { display: flex; align-items: center; gap: var(--spacing-s40); }
+.dsk-bd .ml-ring { width: 112px; height: 112px; }
+.dsk-bd__sum { flex: none; display: flex; flex-direction: column; gap: var(--spacing-s2); margin: 0; }
+.dsk-bd__sum small { font: var(--textTheme-bodySmall); font-weight: 400; color: var(--colorScheme-onSurfaceVariant); }
+.dsk-bd__sum b { font: var(--textTheme-headlineMedium); font-weight: 300; color: var(--colorScheme-onSurface); font-variant-numeric: tabular-nums; }
+.dsk-bd .dsk-bd__list { flex: 1 1 auto; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: var(--spacing-s16) var(--spacing-s40); }
+.dsk-bd .dsk-bd__list li { flex-direction: row; align-items: center; justify-content: space-between; gap: var(--spacing-s12); }
+.dsk-bd .dsk-bd__k { font: var(--textTheme-bodyMedium); font-weight: 400; }
+.dsk-bd .dsk-bd__v { padding-left: 0; }
+.dsk-bd .dsk-bd__v b { font: var(--textTheme-bodyLarge); font-weight: 500; }
