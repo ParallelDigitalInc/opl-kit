@@ -12,8 +12,11 @@
   <link rel="stylesheet" href="../loan-application/app.css">
   <link rel="stylesheet" href="app.css">
   <link rel="stylesheet" href="../../css/shell.css">
-  <!-- OPL shell boot: Present mode and the view are set before the first paint (js/shell.js) -->
-  <script>try{var d=document.documentElement;if(localStorage.getItem('opl-present')==='1')d.setAttribute('data-present','');if(new URLSearchParams(location.search).get('view')==='desktop')d.dataset.view='desktop';}catch(e){}</script>
+  <!-- OPL shell boot: Present mode, the panel and the view before the first paint; marks hub-to-hub arrivals (js/boot.js) -->
+  <script src="../../js/boot.js"></script>
+  <!-- The hub draws before its first paint (render-blocking modules must sit in <head>), so a switch never shows an empty phone -->
+  <script type="module" src="app.js" blocking="render"></script>
+  <script type="module" src="../../js/shell.js" blocking="render"></script>
 </head>
 <body>
   <div class="stage">
@@ -33,7 +36,5 @@
     </aside>
     <main class="device" id="app" aria-live="polite"></main>
   </div>
-  <script type="module" src="app.js"></script>
-  <script type="module" src="../../js/shell.js"></script>
 </body>
 </html>

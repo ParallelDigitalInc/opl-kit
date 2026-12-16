@@ -1,11 +1,26 @@
 /* OPL platform shell (js/shell.js): hub menu, Present mode, hub-to-hub transitions. Load after the hub's own CSS.
    Kit tokens only. */
 
-/* ---------- Hub to hub: the page crossfades and the panel holds still (Chrome; others simply navigate) ---------- */
+/* ---------- Hub to hub: one app changing tabs (Chrome; others simply navigate) ----------
+   The stage, the panel, the phone frame, its status bar and the footer hold still; the active footer tab slides to
+   its new place; only the screen inside the frame crossfades (the hubs' own vt-page, vt-nav). A hub arriving this way
+   skips its entrance (data-hubswitch,
+   set by js/boot.js), so the switch never looks like a page loading. */
 @view-transition { navigation: auto; }
 .pres { view-transition-name: opl-pres; }
-::view-transition-old(root), ::view-transition-new(root) { animation-duration: 240ms; animation-timing-function: var(--motion-ease); }
-@media (prefers-reduced-motion: reduce) { ::view-transition-group(*), ::view-transition-old(*), ::view-transition-new(*) { animation: none; } }
+.device { view-transition-name: opl-device; }
+.device > .fnav .fnav__blob { view-transition-name: opl-navblob; }
+.device > .screen > .status { view-transition-name: opl-status; }
+::view-transition-old(root), ::view-transition-new(root),
+::view-transition-old(opl-pres), ::view-transition-new(opl-pres),
+::view-transition-old(opl-status), ::view-transition-new(opl-status) { animation: none; }
+::view-transition-group(opl-device) { animation-duration: 0s; }
+::view-transition-old(opl-device), ::view-transition-new(opl-device) { animation-duration: 200ms; animation-timing-function: var(--motion-ease); height: 100%; object-fit: cover; object-position: top; }
+::view-transition-group(opl-navblob) { animation-duration: 320ms; animation-timing-function: cubic-bezier(.3,.7,.2,1); }
+::view-transition-old(opl-navblob) { animation: none; opacity: 0; }
+::view-transition-new(opl-navblob) { animation: none; }
+html[data-hubswitch] .screen.is-entering, html[data-hubswitch] .screen.is-entering *, html[data-hubswitch] .fnav.is-arriving, html[data-hubswitch] .fnav.is-arriving ~ .fnav-fade { animation: none !important; }
+@media (prefers-reduced-motion: reduce) { ::view-transition-group(*), ::view-transition-old(*), ::view-transition-new(*) { animation: none !important; } }
 
 /* ---------- Hub menu: the panel's title opens it ---------- */
 .pres__head { position: relative; }

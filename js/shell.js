@@ -149,13 +149,22 @@ window.addEventListener('keydown', (e) => {
   }
 });
 
-/* ---------- The other hubs, fetched while idle so changing hub is instant ---------- */
+/* ---------- The other hubs, ready in the background so changing hub is instant ----------
+   Chrome builds each hub the footer or menu can open (in the view it would open in) while this one is idle, so the
+   switch shows a finished screen at once. Elsewhere the files are fetched ahead. */
 const idle = window.requestIdleCallback || ((f) => setTimeout(f, 1200));
-idle(() => {
+if (!document.prerendering) idle(() => {
   if (document.querySelector('#app [data-act="mitra"]')) mitra(); // ready before the first tap
-  HUBS.filter((h) => h.path && h !== cur && h.panel !== false).forEach((h) => {
-    ['', 'app.css', 'app.js'].forEach((f) => {
-      const l = document.createElement('link'); l.rel = 'prefetch'; l.href = new URL(h.path + f, ROOT).href; document.head.append(l);
-    });
-  });
+  const next = HUBS.filter((h) => h.path && h !== cur && h.panel !== false).map((h) => hubUrl(h, ROOT, view));
+  if (HTMLScriptElement.supports?.('speculationrules')) {
+    const r = document.createElement('script'); r.type = 'speculationrules';
+    r.textContent = JSON.stringify({ prerender: [{ source: 'list', urls: next, eagerness: 'immediate' }] });
+    document.head.append(r);
+  }
+  // and the files themselves, for browsers (or settings) that don't build pages ahead
+  HUBS.filter((h) => h.path && h !== cur && h.panel !== false).forEach((h) => ['', 'app.css', 'app.js'].forEach((f) => {
+    const l = document.createElement('link'); l.rel = 'prefetch'; l.href = new URL(h.path + f, ROOT).href; document.head.append(l);
+  }));
 });
+// A hub readied in the background was built before you arrived: catch it up with what the presenter changed since
+addEventListener('pagereveal', () => { setPresent(store.get('opl-present') === '1', { save: false, announce: false }); });
