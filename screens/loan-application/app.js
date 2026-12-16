@@ -2027,6 +2027,15 @@ const mlCard = (l, wide = false) => { const { t, T, who, nm, mark, tone, sub, du
   return wide ? `<li class="ml-card ml-card--wide"><div class="ml-card__head">${head}${due}</div><div class="ml-card__body"><div class="ml-card__main">${figsDl}${btn}</div>${rowsDl}</div></li>`
     : `<li class="ml-card">${due}<div class="ml-card__head">${head}</div>${figsDl}${rowsDl}${btn}</li>`;
 };
+// The breakdown, under the loans (Shreya, 16 Dec, asked three times: "make a widget below your loans for breakdown",
+// "Yes, mobile too"). What makes up Total outstanding, loan by loan; the four figures add up to the hero's.
+const mlBreakdown = () => { const L2 = (n) => `₹${+(n / 1e5).toFixed(2)} L`;
+  const parts = PORT.LOANS.map((l) => ({ l, pct: Math.round((l.owed / PORT.owed) * 100), T: TRACK[l.id] }));
+  return `<section class="ccard ml-bd" aria-labelledby="ml-bd-t">
+    <div class="ml-bd__head"><h3 id="ml-bd-t">Total outstanding by loan</h3><b>${oweLakh()}</b></div>
+    <div class="ml-bd__bar" role="img" aria-label="${parts.map((x) => `${PORT.name(x.l)} ${L2(x.l.owed)}, ${x.pct}%`).join('; ')}">${parts.map((x) => `<i class="dp-sw--${x.l.id}" style="flex:${Math.max(x.l.owed / 1e3, 1)}"></i>`).join('')}</div>
+    <ul class="ml-bd__list">${parts.map((x) => `<li><span class="ml-bd__k"><i class="dp-sw dp-sw--${x.l.id}"></i>${PORT.name(x.l)} <span>••${x.T.acct}</span></span><span class="ml-bd__v"><b>${L2(x.l.owed)}</b><small>${x.pct}%</small></span></li>`).join('')}</ul>
+  </section>`; };
 const mlCardSk = () => `<li class="ml-card ml-card--sk" aria-hidden="true">${sk('56%', 22)}${sk('100%', 56)}${sk('100%', 84)}${sk('100%', 36)}</li>`;
 SCREENS.mine = () => {
   const P = PORT; const loading = S.ui === 'loading';
@@ -2038,6 +2047,7 @@ SCREENS.mine = () => {
       <div class="section lov-sec" id="mine-loans"><div class="ml-head"><h2 class="section__title">Your loans</h2>${loading ? '' : tag([String(P.LOANS.length)])}</div>
         ${loading ? '' : mlReview()}
         <ul class="ml-cards">${loading ? mlCardSk() + mlCardSk() : P.LOANS.map((l) => mlCard(l)).join('')}</ul>
+        ${loading ? '' : mlBreakdown()}
         <div id="mine-note">${dpBureauNote()}</div></div>`;
   return `
   <section class="screen lov mine ${S.back ? 'is-back' : ''}">

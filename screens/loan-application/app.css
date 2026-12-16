@@ -1922,3 +1922,19 @@ img.logo { background: var(--colorScheme-surface); outline: 1px solid var(--colo
 @keyframes ml-flash { 0%, 100% { background: var(--colorScheme-surfaceContainerLow); } 30% { background: var(--colorScheme-primaryContainer); } }
 @media (prefers-reduced-motion: reduce) { #mine-note.is-flash .note { animation: none; } }
 .ml-card--sk { gap: var(--spacing-s16); padding: var(--spacing-s20); }
+
+/* ---- Total outstanding by loan, mobile: under the loan cards (16 Dec) ---- */
+.ml-bd { display: flex; flex-direction: column; gap: var(--spacing-s16); padding: var(--spacing-s20); }
+.ml-bd__head { display: flex; align-items: baseline; justify-content: space-between; gap: var(--spacing-s12); }
+.ml-bd__head h3 { font: var(--textTheme-titleLarge); font-weight: 300; color: var(--colorScheme-onSurface); }
+.ml-bd__head b { font: var(--textTheme-titleLarge); font-weight: 300; color: var(--colorScheme-onSurface); white-space: nowrap; }
+.ml-bd__bar { display: flex; gap: var(--spacing-s2); height: 8px; }
+.ml-bd__bar i { min-width: 8px; border-radius: var(--radius-full); background: var(--c); }
+.ml-bd__list { list-style: none; margin: 0; padding: 0; display: flex; flex-direction: column; gap: var(--spacing-s12); }
+.ml-bd__list li { display: flex; align-items: baseline; justify-content: space-between; gap: var(--spacing-s12); }
+.ml-bd__k { display: flex; align-items: center; gap: var(--spacing-s8); min-width: 0; font: var(--textTheme-bodyMedium); font-weight: 400; color: var(--colorScheme-onSurfaceVariant); white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+.ml-bd__k > span { color: var(--appColors-onSurfaceSubtle); }
+.ml-bd__k .dp-sw { width: 8px; height: 8px; border-radius: var(--radius-full); }
+.ml-bd__v { flex: none; display: flex; align-items: baseline; gap: var(--spacing-s8); }
+.ml-bd__v b { font: var(--textTheme-bodyMedium); font-weight: 500; color: var(--colorScheme-onSurface); }
+.ml-bd__v small { min-width: 28px; text-align: right; font: var(--textTheme-bodySmall); font-weight: 400; color: var(--appColors-onSurfaceSubtle); }
