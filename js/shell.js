@@ -41,7 +41,7 @@ window.addEventListener('click', (e) => {
   const el = e.target.closest?.('nav[data-nav="main"] [data-to], .dsk-nav__item[title]');
   if (!el) return;
   const h = el.dataset.to ? HUBS.find((x) => x.nav === el.dataset.to) : HUBS.find((x) => x.side === el.title);
-  if (!h || !ready(h) || h === cur || !h.views.includes(view)) return;
+  if (!h || !ready(h) || h === cur || (h.path && !h.views.includes(view))) return; // a hub outside the kit opens as it is
   e.preventDefault(); e.stopImmediatePropagation();
   go(h);
 }, true);
@@ -56,6 +56,11 @@ window.addEventListener('click', (e) => {
   e.preventDefault(); e.stopImmediatePropagation();
   mitra().then((m) => m.open(document.getElementById('app'), { ask: el.dataset.ask }));
 }, true);
+// A card in AI Mitra on another hub opened Finance Hub: finish its tap here (e.g. Apply on that lender)
+try {
+  const then = sessionStorage.getItem('opl-mitra-then');
+  if (then) { sessionStorage.removeItem('opl-mitra-then'); setTimeout(() => document.querySelector(`#app ${then}`)?.click(), 700); }
+} catch (_) { /* private mode */ }
 
 /* ---------- Presenter panel: hub menu and Present button ---------- */
 const pres = document.querySelector('.pres');

@@ -27,7 +27,7 @@
 .mi-sheet.is-full .mi-hd { padding-top: var(--spacing-s4); }
 .mi-hd > b { flex: 1; font: var(--textTheme-titleLarge); font-weight: 300; color: var(--colorScheme-onSurface); }
 .mi-hd .iconbtn { color: var(--colorScheme-onSurfaceVariant); }
-.mi-sheet.is-start .mi-hd__mark, .mi-sheet.is-start .mi-hd > b { visibility: hidden; }
+.mi-sheet.is-start > .mi-hd .mi-hd__mark, .mi-sheet.is-start > .mi-hd > b { visibility: hidden; }
 .mi-hd__mark { display: grid; }
 
 /* the mark and its motion */
@@ -233,6 +233,9 @@
 
 .mi-toast { position: absolute; left: 50%; top: 108px; z-index: 30; padding: var(--spacing-s8) var(--spacing-s16); border-radius: var(--radius-full); background: var(--colorScheme-inverseSurface); color: var(--colorScheme-onInverseSurface); font: var(--textTheme-bodyMedium); font-weight: 500; white-space: nowrap; pointer-events: none; opacity: 0; transform: translate(-50%, -10px); transition: opacity var(--motion-base) var(--motion-ease), transform var(--motion-base) var(--motion-ease); }
 .mi-toast.is-on { opacity: 1; transform: translate(-50%, 0); }
+
+/* put back after a hub re-render: no replayed entrances */
+.mi.is-still *, .mi.is-still *::before { animation: none !important; transition: none !important; }
 
 @media (prefers-reduced-motion: reduce) {
   .mi-sheet, .mi-scrim, .mi-hist { transition: none; }

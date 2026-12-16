@@ -2436,7 +2436,7 @@ function after() {
     let lastScroll = 0; app.querySelector('.body')?.addEventListener('scroll', () => { lastScroll = performance.now(); }, { passive: true });
     const settle = () => {
       if (S.route !== 'citi' || S.citi !== 'verifying' || S.sheet) return;
-      if (performance.now() - lastScroll < 2000) return later(settle, 600);
+      if (performance.now() - lastScroll < 2000 || document.querySelector('.mi.is-open')) return later(settle, 600); // and not while AI Mitra is open
       S.citi = 'sanctioned'; S.toast = null; render(false); later(() => { if (S.route === 'citi' && S.citi === 'sanctioned' && !S.sheet) openSheet('sanctioned'); }, 1500);
     };
     later(settle, 7000);

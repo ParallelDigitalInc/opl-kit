@@ -19,7 +19,9 @@
 export const HUBS = [
   { id: 'landing', label: 'Landing page', icon: 'global', path: 'screens/landing/', views: ['desktop'], panel: false },
   { id: 'onboarding', label: 'Onboarding', icon: 'user-plus-rounded', path: null, views: ['mobile'] },
-  { id: 'home', label: 'Dashboard', icon: 'widget', path: null, views: ['mobile', 'desktop'], nav: 'home', side: 'Dashboard' },
+  // For now (Shreya, 16 Dec): the BMR dashboard prototype, outside the kit. It opens on its intro, then the dashboard.
+  // Swap url for path when the dashboard is built in the kit.
+  { id: 'home', label: 'Dashboard', icon: 'widget', path: null, url: 'https://dashboard-intro-opl.vercel.app/', views: ['mobile', 'desktop'], nav: 'home', side: 'Dashboard' },
   { id: 'intelligence', label: 'Intelligence Hub', icon: 'round-graph', path: null, views: ['mobile'], nav: 'business', side: 'BMR insights' },
   { id: 'finance', label: 'Finance Hub', icon: 'banknote-2', path: 'screens/loan-application/', views: ['mobile', 'desktop'], nav: 'finance', start: true },
   { id: 'discovery', label: 'Discovery Hub', icon: 'course-up', path: 'screens/discovery-hub/', views: ['mobile'], nav: 'grow', side: 'Discovery Hub' },

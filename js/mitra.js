@@ -265,16 +265,25 @@ const STEP = {
   'sub-detail': 'sub:sub-detail', 'sub-detail-est': 'sub:sub-detail', 'sub-detail-other': 'sub:sub-detail', 'sub-detail-ag': 'sub:sub-detail', 'sub-benefit-sheet': 'sub:sub-detail', 'sub-ben-all': 'sub:sub-detail', 'sub-ben-ag': 'sub:sub-detail',
   'sub-est-sheet': 'sub:est', 'sub-est-details': 'sub:est', 'sub-est-ag': 'sub:est', 'sub-estimate': 'sub:sub-estimate', 'sub-estimate-ag': 'sub:sub-estimate',
 };
+const currentStep = () => document.querySelector('.pres [aria-current="step"]')?.dataset.jump || location.hash.slice(1) || 'home';
 function readScreen(app) {
-  const step = document.querySelector('.pres [aria-current="step"]')?.dataset.jump || location.hash.slice(1) || 'home';
-  KS.cur = STEP[step] || null; KS.id = 'citi'; SUBX = {};
+  const step = currentStep();
+  KS.cur = STEP[step] || null; KS.id = 'citi'; SUBX = {}; CMP = ['citi', 'sidbi'];
+  const scr = app.querySelector('.screen'); const text = (scr?.innerText || '').replace(/\s+/g, ' ');
+  // the lender on a loan step's header (Track -> SIDBI -> KFS is SIDBI's)
+  const lender = app.querySelector('.hdr__lender b')?.textContent.trim(); const lid = Object.keys(LND).find((id) => LND[id].name === lender); if (lid) KS.id = lid;
+  if (KS.cur === 'ln:compare') { // the two lenders on the Compare screen, in order
+    const on = Object.keys(LND).map((id) => [id, text.indexOf(LND[id].name)]).filter((x) => x[1] >= 0).sort((a, b) => a[1] - b[1]).map((x) => x[0]);
+    if (on.length >= 2) CMP = on.slice(0, 2);
+  }
   if (KS.cur?.startsWith('sub:')) {
-    const text = (app.querySelector('.screen')?.innerText || '').replace(/\s+/g, ' ');
     const name = app.querySelector('.sdet__name, .hdr__title')?.textContent.trim();
     if (name && !/subsid|estimate|scheme/i.test(name)) SUBX.scheme = name;
     const up = text.match(/up to (₹[\d.,]+ (?:Lakh|Crore))/i); if (up) SUBX.upto = up[1];
-    const est = text.match(/You could get (₹[\d.,]+ (?:Lakh|Crore)) From (\d+) benefits of (.+?) (?:Breakdown|$)/i);
-    if (est) { SUBX.total = est[1]; SUBX.n = est[2]; SUBX.scheme = est[3]; }
+    // Your estimate counts up from ₹0: read where it lands, not what's showing
+    const fig = app.querySelector('[data-est-steps]'); const ctx = app.querySelector('.est__ctx')?.textContent.match(/From (\d+) benefits? of (.+)/i);
+    if (fig) { const end = +fig.dataset.estSteps.split(',').pop(); if (end) SUBX.total = end >= 1e7 ? `₹${+(end / 1e7).toFixed(2)} Crore` : lakh(end); }
+    if (ctx) { SUBX.n = ctx[1]; SUBX.scheme = ctx[2].trim(); }
   }
 }
 
@@ -304,7 +313,7 @@ function build(appEl) {
       <div class="mi-att"><img alt="Photo to send"><button type="button" aria-label="Remove photo" data-mi="att-x">${ic('close', 12)}</button></div>
       <div class="mi-fups"></div>
       <div class="mi-bar">
-        <label class="mi-field"><button type="button" class="mi-tool" data-mi="plus" aria-label="Add a photo">${ic('add', 22)}</button><input class="mi-q" placeholder="Ask anything…" autocomplete="off" enterkeyhint="send" aria-label="Ask AI Mitra"><button type="button" class="mi-stop" data-mi="stop" aria-label="Stop"><i></i></button></label>
+        <div class="mi-field"><button type="button" class="mi-tool" data-mi="plus" aria-label="Add a photo">${ic('add', 22)}</button><input class="mi-q" placeholder="Ask anything…" autocomplete="off" enterkeyhint="send" aria-label="Ask AI Mitra"><button type="button" class="mi-stop" data-mi="stop" aria-label="Stop"><i></i></button></div>
         <button type="button" class="mi-go" data-mi="send" aria-label="Send">${ic('arrow-up', 22)}</button>
       </div>
     </div>
@@ -323,12 +332,21 @@ function build(appEl) {
   </section>`;
   sheet = $('.mi-sheet'); thread = $('.mi-thread'); fups = $('.mi-fups'); q = $('.mi-q'); comp = $('.mi-comp');
   // the hubs re-render #app; keep the sheet in it while it's open (closed, it leaves, so hub code never finds its parts)
-  new MutationObserver(() => { if (!host.isConnected && host.classList.contains('is-open')) app.append(host); }).observe(app, { childList: true });
+  let lastTop = 0; thread.addEventListener('scroll', () => { lastTop = thread.scrollTop; }, { passive: true });
+  new MutationObserver(() => {
+    if (host.isConnected || !host.classList.contains('is-open')) return;
+    if (currentStep() !== host.step) { host.classList.remove('is-open'); app.classList.remove('mi-on'); close(); return; } // you moved on (panel, PageDown): it closes
+    const typing = q.dataset.f === '1';
+    host.classList.add('is-still'); app.append(host); thread.scrollTop = lastTop; if (typing) q.focus({ preventScroll: true });
+    requestAnimationFrame(() => requestAnimationFrame(() => host.classList.remove('is-still')));
+  }).observe(app, { childList: true });
+  q.addEventListener('focus', () => { q.dataset.f = '1'; }); q.addEventListener('blur', () => { if (host.isConnected) q.dataset.f = ''; });
   // the hub never sees the sheet's clicks and keys
   ['click', 'keydown', 'input', 'pointerdown'].forEach((t) => host.addEventListener(t, (e) => e.stopPropagation()));
   host.addEventListener('click', onClick);
   q.addEventListener('input', () => { setGo(); grow(); });
   q.addEventListener('focus', grow);
+  $('.mi-field').addEventListener('pointerdown', (e) => { if (!e.target.closest('button, input')) { e.preventDefault(); q.focus(); } });
   q.addEventListener('keydown', (e) => { if (e.key === 'Enter') send(); });
   host.addEventListener('keydown', (e) => { if (e.key === 'Escape') { e.preventDefault(); if (menuOn) menu(false); else if ($('.mi-hist').classList.contains('is-on')) $('.mi-hist').classList.remove('is-on'); else close(); } });
   ['.mi-fcam', '.mi-fgal'].forEach((s) => $(s).addEventListener('change', (e) => {
@@ -357,11 +375,11 @@ function onClick(e) {
   }
   const st = t.closest('.mi-st'); if (st) { const i = +st.dataset.i; if (st.dataset.k) ask(st.dataset.k, st.dataset.l); else askM(i); return; }
   const fu = t.closest('.mi-fu'); if (fu) return chip(fu.textContent);
-  const hr = t.closest('.mi-hrow'); if (hr) { const r = histGroups()[+hr.dataset.g][1][+hr.dataset.i]; $('.mi-hist').classList.remove('is-on'); startView(); ask(r.key, r.text, r.img, true); return; }
+  const hr = t.closest('.mi-hrow'); if (hr) { const r = histGroups()[+hr.dataset.g][1][+hr.dataset.i]; $('.mi-hist').classList.remove('is-on'); if (r.m) F._m = r.m; startView(); ask(r.key, r.text, r.img, true); return; }
   const fb = t.closest('.mi-afb [data-fb]'); if (fb) return feedback(fb);
   // cards lead into the live flows
   const lcd = t.closest('.mi-lcd'); if (lcd && !dragged(e)) return toFlow('offers', `[data-act="apply-one"][data-id="${lcd.dataset.l}"]`);
-  const scd = t.closest('.mi-scd'); if (scd && !dragged(e)) return toFlow(scd.dataset.s === 'textile' ? 'sub-detail' : 'sub-list');
+  const scd = t.closest('.mi-scd'); if (scd && !dragged(e)) return scd.dataset.s === 'textile' ? toFlow('sub-detail') : toFlow('home', `[data-act="sub-scheme"][data-id="${scd.dataset.s}"]`);
   const go = t.closest('[data-mi-go]'); if (go) return toFlow(go.dataset.miGo === 'estimate' ? 'sub-est-sheet' : 'compare');
 }
 let downX = 0; addEventListener('pointerdown', (e) => { downX = e.clientX; }, true);
@@ -370,7 +388,7 @@ const dragged = (e) => Math.abs(e.clientX - downX) > 8;
 // Into a Finance Hub flow: here, by its route; from another hub, by opening Finance Hub there.
 function toFlow(route, thenClick) {
   close();
-  if (!location.pathname.includes('/screens/loan-application/')) { location.href = `${FH}#${route}`; return; }
+  if (!location.pathname.includes('/screens/loan-application/')) { try { if (thenClick) sessionStorage.setItem('opl-mitra-then', thenClick); } catch (_) { /* private mode */ } location.href = `${FH}#${route}`; return; }
   if (location.hash.slice(1) === route) window.dispatchEvent(new HashChangeEvent('hashchange')); else location.hash = route;
   if (thenClick) setTimeout(() => app.querySelector(thenClick)?.click(), 450);
 }
@@ -380,7 +398,7 @@ function feedback(b) {
   const row = b.parentElement; const k = b.dataset.fb;
   if (k === 'copy') {
     const a = row.parentElement.querySelector('.mi-atxt'); navigator.clipboard?.writeText(a ? a.innerText.trim() : '').catch(() => {});
-    b.innerHTML = ic('check-read', 18); b.classList.add('is-on'); toast('Copied'); setTimeout(() => { b.innerHTML = ic('copy', 18); b.classList.remove('is-on'); }, 1600); return;
+    b.innerHTML = ic('check-circle', 18); b.classList.add('is-on'); toast('Copied'); setTimeout(() => { b.innerHTML = ic('copy', 18); b.classList.remove('is-on'); }, 1600); return;
   }
   const on = b.getAttribute('aria-pressed') !== 'true';
   row.querySelectorAll('[data-fb=up],[data-fb=down]').forEach((x) => x.setAttribute('aria-pressed', 'false')); b.setAttribute('aria-pressed', String(on));
@@ -440,10 +458,10 @@ function markIn() { // the mark spins into the header, then the name slides in b
 function ask(key, text, imgURL, instant) {
   if (run?.busy) stop(true); menu(false);
   let fk = key; if (/^cmp2:/.test(key)) { CMP = key.slice(5).split(','); fk = 'cmp2'; }
-  const f = F[fk] || F.other; text = text || key;
+  const f = (fk === '_m' && !F._m ? null : F[fk]) || F.other; text = text || key;
   if (sheet.classList.contains('is-start')) {
     sheet.classList.remove('is-start'); if (!instant) markIn(); thread.innerHTML = ''; spacer = null;
-    if (!instant) HIST.unshift({ key, text, sub: f.done || 'Just now', img: imgURL });
+    if (!instant) HIST.unshift({ key, text, sub: f.done || 'Just now', img: imgURL, m: key === '_m' ? F._m : null });
   }
   q.value = ''; setGo(); fups.innerHTML = '';
   const turn = el('div', 'mi-turn'); turn.dataset.k = key;
@@ -464,8 +482,9 @@ function ask(key, text, imgURL, instant) {
   timers.push(setTimeout(finish, 1800));
   run = { key, text, busy: true, timers, resp, turn, think };
   if (instant) { timers.forEach(clearTimeout); finish(); return; }
-  function finish() { run.busy = false; comp.classList.remove('is-busy'); if (instant) render(); else setTimeout(render, 240); } // the thinking gradient fades before the answer
+  function finish() { run.busy = false; comp.classList.remove('is-busy'); if (instant) render(); else run.timers.push(setTimeout(render, 240)); } // the thinking gradient fades before the answer
   function render() {
+    if (!run || run.turn !== turn || !turn.isConnected) return;
     think.remove();
     resp.append(el('div', 'mi-atxt', typeof f.txt === 'function' ? f.txt() : f.txt));
     if (f.body) resp.insertAdjacentHTML('beforeend', f.body());
@@ -475,7 +494,7 @@ function ask(key, text, imgURL, instant) {
   }
 }
 function stop(silent) {
-  if (!run?.busy) return; run.timers.forEach(clearTimeout); run.busy = false; comp.classList.remove('is-busy'); run.think.remove();
+  if (!run) return; run.timers.forEach(clearTimeout); if (!run.busy) return; run.busy = false; comp.classList.remove('is-busy'); run.think.remove();
   if (!silent) { run.resp.append(el('div', 'mi-stopped', 'You stopped this answer.')); setFups(['Try again']); }
   fitSpacer(run.turn); toTop(run.turn);
 }
@@ -524,8 +543,8 @@ export async function open(appEl, { ask: question } = {}) {
   await cssReady;
   if (!host) build(appEl);
   clearTimeout(host.leave); if (!host.isConnected) { app.append(host); void host.offsetWidth; }
-  if (run?.busy) stop(true);
-  readScreen(app);
+  if (run) { run.timers.forEach(clearTimeout); if (run.busy) stop(true); } run = null;
+  readScreen(app); host.step = currentStep();
   const qs = KS.cur ? contextQs() : null;
   MCTX = qs ? { ...mctx(), qs } : null;
   $('.mi-status').innerHTML = app.querySelector('.status')?.outerHTML || '';
@@ -533,12 +552,12 @@ export async function open(appEl, { ask: question } = {}) {
   startView(); setGo();
   sheet.classList.remove('is-full');
   host.classList.add('is-open'); app.classList.add('mi-on');
-  if (question) setTimeout(() => sayTyped(question), 450); // the kit's own "Ask AI Mitra: …" rows: open and answer that question
+  clearTimeout(host.askT); if (question) host.askT = setTimeout(() => sayTyped(question), 450); // the kit's own "Ask AI Mitra: …" rows: open and answer that question
   setTimeout(() => sheet.focus?.({ preventScroll: true }), 50);
 }
 export function close() {
   if (!host) return;
-  if (run?.busy) stop(true); run = null; menu(false); clearAtt(); $('.mi-hist').classList.remove('is-on');
+  clearTimeout(host.askT); if (run) { run.timers.forEach(clearTimeout); if (run.busy) stop(true); } run = null; menu(false); clearAtt(); $('.mi-hist').classList.remove('is-on');
   host.classList.remove('is-open'); app.classList.remove('mi-on'); MCTX = null;
   sheet.classList.remove('is-full');
   host.leave = setTimeout(() => host.remove(), 500);
