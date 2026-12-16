@@ -8,9 +8,12 @@
 .lp-hero { background: linear-gradient(0deg, #F3F7FD 54.952%, #7AADFF 100%); } /* lint-ignore */
 .lp-hero .hs-horizon {
   inset: auto auto 0 50%; width: max(100%, 1440px); height: auto; aspect-ratio: 16 / 9; translate: -50% 0;
-  object-fit: cover; object-position: center bottom; opacity: .7; -webkit-mask: none; mask: none;
+  object-fit: cover; object-position: center bottom; opacity: .7;
 }
-.hs-fade { position: absolute; left: 0; right: 0; bottom: 130px; height: 680px; background: linear-gradient(180deg, #F3F7FD 0%, rgba(243,247,253,0) 100%); } /* lint-ignore */
+/* the design's 680px fade over the video's top, carried by the video itself (84% of its height), so the two move together
+   at every width and no strip of raw video shows; the bottom melts into the next section */
+.lp-hero .hs-horizon { -webkit-mask: linear-gradient(180deg, transparent 0%, #000 84%); mask: linear-gradient(180deg, transparent 0%, #000 84%); } /* lint-ignore */
+.lp-hero .hs::after { content: ""; position: absolute; left: 0; right: 0; bottom: 0; height: 180px; background: linear-gradient(180deg, color-mix(in srgb, var(--colorScheme-surface) 0%, transparent) 0%, var(--colorScheme-surface) 100%); }
 
 /* ---------- nav (from the same frame): clear glass at the top, lifts once content scrolls under it ---------- */
 .lp-nav__bar.glass-nav {
@@ -170,11 +173,22 @@
 .hx-sub__v { margin-top: var(--spacing-s6); font: var(--textTheme-headlineMedium); font-weight: 300; line-height: 1.2; letter-spacing: -0.01em; color: var(--colorScheme-onSurface); white-space: nowrap; }
 .hx-sub__go { display: grid; place-items: center; width: 32px; height: 32px; border-radius: var(--radius-full); background: var(--colorScheme-surfaceContainer); }
 
-/* entrance: the cards settle in once, after the copy */
-@keyframes hx-in { from { opacity: 0; transform: translateY(16px); } to { opacity: 1; transform: none; } }
+/* landing, once: the app home rises; its rank fills from grey to colour as the 2 lands; then the four cards come out
+   from behind it and travel to their places (each starts 70% of the way back towards the phone's centre) */
+@keyframes hx-in { from { opacity: 0; transform: translateY(24px); } to { opacity: 1; transform: none; } }
+@keyframes hx-unfold { from { opacity: 0; transform: translate(var(--fx), var(--fy)) scale(.86); } 40% { opacity: 1; } to { opacity: 1; transform: none; } }
+@keyframes hx-fill { 0%, 35% { filter: grayscale(1) brightness(1.25); opacity: .7; } 100% { filter: none; opacity: 1; } }
+@keyframes hx-pop { from { opacity: 0; transform: scale(.6); } to { opacity: 1; transform: none; } }
+.hx-dash { z-index: 2; }
+.hx-loan, .hx-bal, .hx-todo, .hx-sub { z-index: 1; }
 [data-enter] .hx-dash { animation: hx-in 900ms var(--lp-ease-out) 300ms both; }
-[data-enter] .hx-loan, [data-enter] .hx-sub, [data-enter] .hx-bal, [data-enter] .hx-todo { animation: hx-in 900ms var(--lp-ease-out) both; animation-delay: calc(560ms + var(--d, 0) * 110ms); }
-.hx-loan { --d: 0; } .hx-bal { --d: 1; } .hx-sub { --d: 2; } .hx-todo { --d: 3; }
+[data-enter] .hx-badge__art img { animation: hx-fill 1400ms var(--lp-ease-out) 700ms both; }
+[data-enter] .hx-badge__n, [data-enter] .hx-badge__t { animation: hx-pop 600ms var(--lp-spring) 1300ms both; }
+[data-enter] .hx-loan, [data-enter] .hx-sub, [data-enter] .hx-bal, [data-enter] .hx-todo { animation: hx-unfold 1100ms var(--lp-ease-out) both; animation-delay: calc(900ms + var(--d, 0) * 120ms); }
+.hx-loan { --d: 0; --fx: 257px; --fy: 95px; }
+.hx-bal { --d: 1; --fx: -256px; --fy: 51px; }
+.hx-sub { --d: 2; --fx: 286px; --fy: -118px; }
+.hx-todo { --d: 3; --fx: -279px; --fy: -114px; }
 
 /* ---------- desktop: the 1440 frame as drawn ---------- */
 @media (min-width: 1081px) {
@@ -202,7 +216,7 @@
 }
 
 @media (prefers-reduced-motion: reduce) {
-  [data-enter] .hx-dash, [data-enter] .hx-loan, [data-enter] .hx-sub, [data-enter] .hx-bal, [data-enter] .hx-todo, [data-enter] .hx-lead { animation: none; }
+  [data-enter] .hx-dash, [data-enter] .hx-loan, [data-enter] .hx-sub, [data-enter] .hx-bal, [data-enter] .hx-todo, [data-enter] .hx-lead, [data-enter] .hx-badge__art img, [data-enter] .hx-badge__n, [data-enter] .hx-badge__t { animation: none; }
 }
 
 @media (max-width: 720px) { .hx-h1 { font-size: 34px; } } /* lint-ignore */
