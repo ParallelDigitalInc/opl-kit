@@ -2088,11 +2088,18 @@ const mlBreakdown = () => { const L2 = (n) => `₹${+(n / 1e5).toFixed(2)} L`;
 // The way into My loans from Overview (Shreya, 16 Dec: "a small entry point to this section on the overview page. We currently
 // have a redundant widget there"): one card, the total and the one thing that needs her now. Same figures as My loans.
 const mlEntry = (wide = false) => { const n = PORT.next(); const today = n && PORT.untilDue(n) === 0; const u = untracked().length;
+  // a preview of My loans (Shreya, 16 Dec: "Show a preview of my loans by showing maybe outstanding data?"): the total, the
+  // split by loan as one bar, each loan's amount, and the one thing that needs her now
+  const L2 = (v) => `₹${+(v / 1e5).toFixed(2)} L`;
   const status = today ? `<span class="ml-entry__st is-warn">EMI ${inr(PORT.emiOf(n))} due today</span>` : u ? `<span class="ml-entry__st is-warn">${u} ${u > 1 ? 'loans need' : 'loan needs'} a lender</span>` : '<span class="ml-entry__st">All loans tracked</span>';
-  return `<button type="button" class="ml-entry ${wide ? 'ml-entry--wide' : ''}" data-act="to-mine" aria-label="My loans: ${oweLakh()} outstanding across ${PORT.LOANS.length} loans. ${today ? `EMI ${inr(PORT.emiOf(n))} due today` : u ? `${u} need a lender` : 'All tracked'}. Open">
-    <span class="ml-entry__i" aria-hidden="true">${icon('wallet-money', 20)}</span>
-    <span class="ml-entry__t"><b>My loans</b><span>${oweLakh()} outstanding · ${PORT.LOANS.length} loans</span></span>
-    ${status}${wide ? `<span class="ml-entry__go">View my loans${icon('alt-arrow-right', 16)}</span>` : icon('alt-arrow-right', 18)}</button>`; };
+  const bar = `<span class="ml-entry__bar" aria-hidden="true">${PORT.LOANS.map((l) => `<i class="dp-sw--${l.id}" style="flex:${Math.max(l.owed / 1e3, 1)}"></i>`).join('')}</span>`;
+  const key = `<span class="ml-entry__key">${PORT.LOANS.map((l) => `<span><i class="dp-sw dp-sw--${l.id}"></i><span class="ml-entry__kn">${PORT.name(l)}</span><b>${L2(l.owed)}</b></span>`).join('')}</span>`;
+  const say = `My loans: ${oweLakh()} outstanding across ${PORT.LOANS.length} loans, ${PORT.LOANS.map((l) => `${PORT.name(l)} ${L2(l.owed)}`).join(', ')}. ${today ? `EMI ${inr(PORT.emiOf(n))} due today` : u ? `${u} need a lender` : 'All tracked'}. Open`;
+  return `<button type="button" class="ml-entry ${wide ? 'ml-entry--wide' : ''}" data-act="to-mine" aria-label="${say}">
+    <span class="ml-entry__head"><b>My loans</b>${wide ? '' : icon('alt-arrow-right', 18)}</span>
+    <span class="ml-entry__fig"><small>Total outstanding · ${PORT.LOANS.length} loans</small><b>${oweLakh()}</b></span>
+    <span class="ml-entry__split">${bar}${key}</span>
+    <span class="ml-entry__foot">${status}${wide ? `<span class="ml-entry__go">View my loans${icon('alt-arrow-right', 16)}</span>` : ''}</span></button>`; };
 const mlCardSk = () => `<li class="ml-card ml-card--sk" aria-hidden="true">${sk('56%', 22)}${sk('100%', 56)}${sk('100%', 84)}${sk('100%', 36)}</li>`;
 SCREENS.mine = () => {
   const P = PORT; const loading = S.ui === 'loading';
