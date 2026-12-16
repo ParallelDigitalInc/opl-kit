@@ -113,9 +113,9 @@ const lag = (el) => Number(el.style.getPropertyValue('--lag') || 0) * 1300;
     loop(sheet, {
       reset: () => { rows.forEach((r) => r.classList.remove('is-on')); btn.classList.remove('is-press', 'is-done'); },
       play: (at) => {
-        rows.forEach((r, i) => at(500 + i * 500, () => r.classList.add('is-on')));
-        at(2200, () => btn.classList.add('is-press'));
-        at(2400, () => { btn.classList.remove('is-press'); btn.classList.add('is-done'); });
+        rows.forEach((r, i) => at(500 + i * 450, () => r.classList.add('is-on')));
+        at(2400, () => btn.classList.add('is-press'));
+        at(2600, () => { btn.classList.remove('is-press'); btn.classList.add('is-done'); });
       },
       end: () => { rows.forEach((r) => r.classList.add('is-on')); btn.classList.add('is-done'); },
     }, { period: 7000, threshold: 0.6 });

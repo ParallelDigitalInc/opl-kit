@@ -184,7 +184,7 @@ export function glance() { return gcard(GLANCE[0]); }
 const tick16 = '<svg viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M3.5 8.5l3 3 6-7"/></svg>';
 // Consent sheet (Proposed: no consent screen exists in the prototypes yet). Sources and periods follow the home's own cards.
 export function consent() {
-  const rows = [['document-text', 'GST returns', 'Last 12 months'], ['bill', 'ITR', 'Latest return'], ['buildings', 'Bank statements', 'Last 6 months']];
+  const rows = [['document-text', 'GST returns', 'Last 12 months'], ['bill', 'ITR', 'Latest return'], ['buildings', 'Bank statements', 'Last 6 months'], ['shield-check', 'Bureau data', 'Credit report']];
   return `<article class="csheet" data-consent>
     <div class="csheet__head"><span class="csheet__ic">${icon('lock-keyhole-minimalistic', 20)}</span><div><b>Share data with MSME47</b><span>To calculate your Bharat MSME Rank</span></div></div>
     <ul class="csheet__rows">${rows.map(([ic, t, s]) => `<li><span class="csheet__ric">${icon(ic, 20)}</span><span class="csheet__t"><b>${t}</b><span>${s}</span></span><span class="csheet__box">${tick16}</span></li>`).join('')}</ul>
