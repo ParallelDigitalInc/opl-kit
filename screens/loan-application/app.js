@@ -1981,29 +1981,56 @@ SCREENS.loans = () => {
   </section>`;
 };
 
-/* ---------------- My loans, mobile (14 Dec) ----------------
-   The desktop page scaled down (Shreya: "start with desktop then scale for mobile"): what you owe on the sky with the CMR
-   chip, the four facts, the reminder card until the dates are checked, all loans (the same Debt profile card as
-   Overview, so the two never disagree), EMIs and limits; the CMR chip opens the CMR sheet. My loans is the fourth tab of the
-   Loans nav. No account or application numbers (confidential, 14 Dec). */
+/* ---------------- My loans, mobile (Shreya's frame, Playground 7 708:5513, 16 Dec) ----------------
+   Lighter than the page before it (the concern: "super heavy"): the total on the sky, one summary card, the CMR pill,
+   then one card a loan and the bureau note. The gauges and the trend leave mobile; they stay on desktop. Rulings, 16 Dec:
+   CMR-2 as drawn; the bar is the outstanding split (loans with EMIs vs credit lines), since EMIs and free limit are not
+   parts of one total; every card keeps its own Review button beside the banner's. Masked account numbers and the
+   statement-matched lender are shown (15 Dec); no application numbers. */
+const LENDER_IMG = { SIDBI: 'sidbi.png', 'State Bank of India': 'sbi.png', 'HDFC Bank': 'hdfc.svg', 'Axis Bank': 'axis.png' };
+const mlSplit = () => { const parts = [['Loans with EMIs', PORT.termOwed, 'emi'], ['Credit lines', PORT.lineOwed, 'line']];
+  return `<div class="dp-split ml-split"><div class="dp-split__bar" role="img" aria-label="Outstanding by type: ${parts.map(([n, v]) => `${n} ${lakhL(v)}`).join(', ')}">${parts.map(([, v, id]) => `<i class="ml-sw--${id}" style="flex:${Math.round(v / 1e3)}"></i>`).join('')}</div>
+    <ul class="dp-split__key">${parts.map(([n, v, id]) => `<li><i class="dp-sw ml-sw--${id}"></i>${n} <b>${lakhL(v)}</b></li>`).join('')}</ul></div>`; };
+const mlSource = () => { const f = S.bureauFresh;
+  return `<div class="dp-src ml-src"><p>${f ? `Bureau report updated ${BUREAU.fresh}` : `Bureau report from ${BUREAU.asOn}`}</p>${ui.button({ label: f ? 'Refreshed' : 'Refresh', variant: 'secondary', size: 'sm', iconRight: f ? undefined : 'refresh', disabled: f, attrs: { 'data-act': 'bureau-open' } })}</div>`; };
+const mlCmr = () => `<button type="button" class="lov-cmr lov-cmr--good ml-cmr" data-act="home-cmr" aria-label="CMR rank ${CMR.rank}, ${CMR.word}. See details">
+    <svg class="lov-cmr__meter" viewBox="0 0 24 14" aria-hidden="true"><path class="lov-cmr__trk" d="M 3 12 A 9 9 0 0 1 21 12"/><path class="lov-cmr__val" pathLength="100" style="--v:${(11 - CMR.rank) * 10}" d="M 3 12 A 9 9 0 0 1 21 12"/></svg><b>CMR-${CMR.rank}</b>${tag([CMR.word, 'success'])}${icon('alt-arrow-right', 16)}</button>`;
+const mlReview = () => { const u = untracked().length;
+  return u ? `<div class="dp-trkn ml-rev"><p>Review lender and loan details for ${u} ${u > 1 ? 'loans' : 'loan'} for accurate tracking</p>${ui.button({ label: 'Add now', variant: 'primary', size: 'sm', attrs: { 'data-act': 'rv-open' } })}</div>`
+    : `<div class="dp-trkn dp-trkn--ok"><p><b>All loans tracked.</b> Reminders go out 3 days before each due date.</p></div>`; };
+// One card a loan. Until the owner confirms it, the lender (matched from the statement, or not found) and the EMI carry
+// the same small "?": to confirm. The due date shows only where the day is known. Credit lines show what is free to draw.
+const mlCard = (l) => {
+  const t = trk(l); const T = TRACK[l.id]; const who = t ? t.lender : T.guess; const img = LENDER_IMG[who]; const nm = PORT.name(l).replace(/ 1$/, ''); // the account ending tells same-type loans apart here, so the default "1" is dropped
+  const mark = who ? (img ? `<img class="logo" src="img/${img}" alt="">` : ui.avatar({ name: who, size: 'lg', accent: 'auto' })) : `<span class="ml-logo__i">${icon(LOAN_ICON[l.id], 20)}</span>`;
+  const q = (say) => `<i class="ml-q" role="img" aria-label="${say}">${icon('question-circle', 14)}</i>`;
+  const sub = t ? t.lender : who ? `${who} · to confirm` : 'Lender not found';
+  const day = PORT.dayOf(l) || (T.guess ? T.due : 0); const known = !!day && !!(t || T.guess); const today = day === TODAY_D;
+  const due = known ? tag([today ? 'Due today' : `Due ${dueOn(day)}`, today ? 'warning' : 'success']).replace('class="tag', 'class="ml-card__due tag') : '';
+  const figs = l.emi ? [['Total outstanding', lakh(l.owed)], ['Monthly EMI', inr(PORT.emiOf(l)), !t]] : [['Total outstanding', lakh(l.owed)], ['Available limit', lakh(l.limit - l.owed)]];
+  const h = histOf(l); const ok = h.filter((x) => x === 'paid' || x === 'found').length; const word = t ? 'paid' : 'found';
+  const rows = [[l.emi ? 'Total loan amount' : 'Credit limit', lakh(l.emi ? T.sanc : l.limit)], ['Matures', T.matures],
+    [`${HIST_M[0]}–${HIST_M[3]} payments`, ok === h.length ? `${ok} ${word}` : `${ok} ${word} · ${h.length - ok} to check`]];
+  const label = t ? 'View details' : T.guess ? 'Review lender' : 'Review details';
+  return `<li class="ml-card">${due}
+    <div class="ml-card__head"><span class="ml-logo">${mark}${t ? '' : q(who ? 'Lender to confirm' : 'Lender not found').replace('class="ml-q"', 'class="ml-q ml-logo__q"')}</span>
+      <div class="ml-card__name"><h3>${nm} <span>••${T.acct}</span></h3><p>${sub}</p></div></div>
+    <dl class="ml-card__figs">${figs.map(([k, v, e]) => `<div><dt>${k}</dt><dd>${v}${e ? q('From your bank statement, to confirm') : ''}</dd></div>`).join('')}</dl>
+    <dl class="ml-card__rows">${rows.map(([k, v]) => `<div><dt>${k}</dt><dd>${v}</dd></div>`).join('')}</dl>
+    ${ui.button({ label, variant: 'secondary', size: 'sm', block: true, iconRight: 'alt-arrow-right', attrs: { 'data-act': 'loan-edit', 'data-id': l.id, 'aria-label': `${label}: ${nm}, account ending ${T.acct}` } })}</li>`;
+};
 SCREENS.mine = () => {
-  // Debt profile v3, tightened (15 Dec: "BMR and Total outstanding as columns… huge and tacky with redundant text").
-  // Refs, mobile: Monzo's two score tiles side by side, Credit Karma's score + three small stats, One's factor rows.
-  const P = PORT; const loading = S.ui === 'loading'; const needs = NEEDS().length; const src = 'From your bank statements, till 12 Dec 2026. You can edit any loan.';
-  const sec = (id, title, body) => `<div class="section lov-sec" ${id ? `id="mine-${id}"` : ''}><div class="sub-key__head"><h2 class="section__title">${title}</h2></div><div class="ccard dp-card">${body}</div></div>`;
+  const P = PORT; const loading = S.ui === 'loading';
   const main = S.ui === 'error' ? errorBlock('your loans') : `
-      <div class="sub-hero dp-subhero"><p class="sub-hero__lbl">Total outstanding</p><p class="sub-hero__fig">${loading ? sk('200px', 36) : rollFig(oweLakh())}</p><p class="dp-subhero__sub">${dpSub()}</p></div>
-      <div class="section"><div class="ccard dp-card dp-sum">
-        <div class="dp-two"><div><span>Monthly EMIs</span><b>${loading ? sk('96px', 24) : inr(P.emiNow())}</b></div><div><span>Available credit limit</span><b>${loading ? sk('96px', 24) : inr(P.free)}</b></div></div>
-        ${dpSplit()}${dpSource()}</div></div>
-      <div class="section lov-sec" id="mine-loans"><div class="sub-key__head"><h2 class="section__title">Your loans</h2>${dpTrackHead()}</div>
-        ${dpTrackNote()}
-        <div class="ccard dp-card"><ul class="dp-loans">${PORT.LOANS.map(dpLoan).join('')}</ul></div></div>
-      <div class="section lov-sec dp-bmrsec"><div class="sub-key__head"><h2 class="section__title">BMR insights</h2></div>
-        ${dpGauges(true)}</div>
-      ${sec('', 'Monthly repayment trend', dpTrend()).replace('ccard dp-card', 'ccard dp-card dp-card--trend')}
-      <div class="section">${dpBureauNote()}</div>
-      ${trust()}`;
+      <div class="sub-hero dp-subhero"><p class="sub-hero__lbl ml-lbl"><span>Total outstanding</span><button type="button" class="ml-info" data-act="mine-info" aria-label="Where this figure comes from">${icon('info-circle', 16)}</button></p><p class="sub-hero__fig">${loading ? sk('200px', 36) : rollFig(oweLakh())}</p></div>
+      <div class="section ml-top"><div class="ccard dp-card dp-sum">
+        <div class="ml-sumtop"><div class="dp-two"><div><span>Monthly EMIs</span><b>${loading ? sk('96px', 24) : inr(P.emiNow())}</b></div><div><span>Available credit limit</span><b>${loading ? sk('96px', 24) : inr(P.free)}</b></div></div>
+        ${mlSplit()}</div>${mlSource()}</div>
+        ${mlCmr()}</div>
+      <div class="section lov-sec" id="mine-loans"><div class="ml-head"><h2 class="section__title">Your loans</h2>${tag([String(P.LOANS.length)])}</div>
+        ${mlReview()}
+        <ul class="ml-cards">${P.LOANS.map(mlCard).join('')}</ul>
+        <div id="mine-note">${dpBureauNote()}</div></div>`;
   return `
   <section class="screen lov mine ${S.back ? 'is-back' : ''}">
     ${sky()}${status()}
@@ -2438,7 +2465,7 @@ app.addEventListener('click', (e) => {
     case 'home-soon': toast('Outside this prototype'); break;
     case 'debt-sel': debtSel(+id); break;
     case 'to-mine': case 'home-debt': go('mine'); break;
-    case 'home-emis': S.mineTo = 'emis'; go('mine'); break;
+    case 'home-emis': S.mineTo = 'loans'; go('mine'); break;
     case 'emi-open': S.emiDraft = emiDraft(); openSheet('emiDates'); break;
     // Debt profile v3 (15 Dec): edit a loan, place an unmatched repayment
     case 'loan-edit': { const l = PORT.LOANS.find((x) => x.id === id); S.rv = null; S.edit = trkDraft(l); openSheet('loanEdit'); break; }
@@ -2461,6 +2488,7 @@ app.addEventListener('click', (e) => {
       cards.forEach((c) => { const p = +c.dataset.pos; const np = p === 0 ? cards.length - 1 : p - 1; c.dataset.pos = Math.min(np, 3); c.toggleAttribute('inert', np !== 0); if (p === 0) c.classList.add('is-leaving'); });
       setTimeout(() => { cards.forEach((c) => c.classList.remove('is-leaving')); deck.querySelector('[data-pos="0"] .btn')?.focus({ preventScroll: true }); }, 320); break; }
     case 'bmr-open': openSheet('bmrInfo'); break;
+    case 'mine-info': { const n = app.querySelector('#mine-note'); if (n) { n.scrollIntoView({ block: 'center', behavior: reduced ? 'auto' : 'smooth' }); n.classList.remove('is-flash'); void n.offsetWidth; n.classList.add('is-flash'); } break; }
     case 'unplaced-yes': closeSheet(() => { S.unplacedDone = true; render(false); toast(`We’ll track ${inr(UNPLACED.amt)} as an EMI from January`); }); break;
     case 'unplaced-no': closeSheet(() => { S.unplacedDone = true; render(false); toast('Got it. We’ll leave it out'); }); break;
     case 'emi-edit': if (S.emiDraft) { S.emiDraft.edit = id || null; S.emiDraft.pick = null; render(false); } break;
