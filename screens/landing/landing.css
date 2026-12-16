@@ -167,8 +167,15 @@ img[data-cloud]:not(.is-drawn) { opacity: 0; }
 /* ---------- 2 · Who it's for ---------- */
 .lp-who { padding-block: var(--spacing-s40) clamp(48px, 6vw, 80px); }
 .nb { white-space: nowrap; }
-.lp-who__line { font: var(--mkt-h3l); letter-spacing: -0.015em; text-align: center; max-width: 34ch; margin-inline: auto; text-wrap: balance; color: var(--colorScheme-onSurfaceVariant); } /* lint-ignore */
-.lp-who__line b { font-weight: 300; color: var(--colorScheme-onSurface); }
+.lp-who__line { font: var(--mkt-h3l); letter-spacing: -0.015em; text-align: center; max-width: 30ch; margin-inline: auto; text-wrap: balance; color: var(--colorScheme-onSurfaceVariant); } /* lint-ignore */
+/* each audience as an icon pill (the first build's treatment, restored 16 Dec) */
+.lp-tag {
+  display: inline-flex; align-items: center; gap: var(--spacing-s8); vertical-align: 0.08em;
+  padding: var(--spacing-s4) var(--spacing-s16) var(--spacing-s4) var(--spacing-s10); margin-block: var(--spacing-s4);
+  border-radius: var(--radius-full); background: var(--colorScheme-surface); box-shadow: var(--stroke-card), var(--shadow-chip);
+  color: var(--colorScheme-onSurface);
+}
+.lp-tag .icon { color: var(--colorScheme-primary); }
 
 /* hero horizon: the country, far away behind the clouds */
 .hs-horizon { position: absolute; left: 0; width: 100%; height: auto; bottom: clamp(320px, 30vw, 440px); opacity: 0.8;
@@ -365,6 +372,7 @@ img[data-cloud]:not(.is-drawn) { opacity: 0; }
   .face { flex: 0 0 68%; scroll-snap-align: center; }
 
   .lp-who__line { font: var(--textTheme-displaySmall); font-weight: 300; }
+  .lp-tag { padding: var(--spacing-s2) var(--spacing-s12) var(--spacing-s2) var(--spacing-s8); gap: var(--spacing-s6); }
   .lp-ben, .lp-ben:nth-child(n) { grid-column: span 12; padding: var(--spacing-s16) var(--spacing-s16) var(--spacing-s24); }
   .lp-ben__vis { height: 230px; }
   .lp-stats .lp-num { font: var(--mkt-h3l); } /* lint-ignore */
