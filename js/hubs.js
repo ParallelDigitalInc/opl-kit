@@ -15,15 +15,14 @@
 //   nav      the mobile platform-nav key that opens it (Home / Business / Finance / Grow footer: data-to)
 //   side     the desktop sidebar row that opens it (Finance desktop .dsk-nav__item title)
 //   panel    false for pages with no presenter panel (the landing page)
-//   start    the hub /app/ opens on
+//   start    the hub /app/ opens on (in the desktop view, the first hub built for desktop when the start hub isn't)
 export const HUBS = [
   { id: 'landing', label: 'Landing page', icon: 'global', path: 'screens/landing/', views: ['desktop'], panel: false },
   { id: 'onboarding', label: 'Onboarding', icon: 'user-plus-rounded', path: null, views: ['mobile'] },
-  // For now (Shreya, 16 Dec): the BMR dashboard prototype, outside the kit. It opens on its intro, then the dashboard.
-  // Swap url for path when the dashboard is built in the kit.
-  { id: 'home', label: 'Dashboard', icon: 'widget', path: null, url: 'https://dashboard-intro-opl.vercel.app/', views: ['mobile', 'desktop'], nav: 'home', side: 'Dashboard' },
+  // Mobile Home, built in the kit (16 Dec). Desktop joins when Shreya's desktop dashboard is in.
+  { id: 'home', label: 'Dashboard', icon: 'widget', path: 'screens/dashboard/', views: ['mobile'], nav: 'home', side: 'Dashboard', start: true },
   { id: 'intelligence', label: 'Intelligence Hub', icon: 'round-graph', path: null, views: ['mobile'], nav: 'business', side: 'BMR insights' },
-  { id: 'finance', label: 'Finance Hub', icon: 'banknote-2', path: 'screens/loan-application/', views: ['mobile', 'desktop'], nav: 'finance', start: true },
+  { id: 'finance', label: 'Finance Hub', icon: 'banknote-2', path: 'screens/loan-application/', views: ['mobile', 'desktop'], nav: 'finance' },
   { id: 'discovery', label: 'Discovery Hub', icon: 'course-up', path: 'screens/discovery-hub/', views: ['mobile'], nav: 'grow', side: 'Discovery Hub' },
 ];
 

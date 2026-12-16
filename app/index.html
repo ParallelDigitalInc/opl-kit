@@ -13,7 +13,8 @@
     let saved = null; try { saved = localStorage.getItem('opl-view'); } catch (_) { /* private mode */ }
     const view = q.get('view') || saved || 'mobile';
     try { localStorage.setItem('opl-view', view); } catch (_) { /* private mode */ }
-    const h = HUBS.find((x) => x.id === q.get('hub') && ready(x)) || HUBS.find((x) => x.start && ready(x)) || HUBS.find(ready);
+    const fits = (x) => ready(x) && x.panel !== false && x.views.includes(view);
+    const h = HUBS.find((x) => x.id === q.get('hub') && ready(x)) || HUBS.find((x) => x.start && fits(x)) || HUBS.find(fits) || HUBS.find(ready);
     location.replace(hubUrl(h, new URL('../', import.meta.url), view, location.hash.slice(1)));
   </script>
 </head>
