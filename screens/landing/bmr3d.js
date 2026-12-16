@@ -234,3 +234,49 @@ export function mountBadge(root, { src = 'img/bmr3d/bmr-2.glb', duration = 6, st
     },
   };
 }
+
+// One badge per view, laid over the picture slot of the "Check business health" card while that card is in the frame.
+// show(): takes over from the still image at the same pose (lifted), turns once all the way round, then sways and
+// tilts towards the pointer. hide(): hands back to the still image so the card can slide away with it.
+export function framedBadge(root, { src = 'img/bmr3d/bmr-2.glb', tilt = root, duration = 6 } = {}) {
+  const canvas = root.querySelector('canvas');
+  let studio = null, loading = null, on = false, raf = 0, last = 0, phase = 0, t0 = 0;
+  const aim = { x: 0, y: 0 }, cur = { x: 0, y: 0 };
+  const fit = () => studio && studio.resize(Math.min(2048, canvas.clientWidth * Math.min(2.5, Math.max(2, devicePixelRatio || 1))));
+  const SPIN = 1700;
+  const frame = (now) => {
+    raf = 0;
+    if (!studio || !on || document.hidden) return;
+    const k = Math.min(1, (now - t0) / SPIN);
+    if (last && k >= 1) phase = (phase + (now - last) / (duration * 1000)) % 1;
+    last = now;
+    cur.x += (aim.x - cur.x) * 0.08; cur.y += (aim.y - cur.y) * 0.08;
+    let pose;
+    if (k < 1) {
+      // from the still image's pose: -360° is the same view, so the turn starts seamlessly and eases to rest
+      const base = mix(LIFTED, sway(0), k);
+      pose = { ...base, yaw: base.yaw - 360 * (1 - easeOutBack(k)) };
+    } else pose = sway(phase);
+    studio.draw({ yaw: pose.yaw + cur.x * 16, pitch: pose.pitch - cur.y * 10, roll: pose.roll });
+    raf = requestAnimationFrame(frame);
+  };
+  const kick = () => { if (!raf) { last = 0; raf = requestAnimationFrame(frame); } };
+  const load = () => loading || (loading = openStudio(canvas, src).then((s) => { studio = s; fit(); return s; }).catch(() => null));
+  new ResizeObserver(fit).observe(canvas);
+  document.addEventListener('visibilitychange', kick);
+  canvas.addEventListener('webglcontextlost', (e) => { e.preventDefault(); studio = null; root.classList.remove('is-on'); });
+  tilt.addEventListener('pointermove', (e) => { const r = tilt.getBoundingClientRect(); aim.x = (e.clientX - r.left) / r.width * 2 - 1; aim.y = (e.clientY - r.top) / r.height * 2 - 1; });
+  tilt.addEventListener('pointerleave', () => { aim.x = 0; aim.y = 0; });
+  if (!reduce.matches) load();
+  return {
+    async show() {
+      if (reduce.matches) return;
+      on = true;
+      const s = await load(); if (!s || !on) return;
+      studio.draw(LIFTED);              // first frame matches the still image exactly
+      root.classList.add('is-on');
+      t0 = performance.now(); phase = 0; kick();
+    },
+    hide() { on = false; root.classList.remove('is-on'); },
+  };
+}

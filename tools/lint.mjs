@@ -18,7 +18,8 @@ const SCALE = new Set([0, 1, 2, 4, 6, 8, 10, 12, 16, 20, 24, 32, 40, 48, 56, 64,
 const walk = (d) => (existsSync(d) ? readdirSync(d).flatMap((f) => { const p = join(d, f); return statSync(p).isDirectory() ? walk(p) : [p]; }) : []);
 const files = [
   ...walk(join(root, 'css')).filter((f) => f.endsWith('.css') && !f.endsWith('tokens.css')),
-  ...walk(join(root, 'screens')).filter((f) => ['.css', '.html'].includes(extname(f))),
+  // third-party files in a vendor/ folder (e.g. Swiper's stylesheet) are not held to the DS rules
+  ...walk(join(root, 'screens')).filter((f) => ['.css', '.html'].includes(extname(f)) && !/[\\/]vendor[\\/]/.test(f)),
   ...process.argv.slice(2),
 ];
 

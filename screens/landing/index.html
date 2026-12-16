@@ -17,6 +17,7 @@
 <link rel="stylesheet" href="bmr.css">
 <link rel="stylesheet" href="sections.css">
 <link rel="stylesheet" href="hero.css">
+<link rel="stylesheet" href="benefits-v1.css">
 <script type="importmap">{ "imports": { "three": "./vendor/three/three.module.min.js" } }</script>
 </head>
 <body class="lp">
@@ -233,6 +234,11 @@
       </article>
     </div>
   </div>
+</section>
+
+<!-- Benefits · Option 1 "Scroll steps" (Trawelt options, 16 Dec). Hidden unless the presenter toggle is on Option 1. -->
+<section class="bv1" id="features-v1" hidden aria-label="From business health to business growth">
+  <div class="pin" id="bv1-pin"><div class="pin__stage"><div class="bx" id="bv1"></div></div></div>
 </section>
 
 <!-- ============ 4 · BMR (OPL Section 3), told as three stacked steps ============
@@ -525,7 +531,18 @@
   <a class="btn btn--primary btn--lg btn--block lp-btn-xl" href="#start" tabindex="-1"><span>Get early access</span></a>
 </div>
 
+<!-- Presenter (for reviews): switches the benefits section between the current design and Option 1 -->
+<aside class="lp-pres" aria-label="Presenter">
+  <div class="lp-pres__top"><p class="lp-pres__title">Presenter</p><button type="button" class="lp-pres__hide" aria-label="Hide presenter"><i data-icon="close" data-size="16"></i></button></div>
+  <p class="lp-pres__label">Benefits section</p>
+  <div class="lp-pres__seg" role="group" aria-label="Benefits section design">
+    <button type="button" data-benefits="current" aria-pressed="true">Current</button>
+    <button type="button" data-benefits="option-1" aria-pressed="false">Option 1</button>
+  </div>
+</aside>
+<button type="button" class="lp-pres-show" aria-label="Show presenter" hidden><i data-icon="tuning-2" data-size="20"></i></button>
 <script type="module" src="landing.js"></script>
 <script type="module" src="sections.js"></script>
+<script type="module" src="benefits-v1.js"></script>
 </body>
 </html>
