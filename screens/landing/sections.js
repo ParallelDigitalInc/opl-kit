@@ -29,7 +29,8 @@ function count(el, to, fmt, ms = 1200) {
 
 // A short timeline that loops while its element is on screen: reset → play, every `period` ms.
 // `lag` offsets the first play so neighbouring cards never pulse together; hover restarts it.
-function loop(root, { reset, play, end }, { period = 6000, lag = 0, threshold = 0.4 } = {}) {
+// `once: true` plays a single time when the element first arrives, then rests on its final state (no replays).
+function loop(root, { reset, play, end }, { period = 6000, lag = 0, threshold = 0.4, once: single = false } = {}) {
   if (!root) return;
   reset();
   if (reduce) { end(); return; }
@@ -38,6 +39,10 @@ function loop(root, { reset, play, end }, { period = 6000, lag = 0, threshold = 
   const clear = () => { timers.forEach(clearTimeout); timers = []; clearInterval(every); };
   const run = () => { timers.forEach(clearTimeout); timers = []; reset(); play(at); };
   const start = (delay) => { clear(); at(delay, () => { run(); every = setInterval(run, period); }); };
+  if (single) {
+    new IntersectionObserver(([e], io) => { if (e.isIntersecting) { io.disconnect(); at(lag, run); } }, { threshold }).observe(root);
+    return;
+  }
   new IntersectionObserver(([e]) => {
     if (e.isIntersecting && !on) { on = true; start(lag); }
     else if (!e.isIntersecting && on) { on = false; clear(); }
@@ -67,7 +72,7 @@ const lag = (el) => Number(el.style.getPropertyValue('--lag') || 0) * 1300;
         at(2000, () => card.classList.add('is-done'));
       },
       end: () => { rows.forEach((r) => r.classList.add('is-on')); card.classList.add('is-done'); },
-    }, { lag: lag(card) });
+    }, { lag: lag(card) / 3, once: true });
   }
 }
 {
@@ -81,7 +86,7 @@ const lag = (el) => Number(el.style.getPropertyValue('--lag') || 0) * 1300;
         at(900, () => count(fig, 2.4, (n) => `₹${n.toFixed(1)} Lakh`, 1100));
       },
       end: () => { card.classList.add('is-in'); fig.textContent = '₹2.4 Lakh'; },
-    }, { lag: lag(card) });
+    }, { lag: lag(card) / 3, once: true });
   }
 }
 {
@@ -98,7 +103,7 @@ const lag = (el) => Number(el.style.getPropertyValue('--lag') || 0) * 1300;
         at(2480, () => { $('.pbtn', foot).outerHTML = `<span class="pbtn is-sent"><span class="ok"><svg viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"><path d="M3.5 8.5l3 3 6-7"/></svg>Request sent</span></span>`; });
       },
       end: () => pc.classList.add('is-live'),
-    }, { lag: lag(card) });
+    }, { lag: lag(card) / 3, once: true });
   }
 }
 

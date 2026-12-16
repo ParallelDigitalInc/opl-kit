@@ -392,11 +392,14 @@
 
 /* ---------- Tablet ---------- */
 @media (max-width: 1080px) {
-  .pc .bbr { width: 300px; gap: var(--spacing-s16); padding: var(--spacing-s16); }
-  .pc .bbr__badge { width: 68px; }
-  .pc .bbr__badge b { font: var(--textTheme-headlineLarge); font-weight: 300; }
+  .lp-ben__card--bmr { width: min(300px, calc(100% - var(--spacing-s32))); }
+  .pc .bbr { width: auto; flex-direction: column; align-items: stretch; gap: var(--spacing-s12); padding: var(--spacing-s16); }
+  .pc .bbr__rank { flex-direction: row; gap: var(--spacing-s12); }
+  .pc .bbr__badge { width: 52px; }
+  .pc .bbr__badge b { font: var(--textTheme-titleLarge); font-weight: 300; }
   .pc .bbr__ic { width: 28px; height: 28px; }
   .pc .bbr__src li { gap: var(--spacing-s8); font: var(--textTheme-bodySmall); font-weight: 500; }
+  .pc .bbr__t { overflow: hidden; text-overflow: ellipsis; }
   .lp-head--row { grid-template-columns: 1fr; align-items: start; }
   .lp-head--row .lp-lead, .lp-head__end { justify-self: start; }
   .how__card { grid-template-columns: 1fr; gap: var(--spacing-s32); padding: var(--spacing-s32); }

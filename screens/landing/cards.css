@@ -6,7 +6,6 @@
 .pc {
   /* Proposed, page-local (from the BMR home prototype; not in the DS yet) */
   --pc-urgent: #B5501A; --pc-onUrgent: #FDF2EB; --pc-urgentContainer: #FBEDE3; --pc-urgentLine: #F3D9C9; --pc-urgentWash: #FDF1E9; /* lint-ignore */
-  --pc-aiText: linear-gradient(126deg, #1DA290 0%, #1C55C2 91%); /* lint-ignore */
   --pc-ease: cubic-bezier(.16, 1, .3, 1);
   position: absolute; z-index: 3; pointer-events: none; text-align: left;
 }
@@ -84,7 +83,8 @@
 .pc .pbtn img { filter: brightness(0) invert(1); }
 .pc .ghost { display: inline-flex; align-items: center; justify-content: center; height: 38px; padding: 0 var(--spacing-s12); border-radius: var(--radius-full); background: var(--colorScheme-surface); box-shadow: inset 0 0 0 1px var(--colorScheme-outlineVariant); font: var(--textTheme-labelMedium); font-weight: 500; color: var(--colorScheme-onSurface); white-space: nowrap; transition: transform 140ms var(--pc-ease); }
 .pc .is-press { transform: scale(.96); }
-.pc .ai-text { background: var(--pc-aiText); -webkit-background-clip: text; background-clip: text; color: transparent; font: var(--textTheme-bodySmall); font-weight: 500; }
+/* AI Mitra lines in plain text until the final AI Mitra style is set (Shreya, 16 Dec: the teal-blue gradient isn't the final one) */
+.pc .ai-text { color: var(--colorScheme-onSurfaceVariant); font: var(--textTheme-bodySmall); font-weight: 500; }
 .pc .hr { display: block; height: 1px; background: var(--colorScheme-outlineVariant); }
 
 /* ---------- to-do stack ---------- */
