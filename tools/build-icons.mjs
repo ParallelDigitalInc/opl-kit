@@ -25,12 +25,12 @@ sale gift calendar medal-ribbon
 bill-list chart-2 card money-bag bolt
 shop course-up case-round
 monitor cloud lightbulb plug-circle heart-pulse graph-up home-2
-hamburger-menu
+shield-keyhole-minimalistic stars camera routing-2 delivery diploma-verified magic-stick gallery-remove list chat-round-line user user-plus pen inbox lock-keyhole lock-keyhole-unlocked notebook card-search hamburger-menu hourglass-line box-minimalistic radar
 `.trim().split(/\s+/);
 
 // On-state variants (saved bookmark, active nav). Proposed: pending Shreya's ruling on Bold for on-states.
 // Active nav tabs use the filled (Bold) style (Shreya, 11 Dec: "footer needs to be fill icon").
-const BOLD = ['bookmark', 'home-angle', 'star', 'verified-check', 'check-circle', 'danger-triangle', 'info-circle', 'close-circle', 'widget', 'hand-money', 'clipboard-list', 'wallet-money', 'banknote-2', 'shop', 'course-up', 'case-round'];
+const BOLD = ['bookmark', 'menu-dots', 'home-angle', 'star', 'verified-check', 'check-circle', 'danger-triangle', 'info-circle', 'close-circle', 'widget', 'hand-money', 'clipboard-list', 'wallet-money', 'banknote-2', 'shop', 'course-up', 'case-round'];
 
 // Figma name -> Solar package name, where the package spells it differently.
 const ALIAS = { magnifer: 'magnifier', 'sidebar-minimalistic': 'panel-left' };
