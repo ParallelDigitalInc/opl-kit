@@ -1499,6 +1499,8 @@ const LENDER_DB = [['State Bank of India', 'Public sector bank', 'sbi.png', 'sbi
   ['Punjab National Bank', 'Public sector bank', '', 'pnb'], ['Canara Bank', 'Public sector bank', '', ''], ['Union Bank of India', 'Public sector bank', '', 'ubi'],
   ['Kotak Mahindra Bank', 'Private bank', '', 'kotak'], ['IDFC FIRST Bank', 'Private bank', '', 'idfc'], ['IndusInd Bank', 'Private bank', '', ''], ['Yes Bank', 'Private bank', '', ''],
   ['Bajaj Finance', 'NBFC', '', 'bajaj'], ['Tata Capital', 'NBFC', '', 'tata'], ['Aditya Birla Finance', 'NBFC', '', 'abfl'], ['Lendingkart', 'NBFC', '', '']];
+const ACCT_BANK = { SBI: 'State Bank of India', HDFC: 'HDFC Bank' }; // Paid from: the bank behind each account, for its logo (Shreya, 16 Dec: "Here also have lender logo")
+const acctMark = (a) => { const bank = ACCT_BANK[a.split(' ')[0]]; return bank ? lenderMark(bank) : `<span class="dp-acct__cash">${icon('wallet-money', 16)}</span>`; };
 const lenderOf = (name) => LENDER_DB.find(([n]) => n.toLowerCase() === String(name || '').trim().toLowerCase());
 const lenderMark = (name, size = 'sm') => { const x = lenderOf(name); if (!x) return '';
   return x[2] ? `<img class="logo logo--${size}" src="img/${x[2]}" alt="">` : ui.avatar({ name: x[0], size, accent: 'auto' }); };
@@ -1743,7 +1745,7 @@ SHEETS.loanEdit = () => { const d = S.edit; const l = PORT.LOANS.find((x) => x.i
     <div class="dp-f"><span id="trk-kind-t">Repayment</span><div class="dp-seg" role="radiogroup" aria-labelledby="trk-kind-t">${KINDS.map((k) => `<button type="button" role="radio" aria-checked="${d.kind === k}" class="${d.kind === k ? 'is-on' : ''}" data-act="trk-kind" data-id="${k}">${k}</button>`).join('')}</div></div>
     <div class="dp-two-f"><div class="dp-f"><label for="trk-amt">Amount</label><input id="trk-amt" class="dp-in" inputmode="numeric" value="${d.amt ? `₹${digits(d.amt)}` : ''}" placeholder="${d.kind === 'Varies' ? 'Varies' : '₹'}" autocomplete="off"></div>
       <div class="dp-f"><span id="trk-due-l">Due day</span><button type="button" id="trk-due" class="dp-in dp-pick ${d.due ? '' : 'is-empty'}" data-act="due-open" aria-expanded="false" aria-controls="trk-days" aria-labelledby="trk-due-l trk-due-v"><span id="trk-due-v">${d.due ? ord(d.due) : 'Pick a day'}</span>${icon('calendar', 18)}</button></div></div>
-    <div class="dp-f"><span id="trk-from-t">Paid from</span><div class="dp-accts" role="radiogroup" aria-labelledby="trk-from-t">${ACCTS.map((a) => `<button type="button" role="radio" aria-checked="${d.from === a}" class="dp-acct ${d.from === a ? 'is-on' : ''}" data-act="trk-from" data-id="${a}"><i aria-hidden="true"></i><span>${a}</span></button>`).join('')}</div></div>
+    <div class="dp-f"><span id="trk-from-t">Paid from</span><div class="dp-accts" role="radiogroup" aria-labelledby="trk-from-t">${ACCTS.map((a) => `<button type="button" role="radio" aria-checked="${d.from === a}" class="dp-acct ${d.from === a ? 'is-on' : ''}" data-act="trk-from" data-id="${a}"><i aria-hidden="true"></i><span class="dp-acct__mark" aria-hidden="true">${acctMark(a)}</span><span>${a}</span></button>`).join('')}</div></div>
   </div>
   <div class="sheet__actions dp-stick">${ui.button({ label: rv ? (last ? 'Save and finish' : 'Save and next') : 'Save details', variant: 'primary', size: 'lg', block: true, disabled: !trkOk(d), attrs: { 'data-act': 'loan-save', id: 'trk-save' } })}${rv ? ui.button({ label: 'Skip this one', variant: 'ghost', size: 'md', attrs: { 'data-act': 'rv-skip' } }) : ''}</div>
   <p class="dp-foot" id="trk-hint" aria-live="polite">${trkHint(d)}</p>`; };
@@ -1762,6 +1764,10 @@ const cbOpen = (all = false) => { const inp = app.querySelector('#trk-lender'); 
 const cbClose = () => { app.querySelector('#trk-lenders')?.remove(); const inp = app.querySelector('#trk-lender'); inp?.setAttribute('aria-expanded', 'false'); inp?.removeAttribute('aria-activedescendant'); };
 const cbPaint = () => { const box = app.querySelector('.dp-cb__box'); if (!box || !S.edit) return; const m = lenderMark(S.edit.lender); box.classList.toggle('has-mark', !!m); box.querySelector('.dp-cb__mark').innerHTML = m; };
 app.addEventListener('focusin', (e) => { if (e.target.id === 'trk-lender') cbOpen(true); });
+// the floating day picker closes on a tap outside it or on Esc, as the lender list does
+app.addEventListener('pointerdown', (e) => { if (app.querySelector('#trk-lenders') && !e.target.closest?.('.dp-cb')) cbClose(); });
+app.addEventListener('pointerdown', (e) => { const g = app.querySelector('#trk-days'); if (g && !e.target.closest?.('#trk-days, #trk-due')) { g.remove(); app.querySelector('#trk-due')?.setAttribute('aria-expanded', 'false'); } });
+app.addEventListener('keydown', (e) => { const g = app.querySelector('#trk-days'); if (g && e.key === 'Escape') { e.preventDefault(); e.stopPropagation(); g.remove(); const b = app.querySelector('#trk-due'); b?.setAttribute('aria-expanded', 'false'); b?.focus(); } }, true);
 app.addEventListener('click', (e) => { if (e.target.id === 'trk-lender' && !app.querySelector('#trk-lenders')) cbOpen(true); }); // already focused (the sheet focuses its first field): a tap still opens the list
 app.addEventListener('focusout', (e) => { if (e.target.id === 'trk-lender') setTimeout(() => { if (document.activeElement?.id !== 'trk-lender') cbClose(); }, 0); });
 app.addEventListener('pointerdown', (e) => { if (e.target.closest?.('#trk-lenders')) e.preventDefault(); }); // keep focus in the field while picking
@@ -2100,6 +2106,11 @@ const mlEntry = (wide = false) => { const n = PORT.next(); const today = n && PO
     <span class="ml-entry__fig"><small>Total outstanding · ${PORT.LOANS.length} loans</small><b>${oweLakh()}</b></span>
     <span class="ml-entry__split">${bar}${key}</span>
     <span class="ml-entry__foot">${status}${wide ? `<span class="ml-entry__go">View my loans${icon('alt-arrow-right', 16)}</span>` : ''}</span></button>`; };
+// Where the loans' figures come from, under the loans (Shreya, 16 Dec: "mention it's fetched from bank statements and give an
+// option to link new ones for latest data… remove the No dues thing… Same goes for Mobile"). Statements run to the end of
+// November, the last month the payments show.
+const STMT = { till: '30 Nov 2026', next: 'December' };
+const stmtLine = () => `<p class="dp-stmt">${icon('document-text', 16)}<span>Bank statements till ${STMT.till}</span><span aria-hidden="true">·</span><button type="button" class="dp-stmt__link" data-act="stmt-link">Link ${STMT.next}</button></p>`;
 const mlCardSk = () => `<li class="ml-card ml-card--sk" aria-hidden="true">${sk('56%', 22)}${sk('100%', 56)}${sk('100%', 84)}${sk('100%', 36)}</li>`;
 SCREENS.mine = () => {
   const P = PORT; const loading = S.ui === 'loading';
@@ -2111,6 +2122,7 @@ SCREENS.mine = () => {
       <div class="section lov-sec" id="mine-loans"><div class="ml-head"><h2 class="section__title">Your loans</h2>${loading ? '' : tag([String(P.LOANS.length)])}</div>
         ${loading ? '' : mlReview()}
         <ul class="ml-cards">${loading ? mlCardSk() + mlCardSk() : P.LOANS.map((l) => mlCard(l)).join('')}</ul>
+        ${loading ? '' : stmtLine()}
         ${loading ? '' : mlBreakdown()}
         <div id="mine-note">${dpBureauNote()}</div></div>`;
   return `
@@ -2570,9 +2582,10 @@ app.addEventListener('click', (e) => {
       cards.forEach((c) => { const p = +c.dataset.pos; const np = p === 0 ? cards.length - 1 : p - 1; c.dataset.pos = Math.min(np, 3); c.toggleAttribute('inert', np !== 0); if (p === 0) c.classList.add('is-leaving'); });
       setTimeout(() => { cards.forEach((c) => c.classList.remove('is-leaving')); deck.querySelector('[data-pos="0"] .btn')?.focus({ preventScroll: true }); }, 320); break; }
     case 'bmr-open': openSheet('bmrInfo'); break;
+    case 'stmt-link': toast(`Linking your ${STMT.next} bank statement is outside this prototype`); break;
     case 'due-open': { const open = app.querySelector('#trk-days'); const btn = app.querySelector('#trk-due');
       if (open) { open.remove(); btn.setAttribute('aria-expanded', 'false'); break; }
-      btn.closest('.dp-two-f').insertAdjacentHTML('afterend', dueDays(S.edit?.due)); btn.setAttribute('aria-expanded', 'true');
+      btn.closest('.dp-two-f').insertAdjacentHTML('beforeend', dueDays(S.edit?.due)); btn.setAttribute('aria-expanded', 'true'); // floats over the form (Shreya, 16 Dec: "right now it's moving all other elements with it")
       const g = app.querySelector('#trk-days'); (g.querySelector('.is-on') || g.querySelector('button')).focus({ preventScroll: true }); g.scrollIntoView({ block: 'nearest', behavior: reduced ? 'auto' : 'smooth' }); break; }
     case 'due-pick': if (S.edit) { S.edit.due = +id; app.querySelector('#trk-days')?.remove(); const btn = app.querySelector('#trk-due'); btn?.setAttribute('aria-expanded', 'false'); trkPaint(); btn?.focus({ preventScroll: true }); } break;
     case 'loan-view': S.loanView = id; render(false); app.querySelector(`.dsk-vsw [data-id="${id}"]`)?.focus({ preventScroll: true }); break; // desktop My loans: cards or table
@@ -2666,7 +2679,7 @@ if (VIEW === 'desktop') desk = (await import(`./desktop.js${/[?&]h=full/.test(lo
   SUB, subCard, subCardSk, crore, subTotal, matchFor, LIST_DEFAULT, unitPlace, critRow, BEN, DETAIL, COMMON_DOCS, schemeById, schemeLogo, benTile, CRIT, REF_Q, estimate, estDefault, estPlay, LONG_LIST, estCfg, askReveal, subAfter,
   // CMR (14 Dec): one gauge for both views, the sheet's data
   cmrGauge, mountCmrGauge, CMR, CMR_FACTORS,
-  mlCard, mlParts, mlSplit, BUREAU, HIST_M, histDots, TRACK, mlEntry, // My loans: the loan card and the two-part split, shared with desktop (16 Dec)
+  mlCard, mlParts, mlSplit, BUREAU, HIST_M, histDots, TRACK, mlEntry, stmtLine, // My loans: the loan card and the two-part split, shared with desktop (16 Dec)
   // My loans (14 Dec): the shared portfolio, the debt donut and its in-place pick
   PORT, BORROW, FREE, donut, debtText, mitraAsk, itile,
   // Debt profile v3 (15 Dec): one story for both views

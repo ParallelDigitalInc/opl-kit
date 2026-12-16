@@ -369,7 +369,7 @@ const mineTable = () => { const P = ctx.PORT; const lak = (n) => `₹${+(n / 1e5
       <colgroup><col><col class="dsk-dt__c-n"><col class="dsk-dt__c-n"><col class="dsk-dt__c-due"><col class="dsk-dt__c-end"><col class="dsk-dt__c-hist"><col class="dsk-dt__c-st"><col class="dsk-dt__c-act"></colgroup>
       <thead><tr><th scope="col">Loan</th><th scope="col" class="is-num">Outstanding</th><th scope="col" class="is-num">Monthly</th><th scope="col">Due</th><th scope="col">Ends</th><th scope="col">${ctx.HIST_M[0]}–${ctx.HIST_M[3]}</th><th scope="col">Status</th><th scope="col"><span class="sr-only">Open</span></th></tr></thead>
       <tbody>${rows}</tbody></table></div>
-    <div class="dsk-dt__foot">${ctx.dpPastDue()}</div>
+    <div class="dsk-dt__foot">${ctx.stmtLine()}</div>
   </div>`; };
 const mineLoans = () => { const P = ctx.PORT; const cards = loanView() === 'cards';
   // "Your loans as a title will be outside the table too" (Shreya, 16 Dec): in both views the title, the switch and the
@@ -377,7 +377,7 @@ const mineLoans = () => { const P = ctx.PORT; const cards = loanView() === 'card
   return `<section class="dsk-dp-loans dsk-dp-loans--open" aria-labelledby="dsk-dp-loans">
         <div class="dsk-dp__head"><h2 class="dsk-dp__t" id="dsk-dp-loans">Your loans</h2>${viewSwitch()}</div>
         ${ctx.dpTrackNote()}
-        ${cards ? `<ul class="ml-cards dsk-lcards">${P.LOANS.map((l) => ctx.mlCard(l, true)).join('')}</ul><div class="dsk-dp-loans__foot">${ctx.dpPastDue()}</div>` : mineTable()}
+        ${cards ? `<ul class="ml-cards dsk-lcards">${P.LOANS.map((l) => ctx.mlCard(l, true)).join('')}</ul><div class="dsk-dp-loans__foot">${ctx.stmtLine()}</div>` : mineTable()}
       </section>`; };
 // The breakdown, as its own widget under Your loans (Shreya, 16 Dec: "math's not mathing. Keep it simple, limited to two
 // metrics. If needed, make a widget below your loans for breakdown. Remove money repayment thing"). The hero keeps Monthly

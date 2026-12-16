@@ -2007,3 +2007,24 @@ img.logo { background: var(--colorScheme-surface); outline: 1px solid var(--colo
 .ml-entry__foot { display: flex; align-items: center; justify-content: space-between; gap: var(--spacing-s12); }
 .ml-entry__st { font: var(--textTheme-bodySmall); font-weight: 500; color: var(--colorScheme-onSurfaceVariant); }
 .ml-entry__st.is-warn { padding: var(--spacing-s4) var(--spacing-s10); border-radius: var(--radius-full); background: var(--appColors-warningContainer); color: var(--appColors-onWarningContainer); }
+
+/* floating, not pushing: the day picker and the lender list sit over the form below (16 Dec) */
+.dp-two-f { position: relative; }
+.dp-days { position: absolute; left: 0; right: 0; top: calc(100% + var(--spacing-s4)); z-index: 6; margin-top: 0; }
+.dp-cb__list { position: absolute; left: 0; right: 0; top: 100%; z-index: 6; }
+
+/* Paid from: the bank's logo beside each account (16 Dec) */
+.dp-acct__mark { flex: none; display: grid; place-items: center; width: 28px; height: 28px; }
+.dp-acct__mark .logo, .dp-acct__mark .avatar { width: 28px; height: 28px; box-shadow: 0 0 0 1px var(--colorScheme-outlineVariant); }
+.dp-acct__mark .avatar { --_s: 28px; font: var(--textTheme-labelSmall); }
+.dp-acct__cash { display: grid; place-items: center; width: 28px; height: 28px; border-radius: var(--radius-full); background: var(--colorScheme-surfaceContainer); color: var(--colorScheme-onSurfaceVariant); }
+
+/* the source of the loan figures, with the way to bring them up to date (16 Dec) */
+.dp-stmt { display: flex; flex-wrap: wrap; align-items: center; gap: var(--spacing-s4) var(--spacing-s8); margin: 0; font: var(--textTheme-bodySmall); font-weight: 400; color: var(--colorScheme-onSurfaceVariant); }
+.dp-stmt > .icon { flex: none; color: var(--appColors-onSurfaceSubtle); }
+.dp-stmt > span[aria-hidden] { color: var(--appColors-onSurfaceSubtle); }
+.dp-stmt__link { position: relative; font: var(--textTheme-bodySmall); font-weight: 500; color: var(--appColors-link); text-decoration: underline; text-underline-offset: 2px; border-radius: var(--radius-xs); }
+.dp-stmt__link::after { content: ''; position: absolute; inset: calc(-1 * var(--spacing-s12)) calc(-1 * var(--spacing-s8)); }
+.dp-stmt__link:hover { color: var(--colorScheme-onPrimaryContainer); }
+.dp-stmt__link:focus-visible { outline: none; box-shadow: var(--focusRing); }
+.ml-cards + .dp-stmt { padding: 0 var(--spacing-s4); }
