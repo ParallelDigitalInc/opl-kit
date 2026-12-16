@@ -15,7 +15,7 @@
      which, unlike the page's fullscreen API, stays on when the page changes.
    - PageDown / PageUp: next and previous step in the panel (what presentation clickers send).
    - Smooth hub changes: cross-document view transitions (shell.css) and the other hubs prefetched when idle. */
-import { HUBS, ready, hubUrl } from './hubs.js';
+import { HUBS, PORTS, ready, hubUrl, pagesOf } from './hubs.js';
 import { icon } from './icons.js';
 import * as ui from './ui.js';
 
@@ -28,8 +28,12 @@ const store = {
 const typing = (t) => !!t?.closest?.('input, textarea, select, [contenteditable]');
 
 /* ---------- Where we are ---------- */
-const cur = HUBS.find((h) => h.path && location.pathname.startsWith(new URL(h.path, ROOT).pathname)) || null;
-const urlView = new URLSearchParams(location.search).get('view') === 'desktop' ? 'desktop' : 'mobile';
+const under = (p) => location.pathname.startsWith(new URL(p, ROOT).pathname);
+const cur = HUBS.find((h) => pagesOf(h).some(under)) || null;
+const askedDesktop = new URLSearchParams(location.search).get('view') === 'desktop';
+// A hub whose desktop is its own page: the page decides the view (an old ?view=desktop link to the mobile page moves on)
+if (cur?.dpath && askedDesktop && !under(cur.dpath)) location.replace(hubUrl(cur, ROOT, 'desktop'));
+const urlView = (cur?.dpath ? under(cur.dpath) : askedDesktop) ? 'desktop' : 'mobile';
 // The view on screen. Pages without a panel (the landing page) carry the presenter's last view through.
 const view = !cur || cur.panel === false ? (store.get('opl-view') || 'mobile') : cur.views.length > 1 ? urlView : cur.views[0];
 if (cur && cur.views.length > 1) store.set('opl-view', view);
@@ -82,10 +86,23 @@ if (pres && head && title) {
     if (e.key === 'ArrowDown' || e.key === 'ArrowUp') { e.preventDefault(); rows[(i + (e.key === 'ArrowDown' ? 1 : -1) + rows.length) % rows.length]?.focus(); }
   });
 
+  // Mobile | Desktop, for a hub built in both whose page has no switch of its own (Finance Hub has one)
+  if (cur && cur.views.length > 1 && !document.querySelector('[data-viewswitch]')) {
+    head.insertAdjacentHTML('beforeend', `<div class="pres__view" data-viewswitch><div class="pres__seg" role="group" aria-label="View">${['mobile', 'desktop'].map((v) => `<button type="button" data-shell-view="${v}" aria-pressed="${v === view}">${v === 'mobile' ? 'Mobile' : 'Desktop'}</button>`).join('')}</div></div>`);
+    head.addEventListener('click', (e) => { const b = e.target.closest('[data-shell-view]'); if (b && b.dataset.shellView !== view) { store.set('opl-view', b.dataset.shellView); location.href = hubUrl(cur, ROOT, b.dataset.shellView); } });
+  }
+
   const tools = pres.querySelector('.pres__tools');
   const hide = tools?.querySelector('[data-pres="hide"]');
   const presentBtn = ui.iconButton({ name: 'maximize-square-minimalistic', label: 'Present (Shift+F)', size: 'sm', attrs: { 'data-shell': 'present' } });
   if (hide) hide.insertAdjacentHTML('beforebegin', presentBtn); else tools?.insertAdjacentHTML('beforeend', presentBtn);
+  // Reset moves into this menu, so the title row has room for the hub's name beside Present and Hide
+  const rs = tools?.querySelector('[data-reset]');
+  if (rs) {
+    rs.className = 'shell-menu__row'; rs.setAttribute('role', 'menuitem'); rs.removeAttribute('title'); rs.removeAttribute('aria-label');
+    rs.innerHTML = `${icon('refresh', 16)}<span>Reset prototype</span>`;
+    menu.insertAdjacentHTML('beforeend', '<p class="shell-menu__label">This prototype</p>'); menu.append(rs);
+  }
 }
 
 /* ---------- Present mode ---------- */
@@ -155,15 +172,16 @@ window.addEventListener('keydown', (e) => {
 const idle = window.requestIdleCallback || ((f) => setTimeout(f, 1200));
 if (!document.prerendering) idle(() => {
   if (document.querySelector('#app [data-act="mitra"]')) mitra(); // ready before the first tap
+  const isPort = (u) => PORTS.some((p) => new URL(u).pathname.startsWith(new URL(p, ROOT).pathname));
   const next = HUBS.filter((h) => h.path && h !== cur && h.panel !== false).map((h) => hubUrl(h, ROOT, view));
   if (HTMLScriptElement.supports?.('speculationrules')) {
     const r = document.createElement('script'); r.type = 'speculationrules';
-    r.textContent = JSON.stringify({ prerender: [{ source: 'list', urls: next, eagerness: 'immediate' }] });
+    r.textContent = JSON.stringify({ prerender: [{ source: 'list', urls: next.filter((u) => !isPort(u)), eagerness: 'immediate' }] });
     document.head.append(r);
   }
-  // and the files themselves, for browsers (or settings) that don't build pages ahead
-  HUBS.filter((h) => h.path && h !== cur && h.panel !== false).forEach((h) => ['', 'app.css', 'app.js'].forEach((f) => {
-    const l = document.createElement('link'); l.rel = 'prefetch'; l.href = new URL(h.path + f, ROOT).href; document.head.append(l);
+  // and the files themselves, for browsers (or settings) that don't build pages ahead (a port: its page only)
+  next.forEach((u) => (isPort(u) ? [''] : ['', 'app.css', 'app.js']).forEach((f) => {
+    const l = document.createElement('link'); l.rel = 'prefetch'; l.href = new URL(f, u).href; document.head.append(l);
   }));
 });
 // A hub readied in the background was built before you arrived: catch it up with what the presenter changed since

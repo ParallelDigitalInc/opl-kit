@@ -1,0 +1,485 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>OPL mobile onboarding · Round 4 proto</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Figtree:wght@400;500;600;700&display=swap" rel="stylesheet">
+<style>
+  :root{--fg:#0F172A;--mfg:#5B6475;--line:#E6E9EF;--canvas:#F3F4F7;--primary:#3F2FD1;--note:#FFF4C7;--teal:#0E9384;--ease:cubic-bezier(.2,.8,.2,1)}
+  *{box-sizing:border-box}
+  html,body{margin:0;height:100%;background:var(--canvas);font-family:Figtree,system-ui,sans-serif;color:var(--fg)}
+  .app{display:flex;gap:40px;justify-content:center;align-items:flex-start;padding:24px;min-height:100%}
+  .stage{flex:0 0 auto;display:flex;flex-direction:column;align-items:center;gap:10px}
+  .phone{position:relative;width:390px;height:844px;border-radius:44px;overflow:hidden;background:#fff;
+    box-shadow:0 0 0 10px #111,0 0 0 11px #2a2a2a,0 30px 60px rgba(15,23,42,.25);transform-origin:top left;isolation:isolate}
+  .layer{position:absolute;inset:0;background:#fff;will-change:transform}
+  .layer > img.base{position:absolute;inset:0;width:390px;height:844px;display:block;user-select:none;-webkit-user-drag:none}
+  .layer .dim{position:absolute;inset:0;background:#000;opacity:0;pointer-events:none;transition:opacity .32s var(--ease)}
+  .abs{position:absolute}
+  .slice{position:absolute;background-size:390px 844px;background-repeat:no-repeat}
+  .scrim{position:absolute;inset:0;background:rgba(11,18,32,.45);opacity:0;transition:opacity .3s var(--ease)}
+  .scrim.on{opacity:1}
+  .sheet{position:absolute;left:0;right:0;bottom:0;border-radius:28px 28px 0 0;overflow:hidden;transform:translateY(100%);transition:transform .42s var(--ease)}
+  .sheet.on{transform:none}
+  /* reveal animations */
+  .rv{opacity:0}
+  .rv.up{transform:translateY(14px)}
+  .rv.pop{transform:scale(.94)}
+  .rv.in{opacity:1;transform:none;transition:opacity .42s var(--ease),transform .5s var(--ease)}
+  .wipe{clip-path:inset(0 100% 0 0)}
+  .wipe.in{clip-path:inset(0 0 0 0);transition:clip-path .8s var(--ease)}
+  /* hotspots */
+  .hs{pointer-events:auto;position:absolute;border:0;background:transparent;cursor:pointer;border-radius:14px;padding:0;overflow:hidden;-webkit-tap-highlight-color:transparent}
+  .hs:active{background:rgba(15,23,42,.06)}
+  .hs:focus-visible{outline:2px solid var(--primary);outline-offset:2px}
+  .show .hs,.flash .hs{background:rgba(63,47,209,.14);box-shadow:inset 0 0 0 2px rgba(63,47,209,.55)}
+  .rip{position:absolute;border-radius:50%;background:rgba(15,23,42,.14);transform:scale(0);animation:rip .5s var(--ease) forwards;pointer-events:none}
+  @keyframes rip{to{transform:scale(1);opacity:0}}
+  /* code boxes */
+  .box{position:absolute;display:flex;align-items:center;justify-content:center;background:#fff;border:1px solid #E4E7EC;font:600 24px/1 Figtree,system-ui,sans-serif;color:var(--fg);transition:border-color .2s,background .2s,transform .2s var(--ease)}
+  .box.fill{background:#F7F8FA}
+  .box.act{border:1.5px solid var(--primary)}
+  .box.ok{border-color:var(--teal);background:#EAF8F5}
+  .box .caret{width:2px;height:24px;background:var(--primary);animation:blink 1s steps(1) infinite}
+  @keyframes blink{50%{opacity:0}}
+  .box .dot{width:12px;height:12px;border-radius:50%;background:var(--fg);animation:pop .25s var(--ease)}
+  .box .d{animation:pop .22s var(--ease)}
+  @keyframes pop{from{transform:scale(.4);opacity:0}to{transform:scale(1);opacity:1}}
+  .shake{animation:shake .35s}
+  @keyframes shake{25%{transform:translateX(-6px)}75%{transform:translateX(6px)}}
+  .spin{position:absolute;border-radius:50%;border:2.5px solid #E4E7EC;border-top-color:var(--primary);animation:sp .8s linear infinite}
+  .spin.w{border-color:rgba(255,255,255,.35);border-top-color:#fff}
+  @keyframes sp{to{transform:rotate(360deg)}}
+  .radio{position:absolute;width:20px;height:20px;border-radius:50%;background:#fff;box-shadow:0 0 0 3px #fff;border:1.5px solid #D0D5DD;transition:border .2s var(--ease)}
+  .radio.on{border:6px solid var(--primary)}
+  .rowsel{position:absolute;border-radius:16px;pointer-events:none;transition:box-shadow .2s var(--ease);box-shadow:inset 0 0 0 1px #E9ECF1,inset 0 0 0 3px #fff,0 0 0 2px var(--ring,#fff)}
+  .rowsel.on{box-shadow:inset 0 0 0 1.5px var(--primary),inset 0 0 0 3px #fff,0 0 0 2px var(--ring,#fff)}
+  .count{position:absolute;font:700 64px/64px Figtree,system-ui,sans-serif;letter-spacing:-1.5px;color:var(--fg);text-align:right}
+  .resend{position:absolute;font:400 14px/20px Figtree,system-ui,sans-serif;color:#5B6475}
+  .resend b{font-weight:500}
+  .toast{position:absolute;left:50%;bottom:118px;transform:translate(-50%,8px);background:#0F172A;color:#fff;font-size:14px;padding:10px 14px;border-radius:12px;opacity:0;transition:opacity .2s,transform .25s var(--ease);pointer-events:none;width:max-content;max-width:330px;text-align:center;z-index:30}
+  .toast.on{opacity:1;transform:translate(-50%,0)}
+  .end{position:absolute;inset:0;background:rgba(11,18,32,.6);display:flex;align-items:center;justify-content:center;padding:28px;opacity:0;pointer-events:none;transition:opacity .25s;z-index:40}
+  .end.on{opacity:1;pointer-events:auto}
+  .end .card{background:#fff;border-radius:24px;padding:24px;text-align:left;transform:scale(.95);transition:transform .3s var(--ease)}
+  .end.on .card{transform:none}
+  .end h3{margin:0 0 8px;font-size:20px}
+  .end p{margin:0 0 16px;color:var(--mfg);font-size:15px;line-height:1.45}
+  .btn{font:inherit;font-weight:600;font-size:15px;border-radius:12px;padding:12px 16px;border:1px solid var(--line);background:#fff;color:var(--fg);cursor:pointer}
+  .btn.p{background:var(--primary);color:#fff;border-color:var(--primary)}
+  .hint{font-size:13px;color:var(--mfg)}
+  .panel{flex:0 1 420px;max-width:420px;display:flex;flex-direction:column;gap:16px}
+  .tag{display:inline-block;font-size:12px;font-weight:600;letter-spacing:.02em;color:var(--mfg);background:#fff;border:1px solid var(--line);padding:4px 10px;border-radius:20px}
+  h1{font-size:22px;line-height:1.25;margin:8px 0 0}
+  .story{background:var(--note);border-radius:16px;padding:18px 18px 16px;transition:transform .3s var(--ease),opacity .3s}
+  .story.swap{opacity:.4;transform:translateY(4px)}
+  .story .lbl{font-size:12px;font-weight:600;letter-spacing:.06em;text-transform:uppercase;color:#9A7B1E;margin:0 0 6px}
+  .story .q{font-size:19px;line-height:1.4;font-weight:600;margin:0 0 10px}
+  .story .we{font-size:15px;line-height:1.5;margin:0;color:#3D2A00}
+  .story .we b{font-weight:600}
+  .open{background:#fff;border:1px dashed #E0B74A;border-radius:14px;padding:12px 14px;font-size:14px;line-height:1.45}
+  .open b{color:#9A5B00}
+  .pbox{background:#fff;border:1px solid var(--line);border-radius:16px;padding:14px 16px}
+  .pbox h2{font-size:13px;text-transform:uppercase;letter-spacing:.06em;color:var(--mfg);margin:0 0 10px}
+  .row{display:flex;align-items:center;justify-content:space-between;gap:12px;padding:8px 0;font-size:14px;line-height:1.35}
+  .row + .row{border-top:1px solid #F0F2F5}
+  .sw{position:relative;width:40px;height:24px;flex:0 0 auto}
+  .sw input{opacity:0;width:0;height:0}
+  .sw span{position:absolute;inset:0;background:#D0D5DD;border-radius:12px;transition:.15s;cursor:pointer}
+  .sw span:before{content:"";position:absolute;width:18px;height:18px;left:3px;top:3px;background:#fff;border-radius:50%;transition:.15s}
+  .sw input:checked + span{background:var(--primary)}
+  .sw input:checked + span:before{transform:translateX(16px)}
+  .nav{display:flex;gap:8px;flex-wrap:wrap}
+  .jump{display:flex;flex-direction:column;gap:12px}
+  .jump .g{font-size:12px;font-weight:600;color:var(--mfg);margin-bottom:4px}
+  .jump .list{display:flex;flex-wrap:wrap;gap:6px}
+  .jump button{font:inherit;font-size:13px;border:1px solid var(--line);background:#fff;border-radius:10px;padding:6px 10px;cursor:pointer;color:var(--fg)}
+  .jump button.cur{border-color:var(--primary);color:var(--primary);font-weight:600}
+  .meta{font-size:12px;color:var(--mfg);line-height:1.5}
+  @media (max-width:900px){.app{flex-direction:column;align-items:center}.panel{max-width:420px;width:100%}}
+  @media (prefers-reduced-motion:reduce){*{animation-duration:.01ms!important;transition-duration:.01ms!important}}
+</style>
+</head>
+<body>
+<div class="app">
+  <div class="stage">
+    <div id="pw" style="padding:11px">
+      <div class="phone" id="phone">
+        <div class="toast" id="toast"></div>
+        <div class="end" id="end"><div class="card">
+          <h3>That's the flow</h3>
+          <p>From "never heard of OPL" to knowing their rank. They could have stopped at any step and still had a home to come back to.</p>
+          <div class="nav"><button class="btn p" id="restart">Start again</button><button class="btn" id="endHome">Back to Home</button></div>
+        </div></div>
+      </div>
+    </div>
+    <div class="hint">Tap the buttons on the screen. Tap anywhere else to see what's tappable.</div>
+  </div>
+
+  <div class="panel">
+    <div>
+      <span class="tag" id="rung"></span>
+      <h1 id="title"></h1>
+    </div>
+    <div class="story" id="story">
+      <p class="lbl">User story</p>
+      <p class="q" id="q"></p>
+      <p class="we" id="we"></p>
+    </div>
+    <div class="open" id="open" hidden></div>
+
+    <div class="pbox">
+      <h2>Alternate flows</h2>
+      <div class="row"><span>Continuous flow<br><span class="meta">On = one go from sign-up to rank, no Home in between. Off = back to Home after each step</span></span><label class="sw"><input type="checkbox" id="cont"><span></span></label></div>
+      <div class="row"><span>OneMoney can fetch GST<br><span class="meta">Off = GST portal route (what OPL has today)</span></span><label class="sw"><input type="checkbox" id="aa"><span></span></label></div>
+      <div class="row"><span>BMR can run on Udyam + GST alone<br><span class="meta">Off = show a rank preview instead</span></span><label class="sw"><input type="checkbox" id="bmr"><span></span></label></div>
+      <div class="row"><span>Show tap areas</span><label class="sw"><input type="checkbox" id="showhs"><span></span></label></div>
+    </div>
+
+    <div class="nav">
+      <button class="btn" id="back">Back</button>
+      <button class="btn" id="startover">Start over</button>
+      <button class="btn" id="simca" hidden>Pretend the CA approved</button>
+    </div>
+
+    <div class="pbox jump" id="jump"><h2 style="margin:0">Jump to</h2></div>
+    <p class="meta">Round 4 · 18 Nov. Screens are from the OPL playground (Round 3 + 4). Names, numbers and schemes are placeholders.</p>
+  </div>
+</div>
+
+<script>
+const S = {
+  A1:{rung:"Rung 0 · Explore", t:"Welcome",
+    q:"I want to know what I get before I share my PAN.",
+    we:"Show a sample of what they get. Let them look around without signing up."},
+  A2:{rung:"Rung 0 · Explore", t:"3 quick taps",
+    q:"I want to check without any documents.",
+    we:"State, what you do, how big. That's it. The count goes up as they tap."},
+  A3:{rung:"Rung 0 · Explore", t:"Schemes for you",
+    q:"I want to see how much I could get.",
+    we:"Names are free. Amounts after a mobile OTP. 30 seconds.",
+    open:"<b>Ask OPL (Q4):</b> can matching run on state, sector and size alone? Fine to show names before sign-up?"},
+  M:{rung:"Rung 1 · Account", t:"Mobile number",
+    q:"I want to sign up with just my mobile number.",
+    we:"One field. WhatsApp updates are their call."},
+  O:{rung:"Rung 1 · Account", t:"OTP",
+    q:"I want the OTP filled in for me.",
+    we:"Read it from SMS. It submits on the 6th digit. Tap the code bar above the keypad, or type on it."},
+  B1:{rung:"Rung 1 · Account", t:"Set MPIN",
+    q:"I want to stay logged in if I stop midway.",
+    we:"MPIN right after OTP. From here they're in. Everything after this is optional. Tap the keypad 4 times.",
+    open:"<b>Ask OPL (Q5):</b> is mobile + MPIN enough to open an account, with PAN later?"},
+  B2:{rung:"Rung 1 · Account", t:"Home, account only",
+    q:"I want to know what to do next.",
+    we:"A real home on day one. One next step and what it gets them. Loans says what it needs, it doesn't hide."},
+  B3:{rung:"Rung 2 · Business", t:"Add PAN",
+    q:"I want my business found from my PAN.",
+    we:"No OTP. We find Udyam and GST from it, and show their name back.",
+    open:"<b>Ask OPL (Q3):</b> PAN to Udyam and PAN to GSTIN without OTP? Which vendor?"},
+  BF:{rung:"Rung 2 · Business", t:"We found your business",
+    q:"I want to check this is my business.",
+    we:"Show what we found. If there's more than one GSTIN, they pick one."},
+  S6:{rung:"Rung 2 · Business", t:"Schemes matched",
+    q:"I want to see what I qualify for before I share GST.",
+    we:"First payoff right after PAN. GST is the next ask, and the yellow row says why."},
+  B5c:{rung:"Rung 3 · GST", t:"Add GST, pick a way", j:"Pick a way (continuous)",
+    q:"I want to share GST in a way that works for me. My CA might have the login.",
+    we:"Same three ways in, straight after the schemes. No trip back to Home.",
+    open:"\"Share with an OTP\" doesn't say OneMoney or GST portal. So this screen works whatever OPL says."},
+  D0:{rung:"Rung 3b · ITR", t:"Home, after GST",
+    q:"I want to see what's left to finish my profile.",
+    we:"Loans is real now. The last profile step is ITR, with the reason in one line. Bank statements and credit report stay in Loans → Apply."},
+  D1:{rung:"Rung 3b · ITR", t:"Add your ITR",
+    q:"I want to add my ITR the easy way. If I haven't filed this year's yet, last year's should do.",
+    we:"Same three ways in as GST. Latest filed return by default, last year's if this year's isn't filed. Skippable.",
+    open:"<b>Ask OPL (Q10):</b> is OPL a registered ERI, or partnered with one? If not, upload is the only route."},
+  D2:{rung:"Rung 3b · ITR", t:"Fetch from the income tax portal",
+    q:"I want my ITR fetched without hunting for files.",
+    we:"PAN is already known. One OTP from the income tax portal, read-only."},
+  D3:{rung:"Rung 3b · ITR", t:"Upload your ITR",
+    q:"I want to upload the ITR file I already have.",
+    we:"What OPL does today, now the fallback. Exact menu path so they can find the file.",
+    open:"<b>Ask OPL (Q11):</b> for a company, does BMR use the company's ITR or the owner's?"},
+  D4:{rung:"Rung 3b · ITR", t:"Reading your ITR",
+    q:"I want to know my ITR was read right.",
+    we:"Short wait. We check ITR income against GST sales, because banks will ask if they don't match."},
+  B4:{rung:"Rung 2 · Business", t:"Home, after PAN",
+    q:"I want to see my subsidies, and what loans need from me.",
+    we:"Subsidies are real now. Loans asks for GST. We remind them on WhatsApp after they file on the 20th."},
+  B5:{rung:"Rung 3 · GST", t:"Add GST, pick a way", j:"Pick a way (from Home)",
+    q:"I want to share GST in a way that works for me. My CA might have the login.",
+    we:"We only ask for GST when they tap Loans. Three ways in. Pick one, then Continue.",
+    open:"\"Share with an OTP\" doesn't say OneMoney or GST portal. So this screen works whatever OPL says."},
+  C1:{rung:"Rung 3 · GST · Route A", t:"Share through Account Aggregator",
+    q:"I want to share GST with one OTP.",
+    we:"The easy route. Read-only, can refresh every month.",
+    open:"<b>Ask OPL (Q1):</b> can your OneMoney setup fetch GST? GSTN is on the AA network since 2022–23. They use OneMoney for bank statements today."},
+  CA:{rung:"Rung 3 · GST · Route A", t:"Send to your CA",
+    q:"I want my CA to do it for me.",
+    we:"WhatsApp message is ready. The CA approves on their phone.",
+    open:"<b>Ask OPL (Q6):</b> can a CA give consent on a link without an OPL account?"},
+  C2:{rung:"Rung 3 · GST · Route B", t:"Turn on GST data sharing",
+    q:"I want to know exactly what to do on the GST portal.",
+    we:"Show exactly where to tap on the GST portal. This is where we'll lose people. Best argument for Route A.",
+    open:"<b>Check:</b> menu path on the live portal (My Profile → Manage API Access)."},
+  C3:{rung:"Rung 3 · GST · Route B", t:"GST username",
+    q:"I want to know where the OTP goes before it's sent.",
+    we:"Show the number before we send. If it's the CA's, they switch to the CA route here."},
+  C4:{rung:"Rung 3 · GST · Route B", t:"Send to your CA",
+    q:"I want my CA to do both steps.",
+    we:"The CA does both steps and types the OTP on our link. Nobody forwards an OTP on WhatsApp."},
+  WT:{rung:"Rung 3 · GST", t:"Waiting for your CA",
+    q:"I want to know if my CA has done it.",
+    we:"A trail with times. Schemes still work while they wait. Use \"Pretend the CA approved\" on the right."},
+  C5:{rung:"Rung 3 · GST · Route C", t:"Upload returns",
+    q:"I want to upload my returns if no one has the OTP.",
+    we:"Last resort. Show which months are in and which are missing.",
+    open:"<b>Ask OPL (Q7):</b> do you take uploads, and do they count for BMR?"},
+  RD:{rung:"Rung 3 · GST", t:"Reading your GST",
+    q:"I want to know it's working.",
+    we:"Each line fills in with a real number. They can leave and we'll WhatsApp them. It moves on by itself."},
+  RK:{rung:"Rung 3 · GST", t:"Your rank",
+    q:"I want to know where my business stands.",
+    we:"One number. 1 is best. Only they can see it."},
+  C6:{rung:"Rung 3 · GST", t:"Your rank preview",
+    q:"I want to know why this is only a preview.",
+    we:"Honest label. Bank, ITR and credit report come later, when they apply for a loan.",
+    open:"<b>Ask OPL (Q2):</b> can a provisional BMR run on Udyam + GST? Dharmik said on 29 Sep it needs GST, ITR, bank and bureau."},
+  W:{rung:"Rung 3 · GST", t:"What your rank means",
+    q:"I want to know what my rank gets me and how to improve it.",
+    we:"What it unlocks, what helps, what holds it back. One thing to do next."}
+};
+
+/* ---------- motion specs ---------- */
+const WHITE="#FFFFFF", CAN="#F6F7F9";
+const SHEET = { B5:{base:"B4",y:402}, B5c:{base:"S6",y:402,img:"B5"}, CA:{base:"C1",y:341}, C4:{base:"C2",y:321} };
+// [x,y,w,h, delay, cover colour, kind]
+const REV = {
+  A2:[[20,640,350,66,350,WHITE,"pop"]],
+  A3:[[20,248,350,78,100,CAN,"up"],[20,326,350,78,170,CAN,"up"],[20,404,350,78,240,CAN,"up"],[20,482,350,68,310,CAN,"up"],[20,564,350,68,380,CAN,"up"],[0,684,390,160,520,CAN,"up"]],
+  B2:[[38,170,314,6,250,WHITE,"wipe"],[20,306,350,20,120,CAN,"up"],[20,336,350,76,180,CAN,"up"],[20,424,350,100,260,CAN,"up"]],
+  B3:[[20,286,350,62,650,WHITE,"up"]],
+  BF:[[20,200,350,222,100,CAN,"up"],[20,446,200,20,220,CAN,"up"],[20,474,350,69,280,CAN,"up"],[20,553,350,68,340,CAN,"up"]],
+  B4:[[38,170,314,6,250,WHITE,"wipe"],[20,306,171,160,180,CAN,"up"],[199,306,171,160,260,CAN,"up"],[20,480,350,56,360,CAN,"up"]],
+  S6:[[20,598,350,62,450,WHITE,"up"]],
+  D0:[[38,170,314,6,250,WHITE,"wipe"],[20,306,171,160,180,CAN,"up"],[199,306,171,160,260,CAN,"up"],[20,480,350,66,360,CAN,"up"]],
+  D1:[[20,215,350,80,120,WHITE,"up"],[20,311,350,69,200,WHITE,"up"],[20,390,350,68,260,WHITE,"up"],[20,468,350,68,320,WHITE,"up"]],
+  D4:[[39,208,312,72,250,WHITE,"up"],[39,281,312,72,800,WHITE,"up"],[39,354,312,68,1300,WHITE,"up"]],
+  C2:[[20,219,350,262,120,WHITE,"up"]],
+  C5:[[20,219,350,147,100,CAN,"up"],[20,382,350,86,200,CAN,"up"]],
+  WT:[[20,219,350,200,100,WHITE,"up"],[20,435,350,74,250,WHITE,"up"]],
+  RD:[[39,221,312,108,300,WHITE,"up"],[39,330,312,92,1000,WHITE,"up"],[39,423,312,68,1700,WHITE,"up"],[39,492,312,68,2200,WHITE,"up"]],
+  RK:[[71,232,248,124,250,WHITE,"wipe"]],
+  C6:[[71,232,248,124,250,WHITE,"wipe"]],
+  W:[[20,156,272,24,100,WHITE,"up"],[20,228,132,123,180,WHITE,"up"],[164,228,132,123,240,WHITE,"up"],[20,375,200,20,320,WHITE,"up"],[20,403,350,208,360,WHITE,"up"],[20,623,330,18,460,WHITE,"up"]]
+};
+
+/* ---------- state ---------- */
+const st = { cur:null, hist:[], route:"otp", gst:0, itr:"fetch", itrDone:false, layer:null, timers:[] };
+const $ = id => document.getElementById(id);
+const phone = $("phone");
+const aa = () => $("aa").checked, bmr = () => $("bmr").checked, cont = () => $("cont").checked;
+const homeOr = alt => cont() ? alt : "B4";
+const later = (fn,ms) => { const t=setTimeout(fn,ms); st.timers.push(t); return t; };
+const clearTimers = () => { st.timers.forEach(clearTimeout); st.timers=[]; };
+const toast = m => { const t=$("toast"); t.textContent=m; t.classList.add("on"); clearTimeout(t._h); t._h=setTimeout(()=>t.classList.remove("on"),1800); };
+const routeNext = () => st.route==="otp" ? (aa()?"C1":"C2") : st.route==="ca" ? (aa()?"CA":"C4") : "C5";
+const rankScr = () => bmr() ? "RK" : "C6";
+const afterRead = () => (cont() && !st.itrDone) ? "D1" : rankScr();
+const el = (cls, css={}, parent) => { const d=document.createElement("div"); if(cls) d.className=cls; Object.assign(d.style,css); if(parent) parent.appendChild(d); return d; };
+const px = v => v+"px";
+const rect = (x,y,w,h) => ({left:px(x),top:px(y),width:px(w),height:px(h)});
+const slice = (img,x,y,w,h,parent,yOff=0) => el("slice",{...rect(x,y-yOff,w,h),backgroundImage:`url(img/${img}.webp)`,backgroundPosition:`${-x}px ${-y}px`},parent);
+const reduce = matchMedia("(prefers-reduced-motion: reduce)").matches;
+
+/* ---------- interactions per screen ---------- */
+function loadThen(L,[x,y,w,h],to,ms=650){ // spinner on a filled button
+  el("abs",{...rect(x+2,y+2,w-4,h-4),background:"#3F2FD1",borderRadius:"12px"},L.ov);
+  el("spin w",{...rect(x+w/2-10,y+h/2-10,20,20)},L.ov);
+  later(()=>go(to),ms);
+}
+function codeBoxes(L,{n,x,y,w,h,gap,r,kind}){
+  const boxes=[]; for(let i=0;i<n;i++){ const b=el("box",{...rect(x+i*(w+gap),y,w,h),borderRadius:px(r)},L.ov); boxes.push(b); }
+  const state={i:0};
+  const paint=()=>boxes.forEach((b,i)=>{ b.classList.toggle("act",i===state.i); if(i===state.i && !b.firstChild){ el("caret",{},b); } if(i!==state.i){ const c=b.querySelector(".caret"); if(c) c.remove(); } });
+  paint();
+  state.type=(ch)=>{ if(state.i>=n) return; const b=boxes[state.i]; b.innerHTML=""; b.classList.add("fill");
+    if(kind==="dot") el("dot",{},b); else { const s=document.createElement("span"); s.className="d"; s.textContent=ch; b.appendChild(s); }
+    state.i++; paint(); if(state.i>=n) state.done&&state.done(boxes); };
+  return state;
+}
+function radios(container,rows,yOff,initial,onPick,ring){
+  const items=rows.map(([x,y,w,h],i)=>{ const r=el("rowsel",rect(x,y-yOff,w,h),container); if(ring) r.style.setProperty("--ring",ring); const d=el("radio",{left:px(x+17),top:px(y-yOff+h/2-10)},container);
+    if(!yOff){ [r,d].forEach(n=>n.animate([{opacity:0},{opacity:1}],{duration:300,delay:320+i*60,fill:"backwards"})); } return [r,d]; });
+  const set=i=>items.forEach(([r,d],j)=>{ r.classList.toggle("on",i===j); d.classList.toggle("on",i===j); });
+  set(initial); return set;
+}
+
+const SETUP = {
+  O(L){
+    el("abs",{...rect(16,232,360,66),background:"#fff"},L.ov);
+    const c=codeBoxes(L,{n:6,x:20,y:236,w:50,h:58,gap:10,r:12});
+    const code="482916";
+    c.done=boxes=>{ later(()=>boxes.forEach(b=>{b.classList.remove("act");b.classList.add("ok");}),180); later(()=>go("B1"),800); };
+    // resend countdown
+    el("abs",{...rect(18,312,240,24),background:"#fff"},L.ov);
+    const rs=el("resend",{left:"20px",top:"314px"},L.ov); let s=24;
+    const tick=()=>{ rs.innerHTML="Didn't get it? &nbsp;<b>Resend in 0:"+String(s).padStart(2,"0")+"</b>"; if(s>0){s--; later(tick,1000);} else rs.innerHTML="Didn't get it? &nbsp;<b style='color:#3F2FD1'>Resend code</b>"; }; tick();
+    L.hot=[[0,542,390,46,()=>{ for(let k=c.i;k<6;k++) later(()=>c.type(code[k]),(k-c.i)*90); }],
+           [0,588,390,256,()=>c.type(code[c.i])]];
+  },
+  B1(L){
+    el("abs",{...rect(16,206,280,68),background:"#fff"},L.ov);
+    const c=codeBoxes(L,{n:4,x:20,y:210,w:56,h:60,gap:14,r:14,kind:"dot"});
+    c.done=boxes=>{ later(()=>boxes.forEach(b=>{b.classList.remove("act");b.classList.add("ok");}),150); later(()=>go(cont()?"B3":"B2"),750); };
+    L.hot=[[0,598,390,246,()=>c.type()]];
+  },
+  B5(L){ const set=radios(L.sheet,[[20,519,350,69],[20,602,350,68],[20,684,350,68]],402,["otp","ca","upload"].indexOf(st.route),i=>{});
+    L.pick=r=>{ st.route=r; set(["otp","ca","upload"].indexOf(r)); }; },
+  B5c(L){ SETUP.B5(L); },
+  D1(L){ const set=radios(L.ov,[[20,311,350,69],[20,390,350,68],[20,468,350,68]],0,["fetch","ca","upload"].indexOf(st.itr),()=>{}); L.pick=r=>{ st.itr=r; set(["fetch","ca","upload"].indexOf(r)); }; },
+  D4(L){ el("abs",{...rect(38,367,26,26),background:"#fff",borderRadius:"50%"},L.ov); const sp=el("spin",{...rect(41,370,20,20),opacity:0,transition:"opacity .3s"},L.ov); later(()=>sp.style.opacity=1,1300);
+    later(()=>{ if(st.cur==="D4"){ st.itrDone=true; go(rankScr()); } },3000); },
+  BF(L){ const set=radios(L.ov,[[20,474,350,69],[20,553,350,68]],0,st.gst,()=>{},CAN); L.pick=i=>{ st.gst=i; set(i); }; },
+  WT(L){ el("abs",{...rect(37,367,26,26),background:"#fff",borderRadius:"50%"},L.ov); el("spin",{...rect(40,370,20,20)},L.ov); },
+  RD(L){ el("abs",{...rect(38,436,26,26),background:"#fff",borderRadius:"50%"},L.ov); const sp=el("spin",{...rect(41,439,20,20),opacity:0,transition:"opacity .3s"},L.ov); later(()=>sp.style.opacity=1,1700);
+    later(()=>{ if(st.cur==="RD") go(afterRead()); },3600); },
+  RK(L){ countUp(L,3); },
+  C6(L){ countUp(L,3); }
+};
+function countUp(L,to){
+  el("abs",{...rect(146,356,52,72),background:"#fff"},L.ov);
+  const n=el("count",{left:"130px",top:"362px",width:"63px"},L.ov); let v=10; n.textContent=v;
+  const step=()=>{ if(v>to){ v--; n.textContent=v; later(step, 60+ (10-v)*18); } else { n.animate([{transform:"scale(1.12)"},{transform:"scale(1)"}],{duration:260,easing:"ease-out"}); } };
+  later(step,450);
+}
+
+const H = {
+  A1:[[20,664,350,44,()=>go("M")],[20,716,350,44,()=>go("A2")],[93,770,204,28,()=>toast("Log in isn't in this proto")]],
+  A2:[[20,720,350,44,()=>go("A3")],[20,772,350,44,()=>go("A3")]],
+  A3:[[20,758,350,44,()=>go("M")],[20,564,350,68,()=>toast("EMI calculator isn't in this proto")]],
+  M:[[20,524,350,44,L=>loadThen(L,[20,524,350,44],"O")]],
+  B2:[[38,190,314,80,()=>go("B3")],[20,424,350,100,()=>toast("Add your PAN first")]],
+  B3:[[20,516,350,44,L=>loadThen(L,[20,516,350,44],"BF",550)]],
+  BF:[[20,474,350,69,L=>L.pick(0)],[20,553,350,68,L=>L.pick(1)],[20,720,350,44,()=>go(homeOr("S6"))],[20,772,350,44,()=>toast("This would let them search again")]],
+  S6:[[20,720,350,44,()=>go("B5c")],[20,772,350,44,()=>toast("Would open all 7 schemes")]],
+  B5c:[[20,519,350,69,L=>L.pick("otp")],[20,602,350,68,L=>L.pick("ca")],[20,684,350,68,L=>L.pick("upload")],[20,766,350,44,()=>go(routeNext())],[0,0,390,400,()=>back()]],
+  D0:[[38,190,314,78,()=>go("D1")],[20,306,171,160,()=>toast("Loans → Apply asks for bank statements and credit report")],[199,306,171,160,()=>toast("Subsidy list isn't in this proto")],[20,480,350,66,()=>go(rankScr())]],
+  D1:[[20,311,350,69,L=>L.pick("fetch")],[20,390,350,68,L=>L.pick("ca")],[20,468,350,68,L=>L.pick("upload")],[300,238,64,34,()=>toast("Switches to AY 2025–26, last year's return")],[20,720,350,44,()=>{ if(st.itr==="fetch") go("D2"); else if(st.itr==="upload") go("D3"); else { toast("We'll WhatsApp your CA a link"); later(()=>go(cont()?rankScr():"D0"),900); } }],[20,772,350,44,()=>go(cont()?rankScr():"D0")]],
+  D2:[[20,720,350,44,L=>{toast("OTP step skipped in this proto"); loadThen(L,[20,720,350,44],"D4",700);}],[20,772,350,44,()=>{toast("We'll WhatsApp your CA a link"); later(()=>go(cont()?rankScr():"D0"),900);}]],
+  D3:[[20,720,350,44,L=>loadThen(L,[20,720,350,44],"D4",550)],[20,772,350,44,()=>go("D2")]],
+  D4:[[20,190,350,260,()=>{st.itrDone=true; go(rankScr());}]],
+  B4:[[38,190,314,80,()=>go("B5")],[199,306,171,160,()=>go("B5")],[20,306,171,160,()=>toast("Subsidy list isn't in this proto")]],
+  B5:[[20,519,350,69,L=>L.pick("otp")],[20,602,350,68,L=>L.pick("ca")],[20,684,350,68,L=>L.pick("upload")],[20,766,350,44,()=>go(routeNext())],[0,0,390,400,()=>back()]],
+  C1:[[20,720,350,44,L=>loadThen(L,[20,720,350,44],"RD")],[20,772,350,44,()=>go("CA")]],
+  CA:[[20,708,350,44,()=>{toast("Opens WhatsApp with the message"); later(()=>go("WT"),700);}],[20,770,350,44,()=>{toast("Link copied"); later(()=>go("WT"),700);}],[0,0,390,330,()=>back()]],
+  C2:[[20,720,350,44,()=>go("C3")],[20,772,350,44,()=>go("C4")],[20,497,350,44,()=>toast("Opens gst.gov.in")]],
+  C3:[[20,516,350,44,L=>{loadThen(L,[20,516,350,44],"RD",700); toast("OTP step skipped in this proto");}]],
+  C4:[[20,706,350,44,()=>{toast("Opens WhatsApp with the message"); later(()=>go("WT"),700);}],[20,766,350,44,()=>{toast("Link copied"); later(()=>go("WT"),700);}],[0,0,390,310,()=>back()]],
+  WT:[[20,720,350,44,()=>toast("Sent your CA a nudge")],[20,772,350,44,()=>go(aa()?"C1":"C2")],[20,435,350,74,()=>go(homeOr("S6"))]],
+  C5:[[20,720,350,44,L=>loadThen(L,[20,720,350,44],"RD")],[20,772,350,44,()=>go(aa()?"C1":"C2")]],
+  RD:[[20,190,350,500,()=>go(afterRead())],[20,760,350,44,()=>{toast("They leave. We WhatsApp them when it's ready"); later(()=>go("B4"),600);}]],
+  RK:[[20,744,350,44,()=>go("W")]],
+  C6:[[20,744,350,44,()=>go("W")]],
+  W:[[20,720,350,44,()=>{ if(!cont() && !st.itrDone) go("D0"); else $("end").classList.add("on"); }],[20,772,350,44,()=>toast("Would open how the rank works")]]
+};
+const NOBACK = new Set(["A1","B2","B4","B5","B5c","CA","C4","RK","C6"]);
+
+/* ---------- building a screen layer ---------- */
+function build(id){
+  const L={id}; const sh=SHEET[id];
+  const layer=el("layer"); L.el=layer;
+  const img=document.createElement("img"); img.className="base"; img.src=`img/${sh?sh.base:id}.webp`; img.alt=S[id].t; layer.appendChild(img);
+  L.ov=el("",{position:"absolute",inset:"0",pointerEvents:"none"},layer);
+  if(sh){ L.scrim=el("scrim",{},layer); L.sheet=el("sheet",{height:px(844-sh.y)},layer);
+    slice(sh.img||id,0,sh.y,390,844-sh.y,L.sheet,sh.y); }
+  // reveals
+  L.rev=[]; (REV[id]||[]).forEach(([x,y,w,h,d,c,k])=>{ el("abs",{...rect(x,y,w,h),background:c},L.ov); const s=slice(id,x,y,w,h,L.ov); s.classList.add(k==="wipe"?"wipe":"rv"); if(k!=="wipe") s.classList.add(k); L.rev.push([s,d]); });
+  L.hot=[];
+  if(SETUP[id]) SETUP[id](L);
+  L.dim=el("dim",{},layer);
+  // hotspots
+  const hs=el("",{position:"absolute",inset:"0",pointerEvents:"none"},layer);
+  const list=[...L.hot,...(H[id]||[])];
+  if(!NOBACK.has(id)) list.push([8,53,44,40,()=>back()]);
+  list.forEach(([x,y,w,h,fn])=>{ const b=document.createElement("button"); b.className="hs"; b.setAttribute("aria-label","tap"); Object.assign(b.style,rect(x,y,w,h));
+    if(w*h>40000) b.style.borderRadius="0";
+    b.addEventListener("pointerdown",e=>{ const r=b.getBoundingClientRect(), sc=r.width/w; const R=Math.max(w,h)*0.9; const s=el("rip",{width:px(R*2),height:px(R*2),left:px((e.clientX-r.left)/sc-R),top:px((e.clientY-r.top)/sc-R)},b); setTimeout(()=>s.remove(),520); });
+    b.onclick=e=>{ e.stopPropagation(); fn(L); };
+    if(L.sheet && y>=SHEET[id].y){ b.style.top=px(y-SHEET[id].y); L.sheet.appendChild(b); } else hs.appendChild(b); });
+  return L;
+}
+function playIn(L){
+  L.rev.forEach(([s,d])=>setTimeout(()=>s.classList.add("in"),reduce?0:d));
+  if(L.sheet){ requestAnimationFrame(()=>requestAnimationFrame(()=>{ L.scrim.classList.add("on"); L.sheet.classList.add("on"); })); }
+}
+
+/* ---------- navigation with transitions ---------- */
+function render(id,dir="fwd"){
+  clearTimers(); $("end").classList.remove("on");
+  const prev=st.layer; const L=build(id); st.cur=id; st.layer=L;
+  phone.insertBefore(L.el,$("toast"));
+  const sh=SHEET[id];
+  const intoSheet = sh && prev && prev.id===sh.base && dir==="fwd";
+  const outOfSheet = prev && SHEET[prev.id] && SHEET[prev.id].base===id && dir==="back";
+  if(!prev || reduce){ if(prev) prev.el.remove(); if(sh){L.scrim.classList.add("on");L.sheet.classList.add("on");} L.rev.forEach(([s])=>s.classList.add("in")); }
+  else if(intoSheet){ prev.el.remove(); L.rev.forEach(([s])=>s.classList.add("in")); playIn(L); }
+  else if(outOfSheet){ // sheet slides down over the base
+    phone.insertBefore(prev.el,$("toast")); prev.scrim.classList.remove("on"); prev.sheet.classList.remove("on");
+    L.rev.forEach(([s])=>s.classList.add("in"));
+    setTimeout(()=>prev.el.remove(),430);
+  }
+  else {
+    const fwd=dir==="fwd"; const a=L.el, b=prev.el;
+    if(fwd){ phone.insertBefore(a,$("toast")); } else { phone.insertBefore(a,b); }
+    const D=380, E="cubic-bezier(.2,.8,.2,1)";
+    if(fwd){
+      a.animate([{transform:"translateX(100%)"},{transform:"none"}],{duration:D,easing:E});
+      a.animate([{boxShadow:"-20px 0 40px rgba(15,23,42,.18)"},{boxShadow:"0 0 0 rgba(0,0,0,0)"}],{duration:D,easing:E});
+      b.animate([{transform:"none"},{transform:"translateX(-28%)"}],{duration:D,easing:E,fill:"forwards"});
+      prev.dim.animate([{opacity:0},{opacity:.12}],{duration:D,easing:E,fill:"forwards"});
+    } else {
+      b.style.zIndex=2;
+      b.animate([{transform:"none"},{transform:"translateX(100%)"}],{duration:D,easing:E,fill:"forwards"});
+      a.animate([{transform:"translateX(-28%)"},{transform:"none"}],{duration:D,easing:E});
+      L.dim.animate([{opacity:.12},{opacity:0}],{duration:D,easing:E});
+    }
+    setTimeout(()=>b.remove(),D+20);
+    setTimeout(()=>playIn(L), fwd?160:0);
+  }
+  // panel
+  const s=S[id]; const story=$("story"); story.classList.add("swap");
+  setTimeout(()=>{ $("rung").textContent=s.rung; $("title").textContent=s.t; $("q").textContent=s.q; $("we").innerHTML="<b>So we:</b> "+s.we;
+    const o=$("open"); if(s.open){o.innerHTML=s.open; o.hidden=false;} else o.hidden=true; story.classList.remove("swap"); },120);
+  $("simca").hidden = id!=="WT";
+  document.querySelectorAll(".jump button").forEach(b=>b.classList.toggle("cur",b.dataset.id===id));
+  try{ history.replaceState(null,"","#"+id.toLowerCase()); }catch(e){}
+}
+const go = id => { if(id===st.cur) return; st.hist.push(st.cur); render(id,"fwd"); };
+function back(){ const p=st.hist.pop(); if(p) render(p,"back"); }
+
+/* ---------- chrome ---------- */
+phone.addEventListener("click",e=>{ if(e.target.closest(".hs")||e.target.closest(".end")) return; phone.classList.add("flash"); setTimeout(()=>phone.classList.remove("flash"),500); });
+$("showhs").onchange=e=>phone.classList.toggle("show",e.target.checked);
+$("back").onclick=back;
+const restart=()=>{ st.hist=[]; st.route="otp"; st.gst=0; st.itr="fetch"; st.itrDone=false; render("A1","back"); };
+$("startover").onclick=restart; $("restart").onclick=restart;
+$("endHome").onclick=()=>{ $("end").classList.remove("on"); go("B4"); };
+$("simca").onclick=()=>go("RD");
+
+const groups=[["Rung 0 · Explore",["A1","A2","A3"]],["Rung 1 · Account",["M","O","B1","B2"]],["Rung 2 · Business",["B3","BF","S6","B4"]],["Rung 3 · GST",["B5","B5c","C1","CA","C2","C3","C4","WT","C5","RD"]],["Rung 3b · ITR",["D0","D1","D2","D3","D4"]],["Rank",["RK","C6","W"]]];
+const J=$("jump");
+groups.forEach(([g,ids])=>{const d=el("",{},J); d.innerHTML='<div class="g">'+g+'</div>'; const l=el("list",{},d);
+  ids.forEach(i=>{const b=document.createElement("button"); b.textContent=S[i].j||S[i].t; b.dataset.id=i; b.onclick=()=>go(i); l.appendChild(b);});});
+
+function fit(){ const sc=Math.min(1,(window.innerHeight-90)/866); phone.style.transform="scale("+sc+")"; $("pw").style.width=(390*sc+22)+"px"; $("pw").style.height=(844*sc+22)+"px"; }
+window.addEventListener("resize",fit); fit();
+
+// preload images
+Object.keys(S).filter(k=>k!=='B5c').forEach(k=>{ const i=new Image(); i.src=`img/${k}.webp`; });
+const start=(location.hash||"").slice(1).toUpperCase(); render(S[start]?start:"A1");
+</script>
+</body>
+</html>

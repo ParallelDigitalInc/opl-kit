@@ -1,0 +1,33 @@
+/* Ported prototypes in the kit frame (js/port.js). Load after the hub CSS (loan-application/app.css) and before
+   shell.css. The prototype inside keeps its own look; only the frame, the panel's switches and its note are here.
+   Kit tokens only. */
+
+/* The phone: the real 390 × 844, zoomed to the window (Present mode zooms it the shell's way) */
+.device.device--port { flex: none; width: 390px; height: 844px; zoom: var(--port-z, 1); }
+.port__frame { display: block; width: 100%; height: 100%; border: 0; background: var(--colorScheme-surface); }
+
+/* The desktop canvas: 1440 wide, zoomed to fit beside the panel, as Finance Hub's desktop view */
+[data-view="desktop"] .device.device--desktop.device--port { flex: none; width: 1440px; height: 900px; zoom: var(--port-dz, 1); border-radius: var(--radius-lg); }
+/* On a phone the port's 390 × 844 screen is zoomed to fit the screen whole (js/port.js), not cropped to it */
+@media (max-width: 640px) {
+  .device.device--port { width: 390px; height: 844px; margin: 0 auto; zoom: var(--port-z, 1); border-radius: var(--radius-none); }
+  [data-view="desktop"] .device.device--desktop.device--port { width: 100%; height: 100dvh; zoom: 1; border-radius: var(--radius-none); }
+}
+
+/* Switches in the panel: the View switch's pill, one row per option */
+.pres__opts { gap: var(--spacing-s6); padding: var(--spacing-s8) var(--spacing-s10) 0; }
+.pres__opts .pres__label { font: var(--textTheme-labelSmall); font-weight: 500; color: var(--colorScheme-onSurfaceVariant); }
+.pres__opts .pres__seg { display: grid; grid-auto-flow: column; grid-auto-columns: 1fr; gap: var(--spacing-s2); padding: var(--spacing-s2); border-radius: var(--radius-full); background: var(--colorScheme-surfaceContainer); }
+.pres__opts .pres__seg button { height: 32px; padding: 0 var(--spacing-s8); border-radius: var(--radius-full); font: var(--textTheme-labelMedium); font-weight: 500; color: var(--colorScheme-onSurfaceVariant); background: transparent; white-space: nowrap; transition: background-color var(--motion-fast) var(--motion-ease), color var(--motion-fast) var(--motion-ease), box-shadow var(--motion-fast) var(--motion-ease); }
+.pres__opts .pres__seg button:hover { color: var(--colorScheme-onSurface); }
+.pres__opts .pres__seg button[aria-pressed="true"] { background: var(--colorScheme-surface); color: var(--colorScheme-onSurface); box-shadow: var(--elevation-level1); }
+.pres__opts .pres__seg button:focus-visible { outline: none; box-shadow: var(--focusRing); }
+
+/* The note under the steps: what this screen is for (the user story, and what's still open with OPL) */
+.pres__note { flex: none; display: flex; flex-direction: column; gap: var(--spacing-s4); max-height: 40%; overflow-y: auto; margin: 0 var(--spacing-s10) var(--spacing-s10); padding: var(--spacing-s12); border-radius: var(--radius-md); background: var(--colorScheme-surfaceContainerLow); font: var(--textTheme-bodySmall); color: var(--colorScheme-onSurfaceVariant); scrollbar-width: none; }
+.pres__note[hidden] { display: none; }
+.pres__note p { margin: 0; }
+.pres__note-kicker { font: var(--textTheme-labelSmall); font-weight: 500; }
+.pres__note-title { font: var(--textTheme-bodyMedium); font-weight: 500; color: var(--colorScheme-onSurface); }
+.pres__note b { font-weight: 500; color: var(--colorScheme-onSurface); }
+.pres__note-open { padding-top: var(--spacing-s6); box-shadow: inset 0 1px 0 var(--appColors-outlineSubtle); }

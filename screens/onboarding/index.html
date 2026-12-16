@@ -1,0 +1,76 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+  <title>Onboarding · OPL prototype</title>
+  <link rel="stylesheet" href="../../css/tokens.css">
+  <link rel="stylesheet" href="../../css/base.css">
+  <link rel="stylesheet" href="../../css/components.css">
+  <!-- Round 4 (ports/onboarding), as shared on 15 Dec, in the kit frame and panel (js/port.js). The new onboarding replaces it. -->
+  <link rel="stylesheet" href="../loan-application/app.css">
+  <link rel="stylesheet" href="../../css/port.css">
+  <link rel="stylesheet" href="../../css/shell.css">
+  <script src="../../js/boot.js"></script>
+  <script type="module" src="app.js" blocking="render"></script>
+  <script type="module" src="../../js/shell.js" blocking="render"></script>
+</head>
+<body>
+  <div class="stage">
+    <aside class="pres" aria-label="Presenter panel">
+      <div class="pres__head">
+        <h1 class="pres__title">Onboarding</h1>
+      </div>
+      <nav class="pres__group" aria-label="Explore">
+        <p class="pres__label">Explore</p>
+        <a class="pres__link" href="#a1" data-jump="a1">Welcome</a>
+        <a class="pres__link" href="#a2" data-jump="a2">3 quick taps</a>
+        <a class="pres__link" href="#a3" data-jump="a3">Schemes for you</a>
+      </nav>
+      <nav class="pres__group" aria-label="Account">
+        <p class="pres__label">Account</p>
+        <a class="pres__link" href="#m" data-jump="m">Mobile number</a>
+        <a class="pres__link" href="#o" data-jump="o">OTP</a>
+        <a class="pres__link" href="#b1" data-jump="b1">Set MPIN</a>
+        <a class="pres__link" href="#b2" data-jump="b2">Home, account only</a>
+      </nav>
+      <nav class="pres__group" aria-label="Business">
+        <p class="pres__label">Business</p>
+        <a class="pres__link" href="#b3" data-jump="b3">Add PAN</a>
+        <a class="pres__link" href="#bf" data-jump="bf">We found your business</a>
+        <a class="pres__link" href="#s6" data-jump="s6">Schemes matched</a>
+        <a class="pres__link" href="#b4" data-jump="b4">Home, after PAN</a>
+      </nav>
+      <nav class="pres__group" aria-label="GST">
+        <p class="pres__label">GST</p>
+        <a class="pres__link" href="#b5" data-jump="b5">Pick a way, from Home</a>
+        <a class="pres__link" href="#b5c" data-jump="b5c">Pick a way, continuous</a>
+        <a class="pres__link" href="#c1" data-jump="c1">Account Aggregator</a>
+        <a class="pres__link pres__link--sub" href="#ca" data-jump="ca">Send to your CA</a>
+        <a class="pres__link" href="#c2" data-jump="c2">GST portal data sharing</a>
+        <a class="pres__link pres__link--sub" href="#c3" data-jump="c3">GST username</a>
+        <a class="pres__link pres__link--sub" href="#c4" data-jump="c4">Send to your CA</a>
+        <a class="pres__link" href="#wt" data-jump="wt">Waiting for your CA</a>
+        <a class="pres__link" href="#c5" data-jump="c5">Upload returns</a>
+        <a class="pres__link" href="#rd" data-jump="rd">Reading your GST</a>
+      </nav>
+      <nav class="pres__group" aria-label="ITR">
+        <p class="pres__label">ITR</p>
+        <a class="pres__link" href="#d0" data-jump="d0">Home, after GST</a>
+        <a class="pres__link" href="#d1" data-jump="d1">Add your ITR</a>
+        <a class="pres__link pres__link--sub" href="#d2" data-jump="d2">Income tax portal</a>
+        <a class="pres__link pres__link--sub" href="#d3" data-jump="d3">Upload your ITR</a>
+        <a class="pres__link" href="#d4" data-jump="d4">Reading your ITR</a>
+      </nav>
+      <nav class="pres__group" aria-label="Your rank">
+        <p class="pres__label">Your rank</p>
+        <a class="pres__link" href="#rk" data-jump="rk">Your rank</a>
+        <a class="pres__link" href="#c6" data-jump="c6">Rank preview</a>
+        <a class="pres__link" href="#w" data-jump="w">What your rank means</a>
+      </nav>
+      <button type="button" class="pres__reset" data-reset>Reset prototype</button>
+    </aside>
+    <main class="device device--port" id="app" aria-live="polite"></main>
+  </div>
+</body>
+</html>
