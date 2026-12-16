@@ -30,6 +30,7 @@ const loadLibs = () => libs || (libs = (loadCss('vendor/swiper/swiper-bundle.min
 
 // ---------- Option 1 ----------
 let built = false;
+let S = 1;   // the frame's fit-to-screen scale; measured rects are divided by it to get local pixels
 async function buildOption1() {
   if (built) return; built = true;
   await loadLibs();
@@ -51,8 +52,11 @@ async function buildOption1() {
   // the reference's slider settings (Trawelt bundle.js 212-232)
   const fg = new window.Swiper($('.js-fg', root), { slidesPerView: 'auto', spaceBetween: 30, loop: true, centeredSlides: true, speed: 600, allowTouchMove: false });
   const bg = new window.Swiper($('.js-bg', root), { slidesPerView: 'auto', spaceBetween: 0, loop: true, centeredSlides: true, speed: 600, allowTouchMove: false });
+  const bxEl = $('#bv1');
+  fitFrame(bxEl);
   const badge = liveBadge(wrap, fg);
   const tl = opening(wrap);
+  addEventListener('resize', () => fitFrame(bxEl));
   const pin = $('#bv1-pin');
   let current = 0, opened = false;
   const update = () => {
@@ -70,6 +74,22 @@ async function buildOption1() {
   update();
 }
 
+// centre the frame in the space below the nav while pinned, and scale it down on short windows so it always fits
+function fitFrame(bx) {
+  bx.style.transform = '';
+  const stage = bx.closest('.pin__stage');
+  const o = bx.querySelector('.bx__overlay').getBoundingClientRect();
+  const st = stage.getBoundingClientRect();
+  const bar = $('#nav .lp-nav__bar');
+  const navBottom = bar ? bar.getBoundingClientRect().bottom : 0;   // the nav is fixed; pinned, the stage starts at the top
+  const room = stage.clientHeight - navBottom;
+  S = Math.min(1, (room - 48) / o.height);
+  const centre = o.top - st.top + o.height / 2;            // the frame's centre now
+  const target = navBottom + room / 2;                     // the middle of the space below the nav
+  bx.style.transformOrigin = `50% ${centre - (bx.getBoundingClientRect().top - st.top)}px`;
+  bx.style.transform = `translateY(${target - centre}px) scale(${S})`;
+}
+
 // the opening: one sentence, then it parts and the frame opens between the halves (one GSAP timeline, scrubbed)
 function opening(wrap) {
   const { gsap, CustomEase } = window;
@@ -81,7 +101,7 @@ function opening(wrap) {
   const bg = q('.js-bg'), fg = q('.js-fg');
   gsap.set(wrap, { autoAlpha: 1, scale: 1 });
   const W = wrap.getBoundingClientRect();
-  const rel = (el) => { const r = el.getBoundingClientRect(); return { x: r.left - W.left, y: r.top - W.top, w: r.width, h: r.height }; };
+  const rel = (el) => { const r = el.getBoundingClientRect(); return { x: (r.left - W.left) / S, y: (r.top - W.top) / S, w: r.width / S, h: r.height / S }; };
   const fa = rel(ta), fb = rel(tb);
   const bodyH = body.offsetHeight;
   intro.style.top = `${(fa.y + fb.y + fb.h) / 2}px`;
@@ -115,8 +135,8 @@ function liveBadge(wrap, fg) {
     const img = fg.slides[fg.activeIndex] && fg.slides[fg.activeIndex].querySelector('.bx__media img');
     if (!img) return;
     const W = wrap.getBoundingClientRect(), r = img.getBoundingClientRect();
-    const s = Math.min(r.width, r.height) - 12;
-    Object.assign(el.style, { left: `${r.left - W.left + (r.width - s) / 2}px`, top: `${r.top - W.top + (r.height - s) / 2}px`, width: `${s}px`, height: `${s}px` });
+    const w = r.width / S, h = r.height / S, s = Math.min(w, h) - 12;
+    Object.assign(el.style, { left: `${(r.left - W.left) / S + (w - s) / 2}px`, top: `${(r.top - W.top) / S + (h - s) / 2}px`, width: `${s}px`, height: `${s}px` });
   };
   const show = () => { if (fg.realIndex !== 0) return; place(); badge.show(); };
   fg.on('slideChangeTransitionStart', () => badge.hide());

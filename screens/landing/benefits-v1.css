@@ -4,10 +4,10 @@
 .bv1 { position: relative; } /* lint-ignore */
 .bv1 .pin { height: 400vh; } /* lint-ignore */
 .bv1 .pin__stage { position: sticky; top: 0; height: 100vh; display: grid; grid-template-columns: minmax(0, 1fr); align-content: center; overflow: clip; } /* lint-ignore */
-.bv1 .bx { position: relative; padding-block: 120px 400px; overflow-x: clip; } /* lint-ignore */
+.bv1 .bx { position: relative; overflow-x: clip; } /* lint-ignore */
 .bv1 .bx__sr { position: absolute; width: 1px; height: 1px; overflow: hidden; clip: rect(0 0 0 0); white-space: nowrap; } /* lint-ignore */
 .bv1 .bx__outside { position: relative; } /* lint-ignore */
-.bv1 .bx__wrap { position: relative; transform: scale(.9); opacity: 0; visibility: hidden; } /* lint-ignore */
+.bv1 .bx__wrap { position: relative; opacity: 0; visibility: hidden; } /* lint-ignore */
 
 /* background row: every benefit, dimmed and set back */
 .bv1 .bx__bg { opacity: .4; overflow: visible !important; } /* lint-ignore */
