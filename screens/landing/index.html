@@ -16,6 +16,8 @@
 <link rel="stylesheet" href="cards.css">
 <link rel="stylesheet" href="bmr.css">
 <link rel="stylesheet" href="sections.css">
+<link rel="stylesheet" href="hero.css">
+<script type="importmap">{ "imports": { "three": "./vendor/three/three.module.min.js" } }</script>
 </head>
 <body class="lp">
 <a class="lp-skip" href="#main">Skip to content</a>
@@ -32,11 +34,6 @@
       <a href="#faq">FAQ</a>
     </nav>
     <div class="lp-nav__end">
-      <div class="lp-size" role="group" aria-label="Text size">
-        <button type="button" data-size="sm" aria-pressed="false">A<span aria-hidden="true">−</span><span class="sr-only">Smaller text</span></button>
-        <button type="button" data-size="md" aria-pressed="true">A<span class="sr-only">Default text size</span></button>
-        <button type="button" data-size="lg" aria-pressed="false">A<span aria-hidden="true">+</span><span class="sr-only">Larger text</span></button>
-      </div>
       <a class="btn btn--ghost btn--sm lp-nav__login" href="#start">Log in</a>
       <a class="btn btn--primary btn--sm" href="#start">Get early access</a>
       <button type="button" class="lp-nav__menu" aria-expanded="false" aria-controls="menu" aria-label="Open menu"><i data-icon="hamburger"></i></button>
@@ -52,39 +49,118 @@
 <main id="main">
 
 <!-- ============ 1 · Hero ============
-     Refs (Shreya, 15 Dec): TaskPilot (product rising from a cloud bank that melts into white), Remy AI (phone out of the
-     clouds), Capsule (clouds framing the sky), Aeline (real cards across the sky). No objects perched on clouds (Shreya).
-     Layers drift at different depths as you scroll; the bank rises over the phone so it sinks into the clouds. -->
+     Built to Shreya's cleaned-up hero, Figma 783:24234 (playground 7, 16 Dec). Clouds are drawn in code (sky.js);
+     the horizon is her looping video. The phone and the cards are display mocks: aria-hidden and inert. -->
 <section class="lp-hero" id="top" data-enter>
   <div class="hs" aria-hidden="true">
-    <video class="hs-horizon" data-depth="0.12" src="img/hero-loop.mp4" poster="img/hero-loop.jpg" muted loop playsinline preload="auto" aria-hidden="true"></video><!-- Higgsfield clip, looped and compressed by Shreya in Adobe Express (16 Dec); poster is its first frame -->
+    <video class="hs-horizon" src="img/hero-loop.mp4" poster="img/hero-loop.jpg" muted loop playsinline preload="auto" aria-hidden="true"></video><!-- Higgsfield clip, looped and compressed by Shreya in Adobe Express (16 Dec); poster is its first frame -->
+    <div class="hs-fade"></div>
     <img class="hs-cloud hs-cloud--1" data-depth="0.18" data-cloud="puff-wide" data-seed="2" src="data:image/gif;base64,R0lGODlhAQABAAAAACH5BAEKAAEALAAAAAABAAEAAAICTAEAOw==" alt="">
     <img class="hs-cloud hs-cloud--2" data-depth="0.32" data-cloud="puff" data-seed="5" src="data:image/gif;base64,R0lGODlhAQABAAAAACH5BAEKAAEALAAAAAABAAEAAAICTAEAOw==" alt="">
     <img class="hs-cloud hs-cloud--3" data-depth="0.1" data-cloud="puff" data-seed="8" src="data:image/gif;base64,R0lGODlhAQABAAAAACH5BAEKAAEALAAAAAABAAEAAAICTAEAOw==" alt="">
   </div>
 
   <div class="lp-wrap lp-hero__center">
-    <h1 class="lp-h1" data-words>Grow your business. Be part of India’s growth story.</h1>
-    <p class="lp-lead">MSME47 helps MSMEs check their business credit health with the Bharat MSME Rank (BMR), apply for capital, government support, and discover trusted networks, enabling them to start, grow and scale with confidence.</p>
-    <div class="lp-actions">
-      <a class="btn btn--primary btn--lg lp-btn-xl" href="#start"><span>Get early access</span><i data-icon="arrow-right" data-size="20"></i></a>
-      <a class="btn btn--outline btn--lg lp-btn-xl lp-btn-quiet" href="#features"><span>See what you get</span></a>
-    </div>
-    <p class="lp-by"><img src="../../assets/img/ai-mitra.svg" width="16" height="16" alt="">Built on OPL, India’s largest AI-driven digital lending infrastructure</p>
+    <h1 class="lp-h1 hx-h1" data-words><span class="l">Grow your business.</span> <span class="l">Be a part of India’s Growth Story</span></h1>
+    <p class="hx-lead">MSME47 helps you check your business credit health with the <b>Bharat MSME Rank (BMR)</b> <br class="hx-br">and <b>unlock capital, government support and trusted networks.</b></p>
   </div>
 
-  <div class="lp-stage">
-    <!-- Desktop (from 1081px): the product as a desktop window, composed from existing pieces (Proposed, Shreya 15 Dec). Phones keep the phone. -->
-    <div class="lp-window pc" data-card="desktopHome" aria-hidden="true" inert></div>
-    <div class="lp-phone lp-phone--hero">
-      <div class="lp-phone__screen"><img src="img/s-dash.jpg" width="390" height="844" alt="MSME47 home: Bharat MSME Rank 2, Excellent, for Ratan Fabrics"></div>
+  <div class="hx" aria-hidden="true" inert>
+    <div class="hx-stage">
+      <!-- the app home, frameless: the 390px screen at 350px -->
+      <div class="hx-dash">
+        <div class="hx-dash__in">
+          <div class="hx-head">
+            <p class="hx-head__t">Welcome!</p>
+            <div class="hx-head__acts">
+              <span class="hx-ib"><img src="img/hero/bell.svg" width="20" height="20" alt=""></span>
+              <span class="hx-ib"><img src="img/hero/headphones.svg" width="20" height="20" alt=""></span>
+              <span class="hx-av"><img class="hx-av__bg" src="img/hero/avatar-bg.jpg" alt=""><img class="hx-av__me" src="img/hero/avatar.png" alt=""></span>
+            </div>
+          </div>
+          <div class="hx-body">
+            <div class="hx-rank">
+              <div class="hx-badge">
+                <span class="hx-badge__art"><img src="img/hero/badge.png" alt=""></span>
+                <img class="hx-badge__n" src="img/hero/badge-2.svg" alt="">
+                <span class="hx-badge__t">BMR</span>
+              </div>
+              <span class="hx-pill hx-pill--rank">Excellent</span>
+              <p class="hx-rank__t">You have a great rank!</p>
+            </div>
+            <div class="hx-cta"><span class="hx-btn">See Rank Breakdown<img src="img/hero/chevron-white.svg" width="16" height="16" alt=""></span></div>
+            <div class="hx-glance">
+              <p class="hx-glance__h">Business at a glance</p>
+              <div class="hx-glance__row">
+                <div class="hx-g hx-g--rev">
+                  <div class="hx-g__art"><img src="img/hero/revenue.png" alt=""></div>
+                  <p class="hx-g__l">Revenue</p>
+                  <div class="hx-g__v"><span>₹4.2 crore</span><span class="hx-delta hx-delta--up"><img src="img/hero/arrow-up-teal.svg" alt="">12%</span></div>
+                  <span class="hx-g__btn">See monthly sales</span>
+                </div>
+                <div class="hx-g hx-g--bank">
+                  <div class="hx-g__art hx-g__art--bank"><img class="hx-bank__base" src="img/hero/bank-base.svg" alt=""><img class="hx-bank__b" src="img/hero/bank.png" alt=""></div>
+                  <p class="hx-g__l">Bank Summary</p>
+                  <div class="hx-g__v"><span>₹1.2 crore</span><span class="hx-delta hx-delta--down"><img src="img/hero/arrow-down-red.svg" alt="">-6%</span></div>
+                  <span class="hx-g__btn">See Bank Summary</span>
+                </div>
+              </div>
+            </div>
+            <div class="hx-todos">
+              <p class="hx-todos__k">To-dos by AI Mitra</p>
+              <p class="hx-todos__t">2 tax deadlines are coming up. Missing them adds a fine or interest.</p>
+            </div>
+          </div>
+        </div>
+      </div>
+
+      <article class="hx-loan">
+        <div class="hx-loan__top">
+          <div class="hx-loan__row"><span class="hx-logo"><img src="img/hero/logo-bob.png" alt=""></span><span class="hx-tag">Collateral Free</span></div>
+          <div class="hx-loan__name"><p>Bank of Baroda</p><p>Term loan</p></div>
+        </div>
+        <div class="hx-loan__figs">
+          <div><p class="hx-k">Loan up to</p><p class="hx-v">₹50 Lakh</p></div>
+          <div><p class="hx-k">Interest</p><p class="hx-v">9.80%<small>p.a.</small></p></div>
+        </div>
+      </article>
+
+      <article class="hx-bal">
+        <span class="hx-bal__tint"></span>
+        <div class="hx-bal__main">
+          <span class="hx-bal__art"><img src="img/hero/wallet.png" alt=""></span>
+          <div class="hx-bal__txt">
+            <p class="hx-bal__l">Average Balance</p>
+            <div class="hx-bal__v"><span>₹6.1 lakh</span><span class="hx-delta hx-delta--up hx-delta--lg"><img src="img/hero/arrow-up-teal-14.svg" alt="">12%</span></div>
+          </div>
+        </div>
+        <span class="hx-bal__btn">See Monthly Balance</span>
+      </article>
+
+      <article class="hx-todo">
+        <span class="hx-todo__due">Due in 4 days</span>
+        <div class="hx-todo__row">
+          <span class="hx-todo__date"><b>6</b><span>DEC</span></span>
+          <div class="hx-todo__txt"><p>File GSTR-1</p><p>Filing late adds a fine for every day</p></div>
+        </div>
+        <span class="hx-todo__btn">Send to CA</span>
+      </article>
+
+      <article class="hx-sub">
+        <div class="hx-sub__photo"><img src="img/hero/scheme-photo.jpg" alt=""><span class="hx-sub__tag">Central Government</span></div>
+        <div class="hx-sub__body">
+          <span class="hx-sub__logo"><img class="hx-sub__logo-bg" src="img/hero/logo-msme-bg.png" alt=""><img class="hx-sub__logo-m" src="img/hero/logo-msme.png" alt=""></span>
+          <p class="hx-sub__name">MSME Competitive Lean Scheme</p>
+        </div>
+        <div class="hx-sub__foot">
+          <div><p class="hx-sub__k">Estimated assistance</p><p class="hx-sub__v">Up to ₹2.4 Lakhs</p></div>
+          <span class="hx-sub__go"><img src="img/hero/chevron-dark.svg" width="16" height="16" alt=""></span>
+        </div>
+      </article>
     </div>
-    <div class="lp-frag lp-frag--live pc lp-frag--a" data-depth="-0.1" style="--d:0" data-card="offer" aria-hidden="true" inert></div>
-    <div class="lp-frag lp-frag--live pc lp-frag--c" data-depth="-0.16" style="--d:1" data-card="todos" aria-hidden="true" inert></div>
-    <div class="lp-frag lp-frag--live pc lp-frag--b" data-depth="-0.05" style="--d:2" data-card="scheme" aria-hidden="true" inert></div>
   </div>
 
-  <div class="hs-bank" data-depth="-0.07" aria-hidden="true"><img data-cloud="bank" data-seed="3" src="data:image/gif;base64,R0lGODlhAQABAAAAACH5BAEKAAEALAAAAAABAAEAAAICTAEAOw==" alt=""></div>
+  <div class="hs-bank" aria-hidden="true"><img data-cloud="bank" data-seed="3" src="data:image/gif;base64,R0lGODlhAQABAAAAACH5BAEKAAEALAAAAAABAAEAAAICTAEAOw==" alt=""></div>
 </section>
 
 <!-- ============ 2 · Who it's for ============
@@ -122,6 +198,11 @@
     <div class="lp-bento">
       <article class="lp-ben card" data-loop="health" style="--lag:0">
         <div class="lp-ben__vis lp-ben__vis--rank">
+          <!-- 3D badge from Shreya's BMR viewer (16 Dec): turns in once the three sources tick, then sways -->
+          <div class="b3d" data-b3d aria-hidden="true">
+            <span class="b3d__stage"><img class="b3d__poster" src="img/bmr3d/poster.webp" width="840" height="840" alt=""><canvas class="b3d__canvas"></canvas></span>
+            <span class="b3d__pill">Excellent</span>
+          </div>
           <div class="lp-ben__card lp-ben__card--bmr pc pc--flow" data-card="benBmr" aria-hidden="true" inert></div>
         </div>
         <h3 class="lp-h3">Check business health</h3>

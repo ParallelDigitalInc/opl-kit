@@ -34,14 +34,7 @@
 .lp-ben__card--scheme { width: 280px; --pc-z: .9; }
 .lp-ben__card--net { --pc-z: .78; }
 /* health: the three sources tick, then the badge fills (faded mono -> colour -> shine, never a glow) */
-.pc .bbr { width: 400px; display: flex; align-items: center; gap: var(--spacing-s24); padding: var(--spacing-s20) var(--spacing-s24) var(--spacing-s20) var(--spacing-s20); border-radius: var(--radius-card); background: var(--colorScheme-surface); box-shadow: var(--stroke-card), var(--elevation-level4); }
-.pc .bbr__rank { flex: none; display: flex; flex-direction: column; align-items: center; gap: var(--spacing-s8); }
-.pc .bbr__badge { position: relative; width: 96px; aspect-ratio: 257 / 286; }
-.pc .bbr__badge img { width: 100%; height: 100%; filter: grayscale(1) brightness(1.3); opacity: .7; transition: filter 900ms var(--pc-ease), opacity 900ms var(--pc-ease); }
-.pc .bbr__badge b { position: absolute; left: 0; right: 0; top: 22%; text-align: center; font: var(--textTheme-displayMedium); font-weight: 300; color: var(--colorScheme-onPrimary); opacity: 0; transition: opacity 500ms var(--pc-ease) 300ms; }
-.pc .bbr__badge .shine { position: absolute; inset: 0; -webkit-mask: url("img/ui/d_badge.png") center / contain no-repeat; mask: url("img/ui/d_badge.png") center / contain no-repeat;
-  background: linear-gradient(115deg, transparent 35%, color-mix(in srgb, var(--colorScheme-surface) 55%, transparent) 48%, transparent 60%) no-repeat; background-size: 250% 100%; background-position: 150% 0; }
-.pc .bbr .pill { opacity: 0; transform: translateY(4px); transition: opacity 400ms var(--pc-ease) 500ms, transform 400ms var(--pc-ease) 500ms; }
+.pc .bbr { width: 264px; display: flex; flex-direction: column; padding: var(--spacing-s16) var(--spacing-s20) var(--spacing-s20); border-radius: var(--radius-card); background: var(--colorScheme-surface); box-shadow: var(--stroke-card), var(--elevation-level4); }
 .pc .bbr__src { flex: 1; min-width: 0; }
 .pc .bbr__k { margin-bottom: var(--spacing-s8); font: var(--textTheme-bodySmall); font-weight: 500; color: var(--colorScheme-onSurfaceVariant); }
 .pc .bbr__src ul { display: flex; flex-direction: column; gap: var(--spacing-s6); }
@@ -51,9 +44,18 @@
 .pc .bbr__ok { flex: none; width: 18px; height: 18px; border-radius: var(--radius-full); background: var(--colorScheme-surfaceContainerHigh) center / 11px no-repeat; transition: background-color 300ms var(--pc-ease); }
 .pc .bbr__src li.is-on { color: var(--colorScheme-onSurface); }
 .pc .bbr__src li.is-on .bbr__ok { background-color: var(--appColors-success); background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 16 16' fill='none' stroke='white' stroke-width='2.4' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='M3.5 8.5l3 3 6-7'/%3E%3C/svg%3E"); }
-.is-done .pc .bbr__badge img { filter: none; opacity: 1; }
-.is-done .pc .bbr__badge b, .is-done .pc .bbr .pill { opacity: 1; transform: none; }
-.is-done .pc .bbr__badge .shine { animation: pc-shine 1600ms var(--pc-ease) 600ms both; }
+/* health: the 3D BMR badge (bmr3d.js) waits faded and mono, then turns in once the sources have ticked */
+.lp-ben__vis--rank { display: flex; flex-direction: row; align-items: center; justify-content: center; gap: var(--spacing-s20); }
+.b3d { flex: none; display: flex; flex-direction: column; align-items: center; }
+.b3d__stage { position: relative; width: 232px; aspect-ratio: 1; }
+.b3d__poster, .b3d__canvas { position: absolute; inset: 0; width: 100%; height: 100%; }
+.b3d__poster { filter: grayscale(1) brightness(1.12); opacity: .5; transition: filter 900ms var(--lp-ease-out), opacity 900ms var(--lp-ease-out); }
+.b3d.is-on .b3d__poster { filter: none; opacity: 1; }
+.b3d__canvas { opacity: 0; }
+.b3d.is-3d .b3d__canvas { opacity: 1; }
+.b3d.is-3d .b3d__poster { opacity: 0; transition: opacity 250ms var(--lp-ease-out); }
+.b3d__pill { margin-top: calc(-1 * var(--spacing-s20)); padding: var(--spacing-s4) var(--spacing-s10); border-radius: var(--radius-full); background: var(--colorScheme-tertiary); color: var(--colorScheme-onTertiary); font: var(--textTheme-bodySmall); opacity: 0; translate: 0 6px; transition: opacity 400ms var(--lp-ease-out) 900ms, translate 500ms var(--lp-ease-out) 900ms; }
+.b3d.is-on .b3d__pill { opacity: 1; translate: 0 0; }
 /* schemes: the card rises in, its amount counts up */
 .lp-ben__card--scheme { opacity: 0; transform: translateY(16px); transition: opacity 500ms var(--lp-ease-out), transform 700ms var(--lp-spring); }
 .is-in .lp-ben__card--scheme { opacity: 1; transform: none; }
@@ -387,16 +389,19 @@
   .lrow__offer { transform: none; }
     .shw__logos img { filter: none; opacity: 1; }
   .pc .sales__bars i { transform: none; }
-  .orb__hub, .orb__shine, .tlive i, .pc .dsb__badge .shine, .pc.is-live .dsb__badge img { animation: none; }
+  .orb__hub, .orb__shine, .tlive i, .pc .dsb__badge .shine, .pc.is-live .dsb__badge img, .b3d__poster, .b3d__pill { animation: none; }
 }
 
 /* ---------- Tablet ---------- */
 @media (max-width: 1080px) {
-  .lp-ben__card--bmr { width: min(300px, calc(100% - var(--spacing-s32))); }
-  .pc .bbr { width: auto; flex-direction: column; align-items: stretch; gap: var(--spacing-s12); padding: var(--spacing-s16); }
-  .pc .bbr__rank { flex-direction: row; gap: var(--spacing-s12); }
-  .pc .bbr__badge { width: 52px; }
-  .pc .bbr__badge b { font: var(--textTheme-titleLarge); font-weight: 300; }
+  .lp-ben__vis--rank { flex-direction: column; gap: 0; }
+  .lp-ben__vis--rank, .lp-ben__vis--schemes, .lp-ben__vis--buyer { height: 360px; }
+  .b3d__stage { width: 136px; }
+  .b3d__pill { margin-top: calc(-1 * var(--spacing-s12)); }
+  .lp-ben__card--bmr { margin-top: var(--spacing-s12); }
+  .pc .bbr__src ul { gap: var(--spacing-s4); }
+  .pc .bbr__src li { padding-block: var(--spacing-s4); }
+  .pc .bbr { width: 248px; padding: var(--spacing-s12) var(--spacing-s16) var(--spacing-s16); }
   .pc .bbr__ic { width: 28px; height: 28px; }
   .pc .bbr__src li { gap: var(--spacing-s8); font: var(--textTheme-bodySmall); font-weight: 500; }
   .pc .bbr__t { overflow: hidden; text-overflow: ellipsis; }
@@ -420,7 +425,7 @@
   .how__stage, .how .lp-bmr__stage { min-height: 360px; }
   .how__ui { --pc-z: .86; }
   .how .lp-bmr__stage .rk { --rk-z: .78; }
-  .lp-ben__vis--rank, .lp-ben__vis--schemes, .lp-ben__vis--buyer { height: 300px; }
+  .lp-ben__vis--rank, .lp-ben__vis--schemes, .lp-ben__vis--buyer { height: 360px; }
   .lp-ben__card--net { --pc-z: .74; }
   .p47.is-reel { height: 260vh; }
   .p47.is-reel .p47__row { grid-template-columns: 1fr; gap: var(--spacing-s20); justify-items: center; }
