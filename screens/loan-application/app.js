@@ -2050,19 +2050,21 @@ const mlReview = () => { const u = untracked().length;
 // what is due on a credit line (interest, bill). `wide` is desktop's card: the same parts in two rows (desktop.js).
 const lakS = (n) => `₹${+(n / 1e5).toFixed(2)} L`; // cards say L, not Lakh (Shreya, 16 Dec: "Writing Lakh is taking up visual space"); the hero keeps Lakh
 const mlParts = (l) => { // one loan's content, said once: the card (mobile, desktop) and desktop's table both read it
-  const t = trk(l); const T = TRACK[l.id]; const who = t ? t.lender : T.guess; const img = LENDER_IMG[who]; const nm = PORT.name(l);
+  // No lender name or logo until the owner confirms it (Nehal, 16 Dec, after DP and legal): the card shows the loan type and
+  // account only; the statement match is shown inside Review lender, where they confirm it.
+  const t = trk(l); const T = TRACK[l.id]; const who = t ? t.lender : ''; const img = LENDER_IMG[who]; const nm = PORT.name(l);
   const mark = who ? (img ? `<img class="logo" src="img/${img}" alt="">` : ui.avatar({ name: who, size: 'lg', accent: 'auto' })) : `<span class="ml-logo__i">${icon(LOAN_ICON[l.id], 20)}</span>`;
-  const tone = T.guess ? '' : ' ml-q--none';
-  const sub = t ? t.lender : who ? `${who} · to confirm` : 'Lender not found';
+  const tone = ' ml-q--none';
+  const sub = t ? t.lender : 'Lender not confirmed';
   const day = PORT.dayOf(l) || (T.guess ? T.due : 0); const known = !!day && !!(t || T.guess); const today = day === TODAY_D;
   const what = l.emi ? 'Due' : T.kind === 'Varies' ? 'Bill due' : 'Interest due';
   const due = known ? `<span class="ml-card__due tag tag--${today ? 'warning' : 'success'}">${what} ${today ? 'today' : dueOn(day)}</span>` : '';
-  const emiQ = `<button type="button" class="ml-q${tone}" data-act="loan-edit" data-id="${l.id}" aria-label="${T.guess ? 'From your bank statement, to confirm' : 'Not matched in your bank statement yet'}. Review">${icon('question-circle', 14)}</button>`;
+  const emiQ = `<button type="button" class="ml-q${tone}" data-act="loan-edit" data-id="${l.id}" aria-label="To confirm. Review">${icon('question-circle', 14)}</button>`;
   const figs = l.emi ? [['Total outstanding', lakS(l.owed)], ['Monthly EMI', inr(PORT.emiOf(l)), !t]] : [['Total outstanding', lakS(l.owed)], ['Available credit limit', lakS(l.limit - l.owed)]];
   const h = histOf(l); const ok = h.filter((x) => x === 'paid' || x === 'found').length; const word = t ? 'paid' : 'found';
   const rows = [[l.emi ? 'Total loan amount' : 'Credit limit', lakS(l.emi ? T.sanc : l.limit)], [l.emi ? 'Matures' : 'Renew by', `${T.soon ? tag(['Renew soon', 'warning']) : ''}${T.matures}`],
     [`${HIST_M[0]}–${HIST_M[3]} payments`, `${histDots(l).replace('class="dp-hist"', 'class="dp-hist dp-hist--sm"')}${ok === h.length ? `<span>${ok} ${word}</span>` : `<span class="ml-warn">${h.length - ok} to check</span>`}`]]; // the dots carry the split, so the words stay short // the dots show it (Shreya, 16 Dec: "4 found is not too clear without visuals")
-  const label = t ? 'Edit details' : T.guess ? 'Review lender' : 'Review details';
+  const label = t ? 'Edit details' : 'Review lender';
   return { t, T, who, nm, mark, tone, sub, due, emiQ, figs, rows, label, h, ok, pay: rows[2][1], dueDay: known ? (today ? 'Today' : dueOn(day)) : '', dueWhat: l.emi ? '' : T.kind === 'Varies' ? 'bill' : 'interest', today };
 };
 const mlCard = (l, wide = false) => { const { t, T, who, nm, mark, tone, sub, due, emiQ, figs, rows, label } = mlParts(l);
@@ -2121,7 +2123,6 @@ SCREENS.mine = () => {
       <div class="section lov-sec" id="mine-loans"><div class="ml-head"><h2 class="section__title">Your loans</h2>${loading ? '' : tag([String(P.LOANS.length)])}</div>
         ${loading ? '' : mlReview()}
         <ul class="ml-cards">${loading ? mlCardSk() + mlCardSk() : P.LOANS.map((l) => mlCard(l)).join('')}</ul>
-        ${loading ? '' : stmtLine()}
         ${loading ? '' : mlBreakdown()}
         <div id="mine-note">${dpBureauNote()}</div></div>`;
   return `

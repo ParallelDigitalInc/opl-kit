@@ -1155,3 +1155,5 @@ html:not([data-view="desktop"]) [data-deskonly] { display: none; }
 .dp-hist--quiet .dp-hist__d { width: 6px; height: 6px; }
 .dp-hist--quiet .dp-hist__d--found { box-shadow: inset 0 0 0 1px var(--colorScheme-outline); }
 .dsk-dt__t tr > :last-child { padding-right: var(--spacing-s16); } /* the arrow sits off the card's edge */
+.dsk-bd .dsk-bd__v small { min-width: 32px; text-align: right; font-variant-numeric: tabular-nums; } /* a fixed share column, so the amounts line up row to row (alignment flagged 16 Dec) */
+.dsk-bd .dsk-bd__v { align-items: baseline; }

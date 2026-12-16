@@ -157,7 +157,7 @@ function hero() {
     <div class="dsk-hero__head"><p class="dsk-hero__lbl" id="dsk-hero-t">Get a loan</p><p class="dsk-hero__fig">${loading() ? ctx.sk('200px', 36) : HERO.amount}</p></div>
     <div class="dsk-hero__glass">
       <div class="dsk-hero__facts">${HERO.facts.map(([icn, l, v]) => `<div class="dsk-fact"><span class="dsk-fact__icon">${ic(icn, 24)}</span><div><p class="dsk-fact__lbl">${l}</p><p class="dsk-fact__val">${loading() ? ctx.sk('96px', 20) : v}</p></div></div>`).join('')}</div>
-      ${mitraRow('Which working capital loan should I apply for?')}
+      ${mitraRow('How do working capital loans work?')}
     </div>
   </section>`;
 }
@@ -314,7 +314,7 @@ const mineHero = () => { const P = ctx.PORT;
     <div class="dsk-hero__sky" aria-hidden="true"><div class="dsk-hero__drift" style="${drift(100, 0)}"><i class="dsk-hero__cloud dsk-hero__cloud--a"></i><i class="dsk-hero__cloud dsk-hero__cloud--b"></i><i class="dsk-hero__cloud dsk-hero__cloud--a2"></i><i class="dsk-hero__cloud dsk-hero__cloud--b2"></i></div></div>
     <div class="dsk-hero__head dsk-hero__head--row"><div class="dsk-hero__headl"><p class="dsk-hero__lbl" id="dsk-owe-t">Total outstanding</p><p class="dsk-hero__fig">${loading() ? ctx.sk('200px', 36) : ctx.rollFig(ctx.oweLakh())}</p></div>${mineSource()}</div>
     <div class="dsk-hero__glass"><div class="dsk-hero__facts">${facts.map(([l, v]) => `<div class="dsk-fact"><div><p class="dsk-fact__lbl">${l}</p><p class="dsk-fact__val">${loading() ? ctx.sk('96px', 20) : v}</p></div></div>`).join('')}</div>
-      ${mitraRow('Which loan should I close first?')}</div>
+      ${mitraRow('How is my total outstanding worked out?')}</div>
   </section>`; };
 const dpCard = (id, title, body, extra = '') => `<section class="dsk-card dsk-dp" aria-labelledby="dsk-dp-${id}"><div class="dsk-dp__head"><h2 class="dsk-dp__t" id="dsk-dp-${id}">${title}</h2>${extra}</div>${body}</section>`;
 // BMR beside Total outstanding, as the CIBIL MSME Rank card sits beside the hero on Loans (Shreya, 15 Dec): the same
@@ -353,14 +353,14 @@ const viewSwitch = () => `<div class="dp-seg dsk-vsw" role="radiogroup" aria-lab
 const mineTable = () => { const P = ctx.PORT; const lak = (n) => `₹${+(n / 1e5).toFixed(2)} L`;
   // Final clean-up (Shreya, 16 Dec): outstanding and the sanctioned amount in their own columns; no interest figure, no
   // "Renew soon"; the payment dots under the count, quiet; "Confirm lender"; "–" where a value isn't known.
-  const status = (x) => x.t ? ['Tracked', 'ok'] : x.who ? ['Confirm lender', 'warn'] : ['Lender not found', 'none'];
+  const status = (x) => x.t ? ['Tracked', 'ok'] : ['Confirm lender', 'warn']; // no hint of a statement match until the owner opens the loan
   const rows = P.LOANS.map((l) => { const x = ctx.mlParts(l); const T = x.T; const [st, tone] = status(x);
     const pay = l.emi ? `<b class="dsk-dt__n">${ctx.inr(ctx.PORT.emiOf(l))}</b>` : T.kind === 'Varies' ? '<span class="dsk-dt__soft">Varies</span>' : '<span class="dsk-dt__soft">–</span>';
     const due = !x.dueDay ? '<span class="dsk-dt__soft">–</span>' : x.today ? '<span class="dsk-dt__warn">Today</span>' : `<span>${x.dueDay}</span>`;
     const left = x.h.length - x.ok;
     const hist = `<span class="dsk-dt__hist">${left ? `<span class="dsk-dt__warn">${left} to check</span>` : `<span>${x.ok} ${x.t ? 'paid' : 'found'}</span>`}${ctx.histDots(l).replace('class="dp-hist"', 'class="dp-hist dp-hist--quiet"')}</span>`;
     return `<tr data-act="loan-edit" data-id="${l.id}">
-      <th scope="row"><span class="dsk-dt__who"><span class="dsk-dt__mark">${x.mark}</span><span class="dsk-dt__name"><b><span class="dsk-dt__nm">${x.nm}</span><span class="dsk-dt__ac">••${T.acct}</span></b><small>${x.t ? x.t.lender : x.who || 'Lender not added'}</small></span></span></th>
+      <th scope="row"><span class="dsk-dt__who"><span class="dsk-dt__mark">${x.mark}</span><span class="dsk-dt__name"><b><span class="dsk-dt__nm">${x.nm}</span><span class="dsk-dt__ac">••${T.acct}</span></b><small>${x.t ? x.t.lender : 'Lender not confirmed'}</small></span></span></th>
       <td class="is-num"><b class="dsk-dt__n">${lak(l.owed)}</b></td><td class="is-num"><span class="dsk-dt__reg">${lak(l.emi ? T.sanc : l.limit)}</span></td><td class="is-num">${pay}</td><td>${due}</td><td><span class="dsk-dt__reg">${T.matures}</span></td><td>${hist}</td><td><span class="dsk-dt__st dsk-dt__st--${tone}">${st}</span></td>
       <td class="is-act"><button type="button" class="dsk-dt__more" data-act="loan-edit" data-id="${l.id}" aria-label="${x.label}: ${x.nm}, account ending ${T.acct}">${ic('alt-arrow-right')}</button></td></tr>`; }).join('');
   return `<div class="dsk-dt">
@@ -368,7 +368,6 @@ const mineTable = () => { const P = ctx.PORT; const lak = (n) => `₹${+(n / 1e5
       <colgroup><col><col class="dsk-dt__c-o"><col class="dsk-dt__c-s"><col class="dsk-dt__c-m"><col class="dsk-dt__c-due"><col class="dsk-dt__c-end"><col class="dsk-dt__c-hist"><col class="dsk-dt__c-st"><col class="dsk-dt__c-act"></colgroup>
       <thead><tr><th scope="col">Loan</th><th scope="col" class="is-num">Outstanding</th><th scope="col" class="is-num">Sanctioned</th><th scope="col" class="is-num">Monthly</th><th scope="col">Due</th><th scope="col">Ends</th><th scope="col">${ctx.HIST_M[0]}–${ctx.HIST_M[3]}</th><th scope="col">Status</th><th scope="col"><span class="sr-only">Open</span></th></tr></thead>
       <tbody>${rows}</tbody></table></div>
-    <div class="dsk-dt__foot">${ctx.stmtLine()}</div>
   </div>`; };
 const mineLoans = () => { const P = ctx.PORT; const cards = loanView() === 'cards';
   // "Your loans as a title will be outside the table too" (Shreya, 16 Dec): in both views the title, the switch and the
@@ -376,7 +375,7 @@ const mineLoans = () => { const P = ctx.PORT; const cards = loanView() === 'card
   return `<section class="dsk-dp-loans dsk-dp-loans--open" aria-labelledby="dsk-dp-loans">
         <div class="dsk-dp__head"><h2 class="dsk-dp__t" id="dsk-dp-loans">Your loans</h2>${viewSwitch()}</div>
         ${ctx.dpTrackNote()}
-        ${cards ? `<ul class="ml-cards dsk-lcards">${P.LOANS.map((l) => ctx.mlCard(l, true)).join('')}</ul><div class="dsk-dp-loans__foot">${ctx.stmtLine()}</div>` : mineTable()}
+        ${cards ? `<ul class="ml-cards dsk-lcards">${P.LOANS.map((l) => ctx.mlCard(l, true)).join('')}</ul>` : mineTable()}
       </section>`; };
 // The breakdown, as its own widget under Your loans (Shreya, 16 Dec: "math's not mathing. Keep it simple, limited to two
 // metrics. If needed, make a widget below your loans for breakdown. Remove money repayment thing"). The hero keeps Monthly
