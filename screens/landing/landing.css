@@ -178,7 +178,8 @@ img[data-cloud]:not(.is-drawn) { opacity: 0; }
 .lp-tag .icon { color: var(--colorScheme-primary); }
 
 /* hero horizon: the country, far away behind the clouds */
-.hs-horizon { position: absolute; left: 0; width: 100%; height: auto; bottom: clamp(320px, 30vw, 440px); opacity: 0.8;
+/* the looping video: only its lower band (city, turbines, train, land); its own sky melts into ours through the mask */
+.hs-horizon { position: absolute; left: 0; width: 100%; height: auto; aspect-ratio: 1920 / 720; object-fit: cover; object-position: center bottom; bottom: clamp(320px, 30vw, 440px); opacity: 0.8;
   -webkit-mask: linear-gradient(to bottom, transparent 0%, black 30%, black 55%, transparent 92%); mask: linear-gradient(to bottom, transparent 0%, black 30%, black 55%, transparent 92%); }
 
 /* ---------- Faces of 2047 ---------- */

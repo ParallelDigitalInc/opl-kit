@@ -170,6 +170,10 @@ $$('[data-mitra]').forEach((b) => b.addEventListener('click', () => {
   stream($('.mitra-a__text', pop));
 }));
 
+// ---------- Hero horizon video: plays on its loop; rests on its poster under reduced motion ----------
+const horizon = $('video.hs-horizon');
+if (horizon && !reduce) horizon.play().catch(() => {});
+
 // ---------- Hero sky: layers drift at their own depth as you scroll ----------
 // Positive depth lags behind (sky, clouds, objects on clouds); negative runs ahead (cards, the cloud bank rising over the phone).
 const layers = $$('.lp-hero [data-depth]');
