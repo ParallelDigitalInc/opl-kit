@@ -1938,3 +1938,21 @@ img.logo { background: var(--colorScheme-surface); outline: 1px solid var(--colo
 .ml-bd__v { flex: none; display: flex; align-items: baseline; gap: var(--spacing-s8); }
 .ml-bd__v b { font: var(--textTheme-bodyMedium); font-weight: 500; color: var(--colorScheme-onSurface); }
 .ml-bd__v small { min-width: 28px; text-align: right; font: var(--textTheme-bodySmall); font-weight: 400; color: var(--appColors-onSurfaceSubtle); }
+
+/* ---- Due day: a day-of-month picker under the field (16 Dec) ---- */
+.dp-f > span#trk-due-l { font: var(--textTheme-bodySmall); font-weight: 500; color: var(--colorScheme-onSurfaceVariant); }
+.dp-pick { display: flex; align-items: center; justify-content: space-between; gap: var(--spacing-s8); width: 100%; text-align: left; cursor: pointer; color: var(--colorScheme-onSurface); }
+.dp-pick .icon { flex: none; color: var(--colorScheme-onSurfaceVariant); }
+.dp-pick.is-empty span { color: var(--colorScheme-onSurfaceVariant); }
+.dp-pick[aria-expanded="true"] { box-shadow: inset 0 0 0 2px var(--colorScheme-primary); }
+.dp-pick:focus-visible { outline: none; box-shadow: inset 0 0 0 2px var(--colorScheme-primary); }
+.dp-days { display: flex; flex-direction: column; gap: var(--spacing-s10); margin-top: calc(-1 * var(--spacing-s4)); padding: var(--spacing-s12); border-radius: var(--radius-md); background: var(--colorScheme-surface); box-shadow: inset 0 0 0 1px var(--colorScheme-outlineVariant), var(--elevation-level2); animation: dp-days-in var(--motion-fast) var(--motion-ease) both; }
+@keyframes dp-days-in { from { opacity: 0; transform: translateY(-4px); } }
+@media (prefers-reduced-motion: reduce) { .dp-days { animation: none; } }
+.dp-days__t { font: var(--textTheme-bodySmall); font-weight: 500; color: var(--colorScheme-onSurfaceVariant); }
+.dp-days__grid { display: grid; grid-template-columns: repeat(7, minmax(0, 1fr)); gap: var(--spacing-s4); }
+.dp-days__grid button { height: 40px; border-radius: var(--radius-full); font: var(--textTheme-bodyMedium); font-weight: 400; color: var(--colorScheme-onSurface); font-variant-numeric: tabular-nums; transition: background-color var(--motion-fast) var(--motion-ease); }
+.dp-days__grid button:hover { background: var(--colorScheme-surfaceContainer); }
+.dp-days__grid button.is-on { background: var(--colorScheme-primary); color: var(--colorScheme-onPrimary); font-weight: 500; }
+.dp-days__grid button:focus-visible { outline: none; box-shadow: var(--focusRing); }
+.dp-days__n { font: var(--textTheme-bodySmall); font-weight: 400; color: var(--appColors-onSurfaceSubtle); }

@@ -351,19 +351,19 @@ const viewSwitch = () => `<div class="dp-seg dsk-vsw" role="radiogroup" aria-lab
 // row's overflow, and a summary footer in place of the pager. One table for all four loans (no "EMIs" / "Credit lines"
 // labels): each column holds both kinds, the small unit says which. SemiBold in the Figma is Medium here (two weights).
 const mineTable = () => { const P = ctx.PORT; const lak = (n) => `₹${+(n / 1e5).toFixed(2)} L`;
+  // Easier on the eyes (Shreya, 16 Dec): no filled pills or dot rows; status and due are words with at most a small dot,
+  // colour only where something needs her (lender to confirm, due today, renew soon, payments to check).
   const status = (x) => x.t ? ['Tracked', 'ok'] : x.who ? ['Lender to confirm', 'warn'] : ['Lender not found', 'none'];
-  const pill = ([t, tone]) => `<span class="dsk-dt__pill dsk-dt__pill--${tone}">${t}</span>`;
-  const rows = P.LOANS.map((l) => { const x = ctx.mlParts(l); const T = x.T;
+  const rows = P.LOANS.map((l) => { const x = ctx.mlParts(l); const T = x.T; const [st, tone] = status(x);
     const owed = `<span class="dsk-dt__v"><b>${lak(l.owed)}</b><small>of ${lak(l.emi ? T.sanc : l.limit)}</small></span>`;
-    const pay = l.emi ? `<span class="dsk-dt__v"><b>${ctx.inr(ctx.PORT.emiOf(l))}</b><small>EMI</small></span>`
-      : T.kind === 'Varies' ? '<span class="dsk-dt__v"><b class="is-soft">Varies</b><small>bill</small></span>' : `<span class="dsk-dt__v"><b>${ctx.inr(T.amt)}</b><small>interest</small></span>`;
-    const due = !x.dueDay ? '<span class="dsk-dt__soft">Not known</span>' : x.today ? pill(['Due today', 'warn']) : `<span>${x.dueDay}</span>`;
-    const ends = `<span class="dsk-dt__two"><b>${T.matures}</b><small class="${T.soon ? 'is-warn' : ''}">${l.emi ? 'Matures' : T.soon ? 'Renew soon' : 'Renew by'}</small></span>`; // two lines, as the name cell: the date never runs into the next column
-    const hist = `<span class="dsk-dt__hist">${ctx.histDots(l)}<small>${x.ok}/${x.h.length}</small></span>`;
+    const pay = l.emi ? `<b class="dsk-dt__n">${ctx.inr(ctx.PORT.emiOf(l))}</b>` : T.kind === 'Varies' ? '<span class="dsk-dt__soft">Varies</span>' : `<span class="dsk-dt__v"><b>${ctx.inr(T.amt)}</b><small>interest</small></span>`;
+    const due = !x.dueDay ? '<span class="dsk-dt__soft">Not known</span>' : x.today ? '<span class="dsk-dt__warn">Today</span>' : `<span>${x.dueDay}</span>`;
+    const ends = `<span class="dsk-dt__two"><span>${T.matures}</span>${T.soon ? '<small class="is-warn">Renew soon</small>' : ''}</span>`;
+    const left = x.h.length - x.ok; const hist = left ? `<span>${x.ok} ${x.t ? 'paid' : 'found'}</span><span class="dsk-dt__warn"> · ${left} to check</span>` : `<span>${x.ok} ${x.t ? 'paid' : 'found'}</span>`;
     return `<tr data-act="loan-edit" data-id="${l.id}">
-      <th scope="row"><span class="dsk-dt__who"><span class="dsk-dt__mark">${x.mark}</span><span class="dsk-dt__name"><b>${x.nm}<span>••${T.acct}</span></b><small>${x.t ? x.t.lender : x.who || 'Lender not added'}</small></span></span></th>
-      <td class="is-num">${owed}</td><td class="is-num">${pay}</td><td>${due}</td><td>${ends}</td><td>${hist}</td><td>${pill(status(x))}</td>
-      <td class="is-act"><button type="button" class="dsk-dt__more" data-act="loan-edit" data-id="${l.id}" aria-label="${x.label}: ${x.nm}, account ending ${T.acct}">${ic('menu-dots')}</button></td></tr>`; }).join('');
+      <th scope="row"><span class="dsk-dt__who"><span class="dsk-dt__mark">${x.mark}</span><span class="dsk-dt__name"><b><span class="dsk-dt__nm">${x.nm}</span><span>••${T.acct}</span></b><small>${x.t ? x.t.lender : x.who || 'Lender not added'}</small></span></span></th>
+      <td class="is-num">${owed}</td><td class="is-num">${pay}</td><td>${due}</td><td>${ends}</td><td>${hist}</td><td><span class="dsk-dt__st dsk-dt__st--${tone}">${st}</span></td>
+      <td class="is-act"><button type="button" class="dsk-dt__more" data-act="loan-edit" data-id="${l.id}" aria-label="${x.label}: ${x.nm}, account ending ${T.acct}">${ic('alt-arrow-right')}</button></td></tr>`; }).join('');
   return `<div class="dsk-dt">
     <div class="dsk-dt__scroll"><table class="dsk-dt__t" aria-label="Your loans">
       <colgroup><col><col class="dsk-dt__c-n"><col class="dsk-dt__c-n"><col class="dsk-dt__c-due"><col class="dsk-dt__c-end"><col class="dsk-dt__c-hist"><col class="dsk-dt__c-st"><col class="dsk-dt__c-act"></colgroup>

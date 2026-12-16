@@ -1010,24 +1010,28 @@ html:not([data-view="desktop"]) [data-deskonly] { display: none; }
 .dsk-vsw button { flex: none; display: inline-flex; align-items: center; gap: var(--spacing-s6); min-height: 32px; padding: 0 var(--spacing-s12); font: var(--textTheme-labelLarge); font-weight: 500; }
 .dsk-vsw button .icon { width: 16px; height: 16px; }
 .dsk-lcards { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: var(--spacing-s16); }
-.ml-card--wide { padding: var(--spacing-s20) var(--spacing-s24); box-shadow: var(--stroke-card), var(--elevation-level1); }
-.ml-card--wide .ml-card__head { padding: 0 0 var(--spacing-s16); }
+.ml-card--wide { gap: var(--spacing-s20); padding: var(--spacing-s20) var(--spacing-s24); cursor: pointer; box-shadow: var(--stroke-card), var(--elevation-level1); transition: box-shadow var(--motion-fast) var(--motion-ease), transform var(--motion-fast) var(--motion-ease); }
+.ml-card--wide:hover { box-shadow: var(--stroke-card), var(--elevation-level2); transform: translateY(-1px); }
+@media (prefers-reduced-motion: reduce) { .ml-card--wide:hover { transform: none; } }
+.ml-card--wide .ml-card__head { padding: 0; }
 .ml-card--wide .ml-card__name { flex: 1 1 auto; }
 .ml-card--wide .ml-card__due { position: static; flex: none; align-self: flex-start; }
-.ml-card--wide .ml-card__body { display: flex; flex-direction: column; gap: var(--spacing-s20); padding-top: var(--spacing-s16); box-shadow: inset 0 1px 0 var(--colorScheme-outlineVariant); }
-/* "This all is also getting skewed" (Shreya, 16 Dec): two columns squeezed the figures and wrapped the rows. Now three bands,
-   none of which can wrap into another: who and when, the two figures with the action at the right, then three small facts. */
-.ml-card--wide .ml-card__main { display: flex; flex-wrap: wrap; align-items: flex-end; justify-content: space-between; gap: var(--spacing-s16); min-width: 0; }
-.ml-card--wide .ml-card__figs { display: flex; gap: var(--spacing-s32); padding: 0; box-shadow: none; }
+.ml-card--wide .ml-card__figs { display: flex; gap: var(--spacing-s40); padding: 0; box-shadow: none; }
 .ml-card--wide .ml-card__figs > div { flex: none; }
-.ml-card--wide .ml-card__rows { flex-direction: row; flex-wrap: wrap; gap: var(--spacing-s12) var(--spacing-s32); padding: 0; box-shadow: none; }
-.ml-card--wide .ml-card__rows > div { flex: none; flex-direction: column; align-items: flex-start; justify-content: flex-start; gap: var(--spacing-s2); }
-.ml-card--wide .ml-card__rows dt { font: var(--textTheme-bodySmall); font-weight: 500; white-space: nowrap; }
-.ml-card--wide .ml-card__rows dd { flex-direction: row-reverse; min-height: 24px; text-align: left; white-space: nowrap; } /* a tag in one card must not make it taller than its neighbour */
-
-.dsk-dp-loans .dp-trkn { background: var(--appColors-warningContainer); } /* a warning nudge, as mobile's banner (Shreya, 16 Dec: "Use the right color") */
-.dsk-dp-loans .dp-trkn--ok { background: var(--appColors-successContainer); }
-
+.ml-card--wide .ml-card__figs dd { align-items: baseline; }
+.ml-card--wide .ml-card__figs dd small { margin-left: var(--spacing-s2); font: var(--textTheme-bodySmall); font-weight: 400; color: var(--appColors-onSurfaceSubtle); }
+.ml-card--wide .ml-card__figs dd .ml-q { align-self: center; }
+.ml-card__foot { display: flex; align-items: center; justify-content: space-between; gap: var(--spacing-s16); }
+.ml-card__foot p { display: flex; flex-wrap: wrap; align-items: center; gap: var(--spacing-s4) var(--spacing-s8); min-width: 0; font: var(--textTheme-bodySmall); font-weight: 400; color: var(--colorScheme-onSurfaceVariant); font-variant-numeric: tabular-nums; }
+.ml-card__foot p i { font-style: normal; color: var(--appColors-onSurfaceSubtle); }
+.ml-card__foot p .is-warn { font-weight: 500; color: var(--appColors-onWarningContainer); }
+.ml-card__go { flex: none; display: inline-flex; align-items: center; gap: var(--spacing-s2); padding: var(--spacing-s4) 0; font: var(--textTheme-bodySmall); font-weight: 500; color: var(--colorScheme-onSurfaceVariant); border-radius: var(--radius-xs); }
+.ml-card__go.is-todo { color: var(--appColors-link); }
+.ml-card__go .icon { width: 16px; height: 16px; transition: transform var(--motion-fast) var(--motion-ease); }
+.ml-card--wide:hover .ml-card__go { color: var(--colorScheme-onSurface); }
+.ml-card--wide:hover .ml-card__go.is-todo { color: var(--colorScheme-onPrimaryContainer); }
+.ml-card--wide:hover .ml-card__go .icon { transform: translateX(2px); }
+.ml-card__go:focus-visible { outline: none; box-shadow: var(--focusRing); }
 /* ---- Your loans: title, switch and nudge on the page; the cards or the table carry the surface (16 Dec) ---- */
 .dsk-dp-loans--open { display: flex; flex-direction: column; gap: var(--spacing-s16); }
 .dsk-dp-loans--open .dsk-dp__t { font: var(--textTheme-headlineSmall); font-weight: 300; }
@@ -1093,3 +1097,21 @@ html:not([data-view="desktop"]) [data-deskonly] { display: none; }
 .dsk-bd__v { display: flex; align-items: baseline; gap: var(--spacing-s6); padding-left: var(--spacing-s16); }
 .dsk-bd__v b { font: var(--textTheme-titleLarge); font-weight: 300; color: var(--colorScheme-onSurface); font-variant-numeric: tabular-nums; }
 .dsk-bd__v small { font: var(--textTheme-bodySmall); font-weight: 400; color: var(--appColors-onSurfaceSubtle); font-variant-numeric: tabular-nums; }
+
+/* the table, easier on the eyes (16 Dec): words, a small dot only for status, colour only where it needs her */
+.dsk-dt__t { color: var(--colorScheme-onSurface); }
+.dsk-dt__n { font-weight: 500; font-variant-numeric: tabular-nums; }
+.dsk-dt__warn { font-weight: 500; color: var(--appColors-onWarningContainer); }
+.dsk-dt__two > span { font-variant-numeric: tabular-nums; }
+.dsk-dt__c-hist { width: 150px; } .dsk-dt__c-st { width: 156px; } .dsk-dt__c-act { width: 44px; }
+.dsk-dt__st { display: inline-flex; align-items: center; gap: var(--spacing-s8); font: var(--textTheme-bodySmall); font-weight: 400; color: var(--colorScheme-onSurfaceVariant); }
+.dsk-dt__st::before { content: ""; flex: none; width: 6px; height: 6px; border-radius: var(--radius-full); background: var(--colorScheme-outline); }
+.dsk-dt__st--ok::before { background: var(--appColors-success); }
+.dsk-dt__st--warn { font-weight: 500; color: var(--appColors-onWarningContainer); }
+.dsk-dt__st--warn::before { background: var(--appColors-warning); }
+.dsk-dt__t tbody tr { height: 60px; }
+.dsk-dt__mark, .dsk-dt__mark .logo, .dsk-dt__mark .avatar, .dsk-dt__mark .ml-logo__i { width: 36px; height: 36px; }
+.dsk-dt__mark .avatar { --_s: 36px; }
+.dsk-dt__c-due { width: 96px; } .dsk-dt__c-hist { width: 136px; } .dsk-dt__c-st { width: 148px; }
+.dsk-dt__name b { overflow: visible; }
+.dsk-dt__nm { min-width: 0; overflow: hidden; text-overflow: ellipsis; } /* the account ending never truncates: it tells loans apart */

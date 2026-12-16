@@ -1732,16 +1732,22 @@ SHEETS.loanEdit = () => { const d = S.edit; const l = PORT.LOANS.find((x) => x.i
       <div class="dp-chips">${LENDERS.map((n) => ui.chip({ label: n, size: 'sm', selected: d.lender === n, attrs: { 'data-act': 'trk-lender', 'data-id': n } })).join('')}</div></div>
     <div class="dp-f"><span id="trk-kind-t">Repayment</span><div class="dp-seg" role="radiogroup" aria-labelledby="trk-kind-t">${KINDS.map((k) => `<button type="button" role="radio" aria-checked="${d.kind === k}" class="${d.kind === k ? 'is-on' : ''}" data-act="trk-kind" data-id="${k}">${k}</button>`).join('')}</div></div>
     <div class="dp-two-f"><div class="dp-f"><label for="trk-amt">Amount</label><input id="trk-amt" class="dp-in" inputmode="numeric" value="${d.amt ? `₹${digits(d.amt)}` : ''}" placeholder="${d.kind === 'Varies' ? 'Varies' : '₹'}" autocomplete="off"></div>
-      <div class="dp-f"><label for="trk-due">Due day</label><input id="trk-due" class="dp-in" inputmode="numeric" value="${d.due || ''}" placeholder="1 to 31" autocomplete="off"></div></div>
+      <div class="dp-f"><span id="trk-due-l">Due day</span><button type="button" id="trk-due" class="dp-in dp-pick ${d.due ? '' : 'is-empty'}" data-act="due-open" aria-expanded="false" aria-controls="trk-days" aria-labelledby="trk-due-l trk-due-v"><span id="trk-due-v">${d.due ? ord(d.due) : 'Pick a day'}</span>${icon('calendar', 18)}</button></div></div>
     <div class="dp-f"><span id="trk-from-t">Paid from</span><div class="dp-accts" role="radiogroup" aria-labelledby="trk-from-t">${ACCTS.map((a) => `<button type="button" role="radio" aria-checked="${d.from === a}" class="dp-acct ${d.from === a ? 'is-on' : ''}" data-act="trk-from" data-id="${a}"><i aria-hidden="true"></i><span>${a}</span></button>`).join('')}</div></div>
   </div>
   <div class="sheet__actions dp-stick">${ui.button({ label: rv ? (last ? 'Save and finish' : 'Save and next') : 'Save details', variant: 'primary', size: 'lg', block: true, disabled: !trkOk(d), attrs: { 'data-act': 'loan-save', id: 'trk-save' } })}${rv ? ui.button({ label: 'Skip this one', variant: 'ghost', size: 'md', attrs: { 'data-act': 'rv-skip' } }) : ''}</div>
   <p class="dp-foot" id="trk-hint" aria-live="polite">${trkHint(d)}</p>`; };
 SHEETS.emiReview = SHEETS.loanEdit; // the review is this pop-up, loan by loan
 // Field changes repaint in place, so the pop-up keeps its scroll and the caret
+// Due day as a day-of-month picker (Shreya, 16 Dec: "This can be a date selector no?"): the EMI falls on the same day every
+// month, so the picker is the month's days, 1 to 31, not a calendar with months to page through. It opens under the field.
+const dueDays = (cur) => `<div class="dp-days" id="trk-days" role="group" aria-label="Due day of the month">
+  <p class="dp-days__t">Due on this day every month</p>
+  <div class="dp-days__grid">${Array.from({ length: 31 }, (_, i) => i + 1).map((n) => `<button type="button" class="${n === cur ? 'is-on' : ''}" data-act="due-pick" data-id="${n}" aria-pressed="${n === cur}" aria-label="${ord(n)}">${n}</button>`).join('')}</div>
+  <p class="dp-days__n">In shorter months, we use the month’s last day.</p></div>`;
 function trkPaint() { const d = S.edit; if (!d) return; const q = (x) => app.querySelector(x);
   const set = (id, v) => { const el = q(id); if (el && document.activeElement !== el) el.value = v; };
-  set('#trk-lender', d.lender); set('#trk-amt', d.amt ? `₹${digits(d.amt)}` : ''); set('#trk-due', d.due || '');
+  set('#trk-lender', d.lender); set('#trk-amt', d.amt ? `₹${digits(d.amt)}` : ''); const dv = q('#trk-due-v'); if (dv) { dv.textContent = d.due ? ord(d.due) : 'Pick a day'; q('#trk-due').classList.toggle('is-empty', !d.due); }
   app.querySelectorAll('[data-act="trk-lender"]').forEach((c) => { const on = c.dataset.id === d.lender; c.classList.toggle('is-selected', on); c.setAttribute('aria-pressed', on); });
   app.querySelectorAll('[data-act="trk-kind"]').forEach((c) => { const on = c.dataset.id === d.kind; c.classList.toggle('is-on', on); c.setAttribute('aria-checked', on); });
   app.querySelectorAll('[data-act="trk-from"]').forEach((c) => { const on = c.dataset.id === d.from; c.classList.toggle('is-on', on); c.setAttribute('aria-checked', on); });
@@ -2002,6 +2008,7 @@ const mlReview = () => { const u = untracked().length;
 // One card a loan. Until the owner confirms it, the lender mark and the EMI carry a small "?": amber where the bank
 // statement matched (to confirm), grey where it found nothing. The due tag shows only where the day is known and says
 // what is due on a credit line (interest, bill). `wide` is desktop's card: the same parts in two rows (desktop.js).
+const lakS = (n) => `₹${+(n / 1e5).toFixed(2)} L`; // cards say L, not Lakh (Shreya, 16 Dec: "Writing Lakh is taking up visual space"); the hero keeps Lakh
 const mlParts = (l) => { // one loan's content, said once: the card (mobile, desktop) and desktop's table both read it
   const t = trk(l); const T = TRACK[l.id]; const who = t ? t.lender : T.guess; const img = LENDER_IMG[who]; const nm = PORT.name(l);
   const mark = who ? (img ? `<img class="logo" src="img/${img}" alt="">` : ui.avatar({ name: who, size: 'lg', accent: 'auto' })) : `<span class="ml-logo__i">${icon(LOAN_ICON[l.id], 20)}</span>`;
@@ -2011,9 +2018,9 @@ const mlParts = (l) => { // one loan's content, said once: the card (mobile, des
   const what = l.emi ? 'Due' : T.kind === 'Varies' ? 'Bill due' : 'Interest due';
   const due = known ? `<span class="ml-card__due tag tag--${today ? 'warning' : 'success'}">${what} ${today ? 'today' : dueOn(day)}</span>` : '';
   const emiQ = `<button type="button" class="ml-q${tone}" data-act="loan-edit" data-id="${l.id}" aria-label="${T.guess ? 'From your bank statement, to confirm' : 'Not matched in your bank statement yet'}. Review">${icon('question-circle', 14)}</button>`;
-  const figs = l.emi ? [['Total outstanding', lakh(l.owed)], ['Monthly EMI', inr(PORT.emiOf(l)), !t]] : [['Total outstanding', lakh(l.owed)], ['Available credit limit', lakh(l.limit - l.owed)]];
+  const figs = l.emi ? [['Total outstanding', lakS(l.owed)], ['Monthly EMI', inr(PORT.emiOf(l)), !t]] : [['Total outstanding', lakS(l.owed)], ['Available credit limit', lakS(l.limit - l.owed)]];
   const h = histOf(l); const ok = h.filter((x) => x === 'paid' || x === 'found').length; const word = t ? 'paid' : 'found';
-  const rows = [[l.emi ? 'Total loan amount' : 'Credit limit', lakh(l.emi ? T.sanc : l.limit)], [l.emi ? 'Matures' : 'Renew by', `${T.soon ? tag(['Renew soon', 'warning']) : ''}${T.matures}`],
+  const rows = [[l.emi ? 'Total loan amount' : 'Credit limit', lakS(l.emi ? T.sanc : l.limit)], [l.emi ? 'Matures' : 'Renew by', `${T.soon ? tag(['Renew soon', 'warning']) : ''}${T.matures}`],
     [`${HIST_M[0]}–${HIST_M[3]} payments`, ok === h.length ? `${ok} ${word}` : `${ok} ${word} · ${h.length - ok} to check`]];
   const label = t ? 'Edit details' : T.guess ? 'Review lender' : 'Review details';
   return { t, T, who, nm, mark, tone, sub, due, emiQ, figs, rows, label, h, ok, pay: rows[2][1], dueDay: known ? (today ? 'Today' : dueOn(day)) : '', dueWhat: l.emi ? '' : T.kind === 'Varies' ? 'bill' : 'interest', today };
@@ -2024,7 +2031,15 @@ const mlCard = (l, wide = false) => { const { t, T, who, nm, mark, tone, sub, du
   const figsDl = `<dl class="ml-card__figs">${figs.map(([k, v, e]) => `<div><dt>${k}</dt><dd>${v}${e ? emiQ : ''}</dd></div>`).join('')}</dl>`;
   const rowsDl = `<dl class="ml-card__rows">${rows.map(([k, v]) => `<div><dt>${k}</dt><dd>${v}</dd></div>`).join('')}</dl>`;
   const btn = ui.button({ label, variant: 'secondary', size: 'sm', block: !wide, iconRight: 'alt-arrow-right', attrs: { 'data-act': 'loan-edit', 'data-id': l.id, 'aria-label': `${label}: ${nm}, account ending ${T.acct}` } });
-  return wide ? `<li class="ml-card ml-card--wide"><div class="ml-card__head">${head}${due}</div><div class="ml-card__body"><div class="ml-card__main">${figsDl}${btn}</div>${rowsDl}</div></li>`
+  if (wide) { // desktop's card, lighter (Shreya, 16 Dec: "This card can be much cleaner. It looks very heavy right now"): two
+    // figures, then one quiet line for the rest and a text action; no divider, no grey pill, the whole card opens the loan
+    const of = `<small>of ${lakS(l.emi ? T.sanc : l.limit)}${l.emi ? '' : ' limit'}</small>`;
+    const f2 = l.emi ? `<div><dt>Monthly EMI</dt><dd>${inr(PORT.emiOf(l))}${!t ? emiQ : ''}</dd></div>` : `<div><dt>Available credit limit</dt><dd>${lakS(l.limit - l.owed)}</dd></div>`;
+    const meta = [l.emi ? `Matures ${T.matures}` : `<span class="${T.soon ? 'is-warn' : ''}">${T.soon ? 'Renew soon, by' : 'Renew by'} ${T.matures}</span>`, `${HIST_M[0]}–${HIST_M[3]} ${rows[2][1]}`].join('<i aria-hidden="true">·</i>');
+    return `<li class="ml-card ml-card--wide" data-act="loan-edit" data-id="${l.id}"><div class="ml-card__head">${head}${due}</div>
+      <dl class="ml-card__figs"><div><dt>Total outstanding</dt><dd>${lakS(l.owed)}${of}</dd></div>${f2}</dl>
+      <div class="ml-card__foot"><p>${meta}</p><button type="button" class="ml-card__go ${t ? '' : 'is-todo'}" data-act="loan-edit" data-id="${l.id}" aria-label="${label}: ${nm}, account ending ${T.acct}">${label}${icon('alt-arrow-right', 16)}</button></div></li>`; }
+  return wide ? '' // (unused: desktop returns above)
     : `<li class="ml-card">${due}<div class="ml-card__head">${head}</div>${figsDl}${rowsDl}${btn}</li>`;
 };
 // The breakdown, under the loans (Shreya, 16 Dec, asked three times: "make a widget below your loans for breakdown",
@@ -2506,6 +2521,11 @@ app.addEventListener('click', (e) => {
       cards.forEach((c) => { const p = +c.dataset.pos; const np = p === 0 ? cards.length - 1 : p - 1; c.dataset.pos = Math.min(np, 3); c.toggleAttribute('inert', np !== 0); if (p === 0) c.classList.add('is-leaving'); });
       setTimeout(() => { cards.forEach((c) => c.classList.remove('is-leaving')); deck.querySelector('[data-pos="0"] .btn')?.focus({ preventScroll: true }); }, 320); break; }
     case 'bmr-open': openSheet('bmrInfo'); break;
+    case 'due-open': { const open = app.querySelector('#trk-days'); const btn = app.querySelector('#trk-due');
+      if (open) { open.remove(); btn.setAttribute('aria-expanded', 'false'); break; }
+      btn.closest('.dp-two-f').insertAdjacentHTML('afterend', dueDays(S.edit?.due)); btn.setAttribute('aria-expanded', 'true');
+      const g = app.querySelector('#trk-days'); (g.querySelector('.is-on') || g.querySelector('button')).focus({ preventScroll: true }); g.scrollIntoView({ block: 'nearest', behavior: reduced ? 'auto' : 'smooth' }); break; }
+    case 'due-pick': if (S.edit) { S.edit.due = +id; app.querySelector('#trk-days')?.remove(); const btn = app.querySelector('#trk-due'); btn?.setAttribute('aria-expanded', 'false'); trkPaint(); btn?.focus({ preventScroll: true }); } break;
     case 'loan-view': S.loanView = id; render(false); app.querySelector(`.dsk-vsw [data-id="${id}"]`)?.focus({ preventScroll: true }); break; // desktop My loans: cards or table
     case 'mine-info': { const n = app.querySelector('#mine-note'); if (n) { n.scrollIntoView({ block: 'center', behavior: reduced ? 'auto' : 'smooth' }); n.classList.remove('is-flash'); void n.offsetWidth; n.classList.add('is-flash'); } break; }
     case 'unplaced-yes': closeSheet(() => { S.unplacedDone = true; render(false); toast(`We’ll track ${inr(UNPLACED.amt)} as an EMI from January`); }); break;
