@@ -178,9 +178,10 @@ img[data-cloud]:not(.is-drawn) { opacity: 0; }
 .lp-tag .icon { color: var(--colorScheme-primary); }
 
 /* hero horizon: the country, far away behind the clouds */
-/* the looping video: only its lower band (city, turbines, train, land); its own sky melts into ours through the mask */
-.hs-horizon { position: absolute; left: 0; width: 100%; height: auto; aspect-ratio: 1920 / 720; object-fit: cover; object-position: center bottom; bottom: clamp(320px, 30vw, 440px); opacity: 0.8;
-  -webkit-mask: linear-gradient(to bottom, transparent 0%, black 30%, black 55%, transparent 92%); mask: linear-gradient(to bottom, transparent 0%, black 30%, black 55%, transparent 92%); }
+/* the looping video, kept far away: only its distant band (city, turbines, viaduct), faded into the sky above the
+   cloud bank; the busy foreground (solar fields, warehouses) is cropped out (Shreya, 16 Dec: "looks very busy") */
+.hs-horizon { position: absolute; left: 0; width: 100%; height: auto; aspect-ratio: 1920 / 380; object-fit: cover; object-position: center 51%; bottom: clamp(420px, 38vw, 560px); opacity: 0.6;
+  -webkit-mask: linear-gradient(to bottom, transparent 0%, black 40%, black 70%, transparent 100%); mask: linear-gradient(to bottom, transparent 0%, black 40%, black 70%, transparent 100%); }
 
 /* ---------- Faces of 2047 ---------- */
 .faces { display: grid; grid-template-columns: repeat(6, 1fr); gap: var(--spacing-s16); margin-top: var(--spacing-s48); }
