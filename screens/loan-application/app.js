@@ -2093,19 +2093,21 @@ const mlBreakdown = () => { const L2 = (n) => `₹${+(n / 1e5).toFixed(2)} L`;
   </section>`; };
 // The way into My loans from Overview (Shreya, 16 Dec: "a small entry point to this section on the overview page. We currently
 // have a redundant widget there"): one card, the total and the one thing that needs her now. Same figures as My loans.
+// The ring for the preview (Shreya, 16 Dec: "Uhh, round chart? And a proper CTA?"): one segment a loan with a small gap,
+// the loan count inside. Static: the whole card is the way in, so the ring takes no taps of its own.
+const mlRing = () => { const tot = PORT.owed; const gap = 1.6; let run = 0;
+  const segs = PORT.LOANS.map((l) => { const len = (l.owed / tot) * 100; const seg = `<circle class="dp-sw--${l.id}" cx="50" cy="50" r="40" pathLength="100" stroke-dasharray="${Math.max(len - gap, 0.6).toFixed(2)} ${(100 - Math.max(len - gap, 0.6)).toFixed(2)}" stroke-dashoffset="${(-run).toFixed(2)}"/>`; run += len; return seg; }).join('');
+  return `<span class="ml-ring" aria-hidden="true"><svg viewBox="0 0 100 100"><g transform="rotate(-90 50 50)">${segs}</g></svg><span class="ml-ring__c"><b>${PORT.LOANS.length}</b><small>loans</small></span></span>`; };
 const mlEntry = (wide = false) => { const n = PORT.next(); const today = n && PORT.untilDue(n) === 0; const u = untracked().length;
-  // a preview of My loans (Shreya, 16 Dec: "Show a preview of my loans by showing maybe outstanding data?"): the total, the
-  // split by loan as one bar, each loan's amount, and the one thing that needs her now
+  // a preview of My loans: the total, the split by loan as a ring, each loan's amount, the one thing that needs her now, and a button in
   const L2 = (v) => `₹${+(v / 1e5).toFixed(2)} L`;
   const status = today ? `<span class="ml-entry__st is-warn">EMI ${inr(PORT.emiOf(n))} due today</span>` : u ? `<span class="ml-entry__st is-warn">${u} ${u > 1 ? 'loans need' : 'loan needs'} a lender</span>` : '<span class="ml-entry__st">All loans tracked</span>';
-  const bar = `<span class="ml-entry__bar" aria-hidden="true">${PORT.LOANS.map((l) => `<i class="dp-sw--${l.id}" style="flex:${Math.max(l.owed / 1e3, 1)}"></i>`).join('')}</span>`;
-  const key = `<span class="ml-entry__key">${PORT.LOANS.map((l) => `<span><i class="dp-sw dp-sw--${l.id}"></i><span class="ml-entry__kn">${PORT.name(l)}</span><b>${L2(l.owed)}</b></span>`).join('')}</span>`;
-  const say = `My loans: ${oweLakh()} outstanding across ${PORT.LOANS.length} loans, ${PORT.LOANS.map((l) => `${PORT.name(l)} ${L2(l.owed)}`).join(', ')}. ${today ? `EMI ${inr(PORT.emiOf(n))} due today` : u ? `${u} need a lender` : 'All tracked'}. Open`;
-  return `<button type="button" class="ml-entry ${wide ? 'ml-entry--wide' : ''}" data-act="to-mine" aria-label="${say}">
-    <span class="ml-entry__head"><b>My loans</b>${wide ? '' : icon('alt-arrow-right', 18)}</span>
-    <span class="ml-entry__fig"><small>Total outstanding · ${PORT.LOANS.length} loans</small><b>${oweLakh()}</b></span>
-    <span class="ml-entry__split">${bar}${key}</span>
-    <span class="ml-entry__foot">${status}${wide ? `<span class="ml-entry__go">View my loans${icon('alt-arrow-right', 16)}</span>` : ''}</span></button>`; };
+  const key = `<ul class="ml-entry__key" aria-label="Outstanding by loan">${PORT.LOANS.map((l) => `<li><i class="dp-sw dp-sw--${l.id}"></i><span class="ml-entry__kn">${PORT.name(l)}</span><b>${L2(l.owed)}</b></li>`).join('')}</ul>`;
+  const cta = ui.button({ label: 'View my loans', variant: 'secondary', size: wide ? 'md' : 'sm', block: !wide, iconRight: 'alt-arrow-right', attrs: { 'data-act': 'to-mine' } });
+  return `<section class="ml-entry ${wide ? 'ml-entry--wide' : ''}" data-act="to-mine" aria-labelledby="ml-entry-t">
+    <div class="ml-entry__head"><h2 id="ml-entry-t">My loans</h2>${status}</div>
+    <div class="ml-entry__body">${mlRing()}<div class="ml-entry__data"><p class="ml-entry__fig"><small>Total outstanding</small><b>${oweLakh()}</b></p>${key}</div></div>
+    <div class="ml-entry__cta">${cta}</div></section>`; };
 // Where the loans' figures come from, under the loans (Shreya, 16 Dec: "mention it's fetched from bank statements and give an
 // option to link new ones for latest data… remove the No dues thing… Same goes for Mobile"). Statements run to the end of
 // November, the last month the payments show.
