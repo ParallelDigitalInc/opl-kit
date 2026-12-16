@@ -359,7 +359,7 @@ const mineTable = () => { const P = ctx.PORT; const lak = (n) => `₹${+(n / 1e5
     const pay = l.emi ? `<b class="dsk-dt__n">${ctx.inr(ctx.PORT.emiOf(l))}</b>` : T.kind === 'Varies' ? '<span class="dsk-dt__soft">Varies</span>' : `<span class="dsk-dt__v"><b>${ctx.inr(T.amt)}</b><small>interest</small></span>`;
     const due = !x.dueDay ? '<span class="dsk-dt__soft">Not known</span>' : x.today ? '<span class="dsk-dt__warn">Today</span>' : `<span>${x.dueDay}</span>`;
     const ends = `<span class="dsk-dt__two"><span>${T.matures}</span>${T.soon ? '<small class="is-warn">Renew soon</small>' : ''}</span>`;
-    const left = x.h.length - x.ok; const hist = left ? `<span>${x.ok} ${x.t ? 'paid' : 'found'}</span><span class="dsk-dt__warn"> · ${left} to check</span>` : `<span>${x.ok} ${x.t ? 'paid' : 'found'}</span>`;
+    const left = x.h.length - x.ok; const hist = `<span class="dsk-dt__hist">${ctx.histDots(l).replace('class="dp-hist"', 'class="dp-hist dp-hist--sm"')}${left ? `<span class="dsk-dt__warn">${left} to check</span>` : `<span>${x.ok} ${x.t ? 'paid' : 'found'}</span>`}</span>`;
     return `<tr data-act="loan-edit" data-id="${l.id}">
       <th scope="row"><span class="dsk-dt__who"><span class="dsk-dt__mark">${x.mark}</span><span class="dsk-dt__name"><b><span class="dsk-dt__nm">${x.nm}</span><span>••${T.acct}</span></b><small>${x.t ? x.t.lender : x.who || 'Lender not added'}</small></span></span></th>
       <td class="is-num">${owed}</td><td class="is-num">${pay}</td><td>${due}</td><td>${ends}</td><td>${hist}</td><td><span class="dsk-dt__st dsk-dt__st--${tone}">${st}</span></td>
@@ -369,7 +369,7 @@ const mineTable = () => { const P = ctx.PORT; const lak = (n) => `₹${+(n / 1e5
       <colgroup><col><col class="dsk-dt__c-n"><col class="dsk-dt__c-n"><col class="dsk-dt__c-due"><col class="dsk-dt__c-end"><col class="dsk-dt__c-hist"><col class="dsk-dt__c-st"><col class="dsk-dt__c-act"></colgroup>
       <thead><tr><th scope="col">Loan</th><th scope="col" class="is-num">Outstanding</th><th scope="col" class="is-num">Monthly</th><th scope="col">Due</th><th scope="col">Ends</th><th scope="col">${ctx.HIST_M[0]}–${ctx.HIST_M[3]}</th><th scope="col">Status</th><th scope="col"><span class="sr-only">Open</span></th></tr></thead>
       <tbody>${rows}</tbody></table></div>
-    <div class="dsk-dt__foot"><p>${P.LOANS.length} loans · <b>${ctx.oweLakh()}</b> outstanding</p>${ctx.dpPastDue()}</div>
+    <div class="dsk-dt__foot">${ctx.dpPastDue()}</div>
   </div>`; };
 const mineLoans = () => { const P = ctx.PORT; const cards = loanView() === 'cards';
   // "Your loans as a title will be outside the table too" (Shreya, 16 Dec): in both views the title, the switch and the

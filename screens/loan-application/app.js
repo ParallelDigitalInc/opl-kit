@@ -1492,6 +1492,16 @@ const ccUse = () => { const c = PORT.LOANS.find((l) => l.id === 'cc'); return Ma
 const BUREAU = { rank: 2, age: '9 months old', asOn: '25 Mar 2026', dpdOld: 'Feb 2026', fresh: '12 Dec 2026', dpdNew: 'Nov 2026', next: '1 Jan 2027' };
 const ACCTS = ['SBI ••4521', 'HDFC ••0098', 'Other account or cash'];
 const LENDERS = ['State Bank of India', 'HDFC Bank', 'ICICI Bank', 'SIDBI', 'Axis Bank'];
+// The lender list behind the smart dropdown (Shreya, 16 Dec: "A user can type, but if it matches a lender from database, they
+// can select that directly with logo"). [name, kind, logo file, short names people type]. Banks without a logo file show initials.
+const LENDER_DB = [['State Bank of India', 'Public sector bank', 'sbi.png', 'sbi'], ['HDFC Bank', 'Private bank', 'hdfc.svg', ''], ['ICICI Bank', 'Private bank', '', ''],
+  ['SIDBI', 'Development bank', 'sidbi.png', 'small industries'], ['Axis Bank', 'Private bank', 'axis.png', ''], ['Bank of Baroda', 'Public sector bank', 'bob.png', 'bob'],
+  ['Punjab National Bank', 'Public sector bank', '', 'pnb'], ['Canara Bank', 'Public sector bank', '', ''], ['Union Bank of India', 'Public sector bank', '', 'ubi'],
+  ['Kotak Mahindra Bank', 'Private bank', '', 'kotak'], ['IDFC FIRST Bank', 'Private bank', '', 'idfc'], ['IndusInd Bank', 'Private bank', '', ''], ['Yes Bank', 'Private bank', '', ''],
+  ['Bajaj Finance', 'NBFC', '', 'bajaj'], ['Tata Capital', 'NBFC', '', 'tata'], ['Aditya Birla Finance', 'NBFC', '', 'abfl'], ['Lendingkart', 'NBFC', '', '']];
+const lenderOf = (name) => LENDER_DB.find(([n]) => n.toLowerCase() === String(name || '').trim().toLowerCase());
+const lenderMark = (name, size = 'sm') => { const x = lenderOf(name); if (!x) return '';
+  return x[2] ? `<img class="logo logo--${size}" src="img/${x[2]}" alt="">` : ui.avatar({ name: x[0], size, accent: 'auto' }); };
 const KINDS = ['EMI', 'Interest only', 'Varies'];
 const HIST_M = ['Aug', 'Sep', 'Oct', 'Nov'];
 const TRACK = { // per loan: what the bureau gives, and what the statement analyser matched
@@ -1728,8 +1738,8 @@ SHEETS.loanEdit = () => { const d = S.edit; const l = PORT.LOANS.find((x) => x.i
   <p class="dp-histrow">${histDots(l)}<span>${HIST_M[0]} to ${HIST_M[3]} · ${histSay(l)}</span></p>
   ${match}
   <div class="dp-form">
-    <div class="dp-f"><label for="trk-lender">Lender</label><input id="trk-lender" class="dp-in" value="${String(d.lender).replace(/"/g, '&quot;')}" placeholder="Bank or NBFC name" maxlength="40" autocomplete="off">
-      <div class="dp-chips">${LENDERS.map((n) => ui.chip({ label: n, size: 'sm', selected: d.lender === n, attrs: { 'data-act': 'trk-lender', 'data-id': n } })).join('')}</div></div>
+    <div class="dp-f dp-cb"><label for="trk-lender">Lender</label>
+      <div class="dp-cb__box ${lenderOf(d.lender) ? 'has-mark' : ''}"><span class="dp-cb__mark" aria-hidden="true">${lenderMark(d.lender)}</span><input id="trk-lender" class="dp-in" role="combobox" aria-autocomplete="list" aria-expanded="false" aria-controls="trk-lenders" value="${String(d.lender).replace(/"/g, '&quot;')}" placeholder="Search bank or NBFC" maxlength="40" autocomplete="off">${icon('alt-arrow-down', 16)}</div></div>
     <div class="dp-f"><span id="trk-kind-t">Repayment</span><div class="dp-seg" role="radiogroup" aria-labelledby="trk-kind-t">${KINDS.map((k) => `<button type="button" role="radio" aria-checked="${d.kind === k}" class="${d.kind === k ? 'is-on' : ''}" data-act="trk-kind" data-id="${k}">${k}</button>`).join('')}</div></div>
     <div class="dp-two-f"><div class="dp-f"><label for="trk-amt">Amount</label><input id="trk-amt" class="dp-in" inputmode="numeric" value="${d.amt ? `₹${digits(d.amt)}` : ''}" placeholder="${d.kind === 'Varies' ? 'Varies' : '₹'}" autocomplete="off"></div>
       <div class="dp-f"><span id="trk-due-l">Due day</span><button type="button" id="trk-due" class="dp-in dp-pick ${d.due ? '' : 'is-empty'}" data-act="due-open" aria-expanded="false" aria-controls="trk-days" aria-labelledby="trk-due-l trk-due-v"><span id="trk-due-v">${d.due ? ord(d.due) : 'Pick a day'}</span>${icon('calendar', 18)}</button></div></div>
@@ -1739,6 +1749,30 @@ SHEETS.loanEdit = () => { const d = S.edit; const l = PORT.LOANS.find((x) => x.i
   <p class="dp-foot" id="trk-hint" aria-live="polite">${trkHint(d)}</p>`; };
 SHEETS.emiReview = SHEETS.loanEdit; // the review is this pop-up, loan by loan
 // Field changes repaint in place, so the pop-up keeps its scroll and the caret
+// The lender combobox: type to filter the list, pick a lender with its logo; a name not on the list is kept as typed.
+const cbMatch = (q) => { const k = q.trim().toLowerCase(); if (!k) return LENDER_DB;
+  return LENDER_DB.filter(([n, , , al]) => n.toLowerCase().split(/\s+/).some((w) => w.startsWith(k)) || n.toLowerCase().includes(k) || (al && al.split(/\s+/).some((a) => a.startsWith(k)))); };
+const cbList = (q) => { const hits = cbMatch(q); const exact = lenderOf(q); const cur = S.edit?.lender;
+  const opts = hits.map(([n, kind], i) => `<li role="option" id="trk-lo-${i}" class="${n === cur ? 'is-on' : ''}" aria-selected="${n === cur}" data-act="trk-lender" data-id="${n.replace(/"/g, '&quot;')}">${lenderMark(n)}<span class="dp-cb__t"><b>${n}</b><small>${kind}</small></span>${n === cur ? icon('check-circle', 16) : ''}</li>`);
+  if (q.trim() && !exact) opts.push(`<li role="option" id="trk-lo-${hits.length}" class="dp-cb__own" aria-selected="false" data-act="trk-lender" data-id="${q.trim().replace(/"/g, '&quot;')}"><span class="dp-cb__plus">${icon('add', 16)}</span><span class="dp-cb__t"><b>Use “${q.trim().replace(/</g, '&lt;')}”</b><small>Not on our list. We’ll save it as typed.</small></span></li>`);
+  return `<ul class="dp-cb__list" id="trk-lenders" role="listbox" aria-label="Lenders">${opts.join('')}</ul>`; };
+const cbOpen = (all = false) => { const inp = app.querySelector('#trk-lender'); if (!inp) return; app.querySelector('#trk-lenders')?.remove();
+  inp.closest('.dp-cb__box').insertAdjacentHTML('afterend', cbList(all && lenderOf(inp.value) ? '' : inp.value)); // on focus with a lender picked: the whole list, that one ticked
+  app.querySelector('#trk-lenders .is-on')?.scrollIntoView({ block: 'nearest' }); inp.setAttribute('aria-expanded', 'true'); inp.removeAttribute('aria-activedescendant'); };
+const cbClose = () => { app.querySelector('#trk-lenders')?.remove(); const inp = app.querySelector('#trk-lender'); inp?.setAttribute('aria-expanded', 'false'); inp?.removeAttribute('aria-activedescendant'); };
+const cbPaint = () => { const box = app.querySelector('.dp-cb__box'); if (!box || !S.edit) return; const m = lenderMark(S.edit.lender); box.classList.toggle('has-mark', !!m); box.querySelector('.dp-cb__mark').innerHTML = m; };
+app.addEventListener('focusin', (e) => { if (e.target.id === 'trk-lender') cbOpen(true); });
+app.addEventListener('click', (e) => { if (e.target.id === 'trk-lender' && !app.querySelector('#trk-lenders')) cbOpen(true); }); // already focused (the sheet focuses its first field): a tap still opens the list
+app.addEventListener('focusout', (e) => { if (e.target.id === 'trk-lender') setTimeout(() => { if (document.activeElement?.id !== 'trk-lender') cbClose(); }, 0); });
+app.addEventListener('pointerdown', (e) => { if (e.target.closest?.('#trk-lenders')) e.preventDefault(); }); // keep focus in the field while picking
+app.addEventListener('keydown', (e) => { if (e.target.id !== 'trk-lender') return; const list = app.querySelector('#trk-lenders');
+  if (e.key === 'Escape' && list) { e.preventDefault(); e.stopPropagation(); cbClose(); return; }
+  if (e.key === 'ArrowDown' && !list) { e.preventDefault(); cbOpen(true); return; }
+  if (!list) return; const items = [...list.querySelectorAll('[role="option"]')]; if (!items.length) return;
+  const at = items.findIndex((x) => x.classList.contains('is-active'));
+  if (e.key === 'ArrowDown' || e.key === 'ArrowUp') { e.preventDefault(); const n = e.key === 'ArrowDown' ? Math.min(items.length - 1, at + 1) : Math.max(0, at - 1);
+    items.forEach((x) => x.classList.remove('is-active')); items[n].classList.add('is-active'); items[n].scrollIntoView({ block: 'nearest' }); e.target.setAttribute('aria-activedescendant', items[n].id); }
+  if (e.key === 'Enter') { e.preventDefault(); const pick = items[at >= 0 ? at : 0]; if (pick) pick.click(); } });
 // Due day as a day-of-month picker (Shreya, 16 Dec: "This can be a date selector no?"): the EMI falls on the same day every
 // month, so the picker is the month's days, 1 to 31, not a calendar with months to page through. It opens under the field.
 const dueDays = (cur) => `<div class="dp-days" id="trk-days" role="group" aria-label="Due day of the month">
@@ -1747,7 +1781,7 @@ const dueDays = (cur) => `<div class="dp-days" id="trk-days" role="group" aria-l
   <p class="dp-days__n">In shorter months, we use the month’s last day.</p></div>`;
 function trkPaint() { const d = S.edit; if (!d) return; const q = (x) => app.querySelector(x);
   const set = (id, v) => { const el = q(id); if (el && document.activeElement !== el) el.value = v; };
-  set('#trk-lender', d.lender); set('#trk-amt', d.amt ? `₹${digits(d.amt)}` : ''); const dv = q('#trk-due-v'); if (dv) { dv.textContent = d.due ? ord(d.due) : 'Pick a day'; q('#trk-due').classList.toggle('is-empty', !d.due); }
+  set('#trk-lender', d.lender); cbPaint(); set('#trk-amt', d.amt ? `₹${digits(d.amt)}` : ''); const dv = q('#trk-due-v'); if (dv) { dv.textContent = d.due ? ord(d.due) : 'Pick a day'; q('#trk-due').classList.toggle('is-empty', !d.due); }
   app.querySelectorAll('[data-act="trk-lender"]').forEach((c) => { const on = c.dataset.id === d.lender; c.classList.toggle('is-selected', on); c.setAttribute('aria-pressed', on); });
   app.querySelectorAll('[data-act="trk-kind"]').forEach((c) => { const on = c.dataset.id === d.kind; c.classList.toggle('is-on', on); c.setAttribute('aria-checked', on); });
   app.querySelectorAll('[data-act="trk-from"]').forEach((c) => { const on = c.dataset.id === d.from; c.classList.toggle('is-on', on); c.setAttribute('aria-checked', on); });
@@ -1763,7 +1797,7 @@ SHEETS.unplaced = () => `<div class="sheet__grab"></div>
   <div class="sheet__actions">${ui.button({ label: 'Yes, track it as a loan', variant: 'primary', size: 'lg', block: true, attrs: { 'data-act': 'unplaced-yes' } })}${ui.button({ label: 'No, it’s something else', variant: 'ghost', size: 'lg', block: true, attrs: { 'data-act': 'unplaced-no' } })}</div>`;
 app.addEventListener('input', (e) => { // edit sheet fields keep their value across re-renders
   const t = e.target; if (!S.edit) return;
-  if (t.id === 'trk-lender') { S.edit.lender = t.value; trkPaint(); }
+  if (t.id === 'trk-lender') { S.edit.lender = t.value; trkPaint(); cbOpen(); }
   if (t.id === 'trk-amt') { const n = +t.value.replace(/\D/g, '').slice(0, 7); S.edit.amt = n; t.value = n ? `₹${digits(n)}` : ''; trkPaint(); }
   if (t.id === 'trk-due') { const n = Math.min(31, +t.value.replace(/\D/g, '').slice(0, 2)); S.edit.due = n; t.value = n || ''; trkPaint(); }
 });
@@ -1993,7 +2027,7 @@ SCREENS.loans = () => {
    CMR-2 as drawn; the bar is the outstanding split (loans with EMIs vs credit lines), since EMIs and free limit are not
    parts of one total; every card keeps its own Review button beside the banner's. Masked account numbers and the
    statement-matched lender are shown (15 Dec); no application numbers. */
-const LENDER_IMG = { SIDBI: 'sidbi.png', 'State Bank of India': 'sbi.png', 'HDFC Bank': 'hdfc.svg', 'Axis Bank': 'axis.png' };
+const LENDER_IMG = Object.fromEntries(LENDER_DB.filter((x) => x[2]).map(([n, , f]) => [n, f]));
 const mlSplit = () => { const parts = [['EMI loans', PORT.termOwed, 'emi'], ['Credit lines', PORT.lineOwed, 'line']]; const L2 = (n) => `₹${+(n / 1e5).toFixed(2)} L`;
   return `<div class="dp-split ml-split"><div class="dp-split__bar" role="img" aria-label="Outstanding by type: ${parts.map(([n, v]) => `${n} ${L2(v)}`).join(', ')}">${parts.map(([, v, id]) => `<i class="ml-sw--${id}" style="flex:${Math.round(v / 1e3)}"></i>`).join('')}</div>
     <ul class="dp-split__key">${parts.map(([n, v, id]) => `<li><i class="dp-sw ml-sw--${id}"></i>${n} <b>${L2(v)}</b></li>`).join('')}</ul></div>`; };
@@ -2021,7 +2055,7 @@ const mlParts = (l) => { // one loan's content, said once: the card (mobile, des
   const figs = l.emi ? [['Total outstanding', lakS(l.owed)], ['Monthly EMI', inr(PORT.emiOf(l)), !t]] : [['Total outstanding', lakS(l.owed)], ['Available credit limit', lakS(l.limit - l.owed)]];
   const h = histOf(l); const ok = h.filter((x) => x === 'paid' || x === 'found').length; const word = t ? 'paid' : 'found';
   const rows = [[l.emi ? 'Total loan amount' : 'Credit limit', lakS(l.emi ? T.sanc : l.limit)], [l.emi ? 'Matures' : 'Renew by', `${T.soon ? tag(['Renew soon', 'warning']) : ''}${T.matures}`],
-    [`${HIST_M[0]}–${HIST_M[3]} payments`, ok === h.length ? `${ok} ${word}` : `${ok} ${word} · ${h.length - ok} to check`]];
+    [`${HIST_M[0]}–${HIST_M[3]} payments`, `${histDots(l).replace('class="dp-hist"', 'class="dp-hist dp-hist--sm"')}${ok === h.length ? `<span>${ok} ${word}</span>` : `<span class="ml-warn">${h.length - ok} to check</span>`}`]]; // the dots carry the split, so the words stay short // the dots show it (Shreya, 16 Dec: "4 found is not too clear without visuals")
   const label = t ? 'Edit details' : T.guess ? 'Review lender' : 'Review details';
   return { t, T, who, nm, mark, tone, sub, due, emiQ, figs, rows, label, h, ok, pay: rows[2][1], dueDay: known ? (today ? 'Today' : dueOn(day)) : '', dueWhat: l.emi ? '' : T.kind === 'Varies' ? 'bill' : 'interest', today };
 };
@@ -2503,7 +2537,7 @@ app.addEventListener('click', (e) => {
     // Debt profile v3 (15 Dec): edit a loan, place an unmatched repayment
     case 'loan-edit': { const l = PORT.LOANS.find((x) => x.id === id); S.rv = null; S.edit = trkDraft(l); openSheet('loanEdit'); break; }
     case 'trk-use': { if (!S.edit) break; const T = TRACK[S.edit.id]; Object.assign(S.edit, { lender: T.guess, kind: T.kind, amt: T.amt, due: T.due, from: T.from }); trkPaint(); break; }
-    case 'trk-lender': if (S.edit) { S.edit.lender = id; trkPaint(); } break;
+    case 'trk-lender': if (S.edit) { S.edit.lender = id; const inp = app.querySelector('#trk-lender'); if (inp) inp.value = id; trkPaint(); cbClose(); } break;
     case 'trk-kind': if (S.edit) { S.edit.kind = id; trkPaint(); } break;
     case 'trk-from': if (S.edit) { S.edit.from = id; trkPaint(); } break;
     case 'loan-save': { const d = S.edit; if (!d || !trkOk(d)) break;
