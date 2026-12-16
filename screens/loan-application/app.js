@@ -2009,7 +2009,7 @@ SCREENS.loans = () => {
       <div class="picks home-picks">${loading ? subCardSk() + subCardSk() : ALL.map(homeLoanCard).join('')}</div>
       <div class="section">${btn(`See all ${ALL.length} loans`, 'to-offers', { block: true, iconRight: 'alt-arrow-right' })}</div>
       ${apps}
-      <div class="section lov-sec"><div class="sub-key__head"><h2 class="section__title">Debt profile</h2>${ui.button({ label: 'View all', variant: 'link', iconRight: 'alt-arrow-right', className: 'btn--link-dark', attrs: { 'data-act': 'to-mine' } })}</div>${borrowCard()}</div>
+      <div class="section lov-sec">${loading ? sk('100%', 76) : mlEntry()}</div>
       <div class="section lov-sec"><div class="home-help"><div class="home-help__txt"><h3>Need help?<br>We’re here for you</h3>${btn('Request a call', 'help', { size: 'sm', iconLeft: 'phone' })}</div><img class="home-help__art" src="img/home/help.png" alt=""></div></div>
       ${trust()}`;
   return `
@@ -2085,6 +2085,14 @@ const mlBreakdown = () => { const L2 = (n) => `₹${+(n / 1e5).toFixed(2)} L`;
     <div class="ml-bd__bar" role="img" aria-label="${parts.map((x) => `${PORT.name(x.l)} ${L2(x.l.owed)}, ${x.pct}%`).join('; ')}">${parts.map((x) => `<i class="dp-sw--${x.l.id}" style="flex:${Math.max(x.l.owed / 1e3, 1)}"></i>`).join('')}</div>
     <ul class="ml-bd__list">${parts.map((x) => `<li><span class="ml-bd__k"><i class="dp-sw dp-sw--${x.l.id}"></i>${PORT.name(x.l)} <span>••${x.T.acct}</span></span><span class="ml-bd__v"><b>${L2(x.l.owed)}</b><small>${x.pct}%</small></span></li>`).join('')}</ul>
   </section>`; };
+// The way into My loans from Overview (Shreya, 16 Dec: "a small entry point to this section on the overview page. We currently
+// have a redundant widget there"): one card, the total and the one thing that needs her now. Same figures as My loans.
+const mlEntry = (wide = false) => { const n = PORT.next(); const today = n && PORT.untilDue(n) === 0; const u = untracked().length;
+  const status = today ? `<span class="ml-entry__st is-warn">EMI ${inr(PORT.emiOf(n))} due today</span>` : u ? `<span class="ml-entry__st is-warn">${u} ${u > 1 ? 'loans need' : 'loan needs'} a lender</span>` : '<span class="ml-entry__st">All loans tracked</span>';
+  return `<button type="button" class="ml-entry ${wide ? 'ml-entry--wide' : ''}" data-act="to-mine" aria-label="My loans: ${oweLakh()} outstanding across ${PORT.LOANS.length} loans. ${today ? `EMI ${inr(PORT.emiOf(n))} due today` : u ? `${u} need a lender` : 'All tracked'}. Open">
+    <span class="ml-entry__i" aria-hidden="true">${icon('wallet-money', 20)}</span>
+    <span class="ml-entry__t"><b>My loans</b><span>${oweLakh()} outstanding · ${PORT.LOANS.length} loans</span></span>
+    ${status}${wide ? `<span class="ml-entry__go">View my loans${icon('alt-arrow-right', 16)}</span>` : icon('alt-arrow-right', 18)}</button>`; };
 const mlCardSk = () => `<li class="ml-card ml-card--sk" aria-hidden="true">${sk('56%', 22)}${sk('100%', 56)}${sk('100%', 84)}${sk('100%', 36)}</li>`;
 SCREENS.mine = () => {
   const P = PORT; const loading = S.ui === 'loading';
@@ -2651,7 +2659,7 @@ if (VIEW === 'desktop') desk = (await import(`./desktop.js${/[?&]h=full/.test(lo
   SUB, subCard, subCardSk, crore, subTotal, matchFor, LIST_DEFAULT, unitPlace, critRow, BEN, DETAIL, COMMON_DOCS, schemeById, schemeLogo, benTile, CRIT, REF_Q, estimate, estDefault, estPlay, LONG_LIST, estCfg, askReveal, subAfter,
   // CMR (14 Dec): one gauge for both views, the sheet's data
   cmrGauge, mountCmrGauge, CMR, CMR_FACTORS,
-  mlCard, mlParts, mlSplit, BUREAU, HIST_M, histDots, TRACK, // My loans: the loan card and the two-part split, shared with desktop (16 Dec)
+  mlCard, mlParts, mlSplit, BUREAU, HIST_M, histDots, TRACK, mlEntry, // My loans: the loan card and the two-part split, shared with desktop (16 Dec)
   // My loans (14 Dec): the shared portfolio, the debt donut and its in-place pick
   PORT, BORROW, FREE, donut, debtText, mitraAsk, itile,
   // Debt profile v3 (15 Dec): one story for both views

@@ -287,7 +287,7 @@ const debtSection = () => { const P = ctx.PORT; const active = P.LOANS.filter((l
 
 D.loans = () => page('loans', ctx.S.ui === 'error'
   ? `<div class="state dsk-state"><span class="state__icon state__icon--err">${ic('danger-circle', 28)}</span><h2>Couldn’t load your loans</h2><p>Check your connection and try again.</p>${ctx.ui.button({ label: 'Try again', variant: 'secondary', attrs: { 'data-act': 'home-retry' } })}</div>`
-  : `<div class="dsk-row">${hero()}${mineBmr(true)}</div>${matchesSection()}${debtSection()}`); // BMR beside the hero, not the CIBIL MSME Rank card (EOD sync, 15 Dec: "yahan BMR karna hai"; OPL wants BMR highlighted)
+  : `<div class="dsk-row">${hero()}${mineBmr(true)}</div>${matchesSection()}${loading() ? ctx.sk('100%', 72) : ctx.mlEntry(true)}`); // the Debt profile widget repeated My loans; a small entry point instead (16 Dec) // BMR beside the hero, not the CIBIL MSME Rank card (EOD sync, 15 Dec: "yahan BMR karna hai"; OPL wants BMR highlighted)
 
 /* ---------------- My loans (14 Dec) ----------------
    Shreya, 14 Dec: "We haven't build the debt profile page I remembered (My Loans page)… Let's start with desktop".

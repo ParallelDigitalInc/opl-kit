@@ -1985,3 +1985,19 @@ img.logo { background: var(--colorScheme-surface); outline: 1px solid var(--colo
 .dp-cb__list .logo--sm, .dp-cb__list .avatar--sm { flex: none; width: 32px; height: 32px; box-shadow: 0 0 0 1px var(--colorScheme-outlineVariant); }
 .dp-cb__plus { flex: none; display: grid; place-items: center; width: 32px; height: 32px; border-radius: var(--radius-full); background: var(--colorScheme-surfaceContainer); color: var(--colorScheme-onSurfaceVariant); }
 .ml-warn { font-weight: 500; color: var(--appColors-onWarningContainer); }
+
+/* ---- My loans entry point on Overview (16 Dec) ---- */
+.ml-entry { display: flex; align-items: center; gap: var(--spacing-s12); width: 100%; padding: var(--spacing-s16); border-radius: var(--radius-card); background: var(--colorScheme-surface); box-shadow: inset 0 0 0 1px var(--colorScheme-outlineVariant), var(--elevation-level1); text-align: left; transition: box-shadow var(--motion-fast) var(--motion-ease), transform var(--motion-fast) var(--motion-ease); }
+.ml-entry:active { transform: scale(.99); }
+.ml-entry:focus-visible { outline: none; box-shadow: inset 0 0 0 1px var(--colorScheme-outlineVariant), var(--focusRing); }
+.ml-entry__i { flex: none; display: grid; place-items: center; width: 44px; height: 44px; border-radius: var(--radius-full); background: var(--colorScheme-primaryContainer); color: var(--colorScheme-onPrimaryContainer); }
+.ml-entry__t { flex: 1 1 auto; display: flex; flex-direction: column; gap: var(--spacing-s2); min-width: 0; }
+.ml-entry__t b { font: var(--textTheme-titleLarge); font-weight: 300; color: var(--colorScheme-onSurface); }
+.ml-entry__t span { font: var(--textTheme-bodySmall); font-weight: 400; color: var(--colorScheme-onSurfaceVariant); white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+.ml-entry__st { flex: none; font: var(--textTheme-bodySmall); font-weight: 500; color: var(--colorScheme-onSurfaceVariant); }
+.ml-entry__st.is-warn { padding: var(--spacing-s4) var(--spacing-s10); border-radius: var(--radius-full); background: var(--appColors-warningContainer); color: var(--appColors-onWarningContainer); }
+.ml-entry > .icon { flex: none; color: var(--colorScheme-onSurfaceVariant); }
+/* phone: the status drops under the title so nothing squeezes */
+.ml-entry:not(.ml-entry--wide) { flex-wrap: wrap; }
+.ml-entry:not(.ml-entry--wide) .ml-entry__t { flex-basis: calc(100% - 44px - 18px - 2 * var(--spacing-s12)); }
+.ml-entry:not(.ml-entry--wide) .ml-entry__st { order: 4; margin-left: calc(var(--spacing-s40) + var(--spacing-s4) + var(--spacing-s12)); } /* under the title: the 44 tile plus its gap */

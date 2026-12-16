@@ -1117,3 +1117,13 @@ html:not([data-view="desktop"]) [data-deskonly] { display: none; }
 .dsk-dt__nm { min-width: 0; overflow: hidden; text-overflow: ellipsis; } /* the account ending never truncates: it tells loans apart */
 .dsk-dt__c-hist { width: 152px; } .dsk-dt__c-st { width: 140px; }
 .dsk-dt__hist { white-space: nowrap; }
+
+/* ---- My loans entry point on Overview, desktop (16 Dec) ---- */
+.ml-entry--wide { padding: var(--spacing-s16) var(--spacing-s20); gap: var(--spacing-s16); box-shadow: var(--stroke-card), var(--elevation-level1); }
+.ml-entry--wide:hover { box-shadow: var(--stroke-card), var(--elevation-level2); }
+.ml-entry--wide .ml-entry__t { flex-direction: row; align-items: baseline; gap: var(--spacing-s12); }
+.ml-entry--wide .ml-entry__t b { font: var(--textTheme-headlineSmall); font-weight: 300; }
+.ml-entry--wide .ml-entry__t span { font: var(--textTheme-bodyMedium); font-weight: 400; }
+.ml-entry__go { flex: none; display: inline-flex; align-items: center; gap: var(--spacing-s4); font: var(--textTheme-bodyMedium); font-weight: 500; color: var(--colorScheme-onSurface); }
+.ml-entry__go .icon { transition: transform var(--motion-fast) var(--motion-ease); }
+.ml-entry--wide:hover .ml-entry__go .icon { transform: translateX(2px); }
