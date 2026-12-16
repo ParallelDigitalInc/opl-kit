@@ -28,7 +28,7 @@ const store = {
 const typing = (t) => !!t?.closest?.('input, textarea, select, [contenteditable]');
 
 /* ---------- Where we are ---------- */
-const cur = HUBS.find((h) => ready(h) && location.pathname.startsWith(new URL(h.path, ROOT).pathname)) || null;
+const cur = HUBS.find((h) => h.path && location.pathname.startsWith(new URL(h.path, ROOT).pathname)) || null;
 const urlView = new URLSearchParams(location.search).get('view') === 'desktop' ? 'desktop' : 'mobile';
 // The view on screen. Pages without a panel (the landing page) carry the presenter's last view through.
 const view = !cur || cur.panel === false ? (store.get('opl-view') || 'mobile') : cur.views.length > 1 ? urlView : cur.views[0];
@@ -44,6 +44,17 @@ window.addEventListener('click', (e) => {
   if (!h || !ready(h) || h === cur || !h.views.includes(view)) return;
   e.preventDefault(); e.stopImmediatePropagation();
   go(h);
+}, true);
+
+/* ---------- AI Mitra: one sheet over every mobile screen (js/mitra.js) ---------- */
+// The AI Mitra button, the home nudge and every "Ask AI Mitra: …" row open it, about the screen you're on.
+// Desktop keeps the hub's own answer until AI Mitra has a desktop design.
+const mitra = () => import('./mitra.js');
+window.addEventListener('click', (e) => {
+  const el = e.target.closest?.('#app [data-act="mitra"]');
+  if (!el || html.dataset.view === 'desktop') return;
+  e.preventDefault(); e.stopImmediatePropagation();
+  mitra().then((m) => m.open(document.getElementById('app'), { ask: el.dataset.ask }));
 }, true);
 
 /* ---------- Presenter panel: hub menu and Present button ---------- */
@@ -136,7 +147,8 @@ window.addEventListener('keydown', (e) => {
 /* ---------- The other hubs, fetched while idle so changing hub is instant ---------- */
 const idle = window.requestIdleCallback || ((f) => setTimeout(f, 1200));
 idle(() => {
-  HUBS.filter((h) => ready(h) && h !== cur && h.panel !== false).forEach((h) => {
+  if (document.querySelector('#app [data-act="mitra"]')) mitra(); // ready before the first tap
+  HUBS.filter((h) => h.path && h !== cur && h.panel !== false).forEach((h) => {
     ['', 'app.css', 'app.js'].forEach((f) => {
       const l = document.createElement('link'); l.rel = 'prefetch'; l.href = new URL(h.path + f, ROOT).href; document.head.append(l);
     });
