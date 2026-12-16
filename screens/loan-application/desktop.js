@@ -300,13 +300,22 @@ D.loans = () => page('loans', ctx.S.ui === 'error'
 // credit lines → when it ends. The hero carries the split as one line (no chart) and the source behind the ⓘ.
 // The hero is the Loans / Subsidies hero (Shreya, 15 Dec: "Use our layout from Loans / subsidies for this part (without
 // icon)"): the sky card, label and figure, and the white facts row. Desktop has the room for four facts.
-const mineHero = () => { const P = ctx.PORT; const active = P.LOANS.filter((l) => P.state(l) !== 'closed').length;
-  const facts = [['Monthly EMIs', ctx.inr(P.emiNow())], ['Available credit limit', ctx.inr(P.free)]]; // active loans and the bureau rank are the quiet line under the figure (Nehal's hero)
+// Slimmed (Shreya, 16 Dec: "No need to say 9 months old, bureau rank… Refresh can be kept somewhere else. Card height needs
+// to reduce quite a bit. We've so much going on"): the bureau date and Refresh sit quietly at the top right of the sky,
+// the grey band is gone. Then: "Remove across 4 active loans… The line chart visualization can be kept only for Monthly
+// EMIs and available like we're doing in mobile": the two-part bar runs under the two figures with its key on their
+// columns, as mobile's summary card. About 426px before, about 290 now.
+const mineSource = () => { const f = ctx.S.bureauFresh; const B = ctx.BUREAU;
+  return `<div class="dsk-hero__src"><p>${f ? `Bureau report updated ${B.fresh}` : `Bureau report from ${B.asOn}`}</p>${f ? `<p>Next refresh from ${B.next}</p>`
+    : ctx.ui.button({ label: 'Refresh', variant: 'secondary', size: 'sm', iconLeft: 'refresh', attrs: { 'data-act': 'bureau-open' } })}</div>`; };
+const mineHero = () => { const P = ctx.PORT;
+  const facts = [['Monthly EMIs', ctx.inr(P.emiNow())], ['Available credit limit', ctx.inr(P.free)]];
   return `<section class="dsk-hero dsk-hero--dp" aria-labelledby="dsk-owe-t">
     <div class="dsk-hero__sky" aria-hidden="true"><div class="dsk-hero__drift" style="${drift(100, 0)}"><i class="dsk-hero__cloud dsk-hero__cloud--a"></i><i class="dsk-hero__cloud dsk-hero__cloud--b"></i><i class="dsk-hero__cloud dsk-hero__cloud--a2"></i><i class="dsk-hero__cloud dsk-hero__cloud--b2"></i></div></div>
-    <div class="dsk-hero__head"><p class="dsk-hero__lbl" id="dsk-owe-t">Total outstanding</p><p class="dsk-hero__fig">${loading() ? ctx.sk('200px', 36) : ctx.rollFig(ctx.oweLakh())}</p><p class="dsk-hero__sub">${ctx.dpSub()}</p></div>
+    <div class="dsk-hero__head dsk-hero__head--row"><div class="dsk-hero__headl"><p class="dsk-hero__lbl" id="dsk-owe-t">Total outstanding</p><p class="dsk-hero__fig">${loading() ? ctx.sk('200px', 36) : ctx.rollFig(ctx.oweLakh())}</p></div>${mineSource()}</div>
     <div class="dsk-hero__glass"><div class="dsk-hero__facts">${facts.map(([l, v]) => `<div class="dsk-fact"><div><p class="dsk-fact__lbl">${l}</p><p class="dsk-fact__val">${loading() ? ctx.sk('96px', 20) : v}</p></div></div>`).join('')}</div>
-      <div class="dsk-hero__more">${ctx.dpSplit()}${ctx.dpSource()}</div></div>
+      <div class="dsk-hero__split">${loading() ? ctx.sk('100%', 6) : ctx.mlSplit()}</div>
+      ${mitraRow('Which loan should I close first?')}</div>
   </section>`; };
 const dpCard = (id, title, body, extra = '') => `<section class="dsk-card dsk-dp" aria-labelledby="dsk-dp-${id}"><div class="dsk-dp__head"><h2 class="dsk-dp__t" id="dsk-dp-${id}">${title}</h2>${extra}</div>${body}</section>`;
 // BMR beside Total outstanding, as the CIBIL MSME Rank card sits beside the hero on Loans (Shreya, 15 Dec): the same
@@ -327,18 +336,56 @@ const mineNudge = () => { const n = ctx.untracked().length; return n ? `<section
     <div class="dsk-mine-remind__txt"><h2 class="dsk-dp__t" id="dsk-nudge-t">Review your EMIs</h2><p>${n} of ${ctx.PORT.LOANS.length} loans not tracked yet. Add lender details to confirm repayments and get due-date reminders.</p></div>
     <div class="dsk-dp-nudge__acts">${ctx.ui.button({ label: 'Review', variant: 'primary', size: 'md', attrs: { 'data-act': 'rv-open' } })}</div>
   </section>` : ''; };
+// 16 Dec (Shreya): "Remove BMR for now… Keep CMR on the side like we had before, but subtle… AI Mitra option to be added
+// for being able to ask questions on my loan in the top section… an option for card view vs table view for the EMIs and
+// Credit Lines". A first pass put an AI Mitra card and a CMR pill beside the hero: "This looks really off… Use CMR widget
+// we previously had no". So the side is the CIBIL MSME Rank card as on Overview (cmr()), and AI Mitra is one question
+// row inside the hero, as Overview's hero has. mineBmr stays for Overview.
+const loanView = () => ctx.S.loanView || 'cards';
+const viewSwitch = () => `<div class="dp-seg dsk-vsw" role="radiogroup" aria-label="Show loans as">${[['cards', 'Cards', 'widget'], ['table', 'Table', 'hamburger-menu']].map(([id, t, i]) => `<button type="button" role="radio" aria-checked="${loanView() === id}" class="${loanView() === id ? 'is-on' : ''}" data-act="loan-view" data-id="${id}">${ic(i)}<span>${t}</span></button>`).join('')}</div>`;
+// The table view (Shreya, 16 Dec: "Make a minimal table view of this. Clean I need"): the cards' content, one line a
+// loan. No payment dots, no sub-labels under the figures, no row dividers: one hairline under the header, the row lights
+// on hover and opens the loan. Both tables share column widths, so EMIs and credit lines line up.
+// The table view, on the Discovery Hub table (OPL Reviews, "What you sell" 229:1636; Shreya, 16 Dec: "This is the crappiest
+// table with zero delight. We literally have a table component as well in Discovery Hub"): a bordered card, a 36px header,
+// 60px rows with hairlines, the logo with title and subtext, the figure with a small unit, a status pill with a dot, the
+// row's overflow, and a summary footer in place of the pager. One table for all four loans (no "EMIs" / "Credit lines"
+// labels): each column holds both kinds, the small unit says which. SemiBold in the Figma is Medium here (two weights).
+const mineTable = () => { const P = ctx.PORT; const lak = (n) => `₹${+(n / 1e5).toFixed(2)} L`;
+  const status = (x) => x.t ? ['Tracked', 'ok'] : x.who ? ['Lender to confirm', 'warn'] : ['Lender not found', 'none'];
+  const pill = ([t, tone]) => `<span class="dsk-dt__pill dsk-dt__pill--${tone}">${t}</span>`;
+  const rows = P.LOANS.map((l) => { const x = ctx.mlParts(l); const T = x.T;
+    const owed = `<span class="dsk-dt__v"><b>${lak(l.owed)}</b><small>of ${lak(l.emi ? T.sanc : l.limit)}</small></span>`;
+    const pay = l.emi ? `<span class="dsk-dt__v"><b>${ctx.inr(ctx.PORT.emiOf(l))}</b><small>EMI</small></span>`
+      : T.kind === 'Varies' ? '<span class="dsk-dt__v"><b class="is-soft">Varies</b><small>bill</small></span>' : `<span class="dsk-dt__v"><b>${ctx.inr(T.amt)}</b><small>interest</small></span>`;
+    const due = !x.dueDay ? '<span class="dsk-dt__soft">Not known</span>' : x.today ? pill(['Due today', 'warn']) : `<span>${x.dueDay}</span>`;
+    const ends = `<span class="dsk-dt__two"><b>${T.matures}</b><small class="${T.soon ? 'is-warn' : ''}">${l.emi ? 'Matures' : T.soon ? 'Renew soon' : 'Renew by'}</small></span>`; // two lines, as the name cell: the date never runs into the next column
+    const hist = `<span class="dsk-dt__hist">${ctx.histDots(l)}<small>${x.ok}/${x.h.length}</small></span>`;
+    return `<tr data-act="loan-edit" data-id="${l.id}">
+      <th scope="row"><span class="dsk-dt__who"><span class="dsk-dt__mark">${x.mark}</span><span class="dsk-dt__name"><b>${x.nm}<span>••${T.acct}</span></b><small>${x.t ? x.t.lender : x.who || 'Lender not added'}</small></span></span></th>
+      <td class="is-num">${owed}</td><td class="is-num">${pay}</td><td>${due}</td><td>${ends}</td><td>${hist}</td><td>${pill(status(x))}</td>
+      <td class="is-act"><button type="button" class="dsk-dt__more" data-act="loan-edit" data-id="${l.id}" aria-label="${x.label}: ${x.nm}, account ending ${T.acct}">${ic('menu-dots')}</button></td></tr>`; }).join('');
+  return `<div class="dsk-dt">
+    <div class="dsk-dt__scroll"><table class="dsk-dt__t" aria-label="Your loans">
+      <colgroup><col><col class="dsk-dt__c-n"><col class="dsk-dt__c-n"><col class="dsk-dt__c-due"><col class="dsk-dt__c-end"><col class="dsk-dt__c-hist"><col class="dsk-dt__c-st"><col class="dsk-dt__c-act"></colgroup>
+      <thead><tr><th scope="col">Loan</th><th scope="col" class="is-num">Outstanding</th><th scope="col" class="is-num">Monthly</th><th scope="col">Due</th><th scope="col">Ends</th><th scope="col">${ctx.HIST_M[0]}–${ctx.HIST_M[3]}</th><th scope="col">Status</th><th scope="col"><span class="sr-only">Open</span></th></tr></thead>
+      <tbody>${rows}</tbody></table></div>
+    <div class="dsk-dt__foot"><p>${P.LOANS.length} loans · <b>${ctx.oweLakh()}</b> outstanding</p>${ctx.dpPastDue()}</div>
+  </div>`; };
+const mineLoans = () => { const P = ctx.PORT; const cards = loanView() === 'cards';
+  // "Your loans as a title will be outside the table too" (Shreya, 16 Dec): in both views the title, the switch and the
+  // nudge sit on the page; the cards, or the one table, carry the surface.
+  return `<section class="dsk-dp-loans dsk-dp-loans--open" aria-labelledby="dsk-dp-loans">
+        <div class="dsk-dp__head"><h2 class="dsk-dp__t" id="dsk-dp-loans">Your loans</h2>${viewSwitch()}</div>
+        ${ctx.dpTrackNote()}
+        ${cards ? `<ul class="ml-cards dsk-lcards">${P.LOANS.map((l) => ctx.mlCard(l, true)).join('')}</ul><div class="dsk-dp-loans__foot">${ctx.dpPastDue()}</div>` : mineTable()}
+        ${ctx.dpBureauNote()}
+      </section>`; };
 D.mine = () => page('mine', ctx.S.ui === 'error'
   ? `<div class="state dsk-state"><span class="state__icon state__icon--err">${ic('danger-circle', 28)}</span><h2>Couldn’t load your loans</h2><p>Check your connection and try again.</p>${ctx.ui.button({ label: 'Try again', variant: 'secondary', attrs: { 'data-act': 'retry' } })}</div>`
   : `<div class="dsk-mine">
-      <div class="dsk-row">${mineHero()}${mineBmr(false, true)}</div>
-      <section class="dsk-card dsk-dp dsk-dp-loans" aria-labelledby="dsk-dp-loans">
-        <div class="dsk-dp__head"><h2 class="dsk-dp__t" id="dsk-dp-loans">Your loans</h2>${ctx.dpTrackHead()}</div>
-        ${ctx.dpTrackNote()}
-        <h3 class="dsk-dp-loans__g">EMIs</h3>${ctx.dpTable('emis')}
-        <h3 class="dsk-dp-loans__g">Credit lines</h3>${ctx.dpTable('lines')}
-        <div class="dsk-dp-loans__foot">${ctx.dpHistKey()}${ctx.dpPastDue()}</div>
-        ${ctx.dpBureauNote()}
-      </section>
+      <div class="dsk-row">${mineHero()}${cmr()}</div>
+      ${mineLoans()}
       ${dpCard('trend', 'Monthly repayment trend', ctx.dpTrend()).replace('dsk-card dsk-dp', 'dsk-card dsk-dp dsk-dp--trend')}
     </div>`);
 
@@ -1049,8 +1096,8 @@ export function mount(c) {
       if (ctx.S.route === 'kfs-doc') mountPdf();
       if (ctx.S.route === 'sub-estimate') { ctx.estPlay(); const dr = ctx.app.querySelector('.screen:not(.is-still) .dsk-edrawer'); if (dr && !ctx.S.sheet) dr.focus({ preventScroll: true }); }
       if (ctx.S.route === 'subsidies') ctx.subAfter();
-      if (!OVERVIEW.includes(ctx.S.route)) ctx.S.dskGauge = false; // the sweep replays on the next visit to Overview
-      else { mountGauge(); mountTrend(); }
+      if (![...OVERVIEW, 'mine'].includes(ctx.S.route)) ctx.S.dskGauge = false; // the sweep replays on the next visit to Overview or My loans
+      else { mountGauge(); if (OVERVIEW.includes(ctx.S.route)) mountTrend(); }
       if (ctx.S.route === 'mine') { ctx.watchEmiEnd(ctx.app); ctx.dpDelight(ctx.app); ctx.mountDpTrend(ctx.app); }
       ctx.app.querySelector('.dsk-pop')?.querySelector('button, input')?.focus({ preventScroll: true });
     },

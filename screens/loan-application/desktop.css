@@ -994,3 +994,90 @@ html:not([data-view="desktop"]) [data-deskonly] { display: none; }
 .dsk-dp-bmrlist .dp-gauge { padding: var(--spacing-s6) var(--spacing-s12); }
 .dsk-dp-bmrlist .dp-gauge__txt { flex-direction: row; flex-wrap: wrap; align-items: baseline; gap: 0 var(--spacing-s8); }
 .dsk-dp-bmrlist .dp-gauge__t { flex: 1 0 100%; }
+
+/* ---- My loans, desktop (Shreya, 16 Dec): the CMR card beside the hero, one AI Mitra question in it; loans as cards or a table ---- */
+/* the slim hero (Shreya, 16 Dec): source and Refresh on the sky, the split as the third fact, no grey band */
+.dsk-hero__head--row { flex-direction: row; align-items: flex-start; justify-content: space-between; gap: var(--spacing-s16); padding: var(--spacing-s20) var(--spacing-s16) var(--spacing-s20) var(--spacing-s24); }
+.dsk-hero__headl { display: flex; flex-direction: column; gap: var(--spacing-s4); min-width: 0; }
+.dsk-hero__src { flex: none; display: flex; align-items: center; gap: var(--spacing-s12); min-height: 36px; font: var(--textTheme-bodySmall); font-weight: 400; color: var(--colorScheme-onSurfaceVariant); }
+.dsk-hero__src p:first-child { font-weight: 500; color: var(--colorScheme-onSurface); }
+.dsk-hero__src .btn { background: var(--colorScheme-surface); box-shadow: var(--elevation-level1); }
+.dsk-hero__src .btn:hover { background: var(--colorScheme-surfaceContainerLow); }
+.dsk-hero--dp .dsk-hero__facts { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+.dsk-hero--dp .dsk-fact { padding: var(--spacing-s16) var(--spacing-s20) var(--spacing-s12); }
+.dsk-hero--dp .dsk-fact + .dsk-fact { box-shadow: none; } /* the bar below ties the two figures together; no divider */
+.dsk-hero__split { padding: 0 var(--spacing-s20) var(--spacing-s16); } /* as mobile's summary card: the bar under both figures, its key on their columns */
+.dsk-hero__split .dp-split__key { gap: var(--spacing-s4) var(--spacing-s40); }
+.dsk-hero--dp .dsk-ask { margin: calc(-1 * var(--spacing-s4)) var(--spacing-s8) var(--spacing-s8); }
+.dsk-vsw { flex: none; padding: var(--spacing-s2); gap: var(--spacing-s2); }
+.dsk-vsw button { flex: none; display: inline-flex; align-items: center; gap: var(--spacing-s6); min-height: 32px; padding: 0 var(--spacing-s12); font: var(--textTheme-labelLarge); font-weight: 500; }
+.dsk-vsw button .icon { width: 16px; height: 16px; }
+.dsk-lcards { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: var(--spacing-s16); }
+.ml-card--wide { padding: var(--spacing-s20) var(--spacing-s24); box-shadow: var(--stroke-card), var(--elevation-level1); }
+.ml-card--wide .ml-card__head { padding: 0 0 var(--spacing-s16); }
+.ml-card--wide .ml-card__name { flex: 1 1 auto; }
+.ml-card--wide .ml-card__due { position: static; flex: none; align-self: flex-start; }
+.ml-card--wide .ml-card__body { display: flex; flex-direction: column; gap: var(--spacing-s20); padding-top: var(--spacing-s16); box-shadow: inset 0 1px 0 var(--colorScheme-outlineVariant); }
+/* "This all is also getting skewed" (Shreya, 16 Dec): two columns squeezed the figures and wrapped the rows. Now three bands,
+   none of which can wrap into another: who and when, the two figures with the action at the right, then three small facts. */
+.ml-card--wide .ml-card__main { display: flex; flex-wrap: wrap; align-items: flex-end; justify-content: space-between; gap: var(--spacing-s16); min-width: 0; }
+.ml-card--wide .ml-card__figs { display: flex; gap: var(--spacing-s32); padding: 0; box-shadow: none; }
+.ml-card--wide .ml-card__figs > div { flex: none; }
+.ml-card--wide .ml-card__rows { flex-direction: row; flex-wrap: wrap; gap: var(--spacing-s12) var(--spacing-s32); padding: 0; box-shadow: none; }
+.ml-card--wide .ml-card__rows > div { flex: none; flex-direction: column; align-items: flex-start; justify-content: flex-start; gap: var(--spacing-s2); }
+.ml-card--wide .ml-card__rows dt { font: var(--textTheme-bodySmall); font-weight: 500; white-space: nowrap; }
+.ml-card--wide .ml-card__rows dd { flex-direction: row-reverse; min-height: 24px; text-align: left; white-space: nowrap; } /* a tag in one card must not make it taller than its neighbour */
+
+.dsk-dp-loans .dp-trkn { background: var(--appColors-warningContainer); } /* a warning nudge, as mobile's banner (Shreya, 16 Dec: "Use the right color") */
+.dsk-dp-loans .dp-trkn--ok { background: var(--appColors-successContainer); }
+
+/* ---- Your loans: title, switch and nudge on the page; the cards or the table carry the surface (16 Dec) ---- */
+.dsk-dp-loans--open { display: flex; flex-direction: column; gap: var(--spacing-s16); }
+.dsk-dp-loans--open .dsk-dp__t { font: var(--textTheme-headlineSmall); font-weight: 300; }
+/* ---- the loans table, on the Discovery Hub table (OPL Reviews 229:1636) ---- */
+.dsk-dt { overflow: hidden; border-radius: var(--radius-lg); background: var(--colorScheme-surface); box-shadow: inset 0 0 0 1px var(--colorScheme-outlineVariant); }
+.dsk-dt__scroll { overflow-x: auto; }
+.dsk-dt__t { width: 100%; min-width: 980px; border-collapse: collapse; table-layout: fixed; font: var(--textTheme-bodyMedium); font-weight: 400; color: var(--colorScheme-onSurface); }
+.dsk-dt__c-n { width: 132px; } .dsk-dt__c-due { width: 108px; } .dsk-dt__c-end { width: 128px; } .dsk-dt__c-hist { width: 112px; } .dsk-dt__c-st { width: 164px; } .dsk-dt__c-act { width: 52px; }
+.dsk-dt__t th, .dsk-dt__t td { padding: 0 var(--spacing-s12); text-align: left; vertical-align: middle; white-space: nowrap; }
+.dsk-dt__t tr > :first-child { padding-left: var(--spacing-s16); }
+.dsk-dt__t tr > :last-child { padding-right: var(--spacing-s8); }
+.dsk-dt__t thead th { height: 36px; font: var(--textTheme-bodySmall); font-weight: 500; color: var(--appColors-onSurfaceSubtle); box-shadow: inset 0 -1px 0 var(--appColors-outlineSubtle); }
+.dsk-dt__t .is-num { text-align: right; }
+.dsk-dt__t .is-act { text-align: right; }
+.dsk-dt__t tbody tr { height: 64px; cursor: pointer; box-shadow: inset 0 -1px 0 var(--appColors-outlineSubtle); transition: background-color var(--motion-fast) var(--motion-ease); }
+.dsk-dt__t tbody tr:hover { background: var(--colorScheme-surfaceContainerLow); }
+.dsk-dt__t tbody th { font-weight: 400; }
+.dsk-dt__who { display: flex; align-items: center; gap: var(--spacing-s12); min-width: 0; }
+.dsk-dt__mark { flex: none; display: grid; place-items: center; width: 40px; height: 40px; }
+.dsk-dt__mark .logo, .dsk-dt__mark .avatar, .dsk-dt__mark .ml-logo__i { width: 40px; height: 40px; }
+.dsk-dt__mark .avatar { --_s: 40px; box-shadow: 0 0 0 1px var(--colorScheme-outlineVariant); }
+.dsk-dt__mark .ml-logo__i .icon { width: 18px; height: 18px; }
+.dsk-dt__name { display: flex; flex-direction: column; gap: var(--spacing-s2); min-width: 0; }
+.dsk-dt__name b { display: flex; gap: var(--spacing-s6); font-weight: 500; overflow: hidden; text-overflow: ellipsis; }
+.dsk-dt__name b span { flex: none; font-weight: 400; color: var(--appColors-onSurfaceSubtle); font-variant-numeric: tabular-nums; }
+.dsk-dt__name small { font: var(--textTheme-bodySmall); font-weight: 400; color: var(--appColors-onSurfaceSubtle); overflow: hidden; text-overflow: ellipsis; }
+.dsk-dt__v { display: inline-flex; align-items: baseline; gap: var(--spacing-s4); }
+.dsk-dt__v b { font-weight: 500; font-variant-numeric: tabular-nums; }
+.dsk-dt__v b.is-reg { font-weight: 400; }
+.dsk-dt__v b.is-soft { font-weight: 400; color: var(--colorScheme-onSurfaceVariant); }
+.dsk-dt__v small { font: var(--textTheme-bodySmall); font-weight: 400; color: var(--appColors-onSurfaceSubtle); }
+.dsk-dt__soft { color: var(--appColors-onSurfaceSubtle); }
+.dsk-dt__two { display: flex; flex-direction: column; gap: var(--spacing-s2); }
+.dsk-dt__two b { font-weight: 400; font-variant-numeric: tabular-nums; }
+.dsk-dt__two small { font: var(--textTheme-bodySmall); font-weight: 400; color: var(--appColors-onSurfaceSubtle); }
+.dsk-dt__two small.is-warn { font-weight: 500; color: var(--appColors-onWarningContainer); }
+.dsk-dt__hist { display: inline-flex; align-items: center; gap: var(--spacing-s8); }
+.dsk-dt__hist small { font: var(--textTheme-bodySmall); font-weight: 400; color: var(--appColors-onSurfaceSubtle); font-variant-numeric: tabular-nums; }
+.dsk-dt__hist .dp-hist__d { width: 10px; height: 10px; }
+.dsk-dt__pill { display: inline-flex; align-items: center; gap: var(--spacing-s6); height: 24px; padding: 0 var(--spacing-s10) 0 var(--spacing-s8); border-radius: var(--radius-full); font: var(--textTheme-labelSmall); font-weight: 500; background: var(--colorScheme-surfaceContainer); color: var(--colorScheme-onSurfaceVariant); }
+.dsk-dt__pill::before { content: ""; flex: none; width: 6px; height: 6px; border-radius: var(--radius-full); background: currentColor; }
+.dsk-dt__pill--ok { background: var(--appColors-successContainer); color: var(--appColors-onSuccessContainer); }
+.dsk-dt__pill--warn { background: var(--appColors-warningContainer); color: var(--appColors-onWarningContainer); }
+.dsk-dt__more { display: inline-grid; place-items: center; width: 32px; height: 32px; border-radius: var(--radius-full); color: var(--appColors-onSurfaceSubtle); transition: background-color var(--motion-fast) var(--motion-ease), color var(--motion-fast) var(--motion-ease); }
+.dsk-dt__more .icon { width: 18px; height: 18px; }
+.dsk-dt__t tbody tr:hover .dsk-dt__more { color: var(--colorScheme-onSurface); background: var(--colorScheme-surface); }
+.dsk-dt__more:focus-visible { box-shadow: var(--focusRing); outline: none; }
+.dsk-dt__foot { display: flex; align-items: center; justify-content: space-between; gap: var(--spacing-s16); padding: var(--spacing-s12) var(--spacing-s16); font: var(--textTheme-bodySmall); font-weight: 400; color: var(--appColors-onSurfaceSubtle); }
+.dsk-dt__foot b { font-weight: 500; color: var(--colorScheme-onSurface); }
+.dsk-dt__foot .dp-dpd { margin: 0; }

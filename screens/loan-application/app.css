@@ -1859,12 +1859,20 @@ img.logo { background: var(--colorScheme-surface); outline: 1px solid var(--colo
 /* From the measured check (16 Dec): 44px targets on the phone, no collision in the figures at 320, Manrope never Light */
 .mine .dp-src .btn, .mine .dp-trkn .btn { min-height: 44px; }
 .device:not(.device--desktop) .dp-chips .chip, .device:not(.device--desktop) .dp-seg button { min-height: 44px; }
-.dp-fig3 .figgrid { grid-template-columns: repeat(auto-fit, minmax(84px, 1fr)); }
+.dp-fig3 .figgrid { display: flex; flex-wrap: wrap; justify-content: space-between; gap: var(--spacing-s16) var(--spacing-s12); } /* each figure takes its own width, with even gaps; one row down to 360, wraps at 320 */
+.dp-fig3 .figgrid > div { flex: none; }
+.dp-fig3 .figgrid .fig { white-space: nowrap; }
+.dp-fig3__foot { font: var(--textTheme-bodySmall); font-weight: 400; color: var(--colorScheme-onSurfaceVariant); }
 .bmr__w { font-weight: 400; }
 
 /* ---- My loans, mobile (Shreya's frame, Playground 7 708:5513, 16 Dec): hero, one summary card, CMR pill, a card a loan ---- */
 .ml-lbl { display: inline-flex; align-items: center; gap: var(--spacing-s6); }
-.ml-info { display: grid; place-items: center; width: 24px; height: 24px; margin: calc(-1 * var(--spacing-s4)); border-radius: var(--radius-full); color: var(--colorScheme-onSurfaceVariant); }
+.ml-info { position: relative; display: grid; place-items: center; width: 24px; height: 24px; margin: calc(-1 * var(--spacing-s4)); border-radius: var(--radius-full); color: var(--colorScheme-onSurfaceVariant); }
+.ml-info::after, .ml-card button.ml-q::after, .ml-src .btn::after, .ml-rev .btn::after, .ml-card > .btn::after { content: ''; position: absolute; inset: calc(-1 * var(--spacing-s4)) 0; } /* 44px tap targets on 36px and smaller controls */
+.ml-info::after, .ml-card button.ml-q::after { inset: calc(-1 * var(--spacing-s10)); }
+.mine .sub-hero__lbl { color: var(--colorScheme-onSurface); }
+.mine .sub-hero__fig { font: var(--textTheme-displayLarge); font-weight: 300; } /* the page's one headline figure, as her frame (40/48) */
+.ml-end { height: 192px; } /* the bureau note ends clear of AI Mitra */
 .ml-info:focus-visible { box-shadow: var(--focusRing); outline: none; }
 .ml-top { gap: var(--spacing-s16); }
 .mine .ml-top + .lov-sec { margin-top: var(--spacing-s40); }
@@ -1875,32 +1883,42 @@ img.logo { background: var(--colorScheme-surface); outline: 1px solid var(--colo
 .ml-sw--emi { --c: var(--colorScheme-primary); } .ml-sw--line { --c: var(--appColors-success); }
 .ml-split .dp-split__key .dp-sw { border-radius: var(--radius-full); }
 .ml-src p { font: var(--textTheme-bodySmall); font-weight: 500; color: var(--colorScheme-onSurface); }
-.ml-cmr { width: 100%; height: 44px; margin-top: 0; padding: 0 var(--spacing-s12) 0 var(--spacing-s16); }
+.ml-src .ml-src__next { font-weight: 400; color: var(--colorScheme-onSurfaceVariant); }
+.mine .ml-src .btn, .mine .ml-rev .btn, .ml-card > .btn { position: relative; min-height: 0; }
+.ml-top .dp-two b { font-variant-numeric: normal; }
+.ml-split .dp-split__key { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: var(--spacing-s4) var(--spacing-s12); }
+.ml-cmr { width: 100%; height: 44px; margin-top: 0; padding: 0 var(--spacing-s12) 0 var(--spacing-s16); box-shadow: inset 0 0 0 1px var(--colorScheme-outlineVariant), var(--elevation-level1); } /* same lift as the summary card above it */
 .ml-cmr > .icon { margin-left: auto; }
 .ml-head { display: flex; align-items: center; gap: var(--spacing-s8); }
 .ml-head .section__title { font: var(--textTheme-headlineMedium); font-weight: 300; }
 .ml-rev { background: var(--appColors-warningContainer); }
+.mine .ml-head ~ .dp-trkn { margin-bottom: 0; }
 .ml-rev p { font-weight: 500; }
 .ml-cards { list-style: none; margin: 0; padding: 0; display: flex; flex-direction: column; gap: var(--spacing-s16); }
 .ml-card { position: relative; display: flex; flex-direction: column; padding: var(--spacing-s16) var(--spacing-s20); border-radius: var(--radius-xl); background: var(--colorScheme-surface); box-shadow: inset 0 0 0 1px var(--colorScheme-outlineVariant), var(--elevation-level2); }
 .ml-card__due { position: absolute; top: var(--spacing-s8); right: var(--spacing-s8); }
 .ml-card__head { display: flex; align-items: center; gap: var(--spacing-s12); padding: var(--spacing-s16) 0; }
 .ml-logo { position: relative; flex: none; width: 48px; height: 48px; }
-.ml-logo .logo, .ml-logo .avatar { box-shadow: 0 0 0 1px var(--colorScheme-outlineVariant); }
+.ml-logo .avatar { box-shadow: 0 0 0 1px var(--colorScheme-outlineVariant); }
 .ml-logo__i { display: grid; place-items: center; width: 48px; height: 48px; border-radius: var(--radius-full); background: var(--colorScheme-surfaceContainer); box-shadow: inset 0 0 0 1px var(--colorScheme-outlineVariant); color: var(--colorScheme-onSurfaceVariant); }
-.ml-q { flex: none; display: inline-grid; place-items: center; width: 14px; height: 14px; color: var(--appColors-onWarningContainer); }
+.ml-q { position: relative; flex: none; display: inline-grid; place-items: center; width: 14px; height: 14px; border-radius: var(--radius-full); color: var(--appColors-onWarningContainer); }
+.ml-q--none { color: var(--colorScheme-onSurfaceVariant); }
+.ml-card button.ml-q:focus-visible { box-shadow: var(--focusRing); outline: none; }
 .ml-logo__q { position: absolute; right: 0; bottom: 0; border-radius: var(--radius-full); background: var(--colorScheme-surface); }
 .ml-card__name { min-width: 0; display: flex; flex-direction: column; gap: var(--spacing-s2); }
-.ml-card__name h3 { font: var(--textTheme-titleLarge); font-weight: 300; color: var(--colorScheme-onSurface); font-variant-numeric: tabular-nums; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.ml-card__name h3 { display: flex; gap: var(--spacing-s6); font: var(--textTheme-titleLarge); font-weight: 300; color: var(--colorScheme-onSurface); white-space: nowrap; }
+.ml-card__name h3 span:first-child { min-width: 0; overflow: hidden; text-overflow: ellipsis; }
+.ml-card__name h3 span:last-child { flex: none; } /* the account ending never truncates: it tells the loans apart */
 .ml-card__name p { font: var(--textTheme-bodyMedium); font-weight: 400; color: var(--colorScheme-onSurfaceVariant); overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
 .ml-card__figs { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: var(--spacing-s16); margin: 0; padding: var(--spacing-s16) 0; box-shadow: inset 0 1px 0 var(--colorScheme-outlineVariant); }
 .ml-card__figs > div { display: flex; flex-direction: column; gap: var(--spacing-s4); min-width: 0; }
 .ml-card__figs dt { font: var(--textTheme-bodySmall); font-weight: 500; color: var(--colorScheme-onSurfaceVariant); }
-.ml-card__figs dd { margin: 0; display: flex; align-items: center; gap: var(--spacing-s4); font: var(--textTheme-headlineMedium); font-weight: 300; color: var(--colorScheme-onSurface); font-variant-numeric: tabular-nums; white-space: nowrap; }
+.ml-card__figs dd { margin: 0; display: flex; align-items: center; gap: var(--spacing-s4); font: var(--textTheme-headlineMedium); font-weight: 300; color: var(--colorScheme-onSurface); white-space: nowrap; }
 .ml-card__rows { display: flex; flex-direction: column; gap: var(--spacing-s12); margin: 0; padding: var(--spacing-s16) 0 var(--spacing-s24); box-shadow: inset 0 1px 0 var(--colorScheme-outlineVariant); }
 .ml-card__rows > div { display: flex; align-items: baseline; justify-content: space-between; gap: var(--spacing-s12); }
 .ml-card__rows dt { font: var(--textTheme-bodyMedium); font-weight: 400; color: var(--colorScheme-onSurfaceVariant); }
-.ml-card__rows dd { margin: 0; font: var(--textTheme-bodyMedium); font-weight: 500; color: var(--colorScheme-onSurface); font-variant-numeric: tabular-nums; text-align: right; }
+.ml-card__rows dd { display: inline-flex; align-items: center; gap: var(--spacing-s8); margin: 0; font: var(--textTheme-bodyMedium); font-weight: 500; color: var(--colorScheme-onSurface); font-variant-numeric: tabular-nums; text-align: right; }
 #mine-note.is-flash .note { animation: ml-flash 1200ms var(--motion-ease) both; }
 @keyframes ml-flash { 0%, 100% { background: var(--colorScheme-surfaceContainerLow); } 30% { background: var(--colorScheme-primaryContainer); } }
 @media (prefers-reduced-motion: reduce) { #mine-note.is-flash .note { animation: none; } }
+.ml-card--sk { gap: var(--spacing-s16); padding: var(--spacing-s20); }

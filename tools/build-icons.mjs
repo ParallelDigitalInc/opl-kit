@@ -25,6 +25,7 @@ sale gift calendar medal-ribbon
 bill-list chart-2 card money-bag bolt
 shop course-up case-round
 monitor cloud lightbulb plug-circle heart-pulse graph-up home-2
+hamburger-menu
 `.trim().split(/\s+/);
 
 // On-state variants (saved bookmark, active nav). Proposed: pending Shreya's ruling on Bold for on-states.
