@@ -27,19 +27,24 @@ const viewAll = (label, act, attrs = '') => `<button type="button" class="btn bt
 
 /* ---------------- Shell: sidebar, top bar, page header + tabs ---------------- */
 const NAV = [
-  ['Know your business', [['home-angle', 'Dashboard'], ['round-graph', 'BMR insights'], ['money-bag', 'GST'], ['bill', 'Taxes'], ['buildings', 'Bank']]],
+  ['Know your business', [['home-angle', 'Dashboard'], ['round-graph', 'BMR insights'], ['money-bag-rupee', 'GST'], ['bill', 'Taxes'], ['buildings', 'Bank']]],
   ['Get financing', [['banknote-2', 'Loans', 'loans'], ['hand-stars', 'Subsidies', 'subsidies'], ['pie-chart', 'Equity'], ['shield-star', 'Insurance']]],
   ['Grow business', [['shop-2', 'Discovery Hub'], ['feed', 'News']]],
 ];
 const section = (route) => (route === 'subsidies' || route.startsWith('sub-') ? 'subsidies' : 'loans');
 function navItem([icn, label, key], cur) {
   const act = key === 'loans' ? 'data-act="nav" data-to="loans"' : key === 'subsidies' ? 'data-act="home-subsidies"' : 'data-act="home-soon"';
-  return `<button type="button" class="dsk-nav__item" ${act} ${key && key === cur ? 'aria-current="page"' : ''} title="${label}">${ic(icn)}<span>${label}</span></button>`;
+  return `<button type="button" class="dsk-nav__item" ${act} ${key && key === cur ? 'aria-current="page"' : ''} data-side="${label}">${ic(icn, 18)}<span class="dsk-nav__txt">${label}</span></button>`;
 }
+// Sidebar finesse (17 Dec, refs Mercury, Attio, Linear): the switcher is a plain row on the icon column, short name
+// (the legal name lives in its menu), and the hide button sits beside it. Folded, the button moves to the top bar.
+const navToggle = () => ctx.ui.iconButton({ name: 'sidebar-minimalistic', size: 'sm', className: 'dsk-navtog', label: ctx.S.dskNav ? 'Show sidebar' : 'Hide sidebar', attrs: { 'data-dact': 'nav-toggle' } });
 const sidebar = (route) => `<aside class="dsk-nav" aria-label="Main">
-    <button type="button" class="dsk-biz" data-act="home-soon" aria-label="Switch business. Ratan Fabrics Pvt. Ltd.">
-      ${ctx.ui.avatar({ name: 'Ratan Fabrics', size: 'sm', accent: 'teal' })}<span class="dsk-biz__name">Ratan Fabrics Pvt. Ltd.</span>${ic('alt-arrow-down')}
-    </button>
+    <div class="dsk-nav__head">
+      <button type="button" class="dsk-biz" data-act="home-soon" aria-label="Switch business. Ratan Fabrics Pvt. Ltd.">
+        ${ctx.ui.avatar({ name: 'Ratan Fabrics', size: 'sm', accent: 'teal' })}<span class="dsk-biz__name">Ratan Fabrics</span>${ic('alt-arrow-down')}
+      </button>${ctx.S.dskNav ? '' : navToggle()}
+    </div>
     ${NAV.map(([label, items]) => `<nav class="dsk-nav__group" aria-label="${label}"><p class="dsk-nav__label">${label}</p>${items.map((it) => navItem(it, section(route))).join('')}</nav>`).join('')}
     <div class="dsk-nav__foot">${navItem(['headphones-round', 'Help & Support'])}${navItem(['settings', 'Settings'])}</div>
   </aside>`;
@@ -93,7 +98,7 @@ function palGo(k) {
 }
 
 const topbar = () => `<header class="dsk-top">
-    <div class="dsk-top__start">${ctx.ui.iconButton({ name: 'sidebar-minimalistic', label: ctx.S.dskNav ? 'Show sidebar' : 'Hide sidebar', attrs: { 'data-dact': 'nav-toggle' } })}
+    <div class="dsk-top__start">${ctx.S.dskNav ? navToggle() : ''}
     ${`<button type="button" class="dsk-searchpill" data-dact="pal-open" aria-keyshortcuts="${MAC ? 'Meta+K' : 'Control+K'}">${ic('magnifer')}<span>Search</span><kbd class="dsk-kbd">${KEY}</kbd></button>`}</div>
     <div class="dsk-top__acts">
       ${ctx.ui.iconButton({ name: 'headphones-round', label: 'Help & Support', attrs: { 'data-act': 'help' } })}
@@ -861,19 +866,20 @@ D['sub-estimate'] = () => {
 
 /* Refine your matches, desktop (Shreya, 13 Dec: "It's bad… After clicking 'try now', I don't need one more click. Start
    away"). No intro step: Try now / Edit answers land on question 1. One head row (title, "Question N of 6", close), a thin
-   progress bar, the question, then Yes / No / Not sure as hairline radio rows (the selection-dialog pattern); picking one
+   progress bar, the question, then Yes / No / Not sure as mobile's choice buttons (17 Dec; the radio rows read odd here); picking one
    moves on (mobile's ref-ans). Back on the left of the footer, Skip or Show my matches on the right. */
 function refineSheet() {
   const { S, REF_Q, ui } = ctx; if (S.refStep < 0) S.refStep = 0; const q = S.refStep; const a = S.refDraft || (S.refDraft = []);
   const last = q === REF_Q.length - 1;
-  const opts = ['Yes', 'No', 'Not sure'].map((o) => `<button type="button" class="pick__row dsk-rq__opt" role="radio" aria-checked="${a[q] === o}" data-act="ref-ans" data-id="${o}"><span class="pick__txt"><b>${o}</b></span><span class="pick__radio" aria-hidden="true"></span></button>`).join('');
+  // Answers as mobile's choice buttons (Shreya, 17 Dec: "like buttons for Yes, No… similar to mobile. The radio button's weird").
+  const opts = ['Yes', 'No', 'Not sure'].map((o) => `<button type="button" class="rch ${a[q] === o ? 'is-on' : ''}" role="radio" aria-checked="${a[q] === o}" data-act="ref-ans" data-id="${o}">${a[q] === o ? ctx.icon('check-circle', 20) : ''}<span>${o}</span></button>`).join('');
   const back = q > 0 ? `<div class="dsk-modal__alt">${ui.button({ label: 'Back', variant: 'ghost', size: 'md', iconLeft: 'alt-arrow-left', attrs: { 'data-act': 'ref-go', 'data-id': String(q - 1) } })}</div>` : '';
   const next = last ? ui.button({ label: 'Show my matches', variant: 'primary', size: 'md', attrs: { 'data-act': 'ref-apply' } })
     : ui.button({ label: 'Skip', variant: 'ghost', size: 'md', attrs: { 'data-act': 'ref-go', 'data-id': String(q + 1) } });
   return `<div class="sheet__head"><h2 class="sheet__title">Refine your matches</h2><p aria-live="polite">Question ${q + 1} of ${REF_Q.length}</p></div>
     <div class="dsk-rq__pg" aria-hidden="true">${REF_Q.map((_, i) => `<i class="${i < q ? 'is-done' : i === q ? 'is-on' : ''}"></i>`).join('')}</div>
     <p class="dsk-rq__q" id="rq-q">${REF_Q[q]}</p>
-    <div class="pick dsk-rq__opts" role="radiogroup" aria-labelledby="rq-q">${opts}</div>
+    <div class="rq__opts dsk-rq__opts" role="radiogroup" aria-labelledby="rq-q">${opts}</div>
     <div class="sheet__actions">${next}${back}</div>`;
 }
 

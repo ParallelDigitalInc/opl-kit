@@ -220,13 +220,14 @@ function busy(el, ms, then) { if (!el) { then(); return; } el.classList.add('is-
 const ACTS = {
   noop: () => {},
   soon: () => toast('Coming in the next version'),
-  // the footer: Finance and Grow open their hubs (js/shell.js); Home is here; Business waits for the Intelligence Hub
-  nav: (el) => { if (el.dataset.to === 'home') app.querySelector('.body')?.scrollTo({ top: 0, behavior: reduced ? 'auto' : 'smooth' }); else toast('The Intelligence Hub is coming next'); },
+  // the footer: Business, Finance and Grow open their hubs (js/shell.js); Home is here
+  nav: (el) => { if (el.dataset.to === 'home') app.querySelector('.body')?.scrollTo({ top: 0, behavior: reduced ? 'auto' : 'smooth' }); else toast('Coming in the next version'); },
   scrim: (el, e) => { if (e.target === el) closeSheet(); },
   tips: () => { S.tipsOpen = !S.tipsOpen; render(false); },
   breakdown: () => openSheet('breakdown'),
   todos: () => openSheet('todos'),
-  glance: () => toast('Your business numbers open in the Intelligence Hub, coming next'),
+  // Business at a glance opens Know your business (screens/business), in the same link
+  glance: () => { location.href = hub('business', 'business'); },
   'send-ca': (el) => busy(el, 700, () => { const id = el.dataset.id; S.sent.add(id); const t = TODOS.find((x) => x.id === id); S.todo = 0; S.toast = `${t.title} sent to your CA`; render(false); }),
   'todo-later': () => { const deck = app.querySelector('.db-deck'); const go = () => { S.todo += 1; render(false); }; if (!deck || reduced) return go(); deck.classList.add('is-shuffling'); setTimeout(go, 260); },
   // Into the other hubs, inside the same link
