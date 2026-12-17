@@ -47,8 +47,6 @@
   backdrop-filter: blur(var(--blur-aiMitra)); -webkit-backdrop-filter: blur(var(--blur-aiMitra));
 }
 .hx-dash { outline: 5px solid var(--colorScheme-surface); } /* the 5px white stroke sits outside the 350 card, as drawn */
-/* on the whiter sky (18 Dec) the white stroke alone vanishes: a hairline outside it and the DS lift keep the screen's edge */
-.hx-dash { box-shadow: 0 0 0 6px var(--colorScheme-outlineVariant), var(--elevation-level3); background: linear-gradient(180deg, color-mix(in srgb, var(--colorScheme-surface) 55%, transparent) 0%, var(--colorScheme-surface) 60%); }
 .hx-dash__in { position: absolute; left: 0; top: 0; width: 390px; zoom: calc(350 / 390); display: flex; flex-direction: column; gap: var(--spacing-s32); }
 
 .hx-head { height: 60px; display: flex; align-items: center; justify-content: space-between; padding: 19px var(--spacing-s16) var(--spacing-s4) var(--spacing-s20); } /* lint-ignore */
