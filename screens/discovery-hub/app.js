@@ -125,7 +125,10 @@ const PEOPLE = {
   bharat: { name: 'Bharat Uniforms', logo: 21 }, zenith: { name: 'Zenith Threads', logo: 28 },
 };
 const NETWORK = [['krishna', 'Fabric printer · Surat'], ['nandini', 'Kurti maker · Ahmedabad'], ['patil', 'Transporter · Surat'], ['ambicadye', 'Job-work dyeing · Surat'], ['shreeji', 'School uniforms · Vadodara'], ['anand', 'Garment exporter · Tiruppur'], ['gupta', 'Trims and buttons · Delhi'], ['desai', 'Chartered accountants · Surat']];
-const THREADS = [['aarav', '“We need cambric every month for our kurta sets…', 'Now'], ['krishna', 'Can you share rates for 500 m of poplin?', '10:42', 2], ['nandini', 'Thanks for connecting. Sending our catalogue.', 'Yesterday', 1], ['desai', 'You: GST invoice copies attached.', 'Mon'], ['patil', 'Truck can pick up on Friday morning.', 'Mon'], ['ambicadye', 'You: Shade card received, thanks.', '28 Nov'], ['shreeji', 'Need 2,000 m for the school order.', '26 Nov'], ['ganpati', 'You: Please share the 40s count rate.', '24 Nov'], ['sangam', 'Sample dispatched today.', '21 Nov'], ['laxmi', 'You: Thanks, will confirm by Monday.', '19 Nov'], ['kiran', 'You: Can you do reactive dyes?', '17 Nov'], ['navrang', 'Price list attached.', '14 Nov']];
+const THREADS = [['aarav', 'We need cambric every month for our kurta sets. Can you share rates for 60s count?', 'Now', 1], ['krishna', 'Can you share rates for 500 m of poplin?', '10:42', 2], ['nandini', 'Thanks for connecting. Sending our catalogue.', 'Yesterday', 1], ['desai', 'You: GST invoice copies attached.', 'Mon'], ['patil', 'Truck can pick up on Friday morning.', 'Mon'], ['ambicadye', 'You: Shade card received, thanks.', '28 Nov'], ['shreeji', 'Need 2,000 m for the school order.', '26 Nov'], ['ganpati', 'You: Please share the 40s count rate.', '24 Nov'], ['sangam', 'Sample dispatched today.', '21 Nov'], ['laxmi', 'You: Thanks, will confirm by Monday.', '19 Nov'], ['kiran', 'You: Can you do reactive dyes?', '17 Nov'], ['navrang', 'Price list attached.', '14 Nov']];
+// What each thread is about (Shreya, 17 Dec: "half baked"): a B2B inbox shows the enquiry or quotation behind a chat
+const THREAD_CTX = { aarav: ['enq', 'Enquiry received · Cambric 60s'], krishna: ['enq', 'Enquiry received · Cotton poplin · 500 m'], shreeji: ['enq', 'Enquiry received · Uniform shirting · 2,000 m'],
+  ganpati: ['enq', 'Enquiry sent · Cotton yarn 40s'], kiran: ['enq', 'Enquiry sent · Reactive dyeing'], navrang: ['quote', 'Quotation received · Block print fabric'], sangam: ['quote', 'Quotation received · Cotton yarn 30s'] };
 const REQS0 = () => [
   { id: 'r1', type: 'connect', who: 'bharat', meta: 'Uniform maker · Pune · 2h', note: '“Looking for a poplin supplier for school orders.”' },
   { id: 'r2', type: 'message', who: 'krishna', meta: 'Fabric printer · Surat · 4h', note: '“Can you share rates for 500 m of poplin?”' },
@@ -164,7 +167,7 @@ const fresh = () => ({
   enq: { product: null, qty: '', pick: false },
   quote: { product: null, qty: '', rate: '', gst: '', pick: false }, revising: false,
   chat: 'aarav', msgs: {}, typing: false,
-  reqs: REQS0(), reqF: 'all', net: 'conn', netQ: '', msgQ: '',
+  reqs: REQS0(), reqF: 'all', net: 'conn', netQ: '', msgQ: '', msgF: 'all', readT: new Set(),
   mbView: 'list', mbHidden: new Set([5]), mycat: myCat0(), certs: CERTS0(), mbF: MBF0(), mbFd: null, mbNew: null, ap: null, cd: null, certNew: null,
   privacy: { About: 'Connections only', Catalogue: 'Public', 'BMR score': 'Public', 'Customer concentration badge': 'Public', 'Addresses and plant locations': 'Public', 'Certifications and licences': 'Connections only', 'GST, PAN and HSN': 'On request', 'Phone, email and key people': 'On request' },
   priv: false, blocked: [['QuickTrade Exports', '12 Nov'], ['GreenLeaf Organics', '15 Nov'], ['BrightFuture Tech', '18 Nov']],
@@ -435,16 +438,26 @@ SCREENS.requests = () => {
   </section>`;
 };
 function threadRows() {
-  const q = S.msgQ.trim().toLowerCase();
-  const rows = THREADS.filter(([id, t]) => !q || nameOf(id).toLowerCase().includes(q) || t.toLowerCase().includes(q));
-  if (!rows.length) return '<div class="dh-empty">No messages match. Search by business name or what was said.</div>';
-  return `<div class="dh-list">${rows.map(([id, t, when, n], i) => { const mine = id === 'aarav' && (S.msgs.aarav || []).length; const last = mine ? S.msgs.aarav[S.msgs.aarav.length - 1] : null; const preview = last ? (last.q ? 'You: Quotation QT-0012 · ₹42,000' : `You: ${last.t}`) : t; return `${i ? '<hr class="dh-div">' : ''}<button type="button" class="dh-thread" style="--i:${i}" data-act="chat-with" data-id="${id}">${av40(id)}<span class="dh-thread__t"><b>${esc(nameOf(id))}</b><span class="${i < 3 && !last ? 'is-unread' : ''}">${esc(preview)}</span></span><span class="dh-thread__m"><span>${last ? 'Now' : when}</span>${n && !last ? `<b class="dh-unread">${n}</b>` : ''}</span></button>`; }).join('')}</div>`;
+  const q = S.msgQ.trim().toLowerCase(); const f = S.msgF;
+  const all = THREADS.map(([id, t, when, n]) => { const mine = (S.msgs[id] || []).length; const last = mine ? S.msgs[id][S.msgs[id].length - 1] : null;
+    const ctx = id === 'aarav' && last?.q ? ['quote', 'Quotation sent · QT-0012'] : THREAD_CTX[id];
+    return { id, preview: last ? (last.q ? 'You: Quotation QT-0012 · ₹42,000' : `You: ${last.t}`) : t, when: last ? 'Now' : when, n: last || S.readT.has(id) ? 0 : n || 0, ctx }; });
+  const rows = all.filter((r) => (f === 'all' || (f === 'unread' ? r.n : r.ctx?.[0] === f)) && (!q || nameOf(r.id).toLowerCase().includes(q) || r.preview.toLowerCase().includes(q) || (r.ctx?.[1] || '').toLowerCase().includes(q)));
+  if (!rows.length) return `<div class="dh-empty">${q ? 'No messages match. Search by business, product or what was said.' : f === 'unread' ? 'You’re all caught up' : f === 'enq' ? 'No enquiries yet' : 'No quotations yet'}</div>`;
+  return `<div class="dh-threads">${rows.map((r, i) => `<button type="button" class="dh-thread ${r.n ? 'is-unread' : ''}" style="--i:${i}" data-act="chat-with" data-id="${r.id}">${av40(r.id)}<span class="dh-thread__t"><span class="dh-thread__top"><b>${esc(nameOf(r.id))}</b><span class="dh-thread__when">${r.when}</span></span>
+      <span class="dh-thread__row"><span class="dh-thread__p">${esc(r.preview)}</span>${r.n ? `<b class="dh-unread" aria-label="${r.n} unread">${r.n}</b>` : ''}</span>
+      ${r.ctx ? `<span class="dh-thread__ctx">${icon(r.ctx[0] === 'quote' ? 'document-text' : 'box-minimalistic', 14)}${esc(r.ctx[1])}</span>` : ''}</span></button>`).join('')}</div>`;
 }
-SCREENS.messages = () => `<section class="screen">
-    ${sky('sub')}${status()}
-    ${appBar('Messages', '', { h52: true })}
-    <div class="body on-sky dh-subbody dh-subbody--12">
-      ${searchField({ input: 'msg', value: S.msgQ, ph: 'Search messages' })}
+const msgChips = () => { const unread = THREADS.filter(([id, , , n]) => n && !(S.msgs[id] || []).length && !S.readT.has(id)).length;
+  return [['all', 'All'], ['unread', 'Unread', unread], ['enq', 'Enquiries'], ['quote', 'Quotations']].map(([k, l, n]) => chipBtn(n ? `${l} ${n}` : l, { on: S.msgF === k, act: 'msg-f', data: ` data-v="${k}"` })).join(''); };
+// Messages (17 Dec, rebuilt): a plain white page as Finance's secondary pages; compact search; All · Unread · Enquiries ·
+// Quotations; plain rows (no card, no rules) with the unread state carried by weight and a badge, and what the chat is about
+SCREENS.messages = () => `<section class="screen dh-pv dh-msgs">
+    ${status()}
+    <header class="hdr hdr--plain hdr--compact"><button type="button" class="hdr__back" data-act="back" aria-label="Back">${icon('arrow-left', 24)}</button><div class="grow" style="min-width:0"><h1 class="hdr__title">Messages</h1></div></header>
+    <div class="body dh-msgs__body">
+      <div class="dh-msgs__top"><div class="dh-tools">${searchField({ h: 40, input: 'msg', value: S.msgQ, ph: 'Search messages', cls: 'grow' })}</div>
+        <div class="dh-chiprow dh-chiprow--8 dh-chiprow--scroll" data-msgchips>${msgChips()}</div></div>
       <div data-threads>${threadRows()}</div>
     </div>
   </section>`;
@@ -460,8 +473,8 @@ const quoteCard = (m) => { const p = MINE[m.q.product]; const sub = m.q.qty * m.
   </div>`; };
 SCREENS.chat = () => {
   const id = S.chat; const p = PEOPLE[id] || { name: nameOf(id) };
-  return `<section class="screen dh-chat">
-    ${sky('sub')}${status()}
+  return `<section class="screen dh-chat dh-chat--plain">
+    ${status()}
     ${appBar('', ibtn('menu-dots-bold', 'More', 'chat-more'), { contact: `<button type="button" class="dh-contact" data-act="contact" aria-label="${esc(p.name)}, contact info"><span class="dh-contact__av">${p.logo != null ? `<img src="${P(p.logo)}" alt="">` : `<b>${initialsOf(p)}</b>`}</span><span class="dh-contact__t"><b>${esc(p.name)}</b><span>Active now</span></span></button>` })}
     <div class="body on-sky dh-convo">
       <div class="dh-sys"><span class="dh-tag">You accepted their request · 2 Dec</span></div>
@@ -957,7 +970,8 @@ const ACT = {
   'enq-open': () => { S.enq.pick = !S.enq.pick; render(false); }, 'enq-pick': (el) => { S.enq.product = +el.dataset.i; S.enq.pick = false; render(false); },
   'enq-send': (el) => busy(el, 800, () => closeSheet(() => toastFor(`Enquiry sent to ${(B[S.profile] || B.sundar).name}`, ['View', 'enq-view']))),
   'enq-view': () => { S.chat = 'aarav'; go('messages'); },
-  'chat-with': (el, e) => { e?.stopPropagation(); const id = el.dataset.id; if (!PEOPLE[id] && B[id]) PEOPLE[id] = { name: B[id].name, logo: B[id].logo }; S.chat = id; S.typing = false; go('chat'); },
+  'msg-f': (el) => { S.msgF = el.dataset.v; app.querySelector('[data-threads]').innerHTML = threadRows(); app.querySelector('[data-msgchips]').innerHTML = msgChips(); },
+  'chat-with': (el, e) => { e?.stopPropagation(); const id = el.dataset.id; S.readT.add(id); if (!PEOPLE[id] && B[id]) PEOPLE[id] = { name: B[id].name, logo: B[id].logo }; S.chat = id; S.typing = false; go('chat'); },
   'chat-more': () => openSheet('chatMore'),
   'mb-more': () => openSheet('mbMore'),
   'mb-preview': () => swapSheet('preview'),
