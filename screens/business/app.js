@@ -266,11 +266,25 @@ function wentOut(B, P) {
       return `<li><span class="biz-went__i biz-went__i--${id}" aria-hidden="true">${icon(ic, 20)}</span><span class="grow"><span class="biz-went__row"><span>${l}</span><b>${money(v)}</b></span>
         <span class="biz-went__bar" aria-hidden="true"><i style="--w:${((v / total) * 100).toFixed(1)}%"></i></span>${d >= 1 ? `<span class="biz-went__more">${icon('arrow-up', 12)}${lakh(d)} more than ${short(prevOf(S.fy))}</span>` : ''}</span></li>`; }).join('')}</ul></div>`;
 }
-const PNL = (B, P) => [['Revenue from sales', 'rev'], ['Materials', 'mat', 1], ['Making costs (power, job work)', 'mfg', 1], ['Gross profit', 'gp', 0, 1], ['Salaries and wages', 'emp', 1], ['Rent, admin and selling', 'adm', 1], ['Operating profit', 'ebitda', 0, 1], ['Depreciation', 'dep', 1], ['Interest', 'int', 1], ['Profit before tax', 'pbt', 0, 1], ['Tax', 'tax', 1], ['Net profit', 'pat', 0, 2]];
-const BS = [['What the business owns', null], ['Cash and bank', 'cash'], ['Money buyers owe you', 'debtors'], ['Stock', 'stock'], ['Other short-term assets', 'oca'], ['Machines and buildings', 'fa'], ['Total', 'ta', 0, 2], ['What it owes, and the owners’ share', null], ['Money you owe suppliers', 'cred'], ['Other short-term dues', 'ocl'], ['Short-term loans (cash credit)', 'stb'], ['Long-term loans', 'ltb'], ['Owners’ money (net worth)', 'nw'], ['Total', 'ta', 0, 2]];
-const stmTable = (rows, B, P) => `<table class="biz-stm"><thead><tr><th scope="col"><span class="sr-only">Particulars, ₹ Lakh</span></th><th scope="col">${short(S.fy)}</th>${P ? `<th scope="col">${short(prevOf(S.fy))}</th>` : ''}</tr></thead><tbody>${rows.map(([l, k, minus, strong]) => (k == null
-  ? `<tr class="is-group"><th scope="rowgroup" colspan="${P ? 3 : 2}">${l}</th></tr>`
-  : `<tr class="${strong ? `is-sum ${strong === 2 ? 'is-total' : ''}` : ''}"><th scope="row">${l}</th><td>${minus ? '−' : ''}${B[k].toFixed(1)}</td>${P ? `<td>${minus ? '−' : ''}${P[k].toFixed(1)}</td>` : ''}</tr>`)).join('')}</tbody></table><p class="meta biz-stm__unit">₹ Lakh, as filed in your ITR-6</p>`;
+// Full statements, read top to bottom in plain words (Shreya, 17 Dec: "this is so hard to understand"; the CA's table
+// had bare ₹ Lakh numbers, minus signs, two year columns and terms like Gross profit). Every line carries its ₹ and unit;
+// each subtotal says what it means, with the CA's term small under it; one year, the one on screen.
+// Kinds: start (what came in), less (a cost), sub (what's left), end (what you kept).
+const PNL = [['start', 'You sold', 'rev', 'Revenue from sales'],
+  ['less', 'Materials', 'mat'], ['less', 'Production (power, job work)', 'mfg'],
+  ['sub', 'Left after making your goods', 'gp', 'Gross profit'],
+  ['less', 'Staff salaries and wages', 'emp'], ['less', 'Rent, admin and selling', 'adm'],
+  ['sub', 'Earned from running the business', 'ebitda', 'Operating profit (EBITDA)'],
+  ['less', 'Wear on machines and buildings', 'dep', 'Depreciation'], ['less', 'Interest on loans', 'int'],
+  ['sub', 'Profit before tax', 'pbt'],
+  ['less', 'Income tax', 'tax'],
+  ['end', 'You kept', 'pat', 'Net profit']];
+const BS = [['head', 'What your business owns'], ['row', 'Cash in bank', 'cash'], ['row', 'Money buyers owe you', 'debtors'], ['row', 'Stock', 'stock'], ['row', 'Other short-term assets', 'oca'], ['row', 'Machines and buildings', 'fa'], ['sub', 'Everything it owns', 'ta', 'Total assets'],
+  ['head', 'What it owes'], ['row', 'Money you owe suppliers', 'cred'], ['row', 'Short-term loans (cash credit)', 'stb'], ['row', 'Long-term loans', 'ltb'], ['row', 'Other dues', 'ocl'],
+  ['end', 'Your share of the business', 'nw', 'Net worth']];
+const stmList = (rows, B) => `<ul class="biz-stl">${rows.map(([kind, l, k, tech]) => (kind === 'head'
+  ? `<li class="biz-stl__head">${l}</li>`
+  : `<li class="biz-stl__${kind}"><span class="grow"><span class="biz-stl__l">${kind === 'less' ? '<span class="biz-stl__op" aria-hidden="true">−</span>' : ''}${l}</span>${tech ? `<small>${tech}</small>` : ''}</span><b>${kind === 'less' ? '<span class="sr-only">minus </span>' : ''}${money(B[k])}</b></li>`)).join('')}</ul>`;
 const accItem = (id, title, sub, body) => `<details class="acc biz-acc" data-acc="${id}" ${S.open.has(id) ? 'open' : ''}><summary data-act="acc" data-id="${id}"><span class="grow"><b>${title}</b><small>${sub}</small></span>${icon('alt-arrow-down', 20)}</summary><div class="acc__body">${body}</div></details>`;
 
 // Profit over the years on file, as Sanchari's line card: this year's two figures with legend dots, both lines with
@@ -289,7 +303,7 @@ function profitCard(B, P) {
 // figure with this year's amount, last year's under it, and a change coloured by whether it's good for the business
 const YOY = [['rev', 'graph-up', 'Net sales'], ['ebitda', 'chart-2', 'Operating profit (EBITDA)'], ['pat', 'money-bag-rupee', 'Net profit'], ['cash', 'wallet-money', 'Cash and bank']];
 const yoy = (B, P) => `<ul class="ccard biz-yoy">${YOY.map(([k, ic, l]) => { const d = pct(B[k], P[k]);
-  return `<li><span class="biz-yoy__i" aria-hidden="true">${icon(ic, 20)}</span><span class="grow biz-yoy__l">${l}</span><span class="biz-yoy__v"><span class="biz-yoy__now"><b>${money(B[k])}</b>${delta(d, 'up', `${Math.abs(d).toFixed(0)}%`)}</span><small>was ${money(P[k])}</small></span></li>`; }).join('')}</ul>`;
+  return `<li aria-label="${l}: ${money(B[k])}, was ${money(P[k])}"><span class="biz-yoy__i" aria-hidden="true">${icon(ic, 20)}</span><span class="grow biz-yoy__l">${l}</span><span class="biz-yoy__now"><b>${money(B[k])}</b>${delta(d, 'up', `${Math.abs(d).toFixed(0)}%`)}</span></li>`; }).join('')}</ul>`;
 function overview(B, P, loading) {
   if (loading) return `<div class="section"><div class="ccard biz-sum">${sk('100%', 56)}${sk('80%', 14)}${sk('60%', 14)}</div></div><div class="section"><div class="ccard">${sk('100%', 132)}</div></div>`;
   return `<div class="section">
@@ -306,8 +320,8 @@ function overview(B, P, loading) {
     ${P ? '' : `<div class="section"><div class="biz-note">${icon('info-circle', 20)}<p>This is the oldest return on OPL, so there’s no earlier year to compare with.</p></div></div>`}
     <div class="section" id="itr-stm">
       <div class="biz-h"><h2 class="section__title">Full statements</h2><span class="meta">For you or your CA</span></div>
-      ${accItem('pnl', 'Profit and loss', 'Sales, costs and profit for the year', stmTable(PNL(B, P), B, P))}
-      ${accItem('bs', 'Balance sheet', `What the business owns and owes, 31 Mar ${S.fy.slice(0, 2)}${S.fy.slice(5)}`, stmTable(BS, B, P))}
+      ${accItem('pnl', 'Profit and loss', `From sales to what you kept, ${full(S.fy)}`, stmList(PNL, B))}
+      ${accItem('bs', 'Balance sheet', `What it owns and owes on 31 Mar ${S.fy.slice(0, 2)}${S.fy.slice(5)}`, stmList(BS, B))}
     </div>`;
 }
 const ratioRow = (k, B, P) => { const R = RATIO[k]; const v = B.r[k];
