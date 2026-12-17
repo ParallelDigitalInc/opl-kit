@@ -43,16 +43,19 @@
 .dbd-todo.is-sent .db-todo__date { opacity: .6; }
 .dbd-todo.is-sent .dbd-todo__t b { color: var(--colorScheme-onSurfaceVariant); }
 
-/* ---------- Money for your business ---------- */
-.dbd-fin { gap: var(--spacing-s20); padding: var(--spacing-s20) var(--spacing-s24) var(--spacing-s20); transition: box-shadow var(--motion-base) var(--motion-ease); }
+/* ---------- Money for your business: Shreya's card + trust line + CTA ---------- */
+.dbd-fin { padding: var(--spacing-s24); transition: box-shadow var(--motion-base) var(--motion-ease); }
 .dbd-fin:hover { box-shadow: var(--stroke-card), var(--elevation-level2); }
-.dbd-fin__head { display: flex; align-items: center; gap: var(--spacing-s12); }
-.dbd-fin__head h3 { flex: 1 1 auto; font: var(--textTheme-titleLarge); font-weight: 300; color: var(--colorScheme-onSurface); }
-.dbd-fin__i { flex: none; width: 40px; height: 40px; display: grid; place-items: center; border-radius: var(--radius-full); background: var(--colorScheme-surfaceContainer); color: var(--colorScheme-onSurface); }
+.dbd-fin__art { display: block; align-self: flex-start; width: auto; height: 40px; }
+.dbd-fin__t { margin-top: var(--spacing-s12); font: var(--textTheme-titleLarge); font-weight: 300; color: var(--colorScheme-onSurface); }
+.dbd-fin__amt { display: flex; align-items: flex-end; justify-content: space-between; gap: var(--spacing-s16); margin-top: var(--spacing-s20); }
 .dbd-fin__amt p { font: var(--textTheme-bodyMedium); font-weight: 400; color: var(--colorScheme-onSurfaceVariant); }
 .dbd-fin__amt b { display: block; margin-top: var(--spacing-s4); font: var(--textTheme-displayMedium); font-weight: 300; letter-spacing: -0.01em; color: var(--colorScheme-onSurface); }
-.dbd-fin__foot { display: flex; align-items: center; justify-content: space-between; gap: var(--spacing-s16); }
-.dbd-fin__foot p { min-width: 0; font: var(--textTheme-bodyMedium); font-weight: 400; color: var(--colorScheme-onSurfaceVariant); }
+.dbd-fin__amt .db-logos { flex: none; padding-bottom: var(--spacing-s2); }
+.dbd-fin__amt .db-logos em { white-space: nowrap; }
+.dbd-fin__foot { display: flex; align-items: center; justify-content: space-between; gap: var(--spacing-s16); margin-top: var(--spacing-s20); }
+.dbd-fin__seal { display: inline-flex; align-items: center; gap: var(--spacing-s8); min-width: 0; white-space: nowrap; font: var(--textTheme-bodyMedium); font-weight: 400; color: var(--colorScheme-onSurfaceVariant); }
+.dbd-fin__seal .icon { flex: none; color: var(--appColors-success); }
 .dbd-fin__foot .btn { flex: none; }
 
 /* ---------- Your network ---------- */

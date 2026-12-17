@@ -142,15 +142,17 @@ const todos = () => { const left = ctx.TODOS.filter((t) => !ctx.S.sent.has(t.id)
     <ul class="dbd-todos__list">${ctx.TODOS.map(todoRow).join('')}</ul>
   </section>`; };
 
-/* ---------------- Money for your business: Subsidies and Loans, side by side ---------------- */
+/* ---------------- Money for your business: Shreya's card (Figma 1399:4330, 18 Dec) plus a trust line and a CTA ----------------
+   3D art, name, label, amount with the logos on the amount line; the footer names who stands behind the money and holds the one CTA. */
 const FIN = () => [
-  { kind: ['hand-stars', 'Subsidies'], lbl: 'Get assistance up to', amt: '₹2 Crore', logos: [ctx.FH('sub/logo-gujarat.png'), ctx.FH('sub/logo-msme.png')], more: 7, proof: '800+ businesses found subsidies through OPL', cta: 'See all subsidies', id: 'subsidies' },
-  { kind: ['banknote-2', 'Loans'], lbl: 'Borrow up to', amt: '₹50 Lakh', logos: [ctx.FH('sidbi.png'), ctx.FH('hdfc.svg'), ctx.FH('bob.png'), ctx.FH('sbi.png')], more: 1, proof: '1,200+ businesses applied for loans through OPL', cta: 'See all offers', id: 'offers' },
+  { name: 'Subsidies', lbl: 'Get assistance up to', amt: '₹2 Crore', art: 'banner-bank.png', artW: 50, trust: 'Official government schemes', logos: [ctx.FH('sub/logo-gujarat.png'), ctx.FH('sub/logo-msme.png')], more: 7, cta: 'See all subsidies', id: 'subsidies' },
+  { name: 'Loans', lbl: 'Borrow up to', amt: '₹50 Lakh', art: 'banner-cash.png', artW: 48, trust: 'RBI-regulated lenders only', logos: [ctx.FH('sidbi.png'), ctx.FH('hdfc.svg'), ctx.FH('bob.png'), ctx.FH('sbi.png')], more: 1, cta: 'See all offers', id: 'offers' },
 ];
 const finCard = (f) => `<article class="dsk-card dbd-fin">
-    <div class="dbd-fin__head"><span class="dbd-fin__i">${ic(f.kind[0], 20)}</span><h3>${f.kind[1]}</h3>${ctx.logoStack(f.logos, f.more)}</div>
-    <div class="dbd-fin__amt"><p>${f.lbl}</p><b>${f.amt}</b></div>
-    <div class="dbd-fin__foot"><p>${f.proof}</p>${ctx.btn(f.cta, 'to-finance', { size: 'sm', variant: 'secondary', iconRight: 'alt-arrow-right', attrs: { 'data-id': f.id } })}</div>
+    <img class="dbd-fin__art" src="img/${f.art}" width="${f.artW}" height="40" alt="">
+    <h3 class="dbd-fin__t">${f.name}</h3>
+    <div class="dbd-fin__amt"><div><p>${f.lbl}</p><b>${f.amt}</b></div>${ctx.logoStack(f.logos, f.more)}</div>
+    <div class="dbd-fin__foot"><p class="dbd-fin__seal">${ic('shield-check', 16)}${f.trust}</p>${ctx.btn(f.cta, 'to-finance', { size: 'sm', variant: 'secondary', iconRight: 'alt-arrow-right', attrs: { 'data-id': f.id } })}</div>
   </article>`;
 const money = () => `<section class="dsk-sec" aria-labelledby="dbd-money-t">
     <div class="dsk-sec__head"><h2 class="dsk-sec__title" id="dbd-money-t">Money for your business</h2></div>
