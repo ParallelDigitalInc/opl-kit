@@ -104,20 +104,28 @@
 .screen.is-still .biz-panel { animation: fade-in var(--motion-base) var(--motion-ease); }
 
 /* Section heads: title with a quiet unit or period on the right */
-.biz-h { display: flex; align-items: baseline; justify-content: space-between; gap: var(--spacing-s12); }
+.biz-h { display: flex; align-items: center; justify-content: space-between; gap: var(--spacing-s12); }
 
-/* Year on year and ratio rows: spacing, not hairlines, separates them */
+/* Ratio rows, as OPL's ITR Ratios: name, this year's value, last year's quieter, then one bar per year on the group's scale */
 .biz-rlist { list-style: none; margin: 0; padding: var(--spacing-s8) var(--spacing-s16); gap: 0; }
-.biz-rr b { display: block; font: var(--textTheme-bodyMedium); font-weight: 500; color: var(--colorScheme-onSurface); }
-.biz-rr small { display: block; margin-top: var(--spacing-s2); font: var(--textTheme-bodyMedium); font-weight: 400; color: var(--colorScheme-onSurfaceVariant); }
-.biz-rr__v { flex: none; display: flex; flex-direction: column; align-items: flex-end; gap: var(--spacing-s4); }
-.biz-rr__v b { font: var(--textTheme-titleMedium); font-weight: 500; font-variant-numeric: tabular-nums; white-space: nowrap; }
-.biz-rr { width: 100%; display: flex; align-items: center; gap: var(--spacing-s12); padding: var(--spacing-s12) var(--spacing-s4); border-radius: var(--radius-md); text-align: left; transition: background-color var(--motion-fast) var(--motion-ease); }
+.biz-rr { width: 100%; display: flex; flex-direction: column; gap: var(--spacing-s8); padding: var(--spacing-s12) var(--spacing-s4); border-radius: var(--radius-md); text-align: left; transition: background-color var(--motion-fast) var(--motion-ease); }
 .biz-rr:hover { background: var(--colorScheme-surfaceContainerLow); }
 .biz-rr:active { background: var(--colorScheme-surfaceContainer); }
 .biz-rr:focus-visible { outline: none; box-shadow: var(--focusRing); }
-.biz-rr > .icon { flex: none; color: var(--colorScheme-onSurfaceVariant); }
-.biz-rr__v small { margin-top: 0; font: var(--textTheme-bodySmall); }
+.biz-rr__top { width: 100%; display: flex; align-items: baseline; gap: var(--spacing-s12); }
+.biz-rr__n { min-width: 0; font: var(--textTheme-bodyMedium); font-weight: 400; color: var(--colorScheme-onSurface); }
+.biz-rr__top b { flex: none; font: var(--textTheme-bodyMedium); font-weight: 500; color: var(--colorScheme-onSurface); font-variant-numeric: tabular-nums; white-space: nowrap; }
+.biz-rr__top small { flex: none; min-width: 56px; text-align: right; font: var(--textTheme-bodySmall); font-weight: 400; color: var(--colorScheme-onSurfaceSubtle); font-variant-numeric: tabular-nums; white-space: nowrap; }
+.biz-rr__bars { width: 100%; display: flex; flex-direction: column; gap: var(--spacing-s4); }
+.biz-rr__bars i, .biz-rkey i { display: block; height: 6px; border-radius: var(--radius-full); background: var(--colorScheme-primary); }
+.biz-rr__bars i { width: max(var(--w), 4px); }
+.biz-rr__bars i.is-was, .biz-rkey i.is-was { background: var(--colorScheme-outlineVariant); }
+/* The two-year key, once above the groups, and each group's head with its icon */
+.biz-rkey { display: flex; flex-direction: row; gap: var(--spacing-s16); font: var(--textTheme-bodySmall); font-weight: 400; color: var(--colorScheme-onSurfaceVariant); }
+.biz-rkey span { display: inline-flex; align-items: center; gap: var(--spacing-s6); }
+.biz-rkey i { width: 16px; }
+.biz-rgroup__t { display: flex; align-items: center; gap: var(--spacing-s8); }
+.biz-rgroup__i { display: grid; color: var(--colorScheme-primary); }
 .biz-rintro { padding: 0 var(--spacing-s20); margin-bottom: var(--spacing-s24); }
 
 /* A note with an icon: the soft tinted panel (DESIGN.md §2) */
@@ -259,8 +267,6 @@
 .biz-lender { padding-top: var(--spacing-s16); }
 .biz-lender__v { padding: 0 var(--spacing-s4) var(--spacing-s4); font: var(--textTheme-bodyMedium); font-weight: 400; color: var(--colorScheme-onSurfaceVariant); }
 .biz-lender__v b { font: var(--textTheme-headlineMedium); font-weight: 300; color: var(--colorScheme-onSurface); margin-right: var(--spacing-s4); }
-.biz-more + .biz-more { margin-top: var(--spacing-s24); }
-.biz-more__t { margin-bottom: var(--spacing-s12); font: var(--textTheme-titleLarge); font-weight: 300; color: var(--colorScheme-onSurface); }
 
 /* Sheets close with a visible ✕, not only the scrim */
 .biz-shead { position: relative; padding-right: var(--spacing-s48); }
@@ -293,10 +299,6 @@
 .biz-zone__l { position: relative; height: 16px; }
 .biz-zone__l span { position: absolute; white-space: nowrap; font: var(--textTheme-bodySmall); font-weight: 500; color: var(--appColors-onSuccessContainer); }
 .biz-ca { margin-top: var(--spacing-s32); }
-.biz-calink { width: 100%; display: flex; align-items: center; gap: var(--spacing-s12); padding: var(--spacing-s12) var(--spacing-s16); border-radius: var(--radius-card); background: var(--colorScheme-surfaceContainerLow); text-align: left; color: var(--colorScheme-onSurfaceVariant); }
-.biz-calink b { display: block; font: var(--textTheme-bodyMedium); font-weight: 500; color: var(--colorScheme-onSurface); }
-.biz-calink small { display: block; font: var(--textTheme-bodySmall); font-weight: 400; }
-.biz-calink:focus-visible { outline: none; box-shadow: var(--focusRing); }
 
 /* Year on year: icon, name, then this year's amount, a change bar on a track and the % on one line */
 .biz-yoy { --yoy-icon: 20px; --yoy-amt: 104px; --yoy-pct: 40px; padding: var(--spacing-s8) var(--spacing-s20) var(--spacing-s16); gap: 0; }

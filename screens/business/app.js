@@ -40,6 +40,7 @@ function book(fy) {
   return { ...b, cogs, gp, ebitda, ebit, pbt, pat, ca, cl, debt, ta: ca + b.fa,
     r: { gm: (gp / b.rev) * 100, om: (ebitda / b.rev) * 100, nm: (pat / b.rev) * 100, roe: (pat / b.nw) * 100, roa: (pat / (ca + b.fa)) * 100, roce: (ebit / (b.nw + debt)) * 100,
       inv: (b.stock / cogs) * 365, deb: (b.debtors / b.rev) * 365, cre: (b.cred / cogs) * 365, ccc: (b.stock / cogs) * 365 + (b.debtors / b.rev) * 365 - (b.cred / cogs) * 365,
+      fat: (b.fa / b.rev) * 365, tat: ((ca + b.fa) / b.rev) * 365, eqd: (b.nw / b.rev) * 365,
       cr: ca / cl, qr: (ca - b.stock) / cl, cash: b.cash / cl, de: debt / b.nw, ic: ebit / b.int } };
 }
 
@@ -51,10 +52,13 @@ const moneyShort = (n) => (n >= 100 ? `₹${(n / 100).toFixed(2)} Cr` : `₹${n.
 const pct = (a, b) => ((a - b) / Math.abs(b)) * 100;
 
 /* Ratios: what each one means in plain words, which way is better, and what a lender reads in it */
+// OPL's ITR Ratios, in their groups and order (Shreya, 18 Dec: "closer to OPL's"): profit and returns, holding days,
+// liquidity. Loans (debt to equity, interest cover) isn't in OPL's list; it stays because two lender checks read it.
 const RGROUPS = [
-  { id: 'profit', title: 'Profit and returns', unit: '%', keys: ['gm', 'om', 'nm', 'roe', 'roa', 'roce'] },
-  { id: 'wc', title: 'Working capital', unit: 'days', keys: ['inv', 'deb', 'cre', 'ccc'] },
-  { id: 'liq', title: 'Liquidity and debt', unit: 'times', keys: ['cr', 'qr', 'cash', 'de', 'ic'] },
+  { id: 'profit', title: 'Profit and returns', unit: '%', ic: 'graph-up', keys: ['nm', 'gm', 'om', 'roe', 'roa', 'roce'] },
+  { id: 'hold', title: 'Holding days', unit: 'days', ic: 'clock-circle', keys: ['inv', 'deb', 'cre', 'ccc', 'fat', 'tat', 'eqd'] },
+  { id: 'liq', title: 'Liquidity', unit: 'times', ic: 'wallet-money', keys: ['cr', 'qr', 'cash'] },
+  { id: 'loan', title: 'Loans', unit: 'times', ic: 'hand-money', keys: ['de', 'ic'] },
 ];
 const RATIO = {
   gm: { name: 'Gross margin', sub: 'Left from sales after materials and making costs', good: 'up', lender: 'Shows how well your prices cover what goods cost you to make.' },
@@ -67,6 +71,9 @@ const RATIO = {
   deb: { name: 'Collection days', sub: 'How long buyers take to pay you', good: 'down', lender: 'When this grows, cash gets tight even when sales are up.', ask: 'How can I get buyers to pay faster?' , bench: { at: 60, max: 120, note: 'Lenders like under 60 days' } },
   cre: { name: 'Payment days', sub: 'How long you take to pay suppliers', good: null, lender: 'A little longer helps your cash. Much longer can strain suppliers, and lenders notice.' },
   ccc: { name: 'Cash cycle', sub: 'Days your cash is tied up, from paying suppliers to getting paid', good: 'down', lender: 'The shorter, the less working capital you need to borrow.', ask: 'How can I shorten my cash cycle?' },
+  fat: { name: 'Machines and buildings', sub: 'Days of sales tied up in machines and buildings', good: 'down', lender: 'Fewer days means your machines earn more sales for what they cost.' },
+  tat: { name: 'Everything you own', sub: 'Days of sales tied up in all you own: stock, money owed to you, cash and machines', good: 'down', lender: 'Fewer days means the business needs less money to run.' },
+  eqd: { name: 'Owners’ money', sub: 'Days of sales the owners’ money covers', good: null, lender: 'Read with your loans: more owners’ money and fewer loans is safer for a lender.' },
   cr: { name: 'Current ratio', sub: 'What you can turn into cash within a year, for every ₹1 due', good: 'up', lender: 'Lenders check it before a working capital loan.' , bench: { at: 1.33, max: 2.5, note: 'Lenders look for 1.33 or more' } },
   qr: { name: 'Quick ratio', sub: 'The same, without counting stock', good: 'up', lender: 'A stricter check: can you pay what’s due without selling stock?' },
   cash: { name: 'Cash ratio', sub: 'Cash in hand and bank, for every ₹1 due within a year', good: 'up', lender: 'Small for most manufacturers. Lenders read it with your bank statements.' },
@@ -79,7 +86,7 @@ const fmtDelta = (k, d) => { const u = unitOf(k); const a = Math.abs(d); return 
 const sameR = (k, d) => (unitOf(k) === 'days' ? Math.round(Math.abs(d)) === 0 : unitOf(k) === '%' ? Math.abs(d) < 0.05 : Math.abs(d) < 0.005);
 
 /* ---------------- State and routing ---------------- */
-const fresh = () => ({ route: 'home', tab: 'overview', fy: YEARS[0], sheet: null, ratio: 'deb', ui: 'default', has: true, add: null, reading: -1, open: new Set(), back: false, toast: null, pick: { gst: 11, bank: 5, itr: null }, more: false });
+const fresh = () => ({ route: 'home', tab: 'overview', fy: YEARS[0], sheet: null, ratio: 'deb', ui: 'default', has: true, add: null, reading: -1, open: new Set(), back: false, toast: null, pick: { gst: 11, bank: 5, itr: null } });
 let S = fresh();
 let timers = [];
 const later = (fn, ms) => timers.push(setTimeout(fn, ms));
@@ -317,15 +324,19 @@ function overview(B, P, loading) {
       ${accItem('bs', 'Balance sheet', `What it owns and owes on 31 Mar ${S.fy.slice(0, 2)}${S.fy.slice(5)}`, stmList(BS, B))}
     </div>`;
 }
-const ratioRow = (k, B, P) => { const R = RATIO[k]; const v = B.r[k];
+// One ratio, as OPL draws it: the name, this year's value and last year's, and a bar for each year on the group's scale
+const ratioRow = (k, B, P, max) => { const R = RATIO[k]; const v = B.r[k]; const w = (n) => `${((Math.max(n, 0) / max) * 100).toFixed(1)}%`;
   return `<li><button type="button" class="biz-rr" data-act="ratio" data-id="${k}" aria-label="${R.name}, ${fmtR(k, v)}${P ? `, was ${fmtR(k, P.r[k])}` : ''}. What it means">
-    <span class="grow"><b>${R.name}</b><small>${R.sub}</small></span>
-    <span class="biz-rr__v"><b>${fmtR(k, v)}</b>${P ? `<small>was ${fmtR(k, P.r[k])}</small>` : ''}</span>${icon('alt-arrow-right', 16)}</button></li>`; };
+    <span class="biz-rr__top"><span class="grow biz-rr__n">${R.name}</span><b>${fmtR(k, v)}</b>${P ? `<small>${fmtR(k, P.r[k])}</small>` : ''}</span>
+    <span class="biz-rr__bars" aria-hidden="true">${P ? `<i class="is-was" style="--w:${w(P.r[k])}"></i>` : ''}<i style="--w:${w(v)}"></i></span></button></li>`; };
+const ratioGroup = (g, B, P) => { const max = Math.max(...g.keys.flatMap((k) => [B.r[k], P ? P.r[k] : 0])) || 1;
+  return `<div class="section biz-rgroup"><div class="biz-h"><h2 class="section__title biz-rgroup__t"><span class="biz-rgroup__i" aria-hidden="true">${icon(g.ic, 20)}</span>${g.title}</h2><span class="meta">${g.unit}</span></div>
+    <ul class="ccard biz-rlist">${g.keys.map((k) => ratioRow(k, B, P, max)).join('')}</ul></div>`; };
 const inRange = (k, v) => { const R = RATIO[k]; return R.good === 'up' ? v >= R.bench.at : v <= R.bench.at; };
 // Ratios, read the way people read a credit score (Credit Karma's "Things you're doing well", Cleo's "Helping / Hurting",
 // Lloyds' "your next best action"): never the metric first. Each check is one sentence about the owner's own money, in
-// rupees and days, the ratio's name small above it, and a "Doing well" or "Keep an eye on" tag. The 14 ratios stay one
-// tap away for the CA.
+// rupees and days, the ratio's name small above it, and a "Doing well" or "To watch" tag. Since 18 Dec they sit under
+// OPL's full ratio list, as "What a lender checks".
 const rs = (n) => `₹${n.toFixed(2)}`;
 const paise = (n) => `${Math.round(n * 100)} paise`;
 // Where you sit against the lender's mark, small enough for a row: the good side tinted, the mark, your dot, the mark's note
@@ -348,17 +359,15 @@ function ratios(B, P, loading) {
   if (loading) return `<div class="section">${sk('70%', 24)}<div class="ccard">${sk('40%', 12)}${sk('100%', 24)}${sk('80%', 14)}</div><div class="ccard">${sk('40%', 12)}${sk('100%', 24)}${sk('80%', 14)}</div></div>`;
   const tones = CHECKS.map((c) => checkTone(c.k, B, P)); const ok = tones.filter((t) => t === 'ok').length; const watch = tones.length - ok;
   const order = CHECKS.map((c, i) => [c, tones[i]]).sort((x, y) => (x[1] === 'watch') - (y[1] === 'watch')); // going well first, as Credit Karma does
-  return `<div class="section">
-      <div class="biz-verdict"><h2 class="biz-verdict__t">${watch ? `${ok} going well, ${watch} to watch` : `All ${ok} going well`}</h2><p>The 4 things a lender checks in your ITR</p></div>
+  return `<div class="section biz-rkey" aria-hidden="true">${P ? `<span><i class="is-was"></i>${short(prevOf(S.fy))}</span>` : ''}<span><i></i>${short(S.fy)}</span></div>
+    ${RGROUPS.map((g) => ratioGroup(g, B, P)).join('')}
+    <div class="section">
+      <div class="biz-verdict"><h2 class="biz-verdict__t">What a lender checks</h2><p>${watch ? `${ok} going well, ${watch} to watch` : `All ${ok} going well`}, from your ITR</p></div>
       <ul class="ccard biz-checks">${order.map(([c, t]) => `<li><button type="button" class="biz-check" data-act="ratio" data-id="${c.k}" aria-label="${c.label}. ${c.say(B.r[c.k], P)}. ${RATIO[c.k].bench.note}. ${t === 'ok' ? 'Doing well' : 'To watch'}. Tap to learn more">
         <span class="biz-check__i" aria-hidden="true">${icon(c.ic, 20)}</span>
         <span class="grow biz-check__body" aria-hidden="true"><span class="biz-check__top"><span class="biz-check__l">${c.label}</span>${tag(t === 'ok' ? 'Doing well' : 'To watch', t === 'ok' ? 'success' : 'warning')}</span>
           <span class="biz-check__say">${c.say(B.r[c.k], P)}</span>${zone(c.k, B.r[c.k])}</span></button></li>`).join('')}</ul>
       ${ask(watch ? RATIO[order[order.length - 1][0].k].ask || 'What does this mean for a loan?' : 'What does this mean for a loan?')}
-    </div>
-    <div class="section biz-ca">
-      ${S.more ? RGROUPS.map((g) => `<div class="biz-more"><h3 class="biz-more__t">${g.title}</h3><div class="ccard biz-rlist"><ul>${g.keys.map((k) => ratioRow(k, B, P)).join('')}</ul></div></div>`).join('')
-        : `<button type="button" class="biz-calink" data-act="more">${icon('document-text', 20)}<span class="grow"><b>All 14 ratios</b><small>The full list, for you or your CA</small></span>${icon('alt-arrow-down', 16)}</button>`}
     </div>`;
 }
 function emptyItr() {
@@ -388,7 +397,7 @@ function itrScreen() {
 }
 
 /* ---------------- Sheets ---------------- */
-const READ_STEPS = ['Getting your return', 'Reading profit and loss', 'Reading the balance sheet', 'Working out 15 ratios'];
+const READ_STEPS = ['Getting your return', 'Reading profit and loss', 'Reading the balance sheet', 'Working out 18 ratios'];
 // Is it in the zone lenders want? A range with the lender's mark, the good side tinted, this year and last year on it
 function bullet(k, v, was) {
   const R = RATIO[k]; const b = R.bench; const pos = (n) => `${(Math.min(Math.max(n / b.max, 0), 1) * 100).toFixed(1)}%`; const goodUp = R.good === 'up';
@@ -532,7 +541,6 @@ const ACTS = {
   download: (el) => busy(el, 600, () => { el.classList.remove('is-busy'); el.disabled = false; el.removeAttribute('aria-busy'); toast(`${full(S.fy)} summary saved as PDF`); }),
   'add-open': () => openSheet('add'),
   close: () => closeSheet(),
-  more: () => { S.more = true; render(false); },
   'add-go': (el) => busy(el, 400, () => { S.add = el.dataset.id; S.reading = 0; render(false); }),
 };
 app.addEventListener('click', (e) => {
