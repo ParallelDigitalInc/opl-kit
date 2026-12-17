@@ -899,12 +899,14 @@ SCREENS.subsidies = () => {
 const LIST_DEFAULT = () => ({ state: S.subState || 'Gujarat', sector: S.subTrade ? 'Trading' : 'Manufacturing', activity: 'Textiles', size: 'Medium', mine: true });
 const UNIT_CITY = { Gujarat: 'Surat', Maharashtra: 'Pune', Rajasthan: 'Jaipur' }; // from the GST registration address
 const isMyUnit = (f) => { const d = LIST_DEFAULT(); return ['state', 'sector', 'activity', 'size'].every((k) => f[k] === d[k]); };
-/* Refine card. Answered, it shows the answers as chips (Gajendra, 15 Dec: "I'm not seeing what refinement I have done");
-   each chip reopens its question. */
-const refChips = () => `<div class="sub-chips">${(S.refine || []).map((a, i) => (a ? `<button type="button" class="chip chip--sm" data-act="sub-refine-q" data-id="${i}" aria-label="${REF_SHORT[i]}: ${a}. Change this answer">${icon(REF_IC[a], 16)}<span>${REF_SHORT[i]}</span></button>` : '')).join('')}</div>`;
-const REF_IC = { Yes: 'check-circle', No: 'close-circle', 'Not sure': 'question-circle' }; // an answer reads as its mark, so two chips fit a row
+/* Refine card. Answered, it shows what the answers say (Gajendra, 15 Dec: "I'm not seeing what refinement I have
+   done"): filled tags in words, "Term loan", "No exports", the first `max` then "+N" (Attio's tag overflow). Not sure
+   narrows nothing, so it isn't shown. Edit answers does the editing; the tags are read-only (17 Dec, Shreya). */
+const refChips = (max = 2) => { const t = (S.refine || []).map((a, i) => (a === 'Yes' ? REF_YES[i] : a === 'No' ? REF_NO[i] : null)).filter(Boolean);
+  if (!t.length) return ''; const more = t.length - Math.min(max, t.length);
+  return `<div class="sub-tags" role="group" aria-label="Your answers: ${t.join(', ')}">${t.slice(0, max).map((x) => tag([x])).join('')}${more ? `<span class="tag" aria-hidden="true">+${more}</span>` : ''}</div>`; };
 const refineCard = (cls = 'is-in', attrs = '') => S.refine
-  ? `<div class="sub-refine is-done ${cls}" ${attrs}><div class="sub-refine__text"><h3>Your answers</h3><p>Tap one to change it.</p></div><img class="sub-refine__art" src="img/sub/refine.png" alt=""><div class="sub-refine__ans">${refChips()}${btn('Edit answers', 'sub-refine', { size: 'sm', variant: 'secondary', iconRight: 'alt-arrow-right' })}</div></div>`
+  ? `<div class="sub-refine is-done ${cls}" ${attrs}><div class="sub-refine__text"><h3>Your answers</h3></div><img class="sub-refine__art" src="img/sub/refine.png" alt=""><div class="sub-refine__ans">${refChips()}${btn('Edit answers', 'sub-refine', { size: 'sm', variant: 'secondary', iconRight: 'alt-arrow-right' })}</div></div>`
   : `<div class="sub-refine ${cls}" ${attrs}><div class="sub-refine__text"><h3>Refine your matches</h3><p>Answer a few questions to get more accurate subsidy matches</p>${btn('Refine now', 'sub-refine', { size: 'sm', variant: 'primary', iconRight: 'alt-arrow-right' })}</div><img class="sub-refine__art" src="img/sub/refine.png" alt=""></div>`;
 /* Your unit's place as one string: the city only for the registered unit */
 const unitPlace = (f) => `${isMyUnit(f) && UNIT_CITY[f.state] ? `${UNIT_CITY[f.state]}, ` : ''}${f.state}`;
@@ -1320,7 +1322,8 @@ SHEETS.subBasis = () => { const f = S.listFor || LIST_DEFAULT(); const mine = is
    screen, starting straight on question 1 (13 Dec, Shreya: "After clicking 'try now', I don't need one more click"). Question N of 6 with a segmented progress bar, back, Yes / No / Not sure as full-width choices that
    move on by themselves, Skip on every question but the last, Show my matches at the end. Answers narrow the list;
    they never touch the business profile. */
-const REF_SHORT = ['Term loan', 'Machinery', 'Exports', 'Patent', 'Hiring', 'Industrial area']; // chip labels; the chip's aria-label says the answer
+const REF_YES = ['Term loan', 'New machinery', 'Exports', 'Patent or trademark', 'Hiring', 'In an industrial area']; // each answer in words
+const REF_NO = ['No term loan', 'No new machinery', 'No exports', 'No patent or trademark', 'Not hiring', 'Not in an industrial area'];
 const REF_DEMO = ['Yes', 'Yes', 'No', 'No', 'Yes', 'Not sure']; // the presenter's refined steps
 const REF_Q = ['There are subsidies for businesses that have taken, or plan to take, a term loan. Have you?', 'Have you invested in new plant, machinery or equipment in the last 24 months?', 'Do you export, or plan to export, any part of your output?', 'Have you filed, or do you plan to file, a patent, design or trademark?', 'Are you planning to add employees over the next 12 months?', 'Is your unit in a notified industrial area, park or cluster?'];
 SHEETS.subRefine = () => { const q = S.refStep; const a = S.refDraft;
@@ -2651,7 +2654,6 @@ app.addEventListener('click', (e) => {
     case 'est-pile': if (reduced || !el.querySelector('.epile__b')) break; el.classList.remove('is-tap'); void el.offsetWidth; el.classList.add('is-tap');
       el.querySelector('.epile__b:last-of-type')?.addEventListener('animationend', () => { el.classList.add('is-rest'); el.classList.remove('is-tap'); }, { once: true }); break;
     case 'sub-link': toast(`${id} opens on the official site`); break;
-    case 'sub-refine-q': S.refStep = +id; S.refDraft = [...(S.refine || [])]; openSheet('subRefine'); break;
     case 'sub-refine': S.refStep = 0; S.refDraft = S.refine ? [...S.refine] : []; openSheet('subRefine'); break;
     case 'ref-go': if (+id >= 0) { S.refStep = +id; render(false); } break;
     case 'ref-ans': { const q = S.refStep; S.refDraft[q] = id; render(false);
