@@ -144,6 +144,8 @@ const BUY_SUGG = ['Cotton yarn 40s', 'Reactive dyes', 'Corrugated boxes', 'Sizin
 const SVC_SUGG = ['Transport', 'Dyeing job work', 'Machine repair', 'Printing job work', 'Warehousing', 'Packing services'];
 const YARN = [['Cotton yarn 40s', 'Yarn · HSN 5205'], ['Cotton yarn 60s', 'Yarn · HSN 5205'], ['Polyester yarn', 'Yarn · HSN 5402'], ['Viscose yarn', 'Yarn · HSN 5510'], ['Linen yarn', 'Yarn · HSN 5306']];
 const AI_ABOUT = 'Since 2008 we weave cotton poplin, cambric and shirting at our Sachin GIDC unit in Surat, and supply wholesalers and uniform makers.';
+// Your catalogue's HSN and minimum order, for the grid (the same lines buyers see on your tiles)
+const MYMETA = [['5208', '500 m'], ['5208', '500 m'], ['5208', '300 m'], ['5208', '1,000 m'], ['5516', '300 m'], ['5208', '500 m']];
 const ME = { name: 'Ratan Fabrics Pvt. Ltd.', loc: 'Surat, Gujarat', logo: 24, tier: 'Excellent' };
 
 /* ---------------- State ---------------- */
@@ -332,13 +334,19 @@ const hiddenCat = (id, b) => `<div class="dh-catoff"><span class="dh-catoff__i">
 // Built from Finance Hub's parts: plain header, card, figure panel, kv rows, icon tiles, section title + View all.
 const statesIn = (v) => { const m = /^(.*?)(?:\s\+(\d+))?$/.exec(v || ''); return m[1].split(',').filter(Boolean).length + (+m[2] || 0); };
 const pfRow = (ic, t, sub, end = '') => `<div class="dh-pv__row"><span class="itile itile--neutral">${icon(ic, 16)}</span><span class="dh-pv__rt"><b>${t}</b>${sub ? `<span>${sub}</span>` : ''}</span>${end}</div>`;
+// The identity card's head, shared by a business's profile and your own: the sky, the logo with its rank badge, name, place, BMR
+const idHead = (b) => `<div class="dh-pv__head"><div class="dh-pv__sky" aria-hidden="true"><i class="cloud dh-pv__cloud dh-pv__cloud--a" style="${drift(106, 0.3)}"></i><i class="cloud dh-pv__cloud dh-pv__cloud--b" style="${drift(85, 0.6)}"></i></div>
+    ${avatarRank(b, 64).replace('dh-ar ', 'dh-ar dh-ar--plain ')}
+    <div class="dh-pv__name"><h2>${esc(b.name)}</h2><p>${esc(b.loc)}</p>${bmr(b.tier)}</div></div>`;
+const pvSec = (title, body, end = '') => `<section class="dh-pv__sec"><div class="sub-key__head"><h2 class="section__title">${title}</h2>${end}</div>${body}</section>`;
+const pvTabs = (tab, tabs) => `<div class="dh-tabs dh-pv__tabs" role="tablist" style="--x:${tab === 'about' ? 1 : 0}">${tabs.map(([k, l, n]) => `<button type="button" role="tab" class="dh-tab" aria-selected="${tab === k}" data-act="pv-tab" data-id="${k}">${l}${n != null ? `<span class="dh-tab__n">${n}</span>` : ''}</button>`).join('')}<span class="dh-tabs__bar" aria-hidden="true"></span></div>`;
 function profileScreen(id) {
   const b = B[id] || B.sundar; const conn = S.conn.has(id); const svc = b.kind === 'service'; const locked = b.priv && !conn; const noCat = (b.noCat || !b.cat) && !svc && !conn;
   const tab = S.pvTabFor === id ? S.pvTab : 'work';
   const services = [['box-minimalistic', 'Part load', 'SAC 9965 · Goods transport by road'], ['delivery', 'Full truck load', 'SAC 9965 · Goods transport by road'], ['routing-2', 'Daily Mumbai service', 'SAC 9965 · Scheduled route'], ['box', 'Warehousing', 'SAC 9967 · Storage and warehousing']];
   const states = b.states || [];
   const yrs = (b.exp || '').split(' ')[0];
-  const section = (title, body, end = '') => `<section class="dh-pv__sec"><div class="sub-key__head"><h2 class="section__title">${title}</h2>${end}</div>${body}</section>`;
+  const section = pvSec;
   const card = (body) => `<div class="ccard dh-pv__card">${body}</div>`;
   const tagRow = (label, tags) => `<div class="dh-pv__tagrow"><span>${label}</span><div class="dh-tags">${tags.map(tag).join('')}</div></div>`;
   const kv = (k, v) => `<div class="kv"><span>${k}</span><b>${esc(v)}</b></div>`;
@@ -349,10 +357,7 @@ function profileScreen(id) {
   const tel = (b.phone || '').replace(/\s/g, '');
   const fact = (k, v) => `<div class="dh-pv__fact"><span>${k}</span><b>${esc(v)}</b></div>`;
   const identity = `<section class="ccard dh-pv__id">
-      <div class="dh-pv__head"><div class="dh-pv__sky" aria-hidden="true"><i class="cloud dh-pv__cloud dh-pv__cloud--a" style="${drift(106, 0.3)}"></i><i class="cloud dh-pv__cloud dh-pv__cloud--b" style="${drift(85, 0.6)}"></i></div>
-        ${avatarRank(b, 64).replace('dh-ar ', 'dh-ar dh-ar--plain ')}
-        <div class="dh-pv__name"><h2>${esc(b.name)}</h2><p>${esc(b.loc)}</p>
-          ${bmr(b.tier)}</div></div>
+      ${idHead(b)}
       <div class="dh-pv__facts">${fact('In business', b.exp || 'Not shared')}${fact('Enterprise type', b.ent)}${fact('Sector', b.sector)}${fact('Constitution', b.cons || 'Not shared')}</div>
       ${conn ? `<div class="dh-pv__conn"><span class="tag tag--success">${icon('check-circle', 14)}Connected</span>${tel ? `<a class="btn btn--outline btn--sm" href="tel:${tel}">${icon('phone', 16)}<span>Call</span></a>` : ''}${b.email ? `<a class="btn btn--outline btn--sm" href="mailto:${b.email}">${icon('letter', 16)}<span>Email</span></a>` : ''}</div>`
         : `<div class="dh-mutual"><span class="dh-stack">${m.ids.map((k) => `<img src="${P(B[k].logo)}" alt="">`).join('')}</span><span>Mutual: ${esc(B[m.ids[0]].name)} +${m.n - 1}</span></div>`}
@@ -360,7 +365,7 @@ function profileScreen(id) {
 
   // Layer 2 · what they offer, and about them
   const tabs = [['work', svc ? 'Services' : 'Catalogue', svc ? services.length : locked || noCat ? null : (b.items || b.cat.length)], ['about', 'About', null]];
-  const tabBar = `<div class="dh-tabs dh-pv__tabs" role="tablist" style="--x:${tab === 'about' ? 1 : 0}">${tabs.map(([k, l, n]) => `<button type="button" role="tab" class="dh-tab" aria-selected="${tab === k}" data-act="pv-tab" data-id="${k}">${l}${n != null ? `<span class="dh-tab__n">${n}</span>` : ''}</button>`).join('')}<span class="dh-tabs__bar" aria-hidden="true"></span></div>`;
+  const tabBar = pvTabs(tab, tabs);
 
   const work = svc
     ? `${card(`<div class="dh-pv__rows">${services.map(([ic, t, sub]) => pfRow(ic, t, sub)).join('')}</div>`)}
@@ -463,42 +468,38 @@ SCREENS.chat = () => {
 
 // 10/11 · My business (474:15824 list, 474:16066 grid), 12 · Edit profile (474:16284), 13 · Privacy (474:16369)
 SCREENS.mybiz = () => {
+  // Same layering as a business's profile (Shreya, 17 Dec): plain white page, the identity card with the sky head and
+  // rank badge, the four trust markers in the first view; then your activity; then Catalogue and About, as buyers see them
   const stats = [['eye', 'Profile views', 214, '+38', 'up'], ['notebook', 'Catalogue views', 96, '+12', 'up'], ['card-search', 'Search appearances', 1340, '−60', 'down'], ['users-group-two-rounded', 'Connections', 48, '+1', 'up']];
   const grid = S.mbView === 'grid';
+  const tab = S.pvTabFor === 'me' ? S.pvTab : 'work';
+  const fact = (k, v) => `<div class="dh-pv__fact"><span>${k}</span><b>${esc(v)}</b></div>`;
+  const card = (body) => `<div class="ccard dh-pv__card">${body}</div>`;
+  const tagRow = (label, tags) => `<div class="dh-pv__tagrow"><span>${label}</span><div class="dh-tags">${tags.map(tag).join('')}</div></div>`;
+  const identity = `<section class="ccard dh-pv__id">
+      ${idHead(ME)}
+      <div class="dh-pv__facts">${fact('In business', '9 years')}${fact('Enterprise type', 'Small')}${fact('Sector', 'Textiles')}${fact('Constitution', 'Private Limited')}</div>
+      <div class="dh-pv__conn dh-pv__own">${btn('Edit profile', 'to-edit', { size: 'sm', variant: 'outline', iconLeft: 'pen' })}${btn('Privacy & visibility', 'to-privacy', { size: 'sm', variant: 'outline', iconLeft: 'shield-keyhole-minimalistic' })}</div>
+    </section>`;
+  const activity = pvSec('Profile activity', `<div class="dh-stats dh-pv__stats4">${stats.map(([ic, l, n, d, dir]) => `<div class="dh-stat"><span class="dh-stat__l">${icon(ic, 16)}<span>${l}</span></span><span class="dh-stat__v"><b data-count="${n}">${digits(n)}</b><span class="dh-delta dh-delta--${dir}">${d}</span></span></div>`).join('')}</div>`,
+    btn('Last 30 days', 'noop', { size: 'sm', variant: 'secondary', iconRight: 'alt-arrow-down' }));
   const catList = `<div class="dh-list dh-mbcat ${grid ? 'is-grid' : ''}">${grid
-    ? SILK.map(([n, m, im], i) => `<article class="dh-prod" style="--i:${i}"><div class="dh-prod__img"><img src="${P(im)}" alt=""></div><div class="dh-prod__t"><span class="dh-prod__tt"><b>${n}</b>${m.split(' · ').map((x) => `<span>${x}</span>`).join('')}</span></div><div class="dh-prod__foot">${ui.toggle({ checked: !S.mbHidden.has(i), attrs: { 'data-act': 'mb-toggle', 'data-i': i, 'aria-label': `Show ${n} on your listing` } })}${ibtn('menu-dots-bold', `More for ${n}`, 'noop', { size: 36, v: 'ghost', cls: 'dh-prod__more', icon: 16 })}</div></article>`).join('')
-    : MYCAT.map(([n, s, im], i) => `${i ? '<hr class="dh-div">' : ''}<div class="dh-mbrow ${im == null ? 'is-nophoto' : ''}" style="--i:${i}"><span class="dh-mbrow__img">${im == null ? icon('gallery-remove', 20) : `<img src="${P(im)}" alt="">`}</span><span class="dh-mbrow__t"><b>${n}</b><span>${im == null ? icon('danger-triangle', 14) : ''}${s}</span></span>${ui.toggle({ checked: !S.mbHidden.has(i), attrs: { 'data-act': 'mb-toggle', 'data-i': i, 'aria-label': `Show ${n} on your listing` } })}${ibtn('menu-dots-bold', 'More', 'noop', { size: 36, v: 'ghost' })}</div>`).join('')}</div>`;
-  return `<section class="screen dh-mybiz ${grid ? 'is-grid' : ''}">
-    ${sky('mybiz')}${status()}
-    ${appBar('My business profile', `<div class="dh-appbar__acts">${ibtn('chat-round-dots', 'Messages', 'to-messages')}${ibtn('menu-dots-bold', 'More', 'mb-more')}</div>`)}
-    <div class="body on-sky">
-      <div class="dh-mbcontent">
-        <div class="dh-mbhead">
-          ${avatarRank(ME, 64).replace('dh-ar ', 'dh-ar dh-ar--ring ')}
-          <div class="dh-pname"><div class="dh-pname__row"><h2>${ME.name}</h2>${bmr()}</div><p>${ME.loc}</p></div>
-          <div class="dh-pfacts"><div class="dh-pfacts__row">${fact('Experience', '9 years')}${fact('Enterprise type', 'Small')}</div>${grid ? '<hr class="dh-div dh-div--faint">' : ''}<div class="dh-pfacts__row">${fact('Sector', 'Textiles')}${fact('Constitution', 'Private Limited')}</div></div>
-          <div class="dh-acts8">${btn('Edit profile', 'to-edit', { size: 'sm' })}${btn('Privacy & visibility', 'to-privacy', { size: 'sm', variant: 'outline' })}</div>
-        </div>
-        ${grid ? '<hr class="dh-div">' : ''}
-        <section class="dh-mbsec">
-          <div class="dh-mbsec__head"><h4>Profile activity</h4>${btn('Last 30 days', 'noop', { size: 'sm', variant: 'secondary', iconRight: 'alt-arrow-down' })}</div>
-          <div class="dh-stats">${stats.map(([ic, l, n, d, dir]) => `<div class="dh-stat"><span class="dh-stat__l">${icon(ic, 16)}<span>${l}</span></span><span class="dh-stat__v"><b data-count="${n}">${digits(n)}</b><span class="dh-delta dh-delta--${dir}">${d}</span></span></div>`).join('')}</div>
-        </section>
-        ${grid ? '<hr class="dh-div">' : ''}
-        <section class="dh-mbsec dh-mbsec--12">
-          <div class="dh-mbsec__head"><h3 class="dh-h16">Catalogue</h3>${count(grid ? 4 : 6)}<span class="grow"></span>${grid ? btn('Add product', 'noop', { size: 'sm', variant: 'ghost', iconLeft: 'add' }) : ibtn('add', 'Add product', 'noop', { v: 'tonal' })}</div>
-          <div class="dh-tools">${searchField({ h: 40, ph: 'Search products', cls: 'grow' })}${ibtn('filter', 'Filter', 'noop')}
-            <div class="dh-seg" role="group" aria-label="View"><span class="dh-seg__blob" style="--x:${grid ? 1 : 0}"></span><button type="button" data-act="mb-view" data-id="list" aria-pressed="${!grid}" aria-label="List">${icon('hamburger-menu', 18)}</button><button type="button" data-act="mb-view" data-id="grid" aria-pressed="${grid}" aria-label="Grid">${icon('widget', 18)}</button></div></div>
-          ${catList}
-        </section>
-        <hr class="dh-div">
-        <section class="dh-mbsec dh-mbsec--12">
-          <div class="dh-mbsec__head"><h3 class="dh-h16 grow">Certificates and licenses</h3>${btn('Add', 'noop', { size: 'sm', variant: 'ghost', iconLeft: 'add' })}</div>
-          <div class="dh-certs">${[['ISO 9001:2015', 'No. 990511 · Valid till Mar 2027'], ['Udyam registration', 'UDYAM-GJ-22-0047821']].map(([t, s]) => `<div class="dh-cert"><span class="dh-cert__i">${icon('diploma-verified', 24)}</span><span class="dh-cert__t"><b>${t}</b><span>${s}</span></span>${ibtn('menu-dots-bold', 'More', 'noop', { size: 36, v: 'ghost' })}</div>`).join('')}</div>
-        </section>
-      </div>
-      <div class="spacer-nav"></div>
-    </div>
+    ? MYCAT.map(([n, , im], i) => `<article class="dh-prod ${im == null ? 'is-nophoto' : ''}" style="--i:${i}"><div class="dh-prod__img">${im == null ? `<span class="dh-prod__none">${icon('gallery-remove', 24)}<span>No photo</span></span>` : `<img src="${P(im)}" alt="">`}</div><div class="dh-prod__t"><span class="dh-prod__tt"><b>${n}</b><span>HSN ${MYMETA[i][0]}</span><span>Minimum order ${MYMETA[i][1]}</span></span></div><div class="dh-prod__foot">${ui.toggle({ checked: !S.mbHidden.has(i), attrs: { 'data-act': 'mb-toggle', 'data-i': i, 'aria-label': `Show ${n} on your listing` } })}${ibtn('menu-dots-bold', `More for ${n}`, 'noop', { size: 36, v: 'ghost', cls: 'dh-prod__more', icon: 16 })}</div></article>`).join('')
+    : MYCAT.map(([n, sub, im], i) => `${i ? '<hr class="dh-div">' : ''}<div class="dh-mbrow ${im == null ? 'is-nophoto' : ''}" style="--i:${i}"><span class="dh-mbrow__img">${im == null ? icon('gallery-remove', 20) : `<img src="${P(im)}" alt="">`}</span><span class="dh-mbrow__t"><b>${n}</b><span>${im == null ? icon('danger-triangle', 14) : ''}${sub}</span></span>${ui.toggle({ checked: !S.mbHidden.has(i), attrs: { 'data-act': 'mb-toggle', 'data-i': i, 'aria-label': `Show ${n} on your listing` } })}${ibtn('menu-dots-bold', 'More', 'noop', { size: 36, v: 'ghost' })}</div>`).join('')}</div>`;
+  const work = `<div class="dh-tools">${searchField({ h: 40, ph: 'Search products', cls: 'grow' })}${ibtn('filter', 'Filter', 'noop')}
+      <div class="dh-seg" role="group" aria-label="View"><span class="dh-seg__blob" style="--x:${grid ? 1 : 0}"></span><button type="button" data-act="mb-view" data-id="list" aria-pressed="${!grid}" aria-label="List">${icon('hamburger-menu', 18)}</button><button type="button" data-act="mb-view" data-id="grid" aria-pressed="${grid}" aria-label="Grid">${icon('widget', 18)}</button></div></div>
+    ${catList}
+    ${btn('Add product', 'noop', { variant: 'outline', iconLeft: 'add', block: true })}`;
+  const certs = `<div class="dh-pv__rows">${[['ISO 9001:2015', 'No. 990511 · Valid till Mar 2027'], ['Udyam registration', 'UDYAM-GJ-22-0047821']].map(([t, sub]) => pfRow('diploma-verified', t, sub, ibtn('menu-dots-bold', `More for ${t}`, 'noop', { size: 36, v: 'ghost' }))).join('')}</div>`;
+  const about = `<p class="dh-pv__about">We make cotton poplin and shirting at our unit in Surat, Gujarat. We sell to textile wholesalers and uniform makers across Gujarat and Maharashtra.</p>
+    ${pvSec('Trade', card(`<div class="dh-pv__kv">${tagRow('Sells in', ['Gujarat', 'Maharashtra', 'Rajasthan'])}${tagRow('Also buys', ['Cotton yarn', 'Dyes and chemicals', 'Packaging'])}</div>`))}
+    ${pvSec('Certificates and licences', card(certs), btn('Add', 'noop', { size: 'sm', variant: 'ghost', iconLeft: 'add' }))}
+    ${pvSec('Contact', card(`<div class="dh-pv__rows">${pfRow('user', 'Ankit Shah', 'Owner')}${pfRow('phone', '+91 98765 43210', 'Shown to your connections')}${pfRow('letter', 'ankit@ratanfabrics.in', 'Shown to your connections')}</div>`))}`;
+  return `<section class="screen dh-pv dh-mybiz ${grid ? 'is-grid' : ''}">
+    ${status()}
+    <header class="hdr hdr--plain hdr--compact dh-pv__hdr"><button type="button" class="hdr__back" data-act="back" aria-label="Back">${icon('arrow-left', 24)}</button><div class="grow" style="min-width:0"><h1 class="hdr__title">My business profile</h1></div>
+      <button type="button" class="hbtn" data-act="to-messages" aria-label="Messages">${icon('chat-round-dots', 20)}</button><button type="button" class="hbtn" data-act="mb-more" aria-label="More">${icon('menu-dots-bold', 20)}</button></header>
+    <div class="body dh-pv__body">${identity}${activity}${pvTabs(tab, [['work', 'Catalogue', MYCAT.length], ['about', 'About', null]])}<div class="dh-pv__panel" role="tabpanel">${tab === 'about' ? about : work}</div><div class="spacer-nav"></div></div>
     ${mitra()}${nav()}
   </section>`;
 };
@@ -898,7 +899,7 @@ const ACT = {
   'open-biz': (el) => { const id = el.dataset.id; if (!B[id]) return; S.profile = id; go('profile'); },
   'open-sundar': () => { S.profile = 'sundar'; if (S.route !== 'profile') go('profile'); },
   connect: (el, e) => { e.stopPropagation(); connect(el.dataset.id, el); },
-  'pv-tab': (el) => { S.pvTab = el.dataset.id; S.pvTabFor = S.profile; render(false); },
+  'pv-tab': (el) => { S.pvTab = el.dataset.id; S.pvTabFor = S.route === 'mybiz' ? 'me' : S.profile; render(false); },
   save: (el, e) => { e.stopPropagation(); const id = el.dataset.id; const on = !S.saved.has(id); on ? S.saved.add(id) : S.saved.delete(id); render(false);
     app.querySelectorAll(`[data-act="save"][data-id="${id}"]`).forEach((x) => x.classList.add('is-pop')); toastFor(on ? `Saved ${B[id].name}` : 'Removed from saved', on ? ['View', 'to-saved'] : null); },
   'to-saved': () => { S.net = 'saved'; go('network'); },
@@ -1039,7 +1040,7 @@ const PRESETS = {
   'quote-ready': () => ({ route: 'chat', sheet: 'quote', quote: { product: 0, qty: '1000', rate: '40', gst: '5%', pick: false } }),
   'quote-sent': () => ({ route: 'chat', sent: true }),
   network: () => ({ route: 'network' }), requests: () => ({ route: 'requests' }), messages: () => ({ route: 'messages' }), chat: () => ({ route: 'chat' }), 'chat-more': () => ({ route: 'chat', sheet: 'chatMore' }), contact: () => ({ route: 'chat', sheet: 'contact' }),
-  mybiz: () => ({ route: 'mybiz' }), 'mybiz-grid': () => ({ route: 'mybiz', mbView: 'grid' }), 'mybiz-more': () => ({ route: 'mybiz', sheet: 'mbMore' }), edit: () => ({ route: 'edit' }), privacy: () => ({ route: 'privacy' }),
+  mybiz: () => ({ route: 'mybiz' }), 'mybiz-grid': () => ({ route: 'mybiz', mbView: 'grid' }), 'mybiz-about': () => ({ route: 'mybiz', pvTab: 'about', pvTabFor: 'me' }), 'mybiz-more': () => ({ route: 'mybiz', sheet: 'mbMore' }), edit: () => ({ route: 'edit' }), privacy: () => ({ route: 'privacy' }),
 };
 function fromHash() {
   const id = location.hash.slice(1) || 'home'; const p = PRESETS[id]; if (!p) return;
@@ -1061,7 +1062,7 @@ function currentJump() {
   if (r === 'ob-buy') return S.ob.buyQ ? 'ob-buy-search' : 'ob-buy';
   if (r === 'profile') { if (B[S.profile]?.kind === 'service') return sh === 'more' ? 'service-more' : 'service'; if (sh === 'enquiry') { const ep = S.enq.product != null ? catOf(B[S.profile] || B.sundar)[S.enq.product] : null; return S.enq.pick ? 'enquiry-pick' : ep && +S.enq.qty >= ep.moq ? 'enquiry-ready' : 'enquiry'; } if (sh === 'product') return 'product-sheet'; if (S.conn.has(S.profile)) return 'connected'; return S.profile === 'ambica' ? 'profile-private' : S.profile === 'navrang' ? 'profile-nocat' : S.pvTabFor === 'sundar' && S.pvTab === 'about' ? 'profile-about' : 'profile'; }
   if (r === 'chat') { if (sh === 'contact') return 'contact'; if (sh === 'chatMore') return 'chat-more'; if (sh === 'quote') { const p = S.quote.product; const q = +S.quote.qty; return S.quote.pick ? 'quote-pick' : p != null && q && q < MINE[p].moq ? 'quote-error' : p != null && q >= MINE[p].moq && +S.quote.rate ? 'quote-ready' : 'quote'; } return (S.msgs.aarav || []).some((m) => m.q) ? 'quote-sent' : 'chat'; }
-  if (r === 'mybiz') return sh === 'mbMore' ? 'mybiz-more' : S.mbView === 'grid' ? 'mybiz-grid' : 'mybiz';
+  if (r === 'mybiz') return sh === 'mbMore' ? 'mybiz-more' : S.pvTabFor === 'me' && S.pvTab === 'about' ? 'mybiz-about' : S.mbView === 'grid' ? 'mybiz-grid' : 'mybiz';
   return r;
 }
 function markJump(cur) { document.querySelectorAll('[data-jump]').forEach((a) => { if (a.dataset.jump === cur) a.setAttribute('aria-current', 'step'); else a.removeAttribute('aria-current'); }); document.querySelector('.pres')?.sync?.(); }

@@ -126,7 +126,6 @@
 .dh-ar__logo b { width: 100%; height: 100%; border-radius: var(--radius-full); display: grid; place-items: center; background: var(--colorScheme-primaryContainer); font: var(--textTheme-bodyMedium); color: var(--colorScheme-onPrimaryContainer); }
 .dh-ar__rank { position: absolute; width: 18px; height: 19px; left: 30px; top: 35px; }
 .dh-ar--64 .dh-ar__rank { width: 27px; height: 28px; left: 42px; top: 45px; }
-.dh-mybiz .dh-ar--64 .dh-ar__rank { width: 24px; height: 25px; left: 40px; top: 47px; }
 .dh-av { position: relative; flex: none; width: 40px; height: 40px; border-radius: var(--radius-full); background: var(--colorScheme-surfaceContainer); display: grid; place-items: center; }
 .dh-av img { position: absolute; inset: 0; width: 100%; height: 100%; border-radius: var(--radius-full); object-fit: cover; }
 .dh-av b { width: 100%; height: 100%; border-radius: var(--radius-full); display: grid; place-items: center; background: var(--colorScheme-primaryContainer); font: var(--textTheme-labelMedium); font-weight: 500; color: var(--colorScheme-onPrimaryContainer); }
@@ -389,15 +388,8 @@ button.dh-field { cursor: text; }
 .dh-qcard__foot { display: flex; align-items: center; justify-content: space-between; gap: var(--spacing-s8); }
 
 /* ---------- 10/11 · My business ---------- */
-.dh-mbcontent { display: flex; flex-direction: column; gap: var(--spacing-s24); padding: var(--spacing-s20) var(--spacing-s20) var(--spacing-s32); }
-.dh-mbhead { display: flex; flex-direction: column; align-items: flex-start; gap: var(--spacing-s20); padding-bottom: var(--spacing-s20); }
-.dh-mbhead .dh-pfacts__row { gap: var(--spacing-s12); }
 .dh-acts8 { display: flex; gap: var(--spacing-s8); }
 .dh-acts8--fill > .btn { flex: 1 1 0; }
-.dh-mbsec { display: flex; flex-direction: column; gap: var(--spacing-s16); }
-.dh-mbsec--12 { gap: var(--spacing-s12); }
-.dh-mbsec__head { display: flex; align-items: center; gap: var(--spacing-s8); }
-.dh-mbsec__head h4 { flex: 1 1 auto; font: var(--textTheme-bodyMedium); color: var(--colorScheme-onSurface); }
 .dh-stats { display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 1fr); gap: var(--spacing-s20); padding: var(--spacing-s24) var(--spacing-s16); border-radius: var(--radius-lg); box-shadow: var(--stroke-card); }
 .dh-stat { display: flex; flex-direction: column; gap: var(--spacing-s6); }
 .dh-stat__l { display: flex; flex-direction: column; gap: var(--spacing-s6); color: var(--colorScheme-onSurfaceVariant); }
@@ -731,17 +723,13 @@ button.dh-field { cursor: text; }
 .dh-field > .icon:last-child:not(:first-child), .dh-selected > .icon { color: var(--colorScheme-onSurface); }
 .dh-av img.dh-av__rank { position: absolute; inset: auto; left: 26px; top: 26px; width: 18px; height: 19px; border-radius: 0; }
 .dh-req__acts { justify-content: flex-end; }
-.dh-subbody > *, .dh-form > *, .dh-convo > *, .dh-mbcontent > *, .dh-obbody > *, .dh-stack12 > * { flex-shrink: 0; }
+.dh-subbody > *, .dh-form > *, .dh-convo > *, .dh-obbody > *, .dh-stack12 > * { flex-shrink: 0; }
 .dh-mbrow.is-nophoto .dh-mbrow__img { background: var(--colorScheme-errorContainer); color: var(--colorScheme-error); }
 .dh-mbrow.is-nophoto .dh-mbrow__t span { display: inline-flex; align-items: center; gap: var(--spacing-s4); color: var(--colorScheme-error); }
 #app .dh-mbrow .switch input:checked + .switch__track { background: var(--appColors-info); }
 .dh-me { box-shadow: 0 0 0 2px var(--colorScheme-inverseSurface); }
 .dh-stats { row-gap: var(--spacing-s32); }
 .dh-div--faint { background: var(--appColors-outlineSubtle); }
-.dh-mybiz.is-grid .dh-pname__row h2 { flex: none; }
-.dh-mybiz.is-grid .dh-pfacts { gap: var(--spacing-s12); }
-.dh-mybiz.is-grid .dh-stats { padding: var(--spacing-s16); column-gap: var(--spacing-s12); row-gap: var(--spacing-s20); }
-.dh-mybiz.is-grid .dh-stat__l { flex-direction: row; align-items: center; }
 .dh-area--edit { box-shadow: inset 0 0 0 2px var(--colorScheme-primary); min-height: 116px; }
 .dh-form .dh-2col { gap: var(--spacing-s16); }
 .dh-addr { align-items: flex-start; }
@@ -934,7 +922,8 @@ button.dh-prod { width: 100%; text-align: left; }
 .dh-pd__acts { display: flex; align-items: center; gap: var(--spacing-s12); }
 .dh-pd__note { margin-top: calc(var(--spacing-s8) * -1); text-align: center; font: var(--textTheme-bodySmall); font-weight: 400; color: var(--colorScheme-onSurfaceVariant); }
 /* Product dropdown: the field holds its place; the list floats over the fields below */
-.dh-dd { position: relative; }
+.dh-dd { position: relative; width: 100%; }
+.dh-dd > .dh-selected, .dh-dd > .dh-field { width: 100%; }
 .dh-dd.is-open > .dh-selected, .dh-dd.is-open > .dh-field { box-shadow: inset 0 0 0 2px var(--colorScheme-primary); }
 .dh-dd > .dh-selected > .icon:last-child, .dh-dd > .dh-field > .icon:last-child { transition: transform var(--motion-fast) var(--motion-ease); }
 .dh-dd.is-open > .dh-selected > .icon:last-child, .dh-dd.is-open > .dh-field > .icon:last-child { transform: rotate(180deg); }
@@ -944,3 +933,10 @@ button.dh-prod { width: 100%; text-align: left; }
 .dh-dd__menu .dh-popt { animation: none; min-height: 48px; }
 .dh-dd__menu .dh-popt > .icon { flex: none; color: var(--colorScheme-primary); }
 .dh-sheet:has(.dh-dd.is-open) { overflow: visible; }
+/* My business profile = the profile pattern (17 Dec): your activity sits in a card like the rest; Edit and Privacy share the card's foot */
+.dh-pv__own .btn { flex: 1 1 0; min-width: 0; }
+.dh-pv__own { gap: var(--spacing-s8); }
+.dh-pv .dh-pv__stats4 { padding: var(--spacing-s20); column-gap: var(--spacing-s16); row-gap: var(--spacing-s24); border-radius: var(--radius-card); box-shadow: var(--stroke-card), var(--elevation-level1); }
+.dh-mybiz .dh-pv__panel { gap: var(--spacing-s12); }
+.dh-mybiz .dh-pv__panel > .btn { margin-top: var(--spacing-s4); }
+.dh-prod__none { position: absolute; inset: 0; display: flex; flex-direction: column; align-items: center; justify-content: center; gap: var(--spacing-s4); background: var(--colorScheme-errorContainer); color: var(--colorScheme-error); font: var(--textTheme-labelSmall); font-weight: 500; }
