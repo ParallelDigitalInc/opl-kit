@@ -182,8 +182,8 @@ function page() {
       <div class="dsk-page dbd-page">
         <div class="dsk-head dbd-head"><p class="dbd-head__date">Saturday, 12 December</p><h1 class="dsk-head__title">Welcome, ${ctx.BIZ}</h1></div>
         <div class="dsk-row">${hero()}${bmrCard()}</div>
-        ${todos()}
         ${money()}
+        ${todos()}
         ${network()}
       </div>
     </div>
