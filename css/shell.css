@@ -25,8 +25,8 @@ html[data-hubswitch] .screen.is-entering, html[data-hubswitch] .screen.is-enteri
 /* ---------- Hub menu: the panel's title opens it ---------- */
 .pres__head { position: relative; }
 .pres__top .pres__title { min-width: 0; }
-.shell-hub > span { white-space: nowrap; }
-.shell-hub { display: inline-flex; align-items: center; gap: var(--spacing-s6); margin: calc(-1 * var(--spacing-s4)) calc(-1 * var(--spacing-s8)); padding: var(--spacing-s4) var(--spacing-s8); border-radius: var(--radius-md); font: inherit; font-weight: inherit; color: inherit; text-align: left; transition: background-color var(--motion-fast) var(--motion-ease); }
+.shell-hub > span { white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+.shell-hub { display: inline-flex; align-items: center; gap: var(--spacing-s6); margin: calc(-1 * var(--spacing-s4)) 0 calc(-1 * var(--spacing-s4)) calc(-1 * var(--spacing-s8)); /* bleeds left only, so the chevron never runs into the tools (Shreya, 16 Dec: "Getting cramped") */ padding: var(--spacing-s4) var(--spacing-s4) var(--spacing-s4) var(--spacing-s8); border-radius: var(--radius-md); font: inherit; font-weight: inherit; color: inherit; text-align: left; transition: background-color var(--motion-fast) var(--motion-ease); }
 .shell-hub:hover, .shell-hub[aria-expanded="true"] { background: var(--colorScheme-surfaceContainerLow); }
 .shell-hub:focus-visible { outline: none; box-shadow: var(--focusRing); }
 .shell-hub > .icon { flex: none; color: var(--colorScheme-onSurfaceVariant); transition: transform var(--motion-base) var(--motion-ease); }

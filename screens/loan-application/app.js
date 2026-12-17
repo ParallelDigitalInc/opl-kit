@@ -2094,8 +2094,13 @@ const mlBreakdown = () => { const L2 = (n) => `₹${+(n / 1e5).toFixed(2)} L`; /
   </section>`; };
 // The ring for the preview (Shreya, 16 Dec: "Uhh, round chart? And a proper CTA?"): one segment a loan with a small gap,
 // the loan count inside. Static: the whole card is the way in, so the ring takes no taps of its own.
-const mlRing = () => { const tot = PORT.owed; const gap = 1.6; let run = 0;
-  const segs = PORT.LOANS.map((l) => { const len = (l.owed / tot) * 100; const seg = `<circle class="dp-sw--${l.id}" cx="50" cy="50" r="40" pathLength="100" stroke-dasharray="${Math.max(len - gap, 0.6).toFixed(2)} ${(100 - Math.max(len - gap, 0.6)).toFixed(2)}" stroke-dashoffset="${(-run).toFixed(2)}"/>`; run += len; return seg; }).join('');
+// A loan under ~2% of the total (the credit card) was smaller than the gap and drew as a hairline (Shreya, 16 Dec: "something
+// glitched here"). Every loan now gets at least MIN of the ring; the larger loans give up that room in proportion.
+const mlRing = () => { const tot = PORT.owed; const gap = 1.6; const MIN = 4.5; let run = 0;
+  const raw = PORT.LOANS.map((l) => (l.owed / tot) * 100); const small = raw.map((v) => v < MIN);
+  const bigSum = raw.reduce((a, v, i) => a + (small[i] ? 0 : v), 0); const room = 100 - MIN * small.filter(Boolean).length;
+  const lens = raw.map((v, i) => (small[i] ? MIN : (v / bigSum) * room));
+  const segs = PORT.LOANS.map((l, i) => { const d = lens[i] - gap; const seg = `<circle class="dp-sw--${l.id}" cx="50" cy="50" r="40" pathLength="100" stroke-dasharray="${d.toFixed(2)} ${(100 - d).toFixed(2)}" stroke-dashoffset="${(-run).toFixed(2)}"/>`; run += lens[i]; return seg; }).join('');
   return `<span class="ml-ring" aria-hidden="true"><svg viewBox="0 0 100 100"><g transform="rotate(-90 50 50)">${segs}</g></svg><span class="ml-ring__c"><b>${PORT.LOANS.length}</b><small>loans</small></span></span>`; };
 const mlEntry = (wide = false) => { const n = PORT.next(); const today = n && PORT.untilDue(n) === 0; const u = untracked().length;
   // a preview of My loans: the total, the split by loan as a ring, each loan's amount, the one thing that needs her now, and a button in

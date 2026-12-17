@@ -11,11 +11,11 @@ body { background: var(--colorScheme-surfaceContainer); }
    the contents are organized"). A quiet card: title with reset and hide, the Mobile | Desktop switch under it, then the
    steps as sections that open one at a time (label, step count, chevron); Home is a plain row. Current step on
    primaryContainer. */
-.pres { width: 264px; flex: none; align-self: stretch; display: flex; flex-direction: column; max-height: calc(100dvh - 48px); overflow: hidden; border-radius: var(--radius-card); background: var(--colorScheme-surface); box-shadow: var(--stroke-card), var(--elevation-level1); }
+.pres { width: 280px; flex: none; align-self: stretch; display: flex; flex-direction: column; max-height: calc(100dvh - 48px); overflow: hidden; border-radius: var(--radius-card); background: var(--colorScheme-surface); box-shadow: var(--stroke-card), var(--elevation-level1); }
 .pres__head { display: flex; flex-direction: column; gap: var(--spacing-s12); padding: var(--spacing-s16) var(--spacing-s12) var(--spacing-s16) var(--spacing-s20); }
 .pres__top { display: flex; align-items: center; justify-content: space-between; gap: var(--spacing-s8); }
 .pres__title { font: var(--textTheme-headlineSmall); font-weight: 300; color: var(--colorScheme-onSurface); }
-.pres__tools { display: flex; align-items: center; gap: var(--spacing-s2); }
+.pres__tools { display: flex; align-items: center; gap: 0; }
 .pres__tools .iconbtn { color: var(--colorScheme-onSurfaceVariant); }
 /* Mobile | Desktop: a segmented switch across the head */
 .pres__view { margin-right: var(--spacing-s8); }
