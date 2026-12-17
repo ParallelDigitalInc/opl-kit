@@ -1114,3 +1114,8 @@ button.dh-prod { width: 100%; text-align: left; }
 #app .dh-ob .dh-obsec .dh-area.is-ai { background: var(--colorScheme-primaryContainer); box-shadow: none; }
 .dh-ob .dh-obsec .dh-area__foot .dh-ib { background: var(--colorScheme-surface); }
 .dh-ob .dh-obsec .dh-cert { padding: 0; border-radius: 0; background: none; box-shadow: none; }
+/* Go live steps, sky used mindfully (18 Dec, "distracting"): as desktop keeps the sky to the step rail and leaves the
+   form white, the steps keep a faint, still wash behind the header and title only; it fades out before the first card.
+   The intro sheet and the "You're live" moment keep the full sky. */
+.dh-ob .dh-obsky { height: 172px; background: linear-gradient(180deg, color-mix(in srgb, var(--appColors-info) 14%, var(--colorScheme-surface)) 0%, var(--colorScheme-surface) 100%); opacity: var(--fade, 1); }
+.dh-ob .dh-obsky__cloud { animation: none; opacity: .22; }
