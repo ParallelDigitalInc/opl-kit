@@ -448,7 +448,7 @@ const lag = (el) => Number(el.style.getPropertyValue('--lag') || 0) * 1300;
 
 // ---------- Hero ground: the near landscape redrawn from the horizon video, in front of the screen ----------
 // One video, so the two layers never drift apart. The canvas is the video's own box; it draws each frame over the hero's
-// ground colour at the video's 42% opacity, and CSS masks it to the hills and below. Draws only while the hero shows.
+// ground colour at the video's 24% opacity, desaturated like it, and CSS masks it to the hills and below. Draws only while the hero shows.
 {
   const cv = $('[data-front]');
   const vid = $('video.hs-horizon');
@@ -468,7 +468,8 @@ const lag = (el) => Number(el.style.getPropertyValue('--lag') || 0) * 1300;
       if (!src || !cv.width) return;
       const W = cv.width, H = cv.height;
       ctx.globalAlpha = 1; ctx.fillStyle = GROUND; ctx.fillRect(0, 0, W, H);
-      ctx.globalAlpha = 0.42;
+      ctx.globalAlpha = 0.24;
+      ctx.filter = 'saturate(0.55)';
       ctx.drawImage(src, 0, 0, W, H);
     };
     let on = true, loop = 0;

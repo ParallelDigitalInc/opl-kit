@@ -55,7 +55,6 @@
      the horizon is her looping video. The phone and the cards are display mocks: aria-hidden and inert. -->
 <section class="lp-hero" id="top" data-enter>
   <div class="hs" aria-hidden="true">
-    <video class="hs-horizon" src="img/hero-loop.mp4" poster="img/hero-loop.jpg" muted loop playsinline preload="auto" aria-hidden="true"></video><!-- Higgsfield clip, looped and compressed by Shreya in Adobe Express (16 Dec); poster is its first frame -->
     <img class="hs-cloud hs-cloud--1" data-depth="0.18" data-cloud="puff-wide" data-seed="2" src="data:image/gif;base64,R0lGODlhAQABAAAAACH5BAEKAAEALAAAAAABAAEAAAICTAEAOw==" alt="">
     <img class="hs-cloud hs-cloud--2" data-depth="0.32" data-cloud="puff" data-seed="5" src="data:image/gif;base64,R0lGODlhAQABAAAAACH5BAEKAAEALAAAAAABAAEAAAICTAEAOw==" alt="">
     <img class="hs-cloud hs-cloud--3" data-depth="0.1" data-cloud="puff" data-seed="8" src="data:image/gif;base64,R0lGODlhAQABAAAAACH5BAEKAAEALAAAAAABAAEAAAICTAEAOw==" alt="">
@@ -78,6 +77,10 @@
   <!-- The screen starts sunk in the landscape, tilted back; scrolling lifts it to face front (Shreya, 18 Dec). One card at a
        time comes out beside it, matching the pill. Removed 18 Dec: the Average Balance and "File GSTR-1" to-do cards. -->
   <div class="hx" aria-hidden="true" inert>
+    <!-- the landscape lives in the screen's frame: its hills line sits just under the screen's header, and the whole
+         landscape falls away as you scroll. The near ground is redrawn from the video, in front of the screen. -->
+    <video class="hs-horizon" src="img/hero-loop.mp4" poster="img/hero-loop.jpg" muted loop playsinline preload="auto" aria-hidden="true"></video><!-- Higgsfield clip, looped and compressed by Shreya in Adobe Express (16 Dec); poster is its first frame -->
+    <canvas class="hs-front" data-front aria-hidden="true"></canvas>
     <div class="hx-stage">
       <div class="hx-lift" data-lift>
       <div class="hx-dash" data-focus="health">
@@ -155,8 +158,6 @@
     </div>
   </div>
 
-  <!-- the landscape's near ground, redrawn from the horizon video every frame so it sits in front of the screen -->
-  <canvas class="hs-front" data-front aria-hidden="true"></canvas>
   <div class="hx-fade" aria-hidden="true"></div>
 
   <div class="hs-bank" aria-hidden="true"><img data-cloud="bank" data-seed="3" src="data:image/gif;base64,R0lGODlhAQABAAAAACH5BAEKAAEALAAAAAABAAEAAAICTAEAOw==" alt=""></div>
