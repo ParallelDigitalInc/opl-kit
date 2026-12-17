@@ -23,12 +23,12 @@ mountPort({
     const n = doc.getElementById('notes'); const h = n?.querySelector('h3'); if (!h) return null;
     return { title: h.textContent, text: n.querySelector('p')?.textContent || '' };
   },
-  // The sidebar: Loans and Govt. subsidies open Finance Hub's desktop view, in this link
+  // The sidebar: Loans and Subsidies open Finance Hub's desktop view, in this link
   links: (t) => {
     const nav = t.closest('.dh-nav'); if (!nav) return false;
     const label = nav.textContent.trim();
     if (label === 'Loans') { openHub('finance', 'home', 'desktop'); return true; }
-    if (label === 'Govt. subsidies') { openHub('finance', 'subsidies', 'desktop'); return true; }
+    if (label === 'Subsidies' || label === 'Govt. subsidies') { openHub('finance', 'subsidies', 'desktop'); return true; }
     return false;
   },
 });

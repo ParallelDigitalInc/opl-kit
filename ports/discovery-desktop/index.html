@@ -2531,7 +2531,7 @@ function radios(key,lead,opts=[['public','Public'],['conn','Connections Only'],[
 /* ---------- hub ---------- */
 function sidebar(){
  const g=[['Know your business',[['home','Dashboard'],['bmr','BMR insights'],['gst','GST'],['tax','Taxes'],['bank','Bank']]],
-  ['Get financing',[['loan','Loans'],['subsidy','Govt. subsidies'],['equity','Equity'],['shield','Insurance']]],
+  ['Get financing',[['loan','Loans'],['subsidy','Subsidies'],['equity','Equity'],['shield','Insurance']]],
   ['Grow business',[['store','Discovery Hub'],['news','News']]]];
  return`<aside class="dh-side"><div class="dh-biz"><span class="dh-bav">RF</span><b>Ratan Fabrics Pvt. Ltd.</b><span class="dh-cv">${I('chevD',16)}</span></div>
  ${g.map(([h,it])=>`<div class="dh-grp"><span>${h}</span><div>${it.map(([i,l])=>`<div class="dh-nav ${l==='Discovery Hub'?'dh-on':''}">${I(i,16)}${l}</div>`).join('')}</div></div>`).join('')}

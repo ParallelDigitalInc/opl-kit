@@ -854,15 +854,15 @@ SCREENS.subsidies = () => {
   else if (S.ui === 'empty') main = subEmpty();
   else main = `
       <div class="sub-hero">${loading ? `<div class="stack gap-8" style="align-items:center">${sk('180px', 16)}${sk('220px', 32)}</div>`
-        : `<p class="sub-hero__lbl">Across your ${n} key schemes</p><p class="sub-hero__fig" data-crore="${subTotal()}">Up to ${crore(subTotal())}</p>`}</div>
+        : `<p class="sub-hero__lbl">Assistance up to</p><p class="sub-hero__fig" data-crore="${subTotal()}">${crore(subTotal())}</p>`}</div>
       <div class="sub-bens" aria-label="Benefits by type">${SUB.benefits.map(([ic, l, c], i) => `<button type="button" class="sub-ben" style="--i:${i}" data-act="sub-benefit" data-id="${l}">${icon(ic, 20)}<span>${l}</span><span class="sub-ben__n">${c}</span>${icon('alt-arrow-right', 16)}</button>`).join('')}</div>
       <div class="section sub-key">
-        <div class="sub-key__head"><h2 class="section__title">Key schemes</h2>${ui.button({ label: 'View all', variant: 'link', iconRight: 'alt-arrow-right', className: 'btn--link-dark', attrs: { 'data-act': 'sub-all' } })}</div>
+        <div class="sub-key__head"><h2 class="section__title">Schemes for you</h2>${ui.button({ label: 'View all', variant: 'link', iconRight: 'alt-arrow-right', className: 'btn--link-dark', attrs: { 'data-act': 'sub-all' } })}</div>
         <p class="sub-key__loc">${icon('map-point', 16)}<span>Based on your unit in ${S.singleGst ? `<b class="sub-key__state is-plain">Gujarat</b>` : `<button type="button" class="sub-key__state" data-act="sub-loc" aria-label="${S.subState || 'Gujarat'}. Change your unit's state">${S.subState || 'Gujarat'}</button>`}</span></p>
       </div>
       <div class="picks sub-picks ${S.subFiltered ? 'is-filtered' : ''}">${loading ? subCardSk() + subCardSk() : SUB.schemes.map((x, i) => subCard(x, i)).join('')}</div>
       <div class="section">
-        <div class="sub-refine sub-reveal ${S.subSeen.has('refine') ? 'is-in' : ''}" data-reveal="refine"><div class="sub-refine__text"><h3>${S.refine ? 'Matches refined' : 'Refine your matches'}</h3><p>${S.refine ? 'Your answers narrow these schemes. Change them any time.' : 'Answer a few questions to get more accurate subsidy matches'}</p>${btn(S.refine ? 'Edit answers' : 'Try now', 'sub-refine', { size: 'sm', variant: 'secondary', iconRight: 'alt-arrow-right' })}</div><img class="sub-refine__art" src="img/sub/refine.png" alt=""></div>
+        <div class="sub-refine sub-reveal ${S.subSeen.has('refine') ? 'is-in' : ''}" data-reveal="refine"><div class="sub-refine__text"><h3>${S.refine ? 'Matches refined' : 'Refine your matches'}</h3><p>${S.refine ? 'Your answers narrow these schemes. Change them any time.' : 'Answer a few questions to get more accurate subsidy matches'}</p>${btn(S.refine ? 'Edit answers' : 'Refine now', 'sub-refine', { size: 'sm', variant: S.refine ? 'secondary' : 'primary', iconRight: 'alt-arrow-right' })}</div><img class="sub-refine__art" src="img/sub/refine.png" alt=""></div>
       </div>
       <footer class="sub-foot sub-reveal ${S.subSeen.has('explore') ? 'is-in' : ''}" data-reveal="explore">
         <h3>Planning a new unit in another state, or a new product line?</h3>
@@ -888,7 +888,7 @@ const UNIT_CITY = { Gujarat: 'Surat', Maharashtra: 'Pune', Rajasthan: 'Jaipur' }
 const isMyUnit = (f) => { const d = LIST_DEFAULT(); return ['state', 'sector', 'activity', 'size'].every((k) => f[k] === d[k]); };
 const refineCard = () => S.refine
   ? `<div class="sub-refine is-in"><div class="sub-refine__text"><h3>Matches refined</h3><p>Your answers narrow these schemes. Change them any time.</p>${btn('Edit answers', 'sub-refine', { size: 'sm', variant: 'secondary', iconRight: 'alt-arrow-right' })}</div><img class="sub-refine__art" src="img/sub/refine.png" alt=""></div>`
-  : `<div class="sub-refine is-in"><div class="sub-refine__text"><h3>Refine your matches</h3><p>Answer a few questions to get more accurate subsidy matches</p>${btn('Try now', 'sub-refine', { size: 'sm', variant: 'secondary', iconRight: 'alt-arrow-right' })}</div><img class="sub-refine__art" src="img/sub/refine.png" alt=""></div>`;
+  : `<div class="sub-refine is-in"><div class="sub-refine__text"><h3>Refine your matches</h3><p>Answer a few questions to get more accurate subsidy matches</p>${btn('Refine now', 'sub-refine', { size: 'sm', variant: 'primary', iconRight: 'alt-arrow-right' })}</div><img class="sub-refine__art" src="img/sub/refine.png" alt=""></div>`;
 /* Your unit's place as one string: the city only for the registered unit */
 const unitPlace = (f) => `${isMyUnit(f) && UNIT_CITY[f.state] ? `${UNIT_CITY[f.state]}, ` : ''}${f.state}`;
 SCREENS['sub-list'] = () => {
@@ -908,7 +908,7 @@ SCREENS['sub-list'] = () => {
   else main = `
       ${f.mine ? '' : critRow(f, ch)}
       <div class="section ltop">${bar}${stat}</div>
-      ${keys.length || loading ? `<div class="section lsec"><h2 class="lsec__title">Key schemes</h2>
+      ${keys.length || loading ? `<div class="section lsec"><h2 class="lsec__title">Schemes for you</h2>
         <div class="lkeys ${moved ? 'is-filtered' : ''}">${loading ? subCardSk() : keys.map((x, i) => subCard(x, i)).join('')}</div></div>` : ''}
       ${others.length ? `<div class="section lsec"><h2 class="lsec__title">Other schemes</h2>
         <div class="lkeys ${moved ? 'is-filtered' : ''}">${others.map((x, i) => subCard(x, i)).join('')}</div></div>` : ''}
@@ -1021,14 +1021,14 @@ SCREENS['sub-detail'] = () => {
           : d && !d.noEst ? btn('Calculate estimate', 'sub-calc', { iconRight: 'alt-arrow-right' }) : ''}
       </div>
       ${d ? `<div class="section sdet__sec">
-        <div class="speriod"><span class="speriod__ic">${icon('calendar', 20)}</span><span class="speriod__txt"><span>Operating period</span><b>${d.until ? `${d.since} – ${d.until}` : `Since ${d.since}`}</b></span>${tag(['Ongoing scheme', 'success'])}</div>
+        <div class="speriod"><span class="speriod__ic">${icon('calendar', 20)}</span><span class="speriod__txt"><span>Operating period</span><b>${d.until ? `${d.since} – ${d.until}` : `Since ${d.since}`}</b></span>${d.until ? '' : tag(['Ongoing scheme', 'success'])}</div>
       </div>` : ''}
-      ${d ? `<div class="section sdet__sec"><h2 class="sdet__h">Policy benefits <span class="sdet__n">${list.length}</span></h2>
+      ${d ? `<div class="section sdet__sec"><h2 class="sdet__h">Benefits <span class="sdet__n">${list.length}</span></h2>
         <div class="bgrid">${shown.map(benTile).join('')}</div>
         ${list.length > LONG_LIST ? ui.button({ label: `See all ${list.length} benefits`, variant: 'secondary', size: 'md', iconRight: 'alt-arrow-right', className: 'sdet__more', attrs: { 'data-act': 'sub-ben-all' } })
           : list.length > 4 ? ui.button({ label: more ? 'Show fewer benefits' : `See ${list.length - 4} more benefits`, variant: 'secondary', size: 'md', iconRight: more ? 'alt-arrow-up' : 'alt-arrow-down', className: 'sdet__more', attrs: { 'data-act': 'sub-ben-more', 'aria-expanded': String(!!more) } }) : ''}
         ${d.ask ? mitraAsk(d.ask) : ''}</div>`
-      : `<div class="section sdet__sec"><h2 class="sdet__h">Policy benefits</h2>
+      : `<div class="section sdet__sec"><h2 class="sdet__h">Benefits</h2>
         <div class="snote"><span class="snote__ic">${icon('info-circle', 20)}</span><p><b>Benefit details aren’t published by the department yet.</b> An expert can confirm what applies to your unit.</p></div>
         ${mitraAsk('What does this policy offer a unit like mine?')}</div>`}
       <div class="section sdet__sec"><h2 class="sdet__h">${d && d.docsTitle || 'Documents you’ll need'} <span class="sdet__n">${docs.length}</span></h2>
@@ -1064,7 +1064,7 @@ SHEETS.subBenAll = () => { const x = schemeById(S.schemeId) || schemeById('texti
   const row = (k) => { const b = BEN[k]; return `<button type="button" class="brow" data-act="sub-ben-open" data-id="${k}" data-name="${`${b.tile} ${b.title} ${b.kw || ''}`.toLowerCase()}" ${hit(k) ? '' : 'hidden'}><span class="erow__ic btile__ic--${b.tone}">${icon(b.icon, 22)}</span><span class="erow__txt"><b>${b.tile}</b><span>${b.val} ${b.unit}</span></span>${icon('alt-arrow-right', 18)}</button>`; };
   const groups = d.groups || [['', d.benefits]];
   const none = !groups.some(([, ks]) => ks.some(hit));
-  return `<div class="sheet__grab" data-drag></div><div class="sheet__head"><h2 class="sheet__title sheet__title--sm">Policy benefits <span class="sdet__n">${d.benefits.length}</span></h2>${ui.iconButton({ name: 'close', label: 'Close', attrs: { 'data-act': 'close-sheet' } })}</div>
+  return `<div class="sheet__grab" data-drag></div><div class="sheet__head"><h2 class="sheet__title sheet__title--sm">Benefits <span class="sdet__n">${d.benefits.length}</span></h2>${ui.iconButton({ name: 'close', label: 'Close', attrs: { 'data-act': 'close-sheet' } })}</div>
   <label class="csearch bsearch">${icon('magnifer', 20)}<input type="search" placeholder="Search benefits" aria-label="Search benefits" autocomplete="off" data-ben-q value="${S.benQ || ''}"></label>
   <div class="ball">${groups.map(([g, ks]) => `<section class="ball__grp" ${ks.some(hit) ? '' : 'hidden'}>${g ? `<h3 class="ball__h">${g}</h3>` : ''}${ks.map(row).join('')}</section>`).join('')}
     <p class="lrows__empty" data-none ${none ? '' : 'hidden'}>No benefit matches that. Try a word like rent, loan or patent.</p></div>`; };
@@ -2338,7 +2338,7 @@ function subAfter() {
   if (fig && !S.subCounted && S.ui === 'default') {
     S.subCounted = true;
     if (!reduced) { const to = +fig.dataset.crore; const t0 = performance.now(); const dur = 1100;
-      const step = (t) => { const p = Math.min(1, (t - t0) / dur); const e = 1 - (1 - p) ** 3; fig.textContent = `Up to ₹${((to * (0.5 + 0.5 * e)) / 1e7).toFixed(2)} Crore`; if (p < 1) requestAnimationFrame(step); };
+      const step = (t) => { const p = Math.min(1, (t - t0) / dur); const e = 1 - (1 - p) ** 3; fig.textContent = `₹${((to * (0.5 + 0.5 * e)) / 1e7).toFixed(2)} Crore`; if (p < 1) requestAnimationFrame(step); };
       requestAnimationFrame(step); }
   }
   subIO?.disconnect();

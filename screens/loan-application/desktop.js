@@ -28,7 +28,7 @@ const viewAll = (label, act, attrs = '') => `<button type="button" class="btn bt
 /* ---------------- Shell: sidebar, top bar, page header + tabs ---------------- */
 const NAV = [
   ['Know your business', [['home-angle', 'Dashboard'], ['round-graph', 'BMR insights'], ['money-bag', 'GST'], ['bill', 'Taxes'], ['buildings', 'Bank']]],
-  ['Get financing', [['banknote-2', 'Loans', 'loans'], ['hand-stars', 'Govt. subsidies', 'subsidies'], ['pie-chart', 'Equity'], ['shield-star', 'Insurance']]],
+  ['Get financing', [['banknote-2', 'Loans', 'loans'], ['hand-stars', 'Subsidies', 'subsidies'], ['pie-chart', 'Equity'], ['shield-star', 'Insurance']]],
   ['Grow business', [['shop-2', 'Discovery Hub'], ['feed', 'News']]],
 ];
 const section = (route) => (route === 'subsidies' || route.startsWith('sub-') ? 'subsidies' : 'loans');
@@ -52,7 +52,7 @@ function searchIndex() {
   const { L, ALL, STATES, CENTRAL } = ctx;
   const schemes = [...(STATES?.Gujarat?.schemes || []), ...(CENTRAL || [])];
   return [
-    ...[['Loans overview', 'widget', 'loans'], ['Loan offers', 'banknote-2', 'offers'], ['Compare loans', 'sidebar-minimalistic', 'compare'], ['Applications', 'clipboard-list', 'track'], ['Govt. subsidies', 'hand-stars', 'subsidies']]
+    ...[['Loans overview', 'widget', 'loans'], ['Loan offers', 'banknote-2', 'offers'], ['Compare loans', 'sidebar-minimalistic', 'compare'], ['Applications', 'clipboard-list', 'track'], ['Subsidies', 'hand-stars', 'subsidies']]
       .map(([t, icon, to]) => ({ g: 'Pages', t, icon, to })),
     ...ALL.map((id) => ({ g: 'Lenders', t: L[id].name, sub: `${L[id].type} · from ${L[id].rate.toFixed(2)}%`, img: `img/${L[id].img}`, to: 'offers' })),
     ...schemes.map((x) => ({ g: 'Schemes', t: x.name, sub: x.gov, icon: 'hand-stars', to: 'subsidies' })),
@@ -108,7 +108,7 @@ const tabs = (route) => ctx.ui.tabs({ label: 'Loans', selected: tabOf(route), it
 
 const tray = (route) => ctx.S.compare.size > 0 && ['home', 'loans', 'offers'].includes(route) && !['loading', 'error'].includes(ctx.S.ui);
 // The shell never moves between routes; only the page content crossfades (old desktop rule, kept).
-function page(route, body, { title = section(route) === 'loans' ? 'Loans' : 'Govt. subsidies', cls = '', overlay = '' } = {}) {
+function page(route, body, { title = section(route) === 'loans' ? 'Loans' : 'Subsidies', cls = '', overlay = '' } = {}) {
   return `<section class="screen dsk ${cls} ${ctx.S.dskNav ? 'is-collapsed' : ''}">
     ${sidebar(route)}
     <div class="dsk-main body">
@@ -721,7 +721,7 @@ function subHero() {
   const { SUB, crore, subTotal, S } = ctx; const n = SUB.schemes.length;
   return `<section class="dsk-hero dsk-shero" aria-labelledby="dsk-shero-t">
     <div class="dsk-hero__sky" aria-hidden="true"><div class="dsk-hero__drift" style="${drift(100, 0)}"><i class="dsk-hero__cloud dsk-hero__cloud--a"></i><i class="dsk-hero__cloud dsk-hero__cloud--b"></i><i class="dsk-hero__cloud dsk-hero__cloud--a2"></i><i class="dsk-hero__cloud dsk-hero__cloud--b2"></i></div></div>
-    <div class="dsk-hero__head"><p class="dsk-hero__lbl" id="dsk-shero-t">Across your ${n} key schemes</p><p class="dsk-hero__fig" ${loading() ? '' : `data-crore="${subTotal()}"`}>${loading() ? ctx.sk('200px', 36) : `Up to ${crore(subTotal())}`}</p></div>
+    <div class="dsk-hero__head"><p class="dsk-hero__lbl" id="dsk-shero-t">Assistance up to</p><p class="dsk-hero__fig" ${loading() ? '' : `data-crore="${subTotal()}"`}>${loading() ? ctx.sk('200px', 36) : crore(subTotal())}</p></div>
     <div class="dsk-hero__glass">
       <div class="dsk-hero__facts">${SUB.benefits.map(([icn, l, c]) => `<button type="button" class="dsk-fact dsk-sben" data-act="sub-benefit" data-id="${l}"><span class="dsk-fact__icon btile__ic--${SUB_BEN_TONE[l]}">${ic(icn, 24)}</span><div><p class="dsk-fact__lbl">${l}</p><p class="dsk-fact__val">${loading() ? ctx.sk('96px', 20) : `${c} ${c === 1 ? 'benefit' : 'benefits'}`}</p></div>${ic('alt-arrow-right', 20)}</button>`).join('')}</div>
       ${mitraRow('Which subsidy fits my unit best?')}
@@ -730,7 +730,7 @@ function subHero() {
 }
 // Refine: the side card beside the hero (the CIBIL card's place on Loans). Answered, it says so and offers Edit answers.
 const subRefineCard = (wide) => { const done = !!ctx.S.refine;
-  return `<section class="dsk-card dsk-sref ${wide ? 'is-wide' : ''}" aria-labelledby="dsk-sref-t"><div class="dsk-sref__txt"><h2 class="dsk-sref__t" id="dsk-sref-t">${done ? 'Matches refined' : 'Refine your matches'}</h2><p class="dsk-sref__s">${done ? 'Your answers narrow these schemes. Change them any time.' : 'Answer a few questions to get more accurate subsidy matches'}</p>${ctx.ui.button({ label: done ? 'Edit answers' : 'Try now', variant: 'secondary', size: 'md', iconRight: 'alt-arrow-right', attrs: { 'data-act': 'sub-refine' } })}</div><img class="dsk-sref__art" src="img/sub/refine.png" alt=""></section>`; };
+  return `<section class="dsk-card dsk-sref ${wide ? 'is-wide' : ''}" aria-labelledby="dsk-sref-t"><div class="dsk-sref__txt"><h2 class="dsk-sref__t" id="dsk-sref-t">${done ? 'Matches refined' : 'Refine your matches'}</h2><p class="dsk-sref__s">${done ? 'Your answers narrow these schemes. Change them any time.' : 'Answer a few questions to get more accurate subsidy matches'}</p>${ctx.ui.button({ label: done ? 'Edit answers' : 'Refine now', variant: done ? 'secondary' : 'primary', size: 'md', iconRight: 'alt-arrow-right', attrs: { 'data-act': 'sub-refine' } })}</div><img class="dsk-sref__art" src="img/sub/refine.png" alt=""></section>`; };
 const subLoc = () => { const { S } = ctx; const st = S.subState || 'Gujarat';
   return `<p class="sub-key__loc dsk-sloc">${ic('map-point')}<span>Based on your unit in ${S.singleGst ? `<b class="sub-key__state is-plain">${st}</b>` : `<button type="button" class="sub-key__state" data-act="sub-loc" aria-label="${st}. Change your unit's state">${st}</button>`}</span></p>`; };
 const subGrid = (list, moved) => `<div class="dsk-grid3 dsk-sgrid ${moved ? 'is-filtered' : ''}">${list.map((x, i) => ctx.subCard(x, i)).join('')}</div>`;
@@ -742,7 +742,7 @@ D.subsidies = () => {
   const n = SUB.schemes.length;
   return page('subsidies', `<div class="dsk-row">${subHero()}${subRefineCard()}</div>
     <section class="dsk-sec" aria-labelledby="dsk-skey-t">
-      <div class="dsk-sec__head"><div><h2 class="dsk-sec__title" id="dsk-skey-t">Key schemes<span class="dsk-count dsk-sec__count">${n}</span></h2>${subLoc()}</div>${viewAll('View all', 'sub-all')}</div>
+      <div class="dsk-sec__head"><div><h2 class="dsk-sec__title" id="dsk-skey-t">Schemes for you<span class="dsk-count dsk-sec__count">${n}</span></h2>${subLoc()}</div>${viewAll('View all', 'sub-all')}</div>
       ${loading() ? `<div class="dsk-grid3">${ctx.subCardSk().repeat(3)}</div>` : subGrid(SUB.schemes, S.subFiltered)}
     </section>
     <section class="dsk-card dsk-sexp" aria-labelledby="dsk-sexp-t">
@@ -758,7 +758,7 @@ D.subsidies = () => {
 // Exploring a new unit: the four answers as one card of label/value fields with the factory art, as the old desktop
 // Explore frame 2289:331249 (each field opens its question, the shared crit data-act).
 const critCard = (f, ch) => `<section class="dsk-card dsk-scrit" aria-label="Showing subsidies for">${['state', 'sector', 'activity', 'size'].map((k) => `<button type="button" class="dsk-scrit__f ${ch && ch.includes(k) ? 'is-changed' : ''}" data-act="crit" data-id="${k}" aria-label="${ctx.CRIT[k].label}: ${f[k]}. Change"><span>${ctx.CRIT[k].label}</span><b>${f[k]}${ic('alt-arrow-down')}</b></button>`).join('')}<div class="dsk-scrit__art" aria-hidden="true"><img src="img/sub/explore.png" alt=""></div></section>`;
-const subCrumbs = (last, mid) => crumbs([['Govt. subsidies', 'data-act="home-subsidies"'], ...(mid ? [mid] : []), [last]]);
+const subCrumbs = (last, mid) => crumbs([['Subsidies', 'data-act="home-subsidies"'], ...(mid ? [mid] : []), [last]]);
 D['sub-list'] = () => {
   const { S, ui } = ctx; const f = S.listFor || ctx.LIST_DEFAULT(); const m = ctx.matchFor(f);
   const pass = (x) => !S.listFilter || x.gov.startsWith(S.listFilter);
@@ -773,7 +773,7 @@ D['sub-list'] = () => {
   if (S.ui === 'error') body = subErr();
   else if (!m.all.length && !loading()) body = `${f.mine ? '' : critCard(f, ch)}<div class="state dsk-state"><img class="dsk-state__art" src="img/sub/listing-unit.png" alt=""><h2 aria-live="polite">No subsidies match these answers</h2><p>Try another activity or enterprise size.</p>${ui.button({ label: 'Change answers', variant: 'secondary', attrs: { 'data-act': 'crit-all' } })}</div>`;
   else body = `${f.mine ? '' : critCard(f, ch)}<div class="dsk-sbar" role="toolbar" aria-label="Filter subsidies"><div class="dsk-sbar__l">${left}</div><div class="dsk-sbar__r">${right}</div></div>
-    <div class="dsk-slist">${keys.length || loading() ? `<section class="dsk-sec"><h2 class="dsk-sec__title">Key schemes</h2>${loading() ? `<div class="dsk-grid3">${ctx.subCardSk().repeat(3)}</div>` : subGrid(keys, moved)}</section>` : ''}
+    <div class="dsk-slist">${keys.length || loading() ? `<section class="dsk-sec"><h2 class="dsk-sec__title">Schemes for you</h2>${loading() ? `<div class="dsk-grid3">${ctx.subCardSk().repeat(3)}</div>` : subGrid(keys, moved)}</section>` : ''}
     ${others.length ? `<section class="dsk-sec"><h2 class="dsk-sec__title">Other schemes</h2>${subGrid(others, moved)}</section>` : ''}
     ${!n && !loading() ? `<p class="dsk-snone">No ${S.listFilter.toLowerCase()} government schemes for this unit yet.</p>` : ''}
     ${f.mine && !answered ? subRefineCard(true) : ''}</div>`;
@@ -800,14 +800,14 @@ function subDetail(overlay = '') {
     <div class="dsk-hero__sky" aria-hidden="true"><div class="dsk-hero__drift" style="${drift(100, 0)}"><i class="dsk-hero__cloud dsk-hero__cloud--a"></i><i class="dsk-hero__cloud dsk-hero__cloud--b"></i><i class="dsk-hero__cloud dsk-hero__cloud--a2"></i><i class="dsk-hero__cloud dsk-hero__cloud--b2"></i></div></div>
     <div class="dsk-sdhero__top"><div class="dsk-hero__head"><button type="button" class="dsk-hero__lbl dsk-sdhero__lbl" aria-describedby="dsk-upto-tip">Assistance up to ${ic('info-circle')}</button><p class="dsk-hero__fig">${crore(x.upto)}</p>${cta ? `<div class="dsk-sdhero__cta">${cta}</div>` : ''}</div>
       <div class="sart dsk-sart" data-act="sub-art" aria-hidden="true"><img class="sart__podium" src="img/sub/detail-art-podium.png" alt=""><img class="sart__cash" src="img/sub/detail-art-cash.png" alt=""><img class="sart__coins" src="img/sub/detail-art-coins.png" alt=""></div></div>
-    ${d ? `<div class="dsk-hero__glass"><div class="dsk-speriod"><span class="dsk-fact__icon">${ic('calendar', 20)}</span><div><p class="dsk-fact__lbl">Operating period</p><p class="dsk-speriod__v">${d.until ? `${d.since} – ${d.until}` : `Since ${d.since}`}</p></div>${ctx.tag(['Ongoing scheme', 'success'])}</div></div>` : ''}
+    ${d ? `<div class="dsk-hero__glass"><div class="dsk-speriod"><span class="dsk-fact__icon">${ic('calendar', 20)}</span><div><p class="dsk-fact__lbl">Operating period</p><p class="dsk-speriod__v">${d.until ? `${d.since} – ${d.until}` : `Since ${d.since}`}</p></div>${d.until ? '' : ctx.tag(['Ongoing scheme', 'success'])}</div></div>` : ''}
   </section><span class="dsk-tip" role="tooltip" id="dsk-upto-tip">The most this scheme can give a unit, across all its benefits. What you get depends on your investment, your unit's location and the department's approval.</span></div>`;
   // A long list (past ctx.LONG_LIST, e.g. Aatmanirbhar's 17) shows 4 tiles and opens the rest in the searchable drawer
   // (mobile's subBenAll, as a drawer), instead of 13 inline rows.
   const main4 = list.slice(0, 4), rest = list.slice(4); const long = list.length > ctx.LONG_LIST;
-  const bens = d ? `<section class="dsk-sec"><h2 class="dsk-sec__title dsk-sec__title--sm">Policy benefits<span class="dsk-count dsk-sec__count">${list.length}</span></h2><div class="bgrid dsk-bgrid">${main4.map(ctx.benTile).join('')}</div>${long ? `<div class="dsk-sall">${ui.button({ label: `See all ${list.length} benefits`, variant: 'secondary', size: 'md', iconRight: 'alt-arrow-right', attrs: { 'data-act': 'sub-ben-all' } })}</div>` : ''}</section>
+  const bens = d ? `<section class="dsk-sec"><h2 class="dsk-sec__title dsk-sec__title--sm">Benefits<span class="dsk-count dsk-sec__count">${list.length}</span></h2><div class="bgrid dsk-bgrid">${main4.map(ctx.benTile).join('')}</div>${long ? `<div class="dsk-sall">${ui.button({ label: `See all ${list.length} benefits`, variant: 'secondary', size: 'md', iconRight: 'alt-arrow-right', attrs: { 'data-act': 'sub-ben-all' } })}</div>` : ''}</section>
       ${rest.length && !long ? `<section class="dsk-sec"><h2 class="dsk-sec__title dsk-sec__title--xs">Other benefits<span class="dsk-count dsk-sec__count">${rest.length}</span></h2><div class="dsk-sbrows">${rest.map(benRow).join('')}</div></section>` : ''}`
-    : `<section class="dsk-sec"><h2 class="dsk-sec__title dsk-sec__title--sm">Policy benefits</h2><div class="snote"><span class="snote__ic">${ic('info-circle', 20)}</span><p><b>Benefit details aren’t published by the department yet.</b> An expert can confirm what applies to your unit.</p></div></section>`;
+    : `<section class="dsk-sec"><h2 class="dsk-sec__title dsk-sec__title--sm">Benefits</h2><div class="snote"><span class="snote__ic">${ic('info-circle', 20)}</span><p><b>Benefit details aren’t published by the department yet.</b> An expert can confirm what applies to your unit.</p></div></section>`;
   // One AI Mitra nudge about this policy, under the benefits (Shreya, 14 Dec: "reusing one of our AI nudge to ask AI Mitra
   // about the policy might be a value addition in both mobile and desktop"). Same questions as mobile's mitraAsk.
   const ask = d ? d.ask : 'What does this policy offer a unit like mine?';

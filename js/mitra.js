@@ -178,7 +178,7 @@ function subQs() {
     'sub:subsidies': [['Which scheme gives me the most?', 'The <b>Gujarat Textile Policy 2024</b>, up to <b>₹1.2 Crore</b> for a textile unit like yours. Open it to work out your own amount.'],
       ['Do I have to pay a subsidy back?', 'No. A subsidy is money the government gives you for things like machines, interest or power. You only have to follow the scheme rules, like keeping the unit running.'],
       ['How long until I get the money?', 'Usually 3 to 6 months after you apply, once the scheme office checks your claim. Interest subsidy comes every year with your loan.']],
-    'sub:sub-list': [['Which of these fit my unit?', 'All of them match your Udyam details as a medium textile unit in Gujarat. Start with the ones marked as key schemes.'],
+    'sub:sub-list': [['Which of these fit my unit?', 'All of them match your Udyam details as a medium textile unit in Gujarat.'],
       ['Can I get more than one scheme?', 'Yes. You can combine central and state schemes, as long as you don’t claim the same cost twice.'],
       ['Do I have to pay a subsidy back?', 'No. You only have to follow the scheme rules, like keeping the unit running.']],
     'sub:sub-detail': /textile/i.test(nm) ? GTPQ : [['Am I eligible for this scheme?', `Yes, based on your Udyam and GST details. ${nm} gives up to <b>${x.upto || 'the amount shown'}</b>. Tap <b>Calculate estimate</b> to see what you could get.`],
