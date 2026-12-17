@@ -16,10 +16,7 @@ mountPort({
     .ob, .ms-pg, #app > div[style*="height:1024px"] { height: 100vh !important; }
     .ms-pg { min-height: 0 !important; }`,
   watch: (doc) => doc.getElementById('app'),
-  ready: (w, doc) => {
-    // step 5 has no row in its own jump list
-    if (!sel(doc).querySelector('option[value="s5"]')) sel(doc).querySelector('option[value="s4"]').insertAdjacentHTML('afterend', '<option value="s5">5 · Review privacy and visibility</option>');
-  },
+  // go live is four steps (Shreya, 17 Dec): who sees what is set in each section; the prototype's step-5 variant stays out of the panel
   current: (w, doc) => sel(doc).value || null,
   jump: (w, doc, step) => { const s = sel(doc); s.value = step; s.dispatchEvent(new Event('change')); },
   note: (w, doc) => {

@@ -179,10 +179,10 @@ const fresh = () => ({
   chat: 'aarav', msgs: {}, typing: false,
   reqs: REQS0(), reqF: 'all', net: 'conn', netQ: '', msgQ: '', msgF: 'all', readT: new Set(),
   mbView: 'list', mbHidden: new Set([5]), mycat: myCat0(), certs: CERTS0(), mbF: MBF0(), mbFd: null, mbNew: null, ap: null, cd: null, certNew: null,
-  privacy: { About: 'Connections only', Catalogue: 'Public', 'BMR score': 'Public', 'Customer concentration badge': 'Public', 'Addresses and plant locations': 'Public', 'Certifications and licences': 'Connections only', 'GST, PAN and HSN': 'On request', 'Phone, email and key people': 'On request' },
+  privacy: { About: 'Connections only', Catalogue: 'Everyone', 'BMR score': 'Everyone', 'Customer concentration badge': 'Everyone', 'Addresses and plant locations': 'Everyone', 'Certifications and licences': 'Connections only', 'GST, PAN and HSN': 'On request', 'Phone, email and key people': 'On request' },
   priv: false, blocked: [['QuickTrade Exports', '12 Nov'], ['GreenLeaf Organics', '15 Nov'], ['BrightFuture Tech', '18 Nov']],
   ob: { about: 'We make cotton poplin and shirting at our unit in Surat, Gujarat. We sell to textile wholesalers.', aiBusy: false,
-    vis: { contacts: 1, about: 1, places: 1, sell: 0, buy: 2, svc: 2, bmr: 1, badge: 1, cert: 1, l0: 1, l1: 1, l2: 0, l3: 0, l4: 2 },
+    vis: { contacts: 1, about: 1, places: 1, sell: 0, buy: 2, svc: 2, bmr: 1, badge: 0, cert: 1, l0: 1, l1: 1, l2: 0, l3: 0, l4: 2 },
     places: [true, true, false], hideAddr: false, pan: false, exp: false,
     upload: 0, fixed: new Set(), unchecked: new Set(), more: false, added: 0, manual: null, catTab: 'products', open: new Set(['Cotton fabrics']), catQ: '',
     buys: new Set(), svcs: new Set(), buyQ: '', certs: 0 },
@@ -575,7 +575,7 @@ SCREENS.edit = () => `<section class="screen">
     </div>
     <div class="dh-actionbar">${btn('Save changes', 'save-edit', { block: true, disabled: !S.editDirty, attrs: { 'data-save': '' } })}</div>
   </section>`;
-const PRIV_OPTS = (k) => (/BMR|GST|Phone|Badge/.test(k) ? ['Public', 'Connections only', 'On request'] : ['Public', 'Connections only', 'No one']);
+const PRIV_OPTS = (k) => (/BMR|GST|Phone|Badge/.test(k) ? ['Everyone', 'Connections only', 'On request'] : ['Everyone', 'Connections only', 'No one']);
 SCREENS.privacy = () => `<section class="screen">
     ${status()}
     ${appBar('Privacy & visibility', '', { h52: true })}
@@ -593,11 +593,13 @@ SCREENS.privacy = () => `<section class="screen">
 const obBar = () => `<header class="dh-obbar">${ibtn('arrow-left', 'Back', 'ob-back', { size: 36, icon: 24 })}${ui.button({ label: 'Preview', variant: 'ghost', size: 'sm', iconLeft: 'eye', className: 'dh-obbar__prev', attrs: { 'data-act': 'ob-preview' } })}</header>`;
 const obHead = (title, sub) => `<div class="dh-obhead"><h1>${title}</h1><p>${sub}</p></div>`;
 const radios = (key, opts) => `<div class="dh-radios" role="radiogroup">${opts.map((o, i) => ui.check({ type: 'radio', label: o, name: `vis-${key}`, checked: S.ob.vis[key] === i, attrs: { 'data-act': 'ob-vis', 'data-k': key, 'data-i': i } })).join('')}</div>`;
-const vis = (key, opts = ['Public', 'Connections only', 'No one'], o = {}) => `<div class="dh-vis ${o.rule ? 'dh-vis--rule' : ''}">${o.rule ? '<hr class="dh-div">' : ''}<p>Who can see this</p>${radios(key, opts)}</div>`;
+const VIS_NO = ['Everyone', 'Connections only', 'No one']; const VIS_REQ = ['Everyone', 'Connections only', 'On request'];
+const vis = (key, opts = VIS_NO, o = {}) => `<div class="dh-vis ${o.rule ? 'dh-vis--rule' : ''}">${o.rule ? '<hr class="dh-div">' : ''}<p>Who can see this</p>${radios(key, opts)}</div>`;
 // Go-live progress: a thin blue line on the top edge of the footer, one fifth per step; it grows from the last step's width.
-const OB_STEP = { 'ob-details': 1, 'ob-locations': 2, 'ob-products': 3, 'ob-review': 3, 'ob-catalogue': 3, 'ob-buy': 4, 'ob-privacy': 5 };
+// Four steps, as desktop's rail (17 Dec): who sees what is set in each section; there is no separate privacy step
+const OB_STEP = { 'ob-details': 1, 'ob-locations': 2, 'ob-products': 3, 'ob-review': 3, 'ob-catalogue': 3, 'ob-buy': 4 };
 let lastObP = 0;
-const obProgress = () => { const n = OB_STEP[S.route] || 1; const p = n / 5; const from = lastObP; lastObP = p; return `<div class="dh-obprog" role="progressbar" aria-label="Go live progress" aria-valuemin="0" aria-valuemax="5" aria-valuenow="${n}" aria-valuetext="Step ${n} of 5"><i style="--p:${p};--p0:${from}"></i></div>`; };
+const obProgress = () => { const n = OB_STEP[S.route] || 1; const p = n / 4; const from = lastObP; lastObP = p; return `<div class="dh-obprog" role="progressbar" aria-label="Go live progress" aria-valuemin="0" aria-valuemax="4" aria-valuenow="${n}" aria-valuetext="Step ${n} of 4"><i style="--p:${p};--p0:${from}"></i></div>`; };
 const obScreen = (inner, foot, o = {}) => `<section class="screen dh-ob">${sky('ob')}${status()}${obBar()}<div class="body"><div class="on-sky">${inner}</div><div class="dh-spacer-120"></div></div><div class="dh-actionbar dh-actionbar--ob ${o.two ? 'dh-actionbar--two' : ''}">${obProgress()}${foot}</div></section>`;
 const contBtn = (act = 'ob-next', o = {}) => btn('Continue', act, { block: true, iconRight: 'alt-arrow-right', ...o });
 const toggleRow = (ic, label, key, i, sub, badge, on) => `<div class="dh-place ${on ? '' : 'is-off'}"><span class="dh-place__i ${on ? 'is-on' : ''}">${icon(ic, 16)}</span><span class="dh-place__t"><span class="dh-place__name"><b>${label}</b>${badge ? tag(badge) : ''}</span>${sub ? `<span class="dh-addr-line ${S.ob.hideAddr ? 'is-hidden' : ''}">${sub}</span>` : ''}</span>${ui.toggle({ checked: on, attrs: { 'data-act': key, 'data-i': i, 'aria-label': label } })}</div>`;
@@ -606,11 +608,11 @@ const toggleRow = (ic, label, key, i, sub, badge, on) => `<div class="dh-place $
 SCREENS['ob-details'] = () => obScreen(`${obHead('Business details', 'How buyers reach and know you')}
     <div class="dh-obbody">
       <section class="dh-obsec">
-        <h2 class="dh-h16l">Contacts for enquiries</h2>
+        <h2 class="dh-h16l">Contacts</h2>
         <div class="dh-owner"><span class="dh-av dh-av--white"><b>AS</b></span><span class="dh-owner__t"><span class="dh-owner__name"><b>Ankit Shah</b>${tag('Owner')}</span><span class="dh-owner__ph">+91 98765 43210 ${icon('check-circle', 14)}</span></span></div>
         <p class="dh-fetched">${icon('lock-keyhole', 14)}Fetched from your OPL account</p>
         ${btn('Add another contact', 'noop', { size: 'sm', variant: 'outline', iconLeft: 'user-plus', block: true })}
-        ${vis('contacts')}
+        ${vis('contacts', VIS_REQ)}
       </section>
       <hr class="dh-div dh-div--soft">
       <section class="dh-obsec">
@@ -618,6 +620,14 @@ SCREENS['ob-details'] = () => obScreen(`${obHead('Business details', 'How buyers
         <div class="dh-area ${S.ob.aiBusy ? 'is-ai' : ''}"><textarea data-input="about" aria-label="About your business" maxlength="300">${esc(S.ob.about)}</textarea><div class="dh-area__foot"><span data-about-n>${S.ob.about.length} / 300</span>${ibtn('microphone', 'Dictate', 'noop', { size: 36, v: 'tonal' })}</div></div>
         ${vis('about')}
       </section>
+      <hr class="dh-div dh-div--soft">
+      <section class="dh-obsec"><div class="dh-rowhead"><h2 class="dh-h16l grow">Certificates and licences</h2><span class="dh-opt">Optional</span></div>
+        ${S.ob.certs ? `<div class="dh-cert is-new"><span class="dh-cert__i">${icon('diploma-verified', 24)}</span><span class="dh-cert__t"><b>ISO 9001:2015</b><span>certificate.pdf · 1.2 MB</span></span><span class="dh-badge dh-badge--ok"><i></i>Uploaded</span></div>` : ''}
+        ${btn(S.ob.certs ? 'Upload another' : 'Upload documents', 'ob-cert', { variant: 'outline', iconLeft: 'upload', block: true })}<p class="dh-hint">ISO, ZED, trade licence and others. PDF, JPG or PNG up to 5 MB.</p>${vis('cert')}</section>
+      <hr class="dh-div dh-div--soft">
+      <section class="dh-obsec"><h2 class="dh-h16l">BMR score and badge</h2>
+        <div class="dh-trust"><span class="dh-tier dh-tier--bmr"><img src="${BMR_IMG.Excellent}" alt="">BMR 2 · Excellent</span>${vis('bmr', VIS_REQ)}</div>
+        <div class="dh-trust"><span class="dh-tier dh-tier--gold"><img src="${RANK}" alt="">Customer Concentration Badge · Gold</span>${vis('badge', VIS_REQ)}</div></section>
     </div>`, contBtn());
 // 4/12 · Locations
 const PLACES = [['Ring Road, Surat', 'Principal place', '12, Textile Market, Ring Road, Surat 395002'], ['Sachin GIDC, Surat', '', 'Plot 214, Sachin GIDC, Surat, Gujarat 394230'], ['Bhiwandi, Thane', 'Other GSTIN', 'Gala 7, Kalher, Bhiwandi, Maharashtra 421302']];
@@ -626,7 +636,7 @@ SCREENS['ob-locations'] = () => obScreen(`${obHead('Locations', 'Where you work 
       <section class="dh-obsec dh-obsec--20">
         <div class="dh-rowhead"><h2 class="dh-h16l grow">Places of business</h2>${ui.button({ label: S.ob.hideAddr ? 'Show addresses' : 'Hide addresses', variant: 'link', attrs: { 'data-act': 'ob-hideaddr' } })}</div>
         <div class="dh-places">${PLACES.map(([t, b, a], i) => toggleRow('map-point', t, 'ob-place', i, a, b, S.ob.places[i])).join('')}</div>
-        ${vis('places', ['Public', 'Connections only', 'On request'])}
+        ${vis('places', VIS_REQ)}
       </section>
       <hr class="dh-div dh-div--soft">
       <section class="dh-obsec dh-obsec--20">
@@ -638,7 +648,7 @@ SCREENS['ob-locations'] = () => obScreen(`${obHead('Locations', 'Where you work 
     </div>`, contBtn());
 // 5/6 · List your products
 const UPLOAD_STEPS = ['Reading Ratan_catalogue_2026.pdf', 'Finding products and photos', 'Matching HSN codes', 'Drafting 32 products'];
-SCREENS['ob-products'] = () => { const up = S.ob.upload; return obScreen(`${obHead('List your products', 'Add what buyers can enquire about')}
+SCREENS['ob-products'] = () => { const up = S.ob.upload; return obScreen(`${obHead('List your products / services', 'Add what buyers can enquire about')}
     <div class="dh-obbody">
       <div class="dh-upload ${up ? 'is-busy' : ''}">
         <span class="dh-orb ${up ? 'is-spin' : ''}" aria-hidden="true"><img src="${MITRA}" alt=""></span>
@@ -650,7 +660,7 @@ SCREENS['ob-products'] = () => { const up = S.ob.upload; return obScreen(`${obHe
     </div>`, `${btn('Skip for now', 'ob-skip', { variant: 'secondary' })}${contBtn('noop', { disabled: true })}`, { two: true }); };
 // 7 · Review what AI Mitra found
 const reviewChecked = () => 28 - S.ob.unchecked.size + S.ob.fixed.size;
-SCREENS['ob-review'] = () => obScreen(`${obHead('List your products', 'AI Mitra found 32 products. Check and add.')}
+SCREENS['ob-review'] = () => obScreen(`${obHead('List your products / services', 'AI Mitra found 32 products. Check and add.')}
     <div class="dh-obbody">
       <div class="dh-found"><span class="dh-found__i">${icon('check-circle', 18)}</span><b>32 products found in your catalogue</b></div>
       <div class="dh-rowhead">${chipBtn('All 32', { on: true, charcoal: true })}${chipBtn(`Needs a look ${4 - S.ob.fixed.size}`, {})}<span class="grow"></span>${ui.button({ label: 'Select all', variant: 'link', attrs: { 'data-act': 'ob-selall' } })}</div>
@@ -669,7 +679,7 @@ function catGroups() {
     return `<div class="dh-acc ${open ? 'is-open' : ''}"><button type="button" class="dh-grp dh-grp--btn" data-act="ob-group" data-id="${g}" aria-expanded="${open}">${icon('alt-arrow-down', 14)}<span>${g}</span><em>${n + (S.ob.manual && g === 'Cotton fabrics' ? 1 : 0)}</em></button><div class="dh-acc__body"><div>${items.map(([t, im, nw], i) => `${i ? '<hr class="dh-div">' : ''}<div class="dh-prow ${nw ? 'is-new' : ''}"><img src="${P(im)}" alt="" class="dh-prow__img0"><span class="dh-prow__t"><b>${t}</b><span>HSN 5208</span></span><span class="dh-badge dh-badge--ok"><i></i>Ready</span>${ibtn('menu-dots-bold', 'More', 'noop', { size: 36, v: 'ghost' })}</div>`).join('')}</div></div></div>`; }).join('');
   return html || '<div class="dh-empty">No products match. Try another name or HSN code.</div>';
 }
-SCREENS['ob-catalogue'] = () => { const svc = S.ob.catTab === 'services'; const total = S.ob.added || 28; return obScreen(`${obHead('List your products', `${total} products added, all with photos`)}
+SCREENS['ob-catalogue'] = () => { const svc = S.ob.catTab === 'services'; const total = S.ob.added || 28; return obScreen(`${obHead('List your products / services', `${total} products added, all with photos`)}
     <div class="dh-obbody">
       <div class="dh-tabs" role="tablist">${[['products', 'Products', total], ['services', 'Services', 2]].map(([k, l, n]) => `<button type="button" role="tab" class="dh-tab" aria-selected="${S.ob.catTab === k}" data-act="ob-cattab" data-id="${k}">${l}<span class="dh-tab__n">${n}</span></button>`).join('')}<span class="dh-tabs__bar" style="--x:${svc ? 1 : 0}"></span></div>
       ${svc ? `<div class="dh-list dh-plist">${[['Dyeing job work', 'SAC 9988 · Cotton and blends'], ['Fabric finishing', 'SAC 9988 · Calendering, sanforising']].map(([t, s], i) => `${i ? '<hr class="dh-div">' : ''}<div class="dh-prow"><span class="dh-svc__i dh-svc__i--44">${icon('stars', 20)}</span><span class="dh-prow__t"><b>${t}</b><span>${s}</span></span><span class="dh-badge dh-badge--ok"><i></i>Ready</span></div>`).join('')}</div>${btn('Add a service', 'noop', { size: 'sm', variant: 'outline', iconLeft: 'add-circle', block: true })}`
@@ -691,7 +701,7 @@ SCREENS['ob-buy'] = () => obScreen(`${obHead('What you buy', 'We’ll suggest su
     <div class="dh-obbody">
       <section class="dh-obsec">
         <div class="dh-rowhead"><h2 class="dh-h16l grow">Products you buy</h2><span class="dh-opt">Optional</span></div>
-        ${searchField({ h: 40, input: 'buy', value: S.ob.buyQ, ph: 'Search by keyword, product or HSN', focus: !!S.ob.buyQ, clear: 'buy-clear' })}
+        <div class="dh-tools">${searchField({ h: 40, input: 'buy', value: S.ob.buyQ, ph: 'Search by keyword, product or HSN', focus: !!S.ob.buyQ, clear: 'buy-clear', cls: 'grow' })}</div>
         <div data-buyres>${buyResults()}</div>
         ${pickedChips(S.ob.buys, 'ob-buy-add')}
         ${S.ob.buyQ ? '' : suggChips(BUY_SUGG, S.ob.buys, 'ob-buy-add')}
@@ -700,28 +710,13 @@ SCREENS['ob-buy'] = () => obScreen(`${obHead('What you buy', 'We’ll suggest su
       <hr class="dh-div dh-div--soft">
       <section class="dh-obsec">
         <div class="dh-rowhead"><h2 class="dh-h16l grow">Services you need</h2><span class="dh-opt">Optional</span></div>
-        ${searchField({ h: 40, ph: 'Search by keyword, service or SAC code' })}
+        <div class="dh-tools">${searchField({ h: 40, ph: 'Search by keyword, service or SAC code', cls: 'grow' })}</div>
         ${pickedChips(S.ob.svcs, 'ob-svc-add')}
         ${suggChips(SVC_SUGG, S.ob.svcs, 'ob-svc-add')}
+        ${vis('svc')}
       </section>
-    </div>`, `${btn('Skip for now', 'ob-next', { variant: 'secondary' })}${btn('Continue', 'ob-next', { iconRight: 'alt-arrow-right' })}`, { two: true });
-// 11 · Privacy and visibility
-const LISTING = [['Contacts', 'l0'], ['About your business', 'l1'], ['Locations', 'l2'], ['Products & services', 'l3'], ['What you buy', 'l4']];
-SCREENS['ob-privacy'] = () => obScreen(`${obHead('Privacy and visibility', 'You can change this anytime in My business')}
-    <div class="dh-obbody dh-obbody--12">
-      <h2 class="dh-h20l">Trust &amp; credentials</h2>
-      <section class="dh-obsec"><div class="dh-rowhead"><h2 class="dh-h16l grow">Your BMR score</h2><span class="dh-opt">Updated 25 Sep 2026</span></div><span class="dh-tier dh-tier--bmr"><img src="${BMR_IMG.Excellent}" alt="">Excellent</span>${vis('bmr', ['Public', 'Connections only', 'On request'])}</section>
-      <hr class="dh-div dh-div--soft">
-      <section class="dh-obsec"><div class="dh-rowhead"><h2 class="dh-h16l grow">Concentration badge</h2><span class="dh-opt">Updated 25 Sep 2026</span></div><span class="dh-tier dh-tier--gold"><img src="${RANK}" alt="">Gold</span>${vis('badge', ['Public', 'Connections only', 'On request'])}</section>
-      <hr class="dh-div dh-div--soft">
-      <section class="dh-obsec"><div class="dh-rowhead"><h2 class="dh-h16l grow">Certificates and licences</h2><span class="dh-opt">Optional</span></div>
-        ${S.ob.certs ? `<div class="dh-cert is-new"><span class="dh-cert__i">${icon('diploma-verified', 24)}</span><span class="dh-cert__t"><b>ISO 9001:2015</b><span>certificate.pdf · 1.2 MB</span></span><span class="dh-badge dh-badge--ok"><i></i>Uploaded</span></div>` : ''}
-        ${btn(S.ob.certs ? 'Upload another' : 'Upload a certificate or licence', 'ob-cert', { variant: 'outline', iconLeft: 'upload', block: true })}<p class="dh-hint">ISO, ZED or trade licence · up to 5 MB</p>${vis('cert')}</section>
-      <hr class="dh-div dh-div--soft">
-      <h2 class="dh-h20l dh-h20l--pad">Your listing</h2>
-      <section class="dh-listing">${LISTING.map(([t, k]) => `<div class="dh-lrow"><b>${t}</b>${radios(k, ['Public', 'Connections only', 'No one'])}</div>`).join('')}</section>
-    </div>`, btn('Go live', 'ob-golive', { block: true, iconRight: 'alt-arrow-right' }));
-
+      <p class="dh-obnote">${icon('shield-keyhole-minimalistic', 16)}<span>Change who sees what anytime in My business, under Privacy &amp; visibility</span></p>
+    </div>`, `${btn('Skip for now', 'ob-golive', { variant: 'secondary' })}${btn('Go live', 'ob-golive', { iconRight: 'alt-arrow-right' })}`, { two: true });
 /* ---------------- Sheets ---------------- */
 const grab = () => '<div class="dh-grab"><i></i></div>';
 const sheetHead = (title, sub = '') => `<div class="dh-shead"><div class="dh-shead__t"><h2>${title}</h2>${sub ? `<p>${sub}</p>` : ''}</div><button type="button" class="dh-shead__x" data-act="close" aria-label="Close">${icon('close', 18)}</button></div>`;
@@ -1051,7 +1046,7 @@ const ACT = {
   'go-live': () => openSheet('intro'), 'ob-start': () => { S.sheet = null; go('ob-details'); },
   'ob-back': () => openSheet('exit'), 'ob-saveexit': () => { S.sheet = null; stack.length = 0; S.route = 'home'; S.toast = { text: 'Progress saved. Pick up from Go live', id: Date.now() }; move('back', render); },
   'ob-preview': () => openSheet('preview'),
-  'ob-next': () => { const order = ['ob-details', 'ob-locations', 'ob-products', 'ob-buy', 'ob-privacy']; let i = order.indexOf(S.route); if (S.route === 'ob-catalogue' || S.route === 'ob-review') i = 2; go(order[i + 1]); },
+  'ob-next': () => { const order = ['ob-details', 'ob-locations', 'ob-products', 'ob-buy']; let i = order.indexOf(S.route); if (S.route === 'ob-catalogue' || S.route === 'ob-review') i = 2; go(order[i + 1]); },
   'ob-skip': () => go('ob-buy'),
   'ob-vis': (el) => { S.ob.vis[el.dataset.k] = +el.dataset.i; },
   'ob-ai': () => { if (S.ob.aiBusy) return; S.ob.aiBusy = true; render(false); const ta = app.querySelector('[data-input="about"]'); const n = app.querySelector('[data-about-n]'); let k = 0; ta.value = '';
@@ -1134,7 +1129,7 @@ const PRESETS = {
   'ob-locations': () => ({ route: 'ob-locations' }), 'ob-exit': () => ({ route: 'ob-locations', sheet: 'exit' }),
   'ob-products': () => ({ route: 'ob-products' }), 'ob-add': () => ({ route: 'ob-products', sheet: 'addProduct' }),
   'ob-review': () => ({ route: 'ob-review' }), 'ob-catalogue': () => ({ route: 'ob-catalogue' }),
-  'ob-buy': () => ({ route: 'ob-buy' }), 'ob-buy-search': () => ({ route: 'ob-buy', buyQ: 'yarn' }), 'ob-privacy': () => ({ route: 'ob-privacy' }),
+  'ob-buy': () => ({ route: 'ob-buy' }), 'ob-buy-search': () => ({ route: 'ob-buy', buyQ: 'yarn' }),
   'ob-live': () => ({ live: true, sheet: 'liveDone' }),
   profile: () => ({ route: 'profile', profile: 'sundar' }), 'profile-about': () => ({ route: 'profile', profile: 'sundar', pvTab: 'about', pvTabFor: 'sundar' }), 'profile-private': () => ({ route: 'profile', profile: 'ambica' }), 'profile-nocat': () => ({ route: 'profile', profile: 'navrang' }), 'home-notify': () => ({ route: 'home', notify: true }), service: () => ({ route: 'profile', profile: 'patel' }), 'service-more': () => ({ route: 'profile', profile: 'patel', sheet: 'more' }),
   connected: () => ({ route: 'profile', profile: 'sundar', conn: true }), 'product-sheet': () => ({ route: 'profile', profile: 'sundar', conn: true, sheet: 'product' }),
