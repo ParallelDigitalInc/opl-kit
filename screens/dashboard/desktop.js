@@ -144,7 +144,7 @@ const todos = () => { const left = ctx.TODOS.filter((t) => !ctx.S.sent.has(t.id)
 
 /* ---------------- Money for your business: Subsidies and Loans, side by side ---------------- */
 const FIN = () => [
-  { kind: ['hand-stars', 'Subsidies'], lbl: 'Get assistance up to', amt: '₹1.27 Crore', logos: [ctx.FH('sub/logo-gujarat.png'), ctx.FH('sub/logo-msme.png')], more: 7, proof: '800+ businesses found subsidies through OPL', cta: 'See all subsidies', id: 'subsidies' },
+  { kind: ['hand-stars', 'Subsidies'], lbl: 'Get assistance up to', amt: '₹2 Crore', logos: [ctx.FH('sub/logo-gujarat.png'), ctx.FH('sub/logo-msme.png')], more: 7, proof: '800+ businesses found subsidies through OPL', cta: 'See all subsidies', id: 'subsidies' },
   { kind: ['banknote-2', 'Loans'], lbl: 'Borrow up to', amt: '₹50 Lakh', logos: [ctx.FH('sidbi.png'), ctx.FH('hdfc.svg'), ctx.FH('bob.png'), ctx.FH('sbi.png')], more: 1, proof: '1,200+ businesses applied for loans through OPL', cta: 'See all offers', id: 'offers' },
 ];
 const finCard = (f) => `<article class="dsk-card dbd-fin">
@@ -182,8 +182,8 @@ function page() {
       <div class="dsk-page dbd-page">
         <div class="dsk-head dbd-head"><p class="dbd-head__date">Saturday, 12 December</p><h1 class="dsk-head__title">Welcome, ${ctx.BIZ}</h1></div>
         <div class="dsk-row">${hero()}${bmrCard()}</div>
-        ${todos()}
         ${money()}
+        ${todos()}
         ${network()}
       </div>
     </div>
