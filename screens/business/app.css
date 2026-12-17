@@ -288,9 +288,20 @@
 .biz-calink:focus-visible { outline: none; box-shadow: var(--focusRing); }
 
 /* Year on year (restored from OPL's ITR screen): icon, name, this year's figure with its change, last year under it */
-.biz-yoy { list-style: none; margin: 0; padding: var(--spacing-s8) var(--spacing-s20); gap: 0; }
+.biz-yoy { padding: var(--spacing-s16) var(--spacing-s20) var(--spacing-s8); gap: 0; }
+.biz-yoy ul { list-style: none; margin: 0; padding: 0; }
 .biz-yoy li { display: flex; align-items: center; gap: var(--spacing-s12); padding: var(--spacing-s12) 0; }
 .biz-yoy__i { flex: none; color: var(--colorScheme-primary); display: grid; }
-.biz-yoy__l { font: var(--textTheme-bodyMedium); font-weight: 400; color: var(--colorScheme-onSurface); }
-.biz-yoy__now { flex: none; display: flex; align-items: center; gap: var(--spacing-s8); }
-.biz-yoy__now b { font: var(--textTheme-titleMedium); font-weight: 500; color: var(--colorScheme-onSurface); white-space: nowrap; font-variant-numeric: tabular-nums; }
+.biz-yoy__l { min-width: 0; font: var(--textTheme-bodyMedium); font-weight: 400; color: var(--colorScheme-onSurfaceVariant); }
+.biz-yoy__l b { display: block; margin-top: var(--spacing-s2); font: var(--textTheme-titleMedium); font-weight: 500; color: var(--colorScheme-onSurface); white-space: nowrap; font-variant-numeric: tabular-nums; }
+/* Change bar: a centre line, the bar grows right (grew) or left (fell) on one scale shared by the four rows */
+.biz-yoy__bar, .biz-yoy__axis { flex: none; width: 104px; }
+.biz-yoy__bar { position: relative; height: 24px; }
+.biz-yoy__bar::before { content: ""; position: absolute; left: 50%; top: 2px; bottom: 2px; width: 1px; background: var(--colorScheme-outline); }
+.biz-yoy__bar i { position: absolute; top: 7px; height: 10px; width: max(var(--w), 3px); }
+.biz-yoy__bar i.is-up { left: calc(50% + 1px); border-radius: 0 var(--radius-xs) var(--radius-xs) 0; background: var(--appColors-success); }
+.biz-yoy__bar i.is-down { right: 50%; border-radius: var(--radius-xs) 0 0 var(--radius-xs); background: var(--appColors-warning); }
+.biz-yoy__d { flex: none; width: 40px; text-align: right; font: var(--textTheme-bodyMedium); font-weight: 500; font-variant-numeric: tabular-nums; }
+.biz-yoy__d.is-up { color: var(--appColors-onSuccessContainer); }
+.biz-yoy__d.is-down { color: var(--appColors-onWarningContainer); }
+.biz-yoy__axis { display: flex; justify-content: space-around; align-self: flex-end; margin-right: calc(40px + var(--spacing-s12)); font: var(--textTheme-bodySmall); font-weight: 400; color: var(--colorScheme-onSurfaceSubtle); }

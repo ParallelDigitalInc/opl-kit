@@ -287,11 +287,20 @@ function profitCard(B, P) {
       ${S.fy === YEARS[0] ? `<p class="biz-say">Sales grew 12%, but you kept less of them. Materials and interest grew faster than sales.</p>${ask('Why did my profit fall?')}` : ''}
     </div>`;
 }
-// Year on year, from OPL's ITR screen (removed in the older-user pass without asking; restored 17 Dec): one row per
-// figure with this year's amount, last year's under it, and a change coloured by whether it's good for the business
+// Year on year, from OPL's ITR screen (removed in the older-user pass without asking; restored 17 Dec). Change bars
+// (Shreya, 18 Dec, picked B of three): one bar per figure on a shared % scale from a centre line, right and green when it
+// grew, left and amber when it fell, so the biggest move reads first (cash, -30%). The % sits in its own column.
 const YOY = [['rev', 'graph-up', 'Net sales'], ['ebitda', 'chart-2', 'Operating profit (EBITDA)'], ['pat', 'money-bag-rupee', 'Net profit'], ['cash', 'wallet-money', 'Cash and bank']];
-const yoy = (B, P) => `<ul class="ccard biz-yoy">${YOY.map(([k, ic, l]) => { const d = pct(B[k], P[k]);
-  return `<li aria-label="${l}: ${money(B[k])}, was ${money(P[k])}"><span class="biz-yoy__i" aria-hidden="true">${icon(ic, 20)}</span><span class="grow biz-yoy__l">${l}</span><span class="biz-yoy__now"><b>${money(B[k])}</b>${delta(d, 'up', `${Math.abs(d).toFixed(0)}%`)}</span></li>`; }).join('')}</ul>`;
+function yoy(B, P) {
+  const ds = YOY.map(([k]) => pct(B[k], P[k])); const max = Math.max(...ds.map(Math.abs), 1);
+  return `<div class="ccard biz-yoy"><div class="biz-yoy__axis" aria-hidden="true"><span>Fell</span><span>Grew</span></div>
+    <ul>${YOY.map(([k, ic, l], i) => { const d = ds[i]; const up = d >= 0; const w = ((Math.abs(d) / max) * 50).toFixed(1);
+      return `<li aria-label="${l}: ${money(B[k])}, ${up ? 'up' : 'down'} ${Math.abs(d).toFixed(0)}% from ${money(P[k])}">
+        <span class="biz-yoy__i" aria-hidden="true">${icon(ic, 20)}</span>
+        <span class="grow biz-yoy__l">${l}<b>${money(B[k])}</b></span>
+        <span class="biz-yoy__bar" aria-hidden="true"><i class="${up ? 'is-up' : 'is-down'}" style="--w:${w}%"></i></span>
+        <span class="biz-yoy__d ${up ? 'is-up' : 'is-down'}" aria-hidden="true">${up ? '+' : '−'}${Math.abs(d).toFixed(0)}%</span></li>`; }).join('')}</ul></div>`;
+}
 function overview(B, P, loading) {
   if (loading) return `<div class="section"><div class="ccard biz-sum">${sk('100%', 56)}${sk('80%', 14)}${sk('60%', 14)}</div></div><div class="section"><div class="ccard">${sk('100%', 132)}</div></div>`;
   return `<div class="section">
