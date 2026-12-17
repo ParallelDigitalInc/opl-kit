@@ -146,6 +146,12 @@ const YARN = [['Cotton yarn 40s', 'Yarn · HSN 5205'], ['Cotton yarn 60s', 'Yarn
 const AI_ABOUT = 'Since 2008 we weave cotton poplin, cambric and shirting at our Sachin GIDC unit in Surat, and supply wholesalers and uniform makers.';
 // Your catalogue's HSN and minimum order, for the grid (the same lines buyers see on your tiles)
 const MYMETA = [['5208', '500 m'], ['5208', '500 m'], ['5208', '300 m'], ['5208', '1,000 m'], ['5516', '300 m'], ['5208', '500 m']];
+const HSN_TYPE = { 5208: 'Cotton fabric', 5209: 'Cotton fabric', 5210: 'Cotton fabric', 5512: 'Synthetic fabric', 5516: 'Rayon fabric', 5007: 'Silk fabric', 5205: 'Cotton yarn' };
+const typeOf = (hsn) => HSN_TYPE[String(hsn).slice(0, 4)] || 'Other';
+const myCat0 = () => MYCAT.map(([name, sub, img], i) => ({ name, sub, img, hsn: MYMETA[i][0], moq: MYMETA[i][1] }));
+const CERTS0 = () => [['ISO 9001:2015', 'No. 990511 · Valid till Mar 2027'], ['Udyam registration', 'UDYAM-GJ-22-0047821']];
+const MBF0 = () => ({ vis: 'all', type: new Set(), nophoto: false });
+const fCopy = (f) => ({ vis: f.vis, type: new Set(f.type), nophoto: f.nophoto });
 const ME = { name: 'Ratan Fabrics Pvt. Ltd.', loc: 'Surat, Gujarat', logo: 24, tier: 'Excellent' };
 
 /* ---------------- State ---------------- */
@@ -159,7 +165,7 @@ const fresh = () => ({
   quote: { product: null, qty: '', rate: '', gst: '', pick: false }, revising: false,
   chat: 'aarav', msgs: {}, typing: false,
   reqs: REQS0(), reqF: 'all', net: 'conn', netQ: '', msgQ: '',
-  mbView: 'list', mbHidden: new Set([5]),
+  mbView: 'list', mbHidden: new Set([5]), mycat: myCat0(), certs: CERTS0(), mbF: MBF0(), mbFd: null, mbNew: null, ap: null, cd: null, certNew: null,
   privacy: { About: 'Connections only', Catalogue: 'Public', 'BMR score': 'Public', 'Customer concentration badge': 'Public', 'Addresses and plant locations': 'Public', 'Certifications and licences': 'Connections only', 'GST, PAN and HSN': 'On request', 'Phone, email and key people': 'On request' },
   priv: false, blocked: [['QuickTrade Exports', '12 Nov'], ['GreenLeaf Organics', '15 Nov'], ['BrightFuture Tech', '18 Nov']],
   ob: { about: 'We make cotton poplin and shirting at our unit in Surat, Gujarat. We sell to textile wholesalers.', aiBusy: false,
@@ -467,6 +473,8 @@ SCREENS.chat = () => {
 };
 
 // 10/11 · My business (474:15824 list, 474:16066 grid), 12 · Edit profile (474:16284), 13 · Privacy (474:16369)
+const mbMatch = (i, f) => (f.vis === 'all' || (f.vis === 'shown') !== S.mbHidden.has(i)) && (!f.type.size || f.type.has(typeOf(S.mycat[i].hsn))) && (!f.nophoto || S.mycat[i].img == null);
+const fActive = (f) => (f.vis !== 'all' ? 1 : 0) + f.type.size + (f.nophoto ? 1 : 0);
 SCREENS.mybiz = () => {
   // Same layering as a business's profile (Shreya, 17 Dec): plain white page, the identity card with the sky head and
   // rank badge, the four trust markers in the first view; then your activity; then Catalogue and About, as buyers see them
@@ -483,23 +491,28 @@ SCREENS.mybiz = () => {
     </section>`;
   const activity = pvSec('Profile activity', `<div class="dh-stats dh-pv__stats4">${stats.map(([ic, l, n, d, dir]) => `<div class="dh-stat"><span class="dh-stat__l">${icon(ic, 16)}<span>${l}</span></span><span class="dh-stat__v"><b data-count="${n}">${digits(n)}</b><span class="dh-delta dh-delta--${dir}">${d}</span></span></div>`).join('')}</div>`,
     btn('Last 30 days', 'noop', { size: 'sm', variant: 'secondary', iconRight: 'alt-arrow-down' }));
-  const catList = `<div class="dh-list dh-mbcat ${grid ? 'is-grid' : ''}">${grid
-    ? MYCAT.map(([n, , im], i) => `<article class="dh-prod ${im == null ? 'is-nophoto' : ''}" style="--i:${i}"><div class="dh-prod__img">${im == null ? `<span class="dh-prod__none">${icon('gallery-remove', 24)}<span>No photo</span></span>` : `<img src="${P(im)}" alt="">`}</div><div class="dh-prod__t"><span class="dh-prod__tt"><b>${n}</b><span>HSN ${MYMETA[i][0]}</span><span>Minimum order ${MYMETA[i][1]}</span></span></div><div class="dh-prod__foot">${ui.toggle({ checked: !S.mbHidden.has(i), attrs: { 'data-act': 'mb-toggle', 'data-i': i, 'aria-label': `Show ${n} on your listing` } })}${ibtn('menu-dots-bold', `More for ${n}`, 'noop', { size: 36, v: 'ghost', cls: 'dh-prod__more', icon: 16 })}</div></article>`).join('')
-    : MYCAT.map(([n, sub, im], i) => `${i ? '<hr class="dh-div">' : ''}<div class="dh-mbrow ${im == null ? 'is-nophoto' : ''}" style="--i:${i}"><span class="dh-mbrow__img">${im == null ? icon('gallery-remove', 20) : `<img src="${P(im)}" alt="">`}</span><span class="dh-mbrow__t"><b>${n}</b><span>${im == null ? icon('danger-triangle', 14) : ''}${sub}</span></span>${ui.toggle({ checked: !S.mbHidden.has(i), attrs: { 'data-act': 'mb-toggle', 'data-i': i, 'aria-label': `Show ${n} on your listing` } })}${ibtn('menu-dots-bold', 'More', 'noop', { size: 36, v: 'ghost' })}</div>`).join('')}</div>`;
-  const work = `<div class="dh-tools">${searchField({ h: 40, ph: 'Search products', cls: 'grow' })}${ibtn('filter', 'Filter', 'noop')}
+  const f = S.mbF; const nF = fActive(f);
+  const idx = S.mycat.map((_, i) => i).filter((i) => mbMatch(i, f));
+  const nophoto = (it) => it.img == null;
+  const catList = !idx.length ? `<div class="dh-empty">No products match these filters<div>${ui.button({ label: 'Clear filters', variant: 'link', className: 'btn--link-dark', attrs: { 'data-act': 'mbf-reset' } })}</div></div>`
+    : `<div class="dh-list dh-mbcat ${grid ? 'is-grid' : ''}">${grid
+    ? idx.map((i, k) => { const it = S.mycat[i]; return `<article class="dh-prod ${nophoto(it) ? 'is-nophoto' : ''} ${S.mbNew === i ? 'is-new' : ''}" style="--i:${k}"><div class="dh-prod__img">${nophoto(it) ? `<span class="dh-prod__none">${icon('gallery-remove', 24)}<span>No photo</span></span>` : `<img src="${P(it.img)}" alt="">`}</div><div class="dh-prod__t"><span class="dh-prod__tt"><b>${esc(it.name)}</b><span>HSN ${it.hsn}</span><span>Minimum order ${esc(it.moq)}</span></span></div><div class="dh-prod__foot">${ui.toggle({ checked: !S.mbHidden.has(i), attrs: { 'data-act': 'mb-toggle', 'data-i': i, 'aria-label': `Show ${it.name} on your listing` } })}${ibtn('menu-dots-bold', `More for ${it.name}`, 'noop', { size: 36, v: 'ghost', cls: 'dh-prod__more', icon: 16 })}</div></article>`; }).join('')
+    : idx.map((i, k) => { const it = S.mycat[i]; return `${k ? '<hr class="dh-div">' : ''}<div class="dh-mbrow ${nophoto(it) ? 'is-nophoto' : ''} ${S.mbNew === i ? 'is-new' : ''}" style="--i:${k}"><span class="dh-mbrow__img">${nophoto(it) ? icon('gallery-remove', 20) : `<img src="${P(it.img)}" alt="">`}</span><span class="dh-mbrow__t"><b>${esc(it.name)}</b><span>${nophoto(it) ? `${icon('danger-triangle', 14)}No photo` : esc(it.sub)}</span></span>${ui.toggle({ checked: !S.mbHidden.has(i), attrs: { 'data-act': 'mb-toggle', 'data-i': i, 'aria-label': `Show ${it.name} on your listing` } })}${ibtn('menu-dots-bold', 'More', 'noop', { size: 36, v: 'ghost' })}</div>`; }).join('')}</div>`;
+  const chips = nF ? `<div class="dh-chiprow dh-chiprow--8 dh-mbf__on">${[...(f.vis !== 'all' ? [[f.vis === 'shown' ? 'Shown on listing' : 'Hidden from buyers', 'vis', '']] : []), ...[...f.type].map((t) => [t, 'type', t]), ...(f.nophoto ? [['No photo', 'nophoto', '']] : [])].map(([l, k, v]) => chipBtn(l, { on: true, close: true, act: 'mbf-x', data: ` data-k="${k}" data-v="${esc(v)}"` })).join('')}</div>` : '';
+  const work = `<div class="dh-tools">${searchField({ h: 40, ph: 'Search products', cls: 'grow' })}<span class="dh-fbtn">${ibtn('filter', nF ? `Filter, ${nF} on` : 'Filter', 'mb-filter', { cls: nF ? 'is-on' : '' })}${nF ? `<span class="dh-fbtn__n" aria-hidden="true">${nF}</span>` : ''}</span>
       <div class="dh-seg" role="group" aria-label="View"><span class="dh-seg__blob" style="--x:${grid ? 1 : 0}"></span><button type="button" data-act="mb-view" data-id="list" aria-pressed="${!grid}" aria-label="List">${icon('hamburger-menu', 18)}</button><button type="button" data-act="mb-view" data-id="grid" aria-pressed="${grid}" aria-label="Grid">${icon('widget', 18)}</button></div></div>
-    ${catList}
-    ${btn('Add product', 'noop', { variant: 'outline', iconLeft: 'add', block: true })}`;
-  const certs = `<div class="dh-pv__rows">${[['ISO 9001:2015', 'No. 990511 · Valid till Mar 2027'], ['Udyam registration', 'UDYAM-GJ-22-0047821']].map(([t, sub]) => pfRow('diploma-verified', t, sub, ibtn('menu-dots-bold', `More for ${t}`, 'noop', { size: 36, v: 'ghost' }))).join('')}</div>`;
+    ${chips}${catList}
+    ${btn('Add product', 'mb-add', { variant: 'outline', iconLeft: 'add', block: true })}`;
+  const certs = `<div class="dh-pv__rows">${S.certs.map(([t, sub], i) => pfRow('diploma-verified', esc(t), esc(sub), ibtn('menu-dots-bold', `More for ${t}`, 'noop', { size: 36, v: 'ghost' })).replace('dh-pv__row"', `dh-pv__row${S.certNew === i ? ' is-new' : ''}"`)).join('')}</div>`;
   const about = `<p class="dh-pv__about">We make cotton poplin and shirting at our unit in Surat, Gujarat. We sell to textile wholesalers and uniform makers across Gujarat and Maharashtra.</p>
     ${pvSec('Trade', card(`<div class="dh-pv__kv">${tagRow('Sells in', ['Gujarat', 'Maharashtra', 'Rajasthan'])}${tagRow('Also buys', ['Cotton yarn', 'Dyes and chemicals', 'Packaging'])}</div>`))}
-    ${pvSec('Certificates and licences', card(certs), btn('Add', 'noop', { size: 'sm', variant: 'ghost', iconLeft: 'add' }))}
+    ${pvSec('Certificates and licences', card(certs), btn('Add', 'mb-cert', { size: 'sm', variant: 'ghost', iconLeft: 'add' }))}
     ${pvSec('Contact', card(`<div class="dh-pv__rows">${pfRow('user', 'Ankit Shah', 'Owner')}${pfRow('phone', '+91 98765 43210', 'Shown to your connections')}${pfRow('letter', 'ankit@ratanfabrics.in', 'Shown to your connections')}</div>`))}`;
   return `<section class="screen dh-pv dh-mybiz ${grid ? 'is-grid' : ''}">
     ${status()}
     <header class="hdr hdr--plain hdr--compact dh-pv__hdr"><button type="button" class="hdr__back" data-act="back" aria-label="Back">${icon('arrow-left', 24)}</button><div class="grow" style="min-width:0"><h1 class="hdr__title">My business profile</h1></div>
       <button type="button" class="hbtn" data-act="to-messages" aria-label="Messages">${icon('chat-round-dots', 20)}</button><button type="button" class="hbtn" data-act="mb-more" aria-label="More">${icon('menu-dots-bold', 20)}</button></header>
-    <div class="body dh-pv__body">${identity}${activity}${pvTabs(tab, [['work', 'Catalogue', MYCAT.length], ['about', 'About', null]])}<div class="dh-pv__panel" role="tabpanel">${tab === 'about' ? about : work}</div><div class="spacer-nav"></div></div>
+    <div class="body dh-pv__body">${identity}${activity}${pvTabs(tab, [['work', 'Catalogue', S.mycat.length], ['about', 'About', null]])}<div class="dh-pv__panel" role="tabpanel">${tab === 'about' ? about : work}</div><div class="spacer-nav"></div></div>
     ${mitra()}${nav()}
   </section>`;
 };
@@ -698,11 +711,42 @@ SHEETS.preview = () => `${grab()}<div class="dh-shead dh-shead--24"><h2 class="d
 SHEETS.exit = () => `<div class="dh-grab dh-grab--12"><i></i></div><span class="dh-exit__i">${icon('danger-triangle', 22)}</span>
     <div class="dh-exit__t"><h2>Are you sure?</h2><p>Unsaved changes will be lost. Save to pick up later.</p></div>
     ${btn('Save and exit', 'ob-saveexit', { block: true })}${btn('Keep editing', 'close', { variant: 'secondary', block: true })}`;
-SHEETS.addProduct = () => `${grab()}${sheetHead('Add a product', 'Shows on your listing once you’re live')}
-    <div class="dh-dfield"><span class="dh-dfield__l">Photo</span><div class="dh-photo"><button type="button" class="dh-photo__add ${S.addPhoto ? 'has-photo' : ''}" data-act="add-photo" aria-label="Add a photo">${S.addPhoto ? `<img src="${P(47)}" alt="">` : icon('camera', 22)}</button><span class="dh-hint">Photos get more enquiries</span></div></div>
-    ${dField('Product name', '', { ph: 'e.g. Cotton poplin 40s, white' }).replace('<input', '<input data-input="add-name"')}
-    ${dField('Minimum order', '', { ph: 'e.g. 300 m' })}${dField('Details buyers look for', '', { ph: 'GSM, width, count' })}${dField('HSN code', '', { ph: 'e.g. 5208' })}
-    <div class="dh-sheetfoot">${btn('Cancel', 'close', { variant: 'secondary' })}${btn('Add to catalogue', 'add-save')}</div>`;
+// Filter your catalogue (17 Dec): chips update a draft; the count on the button is live; Clear all and Show N in the foot
+SHEETS.mbFilter = () => { const f = S.mbFd || (S.mbFd = fCopy(S.mbF)); const n = S.mycat.filter((_, i) => mbMatch(i, f)).length;
+  const types = [...new Set(S.mycat.map((it) => typeOf(it.hsn)))];
+  const grp = (t, body) => `<div class="dh-mbf__g"><h3>${t}</h3><div class="dh-chiprow dh-chiprow--8">${body}</div></div>`;
+  return `${grab()}${sheetHead('Filter products')}<div class="dh-mbf">
+    ${grp('On your listing', [['all', 'All'], ['shown', 'Shown'], ['hidden', 'Hidden']].map(([k, l]) => chipBtn(l, { on: f.vis === k, act: 'mbf-vis', data: ` data-v="${k}"` })).join(''))}
+    ${grp('Product type', types.map((t) => chipBtn(t, { on: f.type.has(t), act: 'mbf-type', data: ` data-v="${esc(t)}"` })).join(''))}
+    ${grp('Needs attention', chipBtn('No photo', { on: f.nophoto, act: 'mbf-photo' }))}</div>
+    <div class="dh-sheetfoot">${btn('Clear all', 'mbf-clear', { variant: 'secondary', disabled: !fActive(f) })}${btn(n ? `Show ${n} product${n === 1 ? '' : 's'}` : 'No products match', 'mbf-apply', { disabled: !n })}</div>`; };
+const apNew = () => ({ photos: [], name: '', hsn: '', unit: 'm', moq: '', det: '' });
+const apOk = (a) => a.name.trim().length > 1 && [4, 6, 8].includes(a.hsn.length) && +a.moq > 0;
+const hsnHelp = (a) => ([4, 6, 8].includes(a.hsn.length) ? typeOf(a.hsn) : '4, 6 or 8 digits, as on your invoices');
+const apField = (label, k, o = {}) => tField(label, `<label class="dh-field dh-field--40"><input type="text" data-input="ap-${k}" value="${esc(S.ap[k])}" placeholder="${esc(o.ph || '')}"${o.num ? ' inputmode="numeric"' : ''}${o.max ? ` maxlength="${o.max}"` : ''} aria-label="${esc(label)}">${o.suf ? `<span class="dh-field__suf">${o.suf}</span>` : ''}</label>`, { help: o.help, attr: o.attr });
+// Add a product: photos (up to 4), name, HSN, unit, minimum order, details. One sheet for onboarding and My business.
+SHEETS.addProduct = () => { const a = S.ap || (S.ap = apNew()); const mine = S.route === 'mybiz'; const u = unitWord(a.unit);
+  return `${grab()}${sheetHead('Add a product', mine ? '' : 'Shows on your listing once you’re live')}
+    <div class="dh-fields dh-fields--ap">
+    ${tField('Photos', `<div class="dh-photo">${a.photos.map((ph, k) => `<span class="dh-photo__item"><img src="${P(ph)}" alt="Photo ${k + 1}"><button type="button" class="dh-photo__x" data-act="ap-photo-x" data-k="${k}" aria-label="Remove photo ${k + 1}">${icon('close', 12)}</button></span>`).join('')}${a.photos.length < 4 ? `<button type="button" class="dh-photo__add" data-act="ap-photo" aria-label="Add a photo">${icon('camera', 22)}</button>` : ''}${a.photos.length ? '' : '<span class="dh-hint">Photos get more enquiries</span>'}</div>`)}
+    ${apField('Product name', 'name', { ph: 'e.g. Cotton poplin 40s, white' })}
+    ${apField('HSN code', 'hsn', { ph: 'e.g. 5208', num: true, max: 8, help: hsnHelp(a), attr: 'data-aphsn' })}
+    ${tField('Sold in', `<div class="dh-chiprow dh-chiprow--8">${[['m', 'Metres'], ['pcs', 'Pieces'], ['kg', 'Kg']].map(([k, l]) => chipBtn(l, { on: a.unit === k, act: 'ap-unit', data: ` data-v="${k}"` })).join('')}</div>`)}
+    ${apField('Minimum order', 'moq', { ph: '300', num: true, max: 6, suf: u })}
+    ${apField('Details buyers look for', 'det', { ph: 'GSM, width, count' })}</div>
+    <div class="dh-sheetfoot">${btn('Cancel', 'close', { variant: 'secondary' })}${btn('Add to catalogue', 'add-save', { disabled: !apOk(a), attrs: { 'data-apsave': '' } })}</div>`; };
+const CERT_TYPES = ['ISO 9001', 'BIS licence', 'ZED certificate', 'Import Export Code', 'Other'];
+// Add a certificate or licence: type, number, validity, the file
+SHEETS.addCert = () => { const c = S.cd || (S.cd = { type: null, no: '', valid: '', file: false });
+  const ok = c.type && c.no.trim() && c.file;
+  return `${grab()}${sheetHead('Add a certificate')}
+    <div class="dh-fields dh-fields--ap">
+    ${tField('Type', `<div class="dh-chiprow dh-chiprow--8">${CERT_TYPES.map((t) => chipBtn(t, { on: c.type === t, act: 'cd-type', data: ` data-v="${t}"` })).join('')}</div>`)}
+    ${tField('Certificate or licence number', `<label class="dh-field dh-field--40"><input type="text" data-input="cd-no" value="${esc(c.no)}" placeholder="e.g. 990511" aria-label="Certificate or licence number"></label>`)}
+    ${tField('Valid till', `<label class="dh-field dh-field--40"><input type="text" data-input="cd-valid" value="${esc(c.valid)}" placeholder="e.g. Mar 2028" aria-label="Valid till"></label>`, { help: 'Leave empty if it doesn’t expire' })}
+    ${tField('File', c.file ? `<div class="dh-file"><span class="itile itile--neutral">${icon('document-text', 16)}</span><span class="dh-pv__rt"><b>certificate.pdf</b><span>1.2 MB</span></span>${ibtn('trash-bin-minimalistic', 'Remove file', 'cd-file-x', { size: 36, v: 'ghost' })}</div>`
+      : `<button type="button" class="dh-attach" data-act="cd-file">${icon('upload', 20)}<span><b>Upload PDF or photo</b><span>Up to 5 MB</span></span></button>`)}</div>
+    <div class="dh-sheetfoot">${btn('Cancel', 'close', { variant: 'secondary' })}${btn('Add certificate', 'cd-save', { disabled: !ok })}</div>`; };
 SHEETS.liveDone = () => `<div class="dh-grab dh-grab--12"><i></i></div><div class="dh-live">${confetti()}<span class="dh-live__logo"><b>RF</b></span><div class="dh-live__t"><h2>You’re live on OPL</h2><p>Buyers can now find you in search and matches</p></div></div>
     ${btn('Start exploring', 'close', { block: true })}${btn('View my listing', 'live-mine', { variant: 'secondary', block: true })}`;
 const BURST = [[-118, -54, -40], [-96, 18, 25], [-70, -86, 60], [-40, 44, -20], [-20, -100, 35], [24, -96, -30], [48, 40, 15], [74, -78, -55], [98, 14, 40], [120, -46, -15], [-132, -10, 80], [134, -6, -70]];
@@ -944,7 +988,22 @@ const ACT = {
   'req-undo': () => { if (S.lastReq) { S.reqs.push(S.lastReq); S.reqs.sort((a, b) => a.id.localeCompare(b.id)); S.lastReq = null; S.toast = null; render(false); } },
   'reply-krishna': () => { S.chat = 'krishna'; go('chat'); },
   'mb-view': (el) => { if (S.mbView === el.dataset.id) return; S.mbView = el.dataset.id; const cat = app.querySelector('.dh-mbcat'); if (reduced || !cat) { render(false); return; } cat.classList.add('is-out'); setTimeout(() => { render(false); app.querySelector('.dh-mbcat')?.classList.add('is-in'); }, 160); },
-  'mb-toggle': (el) => { const i = +el.dataset.i; const on = el.checked; if (i === 5 && on) { el.checked = false; toastFor('Add a photo before showing Cotton voile'); return; } on ? S.mbHidden.delete(i) : S.mbHidden.add(i); toastFor(on ? `${MYCAT[i][0]} is on your listing` : `${MYCAT[i][0]} hidden from buyers`); },
+  'mb-toggle': (el) => { const i = +el.dataset.i; const on = el.checked; const it = S.mycat[i]; if (it.img == null && on) { el.checked = false; toastFor(`Add a photo before showing ${it.name}`); return; } on ? S.mbHidden.delete(i) : S.mbHidden.add(i); toastFor(on ? `${it.name} is on your listing` : `${it.name} hidden from buyers`); },
+  'mb-filter': () => { S.mbFd = fCopy(S.mbF); openSheet('mbFilter'); },
+  'mbf-vis': (el) => { S.mbFd.vis = el.dataset.v; render(false); },
+  'mbf-type': (el) => { const t = el.dataset.v; S.mbFd.type.has(t) ? S.mbFd.type.delete(t) : S.mbFd.type.add(t); render(false); },
+  'mbf-photo': () => { S.mbFd.nophoto = !S.mbFd.nophoto; render(false); },
+  'mbf-clear': () => { S.mbFd = MBF0(); render(false); },
+  'mbf-apply': () => { S.mbF = fCopy(S.mbFd); S.mbNew = null; closeSheet(); },
+  'mbf-reset': () => { S.mbF = MBF0(); render(false); },
+  'mbf-x': (el) => { const k = el.dataset.k; if (k === 'vis') S.mbF.vis = 'all'; else if (k === 'nophoto') S.mbF.nophoto = false; else S.mbF.type.delete(el.dataset.v); S.mbNew = null; render(false); },
+  'mb-add': () => { S.ap = apNew(); openSheet('addProduct'); },
+  'ap-photo': () => { const pool = [47, 36, 32, 54, 53]; S.ap.photos.push(pool.find((n) => !S.ap.photos.includes(n))); render(false); },
+  'ap-photo-x': (el) => { S.ap.photos.splice(+el.dataset.k, 1); render(false); },
+  'ap-unit': (el) => { S.ap.unit = el.dataset.v; render(false); },
+  'mb-cert': () => { S.cd = null; openSheet('addCert'); },
+  'cd-type': (el) => { S.cd.type = el.dataset.v; render(false); }, 'cd-file': () => { S.cd.file = true; render(false); }, 'cd-file-x': () => { S.cd.file = false; render(false); },
+  'cd-save': (el) => { const c = S.cd; busy(el, 600, () => { S.certs.push([c.type, `No. ${c.no.trim()}${c.valid.trim() ? ` · Valid till ${c.valid.trim()}` : ''}`]); S.certNew = S.certs.length - 1; S.cd = null; closeSheet(() => toastFor(`${c.type} added to your profile`)); }); },
   'save-edit': (el) => busy(el, 700, () => { S.editDirty = false; toastFor('Profile saved'); back(); }),
   'save-privacy': (el) => busy(el, 700, () => { S.privDirty = false; toastFor('Privacy settings saved'); back(); }),
   'priv-pick': (el) => { S.privKey = el.dataset.id; openSheet('privPick'); }, 'priv-set': (el) => { S.privacy[S.privKey] = el.dataset.id; S.privDirty = true; closeSheet(() => toastFor(`${S.privKey}: ${el.dataset.id}`)); },
@@ -964,8 +1023,11 @@ const ACT = {
   'ob-flag': (el) => { S.ob[el.dataset.i] = el.checked; },
   'ob-upload': () => { S.ob.upload = 1; render(false); },
   'ob-reupload': () => { S.ob.upload = 1; go('ob-products', { replace: true }); },
-  'ob-add': () => { S.addPhoto = false; openSheet('addProduct'); }, 'add-photo': () => { S.addPhoto = !S.addPhoto; swapSheet('addProduct'); },
-  'add-save': (el) => { const name = app.querySelector('[data-input="add-name"]')?.value.trim() || 'Cotton poplin 40s, white'; busy(el, 600, () => { S.ob.manual = name; S.ob.added = Math.max(S.ob.added, 28) + 1; S.sheet = null; if (S.route !== 'ob-catalogue') go('ob-catalogue', { replace: S.route === 'ob-products' }); else render(false); toastFor(`${name} added`); }); },
+  'ob-add': () => { S.ap = apNew(); openSheet('addProduct'); },
+  'add-save': (el) => { const a = S.ap; const name = a.name.trim(); if (S.route === 'mybiz') { busy(el, 600, () => { const unit = a.unit; S.mycat.unshift({ name, sub: a.det.trim() || typeOf(a.hsn), img: a.photos[0] ?? null, hsn: a.hsn, moq: `${digits(+a.moq)} ${unit}` });
+      S.mbHidden = new Set([...S.mbHidden].map((i) => i + 1)); if (!a.photos.length) S.mbHidden.add(0); S.mbNew = 0; S.mbF = MBF0(); S.ap = null; S.pvTab = 'work'; S.pvTabFor = 'me';
+      closeSheet(() => toastFor(a.photos.length ? `${name} added to your catalogue` : `${name} added. Add a photo to show it to buyers`)); }); return; }
+    busy(el, 600, () => { S.ob.manual = name; S.ob.added = Math.max(S.ob.added, 28) + 1; S.sheet = null; if (S.route !== 'ob-catalogue') go('ob-catalogue', { replace: S.route === 'ob-products' }); else render(false); toastFor(`${name} added`); }); },
   'ob-fix': (el, e) => { e.preventDefault(); const i = +el.dataset.i; S.ob.fixed.has(i) ? S.ob.fixed.delete(i) : S.ob.fixed.add(i); render(false); app.querySelector(`[data-row="n${i}"]`)?.classList.add('is-flash'); bumpAdd(); },
   'ob-check': (el) => { const i = +el.dataset.i; el.checked ? S.ob.unchecked.delete(i) : S.ob.unchecked.add(i); render(false); bumpAdd(); },
   'ob-selall': () => { S.ob.unchecked.clear(); render(false); bumpAdd(); },
@@ -994,6 +1056,8 @@ app.addEventListener('keydown', (e) => {
   if (e.key === 'Enter' && e.target.matches('[data-input="compose"]')) sendText();
   if (e.key === 'Escape' && S.sheet) closeSheet();
 });
+// HSN is checked when you leave the field, not while you type
+app.addEventListener('focusout', (e) => { if (!e.target.matches?.('[data-input="ap-hsn"]') || !S.ap) return; const n = S.ap.hsn.length; const h = app.querySelector('[data-aphsn]'); if (n && ![4, 6, 8].includes(n)) { h?.classList.add('is-error'); const hh = h?.querySelector('[data-help]'); if (hh) hh.textContent = 'HSN codes have 4, 6 or 8 digits'; } });
 app.addEventListener('input', (e) => {
   const k = e.target.dataset.input; if (!k) return; const v = e.target.value;
   if (k === 'q') { S.q = v; refreshSugg(); }
@@ -1004,6 +1068,9 @@ app.addEventListener('input', (e) => {
   if (k === 'buy') { S.ob.buyQ = v; app.querySelector('[data-buyres]').innerHTML = buyResults(); }
   if (k === 'cat-ob') { S.ob.catQ = v; app.querySelector('[data-catlist]').innerHTML = catGroups(); }
   if (k === 'compose') { const s = app.querySelector('.dh-send'); if (s) { s.innerHTML = icon(v.trim() ? 'plain' : 'microphone', 16); s.classList.toggle('is-ready', !!v.trim()); } }
+  if (k.startsWith('ap-') && S.ap) { const f = k.slice(3); const val = f === 'hsn' || f === 'moq' ? v.replace(/\D/g, '') : v; if (val !== v) e.target.value = val; S.ap[f] = val; const sv = app.querySelector('[data-apsave]'); if (sv) sv.disabled = !apOk(S.ap);
+    if (f === 'hsn') { const h = app.querySelector('[data-aphsn]'); h?.classList.remove('is-error'); const hh = h?.querySelector('[data-help]'); if (hh) hh.textContent = [4, 6, 8].includes(val.length) ? typeOf(val) : '4, 6 or 8 digits, as on your invoices'; } }
+  if ((k === 'cd-no' || k === 'cd-valid') && S.cd) { S.cd[k === 'cd-no' ? 'no' : 'valid'] = v; const sv = app.querySelector('[data-act="cd-save"]'); if (sv) sv.disabled = !(S.cd.type && S.cd.no.trim() && S.cd.file); }
   if (k === 'enq-qty') { S.enq.qty = v.replace(/\D/g, ''); liveField('enq'); }
   if (k === 'q-qty' || k === 'q-rate') { S.quote[k === 'q-qty' ? 'qty' : 'rate'] = v.replace(k === 'q-qty' ? /\D/g : /[^\d.]/g, ''); liveField('quote'); }
 });
@@ -1040,7 +1107,7 @@ const PRESETS = {
   'quote-ready': () => ({ route: 'chat', sheet: 'quote', quote: { product: 0, qty: '1000', rate: '40', gst: '5%', pick: false } }),
   'quote-sent': () => ({ route: 'chat', sent: true }),
   network: () => ({ route: 'network' }), requests: () => ({ route: 'requests' }), messages: () => ({ route: 'messages' }), chat: () => ({ route: 'chat' }), 'chat-more': () => ({ route: 'chat', sheet: 'chatMore' }), contact: () => ({ route: 'chat', sheet: 'contact' }),
-  mybiz: () => ({ route: 'mybiz' }), 'mybiz-grid': () => ({ route: 'mybiz', mbView: 'grid' }), 'mybiz-about': () => ({ route: 'mybiz', pvTab: 'about', pvTabFor: 'me' }), 'mybiz-more': () => ({ route: 'mybiz', sheet: 'mbMore' }), edit: () => ({ route: 'edit' }), privacy: () => ({ route: 'privacy' }),
+  mybiz: () => ({ route: 'mybiz' }), 'mybiz-grid': () => ({ route: 'mybiz', mbView: 'grid' }), 'mybiz-about': () => ({ route: 'mybiz', pvTab: 'about', pvTabFor: 'me' }), 'mybiz-filter': () => ({ route: 'mybiz', sheet: 'mbFilter' }), 'mybiz-add': () => ({ route: 'mybiz', sheet: 'addProduct' }), 'mybiz-cert': () => ({ route: 'mybiz', pvTab: 'about', pvTabFor: 'me', sheet: 'addCert' }), 'mybiz-more': () => ({ route: 'mybiz', sheet: 'mbMore' }), edit: () => ({ route: 'edit' }), privacy: () => ({ route: 'privacy' }),
 };
 function fromHash() {
   const id = location.hash.slice(1) || 'home'; const p = PRESETS[id]; if (!p) return;
@@ -1062,7 +1129,7 @@ function currentJump() {
   if (r === 'ob-buy') return S.ob.buyQ ? 'ob-buy-search' : 'ob-buy';
   if (r === 'profile') { if (B[S.profile]?.kind === 'service') return sh === 'more' ? 'service-more' : 'service'; if (sh === 'enquiry') { const ep = S.enq.product != null ? catOf(B[S.profile] || B.sundar)[S.enq.product] : null; return S.enq.pick ? 'enquiry-pick' : ep && +S.enq.qty >= ep.moq ? 'enquiry-ready' : 'enquiry'; } if (sh === 'product') return 'product-sheet'; if (S.conn.has(S.profile)) return 'connected'; return S.profile === 'ambica' ? 'profile-private' : S.profile === 'navrang' ? 'profile-nocat' : S.pvTabFor === 'sundar' && S.pvTab === 'about' ? 'profile-about' : 'profile'; }
   if (r === 'chat') { if (sh === 'contact') return 'contact'; if (sh === 'chatMore') return 'chat-more'; if (sh === 'quote') { const p = S.quote.product; const q = +S.quote.qty; return S.quote.pick ? 'quote-pick' : p != null && q && q < MINE[p].moq ? 'quote-error' : p != null && q >= MINE[p].moq && +S.quote.rate ? 'quote-ready' : 'quote'; } return (S.msgs.aarav || []).some((m) => m.q) ? 'quote-sent' : 'chat'; }
-  if (r === 'mybiz') return sh === 'mbMore' ? 'mybiz-more' : S.pvTabFor === 'me' && S.pvTab === 'about' ? 'mybiz-about' : S.mbView === 'grid' ? 'mybiz-grid' : 'mybiz';
+  if (r === 'mybiz') return sh === 'mbMore' ? 'mybiz-more' : sh === 'mbFilter' ? 'mybiz-filter' : sh === 'addProduct' ? 'mybiz-add' : sh === 'addCert' ? 'mybiz-cert' : S.pvTabFor === 'me' && S.pvTab === 'about' ? 'mybiz-about' : S.mbView === 'grid' ? 'mybiz-grid' : 'mybiz';
   return r;
 }
 function markJump(cur) { document.querySelectorAll('[data-jump]').forEach((a) => { if (a.dataset.jump === cur) a.setAttribute('aria-current', 'step'); else a.removeAttribute('aria-current'); }); document.querySelector('.pres')?.sync?.(); }
