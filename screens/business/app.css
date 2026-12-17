@@ -75,11 +75,11 @@
 .biz-ac__s--b0 { stop-color: var(--colorScheme-secondary); stop-opacity: .14; }
 .biz-ac__s--b1 { stop-color: var(--colorScheme-secondary); stop-opacity: .02; }
 .biz-ac__base { stroke: var(--colorScheme-outlineVariant); stroke-width: 1; }
-.biz-ac__line { fill: none; stroke-width: 2; stroke-linejoin: round; stroke-linecap: round; }
+.biz-ac__line { fill: none; stroke-width: 1.5; stroke-linejoin: round; stroke-linecap: round; }
 .biz-ac__line--a { stroke: var(--colorScheme-primary); }
 .biz-ac__line--b { stroke: var(--colorScheme-secondary); }
 .biz-ac__rule { stroke: var(--colorScheme-outlineVariant); stroke-width: 1; }
-.biz-ac__ring { fill: var(--colorScheme-surface); stroke: var(--colorScheme-primary); stroke-width: 1.5; }
+.biz-ac__ring { fill: var(--colorScheme-surface); stroke: var(--colorScheme-primary); stroke-width: 1.25; }
 .biz-ac__dot { fill: var(--colorScheme-primary); }
 .biz-ac__dot--b { fill: var(--colorScheme-secondary); stroke: var(--colorScheme-surface); stroke-width: 2; }
 .biz-ac__x text { font: var(--textTheme-bodySmall); font-weight: 400; fill: var(--colorScheme-onSurfaceVariant); }
@@ -88,10 +88,9 @@
 .biz-ac__tip b { font: var(--textTheme-bodyMedium); font-weight: 500; color: var(--colorScheme-onSurface); }
 .biz-ac__tip small { font: var(--textTheme-bodySmall); font-weight: 400; color: var(--colorScheme-onSurfaceVariant); }
 
-/* Cash in bank, a one-day balance, as a plain line under the profit chart */
-.biz-cashline { display: flex; align-items: center; gap: var(--spacing-s10); font: var(--textTheme-bodyMedium); font-weight: 400; color: var(--colorScheme-onSurfaceVariant); }
-.biz-cashline .icon { flex: none; color: var(--colorScheme-onSurfaceVariant); }
-.biz-cashline b { font-weight: 500; color: var(--colorScheme-onSurface); }
+/* Profit card head: the year on the right, quiet */
+.biz-profit__head { align-items: baseline; justify-content: space-between; }
+.biz-profit__fy { font: var(--textTheme-bodySmall); font-weight: 400; color: var(--appColors-onSurfaceSubtle); }
 
 /* Overview | Ratios: a segmented pill under the hero, the selected half raised */
 .biz-segwrap { margin-top: var(--spacing-s32); }
@@ -302,3 +301,13 @@
 .biz-calink b { display: block; font: var(--textTheme-bodyMedium); font-weight: 500; color: var(--colorScheme-onSurface); }
 .biz-calink small { display: block; font: var(--textTheme-bodySmall); font-weight: 400; }
 .biz-calink:focus-visible { outline: none; box-shadow: var(--focusRing); }
+
+/* Year on year (restored from OPL's ITR screen): icon, name, this year's figure with its change, last year under it */
+.biz-yoy { list-style: none; margin: 0; padding: var(--spacing-s8) var(--spacing-s20); gap: 0; }
+.biz-yoy li { display: flex; align-items: center; gap: var(--spacing-s12); padding: var(--spacing-s12) 0; }
+.biz-yoy__i { flex: none; color: var(--colorScheme-primary); display: grid; }
+.biz-yoy__l { font: var(--textTheme-bodyMedium); font-weight: 400; color: var(--colorScheme-onSurface); }
+.biz-yoy__v { flex: none; display: flex; flex-direction: column; align-items: flex-end; gap: var(--spacing-s2); }
+.biz-yoy__now { display: flex; align-items: center; gap: var(--spacing-s8); }
+.biz-yoy__now b { font: var(--textTheme-titleMedium); font-weight: 500; color: var(--colorScheme-onSurface); white-space: nowrap; font-variant-numeric: tabular-nums; }
+.biz-yoy__v small { font: var(--textTheme-bodySmall); font-weight: 400; color: var(--colorScheme-onSurfaceVariant); }

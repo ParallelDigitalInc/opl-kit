@@ -181,7 +181,7 @@ function areaChart(id, labels, a, b, pick, names, o = {}) {
       <line class="biz-ac__base" x1="0" x2="${W}" y1="${H - bot}" y2="${H - bot}"/>
       <path class="biz-ac__line biz-ac__line--b" d="${run(b)}"/><path class="biz-ac__line biz-ac__line--a" d="${run(a)}"/>
       <line class="biz-ac__rule" x1="${px}" x2="${px}" y1="${py}" y2="${H - bot}"/>
-      <circle class="biz-ac__ring" cx="${px}" cy="${py}" r="8"/><circle class="biz-ac__dot" cx="${px}" cy="${py}" r="5"/>
+      <circle class="biz-ac__ring" cx="${px}" cy="${py}" r="7"/><circle class="biz-ac__dot" cx="${px}" cy="${py}" r="4.5"/>
       <g class="biz-ac__x">${ticks}</g></svg>
       ${o.tip ? `<span class="biz-ac__tip" style="--x:${tipX.toFixed(2)}%;--y:${(((py - 16) / H) * 100).toFixed(2)}%"><b>${lakh(a[pick])}</b><small>${names[0]}, ${labels[pick]}</small></span>` : ''}</div>`;
 }
@@ -254,14 +254,14 @@ function hero(B, P, loading) {
 }
 const seg = () => `<div class="biz-seg" role="tablist" aria-label="ITR views">${[['overview', 'Overview'], ['ratios', 'Ratios']].map(([id, l]) => `<button type="button" role="tab" id="tab-${id}" aria-controls="panel-${id}" aria-selected="${S.tab === id}" tabindex="${S.tab === id ? 0 : -1}" data-act="tab" data-id="${id}">${l}</button>`).join('')}<span class="biz-seg__pill" aria-hidden="true" style="--at:${S.tab === 'ratios' ? 1 : 0}"></span></div>`;
 
-// Where your money went: real rupees, biggest first, one icon and one bar each (refs: YNAB, Wise and GoPay spending
+// Your costs (named 17 Dec; was "Where your money went", which read as cash leaving the bank): real rupees, biggest first, one icon and one bar each (refs: YNAB, Wise and GoPay spending
 // breakdowns; Shreya, 17 Dec: "this 100 rupee convention is not relevant for small and medium businesses"). Only a cost
 // that grew by a Lakh or more says so, so the reason profit fell is the one thing flagged.
 const WENT = [['make', 'box', 'Materials and making', (b) => b.cogs], ['run', 'users-group-rounded', 'Salaries and rent', (b) => b.emp + b.adm],
   ['loan', 'hand-money', 'Loans and machines', (b) => b.int + b.dep], ['tax', 'bill', 'Tax', (b) => b.tax]];
 function wentOut(B, P) {
   const total = WENT.reduce((t, [, , , f]) => t + f(B), 0);
-  return `<div class="ccard biz-went"><p class="biz-went__t"><b>${money(total)}</b> went out in ${full(S.fy)}</p>
+  return `<div class="ccard biz-went"><p class="biz-went__t"><b>${money(total)}</b> in ${full(S.fy)}</p>
     <ul>${WENT.map(([id, ic, l, f]) => { const v = f(B); const d = P ? v - f(P) : 0;
       return `<li><span class="biz-went__i biz-went__i--${id}" aria-hidden="true">${icon(ic, 20)}</span><span class="grow"><span class="biz-went__row"><span>${l}</span><b>${money(v)}</b></span>
         <span class="biz-went__bar" aria-hidden="true"><i style="--w:${((v / total) * 100).toFixed(1)}%"></i></span>${d >= 1 ? `<span class="biz-went__more">${icon('arrow-up', 12)}${lakh(d)} more than ${short(prevOf(S.fy))}</span>` : ''}</span></li>`; }).join('')}</ul></div>`;
@@ -279,20 +279,28 @@ const accItem = (id, title, sub, body) => `<details class="acc biz-acc" data-acc
 function profitCard(B, P) {
   const ys = [...YEARS].reverse(); const books = ys.map(book); const i = S.pick.itr ?? ys.indexOf(S.fy);
   return `<div class="ccard biz-rec biz-profit">
-      <div class="biz-rec__head"><span class="grow"><h3 class="biz-rec__t">Profit</h3><span class="biz-rec__p">${full(S.fy)}</span></span></div>
+      <div class="biz-rec__head biz-profit__head"><h3 class="biz-rec__t">Profit</h3><span class="biz-profit__fy">${full(S.fy)}</span></div>
       <div class="biz-figs">${legend('a', 'Operating profit', lakh(B.ebitda))}${legend('b', 'Net profit', lakh(B.pat))}</div>
-      ${areaChart('itr', ys.map(short), books.map((x) => x.ebitda), books.map((x) => x.pat), i, ['Operating profit', 'Net profit'], { tip: true, inset: 12 })}<p class="biz-hint">Tap a year to see its operating profit</p>
-      <p class="biz-cashline">${icon('wallet-money', 20)}<span>Cash in bank on 31 Mar: <b>${lakh(B.cash)}</b>${P ? `, ${B.cash < P.cash ? 'down' : 'up'} from ${lakh(P.cash)}` : ''}</span></p>
+      ${areaChart('itr', ys.map(short), books.map((x) => x.ebitda), books.map((x) => x.pat), i, ['Operating profit', 'Net profit'], { tip: true, inset: 12 })}
       ${S.fy === YEARS[0] ? `<p class="biz-say">Sales grew 12%, but you kept less of them. Materials and interest grew faster than sales.</p>${ask('Why did my profit fall?')}` : ''}
     </div>`;
 }
+// Year on year, from OPL's ITR screen (removed in the older-user pass without asking; restored 17 Dec): one row per
+// figure with this year's amount, last year's under it, and a change coloured by whether it's good for the business
+const YOY = [['rev', 'graph-up', 'Net sales'], ['ebitda', 'chart-2', 'Operating profit (EBITDA)'], ['pat', 'money-bag-rupee', 'Net profit'], ['cash', 'wallet-money', 'Cash and bank']];
+const yoy = (B, P) => `<ul class="ccard biz-yoy">${YOY.map(([k, ic, l]) => { const d = pct(B[k], P[k]);
+  return `<li><span class="biz-yoy__i" aria-hidden="true">${icon(ic, 20)}</span><span class="grow biz-yoy__l">${l}</span><span class="biz-yoy__v"><span class="biz-yoy__now"><b>${money(B[k])}</b>${delta(d, 'up', `${Math.abs(d).toFixed(0)}%`)}</span><small>was ${money(P[k])}</small></span></li>`; }).join('')}</ul>`;
 function overview(B, P, loading) {
   if (loading) return `<div class="section"><div class="ccard biz-sum">${sk('100%', 56)}${sk('80%', 14)}${sk('60%', 14)}</div></div><div class="section"><div class="ccard">${sk('100%', 132)}</div></div>`;
   return `<div class="section">
       ${profitCard(B, P)}
     </div>
+    ${P ? `<div class="section">
+      <div class="biz-h"><h2 class="section__title">Year on year</h2><span class="meta">${short(prevOf(S.fy))} to ${short(S.fy)}</span></div>
+      ${yoy(B, P)}
+    </div>` : ''}
     <div class="section">
-      <h2 class="section__title">Where your money went</h2>
+      <h2 class="section__title">Your costs</h2>
       ${wentOut(B, P)}
     </div>
     ${P ? '' : `<div class="section"><div class="biz-note">${icon('info-circle', 20)}<p>This is the oldest return on OPL, so there’s no earlier year to compare with.</p></div></div>`}
