@@ -2,11 +2,25 @@
    onboarding 413:3954): every size, gap and padding below is the frame's own. Shell (stage, presenter, status,
    clouds, sheets, nav, toast, page transitions) comes from ../loan-application/app.css. Tokens only (npm run lint). */
 
-/* ---------- Type weights as drawn (Figma uses Manrope SemiBold on buttons and Regular on body text) ---------- */
-#app .btn { font-weight: 600; }
-#app .btn--lg { font: var(--appText-buttonCaps); letter-spacing: var(--appText-buttonCaps-tracking); text-transform: uppercase; }
+/* ---------- Type: Finance Hub's two weights (Stack Sans Light; Manrope Regular and Medium) ----------
+   Shreya, 17 Dec: Finance Hub is the reference. The tokens carry the Figma weights (Stack Sans 400/500, Manrope
+   SemiBold); here they are restated at the weights Finance Hub draws, for this hub only. Buttons take Finance's
+   Medium and its sentence-case large button from ../loan-application/app.css. */
+#app {
+  --textTheme-displayMedium: 300 30px/36px var(--font-display);
+  --textTheme-displaySmall: 300 24px/32px var(--font-display);
+  --textTheme-headlineLarge: 300 22px/28px var(--font-display);
+  --textTheme-headlineMedium: 300 20px/28px var(--font-display);
+  --textTheme-headlineSmall: 300 18px/24px var(--font-display);
+  --textTheme-titleLarge: 300 16px/22px var(--font-display);
+  --textTheme-titleMedium: 500 16px/24px var(--font-ui);
+  --textTheme-titleSmall: 500 14px/20px var(--font-ui);
+  --textTheme-labelLarge: 500 14px/20px var(--font-ui);
+  --textTheme-labelMedium: 500 12px/16px var(--font-ui);
+  --textTheme-labelSmall: 500 11px/16px var(--font-ui);
+  --appText-buttonCaps: 500 14px/20px var(--font-ui);
+}
 #app .check { font: var(--textTheme-bodyMedium); font-weight: 400; color: var(--colorScheme-onSurface); }
-#app .status { height: 47px; padding: 0 var(--spacing-s20); }
 .grow { flex: 1 1 auto; min-width: 0; }
 .is-pop { animation: pop 420ms var(--motion-ease); }
 .dh-spacer-96 { height: 96px; flex: none; }
@@ -78,7 +92,7 @@
 .dh-chip { flex: none; display: inline-flex; align-items: center; gap: var(--spacing-s6); height: 32px; padding: 0 var(--spacing-s10); border-radius: var(--radius-full); background: var(--colorScheme-surface); box-shadow: inset 0 0 0 1px var(--colorScheme-outlineVariant); font: var(--textTheme-bodyMedium); color: var(--colorScheme-onSurface); white-space: nowrap; transition: background-color var(--motion-base) var(--motion-ease), color var(--motion-base) var(--motion-ease), transform var(--motion-fast) var(--motion-ease); }
 .dh-chip:active { transform: scale(.97); }
 .dh-chip.is-on { background: var(--colorScheme-primaryContainer); color: var(--appColors-onInfoContainer); box-shadow: none; }
-.dh-chip.is-charcoal { background: var(--colorScheme-inverseSurface); color: var(--colorScheme-onInverseSurface); box-shadow: none; }
+.dh-chip.is-charcoal { background: var(--colorScheme-primaryContainer); color: var(--appColors-onInfoContainer); box-shadow: none; }
 .dh-chip--36 { height: 36px; padding: 0 var(--spacing-s12); }
 .dh-chip.is-leaving { animation: dh-out 180ms var(--motion-ease) forwards; }
 @keyframes dh-out { to { opacity: 0; transform: scale(.7); } }
@@ -121,7 +135,7 @@
 .dh-online { position: absolute; left: 28px; top: 28px; width: 12px; height: 12px; border-radius: var(--radius-full); background: var(--appColors-success); box-shadow: 0 0 0 2px var(--colorScheme-surface); }
 
 /* ---------- Business card · Connect (474:15050): 300 wide, r20 hairline, cover 106, body 40 16 16 ---------- */
-.dh-card { position: relative; flex: none; width: 300px; display: flex; flex-direction: column; background: var(--colorScheme-surface); border-radius: var(--radius-xl); box-shadow: var(--stroke-card); overflow: hidden; cursor: pointer; scroll-snap-align: start; transition: transform var(--motion-fast) var(--motion-ease); }
+.dh-card { position: relative; flex: none; width: 300px; display: flex; flex-direction: column; background: var(--colorScheme-surface); border-radius: var(--radius-xl); box-shadow: var(--stroke-card), var(--elevation-level1); overflow: hidden; cursor: pointer; scroll-snap-align: start; transition: transform var(--motion-fast) var(--motion-ease); }
 .dh-card:active { transform: scale(.985); }
 .dh-card--wide { width: 100%; }
 .dh-card--still { cursor: default; }
@@ -139,7 +153,7 @@
 .dh-card__info { display: flex; flex-direction: column; gap: var(--spacing-s20); }
 .dh-card__id { display: flex; align-items: flex-start; justify-content: space-between; gap: var(--spacing-s12); }
 .dh-card__name { min-width: 0; display: flex; flex-direction: column; gap: var(--spacing-s2); }
-.dh-card__name h3 { font: var(--textTheme-titleSmall); color: var(--colorScheme-onSurface); white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+.dh-card__name h3 { font: var(--textTheme-titleLarge); font-weight: 300; color: var(--colorScheme-onSurface); white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
 .dh-card__name p { font: var(--textTheme-bodySmall); font-weight: 400; color: var(--colorScheme-onSurfaceVariant); white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
 .dh-rule { border: 0; height: 1px; margin: 0; background: var(--appColors-outlineSubtle); }
 .dh-facts { display: flex; gap: var(--spacing-s40); }
@@ -155,10 +169,9 @@
 
 /* ---------- 1 · Home (474:14955) ---------- */
 .dh-hubhdr { min-height: 60px; padding: var(--spacing-s12) var(--spacing-s16) var(--spacing-s4) var(--spacing-s20); align-items: flex-end; }
-.dh-hubhdr .hdr__title { font: var(--textTheme-headlineMedium); line-height: 26px; padding-bottom: var(--spacing-s8); }
+.dh-hubhdr .hdr__title { font: var(--textTheme-headlineSmall); font-weight: 300; padding-bottom: var(--spacing-s8); }
 .dh-hubhdr__acts { display: flex; gap: var(--spacing-s8); }
 .dh-hubhdr__acts--10 { gap: var(--spacing-s10); align-items: center; }
-.dh-hubhdr .hbtn { width: 44px; height: 44px; box-shadow: inset 0 0 0 1px var(--colorScheme-outlineVariant), var(--shadow-iconButton); }
 .dh-me { width: 36px; height: 36px; border-radius: var(--radius-full); overflow: hidden; box-shadow: 0 0 0 2px var(--colorScheme-surface); background: var(--colorScheme-inverseSurface); margin-left: var(--spacing-s4); }
 .dh-me img { width: 100%; height: 100%; object-fit: cover; }
 .dh-promo { display: flex; flex-direction: column; align-items: center; gap: 22px; padding-top: var(--spacing-s32); } /* lint-ignore */
@@ -204,16 +217,16 @@
 /* ---------- App bar (sub-screens): pad 8 16, gap 8; back 36 on surfaceContainer; title 14 medium ---------- */
 .dh-appbar { position: relative; z-index: 2; flex: none; display: flex; align-items: center; gap: var(--spacing-s8); min-height: 56px; padding: var(--spacing-s8) var(--spacing-s16); }
 .dh-appbar--52 { min-height: 52px; }
-.dh-appbar__title { flex: 1 1 auto; min-width: 0; font: var(--textTheme-bodyMedium); color: var(--colorScheme-onSurface); white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+.dh-appbar__title { flex: 1 1 auto; min-width: 0; font: var(--textTheme-headlineSmall); font-weight: 300; color: var(--colorScheme-onSurface); white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
 .dh-appbar__acts { display: flex; gap: var(--spacing-s8); }
 .dh-subbody { padding: var(--spacing-s16) var(--spacing-s20) var(--spacing-s48); display: flex; flex-direction: column; gap: var(--spacing-s24); }
 .dh-subbody--12 { gap: var(--spacing-s12); }
 .dh-subbody--24 { gap: var(--spacing-s24); }
-.dh-actionbar { position: absolute; left: 0; right: 0; bottom: 0; z-index: 4; display: flex; gap: var(--spacing-s12); padding: var(--spacing-s12) var(--spacing-s16) var(--spacing-s32); background: var(--colorScheme-surface); box-shadow: inset 0 1px 0 var(--colorScheme-outlineVariant); }
+.dh-actionbar { position: absolute; left: 0; right: 0; bottom: 0; z-index: 4; display: flex; gap: var(--spacing-s12); padding: var(--spacing-s12) var(--spacing-s20) var(--spacing-s24); background: var(--colorScheme-surface); box-shadow: inset 0 1px 0 var(--colorScheme-outlineVariant); }
 .dh-actionbar > .btn { flex: 1 1 0; }
 .dh-actionbar--end { justify-content: flex-end; }
 .dh-actionbar--end > .btn { flex: none; }
-.dh-actionbar--ob { padding: var(--spacing-s12) var(--spacing-s20) 28px; } /* lint-ignore */
+.dh-actionbar--ob { padding: var(--spacing-s12) var(--spacing-s20) var(--spacing-s24); }
 
 /* ---------- 2 · Search (474:15404) ---------- */
 .dh-sugg { padding: var(--spacing-s8) 0 var(--spacing-s24); display: flex; flex-direction: column; gap: var(--spacing-s8); }
@@ -240,7 +253,7 @@ button.dh-field { cursor: text; }
 
 /* ---------- 4 · Filters (474:15620) ---------- */
 .dh-fhead { position: relative; z-index: 2; flex: none; display: flex; align-items: center; gap: var(--spacing-s8); min-height: 52px; padding: var(--spacing-s8) var(--spacing-s20) var(--spacing-s8) var(--spacing-s16); }
-.dh-fhead h1 { flex: 1 1 auto; font: var(--textTheme-titleLarge); color: var(--colorScheme-onSurface); }
+.dh-fhead h1 { flex: 1 1 auto; font: var(--textTheme-headlineSmall); font-weight: 300; color: var(--colorScheme-onSurface); }
 .dh-fhead .btn--link { height: 36px; }
 .dh-fgrp { display: flex; flex-direction: column; gap: var(--spacing-s10); padding: var(--spacing-s16) var(--spacing-s20); border-top: 1px solid var(--appColors-outlineSubtle); }
 .dh-fgrp .dh-field > .icon:last-child { width: 12px; height: 12px; color: var(--colorScheme-onSurface); }
@@ -261,11 +274,10 @@ button.dh-field { cursor: text; }
 .dh-fact { display: flex; flex-direction: column; gap: var(--spacing-s2); min-width: 0; }
 .dh-fact span { font: var(--textTheme-bodySmall); font-weight: 400; color: var(--colorScheme-onSurfaceVariant); }
 .dh-fact b { font: var(--textTheme-bodyMedium); color: var(--colorScheme-onSurface); }
-.dh-pbody { display: flex; flex-direction: column; gap: 28px; padding: var(--spacing-s20) var(--spacing-s24) 112px; } /* lint-ignore */
+.dh-pbody { display: flex; flex-direction: column; gap: 28px; padding: var(--spacing-s20) var(--spacing-s20) 112px; } /* lint-ignore */
 .dh-psec { display: flex; flex-direction: column; gap: var(--spacing-s12); }
 .dh-ptitle { display: flex; align-items: center; gap: var(--spacing-s8); }
 .dh-ptitle h3 { font: var(--textTheme-titleLarge); color: var(--colorScheme-onSurface); }
-.dh-profile:not(:has(.dh-pmore--svc)) .dh-ptitle h3 { font-weight: 400; }
 .dh-tools { display: flex; align-items: center; gap: var(--spacing-s8); }
 .dh-tools .dh-field, .dh-rowhead .dh-field { width: auto; }
 .dh-card__cta .icon, .dh-actionbar .btn .icon { width: 16px; height: 16px; }
@@ -285,8 +297,7 @@ button.dh-field { cursor: text; }
 .dh-pmore--svc { gap: var(--spacing-s32); }
 .dh-pmore .dh-div { background: var(--appColors-outlineSubtle); }
 .dh-pblock { display: flex; flex-direction: column; gap: var(--spacing-s8); }
-.dh-pblock h3 { font: var(--textTheme-titleLarge); font-weight: 400; color: var(--colorScheme-onSurface); }
-.dh-pmore--svc .dh-pblock h3 { font-weight: 500; }
+.dh-pblock h3 { font: var(--textTheme-titleLarge); font-weight: 300; color: var(--colorScheme-onSurface); }
 .dh-pblock h4 { font: var(--textTheme-bodyMedium); color: var(--colorScheme-onSurface); }
 .dh-pblock p { font: var(--textTheme-bodyMedium); font-weight: 400; color: var(--colorScheme-onSurfaceVariant); }
 .dh-pblock--contact { gap: var(--spacing-s12); }
@@ -363,7 +374,7 @@ button.dh-field { cursor: text; }
 @keyframes dh-dot { 0%, 60%, 100% { transform: translateY(0); opacity: .4; } 30% { transform: translateY(-4px); opacity: 1; } }
 .dh-composer { position: absolute; left: 0; right: 0; bottom: 0; z-index: 4; display: flex; align-items: center; gap: var(--spacing-s8); padding: var(--spacing-s12) var(--spacing-s16) 28px; background: var(--colorScheme-surface); box-shadow: inset 0 1px 0 var(--colorScheme-outlineVariant); } /* lint-ignore */
 .dh-send.is-ready { animation: pop 300ms var(--motion-ease); }
-.dh-qcard { width: 290px; display: flex; flex-direction: column; gap: var(--spacing-s12); padding: 14px 14px var(--spacing-s12); border-radius: var(--radius-lg); background: var(--colorScheme-surface); box-shadow: var(--stroke-card); } /* lint-ignore */
+.dh-qcard { width: 290px; display: flex; flex-direction: column; gap: var(--spacing-s12); padding: 14px 14px var(--spacing-s12); border-radius: var(--radius-card); background: var(--colorScheme-surface); box-shadow: var(--stroke-card), var(--elevation-level1); } /* lint-ignore */
 .dh-qcard.is-new { animation: dh-qcard-in 560ms cubic-bezier(.2, .8, .2, 1) both; transform-origin: 100% 100%; }
 @keyframes dh-qcard-in { from { opacity: 0; transform: translateY(40px) scale(.86); } 60% { opacity: 1; } }
 .dh-qcard__lbl { display: flex; align-items: center; gap: var(--spacing-s6); font: var(--textTheme-bodySmall); font-weight: 400; color: var(--colorScheme-onSurfaceVariant); }
@@ -378,7 +389,7 @@ button.dh-field { cursor: text; }
 .dh-qcard__foot { display: flex; align-items: center; justify-content: space-between; gap: var(--spacing-s8); }
 
 /* ---------- 10/11 · My business ---------- */
-.dh-mbcontent { display: flex; flex-direction: column; gap: var(--spacing-s24); padding: var(--spacing-s20) var(--spacing-s24) var(--spacing-s32); }
+.dh-mbcontent { display: flex; flex-direction: column; gap: var(--spacing-s24); padding: var(--spacing-s20) var(--spacing-s20) var(--spacing-s32); }
 .dh-mbhead { display: flex; flex-direction: column; align-items: flex-start; gap: var(--spacing-s20); padding-bottom: var(--spacing-s20); }
 .dh-mbhead .dh-pfacts__row { gap: var(--spacing-s12); }
 .dh-acts8 { display: flex; gap: var(--spacing-s8); }
@@ -419,7 +430,7 @@ button.dh-field { cursor: text; }
 .dh-cert__t span { font: var(--textTheme-bodySmall); font-weight: 400; color: var(--colorScheme-onSurfaceVariant); }
 
 /* ---------- 12 · Edit profile, 13 · Privacy ---------- */
-.dh-form { display: flex; flex-direction: column; gap: 28px; padding: var(--spacing-s8) var(--spacing-s16) 0; } /* lint-ignore */
+.dh-form { display: flex; flex-direction: column; gap: 28px; padding: var(--spacing-s8) var(--spacing-s20) 0; } /* lint-ignore */
 .dh-form--20 { padding: var(--spacing-s8) var(--spacing-s20) 0; }
 .dh-fgroup { display: flex; flex-direction: column; gap: var(--spacing-s16); }
 .dh-fgroup--20 { gap: var(--spacing-s20); }
@@ -441,7 +452,7 @@ button.dh-field { cursor: text; }
 .dh-addr__t div { display: flex; flex-direction: column; gap: var(--spacing-s4); }
 .dh-addr__t b { font: var(--textTheme-bodyMedium); color: var(--colorScheme-onSurface); }
 .dh-addr__t div span { font: var(--textTheme-bodySmall); font-weight: 400; color: var(--colorScheme-onSurfaceVariant); }
-.dh-ccard { display: flex; align-items: center; gap: var(--spacing-s12); padding: var(--spacing-s20); border-radius: var(--radius-lg); box-shadow: var(--stroke-card); }
+.dh-ccard { display: flex; align-items: center; gap: var(--spacing-s12); padding: var(--spacing-s20); border-radius: var(--radius-card); box-shadow: var(--stroke-card), var(--elevation-level1); }
 .dh-ccard__t { flex: 1 1 auto; min-width: 0; display: flex; flex-direction: column; gap: var(--spacing-s2); }
 .dh-ccard__name { display: flex; align-items: center; gap: var(--spacing-s8); }
 .dh-ccard__name b { font: var(--textTheme-bodyMedium); color: var(--colorScheme-onSurface); }
@@ -452,7 +463,7 @@ button.dh-field { cursor: text; }
 .dh-vrow__l { font: var(--textTheme-bodyMedium); color: var(--colorScheme-onSurface); max-width: 180px; }
 .dh-privacc { display: flex; align-items: center; gap: var(--spacing-s16); padding: var(--spacing-s12) var(--spacing-s16); border-radius: var(--radius-lg); box-shadow: var(--stroke-card); }
 .dh-privacc__t { flex: 1 1 auto; display: flex; flex-direction: column; gap: var(--spacing-s2); }
-.dh-privacc__t b { font: var(--textTheme-titleLarge); font-weight: 400; color: var(--colorScheme-onSurface); }
+.dh-privacc__t b { font: var(--textTheme-titleLarge); font-weight: 300; color: var(--colorScheme-onSurface); }
 .dh-privacc__t span { font: var(--textTheme-bodySmall); font-weight: 400; color: var(--colorScheme-onSurfaceVariant); }
 .dh-brow { display: flex; align-items: center; gap: var(--spacing-s16); padding: var(--spacing-s16) var(--spacing-s20); overflow: hidden; }
 .dh-brow__t { flex: 1 1 auto; display: flex; flex-direction: column; gap: var(--spacing-s2); }
@@ -622,7 +633,7 @@ button.dh-field { cursor: text; }
 .dh-snip__body { display: flex; flex-direction: column; gap: var(--spacing-s20); padding: var(--spacing-s16) var(--spacing-s20) var(--spacing-s20); }
 .dh-snip__id { display: flex; flex-direction: column; align-items: flex-start; gap: var(--spacing-s12); }
 .dh-snip__name { display: flex; flex-direction: column; gap: var(--spacing-s2); }
-.dh-snip__name b { font: var(--textTheme-titleLarge); font-weight: 400; color: var(--colorScheme-onSurface); }
+.dh-snip__name b { font: var(--textTheme-titleLarge); font-weight: 300; color: var(--colorScheme-onSurface); }
 .dh-snip__name span { font: var(--textTheme-bodySmall); font-weight: 400; color: var(--colorScheme-onSurfaceVariant); }
 .dh-snip__facts { display: grid; grid-template-columns: 1fr 1fr; gap: var(--spacing-s16); }
 .dh-snip__facts div { display: flex; flex-direction: column; gap: var(--spacing-s2); }
@@ -703,7 +714,7 @@ button.dh-field { cursor: text; }
 }
 
 /* Results cards (474:15453) set the name in Stack 16; the floating nav sits on a pale sky footer (Footer · floating nav). */
-.dh-card--wide .dh-card__name h3 { font: var(--textTheme-titleLarge); font-weight: 400; }
+.dh-card--wide .dh-card__name h3 { font: var(--textTheme-titleLarge); font-weight: 300; }
 #app .fnav-fade { height: 120px; background: linear-gradient(color-mix(in srgb, var(--colorScheme-surface) 0%, transparent), var(--colorScheme-surface) 78%); }
 
 .dh-ar--ring { box-shadow: 0 0 0 10px var(--colorScheme-surface); }
@@ -753,12 +764,9 @@ button.dh-field { cursor: text; }
 .dh-mitem.is-on .icon { color: var(--colorScheme-onSurface); }
 .dh-selected { padding: 13px var(--spacing-s12); } /* lint-ignore */
 .dh-selected .dh-selected__t { gap: var(--spacing-s4); }
-#app [data-send].btn--primary { box-shadow: none; }
 .dh-field__pre { margin-right: calc(var(--spacing-s4) * -1); }
 .dh-field:has(input:placeholder-shown) .dh-field__pre, .dh-field:has(input:placeholder-shown) .dh-field__suf { color: var(--appColors-onSurfaceSubtle); }
 .dh-ib--primary { box-shadow: none; }
-#app .status { padding: 0 var(--spacing-s20); font: var(--textTheme-titleMedium); color: #002B31; } /* lint-ignore */
-#app .status > span { position: relative; top: 0.5px; } /* lint-ignore */
 
 /* ---------- 15 Dec: lighter sky. Blue only behind the top section, white everywhere else ---------- */
 .dh-sky { --sky-base: .72; height: 440px; }
@@ -801,3 +809,35 @@ button.dh-field { cursor: text; }
 .dh-obprog { position: absolute; left: 0; right: 0; top: 0; height: 2px; pointer-events: none; }
 .dh-obprog i { display: block; height: 100%; width: calc(var(--p) * 100%); border-radius: 0 var(--radius-full) var(--radius-full) 0; background: var(--appColors-info); animation: dh-prog 600ms var(--motion-ease) both; }
 @keyframes dh-prog { from { width: calc(var(--p0) * 100%); } }
+
+/* ---------- 17 Dec: Finance Hub's patterns (Shreya: Finance Hub is the reference) ---------- */
+/* tags at Finance's 11px */
+.dh-tag, .dh-badge { font: var(--textTheme-labelSmall); font-weight: 500; padding: 0 var(--spacing-s10); }
+/* chips at Finance's 36 */
+.dh-chip { height: 36px; padding: 0 var(--spacing-s12); }
+/* View all in the navy secondary, as Finance Hub (Shreya, 11 Dec) */
+#app .dh-viewall, #app .dh-viewall .icon { color: var(--colorScheme-secondary); }
+/* section titles stand alone, as in Finance Hub */
+.dh-sec__icon { display: none; }
+/* back: Finance's bare arrow, not a filled or outlined circle */
+#app .dh-appbar > .dh-ib[aria-label="Back"], #app .dh-fhead > .dh-ib[aria-label="Back"], #app .dh-obbar .dh-ib[aria-label="Back"] { width: 24px; height: 24px; margin-right: var(--spacing-s2); background: transparent; box-shadow: none; }
+#app .dh-appbar > .dh-ib[aria-label="Back"] .icon, #app .dh-fhead > .dh-ib[aria-label="Back"] .icon, #app .dh-obbar .dh-ib[aria-label="Back"] .icon { width: 24px; height: 24px; }
+/* with a back arrow, the bar starts where Finance's header does: arrow at 20, title at 56 */
+#app .dh-appbar:has(> .dh-ib[aria-label="Back"]), #app .dh-fhead:has(> .dh-ib[aria-label="Back"]) { padding-left: var(--spacing-s20); gap: var(--spacing-s10); }
+/* sheet close: Finance's 40 ghost icon button */
+.dh-shead__x { width: 40px; height: 40px; margin: calc(var(--spacing-s8) * -1) calc(var(--spacing-s8) * -1) 0 0; border-radius: var(--radius-full); color: var(--colorScheme-onSurface); transition: background-color var(--motion-fast) var(--motion-ease); }
+.dh-shead--24 .dh-shead__x { margin-top: 0; margin-bottom: 0; }
+@media (hover: hover) { .dh-shead__x:hover { background: var(--colorScheme-surfaceContainerLow); } }
+/* text fields: Finance's input (48 tall, radius 12, outline stroke, 16px text) */
+#app .dh-field--40 { height: 48px; padding: 0 var(--spacing-s12); border-radius: var(--radius-md); box-shadow: inset 0 0 0 1px var(--colorScheme-outline); }
+#app .dh-field--40 input, #app .dh-field--40 .dh-field__val, #app .dh-field--40 .dh-field__pre, #app .dh-field--40 .dh-field__suf { font: var(--textTheme-bodyLarge); font-weight: 400; }
+#app .dh-field--40.is-locked { background: var(--colorScheme-surfaceContainerLow); box-shadow: inset 0 0 0 1px var(--appColors-outlineSubtle); }
+/* search: Finance's search pill (48, grey, hairline); the chat composer keeps its own */
+#app .dh-field:has(> input[type="search"]), #app .dh-field[data-act="to-search"] { height: 48px; padding: 0 var(--spacing-s16); border-radius: var(--radius-full); background: var(--colorScheme-surfaceContainerLow); box-shadow: inset 0 0 0 1px var(--colorScheme-outlineVariant); }
+#app .dh-field:has(> input[type="search"]) input, #app .dh-field[data-act="to-search"] .dh-field__val { font: var(--textTheme-bodyLarge); font-weight: 400; }
+/* in a row beside 40px buttons (filter, view toggle, back bar), the search pill takes their height */
+#app .dh-field.grow:has(> input[type="search"]), #app .dh-field.grow[data-act="to-search"] { height: 40px; }
+/* rail cards are 300 wide beside the BMR pill: the name at 14 Medium fits where 16 Light cuts it off; wide cards keep 16 Light */
+.dh-card:not(.dh-card--wide) .dh-card__name h3 { font: var(--textTheme-titleSmall); font-weight: 500; }
+#app .dh-field--40:focus-within, #app .dh-field:has(> input[type="search"]):focus-within, #app .dh-field.is-focus { box-shadow: inset 0 0 0 2px var(--colorScheme-primary); }
+#app .dh-field.is-error { box-shadow: inset 0 0 0 1.5px var(--colorScheme-error); }

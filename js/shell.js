@@ -7,7 +7,7 @@
 
    What it adds, without touching a hub's own code:
    - Hub menu: the presenter panel's title opens a list of the hubs (js/hubs.js).
-   - Platform nav: the mobile footer (Home / Business / Finance / Grow) and the desktop sidebar open the other hubs.
+   - Platform nav: the mobile footer (Home / Business / Finance / Discover) and the desktop sidebar open the other hubs.
      A hub that isn't ready, or isn't built for the view on screen, still gets the hub's own "outside this prototype".
    - Present mode (Shift+F, or the button beside Hide): the panel leaves and comes back as an overlay from the left edge
      (or Shift+P); the phone scales to the window's height; the desktop canvas fills the window edge to edge.

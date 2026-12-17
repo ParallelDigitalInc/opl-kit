@@ -23,19 +23,19 @@ const MITRA = asset('../../assets/img/ai-mitra.svg');
 /* ---------------- Data (copy as in the frames) ---------------- */
 const SILK = [['Banarasi silk saree', 'HSN 5007 · MOQ 20 pcs', 37], ['Katan silk fabric', 'HSN 5007 · MOQ 100 m', 38], ['Silk dupatta', 'HSN 6214 · MOQ 50 pcs', 39], ['Tussar silk fabric', 'HSN 5007 · MOQ 100 m', 31]];
 const B = {
-  sundar: { name: 'Sundar Textiles Co.', loc: 'Mumbai, Maharashtra', ent: 'Micro', sector: 'Silk weaving', tier: 'Excellent', covers: [49, 36, 52], logo: 17, exp: '09 years', cons: 'Partnership', sells: 'Gujarat, Maharashtra +3', owner: 'Ramesh Sundaram', phone: '022 2456 7810', email: 'sales@sundartextiles.in', about: 'Third-generation silk weavers from Mumbai. We make Banarasi sarees, dupattas and silk fabric for retailers and boutiques.', buys: ['Silk yarn', 'Zari', 'Dyes', 'Packaging'] },
-  ambica: { name: 'Shree Ambica Packaging', loc: 'Vapi, Gujarat', ent: 'Small', sector: 'Packaging', tier: 'Moderate', covers: [31, 33, 37], logo: 18, priv: true, exp: '06 years', cons: 'Proprietorship' },
+  sundar: { name: 'Sundar Textiles Co.', loc: 'Mumbai, Maharashtra', ent: 'Micro', sector: 'Silk weaving', tier: 'Excellent', covers: [49, 36, 52], logo: 17, exp: '9 years', cons: 'Partnership', sells: 'Gujarat, Maharashtra +3', owner: 'Ramesh Sundaram', phone: '022 2456 7810', email: 'sales@sundartextiles.in', about: 'Third-generation silk weavers from Mumbai. We make Banarasi sarees, dupattas and silk fabric for retailers and boutiques.', buys: ['Silk yarn', 'Zari', 'Dyes', 'Packaging'] },
+  ambica: { name: 'Shree Ambica Packaging', loc: 'Vapi, Gujarat', ent: 'Small', sector: 'Packaging', tier: 'Moderate', covers: [31, 33, 37], logo: 18, priv: true, exp: '6 years', cons: 'Proprietorship' },
   patel: { name: 'Patel Roadlines', loc: 'Surat, Gujarat', ent: 'Small', sector: 'Logistics', tier: 'Excellent', covers: [36, 44, 50], initials: 'PR', sheetImg: 19, kind: 'service', exp: '14 years', cons: 'Partnership', owner: 'Jignesh Patel', about: 'Family-run transport company since 2012. We carry fabric, yarn and garments for textile units in Surat.' },
   kaveri: { name: 'Kaveri Yarn Mills', loc: 'Coimbatore, Tamil Nadu', ent: 'Small', sector: 'Cotton yarn', tier: 'Excellent', covers: [46, 52, 14], logo: 18, exp: '11 years' },
-  sachin: { name: 'Sachin Packaging Works', loc: 'Sachin, Surat', ent: 'Micro', sector: 'Packaging', tier: 'Excellent', covers: [32, 53, 54], logo: 19, exp: '09 years' },
+  sachin: { name: 'Sachin Packaging Works', loc: 'Sachin, Surat', ent: 'Micro', sector: 'Packaging', tier: 'Excellent', covers: [32, 53, 54], logo: 19, exp: '9 years' },
   ambicadye: { name: 'Ambica Dyeing Works', loc: 'Pandesara, Surat', ent: 'Small', sector: 'Dyeing', tier: 'Moderate', covers: [33, 38, 39], logo: 20, exp: '12 years' },
   aarti: { name: 'Aarti Spinners', loc: 'Rajkot, Gujarat', ent: 'Medium', sector: 'Cotton yarn', tier: 'Excellent', covers: [34, 55, 56], logo: 21, exp: '15 years' },
-  sangam: { name: 'Sangam Cotspin', loc: 'Ahmedabad, Gujarat', ent: 'Small', sector: 'Cotton yarn', tier: 'Moderate', covers: [35, 38, 39], logo: 22, exp: '07 years' },
-  navrang: { name: 'Navrang Fibres', loc: 'Indore, Madhya Pradesh', ent: 'Micro', sector: 'Viscose yarn', tier: 'Moderate', covers: [], initials: 'NF', noCat: true, exp: '03 years' },
+  sangam: { name: 'Sangam Cotspin', loc: 'Ahmedabad, Gujarat', ent: 'Small', sector: 'Cotton yarn', tier: 'Moderate', covers: [35, 38, 39], logo: 22, exp: '7 years' },
+  navrang: { name: 'Navrang Fibres', loc: 'Indore, Madhya Pradesh', ent: 'Micro', sector: 'Viscose yarn', tier: 'Moderate', covers: [], initials: 'NF', noCat: true, exp: '3 years' },
   cottonking: { name: 'Cotton King Mills', loc: 'Ahmedabad, Gujarat', ent: 'Medium', sector: 'Cotton fabric', tier: 'Excellent', covers: [0, 1, 2], logo: 3, exp: '18 years' },
   shreehari: { name: 'Shree Hari Cotton', loc: 'Rajkot, Gujarat', ent: 'Small', sector: 'Cotton ginning', tier: 'Moderate', covers: [4, 5, 6], logo: 7, exp: '10 years' },
-  omcotsyn: { name: 'Om Cotsyn', loc: 'Surat, Gujarat', ent: 'Micro', sector: 'Cotton yarn', tier: 'Excellent', covers: [8, 9, 10], logo: 11, exp: '05 years' },
-  gujcotfab: { name: 'Gujarat Cotfab', loc: 'Ahmedabad, Gujarat', ent: 'Small', sector: 'Cotton fabric', tier: 'Excellent', covers: [12, 13, 14], logo: 15, exp: '08 years' },
+  omcotsyn: { name: 'Om Cotsyn', loc: 'Surat, Gujarat', ent: 'Micro', sector: 'Cotton yarn', tier: 'Excellent', covers: [8, 9, 10], logo: 11, exp: '5 years' },
+  gujcotfab: { name: 'Gujarat Cotfab', loc: 'Ahmedabad, Gujarat', ent: 'Small', sector: 'Cotton fabric', tier: 'Excellent', covers: [12, 13, 14], logo: 15, exp: '8 years' },
   aarav: { name: 'Aarav Ethnic Wear', loc: 'Jaipur, Rajasthan', ent: 'Small', sector: 'Ethnic wear', tier: 'Excellent', covers: [37, 38, 39], logo: 25, exp: '9 years', owner: 'Aarav Mehta' },
 };
 const HOME_RAILS = [
@@ -93,7 +93,7 @@ const fresh = () => ({
   chat: 'aarav', msgs: {}, typing: false,
   reqs: REQS0(), reqF: 'all', net: 'conn', netQ: '', msgQ: '',
   mbView: 'list', mbHidden: new Set([5]),
-  privacy: { About: 'Connections only', Catalogue: 'Public', 'BMR score': 'Public', 'Customer Concentration Badge': 'Public', 'Addresses and plant locations': 'Public', 'Certifications and licences': 'Connections only', 'GST, PAN and HSN': 'On request', 'Phone, email and key people': 'On request' },
+  privacy: { About: 'Connections only', Catalogue: 'Public', 'BMR score': 'Public', 'Customer concentration badge': 'Public', 'Addresses and plant locations': 'Public', 'Certifications and licences': 'Connections only', 'GST, PAN and HSN': 'On request', 'Phone, email and key people': 'On request' },
   priv: false, blocked: [['QuickTrade Exports', '12 Nov'], ['GreenLeaf Organics', '15 Nov'], ['BrightFuture Tech', '18 Nov']],
   ob: { about: 'We make cotton poplin and shirting at our unit in Surat, Gujarat. We sell to textile wholesalers.', aiBusy: false,
     vis: { contacts: 1, about: 1, places: 1, sell: 0, buy: 2, svc: 2, bmr: 1, badge: 1, cert: 1, l0: 1, l1: 1, l2: 0, l3: 0, l4: 2 },
@@ -108,7 +108,8 @@ const later = (fn, ms) => timers.push(setTimeout(fn, ms));
 const clearTimers = () => { timers.forEach(clearTimeout); timers = []; };
 
 /* ---------------- Atoms ---------------- */
-const status = () => `<div class="status" aria-hidden="true"><span>9:41</span><img class="status__img" src="${asset('img/status.svg')}" alt="" width="68" height="22"></div>`;
+// Finance Hub's status bar, so the phone reads the same in every hub
+const status = () => `<div class="status" aria-hidden="true"><span>9:41</span><span class="status__icons"><i></i><i></i><i></i></span></div>`;
 const T0 = performance.now();
 const drift = (period, p0) => `animation-delay:-${((p0 * period + (performance.now() - T0) / 1000) % period).toFixed(2)}s`;
 // Sky variants, as drawn: home 600 at 0 · profile 288 · My business 335 · sub-screens 600 at −90 · onboarding band 203.
@@ -161,7 +162,7 @@ const cardSk = () => `<div class="dh-card dh-card--sk" aria-hidden="true"><div c
 /* ---------------- Screens ---------------- */
 const SCREENS = {};
 const SHEETS = {};
-const NAV = [['home', 'Home', 'home-angle'], ['business', 'Business', 'shop'], ['finance', 'Finance', 'banknote-2'], ['grow', 'Grow', 'course-up']];
+const NAV = [['home', 'Home', 'home-angle'], ['business', 'Business', 'shop'], ['finance', 'Finance', 'case-rupee'], ['grow', 'Discover', 'global']];
 const nav = (cur = 'grow') => { const at = NAV.findIndex(([r]) => r === cur); return `<div class="fnav-fade" aria-hidden="true"></div><nav class="fnav glass-nav" data-nav="main" data-at="${at}" style="--at:${at}" aria-label="Main"><span class="fnav__blob" aria-hidden="true"></span><div class="fnav__items">${NAV.map(([r, l, i]) => `<button type="button" data-act="nav" data-to="${r}"${r === cur ? ' aria-current="page"' : ''}>${icon(r === cur ? `${i}-bold` : i, 20)}<span>${l}</span></button>`).join('')}</div></nav>`; };
 const hubHeader = (actions) => `<header class="hdr on-sky dh-hubhdr"><h1 class="hdr__title">Discovery Hub</h1>${actions}</header>`;
 const hbtn = (name, label, act) => `<button type="button" class="hbtn" data-act="${act}" aria-label="${label}">${icon(name, 20)}</button>`;
@@ -170,7 +171,7 @@ const hbtn = (name, label, act) => `<button type="button" class="hbtn" data-act=
 const POS = ['left', 'centre', 'right'];
 SCREENS.home = () => {
   const enter = !S.homeEntered;
-  const quick = [['users-group-two-rounded', 'My Network', 'to-network'], ['lock-keyhole-minimalistic', 'Requests', 'to-requests', S.notify ? 2 : 0], ['buildings', 'My Business', 'to-mybiz'], ['shield-keyhole-minimalistic', 'Settings', 'to-privacy']];
+  const quick = [['users-group-two-rounded', 'My network', 'to-network'], ['lock-keyhole-minimalistic', 'Requests', 'to-requests', S.notify ? 2 : 0], ['buildings', 'My business', 'to-mybiz'], ['shield-keyhole-minimalistic', 'Settings', 'to-privacy']];
   return `<section class="screen dh-home ${enter ? 'is-entering' : ''}">
     ${sky('home')}${status()}
     ${hubHeader(`<div class="dh-hubhdr__acts">${hbtn('magnifer', 'Search', 'to-search')}${hbtn('chat-round-dots', S.notify ? 'Messages, 3 unread' : 'Messages', 'to-messages').replace('</button>', S.notify ? '<b class="dh-badgecount dh-badgecount--hb" aria-hidden="true">3</b></button>' : '</button>')}</div>`)}
@@ -287,7 +288,7 @@ function profileScreen(id) {
         ${avatarRank(b, 64).replace('dh-ar ', `dh-ar ${conn || svc ? 'dh-ar--ring' : ''} `)}
         <div class="dh-pname"><div class="dh-pname__row"><h2>${esc(b.name)}</h2>${bmr(b.tier)}</div><p>${esc(b.loc)}</p></div>
         <div class="dh-pfacts ${conn || svc ? '' : 'dh-pfacts--card'}">
-          <div class="dh-pfacts__row">${fact('Experience', b.exp || '09 years')}${fact('Enterprise type', b.ent)}</div>
+          <div class="dh-pfacts__row">${fact('Experience', b.exp || '9 years')}${fact('Enterprise type', b.ent)}</div>
           <div class="dh-pfacts__row">${fact('Sector', b.sector)}${fact('Constitution', b.cons || 'Partnership')}</div>
           ${locked ? '' : `<div class="dh-pfacts__row">${fact(svc ? 'Service area' : 'Sells in', svc ? 'Gujarat, Maharashtra +1' : (b.sells || 'Gujarat, Maharashtra +3'))}</div>`}
         </div>
@@ -390,14 +391,14 @@ SCREENS.mybiz = () => {
     : MYCAT.map(([n, s, im], i) => `${i ? '<hr class="dh-div">' : ''}<div class="dh-mbrow ${im == null ? 'is-nophoto' : ''}" style="--i:${i}"><span class="dh-mbrow__img">${im == null ? icon('gallery-remove', 20) : `<img src="${P(im)}" alt="">`}</span><span class="dh-mbrow__t"><b>${n}</b><span>${im == null ? icon('danger-triangle', 14) : ''}${s}</span></span>${ui.toggle({ checked: !S.mbHidden.has(i), attrs: { 'data-act': 'mb-toggle', 'data-i': i, 'aria-label': `Show ${n} on your listing` } })}${ibtn('menu-dots-bold', 'More', 'noop', { size: 36, v: 'ghost' })}</div>`).join('')}</div>`;
   return `<section class="screen dh-mybiz ${grid ? 'is-grid' : ''}">
     ${sky('mybiz')}${status()}
-    ${appBar('My Business Profile', `<div class="dh-appbar__acts">${ibtn('chat-round-dots', 'Messages', 'to-messages')}${ibtn('menu-dots-bold', 'More', 'mb-more')}</div>`)}
+    ${appBar('My business profile', `<div class="dh-appbar__acts">${ibtn('chat-round-dots', 'Messages', 'to-messages')}${ibtn('menu-dots-bold', 'More', 'mb-more')}</div>`)}
     <div class="body on-sky">
       <div class="dh-mbcontent">
         <div class="dh-mbhead">
           ${avatarRank(ME, 64).replace('dh-ar ', 'dh-ar dh-ar--ring ')}
           <div class="dh-pname"><div class="dh-pname__row"><h2>${ME.name}</h2>${bmr()}</div><p>${ME.loc}</p></div>
-          <div class="dh-pfacts"><div class="dh-pfacts__row">${fact('Experience', '09 years')}${fact('Enterprise type', 'Small')}</div>${grid ? '<hr class="dh-div dh-div--faint">' : ''}<div class="dh-pfacts__row">${fact('Sector', 'Textiles')}${fact('Constitution', 'Private Limited')}</div></div>
-          <div class="dh-acts8">${btn('Edit profile', 'to-edit', { size: 'sm' })}${btn('Privacy & Visibility', 'to-privacy', { size: 'sm', variant: 'outline' })}</div>
+          <div class="dh-pfacts"><div class="dh-pfacts__row">${fact('Experience', '9 years')}${fact('Enterprise type', 'Small')}</div>${grid ? '<hr class="dh-div dh-div--faint">' : ''}<div class="dh-pfacts__row">${fact('Sector', 'Textiles')}${fact('Constitution', 'Private Limited')}</div></div>
+          <div class="dh-acts8">${btn('Edit profile', 'to-edit', { size: 'sm' })}${btn('Privacy & visibility', 'to-privacy', { size: 'sm', variant: 'outline' })}</div>
         </div>
         ${grid ? '<hr class="dh-div">' : ''}
         <section class="dh-mbsec">
@@ -406,7 +407,7 @@ SCREENS.mybiz = () => {
         </section>
         ${grid ? '<hr class="dh-div">' : ''}
         <section class="dh-mbsec dh-mbsec--12">
-          <div class="dh-mbsec__head"><h3 class="dh-h16">Catalogue</h3>${count(grid ? 4 : 6)}<span class="grow"></span>${grid ? btn('Add Product', 'noop', { size: 'sm', variant: 'ghost', iconLeft: 'add' }) : ibtn('add', 'Add product', 'noop', { v: 'tonal' })}</div>
+          <div class="dh-mbsec__head"><h3 class="dh-h16">Catalogue</h3>${count(grid ? 4 : 6)}<span class="grow"></span>${grid ? btn('Add product', 'noop', { size: 'sm', variant: 'ghost', iconLeft: 'add' }) : ibtn('add', 'Add product', 'noop', { v: 'tonal' })}</div>
           <div class="dh-tools">${searchField({ h: 40, ph: 'Search products', cls: 'grow' })}${ibtn('filter', 'Filter', 'noop')}
             <div class="dh-seg" role="group" aria-label="View"><span class="dh-seg__blob" style="--x:${grid ? 1 : 0}"></span><button type="button" data-act="mb-view" data-id="list" aria-pressed="${!grid}" aria-label="List">${icon('hamburger-menu', 18)}</button><button type="button" data-act="mb-view" data-id="grid" aria-pressed="${grid}" aria-label="Grid">${icon('widget', 18)}</button></div></div>
           ${catList}
@@ -459,7 +460,7 @@ SCREENS.privacy = () => `<section class="screen">
   </section>`;
 
 /* ---------------- Onboarding (413:3954) ---------------- */
-const obBar = () => `<header class="dh-obbar">${ibtn('alt-arrow-left', 'Back', 'ob-back', { size: 36, icon: 16 })}${ui.button({ label: 'Preview', variant: 'ghost', size: 'sm', iconLeft: 'eye', className: 'dh-obbar__prev', attrs: { 'data-act': 'ob-preview' } })}</header>`;
+const obBar = () => `<header class="dh-obbar">${ibtn('arrow-left', 'Back', 'ob-back', { size: 36, icon: 24 })}${ui.button({ label: 'Preview', variant: 'ghost', size: 'sm', iconLeft: 'eye', className: 'dh-obbar__prev', attrs: { 'data-act': 'ob-preview' } })}</header>`;
 const obHead = (title, sub) => `<div class="dh-obhead"><h1>${title}</h1><p>${sub}</p></div>`;
 const radios = (key, opts) => `<div class="dh-radios" role="radiogroup">${opts.map((o, i) => ui.check({ type: 'radio', label: o, name: `vis-${key}`, checked: S.ob.vis[key] === i, attrs: { 'data-act': 'ob-vis', 'data-k': key, 'data-i': i } })).join('')}</div>`;
 const vis = (key, opts = ['Public', 'Connections only', 'No one'], o = {}) => `<div class="dh-vis ${o.rule ? 'dh-vis--rule' : ''}">${o.rule ? '<hr class="dh-div">' : ''}<p>Who can see this</p>${radios(key, opts)}</div>`;
@@ -598,7 +599,7 @@ const sheetHead = (title, sub = '') => `<div class="dh-shead"><div class="dh-she
 SHEETS.intro = () => `${grab()}
     <div class="dh-intro">
       <div class="dh-intro__stage"><div class="dh-intro__card">${stillCard({ name: 'Sundar Textiles Co.', loc: 'Mumbai, Maharashtra', ent: 'Micro', sector: 'Silk weaving', tier: 'Excellent', covers: [12, 14, 13], logo: 17 }, false, true)}</div>
-        ${[['Send Quotation', 25, 'plain', 'a'], ['Request Catalog', 41, 'gallery', 'b'], ['Connect', 23, 'user-plus', 'c'], ['Request BMR', 48, 'radar', 'd']].map(([l, im, ic, k], i) => `<span class="dh-float dh-float--${k}" style="--i:${i}"><img src="${P(im)}" alt=""><span>${l}</span>${icon(ic, 12)}</span>`).join('')}
+        ${[['Send quotation', 25, 'plain', 'a'], ['Request catalogue', 41, 'gallery', 'b'], ['Connect', 23, 'user-plus', 'c'], ['Request BMR', 48, 'radar', 'd']].map(([l, im, ic, k], i) => `<span class="dh-float dh-float--${k}" style="--i:${i}"><img src="${P(im)}" alt=""><span>${l}</span>${icon(ic, 12)}</span>`).join('')}
       </div>
       <div class="dh-intro__head"><p>Take your business live and get found by</p><b>300+ garment makers</b></div>
       <p class="dh-intro__time">${icon('hourglass-line', 16)}Needs about 5–7 mins</p>
@@ -641,7 +642,7 @@ SHEETS.contact = () => { const b = B[S.chat] || B.aarav; return `${grab()}<div c
     <div class="dh-snip__cover"><img src="${P(b.covers[0])}" alt=""><img src="${P(b.covers[1])}" alt=""><img src="${P(b.covers[2])}" alt=""></div>
     <div class="dh-snip__body"><div class="dh-snip__id"><div class="dh-snip__top">${avatarRank(b, 48).replace('dh-ar ', 'dh-ar dh-ar--inline ')}${bmr(b.tier)}</div><div class="dh-snip__name"><b>${esc(b.name)}</b><span>${esc(b.loc)}</span></div></div>
       <div class="dh-snip__facts"><div><span>Industry</span><b>${b.sector}</b></div><div><span>Experience</span><b>${b.exp}</b></div></div>
-      ${btn('View Full Profile', 'contact-profile', { size: 'sm', variant: 'secondary', block: true })}</div></div>`; };
+      ${btn('View full profile', 'contact-profile', { size: 'sm', variant: 'secondary', block: true })}</div></div>`; };
 SHEETS.sort = () => `${grab()}${sheetHead('Sort by')}<div class="dh-mlist">${['Relevance', 'Distance', 'BMR rank', 'Newest on OPL'].map((o) => `<button type="button" class="dh-mitem" data-act="sort-pick" data-id="${o}"><span>${o}</span>${S.sort === o ? icon('check-circle', 18) : ''}</button>`).join('')}</div>`;
 SHEETS.privPick = () => `${grab()}${sheetHead(S.privKey)}<div class="dh-mlist">${PRIV_OPTS(S.privKey).map((o) => `<button type="button" class="dh-mitem" data-act="priv-set" data-id="${o}"><span>${o}</span>${S.privacy[S.privKey] === o ? icon('check-circle', 18) : ''}</button>`).join('')}</div>`;
 

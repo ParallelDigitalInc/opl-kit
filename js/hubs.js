@@ -15,7 +15,7 @@
 //            or the page at `dpath` when desktop is its own prototype
 //   dpath    the desktop page, when it isn't the mobile page with ?view=desktop (a ported prototype)
 //   also     other pages that belong to the hub (the presenter menu marks the hub on them)
-//   nav      the mobile platform-nav key that opens it (Home / Business / Finance / Grow footer: data-to)
+//   nav      the mobile platform-nav key that opens it (Home / Business / Finance / Discover footer: data-to)
 //   side     the desktop sidebar row that opens it (Finance desktop .dsk-nav__item title)
 //   panel    false for pages with no presenter panel (the landing page)
 //   start    the hub /app/ opens on (in the desktop view, the first hub built for desktop when the start hub isn't)
@@ -29,7 +29,7 @@ export const HUBS = [
   { id: 'intelligence', label: 'Intelligence Hub', icon: 'round-graph', path: null, views: ['mobile'], nav: 'business', side: 'BMR insights' },
   { id: 'finance', label: 'Finance Hub', icon: 'banknote-2', path: 'screens/loan-application/', views: ['mobile', 'desktop'], nav: 'finance' },
   // Desktop: the go-live v2 prototype (15 Dec), with My network, Messages and My business (ported: ports/discovery-desktop)
-  { id: 'discovery', label: 'Discovery Hub', icon: 'course-up', path: 'screens/discovery-hub/', dpath: 'screens/discovery-desktop/', views: ['mobile', 'desktop'], nav: 'grow', side: 'Discovery Hub' },
+  { id: 'discovery', label: 'Discovery Hub', icon: 'users-group-rounded', path: 'screens/discovery-hub/', dpath: 'screens/discovery-desktop/', views: ['mobile', 'desktop'], nav: 'grow', side: 'Discovery Hub' },
 ];
 
 export const ready = (h) => !!(h.path || h.url);

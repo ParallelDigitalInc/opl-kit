@@ -26,7 +26,7 @@
 
 /* ---------- sections ---------- */
 .db-sec { padding: var(--spacing-s16) var(--spacing-s20) 0; }
-.db-h { font: var(--textTheme-headlineMedium); font-weight: 300; color: var(--colorScheme-onSurface); }
+.db-h { font: var(--textTheme-titleLarge); font-weight: 300; color: var(--colorScheme-onSurface); }
 .db-kicker { font: var(--textTheme-bodySmall); font-weight: 500; color: var(--colorScheme-primary); }
 .db-ai { display: inline-block; font: var(--textTheme-bodySmall); font-weight: 500; background: linear-gradient(145deg, var(--colorScheme-tertiary) 0%, var(--colorScheme-primary) 90%); -webkit-background-clip: text; background-clip: text; color: transparent; }
 .db-lead { margin-top: var(--spacing-s8); font: var(--textTheme-headlineMedium); font-weight: 300; color: var(--colorScheme-onSurface); text-wrap: pretty; }
@@ -67,20 +67,21 @@
 .db-todo__date { flex: none; width: 48px; height: 52px; border-radius: var(--radius-md); display: flex; flex-direction: column; align-items: center; justify-content: center; background: var(--colorScheme-surfaceContainerLow); color: var(--colorScheme-onSurfaceVariant); }
 .db-todo.is-urgent .db-todo__date { background: var(--appColors-warningContainer); color: var(--appColors-onWarningContainer); }
 .db-todo__date b { font: var(--textTheme-titleLarge); font-weight: 300; }
-.db-todo__date small { font: var(--textTheme-labelSmall); font-weight: 500; text-transform: uppercase; }
+.db-todo__date small { font: var(--textTheme-labelSmall); font-weight: 500; }
 .db-todo__t { display: flex; flex-direction: column; gap: var(--spacing-s2); min-width: 0; }
 .db-todo__t b { font: var(--textTheme-headlineSmall); font-weight: 300; color: var(--colorScheme-onSurface); }
 .db-todo__t small, .db-tlist small { font: var(--textTheme-bodySmall); font-weight: 400; color: var(--colorScheme-onSurfaceVariant); }
 .db-todo__acts { display: flex; gap: var(--spacing-s8); }
-.db-viewall { display: block; margin: var(--spacing-s4) auto 0; padding: var(--spacing-s8) var(--spacing-s12); border-radius: var(--radius-full); font: var(--textTheme-bodyMedium); font-weight: 500; color: var(--colorScheme-onSurface); }
-.db-viewall:hover { background: var(--colorScheme-surfaceContainerLow); }
+/* View all: Finance Hub's link in the navy secondary (Shreya, 11 Dec) */
+.db-viewall { display: flex; justify-content: center; margin-top: var(--spacing-s4); }
+.db-home .btn--link-dark, .db-home .btn--link-dark .icon { color: var(--colorScheme-secondary); }
 
 /* ---------- Money for your business: the building on its hill, a green wash ---------- */
 .db-money { position: relative; margin-top: var(--spacing-s32); padding-top: calc(var(--spacing-s48) + var(--spacing-s24)); }
 .db-money::before { content: ""; position: absolute; left: -10%; right: -10%; top: 64px; height: 360px; clip-path: ellipse(70% 100% at 50% 100%); background: linear-gradient(180deg, var(--appColors-successContainer), var(--colorScheme-surface)); }
 .db-money__art { position: absolute; left: 50%; top: 0; translate: -50% 0; width: 112px; height: 88px; }
 .db-money__art img { width: 100%; height: 100%; object-fit: contain; }
-.db-money__t { position: relative; padding: var(--spacing-s24) var(--spacing-s20) 0; text-align: center; font: var(--textTheme-headlineMedium); font-weight: 300; color: var(--colorScheme-onSurface); }
+.db-money__t { position: relative; padding: var(--spacing-s24) var(--spacing-s20) 0; text-align: center; font: var(--textTheme-titleLarge); font-weight: 300; color: var(--colorScheme-onSurface); }
 .db-money .db-rail { position: relative; }
 .db-fin { display: flex; flex-direction: column; gap: var(--spacing-s16); padding: var(--spacing-s20); border-radius: var(--radius-card); background: var(--colorScheme-surface); box-shadow: var(--stroke-card), var(--elevation-level1); }
 .db-kind { align-self: flex-start; display: inline-flex; align-items: center; gap: var(--spacing-s6); padding: var(--spacing-s4) var(--spacing-s10); border-radius: var(--radius-full); background: var(--colorScheme-surfaceContainerLow); font: var(--textTheme-bodySmall); font-weight: 500; color: var(--colorScheme-onSurface); }
@@ -129,8 +130,9 @@
 .db-recs li > .icon:last-child { flex: none; color: var(--appColors-success); }
 .db-recs li.is-warn > .icon:last-child { color: var(--appColors-warning); }
 .db-src { font: var(--textTheme-bodySmall); font-weight: 400; color: var(--appColors-onSurfaceSubtle); }
-.db-ask { display: flex; align-items: center; gap: var(--spacing-s8); padding: var(--spacing-s12); border-radius: var(--radius-md); background: var(--colorScheme-primaryContainer); font: var(--textTheme-bodyMedium); font-weight: 500; color: var(--colorScheme-onPrimaryContainer); text-align: left; }
-.db-ask img { width: 18px; height: 18px; }
-.db-ask .icon { margin-left: auto; }
+/* the breakdown sheet's question: Finance Hub's lov-ask card */
+.db-sheet .lov-ask { margin-top: var(--spacing-s8); }
+/* to-dos sheet: the title takes the room, the button stays its own size (sheets make buttons full width) */
+.db-tlist .btn { flex: none; width: auto; }
 
 @media (prefers-reduced-motion: reduce) { .db-home *, .db-sheet * { animation: none !important; transition: none !important; } }

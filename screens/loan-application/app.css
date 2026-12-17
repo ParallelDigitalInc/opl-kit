@@ -143,9 +143,11 @@ html[data-vt="back"]::view-transition-new(vt-page) { animation-name: vt-under-ba
 /* Sky: Loans overview geometry (137:9669: 411px skyHero, clouds at 242/30 460w and −110/162 292w), lighter than the 600px
    Offers sky. Fades to white as the page scrolls (--fade, set in app.js); the clouds drift slowly one way, left to right (Shreya, 11 Dec: "it's a sky"). */
 .skytop { position: absolute; left: 0; right: 0; top: 0; height: 411px; z-index: 0; pointer-events: none; isolation: isolate; overflow: hidden;
-  background: var(--gradients-skyHero); opacity: calc(var(--sky-base, 1) * var(--fade, 1)); }
-.skytop--subtle { --sky-base: .42; height: 360px; }
-.skytop--soft { --sky-base: .7; } /* hub screens between full and subtle (Shreya, 11 Dec: subtle "became too low opacity") */
+  background: var(--gradients-skyHero); opacity: calc(var(--sky-base, .72) * var(--fade, 1)); }
+/* Sky strength matches Discovery Hub's (Shreya, 17 Dec: "I like Discover's opacity, apply in Finance"): .72 on hub
+   screens, .66 on inner ones. Was 1 / .7 / .42. */
+.skytop--subtle { --sky-base: .66; height: 360px; }
+.skytop--soft { --sky-base: .72; } /* hub screens between full and subtle (Shreya, 11 Dec: subtle "became too low opacity") */
 .cloud { position: absolute; display: block; background: url("../../assets/img/cloud.webp") center / contain no-repeat; mix-blend-mode: hard-light; will-change: transform; }
 .cloud--r { left: 242px; top: 30px; width: 460px; height: 198px; animation: drift-r 106s linear infinite; }
 .cloud--l { left: -110px; top: 162px; width: 292px; height: 126px; animation: drift-l 85s linear infinite; }

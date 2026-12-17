@@ -251,7 +251,7 @@ ICONS['case-rupee-bold'] = `<path d="M3.172 7.172C4.015 6.328 5.23 6.092 7.252 6
 // swaps the same pill to the Loans section nav (Playground 7, 137:9641 and 137:10088). Both have four slots, so the
 // pill stays put and morphs: render() lifts it out of the sliding screen and navMotion() animates the change.
 const NAVS = {
-  main: { label: 'Main', items: [['home', 'Home', 'home-angle'], ['business', 'Business', 'shop'], ['finance', 'Finance', 'case-rupee'], ['grow', 'Grow', 'course-up']] },
+  main: { label: 'Main', items: [['home', 'Home', 'home-angle'], ['business', 'Business', 'shop'], ['finance', 'Finance', 'case-rupee'], ['grow', 'Discover', 'global']] },
   loans: { label: 'Loans', items: [['loans', 'Overview', 'widget'], ['offers', 'Offers', 'banknote-2'], ['track', 'Applications', 'clipboard-list'], ['mine', 'My loans', 'wallet-money']] },
 };
 const navbar = (kind, cur) => { const n = NAVS[kind]; const at = n.items.findIndex(([r]) => r === cur);

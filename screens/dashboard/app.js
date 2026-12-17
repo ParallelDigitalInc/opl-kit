@@ -63,7 +63,7 @@ const sky = () => `<div class="skytop" aria-hidden="true"><i class="cloud cloud-
 const hbtn = (name, label, act = 'soon') => `<button type="button" class="hbtn" data-act="${act}" aria-label="${label}">${icon(name, 18)}</button>`;
 const btn = (label, act, o = {}) => ui.button({ label, size: o.size || 'md', variant: o.variant || 'primary', iconLeft: o.iconLeft, iconRight: o.iconRight, block: o.block, className: o.className, attrs: { 'data-act': act, ...(o.attrs || {}) } });
 const mitra = () => ui.aiMitra().replace('class="ai-mitra"', 'class="ai-mitra" data-act="mitra"');
-const NAV = [['home', 'Home', 'home-angle'], ['business', 'Business', 'shop'], ['finance', 'Finance', 'banknote-2'], ['grow', 'Grow', 'course-up']];
+const NAV = [['home', 'Home', 'home-angle'], ['business', 'Business', 'shop'], ['finance', 'Finance', 'case-rupee'], ['grow', 'Discover', 'global']];
 const nav = () => `<div class="fnav-fade" aria-hidden="true"></div><nav class="fnav glass-nav" data-nav="main" data-at="0" style="--at:0" aria-label="Main"><span class="fnav__blob" aria-hidden="true"></span><div class="fnav__items">${NAV.map(([r, l, i]) => `<button type="button" data-act="nav" data-to="${r}"${r === 'home' ? ' aria-current="page"' : ''}>${icon(r === 'home' ? `${i}-bold` : i, 20)}<span>${l}</span></button>`).join('')}</div></nav>`;
 const bmrBadge = () => `<div class="bmr ${S.revealed || reduced ? '' : 'is-pending'}" role="img" aria-label="BMR 2, excellent"><span class="bmr__badge"><span class="bmr__crop bmr__crop--mono"><img src="${FH('bmr/hex.png')}" alt=""></span><span class="bmr__crop bmr__crop--col"><img src="${FH('bmr/hex.png')}" alt=""></span><span class="bmr__shine"></span><img class="bmr__n" src="${FH('bmr/2.svg')}" alt=""><span class="bmr__w">BMR</span></span><span class="bmr__pill">Excellent</span></div>`;
 
@@ -101,7 +101,7 @@ const todos = () => {
     <p class="db-ai">To-dos by AI Mitra</p>
     <h2 class="db-lead">${list.length ? `${list.length === 1 ? '1 deadline is' : `${list.length} deadlines are`} coming up. Missing them adds a fine or interest.` : 'You’re all caught up. Your CA has your deadlines.'}</h2>
     ${list.length ? `<div class="db-deck" data-n="${Math.min(3, deck.length)}">${deck.map((t, i) => todoCard(t, Math.min(i, 2))).join('')}</div>` : ''}
-    <button type="button" class="db-viewall" data-act="todos">View all (${TODOS.length})</button>
+    <div class="db-viewall">${ui.button({ label: `View all ${TODOS.length}`, variant: 'link', iconRight: 'alt-arrow-right', className: 'btn--link-dark', attrs: { 'data-act': 'todos' } })}</div>
   </section>`;
 };
 const logoStack = (srcs, more) => `<div class="db-logos"><span>${srcs.map((s) => `<img src="${s}" alt="">`).join('')}</span><em>+ ${more}</em></div>`;
@@ -161,11 +161,20 @@ const SHEETS = {
     <div class="sheet__head sheet__head--stack"><h2 class="sheet__title">Score breakdown</h2><p>Your Bharat MSME Rank is 2. The closer to 1, the better.</p></div>
     <ul class="db-recs">${RECORDS.map(([ic, t, s, ok]) => `<li class="${ok ? '' : 'is-warn'}"><span class="db-recs__i">${icon(ic, 20)}</span><span class="grow"><b>${t}</b><small>${s}</small></span>${icon(ok ? 'check-circle' : 'danger-circle', 20)}</li>`).join('')}</ul>
     <p class="db-src">From your GST returns, bank statements, income tax returns and credit bureau report. Updated every month.</p>
-    <button type="button" class="db-ask" data-act="mitra" data-ask="How can I improve my BMR?"><img src="${asset('../../assets/img/ai-mitra.svg')}" alt="">How can I improve my BMR?${icon('alt-arrow-right', 16)}</button>`,
+    ${mitraAsk('How can I improve my BMR?')}`,
   todos: () => `<div class="sheet__grab"></div>
     <div class="sheet__head sheet__head--stack"><h2 class="sheet__title">To-dos by AI Mitra</h2><p>Your tax and licence deadlines, nearest first.</p></div>
     <ul class="db-tlist">${TODOS.map((t) => `<li><span class="db-todo__date"><b>${t.day}</b><small>${t.mon}</small></span><span class="grow"><b>${t.title}</b><small>${S.sent.has(t.id) ? 'Sent to your CA' : t.due}</small></span>${S.sent.has(t.id) ? icon('check-circle', 20) : btn('Send to CA', 'send-ca', { size: 'sm', variant: 'secondary', attrs: { 'data-id': t.id } })}</li>`).join('')}</ul>`,
 };
+
+// AI Mitra's suggested question: Finance Hub's card (lov-ask), its markup and reveal, so every hub asks the same way
+const mitraAsk = (q) => `<button type="button" class="lov-ask" data-act="mitra" data-ask="${q}" aria-label="Ask AI Mitra: ${q}"><img class="lov-ask__mark" src="${asset('../../assets/img/ai-mitra.svg')}" width="18" height="18" alt=""><span class="grow">${q}</span>${icon('arrow-right', 16)}</button>`;
+function askReveal() { // fill and shine once it's on screen, as in Finance Hub
+  const rows = app.querySelectorAll('.lov-ask:not(.is-in)'); if (!rows.length) return;
+  if (reduced || !('IntersectionObserver' in window)) { rows.forEach((el) => el.classList.add('is-in', 'is-done')); return; }
+  const io = new IntersectionObserver((es) => es.forEach((e) => { if (e.isIntersecting) { e.target.classList.add('is-in'); io.unobserve(e.target); } }), { threshold: 0.8 });
+  rows.forEach((el) => io.observe(el));
+}
 
 /* ---------------- Render ---------------- */
 let prevSheet = null;
@@ -204,6 +213,7 @@ function after(freshRender) {
   // "To maintain your rank" walks through its tips while closed
   if (!S.tipsOpen && !reduced) { const tick = () => { if (S.tipsOpen || S.sheet) return later(tick, 3200); S.tip = (S.tip + 1) % TIPS.length; const ul = app.querySelector('.db-tips__list'); if (ul) { const [ic, t] = TIPS[S.tip]; ul.innerHTML = `<li class="is-rot"><span class="db-tips__i">${icon(ic, 16)}</span><span>${t}</span></li>`; } later(tick, 3200); }; later(tick, 3200); }
   app.querySelectorAll('.db-rail').forEach(dragScroll);
+  askReveal();
 }
 function dragScroll(el) {
   if (el.dataset.drag) return; el.dataset.drag = '1';
@@ -220,7 +230,7 @@ function busy(el, ms, then) { if (!el) { then(); return; } el.classList.add('is-
 const ACTS = {
   noop: () => {},
   soon: () => toast('Coming in the next version'),
-  // the footer: Finance and Grow open their hubs (js/shell.js); Home is here; Business waits for the Intelligence Hub
+  // the footer: Finance and Discover open their hubs (js/shell.js); Home is here; Business waits for the Intelligence Hub
   nav: (el) => { if (el.dataset.to === 'home') app.querySelector('.body')?.scrollTo({ top: 0, behavior: reduced ? 'auto' : 'smooth' }); else toast('The Intelligence Hub is coming next'); },
   scrim: (el, e) => { if (e.target === el) closeSheet(); },
   tips: () => { S.tipsOpen = !S.tipsOpen; render(false); },
