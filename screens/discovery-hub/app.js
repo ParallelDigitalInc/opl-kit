@@ -740,21 +740,24 @@ SHEETS.privPick = () => `${grab()}${sheetHead(S.privKey)}<div class="dh-mlist">$
 const tField = (label, inner, o = {}) => `<div class="dh-tf ${o.err ? 'is-error' : ''}" ${o.attr || ''}><span class="dh-tf__l">${label}</span>${inner}${o.help != null ? `<span class="dh-tf__h" data-help>${o.help}</span>` : ''}</div>`;
 const pickBox = (act, ph) => `<button type="button" class="dh-field dh-field--40" data-act="${act}"><span class="dh-field__val is-ph grow">${ph}</span>${icon('alt-arrow-down', 18)}</button>`;
 const selected = (p, act) => `<button type="button" class="dh-selected" data-act="${act}"><img src="${P(p.img)}" alt=""><span class="dh-selected__t"><b>${p.name}</b><span>${prodLine(p)}</span></span>${icon('alt-arrow-down', 18)}</button>`;
-const picker = (act, label, list = MINE, total = 12) => `<div class="dh-picker">${tField('Product', searchField({ h: 40, ph: `Search ${label}`, focus: true, auto: true }))}<div class="dh-plistbox"><p>${label === 'catalogue' ? 'Catalogue' : 'Your catalogue'} · ${total} products</p>${list.map((p, i) => `<button type="button" class="dh-popt ${i === 0 ? 'is-hi' : ''}" style="--i:${i}" data-act="${act}" data-i="${i}"><img src="${P(p.img)}" alt=""><span class="dh-popt__t"><b>${p.name}</b><span>${prodLine(p)}</span></span></button>`).join('')}</div></div>`;
+// Product dropdown (Shreya, 17 Dec: "the whole thing shouldn't move like that, it's a dropdown"): the field keeps its
+// place and shape; the list opens over the fields below it and closes on a pick, outside, or Escape.
+const ddMenu = (act, label, list, total, cur) => `<div class="dh-dd__menu" role="listbox" aria-label="${label}"><p>${label} · ${total} products</p>${list.map((p, i) => `<button type="button" role="option" class="dh-popt ${i === cur ? 'is-hi' : ''}" aria-selected="${i === cur}" data-act="${act}" data-i="${i}"><img src="${P(p.img)}" alt=""><span class="dh-popt__t"><b>${p.name}</b><span>${prodLine(p)}</span></span>${i === cur ? icon('check-circle', 18) : ''}</button>`).join('')}</div>`;
+const productField = ({ open, p, openAct, pickAct, ph, label, list, total, cur }) => tField('Product', `<div class="dh-dd ${open ? 'is-open' : ''}">${p ? selected(p, openAct) : pickBox(openAct, ph)}${open ? ddMenu(pickAct, label, list, total, cur) : ''}</div>`);
 const qtyHelp = (p, q, mine) => (!p ? 'Pick a product first' : q > 0 && q < p.moq ? `Below ${mine ? 'your ' : 'the '}minimum order of ${digits(p.moq)} ${p.unit || 'm'}` : q >= p.moq ? `Meets the minimum order of ${digits(p.moq)} ${p.unit || 'm'}` : `Minimum order ${digits(p.moq)} ${p.unit || 'm'}`);
 const qtyField = (key, v, err, p, mine) => { const u = unitWord(p?.unit); return tField('Quantity', `<label class="dh-field dh-field--40 ${err ? 'is-error' : ''}"><input inputmode="numeric" data-input="${key}" value="${v ? `${digits(+v)} ${u}` : ''}" placeholder="Add quantity  ·  ${u}" aria-label="Quantity in ${u}">${err ? icon('danger-triangle', 16) : ''}</label>`, { err, help: qtyHelp(p, +v || 0, mine), attr: `data-qfield="${key}"` }); };
 SHEETS.enquiry = () => { const e = S.enq; const b = B[S.profile] || B.sundar; const list = catOf(b); const p = e.product != null ? list[e.product] : null; const q = +e.qty || 0; const err = p && q > 0 && q < p.moq;
   return `${grab()}${sheetHead('Send enquiry')}
-    <div class="dh-fields">${e.pick ? picker('enq-pick', 'catalogue', list, b.items || list.length) : `${p ? tField('Product', selected(p, 'enq-open')) : tField('Product', pickBox('enq-open', 'Select from catalogue'))}${qtyField('enq-qty', e.qty, err, p, false)}`}</div>
+    <div class="dh-fields">${productField({ open: e.pick, p, openAct: 'enq-open', pickAct: 'enq-pick', ph: 'Select from catalogue', label: 'Catalogue', list, total: b.items || list.length, cur: e.product })}${qtyField('enq-qty', e.qty, err, p, false)}</div>
     ${btn('Send enquiry', 'enq-send', { block: true, disabled: !(p && q >= p.moq), attrs: { 'data-send': '' } })}`; };
 const qMath = () => { const Q = S.quote; const q = +Q.qty || 0; const r = +Q.rate || 0; const sub = q * r; const gst = Math.round(sub * 0.05); return { q, r, sub, gst, total: sub + gst }; };
 SHEETS.quote = () => { const Q = S.quote; const p = Q.product != null ? MINE[Q.product] : null; const m = qMath(); const err = p && m.q > 0 && m.q < p.moq; const ok = p && m.q >= p.moq && m.r > 0 && Q.gst;
   const show = ok;
   return `${grab()}${sheetHead(S.revising ? 'Revise quotation' : 'Send quotation')}
-    <div class="dh-fields">${Q.pick ? picker('q-pick', 'your catalogue') : `${p ? tField('Product', selected(p, 'q-open')) : tField('Product', pickBox('q-open', 'Select from your catalogue'))}
+    <div class="dh-fields">${productField({ open: Q.pick, p, openAct: 'q-open', pickAct: 'q-pick', ph: 'Select from your catalogue', label: 'Your catalogue', list: MINE, total: 12, cur: Q.product })}
       ${qtyField('q-qty', Q.qty, err, p, true)}
-      <div class="dh-2col">${tField('Rate per metre', `<label class="dh-field dh-field--40"><span class="dh-field__pre">₹</span><input inputmode="decimal" data-input="q-rate" value="${esc(Q.rate)}" placeholder="—" aria-label="Rate per metre"><span class="dh-field__suf">/ m</span></label>`)}${tField('GST rate', `<button type="button" class="dh-field dh-field--40" data-act="q-gst"><span class="dh-field__val grow ${Q.gst ? '' : 'is-ph'}">${Q.gst || '—'}</span>${icon('alt-arrow-down', 18)}</button>`, { help: `Suggested for HSN ${p ? p.hsn : '5208'}` })}</div>`}</div>
-    ${Q.pick ? '' : `<div class="dh-sum" data-sum><div><span>${show ? 'Subtotal · 1 product' : 'Subtotal (1 product)'}</span><b data-s="sub">${show ? inr(m.sub) : '—'}</b></div><div><span>${show ? 'IGST 5% · interstate' : 'IGST (5%)'}</span><b data-s="gst">${show ? inr(m.gst) : '—'}</b></div><hr class="dh-div"><div class="dh-sum__total"><span>Total amount</span><b data-s="total" class="${show ? 'is-fig' : ''}">${show ? inr(m.total) : '—'}</b></div></div>`}
+      <div class="dh-2col">${tField('Rate per metre', `<label class="dh-field dh-field--40"><span class="dh-field__pre">₹</span><input inputmode="decimal" data-input="q-rate" value="${esc(Q.rate)}" placeholder="—" aria-label="Rate per metre"><span class="dh-field__suf">/ m</span></label>`)}${tField('GST rate', `<button type="button" class="dh-field dh-field--40" data-act="q-gst"><span class="dh-field__val grow ${Q.gst ? '' : 'is-ph'}">${Q.gst || '—'}</span>${icon('alt-arrow-down', 18)}</button>`, { help: `Suggested for HSN ${p ? p.hsn : '5208'}` })}</div></div>
+    <div class="dh-sum" data-sum><div><span>${show ? 'Subtotal · 1 product' : 'Subtotal (1 product)'}</span><b data-s="sub">${show ? inr(m.sub) : '—'}</b></div><div><span>${show ? 'IGST 5% · interstate' : 'IGST (5%)'}</span><b data-s="gst">${show ? inr(m.gst) : '—'}</b></div><hr class="dh-div"><div class="dh-sum__total"><span>Total amount</span><b data-s="total" class="${show ? 'is-fig' : ''}">${show ? inr(m.total) : '—'}</b></div></div>
     ${btn(S.revising ? 'Send revised quotation' : 'Send quotation', 'q-send', { block: true, disabled: !ok, attrs: { 'data-send': '' } })}`; };
 
 /* ---------------- Routing and render ---------------- */
@@ -807,6 +810,9 @@ function skyFade() {
   const set = () => sky.style.setProperty('--fade', Math.max(0, 1 - body.scrollTop / 200).toFixed(3));
   set(); body.addEventListener('scroll', set, { passive: true });
 }
+const ddClose = () => { if (!S.enq.pick && !S.quote.pick) return false; S.enq.pick = false; S.quote.pick = false; render(false); return true; };
+document.addEventListener('pointerdown', (e) => { if ((S.enq.pick || S.quote.pick) && !e.target.closest('.dh-dd')) ddClose(); }, true);
+document.addEventListener('keydown', (e) => { if (e.key === 'Escape' && ddClose()) e.stopImmediatePropagation(); }, true);
 /* ---------------- After render: motion that needs the DOM ---------------- */
 function after(freshRender) {
   if (S.route === 'home') homeAfter(freshRender);
@@ -903,7 +909,7 @@ const ACT = {
   'save-product': () => { S.prodSaved = !S.prodSaved; render(false); },
   copy: (el) => toastFor(`${el.dataset.v} copied`),
   enquiry: (el) => { S.profile = el.dataset.id || S.profile; S.enq = { product: el.dataset.p != null && el.dataset.p !== '' ? +el.dataset.p : null, qty: '', pick: false }; if (S.sheet) swapSheet('enquiry'); else openSheet('enquiry'); },
-  'enq-open': () => { S.enq.pick = true; swapSheet('enquiry'); }, 'enq-pick': (el) => { S.enq.product = +el.dataset.i; S.enq.pick = false; swapSheet('enquiry'); },
+  'enq-open': () => { S.enq.pick = !S.enq.pick; render(false); }, 'enq-pick': (el) => { S.enq.product = +el.dataset.i; S.enq.pick = false; render(false); },
   'enq-send': (el) => busy(el, 800, () => closeSheet(() => toastFor(`Enquiry sent to ${(B[S.profile] || B.sundar).name}`, ['View', 'enq-view']))),
   'enq-view': () => { S.chat = 'aarav'; go('messages'); },
   'chat-with': (el, e) => { e?.stopPropagation(); const id = el.dataset.id; if (!PEOPLE[id] && B[id]) PEOPLE[id] = { name: B[id].name, logo: B[id].logo }; S.chat = id; S.typing = false; go('chat'); },
@@ -923,7 +929,7 @@ const ACT = {
   contact: () => openSheet('contact'), 'contact-profile': () => closeSheet(() => { S.profile = 'aarav'; go('profile'); }),
   quote: () => { S.quote = { product: null, qty: '', rate: '', gst: '', pick: false }; S.revising = false; if (S.sheet) swapSheet('quote'); else openSheet('quote'); },
   'quote-revise': () => { const last = (S.msgs[S.chat] || []).filter((m) => m.q).pop(); S.quote = { ...last.q, qty: String(last.q.qty), rate: String(last.q.rate), pick: false }; S.revising = true; openSheet('quote'); },
-  'q-open': () => { S.quote.pick = true; swapSheet('quote'); }, 'q-pick': (el) => { S.quote.product = +el.dataset.i; S.quote.pick = false; if (!S.quote.gst) S.quote.gst = '5%'; swapSheet('quote'); },
+  'q-open': () => { S.quote.pick = !S.quote.pick; render(false); }, 'q-pick': (el) => { S.quote.product = +el.dataset.i; S.quote.pick = false; if (!S.quote.gst) S.quote.gst = '5%'; render(false); },
   'q-gst': () => { const o = ['5%', '12%', '0%']; S.quote.gst = o[(o.indexOf(S.quote.gst) + 1) % 3]; render(false); },
   'q-send': (el) => busy(el, 800, () => { const Q = S.quote; const msg = { q: { product: Q.product, qty: +Q.qty, rate: +Q.rate, gst: Q.gst }, at: 'Just now', fresh: true, revised: S.revising };
     (S.msgs[S.chat] ||= []).forEach((m) => { m.fresh = false; }); S.msgs[S.chat].push(msg); closeSheet(() => toastFor(S.revising ? 'Revised quotation sent' : 'Quotation sent to Aarav Ethnic Wear')); }),

@@ -933,3 +933,14 @@ button.dh-prod { width: 100%; text-align: left; }
 .dh-pd__about { font: var(--textTheme-bodyMedium); font-weight: 400; color: var(--colorScheme-onSurface); }
 .dh-pd__acts { display: flex; align-items: center; gap: var(--spacing-s12); }
 .dh-pd__note { margin-top: calc(var(--spacing-s8) * -1); text-align: center; font: var(--textTheme-bodySmall); font-weight: 400; color: var(--colorScheme-onSurfaceVariant); }
+/* Product dropdown: the field holds its place; the list floats over the fields below */
+.dh-dd { position: relative; }
+.dh-dd.is-open > .dh-selected, .dh-dd.is-open > .dh-field { box-shadow: inset 0 0 0 2px var(--colorScheme-primary); }
+.dh-dd > .dh-selected > .icon:last-child, .dh-dd > .dh-field > .icon:last-child { transition: transform var(--motion-fast) var(--motion-ease); }
+.dh-dd.is-open > .dh-selected > .icon:last-child, .dh-dd.is-open > .dh-field > .icon:last-child { transform: rotate(180deg); }
+.dh-dd__menu { position: absolute; z-index: 6; left: 0; right: 0; top: calc(100% + var(--spacing-s4)); max-height: 192px; overflow-y: auto; display: flex; flex-direction: column; padding-bottom: var(--spacing-s4); border-radius: var(--radius-md); background: var(--colorScheme-surface); box-shadow: var(--stroke-card), var(--elevation-level3); animation: dh-drop 180ms var(--motion-ease) both; scrollbar-width: none; }
+.dh-dd__menu::-webkit-scrollbar { display: none; }
+.dh-dd__menu > p { position: sticky; top: 0; z-index: 1; padding: var(--spacing-s10) var(--spacing-s12) var(--spacing-s6); background: var(--colorScheme-surface); font: var(--textTheme-bodySmall); font-weight: 400; color: var(--appColors-onSurfaceSubtle); }
+.dh-dd__menu .dh-popt { animation: none; min-height: 48px; }
+.dh-dd__menu .dh-popt > .icon { flex: none; color: var(--colorScheme-primary); }
+.dh-sheet:has(.dh-dd.is-open) { overflow: visible; }
