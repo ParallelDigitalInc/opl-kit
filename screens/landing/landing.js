@@ -203,17 +203,20 @@ if (!reduce && layers.length) {
   drift();
 }
 
-// ---------- Mobile: sticky CTA (the hero has no buttons of its own), hidden at the closing CTA and the footer ----------
+// ---------- Mobile: sticky CTA, from the moment the hero's own buttons scroll away; hidden at the closing CTA and the footer ----------
 const dock = $('#dock');
 const close = $('#start');
-let closeShown = false, footShown = false, bmrShown = false;
+let heroShown = true, closeShown = false, footShown = false, bmrShown = false;
 const setDock = () => {
-  const on = !closeShown && !footShown && !bmrShown;
+  const on = !heroShown && !closeShown && !footShown && !bmrShown;
   dock.classList.toggle('is-on', on);
   dock.setAttribute('aria-hidden', String(!on));
   $('a', dock).tabIndex = on ? 0 : -1;
 };
 setDock();
+const heroActs = $('.hx-actions');
+if (heroActs) new IntersectionObserver(([e]) => { heroShown = e.isIntersecting || e.boundingClientRect.top > 0; setDock(); }).observe(heroActs);
+else heroShown = false;
 new IntersectionObserver(([e]) => { closeShown = e.isIntersecting; setDock(); }, { threshold: 0.2 }).observe(close);
 new IntersectionObserver(([e]) => { footShown = e.isIntersecting; setDock(); }).observe($('.lp-foot'));
 // the pinned BMR section carries its own CTA at the bottom of the screen, so the dock steps aside there

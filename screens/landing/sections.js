@@ -369,41 +369,124 @@ const lag = (el) => Number(el.style.getPropertyValue('--lag') || 0) * 1300;
   }
 }
 
-// ---------- Hero (17 Dec): OPL's sentence cycles its four parts once, the matching card comes forward ----------
-// Ref: xAI word cycle (per-word blur/slide, ~3s hold, underline drawn per phrase). One pass, then it rests on business
-// health with every card back in colour; no loop, so no pause control is needed. Reduced motion: the first phrase, still.
+// ---------- Hero (18 Dec): the pill cycles OPL's four promises once, the matching card comes out beside the screen ----------
+// Ref: Notion's word pill (2.5s hold, label width morphs over 300ms on cubic-bezier(.86,0,.07,1)). One pass, resting on
+// business health; it runs again when the hero comes back into view. Reduced motion: the first promise, still.
 {
-  const w = $('[data-cyc-w]');
+  const pill = $('[data-pill]');
+  const w = $('[data-pill-w]');
+  const m = $('[data-pill-m]');
   const stage = $('.hx-stage');
-  if (w && stage && !reduce) {
+  if (pill && w && m && stage) {
     const STEPS = [
-      ['health', 'assess their business health through the Bharat MSME Rank (BMR)'],
-      ['loans', 'explore loan options from top banks of India'],
-      ['subsidies', 'discover government subsidies'],
-      ['capital', 'access capital as well as trusted networks'],
-      ['health', 'assess their business health through the Bharat MSME Rank (BMR)'],
+      ['health', 'Assess your business health', 'var(--colorScheme-tertiary)'],
+      ['loans', 'Explore loan options', 'var(--colorScheme-primary)'],
+      ['subsidies', 'Discover government subsidies', 'var(--appColors-warning)'],
+      ['capital', 'Access capital and trusted networks', 'var(--appColors-success)'],
     ];
     const words = (t, cls = '') => t.split(' ').map((x, i, a) => `<span class="${cls}" style="--i:${i}">${x}${i < a.length - 1 ? ' ' : ''}</span>`).join('');
-    const focus = (k) => $$('[data-focus]', stage).forEach((el) => el.classList.toggle('is-focus', el.dataset.focus === k));
-    w.innerHTML = words(STEPS[0][1]);
+    const fit = (t) => { m.textContent = t; w.style.width = `${m.offsetWidth}px`; };
+    const focus = (k) => $$('.hx-card', stage).forEach((el) => el.classList.toggle('is-focus', el.dataset.focus === k));
+    let cur = 0;
     const show = (i) => {
+      if (i === cur) return;
+      cur = i;
+      const [k, label, c] = STEPS[i];
       const old = $$('span', w);
       old.forEach((s) => s.classList.add('is-out'));
-      w.classList.add('is-swap');
-      focus(STEPS[i][0]);
+      pill.style.setProperty('--c', c);
+      focus(k);
+      fit(label);
       setTimeout(() => {
-        w.innerHTML = words(STEPS[i][1], 'is-pre');
+        w.innerHTML = words(label, 'is-pre');
         void w.offsetWidth;
         $$('span', w).forEach((s) => s.classList.remove('is-pre'));
-        w.classList.remove('is-swap');
-      }, 260 + old.length * 12);
+      }, 200 + old.length * 12);
     };
-    const HOLD = 2600;
-    setTimeout(() => {
-      stage.classList.add('is-cycling'); focus('health');
-      STEPS.slice(1).forEach((_, j) => setTimeout(() => show(j + 1), HOLD * (j + 1)));
-      setTimeout(() => { stage.classList.remove('is-cycling'); focus(''); }, HOLD * STEPS.length + 400);
-    }, 2400);
+    w.innerHTML = words(STEPS[0][1]);
+    const settle = () => fit(STEPS[cur][1]);
+    if (document.fonts) document.fonts.ready.then(settle); else settle();
+    addEventListener('resize', settle);
+    if (!reduce) {
+      const HOLD = 2600;
+      let timers = [];
+      const run = (delay) => {
+        timers.forEach(clearTimeout);
+        timers = [1, 2, 3, 0].map((i, j) => setTimeout(() => show(i), delay + HOLD * j));
+      };
+      run(2600);
+      let away = false;
+      new IntersectionObserver(([e]) => {
+        if (!e.isIntersecting) { away = true; timers.forEach(clearTimeout); show(0); }
+        else if (away) { away = false; run(900); }
+      }, { threshold: 0.35 }).observe($('.lp-hero'));
+    }
+  }
+}
+
+// ---------- Hero screen: sunk in the landscape and tilted back; scrolling lifts it to face front (Shreya, 18 Dec) ----------
+// Ref: Fora (product set into a landscape, near ground in front). --lp eases toward the scroll target, so the lift feels
+// soft rather than glued to the wheel. Reduced motion: CSS holds it at the front-facing pose.
+{
+  const lift = $('[data-lift]');
+  const hero = $('.lp-hero');
+  if (lift && hero && !reduce) {
+    let now = 0, goal = 0, raf = 0;
+    const target = () => easeOut(clamp(scrollY / (innerHeight * 0.5)));
+    const tick = () => {
+      now += (goal - now) * 0.12;
+      if (Math.abs(goal - now) < 0.001) now = goal;
+      hero.style.setProperty('--lp', now.toFixed(4));
+      raf = now === goal ? 0 : requestAnimationFrame(tick);
+    };
+    const kick = () => { goal = target(); if (!raf) raf = requestAnimationFrame(tick); };
+    addEventListener('scroll', kick, { passive: true });
+    addEventListener('resize', kick);
+    kick();
+  }
+}
+
+// ---------- Hero ground: the near landscape redrawn from the horizon video, in front of the screen ----------
+// One video, so the two layers never drift apart. The canvas is the video's own box; it draws each frame over the hero's
+// ground colour at the video's 42% opacity, and CSS masks it to the hills and below. Draws only while the hero shows.
+{
+  const cv = $('[data-front]');
+  const vid = $('video.hs-horizon');
+  const hero = $('.lp-hero');
+  if (cv && vid && hero) {
+    const ctx = cv.getContext('2d');
+    const GROUND = '#FFFFFF'; /* lint-ignore */
+    const size = () => {
+      const r = cv.getBoundingClientRect();
+      const d = Math.min(devicePixelRatio || 1, 1.25);
+      cv.width = Math.round(r.width * d); cv.height = Math.round(r.height * d);
+    };
+    // until the video has frames (or when it never plays), the poster stands in, so the ground is always in front
+    const still = new Image();
+    const draw = () => {
+      const src = vid.readyState >= 2 && vid.videoWidth ? vid : (still.naturalWidth ? still : null);
+      if (!src || !cv.width) return;
+      const W = cv.width, H = cv.height;
+      ctx.globalAlpha = 1; ctx.fillStyle = GROUND; ctx.fillRect(0, 0, W, H);
+      ctx.globalAlpha = 0.42;
+      ctx.drawImage(src, 0, 0, W, H);
+    };
+    let on = true, loop = 0;
+    const frame = () => {
+      loop = 0;
+      draw();
+      if (!on || reduce) return;
+      loop = vid.requestVideoFrameCallback ? vid.requestVideoFrameCallback(frame) : requestAnimationFrame(frame);
+    };
+    const start = () => { if (!loop) frame(); };
+    size();
+    still.onload = draw;
+    still.src = vid.poster;
+    addEventListener('resize', () => { size(); draw(); });
+    vid.addEventListener('loadeddata', start);
+    vid.addEventListener('seeked', draw);
+    if (vid.readyState >= 2) start();
+    new IntersectionObserver(([e]) => { on = e.isIntersecting; if (on) start(); }).observe(hero);
   }
 }
 
