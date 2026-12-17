@@ -868,6 +868,9 @@ img.logo { background: var(--colorScheme-surface); outline: 1px solid var(--colo
 .lkeys .scard { width: 100%; }
 .lrows__empty { font: var(--textTheme-bodyMedium); font-weight: 400; color: var(--colorScheme-onSurfaceVariant); padding: var(--spacing-s12) 0; }
 /* Initials stand in for a state's emblem until OPL shares it: solid accent, white letters (DESIGN.md avatars) */
+.scard__of { display: block; margin-top: var(--spacing-s2); font: var(--textTheme-bodySmall); font-weight: 400; color: var(--colorScheme-onSurfaceVariant); } /* percentage-only schemes: what the % is of */
+.sdet__fig .scard__of { font: var(--textTheme-bodyMedium); font-weight: 400; }
+.lbar__ben .icon { width: 16px; height: 16px; }
 .slogo--initials { display: grid; place-items: center; background: var(--colorScheme-secondary); color: var(--colorScheme-onSecondary); font: var(--textTheme-labelMedium); font-weight: 500; }
 .scard__logo.slogo--initials { box-shadow: 0 0 0 3px var(--colorScheme-surface); }
 .hcard .slogo--initials { width: 40px; height: 40px; border-radius: var(--radius-full); flex: none; }

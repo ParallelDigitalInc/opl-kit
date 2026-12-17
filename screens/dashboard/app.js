@@ -118,7 +118,7 @@ const money = () => `<section class="db-money">
     <div class="db-rail">
       <article class="db-fin">
         <span class="db-kind">${icon('hand-stars', 16)}Subsidies</span>
-        <div class="db-fin__amt"><small>Get assistance</small><b>Up to ₹1.27 Crore</b></div>
+        <div class="db-fin__amt"><small>Get assistance</small><b>Up to ₹2 Crore</b></div>
         ${logoStack([FH('sub/logo-gujarat.png'), FH('sub/logo-msme.png')], 7)}
         <p class="db-fin__proof">800+ businesses found subsidies through OPL</p>
         ${btn('See all subsidies', 'to-finance', { iconRight: 'alt-arrow-right', block: true, attrs: { 'data-id': 'subsidies' } })}
