@@ -11,7 +11,10 @@ mountPort({
   css: `
     #bar, #notes { display: none !important; }
     #wrap { height: 100% !important; }
-    #sizer { margin: 0 auto !important; }`,
+    #sizer { margin: 0 auto !important; }
+    /* edge to edge in the link (17 Dec): the 1024-tall flow screens take the frame's height instead of shrinking into it */
+    .ob, .ms-pg, #app > div[style*="height:1024px"] { height: 100vh !important; }
+    .ms-pg { min-height: 0 !important; }`,
   watch: (doc) => doc.getElementById('app'),
   ready: (w, doc) => {
     // step 5 has no row in its own jump list

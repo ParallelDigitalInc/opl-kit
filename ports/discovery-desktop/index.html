@@ -3658,9 +3658,9 @@ function spy(){const sc=app.querySelector('.pscroll');if(!sc||sc.scrollHeight<=s
  if(sc.scrollTop+sc.clientHeight>=sc.scrollHeight-4)cur=secs[secs.length-1].id;else for(const s of secs){if(s.offsetTop-sc.scrollTop<=140)cur=s.id;}setSec(cur);}
 function setSec(id){if(!id||S.sec===id)return;S.sec=id;app.querySelectorAll('.secs button').forEach(b=>b.classList.toggle('on',b.dataset.v===id));}
 function fit(){const w=document.getElementById('stageWrap'),st=document.getElementById('stage'),sz=document.getElementById('sizer');
- const tall=['live','biz','hub','repeat','mybiz','mybizEdit','bizSundar','bizPatel','network','messages','search',].includes(S.screen);const h=tall?app.scrollHeight:1024;
+ const tall=['live','biz','hub','repeat','mybiz','mybizEdit','bizSundar','bizPatel','network','messages','search',].includes(S.screen);const inLink=window!==top;const h=tall?app.scrollHeight:(inLink?w.clientHeight:1024);
  let s=Math.min(1,(w.clientWidth-24)/1440);if(!tall)s=Math.min(s,(w.clientHeight-20)/1024);s=Math.max(s,.35);
- if(window!==top){s=Math.min(1,w.clientWidth/1440);if(!tall)s=Math.min(s,w.clientHeight/1024);}/* in the OPL link: no gutters; the 1024-tall flow screens still fit the frame */st.style.transform=`scale(${s})`;sz.style.width=1440*s+'px';sz.style.height=h*s+'px';st.dataset.s=s;}
+ if(inLink){s=Math.min(1,w.clientWidth/1440);}/* in the OPL link: edge to edge; the flow screens take the frame's height (the kit sets them to 100vh) and scroll inside */st.style.transform=`scale(${s})`;sz.style.width=1440*s+'px';sz.style.height=h*s+'px';st.dataset.s=s;}
 window.addEventListener('resize',fit);
 /* on pages taller than the window, keep the toast and dialogs inside the visible area */
 function placeStFoot(){const f=app.querySelector(':scope>.st-foot'),b=app.querySelector('.st-body');if(!f||!b)return;
