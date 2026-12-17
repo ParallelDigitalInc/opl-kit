@@ -173,7 +173,7 @@ function areaChart(id, labels, a, b, pick, names, o = {}) {
   const area = (s2) => `${run(s2)} L${ins ? W : x(s2.length - 1)},${H - bot} L${ins ? 0 : x(0)},${H - bot} Z`;
   const px = x(pick); const py = y(a[pick]);
   const every = labels.length > 6 ? 3 : 1;
-  const ticks = labels.map((m, i) => (i % every !== (labels.length > 6 ? 2 : 0) && i !== pick ? '' : `<text class="${i === pick ? 'is-on' : ''}" x="${x(i)}" y="${H - 8}" text-anchor="${ins ? 'middle' : i === 0 ? 'start' : i === labels.length - 1 ? 'end' : 'middle'}">${m}</text>`)).join('');
+  const ticks = labels.map((m, i) => (i % every !== (labels.length > 6 ? 2 : 0) && i !== pick ? '' : `<text class="${i === pick ? 'is-on' : ''}" x="${x(i)}" y="${H - 8}" text-anchor="${i === 0 ? 'start' : i === labels.length - 1 ? 'end' : 'middle'}">${m}</text>`)).join('');
   const tipX = Math.min(Math.max((px / W) * 100, 26), 74); // the tooltip stays inside the card
   return `<div class="biz-ac ${o.tip ? 'has-tip' : ''}" data-chart="${id}" data-n="${labels.length}" style="--ins:${((ins / W) * 100).toFixed(2)}%"><svg viewBox="0 0 ${W} ${H}" role="img" aria-label="${names[0]} and ${names[1]}: ${labels.map((l, i) => `${l} ${lakh(a[i])} and ${lakh(b[i])}`).join('; ')}">
       <defs><linearGradient id="${id}-wa" x1="0" x2="0" y1="0" y2="1"><stop offset="0" class="biz-ac__s biz-ac__s--a0"/><stop offset="1" class="biz-ac__s biz-ac__s--a1"/></linearGradient><linearGradient id="${id}-wb" x1="0" x2="0" y1="0" y2="1"><stop offset="0" class="biz-ac__s biz-ac__s--b0"/><stop offset="1" class="biz-ac__s biz-ac__s--b1"/></linearGradient></defs>
@@ -281,7 +281,7 @@ function profitCard(B, P) {
   return `<div class="ccard biz-rec biz-profit">
       <div class="biz-rec__head"><span class="grow"><h3 class="biz-rec__t">Profit</h3><span class="biz-rec__p">${full(S.fy)}</span></span></div>
       <div class="biz-figs">${legend('a', 'Operating profit', lakh(B.ebitda))}${legend('b', 'Net profit', lakh(B.pat))}</div>
-      ${areaChart('itr', ys.map(short), books.map((x) => x.ebitda), books.map((x) => x.pat), i, ['Operating profit', 'Net profit'], { tip: true, inset: 40 })}<p class="biz-hint">Tap a year to see its operating profit</p>
+      ${areaChart('itr', ys.map(short), books.map((x) => x.ebitda), books.map((x) => x.pat), i, ['Operating profit', 'Net profit'], { tip: true, inset: 12 })}<p class="biz-hint">Tap a year to see its operating profit</p>
       <p class="biz-cashline">${icon('wallet-money', 20)}<span>Cash in bank on 31 Mar: <b>${lakh(B.cash)}</b>${P ? `, ${B.cash < P.cash ? 'down' : 'up'} from ${lakh(P.cash)}` : ''}</span></p>
       ${S.fy === YEARS[0] ? `<p class="biz-say">Sales grew 12%, but you kept less of them. Materials and interest grew faster than sales.</p>${ask('Why did my profit fall?')}` : ''}
     </div>`;
