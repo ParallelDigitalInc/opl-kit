@@ -290,20 +290,16 @@
 .biz-calink small { display: block; font: var(--textTheme-bodySmall); font-weight: 400; }
 .biz-calink:focus-visible { outline: none; box-shadow: var(--focusRing); }
 
-/* Net profit and cash, each with its short history as columns (this year solid, earlier years pale) */
-.biz-pair { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: var(--spacing-s20); }
-.biz-trend { display: flex; flex-direction: column; gap: var(--spacing-s6); min-width: 0; }
+/* Operating profit, net profit and cash as watchlist rows: name and figure, a small trend line, the change */
+.biz-trends__h { font: var(--textTheme-bodySmall); font-weight: 400; color: var(--colorScheme-onSurfaceVariant); }
+.biz-trends { list-style: none; margin: calc(var(--spacing-s8) * -1) 0 0; padding: 0; display: flex; flex-direction: column; }
+.biz-trend { display: grid; grid-template-columns: minmax(0, 1fr) 96px 64px; align-items: center; gap: var(--spacing-s12); padding: var(--spacing-s12) 0; }
+.biz-trend__txt { display: flex; flex-direction: column; gap: var(--spacing-s2); min-width: 0; }
 .biz-trend__l { font: var(--textTheme-bodyMedium); font-weight: 400; color: var(--colorScheme-onSurfaceVariant); }
-.biz-trend__fig { display: flex; align-items: center; flex-wrap: wrap; gap: var(--spacing-s6); }
-.biz-trend__fig b { font: var(--textTheme-headlineMedium); font-weight: 300; color: var(--colorScheme-onSurface); white-space: nowrap; }
-.biz-trend__cols { list-style: none; margin: var(--spacing-s8) 0 0; padding: 0; display: flex; gap: var(--spacing-s8); align-items: flex-end; }
-.biz-trend__cols li { flex: 1 1 0; display: flex; flex-direction: column; align-items: center; gap: var(--spacing-s4); font: var(--textTheme-bodySmall); font-weight: 400; color: var(--colorScheme-onSurfaceVariant); }
-.biz-trend__cols small { font: var(--textTheme-bodySmall); font-weight: 400; font-variant-numeric: tabular-nums; }
-.biz-trend__t { width: 100%; height: 56px; display: flex; align-items: flex-end; }
-.biz-trend__t i { display: block; width: 100%; height: var(--h); min-height: 4px; border-radius: var(--radius-xs) var(--radius-xs) 0 0; background: color-mix(in srgb, var(--colorScheme-primary) 22%, var(--colorScheme-surface)); }
-.biz-trend__cols li.is-on { color: var(--colorScheme-onSurface); }
-.biz-trend__cols li.is-on small { font-weight: 500; }
-.biz-trend__cols li.is-on .biz-trend__t i { background: var(--colorScheme-primary); }
-.screen:not(.is-still) .biz-trend__t i { animation: biz-rise 600ms var(--motion-ease) 200ms both; }
-@keyframes biz-rise { from { height: 0; } }
-@media (prefers-reduced-motion: reduce) { .biz-trend__t i { animation: none !important; } }
+.biz-trend__txt b { font: var(--textTheme-headlineMedium); font-weight: 300; color: var(--colorScheme-onSurface); white-space: nowrap; }
+.biz-trend__d { display: flex; justify-content: flex-end; }
+.biz-spark { width: 96px; height: 40px; overflow: visible; }
+.biz-spark__wash { fill: color-mix(in srgb, var(--colorScheme-primary) 10%, transparent); }
+.biz-spark__line { fill: none; stroke: var(--colorScheme-primary); stroke-width: 2; stroke-linejoin: round; stroke-linecap: round; }
+.biz-spark circle { fill: var(--colorScheme-surface); stroke: var(--colorScheme-primary); stroke-width: 1.5; }
+.biz-spark circle.is-on { fill: var(--colorScheme-primary); stroke: var(--colorScheme-surface); stroke-width: 2; }

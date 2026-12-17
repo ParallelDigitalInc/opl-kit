@@ -253,19 +253,26 @@ const stmTable = (rows, B, P) => `<table class="biz-stm"><thead><tr><th scope="c
   : `<tr class="${strong ? `is-sum ${strong === 2 ? 'is-total' : ''}` : ''}"><th scope="row">${l}</th><td>${minus ? '−' : ''}${B[k].toFixed(1)}</td>${P ? `<td>${minus ? '−' : ''}${P[k].toFixed(1)}</td>` : ''}</tr>`)).join('')}</tbody></table><p class="meta biz-stm__unit">₹ Lakh, as filed in your ITR-6</p>`;
 const accItem = (id, title, sub, body) => `<details class="acc biz-acc" data-acc="${id}" ${S.open.has(id) ? 'open' : ''}><summary data-act="acc" data-id="${id}"><span class="grow"><b>${title}</b><small>${sub}</small></span>${icon('alt-arrow-down', 20)}</summary><div class="acc__body">${body}</div></details>`;
 
-// A figure with its own short history: one column a year up to the year on screen, this year's solid and labelled.
-// Answers "is it going up or down?" at a glance, which a % tag alone made people work out.
+// A figure with its short history, as a watchlist row (refs: stock and payments apps): name and figure, a small line
+// over the years on file up to the one on screen (this year's point solid), and the change. Up or down reads before any number.
+function spark(vals) {
+  const W = 96; const H = 40; const p = 6; const lo = Math.min(...vals); const hi = Math.max(...vals); const span = hi - lo || 1;
+  const x = (i) => (vals.length === 1 ? W / 2 : p + (i * (W - 2 * p)) / (vals.length - 1)); const y = (v) => p + (1 - (v - lo) / span) * (H - 2 * p);
+  const pts = vals.map((v, i) => `${x(i).toFixed(1)},${y(v).toFixed(1)}`);
+  const area = vals.length > 1 ? `<path class="biz-spark__wash" d="M${pts[0]} L${pts.join(' L')} L${x(vals.length - 1)},${H} L${x(0)},${H} Z"/>` : '';
+  return `<svg class="biz-spark" viewBox="0 0 ${W} ${H}" aria-hidden="true">${area}${vals.length > 1 ? `<polyline class="biz-spark__line" points="${pts.join(' ')}"/>` : ''}${vals.map((v, i) => `<circle class="${i === vals.length - 1 ? 'is-on' : ''}" cx="${x(i)}" cy="${y(v)}" r="${i === vals.length - 1 ? 4.5 : 3}"/>`).join('')}</svg>`;
+}
 function trend(label, k, d) {
-  const ys = [...YEARS].reverse().slice(0, YEARS.length - YEARS.indexOf(S.fy)); const vals = ys.map((y) => book(y)[k]); const hi = Math.max(...vals);
-  return `<div class="biz-trend"><span class="biz-trend__l">${label}</span><span class="biz-trend__fig"><b>${lakh(vals[vals.length - 1])}</b>${d != null && d !== false ? delta(d, 'up', `${Math.abs(d).toFixed(0)}%`) : ''}</span>
-    <ul class="biz-trend__cols" aria-label="${label} by year: ${ys.map((y, i) => `${short(y)} ${lakh(vals[i])}`).join(', ')}">${ys.map((y, i) => `<li class="${y === S.fy ? 'is-on' : ''}"><small>${vals[i].toFixed(1)}</small><span class="biz-trend__t"><i style="--h:${((vals[i] / hi) * 100).toFixed(0)}%"></i></span><span>${short(y).slice(3)}</span></li>`).join('')}</ul></div>`;
+  const ys = [...YEARS].reverse().slice(0, YEARS.length - YEARS.indexOf(S.fy)); const vals = ys.map((y) => book(y)[k]);
+  return `<li class="biz-trend" aria-label="${label}: ${ys.map((y, i) => `${short(y)} ${lakh(vals[i])}`).join(', ')}"><span class="biz-trend__txt"><span class="biz-trend__l">${label}</span><b>${lakh(vals[vals.length - 1])}</b></span>${spark(vals)}<span class="biz-trend__d">${d != null && d !== false ? delta(d, 'up', `${Math.abs(d).toFixed(0)}%`) : ''}</span></li>`;
 }
 function overview(B, P, loading) {
   if (loading) return `<div class="section"><div class="ccard biz-sum">${sk('100%', 56)}${sk('80%', 14)}${sk('60%', 14)}</div></div><div class="section"><div class="ccard">${sk('100%', 132)}</div></div>`;
-  const dp = P && pct(B.pat, P.pat); const dc = P && pct(B.cash, P.cash);
+  const dp = P && pct(B.pat, P.pat); const dc = P && pct(B.cash, P.cash); const de = P && pct(B.ebitda, P.ebitda);
   return `<div class="section">
       <div class="ccard biz-sum">
-        <div class="biz-pair">${trend('Net profit', 'pat', dp)}${trend('Cash in bank, 31 Mar', 'cash', dc)}</div>
+        <p class="biz-trends__h">${full(S.fy)}${P ? ' and the years before' : ''} · cash as on 31 Mar</p>
+        <ul class="biz-trends">${trend('Operating profit (EBITDA)', 'ebitda', de)}${trend('Net profit', 'pat', dp)}${trend('Cash in bank', 'cash', dc)}</ul>
         ${S.fy === YEARS[0] ? `<p class="biz-say">Sales grew 12%, but you kept less of them. Materials and interest grew faster than sales.</p>${ask('Why did my profit fall?')}` : ''}
       </div>
     </div>
