@@ -1107,3 +1107,10 @@ button.dh-prod { width: 100%; text-align: left; }
 .dh-owner--flat .dh-av { width: 44px; height: 44px; }
 .dh-owner--flat .dh-owner__name b { font: var(--textTheme-bodyLarge); font-weight: 500; }
 .dh-owner--flat .dh-owner__ph { font: var(--textTheme-bodyMedium); font-weight: 400; }
+/* One container per section (17 Dec, "container inside container"): the card is the only box. Inside it, fields are
+   tonal fills with no outline (a ring only while in use); records (contact, certificate, BMR, badge) are plain rows */
+#app .dh-ob .dh-obsec .dh-area, #app .dh-ob .dh-obsec .dh-field { background: var(--colorScheme-surfaceContainerLow); box-shadow: none; }
+#app .dh-ob .dh-obsec .dh-area:focus-within, #app .dh-ob .dh-obsec .dh-field:focus-within { background: var(--colorScheme-surface); box-shadow: inset 0 0 0 2px var(--colorScheme-primary); }
+#app .dh-ob .dh-obsec .dh-area.is-ai { background: var(--colorScheme-primaryContainer); box-shadow: none; }
+.dh-ob .dh-obsec .dh-area__foot .dh-ib { background: var(--colorScheme-surface); }
+.dh-ob .dh-obsec .dh-cert { padding: 0; border-radius: 0; background: none; box-shadow: none; }
