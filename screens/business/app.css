@@ -66,19 +66,32 @@
 .biz-src .icon { flex: none; color: var(--appColors-success); }
 .biz-home.is-entering .biz-rec { animation: sub-rise 420ms var(--motion-ease) calc(200ms + var(--i) * 70ms) both; }
 
-/* Area chart: two soft washes with lines, the picked month marked and labelled */
-.biz-ac { position: relative; margin: 0 calc(var(--spacing-s4) * -1); touch-action: pan-y; cursor: pointer; }
+/* Line chart after Sanchari's Analytics card: edge to edge in its card, smooth lines over gradient washes, a baseline,
+   a ringed dot and a rule on the picked point, and a white tooltip where the card's figures don't already say it */
+.biz-ac { position: relative; margin: 0 calc(var(--spacing-s20) * -1); touch-action: pan-y; cursor: pointer; }
 .biz-ac svg { display: block; width: 100%; height: auto; overflow: visible; }
-.biz-ac__wash--a { fill: color-mix(in srgb, var(--colorScheme-primary) 12%, transparent); }
-.biz-ac__wash--b { fill: color-mix(in srgb, var(--colorScheme-secondary) 8%, transparent); }
-.biz-ac__line { fill: none; stroke-width: 1.5; stroke-linejoin: round; }
+.biz-ac__s--a0 { stop-color: var(--colorScheme-primary); stop-opacity: .16; }
+.biz-ac__s--a1 { stop-color: var(--colorScheme-primary); stop-opacity: .02; }
+.biz-ac__s--b0 { stop-color: var(--colorScheme-secondary); stop-opacity: .14; }
+.biz-ac__s--b1 { stop-color: var(--colorScheme-secondary); stop-opacity: .02; }
+.biz-ac__base { stroke: var(--colorScheme-outlineVariant); stroke-width: 1; }
+.biz-ac__line { fill: none; stroke-width: 2; stroke-linejoin: round; stroke-linecap: round; }
 .biz-ac__line--a { stroke: var(--colorScheme-primary); }
 .biz-ac__line--b { stroke: var(--colorScheme-secondary); }
 .biz-ac__rule { stroke: var(--colorScheme-outlineVariant); stroke-width: 1; }
-.biz-ac__dot { fill: var(--colorScheme-primary); stroke: var(--colorScheme-surface); stroke-width: 2; }
+.biz-ac__ring { fill: var(--colorScheme-surface); stroke: var(--colorScheme-primary); stroke-width: 1.5; }
+.biz-ac__dot { fill: var(--colorScheme-primary); }
+.biz-ac__dot--b { fill: var(--colorScheme-secondary); stroke: var(--colorScheme-surface); stroke-width: 2; }
 .biz-ac__x text { font: var(--textTheme-bodySmall); font-weight: 400; fill: var(--colorScheme-onSurfaceVariant); }
 .biz-ac__x text.is-on { font-weight: 500; fill: var(--colorScheme-onSurface); }
-.biz-ac__dot--b { fill: var(--colorScheme-secondary); }
+.biz-ac__tip { position: absolute; left: var(--x); top: var(--y); translate: -50% -100%; display: flex; flex-direction: column; align-items: center; gap: var(--spacing-s2); padding: var(--spacing-s8) var(--spacing-s12); border-radius: var(--radius-md); background: var(--colorScheme-surface); box-shadow: var(--elevation-level2); white-space: nowrap; pointer-events: none; }
+.biz-ac__tip b { font: var(--textTheme-bodyMedium); font-weight: 500; color: var(--colorScheme-onSurface); }
+.biz-ac__tip small { font: var(--textTheme-bodySmall); font-weight: 400; color: var(--colorScheme-onSurfaceVariant); }
+
+/* Cash in bank, a one-day balance, as a plain line under the profit chart */
+.biz-cashline { display: flex; align-items: center; gap: var(--spacing-s10); font: var(--textTheme-bodyMedium); font-weight: 400; color: var(--colorScheme-onSurfaceVariant); }
+.biz-cashline .icon { flex: none; color: var(--colorScheme-onSurfaceVariant); }
+.biz-cashline b { font-weight: 500; color: var(--colorScheme-onSurface); }
 
 /* Overview | Ratios: a segmented pill under the hero, the selected half raised */
 .biz-segwrap { margin-top: var(--spacing-s32); }
@@ -289,28 +302,3 @@
 .biz-calink b { display: block; font: var(--textTheme-bodyMedium); font-weight: 500; color: var(--colorScheme-onSurface); }
 .biz-calink small { display: block; font: var(--textTheme-bodySmall); font-weight: 400; }
 .biz-calink:focus-visible { outline: none; box-shadow: var(--focusRing); }
-
-/* Summary as dumbbells: last year (hollow) to this year (solid) on one shared ₹ scale; the bar between them green when
-   the change is good for the business, amber when it isn't */
-.biz-db__key { display: flex; gap: var(--spacing-s16); font: var(--textTheme-bodySmall); font-weight: 400; color: var(--colorScheme-onSurfaceVariant); }
-.biz-db__key span { display: inline-flex; align-items: center; gap: var(--spacing-s6); }
-.biz-dbs { list-style: none; margin: 0; padding: 0; display: flex; flex-direction: column; gap: var(--spacing-s20); }
-.biz-db { display: flex; flex-direction: column; gap: var(--spacing-s10); }
-.biz-db__top { display: flex; align-items: center; justify-content: space-between; gap: var(--spacing-s12); }
-.biz-db__l { font: var(--textTheme-bodyMedium); font-weight: 400; color: var(--colorScheme-onSurfaceVariant); }
-.biz-db__v { display: flex; align-items: center; gap: var(--spacing-s8); }
-.biz-db__v b { font: var(--textTheme-headlineSmall); font-weight: 300; color: var(--colorScheme-onSurface); white-space: nowrap; }
-.biz-db__track { position: relative; display: block; height: 16px; margin: 0 var(--spacing-s8); background: linear-gradient(var(--colorScheme-outlineVariant), var(--colorScheme-outlineVariant)) center / 100% 2px no-repeat; }
-.biz-db__bar { position: absolute; top: 50%; height: 6px; translate: 0 -50%; border-radius: var(--radius-full); }
-.biz-db__track.is-good { --tone: var(--appColors-success); }
-.biz-db__track.is-bad { --tone: var(--appColors-warning); }
-.biz-db__bar { background: var(--tone); }
-.biz-db__dot { position: absolute; top: 50%; width: 16px; height: 16px; translate: -50% -50%; border-radius: var(--radius-full); background: var(--tone, var(--colorScheme-primary)); box-shadow: 0 0 0 2px var(--colorScheme-surface); }
-.biz-db__track .biz-db__dot:not(.biz-db__dot--was) { width: 12px; height: 12px; }
-.biz-db__dot--was { width: 10px; height: 10px; background: var(--colorScheme-surface); box-shadow: inset 0 0 0 2px var(--colorScheme-outline); }
-.biz-db__key .biz-db__dot.is-key { position: static; translate: none; width: 10px; height: 10px; box-shadow: none; background: var(--colorScheme-onSurfaceVariant); }
-.biz-db__key .biz-db__dot--was.is-key { background: var(--colorScheme-surface); box-shadow: inset 0 0 0 2px var(--colorScheme-outline); }
-.biz-db__scale { font: var(--textTheme-bodySmall); font-weight: 400; color: var(--colorScheme-onSurfaceVariant); }
-.screen:not(.is-still) .biz-db__bar { animation: biz-db-grow 600ms var(--motion-ease) 250ms both; }
-@keyframes biz-db-grow { from { opacity: 0; } }
-@media (prefers-reduced-motion: reduce) { .biz-db__bar { animation: none !important; } }
