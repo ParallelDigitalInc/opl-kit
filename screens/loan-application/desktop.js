@@ -742,7 +742,7 @@ D.subsidies = () => {
   const n = SUB.schemes.length;
   return page('subsidies', `<div class="dsk-row">${subHero()}${subRefineCard()}</div>
     <section class="dsk-sec" aria-labelledby="dsk-skey-t">
-      <div class="dsk-sec__head"><div><h2 class="dsk-sec__title" id="dsk-skey-t">Schemes for you<span class="dsk-count dsk-sec__count">${n}</span></h2>${subLoc()}</div>${viewAll('View all', 'sub-all')}</div>
+      <div class="dsk-sec__head"><div><h2 class="dsk-sec__title" id="dsk-skey-t">Key schemes<span class="dsk-count dsk-sec__count">${n}</span></h2>${subLoc()}</div>${viewAll('View all', 'sub-all')}</div>
       ${loading() ? `<div class="dsk-grid3">${ctx.subCardSk().repeat(3)}</div>` : subGrid(SUB.schemes, S.subFiltered)}
     </section>
     <section class="dsk-card dsk-sexp" aria-labelledby="dsk-sexp-t">
@@ -773,7 +773,7 @@ D['sub-list'] = () => {
   if (S.ui === 'error') body = subErr();
   else if (!m.all.length && !loading()) body = `${f.mine ? '' : critCard(f, ch)}<div class="state dsk-state"><img class="dsk-state__art" src="img/sub/listing-unit.png" alt=""><h2 aria-live="polite">No subsidies match these answers</h2><p>Try another activity or enterprise size.</p>${ui.button({ label: 'Change answers', variant: 'secondary', attrs: { 'data-act': 'crit-all' } })}</div>`;
   else body = `${f.mine ? '' : critCard(f, ch)}<div class="dsk-sbar" role="toolbar" aria-label="Filter subsidies"><div class="dsk-sbar__l">${left}</div><div class="dsk-sbar__r">${right}</div></div>
-    <div class="dsk-slist">${keys.length || loading() ? `<section class="dsk-sec"><h2 class="dsk-sec__title">Schemes for you</h2>${loading() ? `<div class="dsk-grid3">${ctx.subCardSk().repeat(3)}</div>` : subGrid(keys, moved)}</section>` : ''}
+    <div class="dsk-slist">${keys.length || loading() ? `<section class="dsk-sec"><h2 class="dsk-sec__title">Key schemes</h2>${loading() ? `<div class="dsk-grid3">${ctx.subCardSk().repeat(3)}</div>` : subGrid(keys, moved)}</section>` : ''}
     ${others.length ? `<section class="dsk-sec"><h2 class="dsk-sec__title">Other schemes</h2>${subGrid(others, moved)}</section>` : ''}
     ${!n && !loading() ? `<p class="dsk-snone">No ${S.listFilter.toLowerCase()} government schemes for this unit yet.</p>` : ''}
     ${f.mine && !answered ? subRefineCard(true) : ''}</div>`;

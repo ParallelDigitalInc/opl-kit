@@ -857,7 +857,7 @@ SCREENS.subsidies = () => {
         : `<p class="sub-hero__lbl">Assistance up to</p><p class="sub-hero__fig" data-crore="${subTotal()}">${crore(subTotal())}</p>`}</div>
       <div class="sub-bens" aria-label="Benefits by type">${SUB.benefits.map(([ic, l, c], i) => `<button type="button" class="sub-ben" style="--i:${i}" data-act="sub-benefit" data-id="${l}">${icon(ic, 20)}<span>${l}</span><span class="sub-ben__n">${c}</span>${icon('alt-arrow-right', 16)}</button>`).join('')}</div>
       <div class="section sub-key">
-        <div class="sub-key__head"><h2 class="section__title">Schemes for you</h2>${ui.button({ label: 'View all', variant: 'link', iconRight: 'alt-arrow-right', className: 'btn--link-dark', attrs: { 'data-act': 'sub-all' } })}</div>
+        <div class="sub-key__head"><h2 class="section__title">Key schemes</h2>${ui.button({ label: 'View all', variant: 'link', iconRight: 'alt-arrow-right', className: 'btn--link-dark', attrs: { 'data-act': 'sub-all' } })}</div>
         <p class="sub-key__loc">${icon('map-point', 16)}<span>Based on your unit in ${S.singleGst ? `<b class="sub-key__state is-plain">Gujarat</b>` : `<button type="button" class="sub-key__state" data-act="sub-loc" aria-label="${S.subState || 'Gujarat'}. Change your unit's state">${S.subState || 'Gujarat'}</button>`}</span></p>
       </div>
       <div class="picks sub-picks ${S.subFiltered ? 'is-filtered' : ''}">${loading ? subCardSk() + subCardSk() : SUB.schemes.map((x, i) => subCard(x, i)).join('')}</div>
@@ -908,7 +908,7 @@ SCREENS['sub-list'] = () => {
   else main = `
       ${f.mine ? '' : critRow(f, ch)}
       <div class="section ltop">${bar}${stat}</div>
-      ${keys.length || loading ? `<div class="section lsec"><h2 class="lsec__title">Schemes for you</h2>
+      ${keys.length || loading ? `<div class="section lsec"><h2 class="lsec__title">Key schemes</h2>
         <div class="lkeys ${moved ? 'is-filtered' : ''}">${loading ? subCardSk() : keys.map((x, i) => subCard(x, i)).join('')}</div></div>` : ''}
       ${others.length ? `<div class="section lsec"><h2 class="lsec__title">Other schemes</h2>
         <div class="lkeys ${moved ? 'is-filtered' : ''}">${others.map((x, i) => subCard(x, i)).join('')}</div></div>` : ''}
