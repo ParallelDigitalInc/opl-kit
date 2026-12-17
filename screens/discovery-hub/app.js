@@ -247,7 +247,7 @@ const hbtn = (name, label, act) => `<button type="button" class="hbtn" data-act=
 const POS = ['left', 'centre', 'right'];
 SCREENS.home = () => {
   const enter = !S.homeEntered;
-  const quick = [['users-group-two-rounded', 'My network', 'to-network'], ['lock-keyhole-minimalistic', 'Requests', 'to-requests', S.notify ? 2 : 0], ['buildings', 'My business', 'to-mybiz'], ['shield-keyhole-minimalistic', 'Settings', 'to-privacy']];
+  const quick = [['users-group-two-rounded', 'My network', 'to-network'], ['user-plus-rounded', 'Requests', 'to-requests', S.notify ? 2 : 0], ['buildings', 'My business', 'to-mybiz'], ['shield-keyhole-minimalistic', 'Settings', 'to-privacy']];
   return `<section class="screen dh-home ${enter ? 'is-entering' : ''}">
     ${sky('home')}${status()}
     ${hubHeader(`<div class="dh-hubhdr__acts">${hbtn('magnifer', 'Search', 'to-search')}${hbtn('chat-round-dots', S.notify ? 'Messages, 3 unread' : 'Messages', 'to-messages').replace('</button>', S.notify ? '<b class="dh-badgecount dh-badgecount--hb" aria-hidden="true">3</b></button>' : '</button>')}</div>`)}
@@ -406,34 +406,47 @@ SCREENS.profile = () => profileScreen(S.profile);
 function networkList() {
   const q = S.netQ.trim().toLowerCase();
   let rows = S.net === 'conn' ? NETWORK : (S.net === 'saved' ? [...S.saved] : [...S.req]).filter((id) => B[id]).map((id) => [id, `${B[id].sector} · ${B[id].loc.split(',')[0]}`]);
-  rows = rows.filter(([id]) => !q || nameOf(id).toLowerCase().includes(q));
-  if (!rows.length) return `<div class="dh-empty">${q ? 'No one by that name. Check the spelling.' : S.net === 'saved' ? 'Tap the bookmark on a business to keep it here.' : 'Businesses you ask to connect with show here until they reply.'}</div>`;
-  return `<div class="dh-list dh-list--rows">${rows.map(([id, sub], i) => `${i ? '<hr class="dh-div">' : ''}<div class="dh-nrow" style="--i:${i}">${av40(id, i)}<div class="dh-nrow__t"><b>${esc(nameOf(id))}</b><span>${esc(sub)}</span></div>${ibtn('chat-round-dots', `Message ${nameOf(id)}`, 'chat-with', { size: 36, attrs: ` data-id="${id}"` })}${ibtn('menu-dots-bold', 'More', 'noop', { size: 36, v: 'ghost' })}</div>`).join('')}</div>`;
+  rows = rows.filter(([id, sub]) => !q || nameOf(id).toLowerCase().includes(q) || sub.toLowerCase().includes(q));
+  if (!rows.length) return `<div class="dh-empty">${q ? 'No one matches. Search by name, trade or city.' : S.net === 'saved' ? 'Tap the bookmark on a business to keep it here.' : 'Businesses you ask to connect with show here until they reply.'}</div>`;
+  const sent = S.net === 'sent';
+  return `<div class="dh-people">${rows.map(([id, sub], i) => `<div class="dh-nrow" style="--i:${i}">${av40(id, i)}<div class="dh-nrow__t"><b>${esc(nameOf(id))}</b><span>${esc(sub)}</span></div>${sent ? `<span class="dh-nrow__state">${icon('clock-circle', 14)}Pending</span>` : `${ibtn('chat-round-dots', `Message ${nameOf(id)}`, 'chat-with', { attrs: ` data-id="${id}"` })}${ibtn('menu-dots-bold', `More for ${nameOf(id)}`, 'noop', { v: 'ghost' })}`}</div>`).join('')}</div>`;
 }
-SCREENS.network = () => `<section class="screen">
-    ${sky('sub')}${status()}
-    ${appBar('My network', ibtn('lock-keyhole-minimalistic', S.notify ? 'Requests, 2 new' : 'Requests', 'to-requests', { size: 36, extra: S.notify ? '<b class="dh-badgecount dh-badgecount--ib" aria-hidden="true">2</b>' : '' }), { h52: true })}
-    <div class="body on-sky dh-subbody">
-      <div class="dh-stack12">
-        <div class="dh-chiprow dh-chiprow--8">${[['conn', 'Connections', 48], ['saved', 'Saved', S.saved.size || 6], ['sent', 'Sent', S.req.size || 2]].map(([k, l, n]) => chipBtn(`${l} ${n}`, { on: S.net === k, charcoal: true, act: 'net-tab', data: ` data-id="${k}"` })).join('')}</div>
-        ${searchField({ input: 'net', value: S.netQ, ph: 'Search your connections' })}
-        <div data-netlist>${networkList()}</div>
-      </div>
+const netChips = () => [['conn', 'Connections', 48], ['saved', 'Saved', S.saved.size], ['sent', 'Sent', S.req.size]].map(([k, l, n]) => chipBtn(n ? `${l} ${n}` : l, { on: S.net === k, act: 'net-tab', data: ` data-id="${k}"` })).join('');
+// My network and Requests (17 Dec): the same plain page as Messages: Finance's header, compact search, chips, plain rows
+const plainHead = (title, end = '') => `<header class="hdr hdr--plain hdr--compact"><button type="button" class="hdr__back" data-act="back" aria-label="Back">${icon('arrow-left', 24)}</button><div class="grow" style="min-width:0"><h1 class="hdr__title">${title}</h1></div>${end}</header>`;
+SCREENS.network = () => { const nReq = S.reqs.length;
+  return `<section class="screen dh-pv dh-msgs dh-net">
+    ${status()}
+    ${plainHead('My network', `<button type="button" class="hbtn dh-hbadge" data-act="to-requests" aria-label="Requests${nReq ? `, ${nReq} waiting` : ''}">${icon('user-plus-rounded', 20)}${nReq ? `<b class="dh-hbadge__n" aria-hidden="true">${nReq}</b>` : ''}</button>`)}
+    <div class="body dh-msgs__body">
+      <div class="dh-msgs__top"><div class="dh-tools">${searchField({ h: 40, input: 'net', value: S.netQ, ph: 'Search your network', cls: 'grow' })}</div>
+        <div class="dh-chiprow dh-chiprow--8 dh-chiprow--scroll">${netChips()}</div></div>
+      <div data-netlist>${networkList()}</div>
     </div>
-  </section>`;
-const reqCard = (r, i) => { const [no, yes] = REQ_TYPE[r.type]; return `<article class="dh-req" style="--i:${i}" data-req="${r.id}">
-    <div class="dh-req__head">${av40(r.who, { r1: 1, r2: 0, r3: 1, r4: 0, r5: 2, r6: 2 }[r.id])}<div class="dh-req__t"><b>${esc(nameOf(r.who))}</b><span>${r.meta}</span></div></div>
-    ${r.note ? `<p class="dh-req__note">${esc(r.note)}</p>` : ''}
-    <div class="dh-req__acts">${btn(no, 'req-no', { size: 'sm', variant: 'ghost', attrs: { 'data-id': r.id } })}${btn(yes, 'req-yes', { size: 'sm', attrs: { 'data-id': r.id } })}</div>
+  </section>`; };
+const REQ_KIND = { connect: ['user-plus-rounded', 'Wants to connect'], message: ['chat-round-dots', 'Sent you a message'], catalogue: ['notebook', 'Wants your full catalogue'], bmr: ['chart-2', 'Asked to see your BMR'] };
+const reqCard = (r, i) => { const [no, yes] = REQ_TYPE[r.type]; const parts = r.meta.split(' · '); const when = parts.pop(); const [ic, what] = REQ_KIND[r.type]; const quote = r.note && /^“/.test(r.note);
+  return `<article class="dh-req" style="--i:${i}" data-req="${r.id}">
+    ${av40(r.who, { r1: 1, r2: 0, r3: 1, r4: 0, r5: 2, r6: 2 }[r.id])}
+    <div class="dh-req__body">
+      <div class="dh-req__top"><b>${esc(nameOf(r.who))}</b><span>${esc(when)}</span></div>
+      <span class="dh-req__sub">${esc(parts.join(' · '))}</span>
+      <span class="dh-thread__ctx">${icon(ic, 14)}${what}</span>
+      ${quote ? `<p class="dh-req__note">${esc(r.note.replace(/^“|”$/g, ''))}</p>` : ''}
+      <div class="dh-req__acts">${btn(no, 'req-no', { size: 'sm', variant: 'secondary', attrs: { 'data-id': r.id } })}${btn(yes, 'req-yes', { size: 'sm', attrs: { 'data-id': r.id } })}</div>
+    </div>
   </article>`; };
 SCREENS.requests = () => {
   const list = S.reqs.filter((r) => S.reqF === 'all' || r.type === S.reqF);
-  return `<section class="screen">
-    ${sky('sub')}${status()}
-    ${appBar('Requests', '', { h52: true })}
-    <div class="body on-sky dh-subbody dh-subbody--24">
-      <div class="dh-chiprow dh-chiprow--8 dh-chiprow--scroll">${[['all', 'All'], ['connect', 'Connect'], ['message', 'Message'], ['catalogue', 'Catalogue'], ['bmr', 'BMR']].map(([k, l]) => chipBtn(l, { on: S.reqF === k, charcoal: true, act: 'req-filter', data: ` data-id="${k}"` })).join('')}</div>
-      <div class="dh-reqs">${list.length ? list.map(reqCard).join('') : `<div class="dh-empty dh-empty--card">${icon('check-circle', 24)}<b>You’re all caught up</b><span>New connection, message, catalogue and BMR requests show here.</span></div>`}</div>
+  const n = (k) => S.reqs.filter((r) => k === 'all' || r.type === k).length;
+  const chips = [['all', 'All'], ['connect', 'Connect'], ['message', 'Messages'], ['catalogue', 'Catalogue'], ['bmr', 'BMR']].filter(([k]) => k === 'all' || n(k) || S.reqF === k)
+    .map(([k, l]) => chipBtn(n(k) ? `${l} ${n(k)}` : l, { on: S.reqF === k, act: 'req-filter', data: ` data-id="${k}"` })).join('');
+  return `<section class="screen dh-pv dh-msgs dh-reqpage">
+    ${status()}
+    ${plainHead('Requests')}
+    <div class="body dh-msgs__body">
+      <div class="dh-msgs__top"><div class="dh-chiprow dh-chiprow--8 dh-chiprow--scroll">${chips}</div></div>
+      <div class="dh-reqs">${list.length ? list.map(reqCard).join('') : `<div class="dh-empty dh-empty--done">${icon('check-circle', 24)}<b>You’re all caught up</b><span>Connection, message, catalogue and BMR requests show here.</span></div>`}</div>
     </div>
   </section>`;
 };
@@ -481,7 +494,7 @@ SCREENS.chat = () => {
       ${msgsOf(id).map((m) => (m.q ? `<div class="dh-msg dh-msg--out">${quoteCard(m)}</div>` : `<div class="dh-msg ${m.in ? 'dh-msg--in' : 'dh-msg--out'}"><div class="dh-bubble ${m.fresh ? 'is-new' : ''}"><p>${esc(m.t)}</p><span>${m.at}</span></div></div>`)).join('')}
       ${S.typing ? '<div class="dh-msg dh-msg--in"><div class="dh-bubble dh-typing" aria-label="Typing"><i></i><i></i><i></i></div></div>' : ''}
     </div>
-    <div class="dh-composer">${ibtn('add-circle', 'Send a quotation', 'quote', { size: 36 })}<label class="dh-field dh-field--36 grow dh-field--compose"><input type="text" data-input="compose" placeholder="Reply to ${esc(p.name)}…" aria-label="Message"></label>${ibtn('microphone', 'Send', 'send', { size: 36, v: 'primary', cls: 'dh-send' })}</div>
+    <div class="dh-composer">${ibtn('add-circle', 'Send a quotation', 'quote', { size: 36 })}<label class="dh-field dh-field--36 grow dh-field--compose"><input type="text" data-input="compose" placeholder="Reply to ${esc(p.name)}…" aria-label="Message"></label>${ibtn('plain', 'Send', 'send', { size: 36, v: 'primary', cls: 'dh-send', attrs: ' disabled' })}</div>
   </section>`;
 };
 
@@ -1081,7 +1094,7 @@ app.addEventListener('input', (e) => {
   if (k === 'edit-about') { const n = app.querySelector('[data-edit-n]'); if (n) n.textContent = `${v.length} / 300`; S.editDirty = true; const b = app.querySelector('[data-save]'); if (b) b.disabled = false; }
   if (k === 'buy') { S.ob.buyQ = v; app.querySelector('[data-buyres]').innerHTML = buyResults(); }
   if (k === 'cat-ob') { S.ob.catQ = v; app.querySelector('[data-catlist]').innerHTML = catGroups(); }
-  if (k === 'compose') { const s = app.querySelector('.dh-send'); if (s) { s.innerHTML = icon(v.trim() ? 'plain' : 'microphone', 16); s.classList.toggle('is-ready', !!v.trim()); } }
+  if (k === 'compose') { const s = app.querySelector('.dh-send'); if (s) { const ready = !!v.trim(); if (ready !== !s.disabled) { s.disabled = !ready; s.classList.toggle('is-ready', ready); } } }
   if (k.startsWith('ap-') && S.ap) { const f = k.slice(3); const val = f === 'hsn' || f === 'moq' ? v.replace(/\D/g, '') : v; if (val !== v) e.target.value = val; S.ap[f] = val; const sv = app.querySelector('[data-apsave]'); if (sv) sv.disabled = !apOk(S.ap);
     if (f === 'hsn') { const h = app.querySelector('[data-aphsn]'); h?.classList.remove('is-error'); const hh = h?.querySelector('[data-help]'); if (hh) hh.textContent = [4, 6, 8].includes(val.length) ? typeOf(val) : '4, 6 or 8 digits, as on your invoices'; } }
   if ((k === 'cd-no' || k === 'cd-valid') && S.cd) { S.cd[k === 'cd-no' ? 'no' : 'valid'] = v; const sv = app.querySelector('[data-act="cd-save"]'); if (sv) sv.disabled = !(S.cd.type && S.cd.no.trim() && S.cd.file); }

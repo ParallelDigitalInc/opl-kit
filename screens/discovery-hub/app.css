@@ -982,3 +982,32 @@ button.dh-prod { width: 100%; text-align: left; }
 .dh-msgs .dh-empty { padding: var(--spacing-s40) var(--spacing-s20); }
 .dh-chat--plain { background: var(--colorScheme-surface); }
 .dh-chat--plain .dh-appbar { box-shadow: inset 0 -1px 0 var(--appColors-outlineSubtle); }
+/* Chat (17 Dec): send arrow, no voice; empty = quiet, typed = primary. The thread carries desktop's faint blue wash */
+.dh-send:disabled { background: var(--colorScheme-surfaceContainer); color: var(--appColors-onSurfaceSubtle); cursor: default; }
+.dh-chat--plain .dh-convo { background: linear-gradient(180deg, var(--colorScheme-primaryContainer) 0%, var(--colorScheme-surface) 100%); background-attachment: local; } /* desktop's thread: blue 100 under a 30% white wash ≈ primaryContainer, fading to white */
+/* My network and Requests (17 Dec): the Messages page, so the three read as one place */
+.dh-people { display: flex; flex-direction: column; padding: 0 var(--spacing-s8); }
+.dh-net .dh-nrow { padding: var(--spacing-s10) var(--spacing-s12); border-radius: var(--radius-lg); }
+.dh-net .dh-nrow .dh-av { width: 48px; height: 48px; }
+.dh-net .dh-nrow__t b { font: var(--textTheme-bodyLarge); font-weight: 500; }
+.dh-net .dh-nrow__t span { font: var(--textTheme-bodyMedium); font-weight: 400; }
+.dh-nrow__state { flex: none; display: inline-flex; align-items: center; gap: var(--spacing-s4); font: var(--textTheme-bodySmall); font-weight: 400; color: var(--colorScheme-onSurfaceVariant); }
+.dh-hbadge { position: relative; }
+.dh-hbadge__n { position: absolute; top: -2px; right: -2px; min-width: 18px; height: 18px; padding: 0 var(--spacing-s4); display: grid; place-items: center; border-radius: var(--radius-full); background: var(--colorScheme-primary); box-shadow: 0 0 0 2px var(--colorScheme-surface); font: var(--textTheme-labelSmall); font-weight: 500; color: var(--colorScheme-onPrimary); }
+.dh-reqpage .dh-reqs { gap: 0; padding: 0 var(--spacing-s8); }
+.dh-reqpage .dh-req { flex-direction: row; align-items: flex-start; gap: var(--spacing-s12); padding: var(--spacing-s12); border-radius: var(--radius-lg); background: none; box-shadow: none; }
+.dh-reqpage .dh-req .dh-av { width: 48px; height: 48px; flex: none; }
+.dh-req__body { flex: 1 1 auto; min-width: 0; display: flex; flex-direction: column; gap: var(--spacing-s2); padding-top: var(--spacing-s2); }
+.dh-req__top { display: flex; align-items: center; gap: var(--spacing-s8); }
+.dh-req__top b { flex: 1 1 auto; min-width: 0; font: var(--textTheme-bodyLarge); font-weight: 500; color: var(--colorScheme-onSurface); white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+.dh-req__top span { flex: none; font: var(--textTheme-bodySmall); font-weight: 400; color: var(--appColors-onSurfaceSubtle); }
+.dh-req__sub { font: var(--textTheme-bodyMedium); font-weight: 400; color: var(--colorScheme-onSurfaceVariant); }
+.dh-reqpage .dh-req__note { margin-top: var(--spacing-s8); padding: 0; background: none; font: var(--textTheme-bodyMedium); font-weight: 400; color: var(--colorScheme-onSurface); }
+.dh-reqpage .dh-req__acts { justify-content: flex-start; margin-top: var(--spacing-s12); }
+.dh-reqpage .dh-req__acts > .btn { flex: 1 1 0; }
+.dh-reqpage .dh-req.is-accepted { background: var(--appColors-successContainer); }
+.dh-empty--done { display: flex; flex-direction: column; align-items: center; gap: var(--spacing-s6); }
+.dh-empty--done .icon { color: var(--appColors-success); }
+.dh-empty--done b { font: var(--textTheme-bodyLarge); font-weight: 500; color: var(--colorScheme-onSurface); }
+.dh-empty--done span { font: var(--textTheme-bodySmall); font-weight: 400; color: var(--colorScheme-onSurfaceVariant); }
+.dh-reqpage .dh-req + .dh-req { margin-top: var(--spacing-s8); }
