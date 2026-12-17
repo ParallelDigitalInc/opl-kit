@@ -81,6 +81,16 @@ const PROFILE = {
     cat: [['Silk kurta fabric', 'HSN 5007 · Minimum order 100 m', 31], ['Cotton kurta fabric', 'HSN 5208 · Minimum order 200 m', 37], ['Thread work', 'Job work · Minimum order 50 pcs', 38], ['Dupatta fabric', 'HSN 5007 · Minimum order 100 m', 39]] },
 };
 Object.entries(PROFILE).forEach(([k, v]) => { if (B[k]) Object.assign(B[k], v); });
+// Your connections' profiles (17 Dec): a row in My network opens the business, so each one needs a page
+Object.assign(B, {
+  krishna: { name: 'Krishna Tex Prints', loc: 'Surat, Gujarat', ent: 'Small', sector: 'Fabric printing', tier: 'Excellent', logo: 7, exp: '11 years', cons: 'Proprietorship', owner: 'Krishna Patel', states: ['Gujarat', 'Maharashtra'], buys: ['Grey fabric', 'Printing inks'], noCat: true, about: 'Screen and digital printing on cotton and rayon for kurti and dress-material makers.' },
+  nandini: { name: 'Nandini Kurtis', loc: 'Ahmedabad, Gujarat', ent: 'Micro', sector: 'Kurtis', tier: 'Excellent', logo: 11, exp: '6 years', cons: 'Proprietorship', owner: 'Nandini Shah', states: ['Gujarat', 'Rajasthan'], buys: ['Cotton fabric', 'Cambric', 'Laces'], noCat: true, about: 'Cotton and rayon kurtis for boutiques and online sellers.' },
+  patil: { name: 'Patil Transport Co.', loc: 'Surat, Gujarat', ent: 'Small', sector: 'Logistics', tier: 'Excellent', initials: 'PT', kind: 'service', exp: '10 years', cons: 'Partnership', owner: 'Rahul Patil', states: ['Gujarat', 'Maharashtra'], about: 'Part and full truck loads for textile units in and around Surat.' },
+  shreeji: { name: 'Shreeji Uniforms', loc: 'Vadodara, Gujarat', ent: 'Small', sector: 'School uniforms', tier: 'Excellent', logo: 26, exp: '15 years', cons: 'Partnership', owner: 'Mehul Joshi', states: ['Gujarat'], buys: ['Uniform shirting', 'Poplin', 'Buttons'], noCat: true, about: 'Uniforms for schools across central Gujarat.' },
+  anand: { name: 'Anand Exports', loc: 'Tiruppur, Tamil Nadu', ent: 'Medium', sector: 'Garment exports', tier: 'Excellent', logo: 27, exp: '18 years', cons: 'Private Limited', owner: 'Anand Kumar', states: ['Tamil Nadu', 'Karnataka'], buys: ['Cotton fabric', 'Knitted fabric', 'Labels'], noCat: true, about: 'Knit and woven garments for buyers in Europe and the Middle East.' },
+  gupta: { name: 'Gupta Buttons & Zips', loc: 'Delhi', ent: 'Micro', sector: 'Trims and buttons', tier: 'Moderate', initials: 'GB', exp: '20 years', cons: 'Proprietorship', owner: 'Rakesh Gupta', states: ['Delhi', 'Gujarat', 'Punjab'], buys: ['Polyester resin', 'Zip tape'], noCat: true, about: 'Buttons, zips and trims for garment makers.' },
+  desai: { name: 'Desai & Co.', loc: 'Surat, Gujarat', ent: 'Small', sector: 'Chartered accountants', tier: 'Excellent', logo: 3, exp: '22 years', cons: 'Partnership', owner: 'CA Hitesh Desai', states: ['Gujarat'], buys: [], noCat: true, about: 'GST, audit and loan papers for textile units in Surat.' },
+});
 // Products as the catalogue holds them (go-live step 3 fields): photos, name, HSN, minimum order and unit, the
 // details buyers look for, and a group. Read from each business's own catalogue, so an enquiry carries its units.
 const UNIT_WORD = { m: 'metres', pcs: 'pieces', kg: 'kg', cones: 'cones', bales: 'bales' };
@@ -160,7 +170,7 @@ const ME = { name: 'Ratan Fabrics Pvt. Ltd.', loc: 'Surat, Gujarat', logo: 24, t
 /* ---------------- State ---------------- */
 const fresh = () => ({
   route: 'home', sheet: null, toast: null,
-  live: false, notify: false, muted: false, catReq: new Set(), conn: new Set(['aarav']), req: new Set(), saved: new Set(), homeEntered: false, heroOrder: [0, 1, 2],
+  live: false, notify: false, muted: false, catReq: new Set(), conn: new Set(['aarav', 'krishna', 'nandini', 'patil', 'ambicadye', 'shreeji', 'anand', 'gupta', 'desai']), req: new Set(), saved: new Set(), homeEntered: false, heroOrder: [0, 1, 2],
   q: '', results: 'ready', moreResults: false, sort: 'Relevance',
   filt: { look: new Set(['Sellers']), act: new Set(['Manufacturing']), loc: ['Gujarat', 'Maharashtra'], dist: 'Within 100 km', ent: new Set(['Small']), bmr: new Set(), years: '5+' },
   profile: 'sundar', product: 1, prodSaved: true,
@@ -350,7 +360,7 @@ const idHead = (b) => `<div class="dh-pv__head"><div class="dh-pv__sky" aria-hid
 const pvSec = (title, body, end = '') => `<section class="dh-pv__sec"><div class="sub-key__head"><h2 class="section__title">${title}</h2>${end}</div>${body}</section>`;
 const pvTabs = (tab, tabs) => `<div class="dh-tabs dh-pv__tabs" role="tablist" style="--x:${tab === 'about' ? 1 : 0}">${tabs.map(([k, l, n]) => `<button type="button" role="tab" class="dh-tab" aria-selected="${tab === k}" data-act="pv-tab" data-id="${k}">${l}${n != null ? `<span class="dh-tab__n">${n}</span>` : ''}</button>`).join('')}<span class="dh-tabs__bar" aria-hidden="true"></span></div>`;
 function profileScreen(id) {
-  const b = B[id] || B.sundar; const conn = S.conn.has(id); const svc = b.kind === 'service'; const locked = b.priv && !conn; const noCat = (b.noCat || !b.cat) && !svc && !conn;
+  const b = B[id] || B.sundar; const conn = S.conn.has(id); const svc = b.kind === 'service'; const locked = b.priv && !conn; const noCat = (b.noCat || (!b.cat && !conn)) && !svc;
   const tab = S.pvTabFor === id ? S.pvTab : 'work';
   const services = [['box-minimalistic', 'Part load', 'SAC 9965 · Goods transport by road'], ['delivery', 'Full truck load', 'SAC 9965 · Goods transport by road'], ['routing-2', 'Daily Mumbai service', 'SAC 9965 · Scheduled route'], ['box', 'Warehousing', 'SAC 9967 · Storage and warehousing']];
   const states = b.states || [];
@@ -409,7 +419,8 @@ function networkList() {
   rows = rows.filter(([id, sub]) => !q || nameOf(id).toLowerCase().includes(q) || sub.toLowerCase().includes(q));
   if (!rows.length) return `<div class="dh-empty">${q ? 'No one matches. Search by name, trade or city.' : S.net === 'saved' ? 'Tap the bookmark on a business to keep it here.' : 'Businesses you ask to connect with show here until they reply.'}</div>`;
   const sent = S.net === 'sent';
-  return `<div class="dh-people">${rows.map(([id, sub], i) => `<div class="dh-nrow" style="--i:${i}">${av40(id, i)}<div class="dh-nrow__t"><b>${esc(nameOf(id))}</b><span>${esc(sub)}</span></div>${sent ? `<span class="dh-nrow__state">${icon('clock-circle', 14)}Pending</span>` : `${ibtn('chat-round-dots', `Message ${nameOf(id)}`, 'chat-with', { attrs: ` data-id="${id}"` })}${ibtn('menu-dots-bold', `More for ${nameOf(id)}`, 'noop', { v: 'ghost' })}`}</div>`).join('')}</div>`;
+  // a row opens the business; Message is the one action on it (Shreya, 17 Dec: two icon buttons per row read odd)
+  return `<div class="dh-people">${rows.map(([id, sub], i) => `<div class="dh-nrow" style="--i:${i}" role="link" tabindex="0" data-act="open-biz" data-id="${id}" aria-label="${esc(nameOf(id))}, ${esc(sub)}">${av40(id, i)}<div class="dh-nrow__t"><b>${esc(nameOf(id))}</b><span>${esc(sub)}</span></div>${sent ? `<span class="dh-nrow__state">${icon('clock-circle', 14)}Pending</span>` : btn('Message', 'chat-with', { size: 'sm', variant: 'secondary', attrs: { 'data-id': id } })}</div>`).join('')}</div>`;
 }
 const netChips = () => [['conn', 'Connections', 48], ['saved', 'Saved', S.saved.size], ['sent', 'Sent', S.req.size]].map(([k, l, n]) => chipBtn(n ? `${l} ${n}` : l, { on: S.net === k, act: 'net-tab', data: ` data-id="${k}"` })).join('');
 // My network and Requests (17 Dec): the same plain page as Messages: Finance's header, compact search, chips, plain rows

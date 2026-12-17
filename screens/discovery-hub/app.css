@@ -1013,3 +1013,6 @@ button.dh-prod { width: 100%; text-align: left; }
 .dh-reqpage .dh-req + .dh-req { margin-top: var(--spacing-s8); }
 
 .dh-net .dh-av img.dh-av__rank, .dh-reqpage .dh-av img.dh-av__rank { width: 20px; height: 21px; right: -3px; bottom: -4px; }
+.dh-net .dh-nrow { cursor: pointer; }
+.dh-net .dh-nrow:active { background: var(--colorScheme-surfaceContainerLow); }
+.dh-net .dh-nrow > .btn { flex: none; }
