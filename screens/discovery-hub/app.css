@@ -888,7 +888,6 @@ button.dh-field { cursor: text; }
 .dh-pv__conn .tag { margin-right: auto; gap: var(--spacing-s4); }
 .dh-pv__rt a { color: inherit; }
 #app .dh-pv .btn--link-dark, #app .dh-pv .btn--link-dark .icon { color: var(--colorScheme-secondary); }
-.dh-pv .dh-bmr img { width: 16px; height: 16px; }
 .dh-pv__sec .section__title { padding: 0; }
 .dh-pv .dh-mutual > span:last-child { min-width: 0; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
 .dh-catoff p, .dh-catlock__card p { text-wrap: balance; }

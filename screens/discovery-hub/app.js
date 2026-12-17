@@ -318,7 +318,6 @@ function profileScreen(id) {
   const services = [['box-minimalistic', 'Part load', 'SAC 9965 · Goods transport by road'], ['delivery', 'Full truck load', 'SAC 9965 · Goods transport by road'], ['routing-2', 'Daily Mumbai service', 'SAC 9965 · Scheduled route'], ['box', 'Warehousing', 'SAC 9967 · Storage and warehousing']];
   const states = b.states || [];
   const yrs = (b.exp || '').split(' ')[0];
-  const rank = b.tier === 'Moderate' ? 4 : 2;
   const section = (title, body, end = '') => `<section class="dh-pv__sec"><div class="sub-key__head"><h2 class="section__title">${title}</h2>${end}</div>${body}</section>`;
   const card = (body) => `<div class="ccard dh-pv__card">${body}</div>`;
   const tagRow = (label, tags) => `<div class="dh-pv__tagrow"><span>${label}</span><div class="dh-tags">${tags.map(tag).join('')}</div></div>`;
@@ -333,7 +332,7 @@ function profileScreen(id) {
       <div class="dh-pv__head"><div class="dh-pv__sky" aria-hidden="true"><i class="cloud dh-pv__cloud dh-pv__cloud--a" style="${drift(106, 0.3)}"></i><i class="cloud dh-pv__cloud dh-pv__cloud--b" style="${drift(85, 0.6)}"></i></div>
         ${avatarRank(b, 64).replace('dh-ar ', 'dh-ar dh-ar--plain ')}
         <div class="dh-pv__name"><h2>${esc(b.name)}</h2><p>${esc(b.loc)}</p>
-          <span class="dh-bmr ${b.tier === 'Moderate' ? 'dh-bmr--mod' : ''}"><img src="${BMR_IMG[b.tier] || BMR_IMG.Excellent}" alt="">BMR ${rank} · ${b.tier}</span></div></div>
+          ${bmr(b.tier)}</div></div>
       <div class="dh-pv__facts">${fact('In business', b.exp || 'Not shared')}${fact('Enterprise type', b.ent)}${fact('Sector', b.sector)}${fact('Constitution', b.cons || 'Not shared')}</div>
       ${conn ? `<div class="dh-pv__conn"><span class="tag tag--success">${icon('check-circle', 14)}Connected</span>${tel ? `<a class="btn btn--outline btn--sm" href="tel:${tel}">${icon('phone', 16)}<span>Call</span></a>` : ''}${b.email ? `<a class="btn btn--outline btn--sm" href="mailto:${b.email}">${icon('letter', 16)}<span>Email</span></a>` : ''}</div>`
         : `<div class="dh-mutual"><span class="dh-stack">${m.ids.map((k) => `<img src="${P(B[k].logo)}" alt="">`).join('')}</span><span>Mutual: ${esc(B[m.ids[0]].name)} +${m.n - 1}</span></div>`}
