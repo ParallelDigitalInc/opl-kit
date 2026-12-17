@@ -23,9 +23,9 @@ export const HUBS = [
   { id: 'landing', label: 'Landing page', icon: 'global', path: 'screens/landing/', views: ['desktop'], panel: false },
   // Not in the link yet (Shreya, 16 Dec): the new onboarding goes here when it lands.
   { id: 'onboarding', label: 'Onboarding', icon: 'user-plus-rounded', path: null, views: ['mobile'] },
-  // Mobile Home, built in the kit (16 Dec). Desktop joins when Shreya's desktop dashboard is in.
+  // Home, built in the kit: mobile 16 Dec, desktop 17 Dec (?view=desktop, screens/dashboard/desktop.js).
   // The BMR intro and first rank reveal (v3, 15 Dec, ported: ports/bmr-intro) is the dashboard's first visit.
-  { id: 'home', label: 'Dashboard', icon: 'widget', path: 'screens/dashboard/', also: ['screens/bmr-intro/'], views: ['mobile'], nav: 'home', side: 'Dashboard', start: true },
+  { id: 'home', label: 'Dashboard', icon: 'widget', path: 'screens/dashboard/', also: ['screens/bmr-intro/'], views: ['mobile', 'desktop'], nav: 'home', side: 'Dashboard', start: true },
   // Business analytics (Know your business), built in the kit 17 Dec from OPL's Business Analytics module: Business home
   // and Income tax returns (Overview, Ratios). GST, Bank, Analytics and BMR insights follow. Mobile only for now.
   { id: 'intelligence', label: 'Business analytics', icon: 'chart-2', path: 'screens/business/', views: ['mobile'], nav: 'business', side: 'BMR insights' },
