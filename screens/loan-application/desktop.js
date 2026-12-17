@@ -728,7 +728,7 @@ function subHero() {
     <div class="dsk-hero__sky" aria-hidden="true"><div class="dsk-hero__drift" style="${drift(100, 0)}"><i class="dsk-hero__cloud dsk-hero__cloud--a"></i><i class="dsk-hero__cloud dsk-hero__cloud--b"></i><i class="dsk-hero__cloud dsk-hero__cloud--a2"></i><i class="dsk-hero__cloud dsk-hero__cloud--b2"></i></div></div>
     <div class="dsk-hero__head"><p class="dsk-hero__lbl" id="dsk-shero-t">Assistance up to</p><p class="dsk-hero__fig" ${loading() ? '' : `data-crore="${subTotal()}"`}>${loading() ? ctx.sk('200px', 36) : crore(subTotal())}</p></div>
     <div class="dsk-hero__glass">
-      <div class="dsk-hero__facts">${SUB.benefits.map(([icn, l, c]) => `<button type="button" class="dsk-fact dsk-sben" data-act="sub-benefit" data-id="${l}"><span class="dsk-fact__icon btile__ic--${SUB_BEN_TONE[l]}">${ic(icn, 24)}</span><div><p class="dsk-fact__lbl">${l}</p><p class="dsk-fact__val">${loading() ? ctx.sk('96px', 20) : `${c} ${c === 1 ? 'benefit' : 'benefits'}`}</p></div>${ic('alt-arrow-right', 20)}</button>`).join('')}</div>
+      <div class="dsk-hero__facts">${SUB.benefits.map(([icn, l, c]) => `<button type="button" class="dsk-fact dsk-sben" data-act="sub-benefit" data-id="${l}"><span class="dsk-fact__icon btile__ic--${SUB_BEN_TONE[l]}">${ic(icn, 24)}</span><div><p class="dsk-fact__lbl">${l}</p><p class="dsk-fact__val">${loading() ? ctx.sk('96px', 20) : `${c} ${c === 1 ? 'scheme' : 'schemes'}`}</p></div>${ic('alt-arrow-right', 20)}</button>`).join('')}</div>
       ${mitraRow('Which subsidy fits my unit best?')}
     </div>
   </section>`;
@@ -771,12 +771,12 @@ const critCard = (f, ch) => `<section class="dsk-card dsk-scrit" aria-label="Sho
 const subCrumbs = (last, mid) => crumbs([['Subsidies', 'data-act="home-subsidies"'], ...(mid ? [mid] : []), [last]]);
 D['sub-list'] = () => {
   const { S, ui } = ctx; const f = S.listFor || ctx.LIST_DEFAULT(); const m = ctx.matchFor(f);
-  const pass = (x) => !S.listFilter || x.gov.startsWith(S.listFilter);
+  const pass = (x) => (!S.listFilter || x.gov.startsWith(S.listFilter)) && (!S.listBen || ctx.hasType(x, S.listBen));
   const keys = m.keys.filter(pass), others = m.others.filter(pass), n = keys.length + others.length;
   const ch = S.critChanged; S.critChanged = null; const moved = ch || S.listFiltered;
   const answered = (S.refine || []).filter(Boolean).length;
   const gov = ['All', 'Central', 'State'].map((t) => ui.chip({ label: t, selected: (S.listFilter || 'All') === t, attrs: { 'data-act': 'list-filter', 'data-id': t, 'data-static': '' } })).join('');
-  const left = f.mine ? `<button type="button" class="chip lbar__ref" data-act="sub-refine" aria-label="${answered ? `Refined by ${answered} answers. Edit answers` : 'Refine your matches'}">${ic('tuning-2')}<span>Refine</span>${answered ? `<span class="lbar__n" aria-hidden="true">${answered}</span>` : ''}</button><span class="chiprow__div" aria-hidden="true"></span>${gov}`
+  const left = f.mine ? `<button type="button" class="chip lbar__ref" data-act="sub-refine" aria-label="${answered ? `Refined by ${answered} answers. Edit answers` : 'Refine your matches'}">${ic('tuning-2')}<span>Refine</span>${answered ? `<span class="lbar__n" aria-hidden="true">${answered}</span>` : ''}</button><span class="chiprow__div" aria-hidden="true"></span>${ctx.benChip()}${gov}`
     : gov;
   const right = `<p class="lstat__n ${moved ? 'is-changed' : ''}" aria-live="polite">${loading() ? ctx.sk('96px', 18) : `${n} ${n === 1 ? 'match' : 'matches'}`}</p>${f.mine ? `<button type="button" class="lstat__loc" data-act="sub-basis" aria-label="${ctx.unitPlace(f)}. What these matches are based on">${ic('map-point')}<span>${ctx.unitPlace(f)}</span></button>` : ''}`;
   let body;
@@ -785,7 +785,7 @@ D['sub-list'] = () => {
   else body = `${f.mine ? '' : critCard(f, ch)}<div class="dsk-sbar" role="toolbar" aria-label="Filter subsidies"><div class="dsk-sbar__l">${left}</div><div class="dsk-sbar__r">${right}</div></div>
     <div class="dsk-slist">${keys.length || loading() ? `<section class="dsk-sec"><h2 class="dsk-sec__title">${f.mine && answered ? 'Matches refined' : 'Key schemes'}</h2>${loading() ? `<div class="dsk-grid3">${ctx.subCardSk().repeat(3)}</div>` : subGrid(keys, moved)}</section>` : ''}
     ${others.length ? `<section class="dsk-sec"><h2 class="dsk-sec__title">Other schemes</h2>${subGrid(others, moved)}</section>` : ''}
-    ${!n && !loading() ? `<p class="dsk-snone">No ${S.listFilter.toLowerCase()} government schemes for this unit yet.</p>` : ''}
+    ${!n && !loading() ? `<p class="dsk-snone">${ctx.noneLine()}</p>` : ''}
     ${f.mine && !answered ? subRefineCard(true) : ''}</div>`;
   return page('sub-list', `<div class="dsk-detail">${subCrumbs(f.mine ? 'Explore subsidies' : 'Explore for a new unit')}<h2 class="dsk-dtitle">${f.mine ? 'Explore subsidies' : 'Explore subsidies for a new unit'}</h2>${body}</div>`, { title: '' });
 };
@@ -808,7 +808,7 @@ function subDetail(overlay = '') {
   // The tooltip sits outside the hero, which clips its sky; the wrapper anchors it under the label.
   const hero = `<div class="dsk-sdwrap"><section class="dsk-hero dsk-sdhero" aria-label="Assistance">
     <div class="dsk-hero__sky" aria-hidden="true"><div class="dsk-hero__drift" style="${drift(100, 0)}"><i class="dsk-hero__cloud dsk-hero__cloud--a"></i><i class="dsk-hero__cloud dsk-hero__cloud--b"></i><i class="dsk-hero__cloud dsk-hero__cloud--a2"></i><i class="dsk-hero__cloud dsk-hero__cloud--b2"></i></div></div>
-    <div class="dsk-sdhero__top"><div class="dsk-hero__head"><button type="button" class="dsk-hero__lbl dsk-sdhero__lbl" aria-describedby="dsk-upto-tip">Assistance up to ${ic('info-circle')}</button><p class="dsk-hero__fig">${crore(x.upto)}</p>${cta ? `<div class="dsk-sdhero__cta">${cta}</div>` : ''}</div>
+    <div class="dsk-sdhero__top"><div class="dsk-hero__head"><button type="button" class="dsk-hero__lbl dsk-sdhero__lbl" aria-describedby="dsk-upto-tip">Assistance up to ${ic('info-circle')}</button><p class="dsk-hero__fig">${ctx.amtFig(x)}</p>${cta ? `<div class="dsk-sdhero__cta">${cta}</div>` : ''}</div>
       <div class="sart dsk-sart" data-act="sub-art" aria-hidden="true"><img class="sart__podium" src="img/sub/detail-art-podium.png" alt=""><img class="sart__cash" src="img/sub/detail-art-cash.png" alt=""><img class="sart__coins" src="img/sub/detail-art-coins.png" alt=""></div></div>
     ${d ? `<div class="dsk-hero__glass"><div class="dsk-speriod"><span class="dsk-fact__icon">${ic('calendar', 20)}</span><div><p class="dsk-fact__lbl">Operating period</p><p class="dsk-speriod__v">${d.until ? `${d.since} – ${d.until}` : `Since ${d.since}`}</p></div>${d.until ? '' : ctx.tag(['Ongoing scheme', 'success'])}</div></div>` : ''}
   </section><span class="dsk-tip" role="tooltip" id="dsk-upto-tip">The most this scheme can give a unit, across all its benefits. What you get depends on your investment, your unit's location and the department's approval.</span></div>`;
