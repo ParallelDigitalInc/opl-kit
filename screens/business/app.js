@@ -254,18 +254,6 @@ function hero(B, P, loading) {
 }
 const seg = () => `<div class="biz-seg" role="tablist" aria-label="ITR views">${[['overview', 'Overview'], ['ratios', 'Ratios']].map(([id, l]) => `<button type="button" role="tab" id="tab-${id}" aria-controls="panel-${id}" aria-selected="${S.tab === id}" tabindex="${S.tab === id ? 0 : -1}" data-act="tab" data-id="${id}">${l}</button>`).join('')}<span class="biz-seg__pill" aria-hidden="true" style="--at:${S.tab === 'ratios' ? 1 : 0}"></span></div>`;
 
-// Your costs (named 17 Dec; was "Where your money went", which read as cash leaving the bank): real rupees, biggest first, one icon and one bar each (refs: YNAB, Wise and GoPay spending
-// breakdowns; Shreya, 17 Dec: "this 100 rupee convention is not relevant for small and medium businesses"). Only a cost
-// that grew by a Lakh or more says so, so the reason profit fell is the one thing flagged.
-const WENT = [['make', 'box', 'Materials and making', (b) => b.cogs], ['run', 'users-group-rounded', 'Salaries and rent', (b) => b.emp + b.adm],
-  ['loan', 'hand-money', 'Loans and machines', (b) => b.int + b.dep], ['tax', 'bill', 'Tax', (b) => b.tax]];
-function wentOut(B, P) {
-  const total = WENT.reduce((t, [, , , f]) => t + f(B), 0);
-  return `<div class="ccard biz-went"><p class="biz-went__t"><b>${money(total)}</b> in ${full(S.fy)}</p>
-    <ul>${WENT.map(([id, ic, l, f]) => { const v = f(B); const d = P ? v - f(P) : 0;
-      return `<li><span class="biz-went__i biz-went__i--${id}" aria-hidden="true">${icon(ic, 20)}</span><span class="grow"><span class="biz-went__row"><span>${l}</span><b>${money(v)}</b></span>
-        <span class="biz-went__bar" aria-hidden="true"><i style="--w:${((v / total) * 100).toFixed(1)}%"></i></span>${d >= 1 ? `<span class="biz-went__more">${icon('arrow-up', 12)}${lakh(d)} more than ${short(prevOf(S.fy))}</span>` : ''}</span></li>`; }).join('')}</ul></div>`;
-}
 // Full statements, read top to bottom in plain words (Shreya, 17 Dec: "this is so hard to understand"; the CA's table
 // had bare ₹ Lakh numbers, minus signs, two year columns and terms like Gross profit). Every line carries its ₹ and unit;
 // each subtotal says what it means, with the CA's term small under it; one year, the one on screen.
@@ -313,10 +301,6 @@ function overview(B, P, loading) {
       <div class="biz-h"><h2 class="section__title">Year on year</h2><span class="meta">${short(prevOf(S.fy))} to ${short(S.fy)}</span></div>
       ${yoy(B, P)}
     </div>` : ''}
-    <div class="section">
-      <h2 class="section__title">Your costs</h2>
-      ${wentOut(B, P)}
-    </div>
     ${P ? '' : `<div class="section"><div class="biz-note">${icon('info-circle', 20)}<p>This is the oldest return on OPL, so there’s no earlier year to compare with.</p></div></div>`}
     <div class="section" id="itr-stm">
       <div class="biz-h"><h2 class="section__title">Full statements</h2><span class="meta">For you or your CA</span></div>
