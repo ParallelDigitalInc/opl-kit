@@ -857,10 +857,10 @@ const subFoot = () => `<footer class="sub-foot sub-reveal ${S.subSeen.has('explo
         <div class="sub-foot__art" aria-hidden="true"><img src="img/sub/explore.png" alt=""></div>
         <div class="sub-foot__ground"></div>
       </footer>`;
-// Refined to nothing: say why, show the answers, offer to change them; Explore stays below
-const refNoneMsg = () => (S.subTrade ? 'Most schemes are for units that make goods or offer services. We’ll let you know when one fits your trading business.' : 'Try changing an answer, or explore schemes for a new unit.');
-const refNone = () => `<div class="section"><div class="lempty"><img class="lempty__art" src="img/sub/listing-unit.png" alt=""><h2 class="lempty__title" aria-live="polite">No schemes match your answers</h2><p>${refNoneMsg()}</p>${refChips()}${btn('Edit answers', 'sub-refine', { variant: 'secondary', size: 'sm' })}</div></div>
-      ${subFoot()}`;
+// Refined to nothing: one block. Why in one line, Edit answers as the way on, Explore as the quiet other road
+// (17 Dec: tags and a second Explore footer under it read as two stacked empty states)
+const refNoneMsg = () => (S.subTrade ? 'Most schemes are for units that make goods or offer services.' : 'Change an answer to see more schemes.');
+const refNone = () => `<div class="section"><div class="lempty lempty--refined"><img class="lempty__art" src="img/sub/listing-unit.png" alt=""><h2 class="lempty__title" aria-live="polite">No schemes match your answers</h2><p>${refNoneMsg()}</p>${btn('Edit answers', 'sub-refine', { size: 'sm' })}${ui.button({ label: 'Explore for a new unit', variant: 'link', className: 'btn--link-dark', attrs: { 'data-act': 'sub-explore' } })}</div></div>`;
 const subEmpty = () => `<div class="state"><span class="state__icon">${icon('document-text', 28)}</span><h2>No schemes match yet</h2><p>Answer a few questions about your business and we’ll match the schemes you can use.</p>${btn('Refine your matches', 'sub-refine')}</div>`;
 
 SCREENS.subsidies = () => {
@@ -879,9 +879,7 @@ SCREENS.subsidies = () => {
         <p class="sub-key__loc">${icon('map-point', 16)}<span>Based on your unit in ${S.singleGst ? `<b class="sub-key__state is-plain">Gujarat</b>` : `<button type="button" class="sub-key__state" data-act="sub-loc" aria-label="${S.subState || 'Gujarat'}. Change your unit's state">${S.subState || 'Gujarat'}</button>`}</span></p>
       </div>
       <div class="picks sub-picks ${S.subFiltered ? 'is-filtered' : ''}">${loading ? subCardSk() + subCardSk() : SUB.schemes.map((x, i) => subCard(x, i)).join('')}</div>
-      <div class="section">
-        ${refineCard(`sub-reveal ${S.subSeen.has('refine') ? 'is-in' : ''}`, 'data-reveal="refine"')}
-      </div>
+      <div class="section">${refineCard(`sub-reveal ${S.subSeen.has('refine') ? 'is-in' : ''}`, 'data-reveal="refine"')}</div>
       ${subFoot()}`;
   return `
   <section class="screen sub ${S.back ? 'is-back' : ''}">
@@ -899,15 +897,18 @@ SCREENS.subsidies = () => {
 const LIST_DEFAULT = () => ({ state: S.subState || 'Gujarat', sector: S.subTrade ? 'Trading' : 'Manufacturing', activity: 'Textiles', size: 'Medium', mine: true });
 const UNIT_CITY = { Gujarat: 'Surat', Maharashtra: 'Pune', Rajasthan: 'Jaipur' }; // from the GST registration address
 const isMyUnit = (f) => { const d = LIST_DEFAULT(); return ['state', 'sector', 'activity', 'size'].every((k) => f[k] === d[k]); };
-/* Refine card. Answered, it shows what the answers say (Gajendra, 15 Dec: "I'm not seeing what refinement I have
-   done"): filled tags in words, "Term loan", "No exports", the first `max` then "+N" (Attio's tag overflow). Not sure
-   narrows nothing, so it isn't shown. Edit answers does the editing; the tags are read-only (17 Dec, Shreya). */
-const refChips = (max = 2) => { const t = (S.refine || []).map((a, i) => (a === 'Yes' ? REF_YES[i] : a === 'No' ? REF_NO[i] : null)).filter(Boolean);
-  if (!t.length) return ''; const more = t.length - Math.min(max, t.length);
-  return `<div class="sub-tags" role="group" aria-label="Your answers: ${t.join(', ')}">${t.slice(0, max).map((x) => tag([x])).join('')}${more ? `<span class="tag" aria-hidden="true">+${more}</span>` : ''}</div>`; };
-const refineCard = (cls = 'is-in', attrs = '') => S.refine
-  ? `<div class="sub-refine is-done ${cls}" ${attrs}><div class="sub-refine__text"><h3>Your answers</h3></div><img class="sub-refine__art" src="img/sub/refine.png" alt=""><div class="sub-refine__ans">${refChips()}${btn('Edit answers', 'sub-refine', { size: 'sm', variant: 'secondary', iconRight: 'alt-arrow-right' })}</div></div>`
-  : `<div class="sub-refine ${cls}" ${attrs}><div class="sub-refine__text"><h3>Refine your matches</h3><p>Answer a few questions to get more accurate subsidy matches</p>${btn('Refine now', 'sub-refine', { size: 'sm', variant: 'primary', iconRight: 'alt-arrow-right' })}</div><img class="sub-refine__art" src="img/sub/refine.png" alt=""></div>`;
+/* Refine banner. It never leaves: answered, the same banner (same place, art and button slot) says it's done and what
+   the matches are based on, in words (17 Dec, Shreya: a vanished banner makes you wonder where it went). */
+const refAnswers = () => (S.refine || []).filter(Boolean).length;
+// Shreya's design (playground 7, 1232:5788, 17 Dec): title, what the answers say as chips (max 4, then "+N more"),
+// Edit answers as the primary button with a pen, the art tucked bottom-right. Chips are the yes answers, as facts.
+const REF_FACT = ['Term loan', 'New machinery', 'Exporting', 'Patents', 'Hiring', 'Industrial area'];
+const refFacts = (max = 4) => { const f = REF_FACT.filter((_, i) => (S.refine || [])[i] === 'Yes'); if (!f.length) return '';
+  const more = f.length - Math.min(max, f.length);
+  return `<div class="sub-facts" role="group" aria-label="Your answers: ${f.join(', ')}">${f.slice(0, max).map((x) => `<span class="chip chip--sm sub-fact">${x}</span>`).join('')}${more ? `<span class="sub-more">+${more} more</span>` : ''}</div>`; };
+const refineCard = (cls = 'is-in', attrs = '') => (S.refine
+  ? `<div class="sub-refine sub-refine--done ${cls}" ${attrs}><div class="sub-refine__head"><h3>Refined by ${refAnswers()} answers</h3>${refFacts()}</div>${btn('Edit answers', 'sub-refine', { size: 'sm', iconRight: 'pen' })}<img class="sub-refine__art" src="img/sub/refine.png" alt=""></div>`
+  : `<div class="sub-refine ${cls}" ${attrs}><div class="sub-refine__text"><h3>Refine your matches</h3><p>Answer a few questions to get more accurate subsidy matches</p>${btn('Refine now', 'sub-refine', { size: 'sm', iconRight: 'alt-arrow-right' })}</div><img class="sub-refine__art" src="img/sub/refine.png" alt=""></div>`);
 /* Your unit's place as one string: the city only for the registered unit */
 const unitPlace = (f) => `${isMyUnit(f) && UNIT_CITY[f.state] ? `${UNIT_CITY[f.state]}, ` : ''}${f.state}`;
 SCREENS['sub-list'] = () => {
@@ -1322,8 +1323,6 @@ SHEETS.subBasis = () => { const f = S.listFor || LIST_DEFAULT(); const mine = is
    screen, starting straight on question 1 (13 Dec, Shreya: "After clicking 'try now', I don't need one more click"). Question N of 6 with a segmented progress bar, back, Yes / No / Not sure as full-width choices that
    move on by themselves, Skip on every question but the last, Show my matches at the end. Answers narrow the list;
    they never touch the business profile. */
-const REF_YES = ['Term loan', 'New machinery', 'Exports', 'Patent or trademark', 'Hiring', 'In an industrial area']; // each answer in words
-const REF_NO = ['No term loan', 'No new machinery', 'No exports', 'No patent or trademark', 'Not hiring', 'Not in an industrial area'];
 const REF_DEMO = ['Yes', 'Yes', 'No', 'No', 'Yes', 'Not sure']; // the presenter's refined steps
 const REF_Q = ['There are subsidies for businesses that have taken, or plan to take, a term loan. Have you?', 'Have you invested in new plant, machinery or equipment in the last 24 months?', 'Do you export, or plan to export, any part of your output?', 'Have you filed, or do you plan to file, a patent, design or trademark?', 'Are you planning to add employees over the next 12 months?', 'Is your unit in a notified industrial area, park or cluster?'];
 SHEETS.subRefine = () => { const q = S.refStep; const a = S.refDraft;
@@ -2708,7 +2707,7 @@ if (VIEW === 'desktop') desk = (await import(`./desktop.js${/[?&]h=full/.test(lo
   { app, S, L, PICKS, ALL, OFFER, CITI, STAGES, SCREENS, SHEETS, PRESETS, inr, lakh, ui, icon,
   go, render, toast, offerCard, compareTray, logo, tag, sk, offline, STATES, CENTRAL, DOCS, kfsRows, kfsPart2, schedule, DONE_SUB, want, waSwitch,
   // Subsidies, for the desktop screens (13 Dec)
-  SUB, refChips, refNoneMsg, subCard, subCardSk, crore, subTotal, matchFor, LIST_DEFAULT, unitPlace, critRow, BEN, DETAIL, COMMON_DOCS, schemeById, schemeLogo, benTile, CRIT, REF_Q, estimate, estDefault, estPlay, LONG_LIST, estCfg, askReveal, subAfter,
+  SUB, refAnswers, refFacts, refNoneMsg, subCard, subCardSk, crore, subTotal, matchFor, LIST_DEFAULT, unitPlace, critRow, BEN, DETAIL, COMMON_DOCS, schemeById, schemeLogo, benTile, CRIT, REF_Q, estimate, estDefault, estPlay, LONG_LIST, estCfg, askReveal, subAfter,
   // CMR (14 Dec): one gauge for both views, the sheet's data
   cmrGauge, mountCmrGauge, CMR, CMR_FACTORS,
   mlCard, mlParts, mlSplit, BUREAU, HIST_M, histDots, TRACK, mlEntry, stmtLine, mlRing, // My loans: the loan card and the two-part split, shared with desktop (16 Dec)
