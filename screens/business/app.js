@@ -253,12 +253,19 @@ const stmTable = (rows, B, P) => `<table class="biz-stm"><thead><tr><th scope="c
   : `<tr class="${strong ? `is-sum ${strong === 2 ? 'is-total' : ''}` : ''}"><th scope="row">${l}</th><td>${minus ? '−' : ''}${B[k].toFixed(1)}</td>${P ? `<td>${minus ? '−' : ''}${P[k].toFixed(1)}</td>` : ''}</tr>`)).join('')}</tbody></table><p class="meta biz-stm__unit">₹ Lakh, as filed in your ITR-6</p>`;
 const accItem = (id, title, sub, body) => `<details class="acc biz-acc" data-acc="${id}" ${S.open.has(id) ? 'open' : ''}><summary data-act="acc" data-id="${id}"><span class="grow"><b>${title}</b><small>${sub}</small></span>${icon('alt-arrow-down', 20)}</summary><div class="acc__body">${body}</div></details>`;
 
+// A figure with its own short history: one column a year up to the year on screen, this year's solid and labelled.
+// Answers "is it going up or down?" at a glance, which a % tag alone made people work out.
+function trend(label, k, d) {
+  const ys = [...YEARS].reverse().slice(0, YEARS.length - YEARS.indexOf(S.fy)); const vals = ys.map((y) => book(y)[k]); const hi = Math.max(...vals);
+  return `<div class="biz-trend"><span class="biz-trend__l">${label}</span><span class="biz-trend__fig"><b>${lakh(vals[vals.length - 1])}</b>${d != null && d !== false ? delta(d, 'up', `${Math.abs(d).toFixed(0)}%`) : ''}</span>
+    <ul class="biz-trend__cols" aria-label="${label} by year: ${ys.map((y, i) => `${short(y)} ${lakh(vals[i])}`).join(', ')}">${ys.map((y, i) => `<li class="${y === S.fy ? 'is-on' : ''}"><small>${vals[i].toFixed(1)}</small><span class="biz-trend__t"><i style="--h:${((vals[i] / hi) * 100).toFixed(0)}%"></i></span><span>${short(y).slice(3)}</span></li>`).join('')}</ul></div>`;
+}
 function overview(B, P, loading) {
   if (loading) return `<div class="section"><div class="ccard biz-sum">${sk('100%', 56)}${sk('80%', 14)}${sk('60%', 14)}</div></div><div class="section"><div class="ccard">${sk('100%', 132)}</div></div>`;
   const dp = P && pct(B.pat, P.pat); const dc = P && pct(B.cash, P.cash);
   return `<div class="section">
       <div class="ccard biz-sum">
-        <div class="dp-two"><div><span>Net profit</span><b>${lakh(B.pat)}</b>${P ? delta(dp, 'up', `${Math.abs(dp).toFixed(0)}%`) : ''}</div><div><span>Cash in bank, 31 Mar</span><b>${lakh(B.cash)}</b>${P ? delta(dc, 'up', `${Math.abs(dc).toFixed(0)}%`) : ''}</div></div>
+        <div class="biz-pair">${trend('Net profit', 'pat', dp)}${trend('Cash in bank, 31 Mar', 'cash', dc)}</div>
         ${S.fy === YEARS[0] ? `<p class="biz-say">Sales grew 12%, but you kept less of them. Materials and interest grew faster than sales.</p>${ask('Why did my profit fall?')}` : ''}
       </div>
     </div>

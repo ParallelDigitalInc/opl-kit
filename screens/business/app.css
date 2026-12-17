@@ -289,3 +289,21 @@
 .biz-calink b { display: block; font: var(--textTheme-bodyMedium); font-weight: 500; color: var(--colorScheme-onSurface); }
 .biz-calink small { display: block; font: var(--textTheme-bodySmall); font-weight: 400; }
 .biz-calink:focus-visible { outline: none; box-shadow: var(--focusRing); }
+
+/* Net profit and cash, each with its short history as columns (this year solid, earlier years pale) */
+.biz-pair { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: var(--spacing-s20); }
+.biz-trend { display: flex; flex-direction: column; gap: var(--spacing-s6); min-width: 0; }
+.biz-trend__l { font: var(--textTheme-bodyMedium); font-weight: 400; color: var(--colorScheme-onSurfaceVariant); }
+.biz-trend__fig { display: flex; align-items: center; flex-wrap: wrap; gap: var(--spacing-s6); }
+.biz-trend__fig b { font: var(--textTheme-headlineMedium); font-weight: 300; color: var(--colorScheme-onSurface); white-space: nowrap; }
+.biz-trend__cols { list-style: none; margin: var(--spacing-s8) 0 0; padding: 0; display: flex; gap: var(--spacing-s8); align-items: flex-end; }
+.biz-trend__cols li { flex: 1 1 0; display: flex; flex-direction: column; align-items: center; gap: var(--spacing-s4); font: var(--textTheme-bodySmall); font-weight: 400; color: var(--colorScheme-onSurfaceVariant); }
+.biz-trend__cols small { font: var(--textTheme-bodySmall); font-weight: 400; font-variant-numeric: tabular-nums; }
+.biz-trend__t { width: 100%; height: 56px; display: flex; align-items: flex-end; }
+.biz-trend__t i { display: block; width: 100%; height: var(--h); min-height: 4px; border-radius: var(--radius-xs) var(--radius-xs) 0 0; background: color-mix(in srgb, var(--colorScheme-primary) 22%, var(--colorScheme-surface)); }
+.biz-trend__cols li.is-on { color: var(--colorScheme-onSurface); }
+.biz-trend__cols li.is-on small { font-weight: 500; }
+.biz-trend__cols li.is-on .biz-trend__t i { background: var(--colorScheme-primary); }
+.screen:not(.is-still) .biz-trend__t i { animation: biz-rise 600ms var(--motion-ease) 200ms both; }
+@keyframes biz-rise { from { height: 0; } }
+@media (prefers-reduced-motion: reduce) { .biz-trend__t i { animation: none !important; } }
