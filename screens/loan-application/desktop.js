@@ -865,19 +865,20 @@ D['sub-estimate'] = () => {
 
 /* Refine your matches, desktop (Shreya, 13 Dec: "It's bad… After clicking 'try now', I don't need one more click. Start
    away"). No intro step: Try now / Edit answers land on question 1. One head row (title, "Question N of 6", close), a thin
-   progress bar, the question, then Yes / No / Not sure as hairline radio rows (the selection-dialog pattern); picking one
+   progress bar, the question, then Yes / No / Not sure as mobile's choice buttons (17 Dec; the radio rows read odd here); picking one
    moves on (mobile's ref-ans). Back on the left of the footer, Skip or Show my matches on the right. */
 function refineSheet() {
   const { S, REF_Q, ui } = ctx; if (S.refStep < 0) S.refStep = 0; const q = S.refStep; const a = S.refDraft || (S.refDraft = []);
   const last = q === REF_Q.length - 1;
-  const opts = ['Yes', 'No', 'Not sure'].map((o) => `<button type="button" class="pick__row dsk-rq__opt" role="radio" aria-checked="${a[q] === o}" data-act="ref-ans" data-id="${o}"><span class="pick__txt"><b>${o}</b></span><span class="pick__radio" aria-hidden="true"></span></button>`).join('');
+  // Answers as mobile's choice buttons (Shreya, 17 Dec: "like buttons for Yes, No… similar to mobile. The radio button's weird").
+  const opts = ['Yes', 'No', 'Not sure'].map((o) => `<button type="button" class="rch ${a[q] === o ? 'is-on' : ''}" role="radio" aria-checked="${a[q] === o}" data-act="ref-ans" data-id="${o}">${a[q] === o ? ctx.icon('check-circle', 20) : ''}<span>${o}</span></button>`).join('');
   const back = q > 0 ? `<div class="dsk-modal__alt">${ui.button({ label: 'Back', variant: 'ghost', size: 'md', iconLeft: 'alt-arrow-left', attrs: { 'data-act': 'ref-go', 'data-id': String(q - 1) } })}</div>` : '';
   const next = last ? ui.button({ label: 'Show my matches', variant: 'primary', size: 'md', attrs: { 'data-act': 'ref-apply' } })
     : ui.button({ label: 'Skip', variant: 'ghost', size: 'md', attrs: { 'data-act': 'ref-go', 'data-id': String(q + 1) } });
   return `<div class="sheet__head"><h2 class="sheet__title">Refine your matches</h2><p aria-live="polite">Question ${q + 1} of ${REF_Q.length}</p></div>
     <div class="dsk-rq__pg" aria-hidden="true">${REF_Q.map((_, i) => `<i class="${i < q ? 'is-done' : i === q ? 'is-on' : ''}"></i>`).join('')}</div>
     <p class="dsk-rq__q" id="rq-q">${REF_Q[q]}</p>
-    <div class="pick dsk-rq__opts" role="radiogroup" aria-labelledby="rq-q">${opts}</div>
+    <div class="rq__opts dsk-rq__opts" role="radiogroup" aria-labelledby="rq-q">${opts}</div>
     <div class="sheet__actions">${next}${back}</div>`;
 }
 
