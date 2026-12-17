@@ -826,6 +826,8 @@ button.dh-field { cursor: text; }
 #app .dh-field:has(> input[type="search"]) input, #app .dh-field[data-act="to-search"] .dh-field__val { font: var(--textTheme-bodyLarge); font-weight: 400; }
 /* in a row beside 40px buttons (filter, view toggle, back bar), the search pill takes their height */
 #app .dh-field.grow:has(> input[type="search"]), #app .dh-field.grow[data-act="to-search"] { height: 40px; }
+#app .dh-field.grow:has(> input[type="search"]) input, #app .dh-field.grow[data-act="to-search"] .dh-field__val { font: var(--textTheme-bodyMedium); font-weight: 400; }
+#app .dh-field.grow:has(> input[type="search"]), #app .dh-field.grow[data-act="to-search"] { gap: var(--spacing-s8); }
 /* rail cards are 300 wide beside the BMR pill: the name at 14 Medium fits where 16 Light cuts it off; wide cards keep 16 Light */
 .dh-card:not(.dh-card--wide) .dh-card__name h3 { font: var(--textTheme-titleSmall); font-weight: 500; }
 #app .dh-field--40:focus-within, #app .dh-field:has(> input[type="search"]):focus-within, #app .dh-field.is-focus { box-shadow: inset 0 0 0 2px var(--colorScheme-primary); }
