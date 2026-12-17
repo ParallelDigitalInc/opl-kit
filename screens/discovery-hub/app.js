@@ -81,6 +81,26 @@ const PROFILE = {
     cat: [['Silk kurta fabric', 'HSN 5007 · Minimum order 100 m', 31], ['Cotton kurta fabric', 'HSN 5208 · Minimum order 200 m', 37], ['Thread work', 'Job work · Minimum order 50 pcs', 38], ['Dupatta fabric', 'HSN 5007 · Minimum order 100 m', 39]] },
 };
 Object.entries(PROFILE).forEach(([k, v]) => { if (B[k]) Object.assign(B[k], v); });
+// Products as the catalogue holds them (go-live step 3 fields): photos, name, HSN, minimum order and unit, the
+// details buyers look for, and a group. Read from each business's own catalogue, so an enquiry carries its units.
+const UNIT_WORD = { m: 'metres', pcs: 'pieces', kg: 'kg', cones: 'cones', bales: 'bales' };
+const unitWord = (u) => UNIT_WORD[u] || u || 'metres';
+const PHOTO_POOL = { silk: [37, 31, 33, 53, 32], yarn: [12, 13, 14, 52, 46], pack: [4, 5, 6, 9, 10, 8], fabric: [36, 32, 37, 54, 53], thread: [46, 52, 38, 39] };
+const poolOf = (b) => (/silk|ethnic/i.test(b.sector) ? 'silk' : /yarn|ginning/i.test(b.sector) ? 'yarn' : /pack/i.test(b.sector) ? 'pack' : /dye/i.test(b.sector) ? 'thread' : 'fabric');
+const PDETAIL = {
+  'Banarasi silk saree': { group: 'Sarees', n: 4, about: 'Pure silk with a zari border and pallu. 5.5 m saree with a 0.8 m blouse piece.' },
+  'Katan silk fabric': { group: 'Silk fabric', n: 3, about: 'Pure katan silk, 44 inches wide. Plain or with woven butis, dyed to order.' },
+  'Silk dupatta': { group: 'Dupattas', n: 1, about: '2.25 m pure silk dupatta with a woven border.' },
+  'Tussar silk fabric': { group: 'Silk fabric', n: 3, about: 'Natural tussar silk, 44 inches wide, with its own slub texture.' },
+};
+function catOf(b) {
+  return (b.cat || []).map(([name, meta, img], i) => {
+    const h = /HSN (\d+)/.exec(meta); const mo = /Minimum order ([\d,]+) (\w+)/.exec(meta); const d = PDETAIL[name] || {};
+    const n = d.n ?? (i % 3 === 2 ? 1 : 3);
+    return { name, img, hsn: h ? h[1] : null, moq: mo ? +mo[1].replace(/,/g, '') : 0, unit: mo ? mo[2] : 'm', photos: [img, ...PHOTO_POOL[poolOf(b)].filter((x) => x !== img).slice(0, n - 1)], about: d.about || '', group: d.group || b.sector };
+  });
+}
+const prodLine = (p) => `${p.hsn ? `HSN ${p.hsn}` : 'Job work'} · Minimum order ${digits(p.moq)} ${p.unit || 'm'}`;
 // Who you know there: three businesses from your network, named, with a count per business
 const mutualOf = (id) => { const ids = Object.keys(B).filter((k) => k !== id && B[k].logo != null).slice((id.length % 4), (id.length % 4) + 3); return { ids, n: 6 + ((id.charCodeAt(0) + id.length) % 15) }; };
 const HOME_RAILS = [
@@ -346,7 +366,7 @@ function profileScreen(id) {
     ? `${card(`<div class="dh-pv__rows">${services.map(([ic, t, sub]) => pfRow(ic, t, sub)).join('')}</div>`)}
        ${section('Coverage', card(`<div class="dh-pv__kv">${tagRow('Routes', ['Surat → Mumbai', 'Surat → Delhi', 'Surat → Ahmedabad'])}${tagRow('Pickup from', ['Sachin', 'Pandesara', 'Udhna', 'Kadodara'])}</div>`))}`
     : locked ? lockedCat(id) : noCat ? hiddenCat(id, b)
-    : `<div class="dh-grid">${b.cat.slice(0, 4).map(([n, mm, im], i) => `${conn ? `<button type="button" class="dh-prod" style="--i:${i}" data-act="product" data-i="${i}" aria-label="${n}, options">` : `<article class="dh-prod" style="--i:${i}">`}<div class="dh-prod__img"><img src="${P(im)}" alt="" loading="lazy"></div><div class="dh-prod__t"><span class="dh-prod__tt"><b>${n}</b>${mm.split(' · ').map((x) => `<span>${x}</span>`).join('')}</span></div>${conn ? '</button>' : '</article>'}`).join('')}</div>
+    : `<div class="dh-grid">${catOf(b).slice(0, 4).map((pr, i) => `<button type="button" class="dh-prod" style="--i:${i}" data-act="product" data-i="${i}" aria-label="${pr.name}, details"><div class="dh-prod__img"><img src="${P(pr.img)}" alt="" loading="lazy">${pr.photos.length > 1 ? `<span class="dh-prod__n">${icon('gallery', 12)}${pr.photos.length}</span>` : ''}</div><div class="dh-prod__t"><span class="dh-prod__tt"><b>${pr.name}</b><span>${pr.hsn ? `HSN ${pr.hsn}` : 'Job work'}</span><span>Minimum order ${digits(pr.moq)} ${pr.unit}</span></span></div></button>`).join('')}</div>
        ${(b.items || 0) > 4 ? `<div class="dh-lnk">${ui.button({ label: `View all ${b.items} products`, variant: 'link', iconRight: 'alt-arrow-right', className: 'btn--link-dark', attrs: { 'data-act': 'noop' } })}</div>` : ''}`;
 
   const contact = section('Contact', card(`<div class="dh-pv__rows">
@@ -690,8 +710,19 @@ const confetti = () => (reduced ? '' : `<div class="ms__burst" aria-hidden="true
 const menuItem = (ic, l, act, o = {}) => `<button type="button" class="dh-mitem ${o.danger ? 'is-danger' : ''} ${o.cls || ''}" data-act="${act}"${o.data || ''}>${icon(ic, 18)}<span>${l}</span></button>`;
 SHEETS.more = () => { const b = B[S.profile] || B.sundar; return `<div class="dh-grab dh-grab--menu"><i></i></div><div class="dh-mhead">${b.sheetImg != null || b.logo != null ? `<img src="${P(b.sheetImg ?? b.logo)}" alt="">` : `<span class="dh-mhead__ph"><b>${initialsOf(b)}</b></span>`}<span><b>${esc(b.name)}</b><span>${esc(b.loc)}</span></span></div>
     ${menuItem('share', 'Share profile', 'menu-share', { cls: 'is-subtle' })}${menuItem('lock-keyhole-unlocked', 'Request contact details', 'menu-contact', { cls: 'is-subtle' })}<hr class="dh-div dh-div--menu">${menuItem('danger-triangle', 'Report profile', 'menu-report', { danger: true })}${menuItem('forbidden-circle', 'Block business', 'menu-block', { danger: true })}`; };
-SHEETS.product = () => { const p = SILK[S.product] || SILK[1]; return `<div class="dh-grab dh-grab--menu"><i></i></div><div class="dh-mhead"><img src="${P(p[2])}" alt=""><span><b>${p[0]}</b><span>${p[1]}</span></span></div>
-    ${menuItem('document-text', 'Ask for quote', 'enquiry', { data: ` data-id="${S.profile}" data-p="${S.product}"` })}${menuItem(S.prodSaved ? 'bookmark-bold' : 'bookmark', S.prodSaved ? 'Saved' : 'Save product', 'save-product', { cls: S.prodSaved ? 'is-on' : '' })}${menuItem('share', 'Share product', 'menu-share')}`; };
+// Product details (Shreya, 17 Dec): everything the catalogue holds for one product, and an enquiry from here
+SHEETS.product = () => {
+  const b = B[S.profile] || B.sundar; const list = catOf(b); const p = list[S.product] || list[0]; const many = p.photos.length > 1;
+  return `${grab()}<div class="dh-pd">
+    <div class="dh-pd__gal"><div class="dh-pd__track" data-gal>${p.photos.map((im, k) => `<img src="${P(im)}" alt="${k ? '' : esc(p.name)}">`).join('')}</div>${many ? `<span class="dh-pd__count" data-galn>1 / ${p.photos.length}</span>` : ''}</div>
+    ${many ? `<div class="dh-pd__dots" aria-hidden="true">${p.photos.map((x, k) => `<i class="${k ? '' : 'is-on'}"></i>`).join('')}</div>` : ''}
+    ${sheetHead(esc(p.name), esc(b.name))}
+    <div class="ccard dh-pd__card"><div class="dh-pv__kv"><div class="kv"><span>Category</span><b>${esc(p.group)}</b></div><div class="kv"><span>${p.hsn ? 'HSN code' : 'Type'}</span><b>${p.hsn || 'Job work'}</b></div><div class="kv"><span>Minimum order</span><b>${digits(p.moq)} ${unitWord(p.unit)}</b></div></div></div>
+    ${p.about ? `<p class="dh-pd__about">${esc(p.about)}</p>` : ''}
+    <div class="dh-pd__acts">${ibtn(S.prodSaved ? 'bookmark-bold' : 'bookmark', S.prodSaved ? 'Saved' : 'Save product', 'save-product', { attrs: ` aria-pressed="${!!S.prodSaved}"`, cls: S.prodSaved ? 'is-on' : '' })}${btn('Send enquiry', 'enquiry', { attrs: { 'data-id': S.profile, 'data-p': S.product }, className: 'grow' })}</div>
+    <p class="dh-pd__note">Prices are shared in reply to your enquiry</p>
+  </div>`;
+};
 // 27 · Contact info
 SHEETS.chatMore = () => { const p = PEOPLE[S.chat] || PEOPLE.aarav; return `<div class="dh-grab dh-grab--menu"><i></i></div><div class="dh-mhead">${p.logo != null ? `<img src="${P(p.logo)}" alt="">` : `<span class="dh-mhead__ph"><b>${initialsOf(p)}</b></span>`}<span><b>${esc(p.name)}</b><span class="dh-mhead__ok">${icon('user-check-rounded', 14)}Connected</span></span></div>
     ${menuItem('document-text', 'Ask for quotation', 'cm-quote')}${menuItem('user-rounded', 'View profile', 'cm-profile')}${menuItem('magnifer', 'Search in chat', 'cm-search', { cls: 'is-subtle' })}${menuItem('bell', S.muted ? 'Unmute notifications' : 'Mute notifications', 'cm-mute', { cls: 'is-subtle' })}<hr class="dh-div dh-div--menu">${menuItem('trash-bin-minimalistic', 'Delete chat', 'cm-delete', { danger: true })}${menuItem('forbidden-circle', 'Block business', 'cm-block', { danger: true })}${menuItem('danger-triangle', 'Report abuse', 'cm-report', { danger: true })}`; };
@@ -708,12 +739,13 @@ SHEETS.privPick = () => `${grab()}${sheetHead(S.privKey)}<div class="dh-mlist">$
 // 14/15/16 · Send enquiry, 18–22 · Send quotation (Fields frame: pad 16 0, gap 12; text fields 40 with label 14 medium)
 const tField = (label, inner, o = {}) => `<div class="dh-tf ${o.err ? 'is-error' : ''}" ${o.attr || ''}><span class="dh-tf__l">${label}</span>${inner}${o.help != null ? `<span class="dh-tf__h" data-help>${o.help}</span>` : ''}</div>`;
 const pickBox = (act, ph) => `<button type="button" class="dh-field dh-field--40" data-act="${act}"><span class="dh-field__val is-ph grow">${ph}</span>${icon('alt-arrow-down', 18)}</button>`;
-const selected = (p, act) => `<button type="button" class="dh-selected" data-act="${act}"><img src="${P(p.img)}" alt=""><span class="dh-selected__t"><b>${p.name}</b><span>HSN ${p.hsn} · Minimum order ${p.moq} m</span></span>${icon('alt-arrow-down', 18)}</button>`;
-const picker = (act, label) => `<div class="dh-picker">${tField('Product', searchField({ h: 40, ph: `Search ${label}`, focus: true, auto: true }))}<div class="dh-plistbox"><p>${label === 'catalogue' ? 'Catalogue' : 'Your catalogue'} · 12 products</p>${MINE.map((p, i) => `<button type="button" class="dh-popt ${i === 0 ? 'is-hi' : ''}" style="--i:${i}" data-act="${act}" data-i="${i}"><img src="${P(p.img)}" alt=""><span class="dh-popt__t"><b>${p.name}</b><span>HSN ${p.hsn} · Minimum order ${p.moq} m</span></span></button>`).join('')}</div></div>`;
-const qtyField = (key, v, err, p, mine) => tField('Quantity', `<label class="dh-field dh-field--40 ${err ? 'is-error' : ''}"><input inputmode="numeric" data-input="${key}" value="${v ? digits(+v) + ' metres' : ''}" placeholder="Add quantity  ·  metres" aria-label="Quantity in metres">${err ? icon('danger-triangle', 16) : icon('alt-arrow-down', 18)}</label>`, { err, help: err ? `Below ${mine ? 'your ' : 'the '}minimum order of ${p.moq} m` : p && +v >= p.moq ? `Above the ${p.moq} m MOQ` : `Minimum order ${p ? p.moq : 500} m`, attr: `data-qfield="${key}"` });
-SHEETS.enquiry = () => { const e = S.enq; const p = e.product != null ? MINE[e.product] : null; const b = B[S.profile] || B.sundar; const q = +e.qty || 0; const err = p && q > 0 && q < p.moq;
+const selected = (p, act) => `<button type="button" class="dh-selected" data-act="${act}"><img src="${P(p.img)}" alt=""><span class="dh-selected__t"><b>${p.name}</b><span>${prodLine(p)}</span></span>${icon('alt-arrow-down', 18)}</button>`;
+const picker = (act, label, list = MINE, total = 12) => `<div class="dh-picker">${tField('Product', searchField({ h: 40, ph: `Search ${label}`, focus: true, auto: true }))}<div class="dh-plistbox"><p>${label === 'catalogue' ? 'Catalogue' : 'Your catalogue'} · ${total} products</p>${list.map((p, i) => `<button type="button" class="dh-popt ${i === 0 ? 'is-hi' : ''}" style="--i:${i}" data-act="${act}" data-i="${i}"><img src="${P(p.img)}" alt=""><span class="dh-popt__t"><b>${p.name}</b><span>${prodLine(p)}</span></span></button>`).join('')}</div></div>`;
+const qtyHelp = (p, q, mine) => (!p ? 'Pick a product first' : q > 0 && q < p.moq ? `Below ${mine ? 'your ' : 'the '}minimum order of ${digits(p.moq)} ${p.unit || 'm'}` : q >= p.moq ? `Meets the minimum order of ${digits(p.moq)} ${p.unit || 'm'}` : `Minimum order ${digits(p.moq)} ${p.unit || 'm'}`);
+const qtyField = (key, v, err, p, mine) => { const u = unitWord(p?.unit); return tField('Quantity', `<label class="dh-field dh-field--40 ${err ? 'is-error' : ''}"><input inputmode="numeric" data-input="${key}" value="${v ? `${digits(+v)} ${u}` : ''}" placeholder="Add quantity  ·  ${u}" aria-label="Quantity in ${u}">${err ? icon('danger-triangle', 16) : ''}</label>`, { err, help: qtyHelp(p, +v || 0, mine), attr: `data-qfield="${key}"` }); };
+SHEETS.enquiry = () => { const e = S.enq; const b = B[S.profile] || B.sundar; const list = catOf(b); const p = e.product != null ? list[e.product] : null; const q = +e.qty || 0; const err = p && q > 0 && q < p.moq;
   return `${grab()}${sheetHead('Send enquiry', `To ${esc(b.name)}`)}
-    <div class="dh-fields">${e.pick ? picker('enq-pick', 'catalogue') : `${p ? tField('Product', selected(p, 'enq-open')) : tField('Product', pickBox('enq-open', 'Select from catalogue'))}${qtyField('enq-qty', e.qty, err, p, false)}`}</div>
+    <div class="dh-fields">${e.pick ? picker('enq-pick', 'catalogue', list, b.items || list.length) : `${p ? tField('Product', selected(p, 'enq-open')) : tField('Product', pickBox('enq-open', 'Select from catalogue'))}${qtyField('enq-qty', e.qty, err, p, false)}`}</div>
     ${btn(`Send to ${b.name.split(' ').slice(0, 2).join(' ')}`, 'enq-send', { block: true, disabled: !(p && q >= p.moq), attrs: { 'data-send': '' } })}`; };
 const qMath = () => { const Q = S.quote; const q = +Q.qty || 0; const r = +Q.rate || 0; const sub = q * r; const gst = Math.round(sub * 0.05); return { q, r, sub, gst, total: sub + gst }; };
 SHEETS.quote = () => { const Q = S.quote; const p = Q.product != null ? MINE[Q.product] : null; const m = qMath(); const err = p && m.q > 0 && m.q < p.moq; const ok = p && m.q >= p.moq && m.r > 0 && Q.gst;
@@ -786,6 +818,9 @@ function after(freshRender) {
   if (S.route === 'search') { const i = app.querySelector('[data-input="q"]'); if (i) { i.focus(); i.setSelectionRange(i.value.length, i.value.length); } }
   if (S.route === 'chat') { const c = app.querySelector('.dh-convo'); if (c) c.scrollTop = c.scrollHeight; }
   if (S.route === 'ob-products' && S.ob.upload && S.ob.upload < 5) later(() => { S.ob.upload += 1; if (S.ob.upload >= 5) { S.ob.upload = 0; go('ob-review', { replace: true }); } else render(false); }, 750);
+  const gal = app.querySelector('[data-gal]');
+  if (gal && !gal.dataset.wired) { gal.dataset.wired = '1'; dragScroll(gal); const n = app.querySelector('[data-galn]'); const dots = app.querySelectorAll('.dh-pd__dots i');
+    gal.addEventListener('scroll', () => { const k = Math.round(gal.scrollLeft / gal.clientWidth); if (n) n.textContent = `${k + 1} / ${gal.children.length}`; dots.forEach((d, j) => d.classList.toggle('is-on', j === k)); }, { passive: true }); }
   const auto = app.querySelector('.sheet [autofocus]'); if (auto) setTimeout(() => auto.focus({ preventScroll: true }), 60);
 }
 function homeAfter(freshRender) {
@@ -867,7 +902,7 @@ const ACT = {
   product: (el) => { S.product = +el.dataset.i; openSheet('product'); },
   'save-product': () => { S.prodSaved = !S.prodSaved; render(false); },
   copy: (el) => toastFor(`${el.dataset.v} copied`),
-  enquiry: (el) => { S.profile = el.dataset.id || S.profile; S.enq = { product: el.dataset.p != null ? 0 : null, qty: '', pick: false }; if (S.sheet) swapSheet('enquiry'); else openSheet('enquiry'); },
+  enquiry: (el) => { S.profile = el.dataset.id || S.profile; S.enq = { product: el.dataset.p != null && el.dataset.p !== '' ? +el.dataset.p : null, qty: '', pick: false }; if (S.sheet) swapSheet('enquiry'); else openSheet('enquiry'); },
   'enq-open': () => { S.enq.pick = true; swapSheet('enquiry'); }, 'enq-pick': (el) => { S.enq.product = +el.dataset.i; S.enq.pick = false; swapSheet('enquiry'); },
   'enq-send': (el) => busy(el, 800, () => closeSheet(() => toastFor(`Enquiry sent to ${(B[S.profile] || B.sundar).name}`, ['View', 'enq-view']))),
   'enq-view': () => { S.chat = 'aarav'; go('messages'); },
@@ -967,11 +1002,11 @@ app.addEventListener('input', (e) => {
 });
 // Quantity and rate update in place (focus stays in the field): helper line, error state and totals.
 function liveField(which) {
-  const isQ = which === 'quote'; const st = isQ ? S.quote : S.enq; const p = st.product != null ? MINE[st.product] : null; const q = +st.qty || 0;
+  const isQ = which === 'quote'; const st = isQ ? S.quote : S.enq; const p = st.product != null ? (isQ ? MINE : catOf(B[S.profile] || B.sundar))[st.product] : null; const q = +st.qty || 0;
   const field = app.querySelector(`[data-qfield="${isQ ? 'q-qty' : 'enq-qty'}"]`);
   const err = p && q > 0 && q < p.moq; const was = field?.classList.contains('is-error');
   if (field) { field.classList.toggle('is-error', !!err); field.querySelector('.dh-field').classList.toggle('is-error', !!err); if (err && !was && !reduced) { field.classList.remove('is-shake'); void field.offsetWidth; field.classList.add('is-shake'); } }
-  const help = field?.querySelector('[data-help]'); if (help) help.textContent = err ? `Below ${isQ ? 'your ' : 'the '}minimum order of ${p.moq} m` : p && q >= p.moq ? `Above the ${p.moq} m MOQ` : `Minimum order ${p ? p.moq : 500} m`;
+  const help = field?.querySelector('[data-help]'); if (help) help.textContent = qtyHelp(p, q, isQ);
   const send = app.querySelector('[data-send]');
   if (isQ) { const m = qMath(); const ok = p && q >= p.moq && m.r > 0 && st.gst; if (send) send.disabled = !ok;
     const labels = app.querySelectorAll('[data-sum] > div > span'); if (labels.length) { labels[0].textContent = ok ? 'Subtotal · 1 product' : 'Subtotal (1 product)'; labels[1].textContent = ok ? 'IGST 5% · interstate' : 'IGST (5%)'; }
@@ -992,7 +1027,7 @@ const PRESETS = {
   profile: () => ({ route: 'profile', profile: 'sundar' }), 'profile-about': () => ({ route: 'profile', profile: 'sundar', pvTab: 'about', pvTabFor: 'sundar' }), 'profile-private': () => ({ route: 'profile', profile: 'ambica' }), 'profile-nocat': () => ({ route: 'profile', profile: 'navrang' }), 'home-notify': () => ({ route: 'home', notify: true }), service: () => ({ route: 'profile', profile: 'patel' }), 'service-more': () => ({ route: 'profile', profile: 'patel', sheet: 'more' }),
   connected: () => ({ route: 'profile', profile: 'sundar', conn: true }), 'product-sheet': () => ({ route: 'profile', profile: 'sundar', conn: true, sheet: 'product' }),
   enquiry: () => ({ route: 'profile', profile: 'sundar', conn: true, sheet: 'enquiry' }), 'enquiry-pick': () => ({ route: 'profile', profile: 'sundar', conn: true, sheet: 'enquiry', enq: { product: null, qty: '', pick: true } }),
-  'enquiry-ready': () => ({ route: 'profile', profile: 'sundar', conn: true, sheet: 'enquiry', enq: { product: 0, qty: '1000', pick: false } }),
+  'enquiry-ready': () => ({ route: 'profile', profile: 'sundar', conn: true, sheet: 'enquiry', enq: { product: 0, qty: '100', pick: false } }),
   quote: () => ({ route: 'chat', sheet: 'quote' }), 'quote-pick': () => ({ route: 'chat', sheet: 'quote', quote: { product: null, qty: '', rate: '', gst: '', pick: true } }),
   'quote-error': () => ({ route: 'chat', sheet: 'quote', quote: { product: 0, qty: '100', rate: '40', gst: '5%', pick: false } }),
   'quote-ready': () => ({ route: 'chat', sheet: 'quote', quote: { product: 0, qty: '1000', rate: '40', gst: '5%', pick: false } }),
@@ -1018,7 +1053,7 @@ function currentJump() {
   if (r === 'ob-locations') return sh === 'exit' ? 'ob-exit' : 'ob-locations';
   if (r === 'ob-products') return sh === 'addProduct' ? 'ob-add' : 'ob-products';
   if (r === 'ob-buy') return S.ob.buyQ ? 'ob-buy-search' : 'ob-buy';
-  if (r === 'profile') { if (B[S.profile]?.kind === 'service') return sh === 'more' ? 'service-more' : 'service'; if (sh === 'enquiry') return S.enq.pick ? 'enquiry-pick' : S.enq.product != null && +S.enq.qty >= 500 ? 'enquiry-ready' : 'enquiry'; if (sh === 'product') return 'product-sheet'; if (S.conn.has(S.profile)) return 'connected'; return S.profile === 'ambica' ? 'profile-private' : S.profile === 'navrang' ? 'profile-nocat' : S.pvTabFor === 'sundar' && S.pvTab === 'about' ? 'profile-about' : 'profile'; }
+  if (r === 'profile') { if (B[S.profile]?.kind === 'service') return sh === 'more' ? 'service-more' : 'service'; if (sh === 'enquiry') { const ep = S.enq.product != null ? catOf(B[S.profile] || B.sundar)[S.enq.product] : null; return S.enq.pick ? 'enquiry-pick' : ep && +S.enq.qty >= ep.moq ? 'enquiry-ready' : 'enquiry'; } if (sh === 'product') return 'product-sheet'; if (S.conn.has(S.profile)) return 'connected'; return S.profile === 'ambica' ? 'profile-private' : S.profile === 'navrang' ? 'profile-nocat' : S.pvTabFor === 'sundar' && S.pvTab === 'about' ? 'profile-about' : 'profile'; }
   if (r === 'chat') { if (sh === 'contact') return 'contact'; if (sh === 'chatMore') return 'chat-more'; if (sh === 'quote') { const p = S.quote.product; const q = +S.quote.qty; return S.quote.pick ? 'quote-pick' : p != null && q && q < MINE[p].moq ? 'quote-error' : p != null && q >= MINE[p].moq && +S.quote.rate ? 'quote-ready' : 'quote'; } return (S.msgs.aarav || []).some((m) => m.q) ? 'quote-sent' : 'chat'; }
   if (r === 'mybiz') return sh === 'mbMore' ? 'mybiz-more' : S.mbView === 'grid' ? 'mybiz-grid' : 'mybiz';
   return r;

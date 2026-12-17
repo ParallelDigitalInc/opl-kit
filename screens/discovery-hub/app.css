@@ -608,7 +608,8 @@ button.dh-field { cursor: text; }
 .dh-sum__total b.is-fig { font: var(--textTheme-headlineSmall); color: var(--colorScheme-onSurface); }
 .dh-mlist { display: flex; flex-direction: column; }
 /* menu sheets (7, 9): pad 0 12 32, header 56 image, items 48 tall */
-.dh-sheet--more, .dh-sheet--product { padding: 0 var(--spacing-s12) var(--spacing-s32); gap: 0; }
+.dh-sheet--more { padding: 0 var(--spacing-s12) var(--spacing-s32); gap: 0; }
+.dh-sheet--product { padding: 0 var(--spacing-s20) var(--spacing-s24); gap: 0; } /* product details: a task sheet, the 20px sides of Send enquiry */
 .dh-mhead { display: flex; align-items: center; gap: var(--spacing-s12); padding: var(--spacing-s4) var(--spacing-s12) var(--spacing-s12); }
 .dh-mhead img, .dh-mhead__ph { flex: none; width: 56px; height: 56px; border-radius: var(--radius-md); object-fit: cover; }
 .dh-mhead__ph { display: grid; place-items: center; background: var(--colorScheme-primaryContainer); font: var(--textTheme-bodyMedium); color: var(--colorScheme-onPrimaryContainer); }
@@ -916,3 +917,19 @@ button.dh-prod { width: 100%; text-align: left; }
 .dh-prod__foot { display: flex; align-items: center; justify-content: space-between; padding: 0 var(--spacing-s4); }
 .dh-prod .dh-prod__more { position: static; width: 32px; height: 32px; margin-right: calc(var(--spacing-s4) * -1); }
 .dh-grid { gap: var(--spacing-s12); }
+/* Product details sheet (17 Dec): gallery, name and seller, the catalogue's facts, the description, Send enquiry */
+.dh-prod__img { position: relative; }
+.dh-prod__n { position: absolute; right: var(--spacing-s6); bottom: var(--spacing-s6); display: inline-flex; align-items: center; gap: var(--spacing-s4); height: 22px; padding: 0 var(--spacing-s6); border-radius: var(--radius-full); background: color-mix(in srgb, var(--colorScheme-surface) 90%, transparent); font: var(--textTheme-labelSmall); font-weight: 500; color: var(--colorScheme-onSurface); }
+.dh-pd { display: flex; flex-direction: column; gap: var(--spacing-s16); }
+.dh-pd__gal { position: relative; border-radius: var(--radius-lg); overflow: hidden; background: var(--colorScheme-surfaceContainerLow); }
+.dh-pd__track { display: flex; overflow-x: auto; scroll-snap-type: x mandatory; scrollbar-width: none; }
+.dh-pd__track::-webkit-scrollbar { display: none; }
+.dh-pd__track img { flex: none; width: 100%; aspect-ratio: 4 / 3; object-fit: cover; scroll-snap-align: start; display: block; }
+.dh-pd__count { position: absolute; right: var(--spacing-s8); bottom: var(--spacing-s8); height: 24px; padding: 0 var(--spacing-s8); display: inline-flex; align-items: center; border-radius: var(--radius-full); background: color-mix(in srgb, var(--colorScheme-inverseSurface) 72%, transparent); font: var(--textTheme-labelSmall); font-weight: 500; color: var(--colorScheme-onInverseSurface); }
+.dh-pd__dots { display: flex; justify-content: center; gap: var(--spacing-s6); margin-top: calc(var(--spacing-s8) * -1); }
+.dh-pd__dots i { width: 6px; height: 6px; border-radius: var(--radius-full); background: var(--colorScheme-outlineVariant); transition: width var(--motion-fast) var(--motion-ease), background-color var(--motion-fast) var(--motion-ease); }
+.dh-pd__dots i.is-on { width: 16px; background: var(--colorScheme-onSurface); }
+.dh-pd__card { padding: var(--spacing-s16) var(--spacing-s20); }
+.dh-pd__about { font: var(--textTheme-bodyMedium); font-weight: 400; color: var(--colorScheme-onSurface); }
+.dh-pd__acts { display: flex; align-items: center; gap: var(--spacing-s12); }
+.dh-pd__note { margin-top: calc(var(--spacing-s8) * -1); text-align: center; font: var(--textTheme-bodySmall); font-weight: 400; color: var(--colorScheme-onSurfaceVariant); }
