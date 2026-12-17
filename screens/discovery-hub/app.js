@@ -590,7 +590,8 @@ SCREENS.privacy = () => `<section class="screen">
   </section>`;
 
 /* ---------------- Onboarding (413:3954) ---------------- */
-const obSegs = () => { const n = OB_STEP[S.route] || 1; return `<span class="dh-obsegs" role="progressbar" aria-label="Go live progress" aria-valuemin="1" aria-valuemax="4" aria-valuenow="${n}" aria-valuetext="Step ${n} of 4">${[1, 2, 3, 4].map((k) => `<i class="${k < n ? 'is-done' : k === n ? 'is-now' : ''}"></i>`).join('')}</span>`; };
+// Step label with a continuous bar (18 Dec: four segments read as a carousel pager and said nothing in words), as Shopify's "Step 2 of 4"
+const obSegs = () => { const n = OB_STEP[S.route] || 1; return `<span class="dh-obstep"><span class="dh-obstep__t">Step ${n} of 4</span><span class="dh-obstep__bar" role="progressbar" aria-label="Go live progress" aria-valuemin="1" aria-valuemax="4" aria-valuenow="${n}" aria-valuetext="Step ${n} of 4"><i style="--p:${n / 4}"></i></span></span>`; };
 const obBar = () => `<header class="dh-obbar">${ibtn('arrow-left', 'Back', 'ob-back', { size: 36, icon: 24 })}${obSegs()}${ui.button({ label: 'Preview', variant: 'ghost', size: 'sm', iconLeft: 'eye', className: 'dh-obbar__prev', attrs: { 'data-act': 'ob-preview' } })}</header>`;
 const obHead = (title, sub) => `<div class="dh-obhead"><h1>${title}</h1><p>${sub}</p></div>`;
 const radios = (key, opts) => `<div class="dh-radios" role="radiogroup">${opts.map((o, i) => ui.check({ type: 'radio', label: o, name: `vis-${key}`, checked: S.ob.vis[key] === i, attrs: { 'data-act': 'ob-vis', 'data-k': key, 'data-i': i } })).join('')}</div>`;

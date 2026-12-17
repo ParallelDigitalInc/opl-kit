@@ -1068,10 +1068,6 @@ button.dh-prod { width: 100%; text-align: left; }
 .dh-ob .dh-addmanual .icon { color: var(--colorScheme-secondary); }
 /* Go live, referencing round (17 Dec): progress as four segments in the top bar; a readable subtitle; places show
    the address and its tag, as desktop; visibility options carry neutral icon tiles */
-.dh-obsegs { position: absolute; left: 50%; top: 50%; transform: translate(-50%, -50%); display: flex; gap: var(--spacing-s4); }
-.dh-obsegs i { width: 24px; height: 4px; border-radius: var(--radius-full); background: var(--colorScheme-surfaceContainerHigh); transition: background-color var(--motion-base) var(--motion-ease); }
-.dh-obsegs i.is-done { background: color-mix(in srgb, var(--appColors-info) 45%, var(--colorScheme-surface)); }
-.dh-obsegs i.is-now { background: var(--appColors-info); }
 .dh-obhead p { font: var(--textTheme-bodyMedium); font-weight: 400; color: var(--colorScheme-onSurfaceVariant); }
 .dh-place--addr { align-items: flex-start; }
 .dh-place--addr .dh-place__t { gap: var(--spacing-s6); align-items: flex-start; padding-top: var(--spacing-s6); }
@@ -1119,3 +1115,7 @@ button.dh-prod { width: 100%; text-align: left; }
    The intro sheet and the "You're live" moment keep the full sky. */
 .dh-ob .dh-obsky { height: 172px; background: linear-gradient(180deg, color-mix(in srgb, var(--appColors-info) 14%, var(--colorScheme-surface)) 0%, var(--colorScheme-surface) 100%); opacity: var(--fade, 1); }
 .dh-ob .dh-obsky__cloud { animation: none; opacity: .22; }
+.dh-obstep { position: absolute; left: 50%; top: 50%; transform: translate(-50%, -50%); display: flex; align-items: center; gap: var(--spacing-s8); }
+.dh-obstep__t { font: var(--textTheme-labelLarge); font-weight: 500; color: var(--colorScheme-onSurface); white-space: nowrap; }
+.dh-obstep__bar { width: 56px; height: 4px; border-radius: var(--radius-full); background: var(--colorScheme-surfaceContainerHigh); overflow: hidden; }
+.dh-obstep__bar i { display: block; height: 100%; width: calc(var(--p) * 100%); border-radius: inherit; background: var(--appColors-info); transition: width var(--motion-slow) var(--motion-ease); }
