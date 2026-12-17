@@ -468,9 +468,15 @@ const lag = (el) => Number(el.style.getPropertyValue('--lag') || 0) * 1300;
       if (!src || !cv.width) return;
       const W = cv.width, H = cv.height;
       ctx.globalAlpha = 1; ctx.fillStyle = GROUND; ctx.fillRect(0, 0, W, H);
-      ctx.globalAlpha = 0.24;
-      ctx.filter = 'saturate(0.55)';
+      ctx.globalAlpha = 0.6;
+      ctx.filter = 'saturate(0.85)';
       ctx.drawImage(src, 0, 0, W, H);
+      ctx.globalAlpha = 1; ctx.filter = 'none';
+      // only the hills: below them the frame turns to clean white (the port and warehouses read as noise when faded)
+      const g = ctx.createLinearGradient(0, H * 0.74, 0, H * 0.84);
+      g.addColorStop(0, 'rgba(255,255,255,0)'); /* lint-ignore */
+      g.addColorStop(1, 'rgba(255,255,255,1)'); /* lint-ignore */
+      ctx.fillStyle = g; ctx.fillRect(0, H * 0.74, W, H * 0.26);
     };
     let on = true, loop = 0;
     const frame = () => {
