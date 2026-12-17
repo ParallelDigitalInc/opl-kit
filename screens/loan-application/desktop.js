@@ -783,11 +783,11 @@ D['sub-list'] = () => {
   if (S.ui === 'error') body = subErr();
   else if (!m.all.length && !loading()) body = `${f.mine ? '' : critCard(f, ch)}<div class="state dsk-state"><img class="dsk-state__art" src="img/sub/listing-unit.png" alt=""><h2 aria-live="polite">No subsidies match these answers</h2><p>Try another activity or enterprise size.</p>${ui.button({ label: 'Change answers', variant: 'secondary', attrs: { 'data-act': 'crit-all' } })}</div>`;
   else body = `${f.mine ? '' : critCard(f, ch)}<div class="dsk-sbar" role="toolbar" aria-label="Filter subsidies"><div class="dsk-sbar__l">${left}</div><div class="dsk-sbar__r">${right}</div></div>
-    <div class="dsk-slist">${keys.length || loading() ? `<section class="dsk-sec"><h2 class="dsk-sec__title">${f.mine && answered ? 'Matches refined' : 'Key schemes'}</h2>${loading() ? `<div class="dsk-grid3">${ctx.subCardSk().repeat(3)}</div>` : subGrid(keys, moved)}</section>` : ''}
-    ${others.length ? `<section class="dsk-sec"><h2 class="dsk-sec__title">Other schemes</h2>${subGrid(others, moved)}</section>` : ''}
+    <div class="dsk-slist">${f.mine && answered && !loading() ? (n ? `<section class="dsk-sec">${subGrid([...keys, ...others], moved)}</section>` : '') : `${keys.length || loading() ? `<section class="dsk-sec"><h2 class="dsk-sec__title">Key schemes</h2>${loading() ? `<div class="dsk-grid3">${ctx.subCardSk().repeat(3)}</div>` : subGrid(keys, moved)}</section>` : ''}
+    ${others.length ? `<section class="dsk-sec"><h2 class="dsk-sec__title">Other schemes</h2>${subGrid(others, moved)}</section>` : ''}`}
     ${!n && !loading() ? `<p class="dsk-snone">${ctx.noneLine()}</p>` : ''}
     ${f.mine && !answered ? subRefineCard(true) : ''}</div>`;
-  return page('sub-list', `<div class="dsk-detail">${subCrumbs(f.mine ? 'Explore subsidies' : 'Explore for a new unit')}<h2 class="dsk-dtitle">${f.mine ? 'Explore subsidies' : 'Explore subsidies for a new unit'}</h2>${body}</div>`, { title: '' });
+  return page('sub-list', `<div class="dsk-detail">${subCrumbs(f.mine ? ctx.listTitle(f) : 'Explore for a new unit')}<h2 class="dsk-dtitle">${f.mine ? ctx.listTitle(f) : 'Explore subsidies for a new unit'}</h2>${body}</div>`, { title: '' });
 };
 
 /* Scheme detail, laid out as the old desktop frame 2289:331605 (Shreya, 13 Dec: "older screens for subsidies"): the scheme's
@@ -866,13 +866,13 @@ D['sub-estimate'] = () => {
 
 /* Refine your matches, desktop (Shreya, 13 Dec: "It's bad… After clicking 'try now', I don't need one more click. Start
    away"). No intro step: Try now / Edit answers land on question 1. One head row (title, "Question N of 6", close), a thin
-   progress bar, the question, then Yes / No / Not sure as mobile's choice buttons (17 Dec; the radio rows read odd here); picking one
+   progress bar, the question, then Yes / No as mobile's choice buttons (17 Dec; the radio rows read odd here); picking one
    moves on (mobile's ref-ans). Back on the left of the footer, Skip or Show my matches on the right. */
 function refineSheet() {
   const { S, REF_Q, ui } = ctx; if (S.refStep < 0) S.refStep = 0; const q = S.refStep; const a = S.refDraft || (S.refDraft = []);
   const last = q === REF_Q.length - 1;
   // Answers as mobile's choice buttons (Shreya, 17 Dec: "like buttons for Yes, No… similar to mobile. The radio button's weird").
-  const opts = ['Yes', 'No', 'Not sure'].map((o) => `<button type="button" class="rch ${a[q] === o ? 'is-on' : ''}" role="radio" aria-checked="${a[q] === o}" data-act="ref-ans" data-id="${o}">${a[q] === o ? ctx.icon('check-circle', 20) : ''}<span>${o}</span></button>`).join('');
+  const opts = ['Yes', 'No'].map((o) => `<button type="button" class="rch ${a[q] === o ? 'is-on' : ''}" role="radio" aria-checked="${a[q] === o}" data-act="ref-ans" data-id="${o}">${a[q] === o ? ctx.icon('check-circle', 20) : ''}<span>${o}</span></button>`).join('');
   const back = q > 0 ? `<div class="dsk-modal__alt">${ui.button({ label: 'Back', variant: 'ghost', size: 'md', iconLeft: 'alt-arrow-left', attrs: { 'data-act': 'ref-go', 'data-id': String(q - 1) } })}</div>` : '';
   const next = last ? ui.button({ label: 'Show my matches', variant: 'primary', size: 'md', attrs: { 'data-act': 'ref-apply' } })
     : ui.button({ label: 'Skip', variant: 'ghost', size: 'md', attrs: { 'data-act': 'ref-go', 'data-id': String(q + 1) } });

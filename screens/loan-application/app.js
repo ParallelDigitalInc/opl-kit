@@ -910,6 +910,8 @@ SCREENS.subsidies = () => {
 // A benefit tag from home lands here filtered; the tag shows in the bar and comes off with its ✕ (Gajendra, 15 Dec)
 const benChip = () => (S.listBen ? `<button type="button" class="chip is-selected lbar__ben" data-act="list-ben-clear" aria-label="${S.listBen}. Remove this filter"><span>${S.listBen}</span>${icon('close', 16)}</button>` : '');
 const noneLine = () => `No ${[S.listFilter && S.listFilter.toLowerCase(), S.listBen && S.listBen.toLowerCase()].filter(Boolean).join(' ')} schemes for this unit yet.`;
+// The list's title (Gajendra, 17 Dec): your unit's matches are not "Explore"; that word is for a new unit or state
+const listTitle = (f) => (!f.mine ? 'Explore subsidies' : S.listBen ? (S.listBen === 'Other benefits' ? 'Other benefits' : `${S.listBen} subsidies`) : 'All subsidies');
 const LIST_DEFAULT = () => ({ state: S.subState || 'Gujarat', sector: S.subTrade ? 'Trading' : 'Manufacturing', activity: 'Textiles', size: 'Medium', mine: true });
 const UNIT_CITY = { Gujarat: 'Surat', Maharashtra: 'Pune', Rajasthan: 'Jaipur' }; // from the GST registration address
 const isMyUnit = (f) => { const d = LIST_DEFAULT(); return ['state', 'sector', 'activity', 'size'].every((k) => f[k] === d[k]); };
@@ -944,16 +946,16 @@ SCREENS['sub-list'] = () => {
   else main = `
       ${f.mine ? '' : critRow(f, ch)}
       <div class="section ltop">${bar}${stat}</div>
-      ${keys.length || loading ? `<div class="section lsec"><h2 class="lsec__title">${f.mine && answered ? 'Matches refined' : 'Key schemes'}</h2>
+      ${f.mine && answered && !loading ? (n ? `<div class="section lsec"><div class="lkeys ${moved ? 'is-filtered' : ''}">${[...keys, ...others].map((x, i) => subCard(x, i)).join('')}</div></div>` : '') : `${keys.length || loading ? `<div class="section lsec"><h2 class="lsec__title">Key schemes</h2>
         <div class="lkeys ${moved ? 'is-filtered' : ''}">${loading ? subCardSk() : keys.map((x, i) => subCard(x, i)).join('')}</div></div>` : ''}
       ${others.length ? `<div class="section lsec"><h2 class="lsec__title">Other schemes</h2>
-        <div class="lkeys ${moved ? 'is-filtered' : ''}">${others.map((x, i) => subCard(x, i)).join('')}</div></div>` : ''}
+        <div class="lkeys ${moved ? 'is-filtered' : ''}">${others.map((x, i) => subCard(x, i)).join('')}</div></div>` : ''}`}
       ${!n && !loading ? `<div class="section lsec"><p class="lrows__empty">${noneLine()}</p></div>` : ''}
       ${f.mine && !answered ? `<div class="section lsec">${refineCard()}</div>` : ''}`;
   return `
   <section class="screen sub lst ${S.back ? 'is-back' : ''}">
     ${sky('soft')}${status()}
-    <header class="hdr on-sky">${backBtn()}<div class="grow" style="min-width:0"><h1 class="hdr__title">Explore subsidies</h1></div>${help()}</header>
+    <header class="hdr on-sky">${backBtn()}<div class="grow" style="min-width:0"><h1 class="hdr__title">${listTitle(f)}</h1></div>${help()}</header>
     <div class="body on-sky">${offline()}${main}<div class="spacer-nav"></div></div>
     ${mitra('is-low')}
   </section>`;
@@ -1336,10 +1338,10 @@ SHEETS.subBasis = () => { const f = S.listFor || LIST_DEFAULT(); const mine = is
   <p class="sheet__foot">Editing here changes your matches only. Your business profile stays as it is.</p>`; };
 
 /* Refine your matches, from the old OPL mobile prototype (opl-finance-hub-prototype, subsidy-list): one question a
-   screen, starting straight on question 1 (13 Dec, Shreya: "After clicking 'try now', I don't need one more click"). Question N of 6 with a segmented progress bar, back, Yes / No / Not sure as full-width choices that
+   screen, starting straight on question 1 (13 Dec, Shreya: "After clicking 'try now', I don't need one more click"). Question N of 6 with a segmented progress bar, back, Yes / No as full-width choices (Not sure dropped, 17 Dec) that
    move on by themselves, Skip on every question but the last, Show my matches at the end. Answers narrow the list;
    they never touch the business profile. */
-const REF_DEMO = ['Yes', 'Yes', 'No', 'No', 'Yes', 'Not sure']; // the presenter's refined steps
+const REF_DEMO = ['Yes', 'Yes', 'No', 'No', 'Yes', 'Yes']; // the presenter's refined steps
 const REF_Q = ['There are subsidies for businesses that have taken, or plan to take, a term loan. Have you?', 'Have you invested in new plant, machinery or equipment in the last 24 months?', 'Do you export, or plan to export, any part of your output?', 'Have you filed, or do you plan to file, a patent, design or trademark?', 'Are you planning to add employees over the next 12 months?', 'Is your unit in a notified industrial area, park or cluster?'];
 SHEETS.subRefine = () => { const q = S.refStep; const a = S.refDraft;
   const last = q === REF_Q.length - 1;
@@ -1347,7 +1349,7 @@ SHEETS.subRefine = () => { const q = S.refStep; const a = S.refDraft;
     <div class="rq__top">${ui.iconButton({ name: 'alt-arrow-left', label: 'Previous question', disabled: q === 0, className: 'rq__back', attrs: { 'data-act': 'ref-go', 'data-id': String(q - 1) } })}<span class="rq__n" aria-live="polite">Question ${q + 1} of ${REF_Q.length}</span>${ui.iconButton({ name: 'close', label: 'Close', attrs: { 'data-act': 'close-sheet' } })}</div>
     <div class="rq__pg" aria-hidden="true">${REF_Q.map((_, i) => `<i class="${i <= q ? 'is-on' : ''}"></i>`).join('')}</div>
     <h2 class="rq__q" id="rq-q">${REF_Q[q]}</h2>
-    <div class="rq__opts" role="radiogroup" aria-labelledby="rq-q">${['Yes', 'No', 'Not sure'].map((o) => `<button type="button" class="rch ${a[q] === o ? 'is-on' : ''}" role="radio" aria-checked="${a[q] === o}" data-act="ref-ans" data-id="${o}">${a[q] === o ? icon('check-circle', 20) : ''}<span>${o}</span></button>`).join('')}</div>
+    <div class="rq__opts" role="radiogroup" aria-labelledby="rq-q">${['Yes', 'No'].map((o) => `<button type="button" class="rch ${a[q] === o ? 'is-on' : ''}" role="radio" aria-checked="${a[q] === o}" data-act="ref-ans" data-id="${o}">${a[q] === o ? icon('check-circle', 20) : ''}<span>${o}</span></button>`).join('')}</div>
     ${last ? btn('Show my matches', 'ref-apply') : ui.button({ label: 'Skip', variant: 'link', className: 'btn--link-dark rq__skip', attrs: { 'data-act': 'ref-go', 'data-id': String(q + 1) } })}
   </div>`; };
 
@@ -2725,7 +2727,7 @@ if (VIEW === 'desktop') desk = (await import(`./desktop.js${/[?&]h=full/.test(lo
   { app, S, L, PICKS, ALL, OFFER, CITI, STAGES, SCREENS, SHEETS, PRESETS, inr, lakh, ui, icon,
   go, render, toast, offerCard, compareTray, logo, tag, sk, offline, STATES, CENTRAL, DOCS, kfsRows, kfsPart2, schedule, DONE_SUB, want, waSwitch,
   // Subsidies, for the desktop screens (13 Dec)
-  SUB, refAnswers, refFacts, refNoneMsg, amtFig, hasType, benChip, noneLine, subCard, subCardSk, crore, subTotal, matchFor, LIST_DEFAULT, unitPlace, critRow, BEN, DETAIL, COMMON_DOCS, schemeById, schemeLogo, benTile, CRIT, REF_Q, estimate, estDefault, estPlay, LONG_LIST, estCfg, askReveal, subAfter,
+  SUB, listTitle, refAnswers, refFacts, refNoneMsg, amtFig, hasType, benChip, noneLine, subCard, subCardSk, crore, subTotal, matchFor, LIST_DEFAULT, unitPlace, critRow, BEN, DETAIL, COMMON_DOCS, schemeById, schemeLogo, benTile, CRIT, REF_Q, estimate, estDefault, estPlay, LONG_LIST, estCfg, askReveal, subAfter,
   // CMR (14 Dec): one gauge for both views, the sheet's data
   cmrGauge, mountCmrGauge, CMR, CMR_FACTORS,
   mlCard, mlParts, mlSplit, BUREAU, HIST_M, histDots, TRACK, mlEntry, stmtLine, mlRing, // My loans: the loan card and the two-part split, shared with desktop (16 Dec)
