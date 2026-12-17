@@ -34,6 +34,8 @@ html[data-hubswitch] .screen.is-entering, html[data-hubswitch] .screen.is-enteri
 .shell-menu { position: absolute; z-index: 5; top: calc(100% - var(--spacing-s8)); left: var(--spacing-s10); right: var(--spacing-s10); display: flex; flex-direction: column; gap: var(--spacing-s2); padding: var(--spacing-s8); border-radius: var(--radius-lg); background: var(--colorScheme-surface); box-shadow: var(--stroke-card), var(--elevation-level3); animation: shell-menu-in var(--motion-fast) var(--motion-ease); }
 .shell-menu[hidden] { display: none; }
 .shell-menu__label { padding: var(--spacing-s4) var(--spacing-s10) var(--spacing-s6); font: var(--textTheme-labelSmall); font-weight: 500; color: var(--colorScheme-onSurfaceVariant); }
+.shell-menu__row + .shell-menu__label { margin-top: var(--spacing-s6); }
+button.shell-menu__row { width: 100%; text-align: left; }
 .shell-menu__row { display: flex; align-items: center; gap: var(--spacing-s10); min-height: 36px; padding: var(--spacing-s6) var(--spacing-s10); border-radius: var(--radius-md); font: var(--textTheme-bodyMedium); font-weight: 400; color: var(--colorScheme-onSurface); text-decoration: none; transition: background-color var(--motion-fast) var(--motion-ease); }
 .shell-menu__row > span { flex: 1 1 auto; }
 .shell-menu__row > .icon { flex: none; color: var(--colorScheme-onSurfaceVariant); }
