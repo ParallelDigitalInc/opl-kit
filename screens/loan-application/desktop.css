@@ -1131,7 +1131,7 @@ html:not([data-view="desktop"]) [data-deskonly] { display: none; }
 .ml-entry--wide .ml-entry__key b { margin-left: var(--spacing-s16); }
 .ml-entry--wide .ml-entry__cta { grid-area: cta; align-self: center; }
 
-/* Outstanding by loan, as the Overview card: ring | loans (16 Dec; the repeated total left 17 Dec) */
+/* Total outstanding by loan, as the Overview card: ring | loans (16 Dec; the repeated total left 17 Dec) */
 .dsk-bd__body { display: flex; align-items: center; gap: var(--spacing-s40); }
 .dsk-bd .ml-ring { width: 112px; height: 112px; }
 .dsk-bd .dsk-bd__list { flex: 1 1 auto; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: var(--spacing-s16) var(--spacing-s40); }
