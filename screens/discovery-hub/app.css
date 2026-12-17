@@ -1054,7 +1054,7 @@ button.dh-prod { width: 100%; text-align: left; }
 .dh-ob .dh-owner { background: var(--colorScheme-surfaceContainerLow); }
 .dh-owner .dh-fetched { margin-top: var(--spacing-s2); }
 .dh-visopt { align-items: center; }
-.dh-visopt > span { display: flex; flex-direction: column; gap: var(--spacing-s2); }
+.dh-visopt > span:not(.itile) { display: flex; flex-direction: column; gap: var(--spacing-s2); }
 .dh-visopt b { font: var(--textTheme-bodyLarge); font-weight: 500; color: var(--colorScheme-onSurface); }
 .dh-visopt small { font: var(--textTheme-bodySmall); font-weight: 400; color: var(--colorScheme-onSurfaceVariant); }
 .dh-visopt > .icon { color: var(--colorScheme-primary); }
@@ -1066,3 +1066,39 @@ button.dh-prod { width: 100%; text-align: left; }
 .dh-ob .dh-upload:not(.is-busy) { border: 1px dashed var(--colorScheme-outlineVariant); border-radius: var(--radius-card); background: var(--colorScheme-surface); padding: var(--spacing-s32) var(--spacing-s24); }
 .dh-ob .dh-addmanual { height: 48px; border: 0; border-radius: var(--radius-full); color: var(--colorScheme-secondary); font-weight: 500; }
 .dh-ob .dh-addmanual .icon { color: var(--colorScheme-secondary); }
+/* Go live, referencing round (17 Dec): progress as four segments in the top bar; a readable subtitle; places show
+   the address and its tag, as desktop; visibility options carry neutral icon tiles */
+.dh-obsegs { position: absolute; left: 50%; top: 50%; transform: translate(-50%, -50%); display: flex; gap: var(--spacing-s4); }
+.dh-obsegs i { width: 24px; height: 4px; border-radius: var(--radius-full); background: var(--colorScheme-surfaceContainerHigh); transition: background-color var(--motion-base) var(--motion-ease); }
+.dh-obsegs i.is-done { background: color-mix(in srgb, var(--appColors-info) 45%, var(--colorScheme-surface)); }
+.dh-obsegs i.is-now { background: var(--appColors-info); }
+.dh-obhead p { font: var(--textTheme-bodyMedium); font-weight: 400; color: var(--colorScheme-onSurfaceVariant); }
+.dh-place--addr { align-items: flex-start; }
+.dh-place--addr .dh-place__t { gap: var(--spacing-s6); align-items: flex-start; padding-top: var(--spacing-s6); }
+.dh-place__a { font: var(--textTheme-bodyMedium); font-weight: 400; color: var(--colorScheme-onSurface); }
+.dh-place--addr.is-off .dh-place__a { color: var(--colorScheme-onSurfaceVariant); }
+.dh-place--addr .switch { margin-top: var(--spacing-s4); }
+.dh-places { gap: var(--spacing-s16); }
+.dh-visopt { gap: var(--spacing-s12); }
+.dh-visopt > span:nth-child(2) { flex: 1 1 auto; }
+.dh-visopt > .itile { flex: none; display: grid; place-items: center; width: 40px; height: 40px; }
+/* Step 3's upload is AI Mitra's card (Shreya, 17 Dec): raised, with Mitra's glass ring and a faint blue wash from the
+   top, as Finance's Mitra card; not a dashed drop zone. Manual add is an outline button. */
+.dh-ob .dh-upload:not(.is-busy) { border: 0; background: radial-gradient(120% 70% at 50% 0%, var(--colorScheme-primaryContainer), transparent 75%), var(--colorScheme-surface); box-shadow: inset 0 0 0 1px var(--colorScheme-surface), 0 0 0 1px var(--colorScheme-primaryContainer), var(--elevation-level2); }
+.dh-ob .dh-upload .dh-orb { box-shadow: var(--shadow-aiMitra); }
+/* AI review (17 Dec): two cards; rows sit on white with hairlines inset from the photo; fixes are outline buttons */
+.dh-rvsec { gap: var(--spacing-s12); }
+.dh-rvlist { display: flex; flex-direction: column; }
+.dh-rvrow { display: flex; align-items: center; gap: var(--spacing-s12); padding: var(--spacing-s12) 0; cursor: pointer; }
+.dh-rvrow + .dh-rvrow { box-shadow: inset 0 1px 0 var(--appColors-outlineSubtle); }
+.dh-rvrow:first-child { padding-top: var(--spacing-s4); }
+.dh-rvrow > img { flex: none; width: 48px; height: 48px; border-radius: var(--radius-md); object-fit: cover; }
+.dh-rvrow .check { flex: none; }
+.dh-rvrow > .btn { flex: none; }
+.dh-rvrow .dh-prow__t { flex: 1 1 auto; min-width: 0; }
+.dh-rvrow .dh-prow__t .is-warn { color: var(--appColors-onWarningContainer); }
+.dh-rvrow .dh-prow__t .is-ok { display: inline-flex; align-items: center; gap: var(--spacing-s4); color: var(--appColors-onSuccessContainer); }
+.dh-rvrow .dh-prow__t .is-ok .icon { color: var(--appColors-success); }
+.dh-rvrow.is-fixed { animation: sub-in 360ms var(--motion-ease); }
+.dh-rvsec .dh-showmore { padding: var(--spacing-s4) 0 0; }
+#app .dh-ob .btn--link-dark, #app .dh-ob .btn--link-dark .icon { color: var(--colorScheme-secondary); }

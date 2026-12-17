@@ -590,23 +590,23 @@ SCREENS.privacy = () => `<section class="screen">
   </section>`;
 
 /* ---------------- Onboarding (413:3954) ---------------- */
-const obBar = () => `<header class="dh-obbar">${ibtn('arrow-left', 'Back', 'ob-back', { size: 36, icon: 24 })}${ui.button({ label: 'Preview', variant: 'ghost', size: 'sm', iconLeft: 'eye', className: 'dh-obbar__prev', attrs: { 'data-act': 'ob-preview' } })}</header>`;
+const obSegs = () => { const n = OB_STEP[S.route] || 1; return `<span class="dh-obsegs" role="progressbar" aria-label="Go live progress" aria-valuemin="1" aria-valuemax="4" aria-valuenow="${n}" aria-valuetext="Step ${n} of 4">${[1, 2, 3, 4].map((k) => `<i class="${k < n ? 'is-done' : k === n ? 'is-now' : ''}"></i>`).join('')}</span>`; };
+const obBar = () => `<header class="dh-obbar">${ibtn('arrow-left', 'Back', 'ob-back', { size: 36, icon: 24 })}${obSegs()}${ui.button({ label: 'Preview', variant: 'ghost', size: 'sm', iconLeft: 'eye', className: 'dh-obbar__prev', attrs: { 'data-act': 'ob-preview' } })}</header>`;
 const obHead = (title, sub) => `<div class="dh-obhead"><h1>${title}</h1><p>${sub}</p></div>`;
 const radios = (key, opts) => `<div class="dh-radios" role="radiogroup">${opts.map((o, i) => ui.check({ type: 'radio', label: o, name: `vis-${key}`, checked: S.ob.vis[key] === i, attrs: { 'data-act': 'ob-vis', 'data-k': key, 'data-i': i } })).join('')}</div>`;
 const VIS_NO = ['Everyone', 'Connections only', 'No one']; const VIS_REQ = ['Everyone', 'Connections only', 'On request'];
 // Who can see this (17 Dec, "tacky"): one row at the foot of each section card, as desktop's card footer; the
 // choice opens a short sheet with what each option means, instead of three radios under every section
+const VIS_ICON = { Everyone: 'global', 'Connections only': 'users-group-rounded', 'No one': 'eye-closed', 'On request': 'clock-circle' };
 const VIS_DESC = { Everyone: 'Any business on OPL', 'Connections only': 'Businesses you’ve connected with', 'No one': 'Hidden from your listing', 'On request': 'They ask, and you approve each one' };
 const VIS_WHAT = { contacts: 'your contacts', about: 'your business description', cert: 'your certificates', bmr: 'your BMR score', badge: 'your badge', places: 'your places of business', sell: 'where you sell', buy: 'what you buy', svc: 'the services you need' };
 const visKind = (opts) => (opts === VIS_REQ ? 'req' : 'no');
 const vis = (key, opts = VIS_NO) => `<button type="button" class="dh-visrow" data-act="ob-vispick" data-k="${key}" data-o="${visKind(opts)}" aria-label="Who can see ${VIS_WHAT[key]}: ${opts[S.ob.vis[key]]}"><span class="dh-visrow__l">${icon('eye', 16)}Who can see this</span><span class="dh-visrow__v">${opts[S.ob.vis[key]]}${icon('alt-arrow-right', 16)}</span></button>`;
 const visChip = (key, opts = VIS_REQ) => `<button type="button" class="dh-vischip" data-act="ob-vispick" data-k="${key}" data-o="${visKind(opts)}" aria-label="Who can see ${VIS_WHAT[key]}: ${opts[S.ob.vis[key]]}">${opts[S.ob.vis[key]]}${icon('alt-arrow-down', 14)}</button>`;
-// Go-live progress: a thin blue line on the top edge of the footer, one fifth per step; it grows from the last step's width.
+// Go-live progress: four segments in the top bar, as Lightyear and Shopify set-up flows (17 Dec)
 // Four steps, as desktop's rail (17 Dec): who sees what is set in each section; there is no separate privacy step
 const OB_STEP = { 'ob-details': 1, 'ob-locations': 2, 'ob-products': 3, 'ob-review': 3, 'ob-catalogue': 3, 'ob-buy': 4 };
-let lastObP = 0;
-const obProgress = () => { const n = OB_STEP[S.route] || 1; const p = n / 4; const from = lastObP; lastObP = p; return `<div class="dh-obprog" role="progressbar" aria-label="Go live progress" aria-valuemin="0" aria-valuemax="4" aria-valuenow="${n}" aria-valuetext="Step ${n} of 4"><i style="--p:${p};--p0:${from}"></i></div>`; };
-const obScreen = (inner, foot, o = {}) => `<section class="screen dh-ob">${sky('ob')}${status()}${obBar()}<div class="body"><div class="on-sky">${inner}</div><div class="dh-spacer-120"></div></div><div class="dh-actionbar dh-actionbar--ob ${o.two ? 'dh-actionbar--two' : ''}">${obProgress()}${foot}</div></section>`;
+const obScreen = (inner, foot, o = {}) => `<section class="screen dh-ob">${sky('ob')}${status()}${obBar()}<div class="body"><div class="on-sky">${inner}</div><div class="dh-spacer-120"></div></div><div class="dh-actionbar dh-actionbar--ob ${o.two ? 'dh-actionbar--two' : ''}">${foot}</div></section>`;
 const contBtn = (act = 'ob-next', o = {}) => btn('Continue', act, { block: true, iconRight: 'alt-arrow-right', ...o });
 const toggleRow = (ic, label, key, i, sub, badge, on) => `<div class="dh-place ${on ? '' : 'is-off'}"><span class="dh-place__i ${on ? 'is-on' : ''}">${icon(ic, 16)}</span><span class="dh-place__t"><span class="dh-place__name"><b>${label}</b>${badge ? tag(badge) : ''}</span>${sub ? `<span class="dh-addr-line ${S.ob.hideAddr ? 'is-hidden' : ''}">${sub}</span>` : ''}</span>${ui.toggle({ checked: on, attrs: { 'data-act': key, 'data-i': i, 'aria-label': label } })}</div>`;
 
@@ -638,8 +638,8 @@ const PLACES = [['Ring Road, Surat', 'Principal place', '12, Textile Market, Rin
 SCREENS['ob-locations'] = () => obScreen(`${obHead('Locations', 'Where you work and sell')}
     <div class="dh-obbody">
       <section class="dh-obsec dh-obsec--20">
-        <div class="dh-rowhead"><h2 class="dh-h16l grow">Places of business</h2>${ui.button({ label: S.ob.hideAddr ? 'Show addresses' : 'Hide addresses', variant: 'link', attrs: { 'data-act': 'ob-hideaddr' } })}</div>
-        <div class="dh-places">${PLACES.map(([t, b, a], i) => toggleRow('map-point', t, 'ob-place', i, a, b, S.ob.places[i])).join('')}</div>
+        <h2 class="dh-h16l">Places of business</h2>
+        <div class="dh-places">${PLACES.map(([, b, a], i) => { const on = S.ob.places[i]; return `<div class="dh-place dh-place--addr ${on ? '' : 'is-off'}"><span class="dh-place__i ${on ? 'is-on' : ''}">${icon('map-point', 16)}</span><span class="dh-place__t"><span class="dh-place__a">${a}</span>${b ? tag(b) : ''}</span>${ui.toggle({ checked: on, attrs: { 'data-act': 'ob-place', 'data-i': i, 'aria-label': `Show ${a} on your listing` } })}</div>`; }).join('')}</div>
         ${vis('places', VIS_REQ)}
       </section>
       <section class="dh-obsec dh-obsec--20">
@@ -658,23 +658,26 @@ SCREENS['ob-products'] = () => { const up = S.ob.upload; return obScreen(`${obHe
         ${up ? `<div class="dh-upload__t"><b>${UPLOAD_STEPS[Math.min(up - 1, 3)]}…</b><span>AI Mitra is reading your catalogue</span></div><div class="dh-upbar"><span style="--p:${Math.min(up, 4) / 4}"></span></div>`
     : `<div class="dh-upload__t"><b>Upload catalogue or photos</b><span>AI Mitra drafts each product for you</span></div>${btn('Upload files', 'ob-upload', { size: 'sm', variant: 'outline', iconLeft: 'upload' })}`}
       </div>
-      <button type="button" class="dh-addmanual" data-act="ob-add"${up ? ' disabled' : ''}>${icon('add-circle', 18)}Add product manually</button>
+      ${btn('Add product manually', 'ob-add', { variant: 'outline', iconLeft: 'add-circle', block: true, disabled: !!up })}
       <p class="dh-hint dh-hint--c">Add at least one product to continue</p>
     </div>`, `${btn('Skip for now', 'ob-skip', { variant: 'secondary' })}${contBtn('noop', { disabled: true })}`, { two: true }); };
 // 7 · Review what AI Mitra found
 const reviewChecked = () => 28 - S.ob.unchecked.size + S.ob.fixed.size;
-SCREENS['ob-review'] = () => obScreen(`${obHead('List your products / services', 'AI Mitra found 32 products. Check and add.')}
+SCREENS['ob-review'] = () => { const left = 4 - S.ob.fixed.size; const nReady = READY.length + 22; const picked = reviewChecked();
+  // Cleaned up (17 Dec): the subtitle already says what AI Mitra found, so no banner or filter chips; two cards, as
+  // the other steps: what needs a look (each with its one fix) and what's ready (ticked, Select all in the header)
+  return obScreen(`${obHead('List your products / services', `AI Mitra found 32 products. ${left ? `${left} need a look.` : 'All ready to add.'}`)}
     <div class="dh-obbody">
-      <div class="dh-found"><span class="dh-found__i">${icon('check-circle', 18)}</span><b>32 products found in your catalogue</b></div>
-      <div class="dh-rowhead">${chipBtn('All 32', { on: true, charcoal: true })}${chipBtn(`Needs a look ${4 - S.ob.fixed.size}`, {})}<span class="grow"></span>${ui.button({ label: 'Select all', variant: 'link', attrs: { 'data-act': 'ob-selall' } })}</div>
-      <div class="dh-list dh-plist">
-        <div class="dh-grp"><span>Needs a look</span><em>${4 - S.ob.fixed.size}</em></div>
-        ${NEEDS.map(([t, s, fix, im], i) => { const done = S.ob.fixed.has(i); return `${i ? '<hr class="dh-div">' : ''}<div class="dh-prow ${done ? 'is-fixed' : ''}" data-row="n${i}">${ui.check({ checked: done, attrs: { 'data-act': 'ob-fix', 'data-i': i, 'aria-label': t } })}<img src="${P(im)}" alt=""><span class="dh-prow__t"><b>${t}</b><span class="${done ? 'is-ok' : 'is-warn'}">${done ? 'Ready to add' : s}</span></span>${done ? '<span class="dh-badge dh-badge--ok">Fixed</span>' : `<button type="button" class="dh-badge dh-badge--warn" data-act="ob-fix" data-i="${i}">${fix}</button>`}</div>`; }).join('')}
-        <div class="dh-grp"><span>Ready to publish</span><em>28</em></div>
-        ${READY.slice(0, S.ob.more ? 6 : 4).map(([t, s, im], i) => { const on = !S.ob.unchecked.has(i); return `${i ? '<hr class="dh-div">' : ''}<div class="dh-prow ${on ? 'is-on' : ''}">${ui.check({ checked: on, attrs: { 'data-act': 'ob-check', 'data-i': i, 'aria-label': t } })}<img src="${P(im)}" alt=""><span class="dh-prow__t"><b>${t}</b><span>${s}</span></span></div>`; }).join('')}
-        <div class="dh-showmore">${ui.button({ label: S.ob.more ? 'Show less' : 'Show 24 more', variant: 'link', iconRight: S.ob.more ? 'alt-arrow-up' : 'alt-arrow-down', attrs: { 'data-act': 'ob-more' } })}</div>
-      </div>
-    </div>`, `${btn('Skip for now', 'ob-skip', { variant: 'secondary' })}${btn(`Add ${reviewChecked()} products`, 'ob-addall', { iconRight: 'alt-arrow-right', attrs: { 'data-addn': '' } })}`, { two: true });
+      ${left || S.ob.fixed.size ? `<section class="dh-obsec dh-rvsec">
+        <div class="dh-rowhead"><h2 class="dh-h16l grow">Needs a look</h2><span class="dh-opt">${left ? `${left} left` : 'All fixed'}</span></div>
+        <div class="dh-rvlist">${NEEDS.map(([t, s2, fix, im], i) => { const done = S.ob.fixed.has(i); return `<div class="dh-rvrow ${done ? 'is-fixed' : ''}" data-row="n${i}"><img src="${P(im)}" alt=""><span class="dh-prow__t"><b>${t}</b><span class="${done ? 'is-ok' : 'is-warn'}">${done ? `${icon('check-circle', 14)}Ready to add` : s2}</span></span>${done ? ui.button({ label: 'Undo', variant: 'link', className: 'btn--link-dark', attrs: { 'data-act': 'ob-fix', 'data-i': i } }) : btn(fix, 'ob-fix', { size: 'sm', variant: 'outline', attrs: { 'data-i': i } })}</div>`; }).join('')}</div>
+      </section>` : ''}
+      <section class="dh-obsec dh-rvsec">
+        <div class="dh-rowhead"><h2 class="dh-h16l grow">Ready to add</h2>${S.ob.unchecked.size ? ui.button({ label: 'Select all', variant: 'link', className: 'btn--link-dark', attrs: { 'data-act': 'ob-selall' } }) : `<span class="dh-opt">${nReady} products</span>`}</div>
+        <div class="dh-rvlist">${READY.slice(0, S.ob.more ? 6 : 4).map(([t, s2, im], i) => { const on = !S.ob.unchecked.has(i); return `<label class="dh-rvrow">${ui.check({ checked: on, attrs: { 'data-act': 'ob-check', 'data-i': i, 'aria-label': t } })}<img src="${P(im)}" alt=""><span class="dh-prow__t"><b>${t}</b><span>${s2}</span></span></label>`; }).join('')}</div>
+        <div class="dh-showmore">${ui.button({ label: S.ob.more ? 'Show less' : `Show ${nReady - 4} more`, variant: 'link', className: 'btn--link-dark', iconRight: S.ob.more ? 'alt-arrow-up' : 'alt-arrow-down', attrs: { 'data-act': 'ob-more' } })}</div>
+      </section>
+    </div>`, `${btn('Skip for now', 'ob-skip', { variant: 'secondary' })}${btn(`Add ${picked} products`, 'ob-addall', { iconRight: 'alt-arrow-right', attrs: { 'data-addn': '' } })}`, { two: true }); };
 // 8 · Catalogue added
 function catGroups() {
   const q = S.ob.catQ.trim().toLowerCase();
@@ -721,7 +724,7 @@ SCREENS['ob-buy'] = () => obScreen(`${obHead('What you buy', 'We’ll suggest su
     </div>`, `${btn('Skip for now', 'ob-golive', { variant: 'secondary' })}${btn('Go live', 'ob-golive', { iconRight: 'alt-arrow-right' })}`, { two: true });
 /* ---------------- Sheets ---------------- */
 SHEETS.obVis = () => { const k = S.ob.visKey; const opts = S.ob.visO === 'req' ? VIS_REQ : VIS_NO;
-  return `<div class="dh-grab"><i></i></div>${sheetHead(`Who can see ${VIS_WHAT[k]}?`)}<div class="dh-mlist dh-visopts" role="radiogroup">${opts.map((o, i) => `<button type="button" class="dh-mitem dh-visopt" role="radio" aria-checked="${S.ob.vis[k] === i}" data-act="ob-visset" data-i="${i}"><span><b>${o}</b><small>${VIS_DESC[o]}</small></span>${S.ob.vis[k] === i ? icon('check-circle', 20) : ''}</button>`).join('')}</div>`; };
+  return `<div class="dh-grab"><i></i></div>${sheetHead(`Who can see ${VIS_WHAT[k]}?`)}<div class="dh-mlist dh-visopts" role="radiogroup">${opts.map((o, i) => `<button type="button" class="dh-mitem dh-visopt" role="radio" aria-checked="${S.ob.vis[k] === i}" data-act="ob-visset" data-i="${i}"><span class="itile itile--neutral">${icon(VIS_ICON[o], 18)}</span><span><b>${o}</b><small>${VIS_DESC[o]}</small></span>${S.ob.vis[k] === i ? icon('check-circle', 20) : ''}</button>`).join('')}</div>`; };
 const grab = () => '<div class="dh-grab"><i></i></div>';
 const sheetHead = (title, sub = '') => `<div class="dh-shead"><div class="dh-shead__t"><h2>${title}</h2>${sub ? `<p>${sub}</p>` : ''}</div><button type="button" class="dh-shead__x" data-act="close" aria-label="Close">${icon('close', 18)}</button></div>`;
 // onboarding 1 · Go live intro (bottom sheet over home)
