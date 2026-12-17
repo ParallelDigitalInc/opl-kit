@@ -62,14 +62,21 @@
   </div>
 
   <div class="lp-wrap lp-hero__center">
-    <h1 class="lp-h1 hx-h1" data-words><span class="l">Grow your business.</span> <span class="l">Be a part of India’s Growth Story</span></h1>
-    <p class="hx-lead">MSME47 helps you check your business credit health with the <b>Bharat MSME Rank (BMR)</b> <br class="hx-br">and <b>unlock capital, government support and trusted networks.</b></p>
+    <h1 class="lp-h1 hx-h1" data-words><span class="l">Grow your business.</span> <span class="l">Be part of India’s growth story.</span></h1>
+    <!-- OPL's hero sentence (content doc, Tab 1). Its list of four becomes one slot that cycles once and settles on business
+         health, while the visual brings the matching card forward (ref: xAI word cycle). Screen readers get the whole sentence. -->
+    <p class="hx-lead" data-cycle-lead>
+      <span class="sr-only">MSME47 is India’s first Business Health Infrastructure, helping MSMEs assess their business health through Bharat MSME Rank (BMR), explore loan options from top banks of India, discover government subsidies, and access capital as well as trusted networks to start, grow, and scale with confidence.</span>
+      <span aria-hidden="true">MSME47 is India’s first Business Health Infrastructure, helping MSMEs
+        <span class="hx-cyc" data-cyc><b class="hx-cyc__w" data-cyc-w>assess their business health through the Bharat MSME Rank (BMR)</b></span>
+        to start, grow, and scale with confidence.</span>
+    </p>
   </div>
 
   <div class="hx" aria-hidden="true" inert>
     <div class="hx-stage">
       <!-- the app home, frameless: the 390px screen at 350px -->
-      <div class="hx-dash">
+      <div class="hx-dash" data-focus="health">
         <div class="hx-dash__in">
           <div class="hx-head">
             <p class="hx-head__t">Welcome!</p>
@@ -115,10 +122,11 @@
         </div>
       </div>
 
-      <article class="hx-loan" data-depth="-0.06">
+      <!-- No lender named outside the shareholders row (16 Dec): the card reads as a loan type, with a neutral mark -->
+      <article class="hx-loan" data-depth="-0.06" data-focus="loans">
         <div class="hx-loan__top">
-          <div class="hx-loan__row"><span class="hx-logo"><img src="img/hero/logo-bob.png" alt=""></span><span class="hx-tag">Collateral Free</span></div>
-          <div class="hx-loan__name"><p>Bank of Baroda</p><p>Term loan</p></div>
+          <div class="hx-loan__row"><span class="hx-logo hx-logo--mark"><i data-icon="buildings" data-size="24"></i></span><span class="hx-tag">Collateral Free</span></div>
+          <div class="hx-loan__name"><p>Term loan</p><p>From public &amp; private lenders</p></div>
         </div>
         <div class="hx-loan__figs">
           <div><p class="hx-k">Loan up to</p><p class="hx-v">₹50 Lakh</p></div>
@@ -126,7 +134,7 @@
         </div>
       </article>
 
-      <article class="hx-bal" data-depth="-0.09">
+      <article class="hx-bal" data-depth="-0.09" data-focus="capital">
         <span class="hx-bal__tint"></span>
         <div class="hx-bal__main">
           <span class="hx-bal__art"><img src="img/hero/wallet.png" alt=""></span>
@@ -147,7 +155,7 @@
         <span class="hx-todo__btn">Send to CA</span>
       </article>
 
-      <article class="hx-sub" data-depth="-0.11">
+      <article class="hx-sub" data-depth="-0.11" data-focus="subsidies">
         <div class="hx-sub__photo"><img src="img/hero/scheme-photo.jpg" alt=""><span class="hx-sub__tag">Central Government</span></div>
         <div class="hx-sub__body">
           <span class="hx-sub__logo"><img class="hx-sub__logo-bg" src="img/hero/logo-msme-bg.png" alt=""><img class="hx-sub__logo-m" src="img/hero/logo-msme.png" alt=""></span>
@@ -164,7 +172,7 @@
   <div class="hs-bank" aria-hidden="true"><img data-cloud="bank" data-seed="3" src="data:image/gif;base64,R0lGODlhAQABAAAAACH5BAEKAAEALAAAAAABAAEAAAICTAEAOw==" alt=""></div>
 </section>
 
-<!-- ============ 2 · Who it's for ============
+<!-- ============ 1b · Who it's for (the hero's trust strip) ============
      Each portrait carries one product moment tied to its trade (ref: Clear Street, data overlay on photos).
      Photos: Unsplash stand-ins until OPL's own customer shoot. Chips use product data from the prototypes. -->
 <section class="lp-who" aria-label="Who MSME47 is for">
@@ -187,7 +195,85 @@
   </div>
 </section>
 
-<!-- ============ 3 · Benefits (OPL Section 2) ============
+<!-- ============ 2 · 2047: the why (OPL Section 2, paragraph 1) ============
+     Title lifted from OPL's own sentence (doc tab: Titles, read in order). The year and OPL's About Us figures roll
+     through one raised pill as you scroll (ref: Mastercard number reel). "60 lakh+ reached" is off until OPL confirms it. -->
+<section class="p47" aria-labelledby="p47-h" data-reel>
+  <div class="p47__pin">
+    <div class="lp-wrap p47__frame">
+      <div class="p47__head">
+        <h2 class="lp-h2" id="p47-h">The strength of India’s MSMEs will be one of the clearest measures of a Viksit Bharat.</h2>
+        <p class="lp-lead">MSME47 aims to be a cornerstone of Bharat’s 100-year journey. It gives every enterprise, from a village workshop to a growing manufacturer, the same access to credit, capital, government support, and trusted networks.</p>
+      </div>
+      <div class="p47__row" aria-hidden="true">
+        <p class="p47__count"><b data-reel-n>01</b><span>/ 03</span></p>
+        <div class="p47__pill"><div class="p47__track" data-reel-track><span>2047</span><span>10 crore+</span><span>38.9 crore</span></div></div>
+        <div class="p47__labels" data-reel-labels><p class="is-on">The year India plans to become a developed nation</p><p>enterprises registered on the Udyam portal</p><p>livelihoods supported by MSMEs</p></div>
+      </div>
+      <button type="button" class="p47__next" data-reel-next aria-label="Show the next figure"><i data-icon="alt-arrow-down" data-size="20"></i></button>
+    </div>
+  </div>
+  <!-- read by assistive tech always; shown in place of the reel under reduced motion -->
+  <ul class="lp-wrap p47__static">
+    <li><b>2047</b><span>The year India plans to become a developed nation</span></li>
+    <li><b>10 crore+</b><span>enterprises registered on the Udyam portal</span></li>
+    <li><b>38.9 crore</b><span>livelihoods supported by MSMEs</span></li>
+  </ul>
+</section>
+
+<!-- ============ 3 · The Bharat MSME Rank: the one BMR section (Proposed motion, 16–17 Dec) ============
+     Storyboard v2: Figma playground 7, 988:5401. Title and subtitle are OPL's own two sentences (Section 2, paragraph 2),
+     promoted so the section opens on what makes BMR different. Opens with a reveal (ref: HiKeys — one object alone on a
+     white stage, its name set large), then: documents stack up → a 3D gauge sweeps to the rank → two swift turns into the
+     BMR badge → a shimmer. Script: bmr-sec.js. Stage labels (document names, status line, sample rank 2) are Proposed. -->
+<section class="bms" id="bmr" aria-labelledby="bms-h" data-bms>
+  <div class="bms__pin">
+    <div class="bms__grid lp-wrap">
+      <div class="bms__copy">
+        <h2 class="lp-h2 bms__title" id="bms-h">The Bharat MSME Rank (BMR) turns business health into a clear, trusted measure.</h2>
+        <p class="lp-lead bms__sub">This helps MSMEs that have never had a formal credit history become visible and bankable, so lenders and policymakers can back them with confidence.</p>
+        <div class="bms__progress" aria-hidden="true"><i data-on="1"></i><i></i><i></i></div>
+        <div class="bms__beats">
+          <div class="bms__beat" data-on="1">
+            <p class="bms__p">Just as individuals get regular health tests and check-ups, MSME47 enables MSMEs to assess their overall business health through a complete check-up.</p>
+          </div>
+          <div class="bms__beat" inert>
+            <h3 class="bms__q">What is BMR?</h3>
+            <p class="bms__p">Bharat MSME Rank scores your business on a scale of 1 to 10 using GST data, ITRs, financial data, etc, with 1 indicating excellent business health and 10 indicating poor business health.</p>
+          </div>
+          <div class="bms__beat" inert>
+            <h3 class="bms__q">Know your business health.</h3>
+            <a class="btn btn--primary lp-btn-xl bms__cta" href="#start"><span>Check your BMR – Ask AI Mitra</span></a>
+          </div>
+        </div>
+      </div>
+
+      <div class="bms__stage" role="img" aria-label="Bharat MSME Rank 2 out of 10: Excellent. Read from GST returns, ITR and bank statements.">
+        <canvas class="bms__canvas"></canvas>
+        <img class="bms__poster" src="img/bmr3d/poster.webp" width="840" height="840" alt="">
+        <p class="bms__num" aria-hidden="true">10</p>
+        <p class="bms__band" aria-hidden="true"><i></i><span>Needs work</span></p>
+        <span class="bms__end bms__end--1" aria-hidden="true">1</span>
+        <span class="bms__end bms__end--10" aria-hidden="true">10</span>
+        <div class="bms__docs" aria-hidden="true">
+          <div class="bms__stack">
+            <div class="bms__doc" data-state="up"><span class="bms__tile"><i data-icon="document-text" data-size="24"></i></span><span class="bms__txt"><b>GST returns</b><small class="is-up">Uploading</small><small class="is-ok">Read</small><small class="is-next">Next</small></span><span class="bms__ok"><i data-icon="check-circle-bold" data-size="24"></i></span><span class="bms__bar"></span></div>
+            <div class="bms__doc" data-state="queued"><span class="bms__tile"><i data-icon="bill-list" data-size="24"></i></span><span class="bms__txt"><b>ITR</b><small class="is-up">Uploading</small><small class="is-ok">Read</small><small class="is-next">Next</small></span><span class="bms__ok"><i data-icon="check-circle-bold" data-size="24"></i></span><span class="bms__bar"></span></div>
+            <div class="bms__doc" data-state="queued"><span class="bms__tile"><i data-icon="card" data-size="24"></i></span><span class="bms__txt"><b>Bank statements</b><small class="is-up">Uploading</small><small class="is-ok">Read</small><small class="is-next">Next</small></span><span class="bms__ok"><i data-icon="check-circle-bold" data-size="24"></i></span><span class="bms__bar"></span></div>
+          </div>
+          <p class="bms__status">Reading your business · 0 of 3</p>
+        </div>
+        <p class="bms__name" aria-hidden="true">Bharat MSME Rank</p>
+        <div class="bms__after" data-on="0" aria-hidden="true">
+          <span class="bms__pill"><i data-icon="medal-ribbon-star" data-size="18"></i>Excellent</span>
+          <small>Bharat MSME Rank · 1 is best</small>
+        </div>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- ============ 4 · Benefits (OPL Section 3, the benefits table) ============
      Each card plays a short cause → outcome loop while it is on screen (ref: Understory in-card loops).
      Loops are unsynced, restart on hover and rest on their last frame under reduced motion. -->
 <section class="lp-sec" id="features">
@@ -242,85 +328,13 @@
   <div class="pin" id="bv1-pin"><div class="pin__stage"><div class="bx" id="bv1"></div></div></div>
 </section>
 
-<!-- ============ 4 · Know your business health: the one BMR section (Proposed motion, 16 Dec) ============
-     Storyboard v2: Figma playground 7, 988:5401. Copy: OPL content doc, revised structure tab (section 3).
-     Pins for a few screens of scroll: documents stack up → a 3D gauge sweeps to the rank → two swift turns into the BMR
-     badge → a shimmer. Script: bmr-sec.js. Stage labels (document names, status line, sample rank 2) are Proposed. -->
-<section class="bms" id="bmr" aria-labelledby="bms-h" data-bms>
-  <div class="bms__pin">
-    <div class="bms__grid lp-wrap">
-      <div class="bms__copy">
-        <h2 class="lp-h2 bms__title" id="bms-h">Know your business health.</h2>
-        <div class="bms__progress" aria-hidden="true"><i data-on="1"></i><i></i><i></i></div>
-        <div class="bms__beats">
-          <div class="bms__beat" data-on="1">
-            <p class="bms__p">This infrastructure is now pioneering holistic business growth by providing a 360-degree view of business health, enabling enterprises to assess their strengths, identify improvement areas, and make informed decisions for sustainable growth.</p>
-          </div>
-          <div class="bms__beat" inert>
-            <h3 class="bms__q">What is BMR?</h3>
-            <p class="bms__p">Bharat MSME Rank scores your business on a scale of 1 to 10 using GST data, ITRs, financial data, etc, with 1 indicating excellent business health and 10 indicating poor business health.</p>
-          </div>
-          <div class="bms__beat" inert>
-            <p class="bms__p">The Bharat MSME Rank (BMR) turns business health into a clear, trusted measure. This helps MSMEs that have never had a formal credit history become visible and bankable, so lenders and policymakers can back them with confidence.</p>
-            <a class="btn btn--primary lp-btn-xl bms__cta" href="#start"><span>Check your BMR – Ask AI Mitra</span></a>
-          </div>
-        </div>
-      </div>
-
-      <div class="bms__stage" role="img" aria-label="Bharat MSME Rank 2 out of 10: Excellent. Read from GST returns, ITR and bank statements.">
-        <canvas class="bms__canvas"></canvas>
-        <img class="bms__poster" src="img/bmr3d/poster.webp" width="840" height="840" alt="">
-        <p class="bms__num" aria-hidden="true">10</p>
-        <p class="bms__band" aria-hidden="true"><i></i><span>Needs work</span></p>
-        <span class="bms__end bms__end--1" aria-hidden="true">1</span>
-        <span class="bms__end bms__end--10" aria-hidden="true">10</span>
-        <div class="bms__docs" aria-hidden="true">
-          <div class="bms__stack">
-            <div class="bms__doc" data-state="up"><span class="bms__tile"><i data-icon="document-text" data-size="24"></i></span><span class="bms__txt"><b>GST returns</b><small class="is-up">Uploading</small><small class="is-ok">Read</small><small class="is-next">Next</small></span><span class="bms__ok"><i data-icon="check-circle-bold" data-size="24"></i></span><span class="bms__bar"></span></div>
-            <div class="bms__doc" data-state="queued"><span class="bms__tile"><i data-icon="bill-list" data-size="24"></i></span><span class="bms__txt"><b>ITR</b><small class="is-up">Uploading</small><small class="is-ok">Read</small><small class="is-next">Next</small></span><span class="bms__ok"><i data-icon="check-circle-bold" data-size="24"></i></span><span class="bms__bar"></span></div>
-            <div class="bms__doc" data-state="queued"><span class="bms__tile"><i data-icon="card" data-size="24"></i></span><span class="bms__txt"><b>Bank statements</b><small class="is-up">Uploading</small><small class="is-ok">Read</small><small class="is-next">Next</small></span><span class="bms__ok"><i data-icon="check-circle-bold" data-size="24"></i></span><span class="bms__bar"></span></div>
-          </div>
-          <p class="bms__status">Reading your business · 0 of 3</p>
-        </div>
-        <div class="bms__after" data-on="0" aria-hidden="true">
-          <span class="bms__pill"><i data-icon="medal-ribbon-star" data-size="18"></i>Excellent</span>
-          <small>Bharat MSME Rank · 1 is best</small>
-        </div>
-      </div>
-    </div>
-  </div>
-</section>
-
-<!-- ============ 5 · 2047: number reel (ref: Mastercard) ============
-     The year and OPL's three figures roll through one raised pill as you scroll (scroll-linked, never ahead of the reader).
-     Figures from OPL's About content; still to be verified by OPL. No flags, emblems or maps. -->
-<section class="p47" aria-labelledby="p47-h" data-reel>
-  <div class="p47__pin">
-    <div class="lp-wrap p47__frame">
-      <h2 class="lp-h2" id="p47-h">Take your place in India’s growth story.</h2>
-      <div class="p47__row" aria-hidden="true">
-        <p class="p47__count"><b data-reel-n>01</b><span>/ 04</span></p>
-        <div class="p47__pill"><div class="p47__track" data-reel-track><span>2047</span><span>10 crore+</span><span>38.9 crore</span><span>60 lakh+</span></div></div>
-        <div class="p47__labels" data-reel-labels><p class="is-on">The year India hopes to become a developed nation</p><p>enterprises registered on the Udyam portal</p><p>livelihoods supported by MSMEs</p><p>MSMEs reached by OPL</p></div>
-      </div>
-      <button type="button" class="p47__next" data-reel-next aria-label="Show the next figure"><i data-icon="alt-arrow-down" data-size="20"></i></button>
-    </div>
-  </div>
-  <!-- read by assistive tech always; shown in place of the reel under reduced motion -->
-  <ul class="lp-wrap p47__static">
-    <li><b>10 crore+</b><span>enterprises registered on the Udyam portal</span></li>
-    <li><b>38.9 crore</b><span>livelihoods supported by MSMEs</span></li>
-    <li><b>60 lakh+</b><span>MSMEs reached by OPL</span></li>
-  </ul>
-</section>
-
-<!-- ============ 6 · Loans (OPL Section 4) ============
+<!-- ============ 5 · Loans (OPL Section 4) ============
      One real offer settles into a row of three with the platform's facts (ref: Trustly). Figures count up once, never down. -->
 <section class="lp-sec lp-loans" id="loans">
   <div class="lp-wrap">
     <div class="lp-head lp-head--row">
       <h2 class="lp-h2">Find the loan your business can get today</h2>
-      <p class="lp-lead">Find out your borrowing capacity, compare loan rates, and identify lenders most likely to approve your application with confidence.</p>
+      <p class="lp-lead">Discover your borrowing capacity, compare loan rates, and find lenders ready to finance your business.</p>
     </div>
     <div class="lrow" data-lrow>
       <div class="lrow__side">
@@ -336,12 +350,12 @@
     <div class="lrow__foot">
       <p class="lrow__pt"><i data-icon="buildings" data-size="20"></i>Loan offers from public &amp; private lenders on a single platform</p>
       <p class="lrow__pt"><i data-icon="radar" data-size="20"></i>Real-time status tracking</p>
-      <span class="lrow__logos" aria-hidden="true"><img src="../loan-application/img/sidbi.png" alt=""><img src="../loan-application/img/hdfc.svg" alt=""><img src="../loan-application/img/bob.png" alt=""><img src="../loan-application/img/sbi.png" alt=""><img src="../loan-application/img/axis.png" alt=""></span>
+      <!-- lender logos removed: no lender named outside the shareholders row (16 Dec) -->
     </div>
   </div>
 </section>
 
-<!-- ============ 7 · Subsidies (OPL Section 5) ============
+<!-- ============ 6 · Subsidies (OPL Section 5) ============
      A live 2×2 grid of the search working (ref: Aave tickers). Scheme names and amounts from Finance Hub's schemes data.
      The question card is Proposed UI. -->
 <section class="lp-sec lp-subs" id="schemes">
@@ -373,37 +387,15 @@
   </div>
 </section>
 
-<!-- ============ 8 · Dashboard (OPL Section 6) ============
-     The page's one long scroll moment (ref: Rogo): the panel stays pinned and the heading nearest the middle of the
-     screen picks its state. Below 1081px each heading is followed by its own panel. The sales chart is Proposed. -->
-<section class="lp-sec lp-dash" id="dashboard">
-  <div class="lp-wrap">
-    <div class="lp-head">
-      <h2 class="lp-h2">Your complete business dashboard</h2>
-      <p class="lp-lead">Track your finances, operations and market standing in one view – refreshed automatically as your GST and ITR filings update.</p>
-    </div>
-    <div class="dsh" data-dash>
-      <div class="dsh__step"><div class="dsh__text" data-step="0"><h3 class="lp-h3l">Instantly check your business health</h3></div>
-        <div class="dsh__state" data-state="0"><div class="pc pc--flow" data-card="dashBmr" aria-hidden="true" inert></div></div></div>
-      <div class="dsh__step"><div class="dsh__text" data-step="1"><h3 class="lp-h3l">Spot your strengths and risk areas early</h3></div>
-        <div class="dsh__state" data-state="1"><div class="pc pc--flow" data-card="dashGlance" aria-hidden="true" inert></div></div></div>
-      <div class="dsh__step"><div class="dsh__text" data-step="2"><h3 class="lp-h3l">Get alerts before compliance deadlines pass</h3></div>
-        <div class="dsh__state" data-state="2"><div class="pc pc--flow" data-card="dashTodos" aria-hidden="true" inert></div></div></div>
-      <div class="dsh__step"><div class="dsh__text" data-step="3"><h3 class="lp-h3l">Act on what matters, before it becomes a problem</h3></div>
-        <div class="dsh__state" data-state="3"><div class="pc pc--flow" data-card="dashSales" aria-hidden="true" inert></div></div></div>
-    </div>
-  </div>
-</section>
-
-<!-- ============ 9 · Buyers and suppliers (OPL Section 7) ============
+<!-- ============ 7 · Buyers and suppliers (OPL Section 7) · title lifted from OPL's body copy ============
      Matches as live cards with the reason visible. Businesses and figures from the Discovery Hub prototype;
      the AI reasons for Sundar Textiles and Shree Ambica are illustrative (Proposed). -->
 <section class="lp-sec lp-market" id="market">
   <div class="lp-wrap">
     <div class="lp-head lp-head--row">
-      <h2 class="lp-h2">Buyers &amp; suppliers matched</h2>
+      <h2 class="lp-h2">Get discovered by verified buyers and suppliers.</h2>
       <div class="lp-head__end">
-        <p class="lp-lead">Create your profile and get discovered by verified buyers and suppliers looking for business like yours.</p>
+        <p class="lp-lead">Create your business profile and get discovered by verified buyers and suppliers looking for businesses like yours.</p>
         <div class="lp-actions"><a class="btn btn--primary btn--lg lp-btn-xl" href="#start"><span>Create your profile</span><i data-icon="arrow-right" data-size="20"></i></a></div>
       </div>
     </div>
@@ -414,32 +406,44 @@
   </div>
 </section>
 
+<!-- ============ 8 · Dashboard (OPL Section 6) · title lifted from OPL's bullet 4, so the steps are the other three ============
+     The page's one long scroll moment (ref: Rogo): the panel stays pinned and the heading nearest the middle of the
+     screen picks its state. Below 1081px each heading is followed by its own panel. The sales chart is Proposed. -->
+<section class="lp-sec lp-dash" id="dashboard">
+  <div class="lp-wrap">
+    <div class="lp-head">
+      <h2 class="lp-h2">Act on what matters, before it becomes a problem.</h2>
+      <p class="lp-lead">Your complete business dashboard. Monitor your finances, operations, and market position in one place, refreshed periodically as your GST, ITR, and other data are updated.</p>
+    </div>
+    <div class="dsh" data-dash>
+      <div class="dsh__step"><div class="dsh__text" data-step="0"><h3 class="lp-h3l">Instantly check your business health</h3></div>
+        <div class="dsh__state" data-state="0"><div class="pc pc--flow" data-card="dashBmr" aria-hidden="true" inert></div></div></div>
+      <div class="dsh__step"><div class="dsh__text" data-step="1"><h3 class="lp-h3l">Spot your strengths and risk areas early</h3></div>
+        <div class="dsh__state" data-state="1"><div class="pc pc--flow" data-card="dashGlance" aria-hidden="true" inert></div></div></div>
+      <div class="dsh__step"><div class="dsh__text" data-step="2"><h3 class="lp-h3l">Get alerts before compliance deadlines pass</h3></div>
+        <div class="dsh__state" data-state="2"><div class="pc pc--flow" data-card="dashTodos" aria-hidden="true" inert></div></div></div>
+    </div>
+  </div>
+</section>
+
 <!-- OPL Section 8 · "Real results, from MSME owners like you" (Testimonials): waiting for real quotes from OPL. Not built with invented ones. -->
 
-<!-- ============ 10 · Data and consent (OPL Section 9) ============
-     A live consent console (ref: Nova audit log and permissions; Hebbia footnote). The log entries are illustrative product
-     states (Proposed, need OPL sign-off). Copy is OPL's Section 9 only: no certifications until OPL confirms them.
-     Shareholders: logos supplied by Shreya, 16 Dec. Mono → colour as the row arrives (ref: Terminal). -->
-<section class="lp-trust" aria-labelledby="trust-h">
+<!-- ============ 9 · Trust (OPL Sections 8 + 9, Shareholders from About Us) ============
+     Title is OPL's About Us heading (testimonials wait for the beta, 16 Dec). OPL's track record as one row of figures
+     (ref: Stripe stat row — the one under the pointer comes forward), the shareholder logos (the only place lender names
+     appear), then the consent note kept short (Dharmik, 16 Dec). The data sources are named once, in the BMR section. -->
+<section class="lp-trust" id="trust" aria-labelledby="trust-h">
   <div class="lp-wrap">
-    <div class="lp-head lp-head--row">
-      <h2 class="lp-h2" id="trust-h">Your data shared only with your consent.</h2>
-      <p class="lp-lead lp-trust__lead">Every piece of data you share is encrypted and protected. You remain in complete control of your own digital footprint, at every step.</p>
+    <div class="lp-head lp-trust__head">
+      <h2 class="lp-h2" id="trust-h">Built on India’s largest AI-driven digital lending infrastructure.</h2>
+      <p class="lp-lead lp-trust__lead">Building on this proven foundation, MSME47 aims to pioneer business growth for over 1 crore MSMEs, empowering them to contribute to the vision of Viksit Bharat 2047.</p>
     </div>
-    <div class="tcon" data-console>
-      <article class="tcard tcard--log">
-        <p class="tcard__h">Your consent log<span class="tlive"><i></i>Live</span></p>
-        <ol class="tlog" data-log aria-label="Example consent log"></ol>
-      </article>
-      <article class="tcard">
-        <p class="tcard__h">Your permissions</p>
-        <ul class="tperm" data-perms>
-          <li data-doc="GST returns"><span><b>GST returns</b><span data-status>Shared with 2 lenders</span></span><button type="button" class="tbtn" data-revoke>Revoke</button></li>
-          <li data-doc="ITR"><span><b>ITR</b><span data-status>Shared with SIDBI</span></span><button type="button" class="tbtn" data-revoke>Revoke</button></li>
-          <li data-doc="Bank statements"><span><b>Bank statements</b><span>Lenders ask each time</span></span><span class="ttag">Ask first</span></li>
-        </ul>
-      </article>
-    </div>
+    <ul class="tstat" data-tstat>
+      <li><b>1 crore+</b><span>banking applications processed</span></li>
+      <li><b>₹7 lakh crore+</b><span>in sanctions enabled</span></li>
+      <li><b>330+</b><span>partner banks and financial institutions</span></li>
+      <i class="tstat__bar" aria-hidden="true"></i>
+    </ul>
     <div class="shw">
       <p class="shw__h">Shareholders</p>
       <ul class="shw__logos" data-shw>
@@ -459,15 +463,20 @@
         <li><img src="img/sh/avenuesai.svg" width="1000" height="252" alt="AvenuesAI"></li>
       </ul>
     </div>
+    <div class="tcons">
+      <span class="tcons__ic" aria-hidden="true"><i data-icon="shield-check" data-size="24"></i></span>
+      <div><h3 class="tcons__h">Your data – shared only with your consent.</h3>
+      <p class="tcons__p">Every piece of data you share is encrypted and protected. You remain in complete control of your own digital footprint, at every step.</p></div>
+    </div>
   </div>
 </section>
 
-<!-- ============ 11 · FAQ (OPL Section 10) ============ -->
+<!-- ============ 10 · FAQ (OPL Section 10) · title is OPL's subtitle. Questions are placeholders until OPL sends theirs. ============ -->
 <section class="lp-sec lp-faq" id="faq">
   <div class="lp-wrap lp-faq__grid">
     <div class="lp-faq__side">
-      <h2 class="lp-h2">Frequently asked questions</h2>
-      <p class="lp-lead">Quick answers to the questions MSMEs ask most – clear answers, no jargon.</p>
+      <h2 class="lp-h2">Quick answers to the questions MSMEs ask most.</h2>
+      <p class="lp-lead">Clear answers, no jargon.</p>
       <button type="button" class="lp-mitra-btn"><span class="ai-mitra" aria-hidden="true"><img class="ai-mitra__mark" src="../../assets/img/ai-mitra.svg" width="24" height="24" alt=""></span>Ask AI Mitra</button>
     </div>
     <div class="lp-faq__list">
@@ -479,29 +488,26 @@
   </div>
 </section>
 
-<!-- ============ 12 · Closing (OPL closing) ============
-     The last image is the network you join: lender discs orbit the BMR badge while a pill cycles consent states
-     (ref: Antimetal orbit CTA, no glow). Lender logos need OPL's approval for use. -->
+<!-- ============ 11 · Close: back to 2047 (OPL closing + Section 2's last sentence) ============
+     Title is OPL's own closing sentence, so the page ends where section 2 began. Product cards in place of the lender
+     discs (16 Dec): they fan out from behind the statement as you arrive (ref: INK Games card ring, here flat cards,
+     scroll-linked), and lean a little with the pointer. No lender is named on them. -->
 <section class="lp-close" id="start">
   <div class="hs" aria-hidden="true"><img class="hs-cloud hs-cloud--c1" data-cloud="puff-wide" data-seed="12" data-later src="data:image/gif;base64,R0lGODlhAQABAAAAACH5BAEKAAEALAAAAAABAAEAAAICTAEAOw==" alt=""><img class="hs-cloud hs-cloud--c2" data-cloud="puff" data-seed="14" data-later src="data:image/gif;base64,R0lGODlhAQABAAAAACH5BAEKAAEALAAAAAABAAEAAAICTAEAOw==" alt=""></div>
-  <div class="lp-wrap lp-close__grid">
-    <div class="lp-close__copy">
-      <h2 class="lp-h2">Everything your business needs. In one place.</h2>
-      <p class="lp-lead">Join 52,000+ businesses running on India’s connected growth ecosystem.</p>
+  <div class="lp-wrap cfan" data-fan>
+    <div class="cfan__cards" aria-hidden="true" inert>
+      <div class="cfan__card" style="--fx:-1;--fy:-0.62;--fr:-8"><div class="pc pc--flow" data-card="offer"></div></div>
+      <div class="cfan__card" style="--fx:-0.9;--fy:0.7;--fr:6"><div class="pc pc--flow" data-card="subsidies"></div></div>
+      <div class="cfan__card" style="--fx:1;--fy:-0.55;--fr:7"><div class="pc pc--flow" data-card="scheme"></div></div>
+      <div class="cfan__card" style="--fx:0.92;--fy:0.72;--fr:-6"><div class="pc pc--flow" data-card="network"></div></div>
+    </div>
+    <div class="cfan__copy">
+      <h2 class="lp-h2">Viksit MSME drives Viksit Bharat.</h2>
+      <p class="lp-lead">Everything your business needs. In one place. Join the growth engine for MSMEs for Viksit Bharat 2047.</p>
       <div class="lp-actions">
         <a class="btn btn--primary btn--lg lp-btn-xl" href="#start"><span>Get early access</span><i data-icon="arrow-right" data-size="20"></i></a>
         <button type="button" class="lp-mitra-btn"><span class="ai-mitra" aria-hidden="true"><img class="ai-mitra__mark" src="../../assets/img/ai-mitra.svg" width="24" height="24" alt=""></span>Ask AI Mitra</button>
       </div>
-    </div>
-    <div class="orb" data-orbit aria-hidden="true">
-      <div class="orb__ring"></div>
-      <div class="orb__hub"><img src="img/ui/d_badge.png" width="257" height="286" alt=""><i class="orb__shine"></i><b>2</b></div>
-      <span class="orb__disc"><img src="../loan-application/img/sidbi.png" alt=""></span>
-      <span class="orb__disc"><img src="../loan-application/img/hdfc.svg" alt=""></span>
-      <span class="orb__disc"><img src="../loan-application/img/bob.png" alt=""></span>
-      <span class="orb__disc"><img src="../loan-application/img/sbi.png" alt=""></span>
-      <span class="orb__disc"><img src="../loan-application/img/axis.png" alt=""></span>
-      <p class="orb__pill"><i data-icon="check-circle-bold" data-size="16"></i><span data-orbit-text>GST returns shared with SIDBI</span></p>
     </div>
   </div>
   <div class="hs-bank hs-bank--close" aria-hidden="true"><img data-cloud="bank" data-seed="11" data-later src="data:image/gif;base64,R0lGODlhAQABAAAAACH5BAEKAAEALAAAAAABAAEAAAICTAEAOw==" alt=""></div>

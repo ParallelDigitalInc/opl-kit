@@ -368,3 +368,89 @@ const lag = (el) => Number(el.style.getPropertyValue('--lag') || 0) * 1300;
     if (!reduce) new IntersectionObserver(([e]) => { clearInterval(every); if (e.isIntersecting) every = setInterval(step, 2200); }, { threshold: 0.3 }).observe(orb);
   }
 }
+
+// ---------- Hero (17 Dec): OPL's sentence cycles its four parts once, the matching card comes forward ----------
+// Ref: xAI word cycle (per-word blur/slide, ~3s hold, underline drawn per phrase). One pass, then it rests on business
+// health with every card back in colour; no loop, so no pause control is needed. Reduced motion: the first phrase, still.
+{
+  const w = $('[data-cyc-w]');
+  const stage = $('.hx-stage');
+  if (w && stage && !reduce) {
+    const STEPS = [
+      ['health', 'assess their business health through the Bharat MSME Rank (BMR)'],
+      ['loans', 'explore loan options from top banks of India'],
+      ['subsidies', 'discover government subsidies'],
+      ['capital', 'access capital as well as trusted networks'],
+      ['health', 'assess their business health through the Bharat MSME Rank (BMR)'],
+    ];
+    const words = (t, cls = '') => t.split(' ').map((x, i, a) => `<span class="${cls}" style="--i:${i}">${x}${i < a.length - 1 ? ' ' : ''}</span>`).join('');
+    const focus = (k) => $$('[data-focus]', stage).forEach((el) => el.classList.toggle('is-focus', el.dataset.focus === k));
+    w.innerHTML = words(STEPS[0][1]);
+    const show = (i) => {
+      const old = $$('span', w);
+      old.forEach((s) => s.classList.add('is-out'));
+      w.classList.add('is-swap');
+      focus(STEPS[i][0]);
+      setTimeout(() => {
+        w.innerHTML = words(STEPS[i][1], 'is-pre');
+        void w.offsetWidth;
+        $$('span', w).forEach((s) => s.classList.remove('is-pre'));
+        w.classList.remove('is-swap');
+      }, 260 + old.length * 12);
+    };
+    const HOLD = 2600;
+    setTimeout(() => {
+      stage.classList.add('is-cycling'); focus('health');
+      STEPS.slice(1).forEach((_, j) => setTimeout(() => show(j + 1), HOLD * (j + 1)));
+      setTimeout(() => { stage.classList.remove('is-cycling'); focus(''); }, HOLD * STEPS.length + 400);
+    }, 2400);
+  }
+}
+
+// ---------- Trust (17 Dec): the figure under the pointer comes forward (ref: Stripe stat row) ----------
+{
+  const row = $('[data-tstat]');
+  if (row) {
+    const items = $$('li', row);
+    items.forEach((li, k) => {
+      li.style.setProperty('--k', k);
+      li.addEventListener('pointerenter', () => { row.classList.add('is-hover'); items.forEach((x) => x.classList.toggle('is-on', x === li)); row.style.setProperty('--at', k); });
+    });
+    row.addEventListener('pointerleave', () => { row.classList.remove('is-hover'); items.forEach((x) => x.classList.remove('is-on')); row.style.setProperty('--at', 0); });
+    once(row, () => row.classList.add('is-in'), 0.35);
+  }
+}
+
+// ---------- Close (17 Dec): product cards fan out from behind the statement as you arrive (ref: INK Games) ----------
+{
+  const fan = $('[data-fan]');
+  if (fan) {
+    const cards = $$('.cfan__card', fan);
+    const v = (el, n) => parseFloat(getComputedStyle(el).getPropertyValue(n)) || 0;
+    const spec = cards.map((c) => ({ fx: v(c, '--fx'), fy: v(c, '--fy'), fr: v(c, '--fr') }));
+    let px = 0, py = 0, cx = 0, cy = 0, ticking = false;
+    const lay = () => {
+      ticking = false;
+      const r = fan.getBoundingClientRect();
+      const e = reduce ? 1 : easeOut(clamp((innerHeight - r.top) / (innerHeight * 0.85)));
+      const phone = innerWidth <= 820;
+      const dx = phone ? Math.min(56, innerWidth * 0.13) : Math.min(480, innerWidth * 0.34);
+      const dy = phone ? 0 : Math.min(190, innerHeight * 0.22);
+      cx += (px - cx) * 0.12; cy += (py - cy) * 0.12;
+      cards.forEach((c, i) => {
+        const s = spec[i], depth = 10 + 6 * (i % 2);
+        c.style.transform = `translate(${(s.fx * dx * e + cx * depth).toFixed(1)}px, ${(s.fy * dy * e + cy * depth).toFixed(1)}px) rotate(${(s.fr * e).toFixed(2)}deg) scale(${(0.7 + 0.22 * e).toFixed(3)})`;
+        c.style.opacity = clamp(e * 1.6).toFixed(3);
+      });
+      if (Math.abs(px - cx) > 0.002 || Math.abs(py - cy) > 0.002) kick();
+    };
+    const kick = () => { if (!ticking) { ticking = true; requestAnimationFrame(lay); } };
+    addEventListener('scroll', kick, { passive: true });
+    addEventListener('resize', kick);
+    if (!reduce) {
+      fan.addEventListener('pointermove', (ev) => { const r = fan.getBoundingClientRect(); px = (ev.clientX - r.left) / r.width - 0.5; py = (ev.clientY - r.top) / r.height - 0.5; kick(); });
+      fan.addEventListener('pointerleave', () => { px = 0; py = 0; kick(); });
+    }
+    lay();
+  }
+}

@@ -141,7 +141,9 @@
 .p47 { position: relative; padding: 0; background: var(--colorScheme-surface); }
 .p47__pin { display: grid; place-items: center; padding-block: clamp(96px, 11vw, calc(var(--spacing-s40) * 4)) var(--spacing-s48); }
 .p47__frame { display: flex; flex-direction: column; align-items: center; gap: var(--spacing-s40); text-align: center; }
-.p47__frame .lp-h2 { max-width: 20ch; }
+.p47__head { display: flex; flex-direction: column; align-items: center; gap: var(--spacing-s16); }
+.p47__frame .lp-h2 { max-width: 24ch; }
+.p47__head .lp-lead { max-width: 60ch; }
 .p47__row, .p47__next { display: none; }
 .p47__static { display: grid; grid-template-columns: repeat(3, 1fr); gap: var(--spacing-s32); padding-bottom: clamp(96px, 11vw, calc(var(--spacing-s40) * 4)); text-align: center; }
 .p47__static li { display: flex; flex-direction: column; gap: var(--spacing-s8); }
@@ -431,6 +433,13 @@
   .p47.is-reel .p47__row { grid-template-columns: 1fr; gap: var(--spacing-s20); justify-items: center; }
   .p47__count, .p47__labels { justify-self: center; text-align: center; }
   .p47__pill { --row: 88px; width: 100%; }
+  /* the pinned screen holds the title, the lead and the reel: smaller type, and a top clear of the nav */
+  .p47.is-reel .p47__pin { align-items: start; padding-top: calc(var(--spacing-s48) * 2); }
+  .p47__frame { gap: var(--spacing-s20); }
+  .p47__frame .lp-h2 { font-size: 26px; } /* lint-ignore */
+  .p47__head { gap: var(--spacing-s10); }
+  .p47__head .lp-lead { font-size: 15px; line-height: 1.5; } /* lint-ignore */
+  .p47__labels p { font-size: 18px; } /* lint-ignore */
   .p47__static { grid-template-columns: 1fr; }
   .p47__static b { font: var(--mkt-h3l); } /* lint-ignore */
   .lrow { grid-template-columns: minmax(0, 1fr); }
@@ -459,4 +468,45 @@
   .orb__disc img { width: 40px; height: 40px; }
   .orb__pill { font: var(--textTheme-bodySmall); font-weight: 500; }
   .lp-close { padding-bottom: calc(var(--spacing-s40) * 5); }
+}
+
+
+/* ---------- Trust (17 Dec): OPL's record as one row of figures (ref: Stripe stat row), shareholders, consent ---------- */
+.lp-trust__head { max-width: 760px; }
+.tstat { position: relative; display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); margin-bottom: clamp(40px, 5vw, 64px);
+  box-shadow: inset 0 1px 0 color-mix(in srgb, var(--colorScheme-onSecondary) 16%, transparent), inset 0 -1px 0 color-mix(in srgb, var(--colorScheme-onSecondary) 16%, transparent); }
+.tstat li { display: flex; flex-direction: column; align-items: center; gap: var(--spacing-s8); padding: var(--spacing-s32) var(--spacing-s16); text-align: center; transition: opacity 300ms var(--lp-ease-out); }
+.tstat b { font: var(--mkt-h2); font-weight: 300; letter-spacing: -0.02em; white-space: nowrap; } /* lint-ignore */
+.tstat span { font: var(--textTheme-bodyLarge); font-weight: 400; color: color-mix(in srgb, var(--colorScheme-onSecondary) 72%, transparent); }
+.tstat.is-hover li:not(.is-on) { opacity: .5; }
+.tstat__bar { position: absolute; top: 0; left: 0; width: calc(100% / 3); height: 2px; background: linear-gradient(90deg, transparent, var(--colorScheme-onSecondary), transparent); transform: translateX(calc(var(--at, 0) * 100%)); transition: transform 400ms cubic-bezier(.4, 0, .2, 1); } /* lint-ignore */
+.tstat li { opacity: 0; transform: translateY(12px); }
+.tstat.is-in li { opacity: 1; transform: none; transition: opacity 600ms var(--lp-ease-out) calc(var(--k, 0) * 120ms), transform 800ms var(--lp-ease-out) calc(var(--k, 0) * 120ms); }
+.tstat.is-in.is-hover li:not(.is-on) { opacity: .5; transition-delay: 0ms; }
+.tcons { display: flex; align-items: flex-start; gap: var(--spacing-s16); margin-top: var(--spacing-s20); padding: var(--spacing-s24) var(--spacing-s32); border-radius: var(--radius-card); background: color-mix(in srgb, var(--colorScheme-onSecondary) 7%, transparent); }
+.tcons__ic { flex: none; display: grid; place-items: center; width: 48px; height: 48px; border-radius: var(--radius-full); background: color-mix(in srgb, var(--colorScheme-onSecondary) 12%, transparent); }
+.tcons__h { font: var(--textTheme-titleLarge); font-weight: 400; }
+.tcons__p { margin-top: var(--spacing-s4); font: var(--textTheme-bodyLarge); font-weight: 400; color: color-mix(in srgb, var(--colorScheme-onSecondary) 74%, transparent); max-width: 70ch; }
+
+/* ---------- Close (17 Dec): product cards fan out around one statement (ref: INK Games card ring, flat) ---------- */
+.cfan { position: relative; z-index: 3; display: grid; place-items: center; min-height: clamp(560px, 72vh, 760px); }
+.cfan__copy { position: relative; z-index: 2; display: flex; flex-direction: column; align-items: center; gap: var(--spacing-s20); max-width: 600px; text-align: center; }
+.cfan__copy .lp-h2 { max-width: 14ch; }
+.cfan__copy .lp-lead { max-width: 44ch; }
+.cfan__copy .lp-actions { margin-top: var(--spacing-s8); justify-content: center; align-items: center; }
+.cfan__cards { position: absolute; inset: 0; z-index: 1; pointer-events: none; }
+.cfan__card { position: absolute; left: 50%; top: 50%; width: 264px; translate: -50% -50%; opacity: 0; will-change: transform, opacity; }
+.cfan__card .pc { box-shadow: var(--elevation-level4); border-radius: var(--radius-card); }
+@media (max-width: 820px) {
+  .cfan { min-height: 0; display: flex; flex-direction: column; gap: var(--spacing-s40); }
+  .cfan__cards { position: relative; inset: auto; order: 2; width: 100%; height: 340px; }
+  .cfan__card { width: 224px; }
+  .cfan__card:nth-child(2), .cfan__card:nth-child(4) { display: none; }
+  .tstat { grid-template-columns: 1fr; }
+  .tstat__bar { display: none; }
+  .tstat li { padding: var(--spacing-s20) 0; box-shadow: inset 0 -1px 0 color-mix(in srgb, var(--colorScheme-onSecondary) 12%, transparent); }
+  .tcons { padding: var(--spacing-s20); }
+}
+@media (prefers-reduced-motion: reduce) {
+  .tstat li { opacity: 1; transform: none; }
 }

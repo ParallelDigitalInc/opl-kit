@@ -29,11 +29,13 @@ const logo = (id) => `<img class="logo" src="${LA}${L[id].img}" alt="">`;
 // Hero preview tints, as drawn (app.js HCARD_TINT)
 const TINT = { bob: ['#FEEEE7', '#F26522'], hdfc: ['#E3EEFD', '#7FB2F6'], sidbi: ['#E4EEF9', '#7BA7DA'], sbi: ['#E3F0FB', '#5FA8E3'], axis: ['#FBE8EE', '#D9839F'] }; /* lint-ignore */
 
+// Landing: no lender is named outside the shareholders row (16 Dec), so the offer reads as a loan type with a neutral
+// mark. Figures stay Finance Hub's (app.js L.sidbi).
 export function offer() {
   const l = L.sidbi;
   return `<article class="lcard">
-    <div class="lcard__head">${logo('sidbi')}${tag(l.badge)}</div>
-    <div class="lcard__id"><p class="name">${l.name}</p><p class="sub">${l.type}</p></div>
+    <div class="lcard__head"><span class="logo logo--mark">${icon('buildings', 24)}</span>${tag(['Collateral free', 'success'])}</div>
+    <div class="lcard__id"><p class="name">${l.type}</p><p class="sub">From a public sector lender</p></div>
     <div class="lcard__figs"><div><p class="lbl">Loan up to</p><p class="fig">${lakh(l.upto)}</p></div><div><p class="lbl">Interest</p><p class="fig">${l.rate.toFixed(2)}%<small>p.a.</small></p></div></div>
     <div class="lcard__rows">${kv([['Tenure', `${l.tenure / 12} years`], ['Est. EMI', `${inr(emiOf(l.upto, l.rate, l.tenure))}/mo`], ['Processing fee', `${l.fee}%`]])}</div>
     <div class="lcard__acts">${check({ label: 'Compare' })}${button({ label: 'Apply now', variant: 'secondary', size: 'sm', iconRight: 'alt-arrow-right' })}</div>

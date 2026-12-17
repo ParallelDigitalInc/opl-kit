@@ -36,6 +36,22 @@
 .hx-lead { font: var(--mkt-lead); color: var(--colorScheme-onSurface); text-wrap: pretty; } /* lint-ignore */
 .hx-lead b { font-weight: 500; }
 [data-enter] .hx-lead { animation: lp-fade 800ms var(--lp-ease-out) 520ms both; }
+/* the cycling phrase (ref: xAI word cycle): its own line, words blur-slide in with a short stagger, a thin underline
+   draws under each phrase. One pass, then it rests on business health. */
+.hx-cyc { display: block; min-height: 1lh; }
+.hx-cyc__w { position: relative; display: inline-block; font-weight: 500; color: var(--colorScheme-onSurface); }
+.hx-cyc__w::after { content: ""; position: absolute; left: 0; right: 0; bottom: -2px; height: 2px; border-radius: var(--radius-full); background: var(--colorScheme-secondary); opacity: .5; transform: scaleX(var(--ul, 1)); transform-origin: left; transition: transform 800ms var(--lp-ease-out) 200ms; }
+.hx-cyc__w.is-swap::after { --ul: 0; transition: none; }
+.hx-cyc__w > span { display: inline-block; white-space: pre; transition: opacity 260ms var(--lp-ease-out), transform 320ms var(--lp-ease-out), filter 260ms var(--lp-ease-out); transition-delay: calc(var(--i, 0) * 28ms); }
+.hx-cyc__w > span.is-out { opacity: 0; transform: translateY(-.28em); filter: blur(4px); transition-delay: calc(var(--i, 0) * 12ms); }
+.hx-cyc__w > span.is-pre { opacity: 0; transform: translateY(.32em); filter: blur(4px); transition: none; }
+/* the visual answers: the card the phrase names comes forward; the rest fade to mono (no glow) */
+@media (min-width: 1081px) {
+  .hx-stage [data-focus] { transition: filter 600ms var(--lp-ease-out), scale 700ms var(--lp-ease-out); }
+  .hx-stage.is-cycling [data-focus]:not(.is-focus) { filter: grayscale(.9) opacity(.45); }
+  .hx-stage.is-cycling .hx-todo { filter: grayscale(.9) opacity(.45); transition: filter 600ms var(--lp-ease-out); }
+  .hx-stage.is-cycling [data-focus].is-focus:not(.hx-dash) { scale: 1.05; z-index: 3; }
+}
 
 /* ---------- the app home card ---------- */
 .hx-dash {
@@ -114,6 +130,7 @@
 .hx-loan__row { display: flex; align-items: center; justify-content: space-between; }
 .hx-logo { width: 48px; height: 48px; overflow: hidden; border-radius: var(--radius-full); background: var(--colorScheme-surfaceContainer); }
 .hx-logo img { width: 100%; height: 100%; object-fit: cover; }
+.hx-logo--mark { display: grid; place-items: center; color: var(--colorScheme-secondary); }
 .hx-tag { display: inline-flex; align-items: center; height: 24px; padding-inline: var(--spacing-s8); border-radius: var(--radius-full); background: var(--appColors-successContainer); color: var(--appColors-onSuccessContainer); font: var(--textTheme-bodySmall); }
 .hx-loan__name { display: flex; flex-direction: column; gap: var(--spacing-s2); }
 .hx-loan__name p:first-child { font: var(--textTheme-titleLarge); font-weight: 300; color: var(--colorScheme-onSurface); }
@@ -212,6 +229,7 @@
 }
 @media (max-width: 720px) {
   .hx-lead { font-size: 16px; } /* lint-ignore */
+  .hx-cyc { min-height: 2lh; display: grid; place-items: center; }
   .hx { margin-top: var(--spacing-s32); padding-bottom: calc(var(--spacing-s40) * 2); }
 }
 
