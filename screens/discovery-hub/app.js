@@ -38,6 +38,51 @@ const B = {
   gujcotfab: { name: 'Gujarat Cotfab', loc: 'Ahmedabad, Gujarat', ent: 'Small', sector: 'Cotton fabric', tier: 'Excellent', covers: [12, 13, 14], logo: 15, exp: '8 years' },
   aarav: { name: 'Aarav Ethnic Wear', loc: 'Jaipur, Rajasthan', ent: 'Small', sector: 'Ethnic wear', tier: 'Excellent', covers: [37, 38, 39], logo: 25, exp: '9 years', owner: 'Aarav Mehta' },
 };
+
+// Profile facts for every business (17 Dec): each profile shows its own owner, states, purchases and products, named
+// after what its photos show. Nothing falls back to Sundar Textiles' details.
+const PROFILE = {
+  sundar: { states: ['Maharashtra', 'Gujarat', 'Karnataka', 'Tamil Nadu', 'Delhi'], items: 12, cat: SILK },
+  ambica: { owner: 'Hitesh Desai', states: ['Gujarat', 'Maharashtra', 'Daman'], buys: ['Kraft paper', 'Printing inks', 'Adhesives'], items: 9,
+    about: 'Cartons, corrugated boxes and kraft packaging for food, pharma and textile units around Vapi.',
+    cat: [['Printed mono cartons', 'HSN 4819 · MOQ 1,000 pcs', 4], ['Corrugated boxes', 'HSN 4819 · MOQ 500 pcs', 5], ['Kraft food boxes', 'HSN 4819 · MOQ 1,000 pcs', 6], ['Kraft pouches', 'HSN 4819 · MOQ 2,000 pcs', 10]] },
+  patel: { states: ['Gujarat', 'Maharashtra', 'Delhi'] },
+  kaveri: { owner: 'S. Kumaravel', cons: 'Private Limited', states: ['Tamil Nadu', 'Gujarat', 'Karnataka', 'Maharashtra'], buys: ['Raw cotton', 'Packaging'], items: 18,
+    about: 'Ring-spun and combed cotton yarn from our Coimbatore mill, supplied to weavers and knitters across South and West India.',
+    cat: [['Cotton yarn 40s', 'HSN 5205 · MOQ 500 kg', 12], ['Combed cotton yarn', 'HSN 5205 · MOQ 500 kg', 14], ['Dyed yarn cones', 'HSN 5205 · MOQ 200 kg', 52], ['Sewing thread', 'HSN 5204 · MOQ 100 cones', 46]] },
+  sachin: { owner: 'Mehul Rana', cons: 'Proprietorship', states: ['Gujarat'], buys: ['Kraft paper', 'Printing inks'], items: 7,
+    about: 'Corrugated boxes and paper bags for garment and textile units in Sachin GIDC.',
+    cat: [['Corrugated boxes', 'HSN 4819 · MOQ 500 pcs', 5], ['Kraft carry bags', 'HSN 4819 · MOQ 1,000 pcs', 9], ['Paper shopping bags', 'HSN 4819 · MOQ 1,000 pcs', 8], ['Kraft pouches', 'HSN 4819 · MOQ 2,000 pcs', 10]] },
+  ambicadye: { owner: 'Dinesh Patel', cons: 'Partnership', states: ['Gujarat', 'Maharashtra'], buys: ['Dyes', 'Chemicals', 'Grey fabric'], items: 6,
+    about: 'Yarn and fabric dyeing on job work for weavers in Pandesara and Sachin.',
+    cat: [['Reactive-dyed yarn', 'HSN 5205 · MOQ 200 kg', 52], ['Thread dyeing', 'Job work · MOQ 100 kg', 46], ['Dyed sewing thread', 'HSN 5204 · MOQ 100 cones', 38], ['Warp dyeing', 'Job work · MOQ 500 m', 39]] },
+  aarti: { owner: 'Rakesh Vora', cons: 'Private Limited', states: ['Gujarat', 'Maharashtra', 'Tamil Nadu', 'Punjab', 'West Bengal'], buys: ['Raw cotton', 'Spare parts'], items: 24,
+    about: 'Open-end and ring-spun cotton yarn from a 40,000-spindle unit in Rajkot.',
+    cat: [['Cotton yarn 30s', 'HSN 5205 · MOQ 1,000 kg', 13], ['Cotton yarn 40s', 'HSN 5205 · MOQ 1,000 kg', 12], ['Combed cotton yarn', 'HSN 5205 · MOQ 500 kg', 14], ['Dyed yarn cones', 'HSN 5205 · MOQ 200 kg', 52]] },
+  sangam: { owner: 'Kiran Shah', cons: 'Partnership', states: ['Gujarat', 'Rajasthan'], buys: ['Raw cotton'], items: 8,
+    about: 'Cotton and blended yarn for powerloom weavers in Ahmedabad and Bhilwara.',
+    cat: [['Combed cotton yarn', 'HSN 5205 · MOQ 500 kg', 14], ['Cotton yarn 40s', 'HSN 5205 · MOQ 500 kg', 12], ['Dyed yarn cones', 'HSN 5205 · MOQ 200 kg', 52], ['Sewing thread', 'HSN 5204 · MOQ 100 cones', 46]] },
+  navrang: { owner: 'Anil Jain', cons: 'Proprietorship', states: ['Madhya Pradesh', 'Gujarat'], buys: ['Viscose staple fibre'],
+    about: 'Viscose and blended yarn for weavers in Indore and Ujjain.' },
+  cottonking: { owner: 'Pratik Mehta', cons: 'Private Limited', states: ['Gujarat', 'Maharashtra', 'Rajasthan', 'Delhi'], buys: ['Cotton yarn', 'Dyes'], items: 15,
+    about: 'Cotton poplin, cambric and twill woven on our own looms in Narol, Ahmedabad.',
+    cat: [['Cotton poplin', 'HSN 5208 · MOQ 500 m', 36], ['Cotton cambric', 'HSN 5208 · MOQ 500 m', 37], ['Cotton twill', 'HSN 5209 · MOQ 300 m', 54], ['Greige fabric', 'HSN 5208 · MOQ 1,000 m', 32]] },
+  shreehari: { owner: 'Bharat Patel', cons: 'Proprietorship', states: ['Gujarat', 'Tamil Nadu'], buys: ['Seed cotton'], items: 3,
+    about: 'Ginning and pressing of Shankar-6 cotton near Rajkot.',
+    cat: [['Ginned cotton bales', 'HSN 5201 · MOQ 50 bales', 14], ['Cotton lint', 'HSN 5201 · MOQ 20 bales', 13], ['Cotton yarn waste', 'HSN 5202 · MOQ 500 kg', 12]] },
+  omcotsyn: { owner: 'Om Prakash Gupta', cons: 'Proprietorship', states: ['Gujarat', 'Maharashtra'], buys: ['Raw cotton'], items: 6,
+    about: 'Cotton yarn and sewing thread for garment units in Surat.',
+    cat: [['Cotton yarn 40s', 'HSN 5205 · MOQ 500 kg', 12], ['Dyed yarn cones', 'HSN 5205 · MOQ 200 kg', 52], ['Sewing thread', 'HSN 5204 · MOQ 100 cones', 46], ['Combed cotton yarn', 'HSN 5205 · MOQ 500 kg', 14]] },
+  gujcotfab: { owner: 'Nirav Shah', cons: 'Partnership', states: ['Gujarat', 'Maharashtra', 'Karnataka'], buys: ['Cotton yarn', 'Dyes'], items: 11,
+    about: 'Shirting and dress material in cotton, woven and finished in Ahmedabad.',
+    cat: [['Cotton shirting', 'HSN 5208 · MOQ 500 m', 36], ['Handloom cotton', 'HSN 5208 · MOQ 200 m', 53], ['Cotton twill', 'HSN 5209 · MOQ 300 m', 54], ['Greige fabric', 'HSN 5208 · MOQ 1,000 m', 32]] },
+  aarav: { cons: 'Proprietorship', states: ['Rajasthan', 'Delhi', 'Gujarat'], buys: ['Cotton fabric', 'Cambric', 'Buttons'], items: 10,
+    about: 'Kurta sets and ethnic wear made in Jaipur for retailers across North India.',
+    cat: [['Silk kurta fabric', 'HSN 5007 · MOQ 100 m', 31], ['Cotton kurta fabric', 'HSN 5208 · MOQ 200 m', 37], ['Thread work', 'Job work · MOQ 50 pcs', 38], ['Dupatta fabric', 'HSN 5007 · MOQ 100 m', 39]] },
+};
+Object.entries(PROFILE).forEach(([k, v]) => { if (B[k]) Object.assign(B[k], v); });
+// Who you know there: three businesses from your network, named, with a count per business
+const mutualOf = (id) => { const ids = Object.keys(B).filter((k) => k !== id && B[k].logo != null).slice((id.length % 4), (id.length % 4) + 3); return { ids, n: 6 + ((id.charCodeAt(0) + id.length) % 15) }; };
 const HOME_RAILS = [
   { title: 'Suggested for you', icon: 'stars', ids: ['sundar', 'ambica', 'patel', 'kaveri'] },
   { title: 'Near your unit', sub: 'Within 25 km of Surat', icon: 'map-point', ids: ['sachin', 'ambicadye'] },
@@ -257,53 +302,67 @@ const fact = (k, v) => `<div class="dh-fact"><span>${k}</span><b>${esc(v)}</b></
 const secTitle = (t, n, ui2 = 'stack') => `<div class="dh-ptitle"><h3 class="${ui2 === 'ui' ? 'is-ui' : ''}">${t}</h3>${n != null ? count(n) : ''}</div>`;
 // Private profile: the catalogue stays behind a blur until you connect.
 const lockedCat = (id) => `<div class="dh-catlock"><div class="dh-catlock__grid" aria-hidden="true">${[42, 43, 44, 45].map((n) => `<span><img src="${P(n)}" alt=""></span>`).join('')}</div>
-  <div class="dh-catlock__card"><span class="dh-catlock__i">${icon('lock-keyhole', 20)}</span><b>This profile is private</b><p>Connect to see their catalogue and details</p></div></div>`;
+  <div class="dh-catlock__card"><span class="dh-catlock__i">${icon('lock-keyhole', 20)}</span><b>Catalogue and details are private</b><p>Connect to see their products and trade details</p></div></div>`;
 // Catalogue hidden by the business: nothing to show, ask for it instead.
 const hiddenCat = (id, b) => `<div class="dh-catoff"><span class="dh-catoff__i">${icon('gallery-remove', 22)}</span><b>Catalogue unavailable</b><p>${esc(b.name)} hasn’t shared their catalogue yet.</p>
   <div class="dh-catoff__acts">${S.catReq.has(id) ? btn('Catalogue requested', 'noop', { size: 'sm', variant: 'secondary', iconLeft: 'clock-circle', disabled: true }) : btn('Request catalogue', 'cat-request', { size: 'sm', variant: 'outline', iconLeft: 'notebook', attrs: { 'data-id': id } })}</div></div>`;
+// Rebuilt 17 Dec (Shreya: "a tertiary page… same BG, no hygiene or hierarchy"). Referenced against seller and host
+// profiles (Airbnb, Etsy, eBay, Faire, Shopee): a white page, one identity card (who, the credential, three facts),
+// then the work (catalogue or services), the details as label/value rows, contact last, one action pinned below.
+// Built from Finance Hub's parts: plain header, card, figure panel, kv rows, icon tiles, section title + View all.
+const statesIn = (v) => { const m = /^(.*?)(?:\s\+(\d+))?$/.exec(v || ''); return m[1].split(',').filter(Boolean).length + (+m[2] || 0); };
+const pfRow = (ic, t, sub, end = '') => `<div class="dh-pv__row"><span class="itile itile--neutral">${icon(ic, 16)}</span><span class="dh-pv__rt"><b>${t}</b>${sub ? `<span>${sub}</span>` : ''}</span>${end}</div>`;
 function profileScreen(id) {
-  const b = B[id] || B.sundar; const conn = S.conn.has(id); const svc = b.kind === 'service'; const locked = b.priv && !conn; const noCat = b.noCat && !conn;
-  const cat = id === 'sundar' || !b.covers.length ? SILK : SILK.map((p, i) => [p[0], p[1], b.covers[i % b.covers.length]]);
-  const services = [['box-minimalistic', 'Part-load (LTL)', 'SAC 9965 · Goods transport by road'], ['delivery', 'Full truck load', 'SAC 9965 · Goods transport by road'], ['routing-2', 'Daily Mumbai service', 'SAC 9965 · Scheduled route'], ['box', 'Warehousing', 'SAC 9967 · Storage and warehousing']];
-  const contactRows = `<div class="dh-crow"><span class="dh-crow__i">${icon('user', 16)}</span><b class="grow">${esc(b.owner || 'Ramesh Sundaram')}</b></div>` + (conn
-    ? `<div class="dh-crow is-new"><span class="dh-crow__i">${icon('phone', 16)}</span><b class="grow">${esc(b.phone || '022 2456 7810')}</b>${ibtn('copy', 'Copy phone', 'copy', { size: 36, v: 'ghost', attrs: ' data-v="Phone number"' })}</div><div class="dh-crow is-new"><span class="dh-crow__i">${icon('letter', 16)}</span><b class="grow">${esc(b.email || 'sales@sundartextiles.in')}</b>${ibtn('copy', 'Copy email', 'copy', { size: 36, v: 'ghost', attrs: ' data-v="Email"' })}</div>`
-    : `<div class="dh-locked">${icon('lock-keyhole', 16)}<span>Phone and email are shared once you connect</span></div>`);
-  const mutual = `<div class="dh-mutual"><span class="dh-stack">${[23, 41, 23, 41].map((n) => `<img src="${P(n)}" alt="">`).join('')}</span><span>14 mutual connections</span></div>`;
-  const rest = locked ? `<div class="dh-pmore"><div class="dh-pblock dh-pblock--contact"><h3>Contact</h3>${contactRows}</div></div>` : conn
-    ? `<div class="dh-pmore dh-pmore--conn">
-        <div class="dh-pblock"><h4>About</h4><p>${esc(b.about || '')}</p></div><hr class="dh-div">
-        <div class="dh-pblock"><h4>Also buys</h4><div class="dh-tags">${(b.buys || ['Cotton yarn', 'Dyes', 'Packaging']).map(tag).join('')}</div></div><hr class="dh-div">
-        ${mutual}<hr class="dh-div">
-        <div class="dh-pblock dh-pblock--contact"><h4>Contact</h4>${contactRows}</div></div>`
-    : `<div class="dh-pmore ${svc ? 'dh-pmore--svc' : ''}">
-        <div class="dh-pblock"><h3>About</h3><p>${esc(b.about || `${b.name} serves textile units across ${b.loc.split(', ')[1] || 'Gujarat'}.`)}</p></div>${svc ? '' : '<hr class="dh-div">'}
-        <div class="dh-pblock"><h3>${svc ? 'Industries served' : 'Also buys'}</h3><div class="dh-tags">${(svc ? ['Textiles', 'Garments', 'Yarn', 'Packaging'] : b.buys || ['Cotton yarn', 'Dyes', 'Packaging']).map(tag).join('')}</div></div>${svc ? '' : '<hr class="dh-div">'}
-        ${mutual}${svc ? '' : '<hr class="dh-div">'}
-        <div class="dh-pblock dh-pblock--contact"><h3>Contact</h3>${contactRows}</div></div>`;
-  return `<section class="screen dh-profile">
-    ${sky(conn || svc ? 'sub' : 'profile')}${status()}
-    ${appBar('Business profile', `<div class="dh-appbar__acts">${ibtn(S.saved.has(id) ? 'bookmark-bold' : 'bookmark', 'Save', 'save', { attrs: ` data-id="${id}" aria-pressed="${S.saved.has(id)}"`, cls: S.saved.has(id) ? 'is-on' : '' })}${ibtn('menu-dots-bold', 'More', 'more', { attrs: ` data-id="${id}"` })}</div>`)}
-    <div class="body on-sky">
-      <div class="dh-phead">
-        ${avatarRank(b, 64).replace('dh-ar ', `dh-ar ${conn || svc ? 'dh-ar--ring' : ''} `)}
-        <div class="dh-pname"><div class="dh-pname__row"><h2>${esc(b.name)}</h2>${bmr(b.tier)}</div><p>${esc(b.loc)}</p></div>
-        <div class="dh-pfacts ${conn || svc ? '' : 'dh-pfacts--card'}">
-          <div class="dh-pfacts__row">${fact('Experience', b.exp || '9 years')}${fact('Enterprise type', b.ent)}</div>
-          <div class="dh-pfacts__row">${fact('Sector', b.sector)}${fact('Constitution', b.cons || 'Partnership')}</div>
-          ${locked ? '' : `<div class="dh-pfacts__row">${fact(svc ? 'Service area' : 'Sells in', svc ? 'Gujarat, Maharashtra +1' : (b.sells || 'Gujarat, Maharashtra +3'))}</div>`}
-        </div>
-      </div>
-      <div class="dh-pbody">
-        ${svc ? `<section class="dh-psec">${secTitle('Services', 4)}<div class="dh-svcs">${services.map(([ic, t, s], i) => `${i ? '<hr class="dh-div">' : ''}<div class="dh-svc"><span class="dh-svc__i">${icon(ic, 22)}</span><div><b>${t}</b><span>${s}</span></div></div>`).join('')}</div></section>
-          <section class="dh-psec"><h3 class="dh-h16">Coverage</h3><div class="dh-cov"><div class="dh-cov__row"><p>Routes</p><div class="dh-tags">${['Surat → Mumbai', 'Surat → Delhi', 'Surat → Ahmedabad'].map(tag).join('')}</div></div><div class="dh-cov__row"><p>Pickup from</p><div class="dh-tags">${['Sachin', 'Pandesara', 'Udhna', 'Kadodara'].map(tag).join('')}</div></div></div></section>`
-    : locked || noCat ? `<section class="dh-psec">${secTitle('Catalogue')}${locked ? lockedCat(id) : hiddenCat(id, b)}</section>`
-    : `<section class="dh-psec">${secTitle('Catalogue', 12)}
-          <div class="dh-tools">${searchField({ h: 40, ph: 'Search products', cls: 'grow' })}${ibtn('filter', 'Filter', 'noop')}</div>
-          <div class="dh-grid ${conn ? 'dh-grid--12' : ''}">${cat.map(([n, m, im], i) => `<article class="dh-prod" style="--i:${i}"><div class="dh-prod__img"><img src="${P(im)}" alt="" loading="lazy">${conn ? ibtn('menu-dots-bold', `More for ${n}`, 'product', { size: 36, cls: 'dh-prod__more', attrs: ` data-i="${i}"`, icon: 16 }) : ''}</div><div class="dh-prod__t"><b>${n}</b><span>${m}</span></div></article>`).join('')}</div>
-          <div class="dh-lnk">${ui.button({ label: 'View all 12 products', variant: 'link', iconRight: 'alt-arrow-right', attrs: { 'data-act': 'noop' } })}</div></section>`}
-        ${rest}
-      </div>
-    </div>
+  const b = B[id] || B.sundar; const conn = S.conn.has(id); const svc = b.kind === 'service'; const locked = b.priv && !conn; const noCat = (b.noCat || !b.cat) && !svc && !conn;
+  const tab = S.pvTabFor === id ? S.pvTab : 'work';
+  const services = [['box-minimalistic', 'Part load', 'SAC 9965 · Goods transport by road'], ['delivery', 'Full truck load', 'SAC 9965 · Goods transport by road'], ['routing-2', 'Daily Mumbai service', 'SAC 9965 · Scheduled route'], ['box', 'Warehousing', 'SAC 9967 · Storage and warehousing']];
+  const states = b.states || [];
+  const yrs = (b.exp || '').split(' ')[0];
+  const rank = b.tier === 'Moderate' ? 4 : 2;
+  const section = (title, body, end = '') => `<section class="dh-pv__sec"><div class="sub-key__head"><h2 class="section__title">${title}</h2>${end}</div>${body}</section>`;
+  const card = (body) => `<div class="ccard dh-pv__card">${body}</div>`;
+  const tagRow = (label, tags) => `<div class="dh-pv__tagrow"><span>${label}</span><div class="dh-tags">${tags.map(tag).join('')}</div></div>`;
+  const kv = (k, v) => `<div class="kv"><span>${k}</span><b>${esc(v)}</b></div>`;
+  const m = mutualOf(id);
+
+  // Layer 1 · who they are: name, the credential, three facts, then how you know them
+  const stats = [['In business', yrs, 'years'], locked ? ['Enterprise', b.ent, ''] : [svc ? 'Serves' : 'Sells in', states.length, states.length === 1 ? 'state' : 'states'], locked ? null : svc ? ['Services', services.length, ''] : noCat ? null : ['Catalogue', b.items || b.cat.length, 'products']].filter(Boolean);
+  const tel = (b.phone || '').replace(/\s/g, '');
+  const identity = `<section class="ccard dh-pv__id">
+      <div class="dh-pv__who"><span class="dh-ar dh-ar--64 dh-ar--plain"><span class="dh-ar__logo">${b.logo != null ? `<img src="${P(b.logo)}" alt="">` : `<b>${initialsOf(b)}</b>`}</span></span>
+        <div class="dh-pv__name"><h2>${esc(b.name)}</h2><p>${esc(b.sector)} · ${esc(b.loc)}</p>
+          <span class="dh-bmr ${b.tier === 'Moderate' ? 'dh-bmr--mod' : ''}"><img src="${BMR_IMG[b.tier] || BMR_IMG.Excellent}" alt="">BMR ${rank} · ${b.tier}</span></div></div>
+      <div class="dh-pv__stats">${stats.map(([l, v, u]) => `<div class="dh-pv__stat"><span>${l}</span><span class="fig">${esc(String(v))}${u ? `<small>${u}</small>` : ''}</span></div>`).join('')}</div>
+      ${conn ? `<div class="dh-pv__conn"><span class="tag tag--success">${icon('check-circle', 14)}Connected</span>${tel ? `<a class="btn btn--outline btn--sm" href="tel:${tel}">${icon('phone', 16)}<span>Call</span></a>` : ''}${b.email ? `<a class="btn btn--outline btn--sm" href="mailto:${b.email}">${icon('letter', 16)}<span>Email</span></a>` : ''}</div>`
+        : `<div class="dh-mutual"><span class="dh-stack">${m.ids.map((k) => `<img src="${P(B[k].logo)}" alt="">`).join('')}</span><span>Mutual: ${esc(B[m.ids[0]].name)} +${m.n - 1}</span></div>`}
+    </section>`;
+
+  // Layer 2 · what they offer, and about them
+  const tabs = [['work', svc ? 'Services' : 'Catalogue', svc ? services.length : locked || noCat ? null : (b.items || b.cat.length)], ['about', 'About', null]];
+  const tabBar = `<div class="dh-tabs dh-pv__tabs" role="tablist" style="--x:${tab === 'about' ? 1 : 0}">${tabs.map(([k, l, n]) => `<button type="button" role="tab" class="dh-tab" aria-selected="${tab === k}" data-act="pv-tab" data-id="${k}">${l}${n != null ? `<span class="dh-tab__n">${n}</span>` : ''}</button>`).join('')}<span class="dh-tabs__bar" aria-hidden="true"></span></div>`;
+
+  const work = svc
+    ? `${card(`<div class="dh-pv__rows">${services.map(([ic, t, sub]) => pfRow(ic, t, sub)).join('')}</div>`)}
+       ${section('Coverage', card(`<div class="dh-pv__kv">${tagRow('Service area', states)}${tagRow('Routes', ['Surat → Mumbai', 'Surat → Delhi', 'Surat → Ahmedabad'])}${tagRow('Pickup from', ['Sachin', 'Pandesara', 'Udhna', 'Kadodara'])}</div>`))}`
+    : locked ? lockedCat(id) : noCat ? hiddenCat(id, b)
+    : `<div class="dh-grid">${b.cat.slice(0, 4).map(([n, mm, im], i) => `<article class="dh-prod" style="--i:${i}"><div class="dh-prod__img"><img src="${P(im)}" alt="" loading="lazy">${conn ? ibtn('menu-dots-bold', `More for ${n}`, 'product', { size: 36, cls: 'dh-prod__more', attrs: ` data-i="${i}"`, icon: 16 }) : ''}</div><div class="dh-prod__t"><b>${n}</b><span>${mm}</span></div></article>`).join('')}</div>
+       ${(b.items || 0) > 4 ? `<div class="dh-lnk">${ui.button({ label: `View all ${b.items} products`, variant: 'link', iconRight: 'alt-arrow-right', className: 'btn--link-dark', attrs: { 'data-act': 'noop' } })}</div>` : ''}`;
+
+  const contact = section('Contact', card(`<div class="dh-pv__rows">
+      ${b.owner ? pfRow('user', esc(b.owner), 'Owner') : ''}
+      ${conn ? `${b.phone ? pfRow('phone', `<a href="tel:${tel}">${esc(b.phone)}</a>`, '', ibtn('copy', 'Copy phone', 'copy', { size: 36, v: 'ghost', attrs: ' data-v="Phone number"' })) : ''}${b.email ? pfRow('letter', `<a href="mailto:${b.email}">${esc(b.email)}</a>`, '', ibtn('copy', 'Copy email', 'copy', { size: 36, v: 'ghost', attrs: ' data-v="Email"' })) : ''}`
+        : `<div class="dh-locked">${icon('lock-keyhole', 16)}<span>Phone and email are shared once you connect</span></div>`}</div>`));
+  const details = card(`<div class="dh-pv__kv">${kv('Constitution', b.cons || 'Not shared')}${kv('Enterprise type', `${b.ent} (Udyam)`)}${locked ? '' : `${svc ? '' : tagRow('Sells in', states)}${tagRow(svc ? 'Industries served' : 'Also buys', svc ? ['Textiles', 'Garments', 'Yarn', 'Packaging'] : b.buys || [])}`}</div>`);
+  const about = `${locked ? `<div class="dh-locked">${icon('lock-keyhole', 16)}<span>About and trade details are shared once you connect</span></div>` : b.about ? `<p class="dh-pv__about">${esc(b.about)}</p>` : ''}
+      ${section('Business details', details)}
+      ${contact}`;
+
+  const saved = S.saved.has(id);
+  return `<section class="screen dh-profile dh-pv">
+    ${status()}
+    <header class="hdr hdr--plain hdr--compact dh-pv__hdr"><button type="button" class="hdr__back" data-act="back" aria-label="Back">${icon('arrow-left', 24)}</button><div class="grow" style="min-width:0"><h1 class="hdr__title dh-pv__htitle" aria-hidden="true">${esc(b.name)}</h1></div>
+      <button type="button" class="hbtn ${saved ? 'is-on' : ''}" data-act="save" data-id="${id}" aria-pressed="${saved}" aria-label="Save">${icon(saved ? 'bookmark-bold' : 'bookmark', 20)}</button><button type="button" class="hbtn" data-act="more" data-id="${id}" aria-label="More">${icon('menu-dots-bold', 20)}</button></header>
+    <div class="body dh-pv__body">${identity}${tabBar}<div class="dh-pv__panel" role="tabpanel">${tab === 'about' ? about : work}</div></div>
     <div class="dh-actionbar ${conn ? 'dh-actionbar--two' : ''}">${conn ? `${btn('Message', 'chat-with', { variant: 'secondary', attrs: { 'data-id': id } })}${btn('Ask for quote', 'enquiry', { attrs: { 'data-id': id } })}` : S.req.has(id) ? btn('Request sent', 'noop', { variant: 'secondary', iconLeft: 'clock-circle', block: true, disabled: true }) : btn('Connect', 'connect', { block: true, attrs: { 'data-id': id } })}</div>
   </section>`;
 }
@@ -720,6 +779,7 @@ function skyFade() {
 function after(freshRender) {
   if (S.route === 'home') homeAfter(freshRender);
   skyFade();
+  if (S.route === 'profile') { const body = app.querySelector('.dh-pv__body'); const h = app.querySelector('.dh-pv__hdr'); const nm = app.querySelector('.dh-pv__name h2'); if (body && h && nm && 'IntersectionObserver' in window) new IntersectionObserver(([e]) => h.classList.toggle('is-named', !e.isIntersecting && body.scrollTop > 0), { root: body, threshold: 0 }).observe(nm); }
   app.querySelectorAll('.dh-rail, .dh-fchips, .dh-chiprow--scroll').forEach(dragScroll);
   if (S.route === 'mybiz' && freshRender) countIn(app.querySelectorAll('.dh-stat [data-count]'));
   if (S.route === 'results' && S.results === 'loading') later(() => { S.results = 'ready'; render(false); app.querySelectorAll('.dh-results .dh-card').forEach((c) => c.classList.add('is-rise')); }, 900);
@@ -797,6 +857,7 @@ const ACT = {
   'open-biz': (el) => { const id = el.dataset.id; if (!B[id]) return; S.profile = id; go('profile'); },
   'open-sundar': () => { S.profile = 'sundar'; if (S.route !== 'profile') go('profile'); },
   connect: (el, e) => { e.stopPropagation(); connect(el.dataset.id, el); },
+  'pv-tab': (el) => { S.pvTab = el.dataset.id; S.pvTabFor = S.profile; render(false); },
   save: (el, e) => { e.stopPropagation(); const id = el.dataset.id; const on = !S.saved.has(id); on ? S.saved.add(id) : S.saved.delete(id); render(false);
     app.querySelectorAll(`[data-act="save"][data-id="${id}"]`).forEach((x) => x.classList.add('is-pop')); toastFor(on ? `Saved ${B[id].name}` : 'Removed from saved', on ? ['View', 'to-saved'] : null); },
   'to-saved': () => { S.net = 'saved'; go('network'); },
@@ -928,7 +989,7 @@ const PRESETS = {
   'ob-review': () => ({ route: 'ob-review' }), 'ob-catalogue': () => ({ route: 'ob-catalogue' }),
   'ob-buy': () => ({ route: 'ob-buy' }), 'ob-buy-search': () => ({ route: 'ob-buy', buyQ: 'yarn' }), 'ob-privacy': () => ({ route: 'ob-privacy' }),
   'ob-live': () => ({ live: true, sheet: 'liveDone' }),
-  profile: () => ({ route: 'profile', profile: 'sundar' }), 'profile-private': () => ({ route: 'profile', profile: 'ambica' }), 'profile-nocat': () => ({ route: 'profile', profile: 'navrang' }), 'home-notify': () => ({ route: 'home', notify: true }), service: () => ({ route: 'profile', profile: 'patel' }), 'service-more': () => ({ route: 'profile', profile: 'patel', sheet: 'more' }),
+  profile: () => ({ route: 'profile', profile: 'sundar' }), 'profile-about': () => ({ route: 'profile', profile: 'sundar', pvTab: 'about', pvTabFor: 'sundar' }), 'profile-private': () => ({ route: 'profile', profile: 'ambica' }), 'profile-nocat': () => ({ route: 'profile', profile: 'navrang' }), 'home-notify': () => ({ route: 'home', notify: true }), service: () => ({ route: 'profile', profile: 'patel' }), 'service-more': () => ({ route: 'profile', profile: 'patel', sheet: 'more' }),
   connected: () => ({ route: 'profile', profile: 'sundar', conn: true }), 'product-sheet': () => ({ route: 'profile', profile: 'sundar', conn: true, sheet: 'product' }),
   enquiry: () => ({ route: 'profile', profile: 'sundar', conn: true, sheet: 'enquiry' }), 'enquiry-pick': () => ({ route: 'profile', profile: 'sundar', conn: true, sheet: 'enquiry', enq: { product: null, qty: '', pick: true } }),
   'enquiry-ready': () => ({ route: 'profile', profile: 'sundar', conn: true, sheet: 'enquiry', enq: { product: 0, qty: '1000', pick: false } }),
@@ -945,7 +1006,7 @@ function fromHash() {
   const o = p(); stack.length = 0;
   if (o.route && o.route !== 'home') stack.push(o.route === 'chat' ? 'messages' : 'home');
   S.route = o.route || 'home'; S.sheet = o.sheet || null;
-  if (o.profile) S.profile = o.profile; if (o.conn) S.conn.add(S.profile); if (o.buyQ) S.ob.buyQ = o.buyQ;
+  if (o.profile) S.profile = o.profile; if (o.pvTab) { S.pvTab = o.pvTab; S.pvTabFor = o.pvTabFor; } if (o.conn) S.conn.add(S.profile); if (o.buyQ) S.ob.buyQ = o.buyQ;
   if (o.enq) S.enq = o.enq; if (o.quote) S.quote = o.quote; if (o.q != null) S.q = o.q; if (o.live) S.live = true; if (o.notify) S.notify = true; if (o.mbView) S.mbView = o.mbView;
   if (o.sent) S.msgs.aarav = [{ q: { product: 0, qty: 1000, rate: 40, gst: '5%' }, at: 'Just now' }];
   prevRoute = null; render();
@@ -957,7 +1018,7 @@ function currentJump() {
   if (r === 'ob-locations') return sh === 'exit' ? 'ob-exit' : 'ob-locations';
   if (r === 'ob-products') return sh === 'addProduct' ? 'ob-add' : 'ob-products';
   if (r === 'ob-buy') return S.ob.buyQ ? 'ob-buy-search' : 'ob-buy';
-  if (r === 'profile') { if (B[S.profile]?.kind === 'service') return sh === 'more' ? 'service-more' : 'service'; if (sh === 'enquiry') return S.enq.pick ? 'enquiry-pick' : S.enq.product != null && +S.enq.qty >= 500 ? 'enquiry-ready' : 'enquiry'; if (sh === 'product') return 'product-sheet'; if (S.conn.has(S.profile)) return 'connected'; return S.profile === 'ambica' ? 'profile-private' : S.profile === 'navrang' ? 'profile-nocat' : 'profile'; }
+  if (r === 'profile') { if (B[S.profile]?.kind === 'service') return sh === 'more' ? 'service-more' : 'service'; if (sh === 'enquiry') return S.enq.pick ? 'enquiry-pick' : S.enq.product != null && +S.enq.qty >= 500 ? 'enquiry-ready' : 'enquiry'; if (sh === 'product') return 'product-sheet'; if (S.conn.has(S.profile)) return 'connected'; return S.profile === 'ambica' ? 'profile-private' : S.profile === 'navrang' ? 'profile-nocat' : S.pvTabFor === 'sundar' && S.pvTab === 'about' ? 'profile-about' : 'profile'; }
   if (r === 'chat') { if (sh === 'contact') return 'contact'; if (sh === 'chatMore') return 'chat-more'; if (sh === 'quote') { const p = S.quote.product; const q = +S.quote.qty; return S.quote.pick ? 'quote-pick' : p != null && q && q < MINE[p].moq ? 'quote-error' : p != null && q >= MINE[p].moq && +S.quote.rate ? 'quote-ready' : 'quote'; } return (S.msgs.aarav || []).some((m) => m.q) ? 'quote-sent' : 'chat'; }
   if (r === 'mybiz') return sh === 'mbMore' ? 'mybiz-more' : S.mbView === 'grid' ? 'mybiz-grid' : 'mybiz';
   return r;

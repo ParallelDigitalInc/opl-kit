@@ -841,3 +841,54 @@ button.dh-field { cursor: text; }
 .dh-card:not(.dh-card--wide) .dh-card__name h3 { font: var(--textTheme-titleSmall); font-weight: 500; }
 #app .dh-field--40:focus-within, #app .dh-field:has(> input[type="search"]):focus-within, #app .dh-field.is-focus { box-shadow: inset 0 0 0 2px var(--colorScheme-primary); }
 #app .dh-field.is-error { box-shadow: inset 0 0 0 1.5px var(--colorScheme-error); }
+
+/* ---------- Business profile (17 Dec): a white tertiary page, one identity card, Finance Hub's parts ----------
+   Referenced against seller and host profiles (Airbnb, Etsy, eBay, Faire, Shopee). No sky: the hero belongs to the
+   hub's own landing page. The header takes the business name once the card has scrolled under it. */
+.dh-pv { background: var(--colorScheme-surface); }
+.dh-pv__hdr { transition: box-shadow var(--motion-fast) var(--motion-ease); }
+.dh-pv__hdr.is-named { box-shadow: inset 0 -1px 0 var(--appColors-outlineSubtle); }
+.dh-pv__htitle { opacity: 0; transform: translateY(4px); transition: opacity var(--motion-fast) var(--motion-ease), transform var(--motion-fast) var(--motion-ease); white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+.dh-pv__hdr.is-named .dh-pv__htitle { opacity: 1; transform: none; }
+.dh-pv__body { display: flex; flex-direction: column; gap: var(--spacing-s32); padding: var(--spacing-s8) var(--spacing-s20) 120px; }
+.dh-pv__id { display: flex; flex-direction: column; gap: var(--spacing-s20); padding: var(--spacing-s20); }
+.dh-pv__who { display: flex; align-items: flex-start; gap: var(--spacing-s16); }
+.dh-pv__name { display: flex; flex-direction: column; align-items: flex-start; gap: var(--spacing-s4); min-width: 0; }
+.dh-pv__name h2 { font: var(--textTheme-headlineLarge); font-weight: 300; color: var(--colorScheme-onSurface); }
+.dh-pv__name p { font: var(--textTheme-bodyMedium); font-weight: 400; color: var(--colorScheme-onSurfaceVariant); }
+.dh-pv__name .dh-bmr { margin-top: var(--spacing-s4); }
+.dh-pv__stats { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: var(--spacing-s12); padding-top: var(--spacing-s16); box-shadow: inset 0 1px 0 var(--appColors-outlineSubtle); }
+.dh-pv__stats:has(> :nth-child(2):last-child) { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+.dh-pv__stat { display: flex; flex-direction: column; gap: var(--spacing-s2); min-width: 0; }
+.dh-pv__stat .fig { font: var(--textTheme-headlineSmall); font-weight: 300; }
+.dh-pv__stat > span:first-child { font: var(--textTheme-labelMedium); font-weight: 500; color: var(--colorScheme-onSurfaceVariant); }
+.dh-pv .dh-mutual { font: var(--textTheme-bodySmall); font-weight: 400; }
+.dh-pv .dh-stack img { width: 24px; height: 24px; }
+.dh-pv .dh-stack img + img { margin-left: calc(var(--spacing-s8) * -1); }
+.dh-pv__about { font: var(--textTheme-bodyLarge); font-weight: 400; color: var(--colorScheme-onSurface); }
+.dh-pv__kv { display: flex; flex-direction: column; gap: var(--spacing-s12); }
+.dh-pv__tagrow { display: flex; flex-direction: column; gap: var(--spacing-s8); }
+.dh-pv__tagrow > span { font: var(--textTheme-bodyMedium); font-weight: 400; color: var(--colorScheme-onSurfaceVariant); }
+.dh-pv__rows { display: flex; flex-direction: column; gap: var(--spacing-s4); }
+.dh-pv__row { display: flex; align-items: center; gap: var(--spacing-s12); min-height: 48px; }
+.dh-pv__rt { flex: 1 1 auto; min-width: 0; display: flex; flex-direction: column; gap: var(--spacing-s2); }
+.dh-pv__rt b { font: var(--textTheme-bodyMedium); font-weight: 500; color: var(--colorScheme-onSurface); }
+.dh-pv__rt span { font: var(--textTheme-bodySmall); font-weight: 400; color: var(--colorScheme-onSurfaceVariant); }
+/* layer 2: the tabs, then each tab's content as Finance Hub's cards */
+.dh-pv__body { gap: var(--spacing-s24); }
+.dh-pv__tabs { margin: 0 calc(var(--spacing-s20) * -1); }
+.dh-pv__panel { display: flex; flex-direction: column; gap: var(--spacing-s16); margin-top: calc(var(--spacing-s8) * -1); }
+.dh-pv__card { display: flex; flex-direction: column; gap: var(--spacing-s16); padding: var(--spacing-s20); }
+/* 17 Dec, after review: sections titled outside their cards, as Finance Hub; tabs stay in reach; connected status */
+.dh-pv__sec { display: flex; flex-direction: column; gap: var(--spacing-s12); margin-top: var(--spacing-s8); }
+.dh-pv__panel > .dh-pv__sec:first-child { margin-top: 0; }
+.dh-pv__tabs { position: sticky; top: 0; z-index: 3; background: var(--colorScheme-surface); }
+.dh-pv__id { box-shadow: var(--stroke-card), var(--elevation-level2); }
+.dh-pv__conn { display: flex; align-items: center; gap: var(--spacing-s8); }
+.dh-pv__conn .tag { margin-right: auto; gap: var(--spacing-s4); }
+.dh-pv__rt a { color: inherit; }
+#app .dh-pv .btn--link-dark, #app .dh-pv .btn--link-dark .icon { color: var(--colorScheme-secondary); }
+.dh-pv .dh-bmr img { width: 16px; height: 16px; }
+.dh-pv__sec .section__title { padding: 0; }
+.dh-pv .dh-mutual > span:last-child { min-width: 0; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+.dh-catoff p, .dh-catlock__card p { text-wrap: balance; }
