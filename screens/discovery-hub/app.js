@@ -716,7 +716,7 @@ SHEETS.product = () => {
   return `${grab()}<div class="dh-pd">
     <div class="dh-pd__gal"><div class="dh-pd__track" data-gal>${p.photos.map((im, k) => `<img src="${P(im)}" alt="${k ? '' : esc(p.name)}">`).join('')}</div>${many ? `<span class="dh-pd__count" data-galn>1 / ${p.photos.length}</span>` : ''}</div>
     ${many ? `<div class="dh-pd__dots" aria-hidden="true">${p.photos.map((x, k) => `<i class="${k ? '' : 'is-on'}"></i>`).join('')}</div>` : ''}
-    ${sheetHead(esc(p.name), esc(b.name))}
+    ${sheetHead(esc(p.name))}
     <div class="ccard dh-pd__card"><div class="dh-pv__kv"><div class="kv"><span>Category</span><b>${esc(p.group)}</b></div><div class="kv"><span>${p.hsn ? 'HSN code' : 'Type'}</span><b>${p.hsn || 'Job work'}</b></div><div class="kv"><span>Minimum order</span><b>${digits(p.moq)} ${unitWord(p.unit)}</b></div></div></div>
     ${p.about ? `<p class="dh-pd__about">${esc(p.about)}</p>` : ''}
     <div class="dh-pd__acts">${ibtn(S.prodSaved ? 'bookmark-bold' : 'bookmark', S.prodSaved ? 'Saved' : 'Save product', 'save-product', { attrs: ` aria-pressed="${!!S.prodSaved}"`, cls: S.prodSaved ? 'is-on' : '' })}${btn('Send enquiry', 'enquiry', { attrs: { 'data-id': S.profile, 'data-p': S.product }, className: 'grow' })}</div>
@@ -744,18 +744,18 @@ const picker = (act, label, list = MINE, total = 12) => `<div class="dh-picker">
 const qtyHelp = (p, q, mine) => (!p ? 'Pick a product first' : q > 0 && q < p.moq ? `Below ${mine ? 'your ' : 'the '}minimum order of ${digits(p.moq)} ${p.unit || 'm'}` : q >= p.moq ? `Meets the minimum order of ${digits(p.moq)} ${p.unit || 'm'}` : `Minimum order ${digits(p.moq)} ${p.unit || 'm'}`);
 const qtyField = (key, v, err, p, mine) => { const u = unitWord(p?.unit); return tField('Quantity', `<label class="dh-field dh-field--40 ${err ? 'is-error' : ''}"><input inputmode="numeric" data-input="${key}" value="${v ? `${digits(+v)} ${u}` : ''}" placeholder="Add quantity  ·  ${u}" aria-label="Quantity in ${u}">${err ? icon('danger-triangle', 16) : ''}</label>`, { err, help: qtyHelp(p, +v || 0, mine), attr: `data-qfield="${key}"` }); };
 SHEETS.enquiry = () => { const e = S.enq; const b = B[S.profile] || B.sundar; const list = catOf(b); const p = e.product != null ? list[e.product] : null; const q = +e.qty || 0; const err = p && q > 0 && q < p.moq;
-  return `${grab()}${sheetHead('Send enquiry', `To ${esc(b.name)}`)}
+  return `${grab()}${sheetHead('Send enquiry')}
     <div class="dh-fields">${e.pick ? picker('enq-pick', 'catalogue', list, b.items || list.length) : `${p ? tField('Product', selected(p, 'enq-open')) : tField('Product', pickBox('enq-open', 'Select from catalogue'))}${qtyField('enq-qty', e.qty, err, p, false)}`}</div>
-    ${btn(`Send to ${b.name.split(' ').slice(0, 2).join(' ')}`, 'enq-send', { block: true, disabled: !(p && q >= p.moq), attrs: { 'data-send': '' } })}`; };
+    ${btn('Send enquiry', 'enq-send', { block: true, disabled: !(p && q >= p.moq), attrs: { 'data-send': '' } })}`; };
 const qMath = () => { const Q = S.quote; const q = +Q.qty || 0; const r = +Q.rate || 0; const sub = q * r; const gst = Math.round(sub * 0.05); return { q, r, sub, gst, total: sub + gst }; };
 SHEETS.quote = () => { const Q = S.quote; const p = Q.product != null ? MINE[Q.product] : null; const m = qMath(); const err = p && m.q > 0 && m.q < p.moq; const ok = p && m.q >= p.moq && m.r > 0 && Q.gst;
   const show = ok;
-  return `${grab()}${sheetHead(S.revising ? 'Revise quotation' : 'Send quotation', 'To Aarav Ethnic Wear')}
+  return `${grab()}${sheetHead(S.revising ? 'Revise quotation' : 'Send quotation')}
     <div class="dh-fields">${Q.pick ? picker('q-pick', 'your catalogue') : `${p ? tField('Product', selected(p, 'q-open')) : tField('Product', pickBox('q-open', 'Select from your catalogue'))}
       ${qtyField('q-qty', Q.qty, err, p, true)}
       <div class="dh-2col">${tField('Rate per metre', `<label class="dh-field dh-field--40"><span class="dh-field__pre">₹</span><input inputmode="decimal" data-input="q-rate" value="${esc(Q.rate)}" placeholder="—" aria-label="Rate per metre"><span class="dh-field__suf">/ m</span></label>`)}${tField('GST rate', `<button type="button" class="dh-field dh-field--40" data-act="q-gst"><span class="dh-field__val grow ${Q.gst ? '' : 'is-ph'}">${Q.gst || '—'}</span>${icon('alt-arrow-down', 18)}</button>`, { help: `Suggested for HSN ${p ? p.hsn : '5208'}` })}</div>`}</div>
     ${Q.pick ? '' : `<div class="dh-sum" data-sum><div><span>${show ? 'Subtotal · 1 product' : 'Subtotal (1 product)'}</span><b data-s="sub">${show ? inr(m.sub) : '—'}</b></div><div><span>${show ? 'IGST 5% · interstate' : 'IGST (5%)'}</span><b data-s="gst">${show ? inr(m.gst) : '—'}</b></div><hr class="dh-div"><div class="dh-sum__total"><span>Total amount</span><b data-s="total" class="${show ? 'is-fig' : ''}">${show ? inr(m.total) : '—'}</b></div></div>`}
-    ${btn(S.revising ? 'Send revised quotation' : Q.pick || !p ? 'Send to Aarav Ethnic Wear' : 'Send quotation', 'q-send', { block: true, disabled: !ok, attrs: { 'data-send': '' } })}`; };
+    ${btn(S.revising ? 'Send revised quotation' : 'Send quotation', 'q-send', { block: true, disabled: !ok, attrs: { 'data-send': '' } })}`; };
 
 /* ---------------- Routing and render ---------------- */
 let prevRoute = null; let prevSheet = null; let moveKind = null;
