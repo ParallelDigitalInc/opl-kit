@@ -114,7 +114,7 @@ export function network() {
 // own sections (BMR hero, To-dos by AI Mitra, Business at a glance, Finance your business) from the BMR home prototype.
 // Data is that prototype's, except the loans figure, which follows Finance Hub (₹50 Lakh, its real lenders).
 const NAV = [
-  ['Know your business', [['home-angle', 'Dashboard', true], ['round-graph', 'BMR insights'], ['money-bag', 'GST'], ['bill', 'Taxes'], ['buildings', 'Bank']]],
+  ['Know your business', [['home-angle', 'Dashboard', true], ['round-graph', 'BMR insights'], ['sale-square', 'GST'], ['bill', 'Taxes'], ['buildings', 'Bank']]],
   ['Get financing', [['banknote-2', 'Loans'], ['hand-stars', 'Subsidies'], ['pie-chart', 'Equity'], ['shield-star', 'Insurance']]],
   ['Grow business', [['shop-2', 'Discovery Hub'], ['feed', 'News']]],
 ];
