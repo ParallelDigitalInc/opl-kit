@@ -79,7 +79,7 @@ const fmtDelta = (k, d) => { const u = unitOf(k); const a = Math.abs(d); return 
 const sameR = (k, d) => (unitOf(k) === 'days' ? Math.round(Math.abs(d)) === 0 : unitOf(k) === '%' ? Math.abs(d) < 0.05 : Math.abs(d) < 0.005);
 
 /* ---------------- State and routing ---------------- */
-const fresh = () => ({ route: 'home', tab: 'overview', fy: YEARS[0], sheet: null, ratio: 'deb', ui: 'default', has: true, add: null, reading: -1, open: new Set(), back: false, toast: null, pick: { gst: 11, bank: 5 }, more: false });
+const fresh = () => ({ route: 'home', tab: 'overview', fy: YEARS[0], sheet: null, ratio: 'deb', ui: 'default', has: true, add: null, reading: -1, open: new Set(), back: false, toast: null, pick: { gst: 11, bank: 5, itr: null }, more: false });
 let S = fresh();
 let timers = [];
 const later = (fn, ms) => timers.push(setTimeout(fn, ms));
@@ -151,19 +151,39 @@ const GST = { sales: [32.1, 33.4, 30.2, 27.6, 34.0, 35.2, 36.8, 35.1, 37.4, 38.9
 const BANK = { months: MONTHS.slice(6), inn: [36.2, 38.4, 37.1, 39.8, 43.5, 42.0], out: [34.9, 37.0, 36.3, 37.9, 41.6, 39.0] };
 const sum = (a) => a.reduce((x, y) => x + y, 0);
 const GLANCE = { sales: sum(GST.sales), salesUp: 12 };
-// Two series as soft areas with lines; the picked month is marked and the card's two figures show it. Tap a month to pick it.
-function areaChart(id, months, a, b, pick, names) {
-  const W = 310; const H = 116; const top = 12; const bot = 24; const hi = Math.max(...a, ...b) * 1.08; const lo = Math.min(...a, ...b) * 0.7;
-  const x = (i) => (i * W) / (months.length - 1); const y = (v) => top + (1 - (v - lo) / (hi - lo)) * (H - top - bot);
-  const line = (s2) => s2.map((v, i) => `${i ? 'L' : 'M'}${x(i).toFixed(1)},${y(v).toFixed(1)}`).join(' ');
-  const area = (s2) => `${line(s2)} L${W},${H - bot} L0,${H - bot} Z`;
-  const px = x(pick);
-  const ticks = months.map((m, i) => (months.length > 6 && i % 3 !== 2 && i !== pick ? '' : `<text class="${i === pick ? 'is-on' : ''}" x="${x(i)}" y="${H - 4}" text-anchor="${i === 0 ? 'start' : i === months.length - 1 ? 'end' : 'middle'}">${m}</text>`)).join('');
-  return `<div class="biz-ac" data-chart="${id}" data-n="${months.length}"><svg viewBox="0 0 ${W} ${H}" role="img" aria-label="${names[0]} and ${names[1]} by month, ${months[0]} to ${months[months.length - 1]}">
-      <path class="biz-ac__wash biz-ac__wash--b" d="${area(b)}"/><path class="biz-ac__wash biz-ac__wash--a" d="${area(a)}"/>
-      <path class="biz-ac__line biz-ac__line--b" d="${line(b)}"/><path class="biz-ac__line biz-ac__line--a" d="${line(a)}"/>
-      <line class="biz-ac__rule" x1="${px}" x2="${px}" y1="${top}" y2="${H - bot}"/><circle class="biz-ac__dot" cx="${px}" cy="${y(a[pick])}" r="5"/><circle class="biz-ac__dot biz-ac__dot--b" cx="${px}" cy="${y(b[pick])}" r="4"/>
-      <g class="biz-ac__x">${ticks}</g></svg></div>`;
+// Two series as smooth lines over soft gradient washes, edge to edge, after Sanchari's Analytics card (playground 7,
+// 1163:46855): the picked point gets a ringed dot, a thin rule to the baseline and, where the card's figures don't already
+// say it, a white tooltip with its value. Tap or drag across to pick another point.
+const CHARTS = {}; // id -> { labels, a, b, names, tip, figs(i) } so a pick can redraw just the chart and its figures
+function smooth(pts) { // monotone cubic (Fritsch-Carlson): passes through every point and never bulges past it, so no false wiggles
+  const n = pts.length; if (n < 2) return `M${pts[0][0]},${pts[0][1]}`;
+  const dx = []; const m = []; for (let i = 0; i < n - 1; i++) { dx.push(pts[i + 1][0] - pts[i][0]); m.push((pts[i + 1][1] - pts[i][1]) / dx[i]); }
+  const t = [m[0]]; for (let i = 1; i < n - 1; i++) t.push(m[i - 1] * m[i] <= 0 ? 0 : (3 * (dx[i - 1] + dx[i])) / ((2 * dx[i] + dx[i - 1]) / m[i - 1] + (dx[i] + 2 * dx[i - 1]) / m[i])); t.push(m[n - 2]);
+  let d = `M${pts[0][0].toFixed(1)},${pts[0][1].toFixed(1)}`;
+  for (let i = 0; i < n - 1; i++) { const h = dx[i] / 3; d += ` C${(pts[i][0] + h).toFixed(1)},${(pts[i][1] + t[i] * h).toFixed(1)} ${(pts[i + 1][0] - h).toFixed(1)},${(pts[i + 1][1] - t[i + 1] * h).toFixed(1)} ${pts[i + 1][0].toFixed(1)},${pts[i + 1][1].toFixed(1)}`; }
+  return d;
+}
+function areaChart(id, labels, a, b, pick, names, o = {}) {
+  CHARTS[id] = { labels, a, b, names, tip: !!o.tip, inset: o.inset || 0, figs: o.figs || null };
+  const W = 350; const H = o.tip ? 184 : 140; const top = o.tip ? 72 : 20; const bot = 32; const ins = o.inset || 0;
+  const hi = Math.max(...a, ...b) * 1.06; const lo = Math.min(...a, ...b) - (hi - Math.min(...a, ...b)) * 0.35; // lines needn't start at ₹0; this shows the real shape
+  const x = (i) => ins + (i * (W - 2 * ins)) / (labels.length - 1); const y = (v) => top + (1 - (v - lo) / (hi - lo)) * (H - top - bot);
+  const P = (s2) => s2.map((v, i) => [x(i), y(v)]);
+  const run = (s2) => (ins ? `M0,${y(s2[0]).toFixed(1)} L` : 'M') + smooth(P(s2)).slice(1) + (ins ? ` L${W},${y(s2[s2.length - 1]).toFixed(1)}` : ''); // flat lead-in and lead-out to the card's edges
+  const area = (s2) => `${run(s2)} L${ins ? W : x(s2.length - 1)},${H - bot} L${ins ? 0 : x(0)},${H - bot} Z`;
+  const px = x(pick); const py = y(a[pick]);
+  const every = labels.length > 6 ? 3 : 1;
+  const ticks = labels.map((m, i) => (i % every !== (labels.length > 6 ? 2 : 0) && i !== pick ? '' : `<text class="${i === pick ? 'is-on' : ''}" x="${x(i)}" y="${H - 8}" text-anchor="${i === 0 ? 'start' : i === labels.length - 1 ? 'end' : 'middle'}">${m}</text>`)).join('');
+  const tipX = Math.min(Math.max((px / W) * 100, 26), 74); // the tooltip stays inside the card
+  return `<div class="biz-ac ${o.tip ? 'has-tip' : ''}" data-chart="${id}" data-n="${labels.length}" style="--ins:${((ins / W) * 100).toFixed(2)}%"><svg viewBox="0 0 ${W} ${H}" role="img" aria-label="${names[0]} and ${names[1]}: ${labels.map((l, i) => `${l} ${lakh(a[i])} and ${lakh(b[i])}`).join('; ')}">
+      <defs><linearGradient id="${id}-wa" x1="0" x2="0" y1="0" y2="1"><stop offset="0" class="biz-ac__s biz-ac__s--a0"/><stop offset="1" class="biz-ac__s biz-ac__s--a1"/></linearGradient><linearGradient id="${id}-wb" x1="0" x2="0" y1="0" y2="1"><stop offset="0" class="biz-ac__s biz-ac__s--b0"/><stop offset="1" class="biz-ac__s biz-ac__s--b1"/></linearGradient></defs>
+      <path d="${area(a)}" fill="url(#${id}-wa)"/><path d="${area(b)}" fill="url(#${id}-wb)"/>
+      <line class="biz-ac__base" x1="0" x2="${W}" y1="${H - bot}" y2="${H - bot}"/>
+      <path class="biz-ac__line biz-ac__line--b" d="${run(b)}"/><path class="biz-ac__line biz-ac__line--a" d="${run(a)}"/>
+      <line class="biz-ac__rule" x1="${px}" x2="${px}" y1="${py}" y2="${H - bot}"/>
+      <circle class="biz-ac__ring" cx="${px}" cy="${py}" r="8"/><circle class="biz-ac__dot" cx="${px}" cy="${py}" r="5"/>
+      <g class="biz-ac__x">${ticks}</g></svg>
+      ${o.tip ? `<span class="biz-ac__tip" style="--x:${tipX.toFixed(2)}%;--y:${(((py - 16) / H) * 100).toFixed(2)}%"><b>${lakh(a[pick])}</b><small>${names[0]}, ${labels[pick]}</small></span>` : ''}</div>`;
 }
 const gstFigs = (L, i = S.pick.gst) => `<div class="biz-figs" data-figs="gst">${legend('a', `Sales in ${MONTHS[i]}`, L ? sk('96px', 24) : lakh(GST.sales[i]))}${legend('b', `Purchases in ${MONTHS[i]}`, L ? sk('96px', 24) : lakh(GST.buys[i]))}</div>`;
 // Money left over each month (in minus out): one bar a month, so the gap the area lines hid is the thing you see
@@ -177,7 +197,7 @@ const recHead = (title, sub, act) => `<div class="biz-rec__head"><span class="gr
 const RECS = {
   gst: (L) => `<article class="ccard biz-rec" style="--i:0">${recHead('GST returns', 'Every month · filed on time', 'open-gst')}
       ${gstFigs(L)}
-      ${L ? sk('100%', 116) : `${areaChart('gst', MONTHS, GST.sales, GST.buys, S.pick.gst, ['Sales', 'Purchases'])}<p class="biz-hint">Tap a month to see its figures</p>`}
+      ${L ? sk('100%', 116) : `${areaChart('gst', MONTHS, GST.sales, GST.buys, S.pick.gst, ['Sales', 'Purchases'], { figs: (i) => gstFigs(false, i), inset: 12 })}<p class="biz-hint">Tap a month to see its figures</p>`}
       <p class="biz-say">Your sales dip every March. Your top 5 buyers bring in 54% of your sales.</p></article>`,
   bank: (L) => `<article class="ccard biz-rec biz-rec--look" style="--i:1">${recHead('Bank statements', '2 accounts · synced 2 days ago', 'open-bank')}
       <div class="biz-fig biz-fig--one"><span class="biz-fig__l">Left over in the last 6 months</span><b>${L ? sk('120px', 24) : lakh(sum(BANK.inn) - sum(BANK.out))}</b></div>
@@ -253,30 +273,23 @@ const stmTable = (rows, B, P) => `<table class="biz-stm"><thead><tr><th scope="c
   : `<tr class="${strong ? `is-sum ${strong === 2 ? 'is-total' : ''}` : ''}"><th scope="row">${l}</th><td>${minus ? '−' : ''}${B[k].toFixed(1)}</td>${P ? `<td>${minus ? '−' : ''}${P[k].toFixed(1)}</td>` : ''}</tr>`)).join('')}</tbody></table><p class="meta biz-stm__unit">₹ Lakh, as filed in your ITR-6</p>`;
 const accItem = (id, title, sub, body) => `<details class="acc biz-acc" data-acc="${id}" ${S.open.has(id) ? 'open' : ''}><summary data-act="acc" data-id="${id}"><span class="grow"><b>${title}</b><small>${sub}</small></span>${icon('alt-arrow-down', 20)}</summary><div class="acc__body">${body}</div></details>`;
 
-// Before -> after per figure, as a dumbbell on one shared ₹ scale (Shreya picked it over stat rows, 17 Dec). Three yearly
-// points are too few for a trend line; the dumbbell shows last year (hollow) to this year (solid), the bar between them
-// green when the change is good for the business and amber when it isn't. The same scale for all three rows, so sizes compare.
-const SUMMARY = [['ebitda', 'Operating profit (EBITDA)'], ['pat', 'Net profit'], ['cash', 'Cash in bank']];
-function dumbbells(B, P) {
-  const vals = SUMMARY.flatMap(([k]) => [B[k], P ? P[k] : 0]); const max = Math.ceil((Math.max(...vals) * 1.08) / 5) * 5;
-  const pos = (v) => `${((v / max) * 100).toFixed(2)}%`;
-  const row = ([k, l]) => { const v = B[k]; const w = P ? P[k] : null; const d = P ? pct(v, w) : null; const good = w == null || v >= w;
-    return `<li class="biz-db" aria-label="${l}: ${lakh(v)}${P ? `, was ${lakh(w)} in ${short(prevOf(S.fy))}` : ''}">
-      <span class="biz-db__top"><span class="biz-db__l">${l}</span><span class="biz-db__v"><b>${lakh(v)}</b>${P ? delta(d, 'up', `${Math.abs(d).toFixed(0)}%`) : ''}</span></span>
-      <span class="biz-db__track ${good ? 'is-good' : 'is-bad'}" aria-hidden="true">${P ? `<i class="biz-db__bar" style="left:${pos(Math.min(v, w))};width:calc(${pos(Math.abs(v - w))})"></i><i class="biz-db__dot biz-db__dot--was" style="left:${pos(w)}"></i>` : ''}<i class="biz-db__dot" style="left:${pos(v)}"></i></span>
-    </li>`; };
-  return `<div class="biz-db__key" aria-hidden="true">${P ? `<span><i class="biz-db__dot biz-db__dot--was is-key"></i>${short(prevOf(S.fy))}</span>` : ''}<span><i class="biz-db__dot is-key"></i>${short(S.fy)}</span></div>
-    <ul class="biz-dbs">${SUMMARY.map(row).join('')}</ul>
-    <p class="biz-db__scale">One scale for all three, ₹0 to ₹${max} Lakh · cash as on 31 Mar</p>`;
+// Profit over the years on file, as Sanchari's line card: this year's two figures with legend dots, both lines with
+// washes, and a tooltip on the tapped year (Shreya, 17 Dec: "switch to line graphs and keep it simple"). Cash in bank,
+// a balance on one day rather than a year's flow, is one plain line under the chart.
+function profitCard(B, P) {
+  const ys = [...YEARS].reverse(); const books = ys.map(book); const i = S.pick.itr ?? ys.indexOf(S.fy);
+  return `<div class="ccard biz-rec biz-profit">
+      <div class="biz-rec__head"><span class="grow"><h3 class="biz-rec__t">Profit</h3><span class="biz-rec__p">${full(S.fy)}</span></span></div>
+      <div class="biz-figs">${legend('a', 'Operating profit', lakh(B.ebitda))}${legend('b', 'Net profit', lakh(B.pat))}</div>
+      ${areaChart('itr', ys.map(short), books.map((x) => x.ebitda), books.map((x) => x.pat), i, ['Operating profit', 'Net profit'], { tip: true, inset: 12 })}<p class="biz-hint">Tap a year to see its operating profit</p>
+      <p class="biz-cashline">${icon('wallet-money', 20)}<span>Cash in bank on 31 Mar: <b>${lakh(B.cash)}</b>${P ? `, ${B.cash < P.cash ? 'down' : 'up'} from ${lakh(P.cash)}` : ''}</span></p>
+      ${S.fy === YEARS[0] ? `<p class="biz-say">Sales grew 12%, but you kept less of them. Materials and interest grew faster than sales.</p>${ask('Why did my profit fall?')}` : ''}
+    </div>`;
 }
 function overview(B, P, loading) {
   if (loading) return `<div class="section"><div class="ccard biz-sum">${sk('100%', 56)}${sk('80%', 14)}${sk('60%', 14)}</div></div><div class="section"><div class="ccard">${sk('100%', 132)}</div></div>`;
-  const dp = P && pct(B.pat, P.pat); const dc = P && pct(B.cash, P.cash); const de = P && pct(B.ebitda, P.ebitda);
   return `<div class="section">
-      <div class="ccard biz-sum">
-        ${dumbbells(B, P)}
-        ${S.fy === YEARS[0] ? `<p class="biz-say">Sales grew 12%, but you kept less of them. Materials and interest grew faster than sales.</p>${ask('Why did my profit fall?')}` : ''}
-      </div>
+      ${profitCard(B, P)}
     </div>
     <div class="section">
       <h2 class="section__title">Where your money went</h2>
@@ -445,11 +458,14 @@ function after(freshRender) {
 // The GST chart: tap, or drag across, to pick a month; the card's two figures follow. Only the chart and figures redraw.
 function bindCharts() {
   app.querySelectorAll('.biz-ac:not([data-bound])').forEach((c) => {
-    c.dataset.bound = '1';
-    const pickAt = (e) => { const r = c.getBoundingClientRect(); const n = +c.dataset.n; const i = Math.round(Math.min(Math.max((e.clientX - r.left) / r.width, 0), 1) * (n - 1));
-      if (S.pick.gst === i) return; S.pick.gst = i;
-      const box = document.createElement('div'); box.innerHTML = areaChart('gst', MONTHS, GST.sales, GST.buys, i, ['Sales', 'Purchases']) + gstFigs(false, i);
-      c.querySelector('svg').replaceWith(box.querySelector('svg')); app.querySelector('[data-figs="gst"]')?.replaceWith(box.querySelector('[data-figs]')); };
+    c.dataset.bound = '1'; const id = c.dataset.chart;
+    const pickAt = (e) => { const C = CHARTS[id]; if (!C) return; const r = c.getBoundingClientRect(); const n = +c.dataset.n; const ins = (C.inset / 350) * r.width;
+      const i = Math.round(Math.min(Math.max((e.clientX - r.left - ins) / (r.width - 2 * ins), 0), 1) * (n - 1));
+      if (S.pick[id] === i) return; S.pick[id] = i;
+      const box = document.createElement('div'); box.innerHTML = areaChart(id, C.labels, C.a, C.b, i, C.names, C) + (C.figs ? C.figs(i) : '');
+      const nc = box.querySelector('.biz-ac'); c.querySelector('svg').replaceWith(nc.querySelector('svg'));
+      const tip = nc.querySelector('.biz-ac__tip'); if (tip) c.querySelector('.biz-ac__tip')?.replaceWith(tip);
+      if (C.figs) app.querySelector(`[data-figs="${id}"]`)?.replaceWith(box.querySelector('[data-figs]')); };
     c.addEventListener('pointerdown', pickAt);
     c.addEventListener('pointermove', (e) => { if (e.buttons) pickAt(e); });
   });
@@ -488,7 +504,7 @@ const ACTS = {
   scrim: (el, e) => { if (e.target === el && !S.add) closeSheet(); },
   tab: (el) => { if (S.tab === el.dataset.id) return; S.tab = el.dataset.id; render(false); const b = app.querySelector('.body'); const w = app.querySelector('.biz-segwrap'); if (b && w && b.scrollTop > w.offsetTop) b.scrollTop = w.offsetTop - 8; },
   year: () => openSheet('year'),
-  'pick-year': (el) => { const y = el.dataset.id; closeSheet(() => { if (y !== S.fy) { S.fy = y; S.toast = `Showing ${full(y)}`; render(); } }); },
+  'pick-year': (el) => { const y = el.dataset.id; closeSheet(() => { if (y !== S.fy) { S.fy = y; S.pick.itr = null; S.toast = `Showing ${full(y)}`; render(); } }); },
   ratio: (el) => { S.ratio = el.dataset.id; openSheet('ratio'); },
   acc: (el, e) => { e.preventDefault(); const id = el.dataset.id; const d = el.closest('details'); if (S.open.has(id)) S.open.delete(id); else S.open.add(id); d.open = S.open.has(id); const cur = currentJump(); history.replaceState(null, '', `${location.search}#${cur}`); document.querySelectorAll('[data-jump]').forEach((a) => (a.dataset.jump === cur ? a.setAttribute('aria-current', 'step') : a.removeAttribute('aria-current'))); },
   download: (el) => busy(el, 600, () => { el.classList.remove('is-busy'); el.disabled = false; el.removeAttribute('aria-busy'); toast(`${full(S.fy)} summary saved as PDF`); }),
