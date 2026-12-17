@@ -1102,3 +1102,8 @@ button.dh-prod { width: 100%; text-align: left; }
 .dh-rvrow.is-fixed { animation: sub-in 360ms var(--motion-ease); }
 .dh-rvsec .dh-showmore { padding: var(--spacing-s4) 0 0; }
 #app .dh-ob .btn--link-dark, #app .dh-ob .btn--link-dark .icon { color: var(--colorScheme-secondary); }
+/* Contact (17 Dec): a plain row in the card, not a box in a box; where it came from sits in the header, as Locations' "From your GST" */
+.dh-ob .dh-owner--flat { padding: 0; background: none; border-radius: 0; }
+.dh-owner--flat .dh-av { width: 44px; height: 44px; }
+.dh-owner--flat .dh-owner__name b { font: var(--textTheme-bodyLarge); font-weight: 500; }
+.dh-owner--flat .dh-owner__ph { font: var(--textTheme-bodyMedium); font-weight: 400; }

@@ -614,8 +614,8 @@ const toggleRow = (ic, label, key, i, sub, badge, on) => `<div class="dh-place $
 SCREENS['ob-details'] = () => obScreen(`${obHead('Business details', 'How buyers reach and know you')}
     <div class="dh-obbody">
       <section class="dh-obsec">
-        <h2 class="dh-h16l">Contacts</h2>
-        <div class="dh-owner"><span class="dh-av dh-av--white"><b>AS</b></span><span class="dh-owner__t"><span class="dh-owner__name"><b>Ankit Shah</b>${tag('Owner')}</span><span class="dh-owner__ph">+91 98765 43210 ${icon('check-circle', 14)}</span><span class="dh-fetched">${icon('lock-keyhole', 12)}Fetched from your OPL account</span></span></div>
+        <div class="dh-rowhead"><h2 class="dh-h16l grow">Contacts</h2><span class="dh-gst">${icon('check-circle', 14)}From your OPL account</span></div>
+        <div class="dh-owner dh-owner--flat"><span class="dh-av"><b>AS</b></span><span class="dh-owner__t"><span class="dh-owner__name"><b>Ankit Shah</b>${tag('Owner')}</span><span class="dh-owner__ph">+91 98765 43210 ${icon('check-circle', 14)}</span></span></div>
         ${btn('Add another contact', 'noop', { size: 'sm', variant: 'outline', iconLeft: 'user-plus', block: true })}
         ${vis('contacts', VIS_REQ)}
       </section>
