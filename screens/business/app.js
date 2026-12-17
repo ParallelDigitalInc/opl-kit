@@ -253,26 +253,28 @@ const stmTable = (rows, B, P) => `<table class="biz-stm"><thead><tr><th scope="c
   : `<tr class="${strong ? `is-sum ${strong === 2 ? 'is-total' : ''}` : ''}"><th scope="row">${l}</th><td>${minus ? '−' : ''}${B[k].toFixed(1)}</td>${P ? `<td>${minus ? '−' : ''}${P[k].toFixed(1)}</td>` : ''}</tr>`)).join('')}</tbody></table><p class="meta biz-stm__unit">₹ Lakh, as filed in your ITR-6</p>`;
 const accItem = (id, title, sub, body) => `<details class="acc biz-acc" data-acc="${id}" ${S.open.has(id) ? 'open' : ''}><summary data-act="acc" data-id="${id}"><span class="grow"><b>${title}</b><small>${sub}</small></span>${icon('alt-arrow-down', 20)}</summary><div class="acc__body">${body}</div></details>`;
 
-// A figure with its short history, as a watchlist row (refs: stock and payments apps): name and figure, a small line
-// over the years on file up to the one on screen (this year's point solid), and the change. Up or down reads before any number.
-function spark(vals) {
-  const W = 96; const H = 40; const p = 6; const lo = Math.min(...vals); const hi = Math.max(...vals); const span = hi - lo || 1;
-  const x = (i) => (vals.length === 1 ? W / 2 : p + (i * (W - 2 * p)) / (vals.length - 1)); const y = (v) => p + (1 - (v - lo) / span) * (H - 2 * p);
-  const pts = vals.map((v, i) => `${x(i).toFixed(1)},${y(v).toFixed(1)}`);
-  const area = vals.length > 1 ? `<path class="biz-spark__wash" d="M${pts[0]} L${pts.join(' L')} L${x(vals.length - 1)},${H} L${x(0)},${H} Z"/>` : '';
-  return `<svg class="biz-spark" viewBox="0 0 ${W} ${H}" aria-hidden="true">${area}${vals.length > 1 ? `<polyline class="biz-spark__line" points="${pts.join(' ')}"/>` : ''}${vals.map((v, i) => `<circle class="${i === vals.length - 1 ? 'is-on' : ''}" cx="${x(i)}" cy="${y(v)}" r="${i === vals.length - 1 ? 4.5 : 3}"/>`).join('')}</svg>`;
-}
-function trend(label, k, d) {
-  const ys = [...YEARS].reverse().slice(0, YEARS.length - YEARS.indexOf(S.fy)); const vals = ys.map((y) => book(y)[k]);
-  return `<li class="biz-trend" aria-label="${label}: ${ys.map((y, i) => `${short(y)} ${lakh(vals[i])}`).join(', ')}"><span class="biz-trend__txt"><span class="biz-trend__l">${label}</span><b>${lakh(vals[vals.length - 1])}</b></span>${spark(vals)}<span class="biz-trend__d">${d != null && d !== false ? delta(d, 'up', `${Math.abs(d).toFixed(0)}%`) : ''}</span></li>`;
+// Before -> after per figure, as a dumbbell on one shared ₹ scale (Shreya picked it over stat rows, 17 Dec). Three yearly
+// points are too few for a trend line; the dumbbell shows last year (hollow) to this year (solid), the bar between them
+// green when the change is good for the business and amber when it isn't. The same scale for all three rows, so sizes compare.
+const SUMMARY = [['ebitda', 'Operating profit (EBITDA)'], ['pat', 'Net profit'], ['cash', 'Cash in bank']];
+function dumbbells(B, P) {
+  const vals = SUMMARY.flatMap(([k]) => [B[k], P ? P[k] : 0]); const max = Math.ceil((Math.max(...vals) * 1.08) / 5) * 5;
+  const pos = (v) => `${((v / max) * 100).toFixed(2)}%`;
+  const row = ([k, l]) => { const v = B[k]; const w = P ? P[k] : null; const d = P ? pct(v, w) : null; const good = w == null || v >= w;
+    return `<li class="biz-db" aria-label="${l}: ${lakh(v)}${P ? `, was ${lakh(w)} in ${short(prevOf(S.fy))}` : ''}">
+      <span class="biz-db__top"><span class="biz-db__l">${l}</span><span class="biz-db__v"><b>${lakh(v)}</b>${P ? delta(d, 'up', `${Math.abs(d).toFixed(0)}%`) : ''}</span></span>
+      <span class="biz-db__track ${good ? 'is-good' : 'is-bad'}" aria-hidden="true">${P ? `<i class="biz-db__bar" style="left:${pos(Math.min(v, w))};width:calc(${pos(Math.abs(v - w))})"></i><i class="biz-db__dot biz-db__dot--was" style="left:${pos(w)}"></i>` : ''}<i class="biz-db__dot" style="left:${pos(v)}"></i></span>
+    </li>`; };
+  return `<div class="biz-db__key" aria-hidden="true">${P ? `<span><i class="biz-db__dot biz-db__dot--was is-key"></i>${short(prevOf(S.fy))}</span>` : ''}<span><i class="biz-db__dot is-key"></i>${short(S.fy)}</span></div>
+    <ul class="biz-dbs">${SUMMARY.map(row).join('')}</ul>
+    <p class="biz-db__scale">One scale for all three, ₹0 to ₹${max} Lakh · cash as on 31 Mar</p>`;
 }
 function overview(B, P, loading) {
   if (loading) return `<div class="section"><div class="ccard biz-sum">${sk('100%', 56)}${sk('80%', 14)}${sk('60%', 14)}</div></div><div class="section"><div class="ccard">${sk('100%', 132)}</div></div>`;
   const dp = P && pct(B.pat, P.pat); const dc = P && pct(B.cash, P.cash); const de = P && pct(B.ebitda, P.ebitda);
   return `<div class="section">
       <div class="ccard biz-sum">
-        <p class="biz-trends__h">${full(S.fy)}${P ? ' and the years before' : ''} · cash as on 31 Mar</p>
-        <ul class="biz-trends">${trend('Operating profit (EBITDA)', 'ebitda', de)}${trend('Net profit', 'pat', dp)}${trend('Cash in bank', 'cash', dc)}</ul>
+        ${dumbbells(B, P)}
         ${S.fy === YEARS[0] ? `<p class="biz-say">Sales grew 12%, but you kept less of them. Materials and interest grew faster than sales.</p>${ask('Why did my profit fall?')}` : ''}
       </div>
     </div>
