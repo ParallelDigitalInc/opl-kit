@@ -904,3 +904,15 @@ button.dh-field { cursor: text; }
 .dh-pv__fact span { font: var(--textTheme-bodySmall); font-weight: 400; color: var(--colorScheme-onSurfaceVariant); }
 .dh-pv__fact b { font: var(--textTheme-bodyLarge); font-weight: 500; color: var(--colorScheme-onSurface); }
 .dh-pv__id > .dh-mutual, .dh-pv__id > .dh-pv__conn { margin: 0 var(--spacing-s16) var(--spacing-s16); padding-top: var(--spacing-s16); box-shadow: inset 0 1px 0 var(--appColors-outlineSubtle); }
+/* Product tile = desktop's own-catalogue tile (Shreya, 17 Dec): a card (radius 20, hairline, level 1) with the photo
+   inset at 4:3 (radius 12), the name in Medium, HSN and minimum order below; the ⋯ sits on the name row, not the photo */
+.dh-prod { gap: var(--spacing-s10); padding: var(--spacing-s8); border-radius: var(--radius-card); background: var(--colorScheme-surface); box-shadow: var(--stroke-card), var(--elevation-level1); }
+.dh-prod__img { height: auto; aspect-ratio: 4 / 3; border-radius: var(--radius-md); }
+.dh-prod__t { flex-direction: row; align-items: flex-start; gap: var(--spacing-s4); padding: 0 var(--spacing-s4) var(--spacing-s4); }
+.dh-prod__tt { flex: 1 1 auto; min-width: 0; display: flex; flex-direction: column; gap: var(--spacing-s2); }
+.dh-prod__tt b { font: var(--textTheme-bodyMedium); font-weight: 500; color: var(--colorScheme-onSurface); display: -webkit-box; -webkit-line-clamp: 2; -webkit-box-orient: vertical; overflow: hidden; margin-bottom: var(--spacing-s2); }
+.dh-prod__tt span { font: var(--textTheme-bodySmall); font-weight: 400; color: var(--colorScheme-onSurfaceVariant); }
+button.dh-prod { width: 100%; text-align: left; }
+.dh-prod__foot { display: flex; align-items: center; justify-content: space-between; padding: 0 var(--spacing-s4); }
+.dh-prod .dh-prod__more { position: static; width: 32px; height: 32px; margin-right: calc(var(--spacing-s4) * -1); }
+.dh-grid { gap: var(--spacing-s12); }

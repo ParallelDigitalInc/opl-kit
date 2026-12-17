@@ -21,7 +21,7 @@ const BMR_IMG = { Excellent: asset('img/bmr2.svg'), Moderate: asset('img/bmr4.sv
 const MITRA = asset('../../assets/img/ai-mitra.svg');
 
 /* ---------------- Data (copy as in the frames) ---------------- */
-const SILK = [['Banarasi silk saree', 'HSN 5007 · MOQ 20 pcs', 37], ['Katan silk fabric', 'HSN 5007 · MOQ 100 m', 38], ['Silk dupatta', 'HSN 6214 · MOQ 50 pcs', 39], ['Tussar silk fabric', 'HSN 5007 · MOQ 100 m', 31]];
+const SILK = [['Banarasi silk saree', 'HSN 5007 · Minimum order 20 pcs', 37], ['Katan silk fabric', 'HSN 5007 · Minimum order 100 m', 38], ['Silk dupatta', 'HSN 6214 · Minimum order 50 pcs', 39], ['Tussar silk fabric', 'HSN 5007 · Minimum order 100 m', 31]];
 const B = {
   sundar: { name: 'Sundar Textiles Co.', loc: 'Mumbai, Maharashtra', ent: 'Micro', sector: 'Silk weaving', tier: 'Excellent', covers: [49, 36, 52], logo: 17, exp: '9 years', cons: 'Partnership', sells: 'Gujarat, Maharashtra +3', owner: 'Ramesh Sundaram', phone: '022 2456 7810', email: 'sales@sundartextiles.in', about: 'Third-generation silk weavers from Mumbai. We make Banarasi sarees, dupattas and silk fabric for retailers and boutiques.', buys: ['Silk yarn', 'Zari', 'Dyes', 'Packaging'] },
   ambica: { name: 'Shree Ambica Packaging', loc: 'Vapi, Gujarat', ent: 'Small', sector: 'Packaging', tier: 'Moderate', covers: [31, 33, 37], logo: 18, priv: true, exp: '6 years', cons: 'Proprietorship' },
@@ -45,40 +45,40 @@ const PROFILE = {
   sundar: { states: ['Maharashtra', 'Gujarat', 'Karnataka', 'Tamil Nadu', 'Delhi'], items: 12, cat: SILK },
   ambica: { owner: 'Hitesh Desai', states: ['Gujarat', 'Maharashtra', 'Daman'], buys: ['Kraft paper', 'Printing inks', 'Adhesives'], items: 9,
     about: 'Cartons, corrugated boxes and kraft packaging for food, pharma and textile units around Vapi.',
-    cat: [['Printed mono cartons', 'HSN 4819 · MOQ 1,000 pcs', 4], ['Corrugated boxes', 'HSN 4819 · MOQ 500 pcs', 5], ['Kraft food boxes', 'HSN 4819 · MOQ 1,000 pcs', 6], ['Kraft pouches', 'HSN 4819 · MOQ 2,000 pcs', 10]] },
+    cat: [['Printed mono cartons', 'HSN 4819 · Minimum order 1,000 pcs', 4], ['Corrugated boxes', 'HSN 4819 · Minimum order 500 pcs', 5], ['Kraft food boxes', 'HSN 4819 · Minimum order 1,000 pcs', 6], ['Kraft pouches', 'HSN 4819 · Minimum order 2,000 pcs', 10]] },
   patel: { states: ['Gujarat', 'Maharashtra', 'Delhi'] },
   kaveri: { owner: 'S. Kumaravel', cons: 'Private Limited', states: ['Tamil Nadu', 'Gujarat', 'Karnataka', 'Maharashtra'], buys: ['Raw cotton', 'Packaging'], items: 18,
     about: 'Ring-spun and combed cotton yarn from our Coimbatore mill, supplied to weavers and knitters across South and West India.',
-    cat: [['Cotton yarn 40s', 'HSN 5205 · MOQ 500 kg', 12], ['Combed cotton yarn', 'HSN 5205 · MOQ 500 kg', 14], ['Dyed yarn cones', 'HSN 5205 · MOQ 200 kg', 52], ['Sewing thread', 'HSN 5204 · MOQ 100 cones', 46]] },
+    cat: [['Cotton yarn 40s', 'HSN 5205 · Minimum order 500 kg', 12], ['Combed cotton yarn', 'HSN 5205 · Minimum order 500 kg', 14], ['Dyed yarn cones', 'HSN 5205 · Minimum order 200 kg', 52], ['Sewing thread', 'HSN 5204 · Minimum order 100 cones', 46]] },
   sachin: { owner: 'Mehul Rana', cons: 'Proprietorship', states: ['Gujarat'], buys: ['Kraft paper', 'Printing inks'], items: 7,
     about: 'Corrugated boxes and paper bags for garment and textile units in Sachin GIDC.',
-    cat: [['Corrugated boxes', 'HSN 4819 · MOQ 500 pcs', 5], ['Kraft carry bags', 'HSN 4819 · MOQ 1,000 pcs', 9], ['Paper shopping bags', 'HSN 4819 · MOQ 1,000 pcs', 8], ['Kraft pouches', 'HSN 4819 · MOQ 2,000 pcs', 10]] },
+    cat: [['Corrugated boxes', 'HSN 4819 · Minimum order 500 pcs', 5], ['Kraft carry bags', 'HSN 4819 · Minimum order 1,000 pcs', 9], ['Paper shopping bags', 'HSN 4819 · Minimum order 1,000 pcs', 8], ['Kraft pouches', 'HSN 4819 · Minimum order 2,000 pcs', 10]] },
   ambicadye: { owner: 'Dinesh Patel', cons: 'Partnership', states: ['Gujarat', 'Maharashtra'], buys: ['Dyes', 'Chemicals', 'Grey fabric'], items: 6,
     about: 'Yarn and fabric dyeing on job work for weavers in Pandesara and Sachin.',
-    cat: [['Reactive-dyed yarn', 'HSN 5205 · MOQ 200 kg', 52], ['Thread dyeing', 'Job work · MOQ 100 kg', 46], ['Dyed sewing thread', 'HSN 5204 · MOQ 100 cones', 38], ['Warp dyeing', 'Job work · MOQ 500 m', 39]] },
+    cat: [['Reactive-dyed yarn', 'HSN 5205 · Minimum order 200 kg', 52], ['Thread dyeing', 'Job work · Minimum order 100 kg', 46], ['Dyed sewing thread', 'HSN 5204 · Minimum order 100 cones', 38], ['Warp dyeing', 'Job work · Minimum order 500 m', 39]] },
   aarti: { owner: 'Rakesh Vora', cons: 'Private Limited', states: ['Gujarat', 'Maharashtra', 'Tamil Nadu', 'Punjab', 'West Bengal'], buys: ['Raw cotton', 'Spare parts'], items: 24,
     about: 'Open-end and ring-spun cotton yarn from a 40,000-spindle unit in Rajkot.',
-    cat: [['Cotton yarn 30s', 'HSN 5205 · MOQ 1,000 kg', 13], ['Cotton yarn 40s', 'HSN 5205 · MOQ 1,000 kg', 12], ['Combed cotton yarn', 'HSN 5205 · MOQ 500 kg', 14], ['Dyed yarn cones', 'HSN 5205 · MOQ 200 kg', 52]] },
+    cat: [['Cotton yarn 30s', 'HSN 5205 · Minimum order 1,000 kg', 13], ['Cotton yarn 40s', 'HSN 5205 · Minimum order 1,000 kg', 12], ['Combed cotton yarn', 'HSN 5205 · Minimum order 500 kg', 14], ['Dyed yarn cones', 'HSN 5205 · Minimum order 200 kg', 52]] },
   sangam: { owner: 'Kiran Shah', cons: 'Partnership', states: ['Gujarat', 'Rajasthan'], buys: ['Raw cotton'], items: 8,
     about: 'Cotton and blended yarn for powerloom weavers in Ahmedabad and Bhilwara.',
-    cat: [['Combed cotton yarn', 'HSN 5205 · MOQ 500 kg', 14], ['Cotton yarn 40s', 'HSN 5205 · MOQ 500 kg', 12], ['Dyed yarn cones', 'HSN 5205 · MOQ 200 kg', 52], ['Sewing thread', 'HSN 5204 · MOQ 100 cones', 46]] },
+    cat: [['Combed cotton yarn', 'HSN 5205 · Minimum order 500 kg', 14], ['Cotton yarn 40s', 'HSN 5205 · Minimum order 500 kg', 12], ['Dyed yarn cones', 'HSN 5205 · Minimum order 200 kg', 52], ['Sewing thread', 'HSN 5204 · Minimum order 100 cones', 46]] },
   navrang: { owner: 'Anil Jain', cons: 'Proprietorship', states: ['Madhya Pradesh', 'Gujarat'], buys: ['Viscose staple fibre'],
     about: 'Viscose and blended yarn for weavers in Indore and Ujjain.' },
   cottonking: { owner: 'Pratik Mehta', cons: 'Private Limited', states: ['Gujarat', 'Maharashtra', 'Rajasthan', 'Delhi'], buys: ['Cotton yarn', 'Dyes'], items: 15,
     about: 'Cotton poplin, cambric and twill woven on our own looms in Narol, Ahmedabad.',
-    cat: [['Cotton poplin', 'HSN 5208 · MOQ 500 m', 36], ['Cotton cambric', 'HSN 5208 · MOQ 500 m', 37], ['Cotton twill', 'HSN 5209 · MOQ 300 m', 54], ['Greige fabric', 'HSN 5208 · MOQ 1,000 m', 32]] },
+    cat: [['Cotton poplin', 'HSN 5208 · Minimum order 500 m', 36], ['Cotton cambric', 'HSN 5208 · Minimum order 500 m', 37], ['Cotton twill', 'HSN 5209 · Minimum order 300 m', 54], ['Greige fabric', 'HSN 5208 · Minimum order 1,000 m', 32]] },
   shreehari: { owner: 'Bharat Patel', cons: 'Proprietorship', states: ['Gujarat', 'Tamil Nadu'], buys: ['Seed cotton'], items: 3,
     about: 'Ginning and pressing of Shankar-6 cotton near Rajkot.',
-    cat: [['Ginned cotton bales', 'HSN 5201 · MOQ 50 bales', 14], ['Cotton lint', 'HSN 5201 · MOQ 20 bales', 13], ['Cotton yarn waste', 'HSN 5202 · MOQ 500 kg', 12]] },
+    cat: [['Ginned cotton bales', 'HSN 5201 · Minimum order 50 bales', 14], ['Cotton lint', 'HSN 5201 · Minimum order 20 bales', 13], ['Cotton yarn waste', 'HSN 5202 · Minimum order 500 kg', 12]] },
   omcotsyn: { owner: 'Om Prakash Gupta', cons: 'Proprietorship', states: ['Gujarat', 'Maharashtra'], buys: ['Raw cotton'], items: 6,
     about: 'Cotton yarn and sewing thread for garment units in Surat.',
-    cat: [['Cotton yarn 40s', 'HSN 5205 · MOQ 500 kg', 12], ['Dyed yarn cones', 'HSN 5205 · MOQ 200 kg', 52], ['Sewing thread', 'HSN 5204 · MOQ 100 cones', 46], ['Combed cotton yarn', 'HSN 5205 · MOQ 500 kg', 14]] },
+    cat: [['Cotton yarn 40s', 'HSN 5205 · Minimum order 500 kg', 12], ['Dyed yarn cones', 'HSN 5205 · Minimum order 200 kg', 52], ['Sewing thread', 'HSN 5204 · Minimum order 100 cones', 46], ['Combed cotton yarn', 'HSN 5205 · Minimum order 500 kg', 14]] },
   gujcotfab: { owner: 'Nirav Shah', cons: 'Partnership', states: ['Gujarat', 'Maharashtra', 'Karnataka'], buys: ['Cotton yarn', 'Dyes'], items: 11,
     about: 'Shirting and dress material in cotton, woven and finished in Ahmedabad.',
-    cat: [['Cotton shirting', 'HSN 5208 · MOQ 500 m', 36], ['Handloom cotton', 'HSN 5208 · MOQ 200 m', 53], ['Cotton twill', 'HSN 5209 · MOQ 300 m', 54], ['Greige fabric', 'HSN 5208 · MOQ 1,000 m', 32]] },
+    cat: [['Cotton shirting', 'HSN 5208 · Minimum order 500 m', 36], ['Handloom cotton', 'HSN 5208 · Minimum order 200 m', 53], ['Cotton twill', 'HSN 5209 · Minimum order 300 m', 54], ['Greige fabric', 'HSN 5208 · Minimum order 1,000 m', 32]] },
   aarav: { cons: 'Proprietorship', states: ['Rajasthan', 'Delhi', 'Gujarat'], buys: ['Cotton fabric', 'Cambric', 'Buttons'], items: 10,
     about: 'Kurta sets and ethnic wear made in Jaipur for retailers across North India.',
-    cat: [['Silk kurta fabric', 'HSN 5007 · MOQ 100 m', 31], ['Cotton kurta fabric', 'HSN 5208 · MOQ 200 m', 37], ['Thread work', 'Job work · MOQ 50 pcs', 38], ['Dupatta fabric', 'HSN 5007 · MOQ 100 m', 39]] },
+    cat: [['Silk kurta fabric', 'HSN 5007 · Minimum order 100 m', 31], ['Cotton kurta fabric', 'HSN 5208 · Minimum order 200 m', 37], ['Thread work', 'Job work · Minimum order 50 pcs', 38], ['Dupatta fabric', 'HSN 5007 · Minimum order 100 m', 39]] },
 };
 Object.entries(PROFILE).forEach(([k, v]) => { if (B[k]) Object.assign(B[k], v); });
 // Who you know there: three businesses from your network, named, with a count per business
@@ -346,7 +346,7 @@ function profileScreen(id) {
     ? `${card(`<div class="dh-pv__rows">${services.map(([ic, t, sub]) => pfRow(ic, t, sub)).join('')}</div>`)}
        ${section('Coverage', card(`<div class="dh-pv__kv">${tagRow('Routes', ['Surat → Mumbai', 'Surat → Delhi', 'Surat → Ahmedabad'])}${tagRow('Pickup from', ['Sachin', 'Pandesara', 'Udhna', 'Kadodara'])}</div>`))}`
     : locked ? lockedCat(id) : noCat ? hiddenCat(id, b)
-    : `<div class="dh-grid">${b.cat.slice(0, 4).map(([n, mm, im], i) => `<article class="dh-prod" style="--i:${i}"><div class="dh-prod__img"><img src="${P(im)}" alt="" loading="lazy">${conn ? ibtn('menu-dots-bold', `More for ${n}`, 'product', { size: 36, cls: 'dh-prod__more', attrs: ` data-i="${i}"`, icon: 16 }) : ''}</div><div class="dh-prod__t"><b>${n}</b><span>${mm}</span></div></article>`).join('')}</div>
+    : `<div class="dh-grid">${b.cat.slice(0, 4).map(([n, mm, im], i) => `${conn ? `<button type="button" class="dh-prod" style="--i:${i}" data-act="product" data-i="${i}" aria-label="${n}, options">` : `<article class="dh-prod" style="--i:${i}">`}<div class="dh-prod__img"><img src="${P(im)}" alt="" loading="lazy"></div><div class="dh-prod__t"><span class="dh-prod__tt"><b>${n}</b>${mm.split(' · ').map((x) => `<span>${x}</span>`).join('')}</span></div>${conn ? '</button>' : '</article>'}`).join('')}</div>
        ${(b.items || 0) > 4 ? `<div class="dh-lnk">${ui.button({ label: `View all ${b.items} products`, variant: 'link', iconRight: 'alt-arrow-right', className: 'btn--link-dark', attrs: { 'data-act': 'noop' } })}</div>` : ''}`;
 
   const contact = section('Contact', card(`<div class="dh-pv__rows">
@@ -446,7 +446,7 @@ SCREENS.mybiz = () => {
   const stats = [['eye', 'Profile views', 214, '+38', 'up'], ['notebook', 'Catalogue views', 96, '+12', 'up'], ['card-search', 'Search appearances', 1340, '−60', 'down'], ['users-group-two-rounded', 'Connections', 48, '+1', 'up']];
   const grid = S.mbView === 'grid';
   const catList = `<div class="dh-list dh-mbcat ${grid ? 'is-grid' : ''}">${grid
-    ? SILK.map(([n, m, im], i) => `<article class="dh-prod" style="--i:${i}"><div class="dh-prod__img"><img src="${P(im)}" alt="">${ibtn('menu-dots-bold', `More for ${n}`, 'noop', { size: 36, cls: 'dh-prod__more', icon: 16 })}</div><div class="dh-prod__t"><b>${n}</b><span>${m}</span></div></article>`).join('')
+    ? SILK.map(([n, m, im], i) => `<article class="dh-prod" style="--i:${i}"><div class="dh-prod__img"><img src="${P(im)}" alt=""></div><div class="dh-prod__t"><span class="dh-prod__tt"><b>${n}</b>${m.split(' · ').map((x) => `<span>${x}</span>`).join('')}</span></div><div class="dh-prod__foot">${ui.toggle({ checked: !S.mbHidden.has(i), attrs: { 'data-act': 'mb-toggle', 'data-i': i, 'aria-label': `Show ${n} on your listing` } })}${ibtn('menu-dots-bold', `More for ${n}`, 'noop', { size: 36, v: 'ghost', cls: 'dh-prod__more', icon: 16 })}</div></article>`).join('')
     : MYCAT.map(([n, s, im], i) => `${i ? '<hr class="dh-div">' : ''}<div class="dh-mbrow ${im == null ? 'is-nophoto' : ''}" style="--i:${i}"><span class="dh-mbrow__img">${im == null ? icon('gallery-remove', 20) : `<img src="${P(im)}" alt="">`}</span><span class="dh-mbrow__t"><b>${n}</b><span>${im == null ? icon('danger-triangle', 14) : ''}${s}</span></span>${ui.toggle({ checked: !S.mbHidden.has(i), attrs: { 'data-act': 'mb-toggle', 'data-i': i, 'aria-label': `Show ${n} on your listing` } })}${ibtn('menu-dots-bold', 'More', 'noop', { size: 36, v: 'ghost' })}</div>`).join('')}</div>`;
   return `<section class="screen dh-mybiz ${grid ? 'is-grid' : ''}">
     ${sky('mybiz')}${status()}
@@ -708,8 +708,8 @@ SHEETS.privPick = () => `${grab()}${sheetHead(S.privKey)}<div class="dh-mlist">$
 // 14/15/16 · Send enquiry, 18–22 · Send quotation (Fields frame: pad 16 0, gap 12; text fields 40 with label 14 medium)
 const tField = (label, inner, o = {}) => `<div class="dh-tf ${o.err ? 'is-error' : ''}" ${o.attr || ''}><span class="dh-tf__l">${label}</span>${inner}${o.help != null ? `<span class="dh-tf__h" data-help>${o.help}</span>` : ''}</div>`;
 const pickBox = (act, ph) => `<button type="button" class="dh-field dh-field--40" data-act="${act}"><span class="dh-field__val is-ph grow">${ph}</span>${icon('alt-arrow-down', 18)}</button>`;
-const selected = (p, act) => `<button type="button" class="dh-selected" data-act="${act}"><img src="${P(p.img)}" alt=""><span class="dh-selected__t"><b>${p.name}</b><span>HSN ${p.hsn} · MOQ ${p.moq} m</span></span>${icon('alt-arrow-down', 18)}</button>`;
-const picker = (act, label) => `<div class="dh-picker">${tField('Product', searchField({ h: 40, ph: `Search ${label}`, focus: true, auto: true }))}<div class="dh-plistbox"><p>${label === 'catalogue' ? 'Catalogue' : 'Your catalogue'} · 12 products</p>${MINE.map((p, i) => `<button type="button" class="dh-popt ${i === 0 ? 'is-hi' : ''}" style="--i:${i}" data-act="${act}" data-i="${i}"><img src="${P(p.img)}" alt=""><span class="dh-popt__t"><b>${p.name}</b><span>HSN ${p.hsn} · MOQ ${p.moq} m</span></span></button>`).join('')}</div></div>`;
+const selected = (p, act) => `<button type="button" class="dh-selected" data-act="${act}"><img src="${P(p.img)}" alt=""><span class="dh-selected__t"><b>${p.name}</b><span>HSN ${p.hsn} · Minimum order ${p.moq} m</span></span>${icon('alt-arrow-down', 18)}</button>`;
+const picker = (act, label) => `<div class="dh-picker">${tField('Product', searchField({ h: 40, ph: `Search ${label}`, focus: true, auto: true }))}<div class="dh-plistbox"><p>${label === 'catalogue' ? 'Catalogue' : 'Your catalogue'} · 12 products</p>${MINE.map((p, i) => `<button type="button" class="dh-popt ${i === 0 ? 'is-hi' : ''}" style="--i:${i}" data-act="${act}" data-i="${i}"><img src="${P(p.img)}" alt=""><span class="dh-popt__t"><b>${p.name}</b><span>HSN ${p.hsn} · Minimum order ${p.moq} m</span></span></button>`).join('')}</div></div>`;
 const qtyField = (key, v, err, p, mine) => tField('Quantity', `<label class="dh-field dh-field--40 ${err ? 'is-error' : ''}"><input inputmode="numeric" data-input="${key}" value="${v ? digits(+v) + ' metres' : ''}" placeholder="Add quantity  ·  metres" aria-label="Quantity in metres">${err ? icon('danger-triangle', 16) : icon('alt-arrow-down', 18)}</label>`, { err, help: err ? `Below ${mine ? 'your ' : 'the '}minimum order of ${p.moq} m` : p && +v >= p.moq ? `Above the ${p.moq} m MOQ` : `Minimum order ${p ? p.moq : 500} m`, attr: `data-qfield="${key}"` });
 SHEETS.enquiry = () => { const e = S.enq; const p = e.product != null ? MINE[e.product] : null; const b = B[S.profile] || B.sundar; const q = +e.qty || 0; const err = p && q > 0 && q < p.moq;
   return `${grab()}${sheetHead('Send enquiry', `To ${esc(b.name)}`)}
