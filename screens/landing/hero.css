@@ -8,17 +8,13 @@
 /* 18 Dec: more white (Shreya, twice): a pale wash of sky at the very top, white from a third of the way down */
 .lp-hero { background: linear-gradient(180deg, #D3E4FD 0%, #EEF4FE 18%, var(--colorScheme-surface) 34%); } /* lint-ignore */
 .lp-hero .hs-cloud { opacity: .5; }
-.lp-hero .hs-horizon, .lp-hero .hs-front {
-  /* the landscape sits in the screen's frame (.hx): the video's 63% line (where the hills start) is 250px below the
-     screen's top edge, so the header, badge and rank line show at first; as --lp goes 0 to 1 the whole landscape falls --fall px
-     (0.354375 = 0.63 × 9/16) */
-  position: absolute; z-index: 0; left: 50%; top: calc(250px - max(100vw, 1440px) * .354375); width: max(100vw, 1440px); height: auto; aspect-ratio: 16 / 9; /* lint-ignore */
-  translate: -50% calc(var(--lp) * var(--fall, 300px)); pointer-events: none;
+/* 18 Dec: no landscape for now (Shreya). The veil is plain white: transparent at the screen's rank line (250px down),
+   solid white 80px lower; it falls --fall px as --lp goes 0 to 1, uncovering the rest of the screen */
+.lp-hero .hx-veil {
+  position: absolute; z-index: 3; left: 0; right: 0; top: 250px; height: 1200px; pointer-events: none; /* lint-ignore */
+  background: linear-gradient(180deg, color-mix(in srgb, var(--colorScheme-surface) 0%, transparent) 0, var(--colorScheme-surface) 80px); /* lint-ignore */
+  translate: 0 calc(var(--lp) * var(--fall, 300px));
 }
-.lp-hero .hs-horizon { object-fit: cover; object-position: center bottom; opacity: .6; filter: saturate(.85); }
-/* the design's 680px fade over the video's top, carried by the video itself (84% of its height), so the two move together
-   at every width and no strip of raw video shows; the bottom melts into the next section */
-.lp-hero .hs-horizon { -webkit-mask: linear-gradient(180deg, transparent 52%, #000 64%, #000 74%, transparent 84%); mask: linear-gradient(180deg, transparent 52%, #000 64%, #000 74%, transparent 84%); } /* lint-ignore */
 .lp-hero .hs::after { content: ""; position: absolute; left: 0; right: 0; bottom: 0; height: 96px; background: linear-gradient(180deg, color-mix(in srgb, var(--colorScheme-surface) 0%, transparent) 0%, var(--colorScheme-surface) 100%); }
 
 /* ---------- nav (from the same frame): clear glass at the top, lifts once content scrolls under it ---------- */
@@ -186,8 +182,6 @@
 [data-enter] .hx-badge__art img { animation: hx-fill 1400ms var(--lp-ease-out) 900ms both; }
 [data-enter] .hx-badge__n, [data-enter] .hx-badge__t { animation: hx-pop 600ms var(--lp-spring) 1500ms both; }
 
-/* the near ground of the landscape, in front of the screen: the same frame, drawn in sections.js, shown from the hills down */
-.lp-hero .hs-front { z-index: 3; -webkit-mask: linear-gradient(180deg, transparent 63%, #000 72%); mask: linear-gradient(180deg, transparent 63%, #000 72%); } /* lint-ignore */
 .lp-hero .hx-fade { position: absolute; z-index: 3; left: 0; right: 0; bottom: 0; height: 96px; pointer-events: none; background: linear-gradient(180deg, color-mix(in srgb, var(--colorScheme-surface) 0%, transparent) 0%, var(--colorScheme-surface) 100%); }
 
 /* ---------- one card at a time, always in the same slot (18 Dec: "not structured"): on the screen's right edge, tucked

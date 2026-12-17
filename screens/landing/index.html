@@ -77,10 +77,9 @@
   <!-- The screen starts sunk in the landscape, tilted back; scrolling lifts it to face front (Shreya, 18 Dec). One card at a
        time comes out from the screen's edge, matching the pill; the cards ride the screen's tilt. Removed 18 Dec: the Average Balance and "File GSTR-1" to-do cards. -->
   <div class="hx" aria-hidden="true" inert>
-    <!-- the landscape lives in the screen's frame: its hills line sits just under the screen's header, and the whole
-         landscape falls away as you scroll. The near ground is redrawn from the video, in front of the screen. -->
-    <video class="hs-horizon" src="img/hero-loop.mp4" poster="img/hero-loop.jpg" muted loop playsinline preload="auto" aria-hidden="true"></video><!-- Higgsfield clip, looped and compressed by Shreya in Adobe Express (16 Dec); poster is its first frame -->
-    <canvas class="hs-front" data-front aria-hidden="true"></canvas>
+    <!-- 18 Dec: the landscape is off for now (Shreya); the video comes back later. A white veil stands in for the ground:
+         it hides the screen below the rank line at first and falls away as you scroll. -->
+    <div class="hx-veil" aria-hidden="true"></div>
     <div class="hx-stage">
       <div class="hx-lift" data-lift>
       <div class="hx-dash" data-focus="health">

@@ -446,57 +446,6 @@ const lag = (el) => Number(el.style.getPropertyValue('--lag') || 0) * 1300;
   }
 }
 
-// ---------- Hero ground: the near landscape redrawn from the horizon video, in front of the screen ----------
-// One video, so the two layers never drift apart. The canvas is the video's own box; it draws each frame over the hero's
-// ground colour at the video's 24% opacity, desaturated like it, and CSS masks it to the hills and below. Draws only while the hero shows.
-{
-  const cv = $('[data-front]');
-  const vid = $('video.hs-horizon');
-  const hero = $('.lp-hero');
-  if (cv && vid && hero) {
-    const ctx = cv.getContext('2d');
-    const GROUND = '#FFFFFF'; /* lint-ignore */
-    const size = () => {
-      const r = cv.getBoundingClientRect();
-      const d = Math.min(devicePixelRatio || 1, 1.25);
-      cv.width = Math.round(r.width * d); cv.height = Math.round(r.height * d);
-    };
-    // until the video has frames (or when it never plays), the poster stands in, so the ground is always in front
-    const still = new Image();
-    const draw = () => {
-      const src = vid.readyState >= 2 && vid.videoWidth ? vid : (still.naturalWidth ? still : null);
-      if (!src || !cv.width) return;
-      const W = cv.width, H = cv.height;
-      ctx.globalAlpha = 1; ctx.fillStyle = GROUND; ctx.fillRect(0, 0, W, H);
-      ctx.globalAlpha = 0.6;
-      ctx.filter = 'saturate(0.85)';
-      ctx.drawImage(src, 0, 0, W, H);
-      ctx.globalAlpha = 1; ctx.filter = 'none';
-      // only the hills: below them the frame turns to clean white (the port and warehouses read as noise when faded)
-      const g = ctx.createLinearGradient(0, H * 0.74, 0, H * 0.84);
-      g.addColorStop(0, 'rgba(255,255,255,0)'); /* lint-ignore */
-      g.addColorStop(1, 'rgba(255,255,255,1)'); /* lint-ignore */
-      ctx.fillStyle = g; ctx.fillRect(0, H * 0.74, W, H * 0.26);
-    };
-    let on = true, loop = 0;
-    const frame = () => {
-      loop = 0;
-      draw();
-      if (!on || reduce) return;
-      loop = vid.requestVideoFrameCallback ? vid.requestVideoFrameCallback(frame) : requestAnimationFrame(frame);
-    };
-    const start = () => { if (!loop) frame(); };
-    size();
-    still.onload = draw;
-    still.src = vid.poster;
-    addEventListener('resize', () => { size(); draw(); });
-    vid.addEventListener('loadeddata', start);
-    vid.addEventListener('seeked', draw);
-    if (vid.readyState >= 2) start();
-    new IntersectionObserver(([e]) => { on = e.isIntersecting; if (on) start(); }).observe(hero);
-  }
-}
-
 // ---------- Trust (17 Dec): the figure under the pointer comes forward (ref: Stripe stat row) ----------
 {
   const row = $('[data-tstat]');
