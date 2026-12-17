@@ -16,7 +16,7 @@
 //   dpath    the desktop page, when it isn't the mobile page with ?view=desktop (a ported prototype)
 //   also     other pages that belong to the hub (the presenter menu marks the hub on them)
 //   nav      the mobile platform-nav key that opens it (Home / Business / Finance / Grow footer: data-to)
-//   side     the desktop sidebar row that opens it (Finance desktop .dsk-nav__item title)
+//   side     the desktop sidebar row that opens it (Finance desktop .dsk-nav__item data-side)
 //   panel    false for pages with no presenter panel (the landing page)
 //   start    the hub /app/ opens on (in the desktop view, the first hub built for desktop when the start hub isn't)
 export const HUBS = [
