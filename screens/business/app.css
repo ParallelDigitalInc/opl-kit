@@ -274,34 +274,48 @@
 .biz-verdict { padding: var(--spacing-s8) 0 var(--spacing-s4); }
 .biz-verdict__t { font: var(--textTheme-headlineSmall); font-weight: 300; color: var(--colorScheme-onSurface); }
 .biz-verdict p { margin-top: var(--spacing-s4); font: var(--textTheme-bodyMedium); font-weight: 400; color: var(--colorScheme-onSurfaceVariant); }
-.biz-check { width: 100%; text-align: left; padding: var(--spacing-s16) var(--spacing-s20) var(--spacing-s20); gap: var(--spacing-s8); transition: transform var(--motion-fast) var(--motion-ease); }
+/* The four lender checks: one card, a row each (icon, name and verdict, the sentence, a zone bar), as Year on year */
+.biz-checks { list-style: none; margin: 0; padding: var(--spacing-s4) var(--spacing-s20); gap: 0; }
+.biz-checks li + li { border-top: 1px solid var(--colorScheme-outlineVariant); }
+.biz-check { width: 100%; display: flex; align-items: flex-start; gap: var(--spacing-s12); padding: var(--spacing-s16) 0 var(--spacing-s12); text-align: left; transition: transform var(--motion-fast) var(--motion-ease); }
 .biz-check:active { transform: scale(.98); }
-.biz-check:focus-visible { outline: none; box-shadow: inset 0 0 0 1px var(--colorScheme-outlineVariant), var(--focusRing); }
+.biz-check:focus-visible { outline: none; border-radius: var(--radius-md); box-shadow: var(--focusRing); }
+.biz-check__i { flex: none; margin-top: var(--spacing-s2); color: var(--colorScheme-primary); display: grid; }
+.biz-check__body { min-width: 0; display: flex; flex-direction: column; gap: var(--spacing-s6); }
 .biz-check__top { display: flex; align-items: center; justify-content: space-between; gap: var(--spacing-s12); }
 .biz-check__l { font: var(--textTheme-bodyMedium); font-weight: 400; color: var(--colorScheme-onSurfaceVariant); }
-.biz-check__say { font: var(--textTheme-headlineSmall); font-weight: 300; color: var(--colorScheme-onSurface); }
-.biz-check__more { font: var(--textTheme-bodyMedium); font-weight: 400; color: var(--colorScheme-onSurfaceVariant); }
+.biz-check__say { font: var(--textTheme-titleMedium); font-weight: 500; color: var(--colorScheme-onSurface); }
+.biz-zone { display: flex; flex-direction: column; gap: var(--spacing-s4); margin-top: var(--spacing-s6); }
+.biz-zone__track { position: relative; height: 8px; border-radius: var(--radius-full); background: var(--colorScheme-surfaceContainer); }
+.biz-zone__good { position: absolute; top: 0; bottom: 0; border-radius: var(--radius-full); background: color-mix(in srgb, var(--appColors-success) 28%, var(--colorScheme-surface)); }
+.biz-zone__mark { position: absolute; top: calc(var(--spacing-s4) * -1); bottom: calc(var(--spacing-s4) * -1); width: 2px; translate: -1px 0; border-radius: var(--radius-full); background: var(--appColors-success); }
+.biz-zone__dot { position: absolute; top: 50%; width: 14px; height: 14px; translate: -50% -50%; border-radius: var(--radius-full); background: var(--colorScheme-primary); box-shadow: 0 0 0 2px var(--colorScheme-surface); }
+.biz-zone__l { position: relative; height: 16px; }
+.biz-zone__l span { position: absolute; white-space: nowrap; font: var(--textTheme-bodySmall); font-weight: 500; color: var(--appColors-onSuccessContainer); }
 .biz-ca { margin-top: var(--spacing-s32); }
 .biz-calink { width: 100%; display: flex; align-items: center; gap: var(--spacing-s12); padding: var(--spacing-s12) var(--spacing-s16); border-radius: var(--radius-card); background: var(--colorScheme-surfaceContainerLow); text-align: left; color: var(--colorScheme-onSurfaceVariant); }
 .biz-calink b { display: block; font: var(--textTheme-bodyMedium); font-weight: 500; color: var(--colorScheme-onSurface); }
 .biz-calink small { display: block; font: var(--textTheme-bodySmall); font-weight: 400; }
 .biz-calink:focus-visible { outline: none; box-shadow: var(--focusRing); }
 
-/* Year on year (restored from OPL's ITR screen): icon, name, this year's figure with its change, last year under it */
-.biz-yoy { padding: var(--spacing-s16) var(--spacing-s20) var(--spacing-s8); gap: 0; }
+/* Year on year: icon, name, then this year's amount, a change bar on a track and the % on one line */
+.biz-yoy { --yoy-icon: 20px; --yoy-amt: 104px; --yoy-pct: 40px; padding: var(--spacing-s8) var(--spacing-s20) var(--spacing-s16); gap: 0; }
 .biz-yoy ul { list-style: none; margin: 0; padding: 0; }
-.biz-yoy li { display: flex; align-items: center; gap: var(--spacing-s12); padding: var(--spacing-s12) 0; }
-.biz-yoy__i { flex: none; color: var(--colorScheme-primary); display: grid; }
-.biz-yoy__l { min-width: 0; font: var(--textTheme-bodyMedium); font-weight: 400; color: var(--colorScheme-onSurfaceVariant); }
-.biz-yoy__l b { display: block; margin-top: var(--spacing-s2); font: var(--textTheme-titleMedium); font-weight: 500; color: var(--colorScheme-onSurface); white-space: nowrap; font-variant-numeric: tabular-nums; }
-/* Change bar: a centre line, the bar grows right (grew) or left (fell) on one scale shared by the four rows */
-.biz-yoy__bar, .biz-yoy__axis { flex: none; width: 104px; }
-.biz-yoy__bar { position: relative; height: 24px; }
-.biz-yoy__bar::before { content: ""; position: absolute; left: 50%; top: 2px; bottom: 2px; width: 1px; background: var(--colorScheme-outline); }
-.biz-yoy__bar i { position: absolute; top: 7px; height: 10px; width: max(var(--w), 3px); }
-.biz-yoy__bar i.is-up { left: calc(50% + 1px); border-radius: 0 var(--radius-xs) var(--radius-xs) 0; background: var(--appColors-success); }
-.biz-yoy__bar i.is-down { right: 50%; border-radius: var(--radius-xs) 0 0 var(--radius-xs); background: var(--appColors-warning); }
-.biz-yoy__d { flex: none; width: 40px; text-align: right; font: var(--textTheme-bodyMedium); font-weight: 500; font-variant-numeric: tabular-nums; }
+.biz-yoy li { display: flex; align-items: flex-start; gap: var(--spacing-s12); padding: var(--spacing-s12) 0; }
+.biz-yoy li + li { border-top: 1px solid var(--colorScheme-outlineVariant); }
+.biz-yoy__i { flex: none; margin-top: var(--spacing-s2); color: var(--colorScheme-primary); display: grid; }
+.biz-yoy__body { min-width: 0; display: flex; flex-direction: column; gap: var(--spacing-s4); }
+.biz-yoy__l { font: var(--textTheme-bodyMedium); font-weight: 400; color: var(--colorScheme-onSurfaceVariant); }
+/* Amount, change bar and % on one line, columns fixed so the four tracks stack exactly under each other */
+.biz-yoy__line, .biz-yoy__axis { display: flex; align-items: center; gap: var(--spacing-s12); }
+.biz-yoy__line b { flex: none; width: var(--yoy-amt); font: var(--textTheme-titleMedium); font-weight: 500; color: var(--colorScheme-onSurface); white-space: nowrap; font-variant-numeric: tabular-nums; }
+.biz-yoy__bar { position: relative; flex: 1; min-width: 0; height: 8px; border-radius: var(--radius-full); background: var(--colorScheme-surfaceContainer); }
+.biz-yoy__bar::before { content: ""; position: absolute; left: 50%; top: -4px; bottom: -4px; width: 1px; background: var(--colorScheme-outline); }
+.biz-yoy__bar i { position: absolute; top: 0; height: 100%; width: max(var(--w), 3px); }
+.biz-yoy__bar i.is-up { left: 50%; border-radius: 0 var(--radius-full) var(--radius-full) 0; background: var(--appColors-success); }
+.biz-yoy__bar i.is-down { right: 50%; border-radius: var(--radius-full) 0 0 var(--radius-full); background: var(--appColors-warning); }
+.biz-yoy__d { flex: none; width: var(--yoy-pct); text-align: right; font: var(--textTheme-bodyMedium); font-weight: 500; font-variant-numeric: tabular-nums; }
 .biz-yoy__d.is-up { color: var(--appColors-onSuccessContainer); }
 .biz-yoy__d.is-down { color: var(--appColors-onWarningContainer); }
-.biz-yoy__axis { display: flex; justify-content: space-around; align-self: flex-end; margin-right: calc(40px + var(--spacing-s12)); font: var(--textTheme-bodySmall); font-weight: 400; color: var(--colorScheme-onSurfaceSubtle); }
+/* Fell / Grew as the tracks' axis, under the last one: same columns as a row (icon, amount, track, %) */
+.biz-yoy__axis { padding-left: calc(var(--yoy-icon) + var(--yoy-amt) + 2 * var(--spacing-s12)); padding-right: calc(var(--yoy-pct) + var(--spacing-s12)); justify-content: space-between; margin-top: calc(var(--spacing-s8) * -1); font: var(--textTheme-bodySmall); font-weight: 400; color: var(--colorScheme-onSurfaceSubtle); }

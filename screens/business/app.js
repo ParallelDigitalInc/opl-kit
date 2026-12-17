@@ -293,13 +293,13 @@ function profitCard(B, P) {
 const YOY = [['rev', 'graph-up', 'Net sales'], ['ebitda', 'chart-2', 'Operating profit (EBITDA)'], ['pat', 'money-bag-rupee', 'Net profit'], ['cash', 'wallet-money', 'Cash and bank']];
 function yoy(B, P) {
   const ds = YOY.map(([k]) => pct(B[k], P[k])); const max = Math.max(...ds.map(Math.abs), 1);
-  return `<div class="ccard biz-yoy"><div class="biz-yoy__axis" aria-hidden="true"><span>Fell</span><span>Grew</span></div>
+  return `<div class="ccard biz-yoy">
     <ul>${YOY.map(([k, ic, l], i) => { const d = ds[i]; const up = d >= 0; const w = ((Math.abs(d) / max) * 50).toFixed(1);
       return `<li aria-label="${l}: ${money(B[k])}, ${up ? 'up' : 'down'} ${Math.abs(d).toFixed(0)}% from ${money(P[k])}">
         <span class="biz-yoy__i" aria-hidden="true">${icon(ic, 20)}</span>
-        <span class="grow biz-yoy__l">${l}<b>${money(B[k])}</b></span>
-        <span class="biz-yoy__bar" aria-hidden="true"><i class="${up ? 'is-up' : 'is-down'}" style="--w:${w}%"></i></span>
-        <span class="biz-yoy__d ${up ? 'is-up' : 'is-down'}" aria-hidden="true">${up ? '+' : '−'}${Math.abs(d).toFixed(0)}%</span></li>`; }).join('')}</ul></div>`;
+        <span class="grow biz-yoy__body" aria-hidden="true"><span class="biz-yoy__l">${l}</span>
+          <span class="biz-yoy__line"><b>${money(B[k])}</b><span class="biz-yoy__bar"><i class="${up ? 'is-up' : 'is-down'}" style="--w:${w}%"></i></span><span class="biz-yoy__d ${up ? 'is-up' : 'is-down'}">${up ? '+' : '−'}${Math.abs(d).toFixed(0)}%</span></span></span></li>`; }).join('')}</ul>
+    <div class="biz-yoy__axis" aria-hidden="true"><span>← Fell</span><span>Grew →</span></div></div>`;
 }
 function overview(B, P, loading) {
   if (loading) return `<div class="section"><div class="ccard biz-sum">${sk('100%', 56)}${sk('80%', 14)}${sk('60%', 14)}</div></div><div class="section"><div class="ccard">${sk('100%', 132)}</div></div>`;
@@ -328,11 +328,18 @@ const inRange = (k, v) => { const R = RATIO[k]; return R.good === 'up' ? v >= R.
 // tap away for the CA.
 const rs = (n) => `₹${n.toFixed(2)}`;
 const paise = (n) => `${Math.round(n * 100)} paise`;
+// Where you sit against the lender's mark, small enough for a row: the good side tinted, the mark, your dot, the mark's note
+// under it (the check's longer note lives in its sheet, with the bigger chart and last year)
+function zone(k, v) {
+  const b = RATIO[k].bench; const at = b.at / b.max; const pos = (n) => `${(Math.min(Math.max(n / b.max, 0), 1) * 100).toFixed(1)}%`; const goodUp = RATIO[k].good === 'up';
+  return `<span class="biz-zone"><span class="biz-zone__track"><i class="biz-zone__good" style="${goodUp ? `left:${pos(b.at)};right:0` : `left:0;right:calc(100% - ${pos(b.at)})`}"></i><i class="biz-zone__mark" style="left:${pos(b.at)}"></i><i class="biz-zone__dot" style="left:${pos(v)}"></i></span>
+    <span class="biz-zone__l"><span style="left:${pos(b.at)};translate:${at < 0.35 ? '-8px' : at > 0.65 ? 'calc(-100% + 8px)' : '-50%'} 0">${b.note}</span></span></span>`;
+}
 const CHECKS = [
-  { k: 'cr', label: 'Money to pay this year’s bills', say: (v) => `You have ${rs(v)} for every ₹1 you owe this year`, more: () => 'Lenders look for ₹1.33 or more.' },
-  { k: 'de', label: 'Your loans', say: (v) => (v < 1 ? `For every ₹1 you’ve put in, you’ve borrowed ${paise(v)}` : `You’ve borrowed ${rs(v)} for every ₹1 you’ve put in`), more: () => 'Under ₹1 is comfortable. You have room to borrow.' },
-  { k: 'ic', label: 'Paying interest', say: (v) => `Your profit pays your interest ${Math.floor(v)} times over`, more: (P) => `Lenders want at least 2 times.${P ? ` It was ${Math.floor(P.r.ic)} times in ${short(prevOf(S.fy))}, before your loans grew.` : ''}` },
-  { k: 'deb', label: 'Getting paid', say: (v, P) => `Buyers take ${Math.round(v)} days to pay you${P && Math.round(v) - Math.round(P.r.deb) > 2 ? `, ${Math.round(v) - Math.round(P.r.deb)} days longer than before` : ''}`, more: () => 'Lenders like under 60 days. When it grows, cash gets tight even when sales are up.' },
+  { k: 'cr', ic: 'bill', label: 'Money to pay this year’s bills', say: (v) => `You have ${rs(v)} for every ₹1 you owe this year` },
+  { k: 'de', ic: 'hand-money', label: 'Your loans', say: (v) => (v < 1 ? `For every ₹1 you’ve put in, you’ve borrowed ${paise(v)}` : `You’ve borrowed ${rs(v)} for every ₹1 you’ve put in`) },
+  { k: 'ic', ic: 'banknote-2', label: 'Paying interest', say: (v) => `Your profit pays your interest ${Math.floor(v)} times over` },
+  { k: 'deb', ic: 'clock-circle', label: 'Getting paid', say: (v, P) => `Buyers take ${Math.round(v)} days to pay you${P && Math.round(v) - Math.round(P.r.deb) > 2 ? `, ${Math.round(v) - Math.round(P.r.deb)} days longer than before` : ''}` },
 ];
 // Doing well: inside the lender's range and not slipping fast. Keep an eye on: outside it, or close to the mark and worse than last year.
 const checkTone = (k, B, P) => { const R = RATIO[k]; const v = B.r[k]; if (!inRange(k, v)) return 'watch'; if (!P) return 'ok';
@@ -343,10 +350,10 @@ function ratios(B, P, loading) {
   const order = CHECKS.map((c, i) => [c, tones[i]]).sort((x, y) => (x[1] === 'watch') - (y[1] === 'watch')); // going well first, as Credit Karma does
   return `<div class="section">
       <div class="biz-verdict"><h2 class="biz-verdict__t">${watch ? `${ok} going well, ${watch} to watch` : `All ${ok} going well`}</h2><p>The 4 things a lender checks in your ITR</p></div>
-      ${order.map(([c, t]) => `<button type="button" class="ccard biz-check" data-act="ratio" data-id="${c.k}" aria-label="${c.label}. ${c.say(B.r[c.k], P)}. ${t === 'ok' ? 'Doing well' : 'To watch'}. Tap to learn more">
-        <span class="biz-check__top"><span class="biz-check__l">${c.label}</span>${tag(t === 'ok' ? 'Doing well' : 'To watch', t === 'ok' ? 'success' : 'warning')}</span>
-        <span class="biz-check__say">${c.say(B.r[c.k], P)}</span>
-        <span class="biz-check__more">${c.more(P)}</span></button>`).join('')}
+      <ul class="ccard biz-checks">${order.map(([c, t]) => `<li><button type="button" class="biz-check" data-act="ratio" data-id="${c.k}" aria-label="${c.label}. ${c.say(B.r[c.k], P)}. ${RATIO[c.k].bench.note}. ${t === 'ok' ? 'Doing well' : 'To watch'}. Tap to learn more">
+        <span class="biz-check__i" aria-hidden="true">${icon(c.ic, 20)}</span>
+        <span class="grow biz-check__body" aria-hidden="true"><span class="biz-check__top"><span class="biz-check__l">${c.label}</span>${tag(t === 'ok' ? 'Doing well' : 'To watch', t === 'ok' ? 'success' : 'warning')}</span>
+          <span class="biz-check__say">${c.say(B.r[c.k], P)}</span>${zone(c.k, B.r[c.k])}</span></button></li>`).join('')}</ul>
       ${ask(watch ? RATIO[order[order.length - 1][0].k].ask || 'What does this mean for a loan?' : 'What does this mean for a loan?')}
     </div>
     <div class="section biz-ca">
