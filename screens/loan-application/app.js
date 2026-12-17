@@ -2087,10 +2087,12 @@ const mlCard = (l, wide = false) => { const { t, T, who, nm, mark, tone, sub, du
 // The breakdown, under the loans (Shreya, 16 Dec, asked three times: "make a widget below your loans for breakdown",
 // "Yes, mobile too"). What makes up Total outstanding, loan by loan; the four figures add up to the hero's.
 const mlBreakdown = () => { const L2 = (n) => `₹${+(n / 1e5).toFixed(2)} L`; // as the Overview card: the ring, then each loan (Shreya, 16 Dec: "Ring, as Overview card")
+  // Shreya, 17 Dec: "slightly cramped in mobile with redundant repeating copy": the title and the label both said Total
+  // outstanding, and the hero above already shows the figure. Now the title and the ring share the top row, and the loans run
+  // the full width below with each one's share, so names stay whole on a phone.
   return `<section class="ccard ml-bd" aria-labelledby="ml-bd-t">
-    <div class="ml-bd__head"><h3 id="ml-bd-t">Total outstanding by loan</h3></div>
-    <div class="ml-entry__body">${mlRing()}<div class="ml-entry__data"><p class="ml-entry__fig"><small>Total outstanding</small><b>${oweLakh()}</b></p>
-      <ul class="ml-entry__key" aria-label="Outstanding by loan">${PORT.LOANS.map((l) => `<li><i class="dp-sw dp-sw--${l.id}"></i><span class="ml-entry__kn">${PORT.name(l)}</span><b>${L2(l.owed)}</b></li>`).join('')}</ul></div></div>
+    <div class="ml-bd__top"><h3 id="ml-bd-t">Outstanding by loan</h3>${mlRing()}</div>
+    <ul class="ml-bd__list" aria-label="Outstanding by loan">${PORT.LOANS.map((l) => `<li><span class="ml-bd__k"><i class="dp-sw dp-sw--${l.id}"></i>${PORT.name(l)}</span><span class="ml-bd__v"><b>${L2(l.owed)}</b><small>${Math.round((l.owed / PORT.owed) * 100)}%</small></span></li>`).join('')}</ul>
   </section>`; };
 // The ring for the preview (Shreya, 16 Dec: "Uhh, round chart? And a proper CTA?"): one segment a loan with a small gap,
 // the loan count inside. Static: the whole card is the way in, so the ring takes no taps of its own.

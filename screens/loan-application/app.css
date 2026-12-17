@@ -1925,19 +1925,16 @@ img.logo { background: var(--colorScheme-surface); outline: 1px solid var(--colo
 
 /* ---- Total outstanding by loan, mobile: under the loan cards (16 Dec) ---- */
 .ml-bd { display: flex; flex-direction: column; gap: var(--spacing-s16); padding: var(--spacing-s20); }
-.ml-bd__head { display: flex; align-items: baseline; justify-content: space-between; gap: var(--spacing-s12); }
-.ml-bd__head h3 { font: var(--textTheme-titleLarge); font-weight: 300; color: var(--colorScheme-onSurface); }
-.ml-bd__head b { font: var(--textTheme-titleLarge); font-weight: 300; color: var(--colorScheme-onSurface); white-space: nowrap; }
-.ml-bd__bar { display: flex; gap: var(--spacing-s2); height: 8px; }
-.ml-bd__bar i { min-width: 8px; border-radius: var(--radius-full); background: var(--c); }
+.ml-bd__top { display: flex; align-items: center; justify-content: space-between; gap: var(--spacing-s16); }
+.ml-bd__top h3 { font: var(--textTheme-titleLarge); font-weight: 300; color: var(--colorScheme-onSurface); }
+.ml-bd .ml-ring { width: 80px; height: 80px; }
 .ml-bd__list { list-style: none; margin: 0; padding: 0; display: flex; flex-direction: column; gap: var(--spacing-s12); }
 .ml-bd__list li { display: flex; align-items: baseline; justify-content: space-between; gap: var(--spacing-s12); }
 .ml-bd__k { display: flex; align-items: center; gap: var(--spacing-s8); min-width: 0; font: var(--textTheme-bodyMedium); font-weight: 400; color: var(--colorScheme-onSurfaceVariant); white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
-.ml-bd__k > span { color: var(--appColors-onSurfaceSubtle); }
 .ml-bd__k .dp-sw { width: 8px; height: 8px; border-radius: var(--radius-full); }
 .ml-bd__v { flex: none; display: flex; align-items: baseline; gap: var(--spacing-s8); }
-.ml-bd__v b { font: var(--textTheme-bodyMedium); font-weight: 500; color: var(--colorScheme-onSurface); }
-.ml-bd__v small { min-width: 28px; text-align: right; font: var(--textTheme-bodySmall); font-weight: 400; color: var(--appColors-onSurfaceSubtle); }
+.ml-bd__v b { font: var(--textTheme-bodyMedium); font-weight: 500; color: var(--colorScheme-onSurface); font-variant-numeric: tabular-nums; }
+.ml-bd__v small { min-width: 32px; text-align: right; font: var(--textTheme-bodySmall); font-weight: 400; color: var(--appColors-onSurfaceSubtle); }
 
 /* ---- Due day: a day-of-month picker under the field (16 Dec) ---- */
 .dp-f > span#trk-due-l { font: var(--textTheme-bodySmall); font-weight: 500; color: var(--colorScheme-onSurfaceVariant); }
@@ -2029,5 +2026,4 @@ img.logo { background: var(--colorScheme-surface); outline: 1px solid var(--colo
 .dp-stmt__link:focus-visible { outline: none; box-shadow: var(--focusRing); }
 .ml-cards + .dp-stmt { padding: 0 var(--spacing-s4); }
 @media (max-width: 374px) { .ml-entry:not(.ml-entry--wide) .ml-entry__body { gap: var(--spacing-s12); } .ml-entry:not(.ml-entry--wide) .ml-ring { width: 76px; height: 76px; } .ml-entry:not(.ml-entry--wide) { padding: var(--spacing-s16); } } /* narrow phones: the ring gives way so loan names stay whole */
-.ml-bd .ml-entry__body { margin-top: calc(-1 * var(--spacing-s4)); }
-@media (max-width: 374px) { .ml-bd .ml-entry__body { gap: var(--spacing-s12); } .ml-bd .ml-ring { width: 76px; height: 76px; } .ml-bd { padding: var(--spacing-s16); } }
+@media (max-width: 374px) { .ml-bd .ml-ring { width: 72px; height: 72px; } .ml-bd { padding: var(--spacing-s16); } }

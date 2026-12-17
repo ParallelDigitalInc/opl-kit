@@ -382,10 +382,11 @@ const mineLoans = () => { const P = ctx.PORT; const cards = loanView() === 'card
 // EMIs and Available credit limit only; here, what makes up the total outstanding, loan by loan, adding up to the hero's
 // figure. The repayment trend left the page.
 const mineBreakdown = () => { const P = ctx.PORT; const lak = (n) => `₹${+(n / 1e5).toFixed(2)} L`;
-  // the ring, as on the Overview card (Shreya, 16 Dec: "Ring, as Overview card"); desktop has room for each loan's account and share
+  // the ring, as on the Overview card (Shreya, 16 Dec: "Ring, as Overview card"); desktop has room for each loan's account and share.
+  // No total here: the hero shows it, and the title and a label both said Total outstanding (Shreya, 17 Dec: "redundant repeating copy").
   return `<section class="dsk-card dsk-bd" aria-labelledby="dsk-bd-t">
-    <h2 class="dsk-dp__t" id="dsk-bd-t">Total outstanding by loan</h2>
-    <div class="dsk-bd__body">${ctx.mlRing()}<p class="dsk-bd__sum"><small>Total outstanding</small><b>${loading() ? ctx.sk('96px', 20) : ctx.oweLakh()}</b></p>
+    <h2 class="dsk-dp__t" id="dsk-bd-t">Outstanding by loan</h2>
+    <div class="dsk-bd__body">${ctx.mlRing()}
       <ul class="dsk-bd__list">${P.LOANS.map((l) => { const pct = Math.round((l.owed / P.owed) * 100); return `<li><span class="dsk-bd__k"><i class="dp-sw dp-sw--${l.id}"></i>${P.name(l)} <span>••${ctx.TRACK[l.id].acct}</span></span><span class="dsk-bd__v"><b>${lak(l.owed)}</b><small>${pct}%</small></span></li>`; }).join('')}</ul></div>
   </section>`; };
 
