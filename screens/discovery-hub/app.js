@@ -594,7 +594,13 @@ const obBar = () => `<header class="dh-obbar">${ibtn('arrow-left', 'Back', 'ob-b
 const obHead = (title, sub) => `<div class="dh-obhead"><h1>${title}</h1><p>${sub}</p></div>`;
 const radios = (key, opts) => `<div class="dh-radios" role="radiogroup">${opts.map((o, i) => ui.check({ type: 'radio', label: o, name: `vis-${key}`, checked: S.ob.vis[key] === i, attrs: { 'data-act': 'ob-vis', 'data-k': key, 'data-i': i } })).join('')}</div>`;
 const VIS_NO = ['Everyone', 'Connections only', 'No one']; const VIS_REQ = ['Everyone', 'Connections only', 'On request'];
-const vis = (key, opts = VIS_NO, o = {}) => `<div class="dh-vis ${o.rule ? 'dh-vis--rule' : ''}">${o.rule ? '<hr class="dh-div">' : ''}<p>Who can see this</p>${radios(key, opts)}</div>`;
+// Who can see this (17 Dec, "tacky"): one row at the foot of each section card, as desktop's card footer; the
+// choice opens a short sheet with what each option means, instead of three radios under every section
+const VIS_DESC = { Everyone: 'Any business on OPL', 'Connections only': 'Businesses you’ve connected with', 'No one': 'Hidden from your listing', 'On request': 'They ask, and you approve each one' };
+const VIS_WHAT = { contacts: 'your contacts', about: 'your business description', cert: 'your certificates', bmr: 'your BMR score', badge: 'your badge', places: 'your places of business', sell: 'where you sell', buy: 'what you buy', svc: 'the services you need' };
+const visKind = (opts) => (opts === VIS_REQ ? 'req' : 'no');
+const vis = (key, opts = VIS_NO) => `<button type="button" class="dh-visrow" data-act="ob-vispick" data-k="${key}" data-o="${visKind(opts)}" aria-label="Who can see ${VIS_WHAT[key]}: ${opts[S.ob.vis[key]]}"><span class="dh-visrow__l">${icon('eye', 16)}Who can see this</span><span class="dh-visrow__v">${opts[S.ob.vis[key]]}${icon('alt-arrow-right', 16)}</span></button>`;
+const visChip = (key, opts = VIS_REQ) => `<button type="button" class="dh-vischip" data-act="ob-vispick" data-k="${key}" data-o="${visKind(opts)}" aria-label="Who can see ${VIS_WHAT[key]}: ${opts[S.ob.vis[key]]}">${opts[S.ob.vis[key]]}${icon('alt-arrow-down', 14)}</button>`;
 // Go-live progress: a thin blue line on the top edge of the footer, one fifth per step; it grows from the last step's width.
 // Four steps, as desktop's rail (17 Dec): who sees what is set in each section; there is no separate privacy step
 const OB_STEP = { 'ob-details': 1, 'ob-locations': 2, 'ob-products': 3, 'ob-review': 3, 'ob-catalogue': 3, 'ob-buy': 4 };
@@ -609,25 +615,23 @@ SCREENS['ob-details'] = () => obScreen(`${obHead('Business details', 'How buyers
     <div class="dh-obbody">
       <section class="dh-obsec">
         <h2 class="dh-h16l">Contacts</h2>
-        <div class="dh-owner"><span class="dh-av dh-av--white"><b>AS</b></span><span class="dh-owner__t"><span class="dh-owner__name"><b>Ankit Shah</b>${tag('Owner')}</span><span class="dh-owner__ph">+91 98765 43210 ${icon('check-circle', 14)}</span></span></div>
-        <p class="dh-fetched">${icon('lock-keyhole', 14)}Fetched from your OPL account</p>
+        <div class="dh-owner"><span class="dh-av dh-av--white"><b>AS</b></span><span class="dh-owner__t"><span class="dh-owner__name"><b>Ankit Shah</b>${tag('Owner')}</span><span class="dh-owner__ph">+91 98765 43210 ${icon('check-circle', 14)}</span><span class="dh-fetched">${icon('lock-keyhole', 12)}Fetched from your OPL account</span></span></div>
         ${btn('Add another contact', 'noop', { size: 'sm', variant: 'outline', iconLeft: 'user-plus', block: true })}
         ${vis('contacts', VIS_REQ)}
       </section>
-      <hr class="dh-div dh-div--soft">
       <section class="dh-obsec">
         <div class="dh-rowhead"><h2 class="dh-h16l grow">About your business</h2>${ui.button({ label: S.ob.aiBusy ? 'Writing…' : 'Write with AI Mitra', variant: 'link', iconLeft: 'magic-stick', className: S.ob.aiBusy ? 'is-writing' : '', attrs: { 'data-act': 'ob-ai', disabled: S.ob.aiBusy } })}</div>
         <div class="dh-area ${S.ob.aiBusy ? 'is-ai' : ''}"><textarea data-input="about" aria-label="About your business" maxlength="300">${esc(S.ob.about)}</textarea><div class="dh-area__foot"><span data-about-n>${S.ob.about.length} / 300</span>${ibtn('microphone', 'Dictate', 'noop', { size: 36, v: 'tonal' })}</div></div>
         ${vis('about')}
       </section>
-      <hr class="dh-div dh-div--soft">
       <section class="dh-obsec"><div class="dh-rowhead"><h2 class="dh-h16l grow">Certificates and licences</h2><span class="dh-opt">Optional</span></div>
         ${S.ob.certs ? `<div class="dh-cert is-new"><span class="dh-cert__i">${icon('diploma-verified', 24)}</span><span class="dh-cert__t"><b>ISO 9001:2015</b><span>certificate.pdf · 1.2 MB</span></span><span class="dh-badge dh-badge--ok"><i></i>Uploaded</span></div>` : ''}
         ${btn(S.ob.certs ? 'Upload another' : 'Upload documents', 'ob-cert', { variant: 'outline', iconLeft: 'upload', block: true })}<p class="dh-hint">ISO, ZED, trade licence and others. PDF, JPG or PNG up to 5 MB.</p>${vis('cert')}</section>
-      <hr class="dh-div dh-div--soft">
       <section class="dh-obsec"><h2 class="dh-h16l">BMR score and badge</h2>
-        <div class="dh-trust"><span class="dh-tier dh-tier--bmr"><img src="${BMR_IMG.Excellent}" alt="">BMR 2 · Excellent</span>${vis('bmr', VIS_REQ)}</div>
-        <div class="dh-trust"><span class="dh-tier dh-tier--gold"><img src="${RANK}" alt="">Customer Concentration Badge · Gold</span>${vis('badge', VIS_REQ)}</div></section>
+        <div class="dh-trows">
+          <div class="dh-trow"><img class="dh-trow__i" src="${BMR_IMG.Excellent}" alt=""><span class="dh-trow__t"><b>BMR 2</b><span class="tag tag--success">Excellent</span></span>${visChip('bmr')}</div>
+          <div class="dh-trow"><img class="dh-trow__i" src="${RANK}" alt=""><span class="dh-trow__t"><b>Concentration badge</b><span class="tag tag--warning">Gold</span></span>${visChip('badge')}</div>
+        </div></section>
     </div>`, contBtn());
 // 4/12 · Locations
 const PLACES = [['Ring Road, Surat', 'Principal place', '12, Textile Market, Ring Road, Surat 395002'], ['Sachin GIDC, Surat', '', 'Plot 214, Sachin GIDC, Surat, Gujarat 394230'], ['Bhiwandi, Thane', 'Other GSTIN', 'Gala 7, Kalher, Bhiwandi, Maharashtra 421302']];
@@ -638,7 +642,6 @@ SCREENS['ob-locations'] = () => obScreen(`${obHead('Locations', 'Where you work 
         <div class="dh-places">${PLACES.map(([t, b, a], i) => toggleRow('map-point', t, 'ob-place', i, a, b, S.ob.places[i])).join('')}</div>
         ${vis('places', VIS_REQ)}
       </section>
-      <hr class="dh-div dh-div--soft">
       <section class="dh-obsec dh-obsec--20">
         <div class="dh-rowhead"><h2 class="dh-h16l grow">Where you sell</h2><span class="dh-gst">${icon('check-circle', 14)}From your GST</span></div>
         <button type="button" class="dh-field dh-field--40" data-act="noop"><span class="dh-field__val grow">Gujarat, Maharashtra, Rajasthan +1 more</span>${icon('alt-arrow-down', 16)}</button>
@@ -707,7 +710,6 @@ SCREENS['ob-buy'] = () => obScreen(`${obHead('What you buy', 'We’ll suggest su
         ${S.ob.buyQ ? '' : suggChips(BUY_SUGG, S.ob.buys, 'ob-buy-add')}
         ${S.ob.buyQ ? '' : vis('buy')}
       </section>
-      <hr class="dh-div dh-div--soft">
       <section class="dh-obsec">
         <div class="dh-rowhead"><h2 class="dh-h16l grow">Services you need</h2><span class="dh-opt">Optional</span></div>
         <div class="dh-tools">${searchField({ h: 40, ph: 'Search by keyword, service or SAC code', cls: 'grow' })}</div>
@@ -718,6 +720,8 @@ SCREENS['ob-buy'] = () => obScreen(`${obHead('What you buy', 'We’ll suggest su
       <p class="dh-obnote">${icon('shield-keyhole-minimalistic', 16)}<span>Change who sees what anytime in My business, under Privacy &amp; visibility</span></p>
     </div>`, `${btn('Skip for now', 'ob-golive', { variant: 'secondary' })}${btn('Go live', 'ob-golive', { iconRight: 'alt-arrow-right' })}`, { two: true });
 /* ---------------- Sheets ---------------- */
+SHEETS.obVis = () => { const k = S.ob.visKey; const opts = S.ob.visO === 'req' ? VIS_REQ : VIS_NO;
+  return `<div class="dh-grab"><i></i></div>${sheetHead(`Who can see ${VIS_WHAT[k]}?`)}<div class="dh-mlist dh-visopts" role="radiogroup">${opts.map((o, i) => `<button type="button" class="dh-mitem dh-visopt" role="radio" aria-checked="${S.ob.vis[k] === i}" data-act="ob-visset" data-i="${i}"><span><b>${o}</b><small>${VIS_DESC[o]}</small></span>${S.ob.vis[k] === i ? icon('check-circle', 20) : ''}</button>`).join('')}</div>`; };
 const grab = () => '<div class="dh-grab"><i></i></div>';
 const sheetHead = (title, sub = '') => `<div class="dh-shead"><div class="dh-shead__t"><h2>${title}</h2>${sub ? `<p>${sub}</p>` : ''}</div><button type="button" class="dh-shead__x" data-act="close" aria-label="Close">${icon('close', 18)}</button></div>`;
 // onboarding 1 · Go live intro (bottom sheet over home)
@@ -1049,6 +1053,8 @@ const ACT = {
   'ob-next': () => { const order = ['ob-details', 'ob-locations', 'ob-products', 'ob-buy']; let i = order.indexOf(S.route); if (S.route === 'ob-catalogue' || S.route === 'ob-review') i = 2; go(order[i + 1]); },
   'ob-skip': () => go('ob-buy'),
   'ob-vis': (el) => { S.ob.vis[el.dataset.k] = +el.dataset.i; },
+  'ob-vispick': (el) => { S.ob.visKey = el.dataset.k; S.ob.visO = el.dataset.o; openSheet('obVis'); },
+  'ob-visset': (el) => { S.ob.vis[S.ob.visKey] = +el.dataset.i; closeSheet(); },
   'ob-ai': () => { if (S.ob.aiBusy) return; S.ob.aiBusy = true; render(false); const ta = app.querySelector('[data-input="about"]'); const n = app.querySelector('[data-about-n]'); let k = 0; ta.value = '';
     const step = () => { k = Math.min(AI_ABOUT.length, k + (reduced ? AI_ABOUT.length : 3)); ta.value = AI_ABOUT.slice(0, k); n.textContent = `${k} / 300`; if (k < AI_ABOUT.length) setTimeout(step, 18); else { S.ob.about = AI_ABOUT; S.ob.aiBusy = false; render(false); toastFor('AI Mitra wrote this from your GST and catalogue'); } }; step(); },
   'ob-hideaddr': (el) => { S.ob.hideAddr = !S.ob.hideAddr; app.querySelectorAll('.dh-addr-line').forEach((x) => x.classList.toggle('is-hidden', S.ob.hideAddr)); el.querySelector('span').textContent = S.ob.hideAddr ? 'Show addresses' : 'Hide addresses'; },

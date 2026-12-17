@@ -1032,3 +1032,37 @@ button.dh-prod { width: 100%; text-align: left; }
 .dh-trust .dh-vis { align-self: stretch; }
 .dh-obnote { display: flex; align-items: flex-start; gap: var(--spacing-s8); padding: var(--spacing-s12) var(--spacing-s16); border-radius: var(--radius-md); background: var(--colorScheme-surfaceContainerLow); font: var(--textTheme-bodySmall); font-weight: 400; color: var(--colorScheme-onSurfaceVariant); }
 .dh-obnote .icon { flex: none; margin-top: 1px; }
+/* Go live as cards (17 Dec, "tacky"): each section is a card on the sky, as desktop's; who can see it is the card's
+   foot row (a sheet picks); BMR and the badge are rows with their own choice; the contact shows where it came from */
+.dh-ob .dh-obbody { gap: var(--spacing-s16); }
+.dh-ob .dh-obsec { gap: var(--spacing-s16); padding: var(--spacing-s20); border-radius: var(--radius-card); background: var(--colorScheme-surface); box-shadow: var(--stroke-card), var(--elevation-level1); }
+.dh-ob .dh-obsec .dh-h16l { font: var(--textTheme-titleMedium); font-weight: 500; color: var(--colorScheme-onSurface); }
+.dh-visrow { display: flex; align-items: center; gap: var(--spacing-s8); margin: var(--spacing-s4) calc(var(--spacing-s20) * -1) calc(var(--spacing-s20) * -1); min-height: 52px; padding: var(--spacing-s12) var(--spacing-s20); border-radius: 0 0 var(--radius-card) var(--radius-card); box-shadow: inset 0 1px 0 var(--appColors-outlineSubtle); text-align: left; }
+.dh-visrow:active { background: var(--colorScheme-surfaceContainerLow); }
+.dh-visrow__l { flex: 1 1 auto; display: inline-flex; align-items: center; gap: var(--spacing-s8); font: var(--textTheme-bodyMedium); font-weight: 400; color: var(--colorScheme-onSurfaceVariant); }
+.dh-visrow__v { flex: none; display: inline-flex; align-items: center; gap: var(--spacing-s4); font: var(--textTheme-bodyMedium); font-weight: 500; color: var(--colorScheme-onSurface); }
+.dh-visrow .icon { color: var(--colorScheme-onSurfaceVariant); }
+.dh-vischip { flex: none; display: inline-flex; align-items: center; gap: var(--spacing-s4); height: 32px; padding: 0 var(--spacing-s10) 0 var(--spacing-s12); border-radius: var(--radius-full); box-shadow: inset 0 0 0 1px var(--colorScheme-outlineVariant); font: var(--textTheme-labelLarge); font-weight: 500; color: var(--colorScheme-onSurface); white-space: nowrap; }
+.dh-trows { display: flex; flex-direction: column; }
+.dh-trow { display: flex; align-items: center; gap: var(--spacing-s12); padding: var(--spacing-s12) 0; }
+.dh-trow + .dh-trow { box-shadow: inset 0 1px 0 var(--appColors-outlineSubtle); }
+.dh-trow:first-child { padding-top: 0; }
+.dh-trow:last-child { padding-bottom: 0; }
+.dh-trow__i { flex: none; width: 36px; height: 40px; object-fit: contain; }
+.dh-trow__t { flex: 1 1 auto; min-width: 0; display: flex; flex-direction: column; align-items: flex-start; gap: var(--spacing-s4); }
+.dh-trow__t b { font: var(--textTheme-bodyMedium); font-weight: 500; color: var(--colorScheme-onSurface); }
+.dh-ob .dh-owner { background: var(--colorScheme-surfaceContainerLow); }
+.dh-owner .dh-fetched { margin-top: var(--spacing-s2); }
+.dh-visopt { align-items: center; }
+.dh-visopt > span { display: flex; flex-direction: column; gap: var(--spacing-s2); }
+.dh-visopt b { font: var(--textTheme-bodyLarge); font-weight: 500; color: var(--colorScheme-onSurface); }
+.dh-visopt small { font: var(--textTheme-bodySmall); font-weight: 400; color: var(--colorScheme-onSurfaceVariant); }
+.dh-visopt > .icon { color: var(--colorScheme-primary); }
+.dh-sheet--obVis { padding: 0 var(--spacing-s12) var(--spacing-s24); gap: 0; }
+.dh-sheet--obVis .dh-shead { padding: 0 var(--spacing-s8) var(--spacing-s8); }
+.dh-obsky { -webkit-mask-image: linear-gradient(180deg, var(--colorScheme-surface) 55%, transparent); mask-image: linear-gradient(180deg, var(--colorScheme-surface) 55%, transparent); } /* the cloud is taller than the band: fade it out instead of a cut edge */
+/* Step 3: the AI Mitra mark shows before the upload too (it spins while reading); a calm drop zone; manual add is a link */
+.dh-orb img { opacity: 1; }
+.dh-ob .dh-upload:not(.is-busy) { border: 1px dashed var(--colorScheme-outlineVariant); border-radius: var(--radius-card); background: var(--colorScheme-surface); padding: var(--spacing-s32) var(--spacing-s24); }
+.dh-ob .dh-addmanual { height: 48px; border: 0; border-radius: var(--radius-full); color: var(--colorScheme-secondary); font-weight: 500; }
+.dh-ob .dh-addmanual .icon { color: var(--colorScheme-secondary); }
