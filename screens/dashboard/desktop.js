@@ -125,37 +125,34 @@ const bmrCard = () => `<section class="dsk-cmr dsk-dp-bmrcard dbd-bmr" aria-labe
     ${mitraRow('How can I improve my BMR?')}
   </section>`;
 
-/* ---------------- To-dos by AI Mitra: the deck becomes one card of rows ----------------
-   References (Deel "For you today", Xero Tasks, Expensify To-dos, Bonsai My tasks): a home's to-dos are short rows in one
-   card, nearest first, each with its one action. Every deadline shows at once; "Later" reordered the deck, so it stays
-   on mobile. Sent rows stay in the list, marked, so the owner can see what went to the CA. */
+/* ---------------- To-dos by AI Mitra: the third column beside Finance your business (Shreya, 18 Dec, layout L1) ----------------
+   Compact rows so they fit one grid column under Your BMR: date tile, title, time left, and the one action. Sent rows stay in
+   the list, marked, so the owner can see what went to the CA. */
 const todoRow = (t) => { const sent = ctx.S.sent.has(t.id); return `<li class="dbd-todo ${t.urgent && !sent ? 'is-urgent' : ''} ${sent ? 'is-sent' : ''}">
     <span class="db-todo__date"><b>${t.day}</b><small>${t.mon}</small></span>
-    <span class="dbd-todo__t"><b>${t.title}</b><small>${t.sub}</small></span>
-    <span class="tag ${sent ? 'tag--success' : t.urgent ? 'tag--warning' : ''}">${sent ? 'Sent to your CA' : t.due}</span>
-    <span class="dbd-todo__act">${sent ? '' : ctx.btn('Send to CA', 'send-ca', { size: 'sm', variant: 'secondary', attrs: { 'data-id': t.id, 'aria-label': `Send ${t.title} to your CA` } })}</span>
+    <span class="dbd-todo__t"><b>${t.title}</b><small class="${sent ? 'is-sent' : t.urgent ? 'is-urgent' : ''}">${sent ? 'Sent to your CA' : t.due}</small></span>
+    ${sent ? '' : ctx.btn('Send to CA', 'send-ca', { size: 'sm', variant: 'secondary', attrs: { 'data-id': t.id, 'aria-label': `Send ${t.title} to your CA` } })}
   </li>`; };
-const todos = () => { const left = ctx.TODOS.filter((t) => !ctx.S.sent.has(t.id)).length; return `<section class="dsk-card dbd-todos" aria-labelledby="dbd-todos-t">
-    <header class="dbd-todos__head"><div><h2 class="dsk-sec__title" id="dbd-todos-t">To-dos${left ? `<span class="dsk-count dsk-sec__count">${left}</span>` : ''}</h2>
-      <p class="dbd-sec__sub">${left ? `${left === 1 ? '1 deadline is' : `${left} deadlines are`} coming up. Missing them adds a fine or interest.` : 'You’re all caught up. Your CA has your deadlines.'}</p></div>
-      <p class="dbd-by"><img src="../../assets/img/ai-mitra.svg" width="16" height="16" alt="">By AI Mitra</p></header>
-    <ul class="dbd-todos__list">${ctx.TODOS.map(todoRow).join('')}</ul>
+const todos = () => { const left = ctx.TODOS.filter((t) => !ctx.S.sent.has(t.id)).length; return `<section class="dsk-sec dbd-todos" aria-labelledby="dbd-todos-t">
+    <div class="dsk-sec__head"><h2 class="dsk-sec__title" id="dbd-todos-t">To-dos${left ? `<span class="dsk-count dsk-sec__count">${left}</span>` : ''}</h2>
+      <p class="dbd-by"><img src="../../assets/img/ai-mitra.svg" width="16" height="16" alt="">By AI Mitra</p></div>
+    <div class="dsk-card dbd-todos__card"><ul class="dbd-todos__list">${ctx.TODOS.map(todoRow).join('')}</ul></div>
   </section>`; };
 
-/* ---------------- Money for your business: Shreya's card (Figma 1399:4330, 18 Dec) plus a trust line and a CTA ----------------
-   3D art, name, label, amount with the logos on the amount line; the footer names who stands behind the money and holds the one CTA. */
+/* ---------------- Finance your business (was Money for your business): Shreya's card (Figma 1399:4330, 18 Dec) plus a trust line and a CTA ----------------
+   3D art, name, label, amount; the trust line is the logos (who stands behind the money) and a count in words; then the one CTA. */
 const FIN = () => [
-  { name: 'Subsidies', lbl: 'Get assistance up to', amt: '₹2 Crore', art: 'banner-bank.png', artW: 50, trust: 'Official government schemes', logos: [ctx.FH('sub/logo-gujarat.png'), ctx.FH('sub/logo-msme.png')], more: 7, cta: 'See all subsidies', id: 'subsidies' },
-  { name: 'Loans', lbl: 'Borrow up to', amt: '₹50 Lakh', art: 'banner-cash.png', artW: 48, trust: 'RBI-regulated lenders only', logos: [ctx.FH('sidbi.png'), ctx.FH('hdfc.svg'), ctx.FH('bob.png'), ctx.FH('sbi.png')], more: 1, cta: 'See all offers', id: 'offers' },
+  { name: 'Subsidies', lbl: 'Get assistance up to', amt: '₹2 Crore', art: 'banner-bank.png', artW: 50, trust: '10 official government schemes', logos: ['img/logo-gsem.png', ctx.FH('sub/logo-msme.png'), ctx.FH('sub/logo-agujarat.png')], more: 7, cta: 'See all subsidies', id: 'subsidies' },
+  { name: 'Loans', lbl: 'Borrow up to', amt: '₹50 Lakh', art: 'banner-cash.png', artW: 48, trust: '5 RBI-regulated lenders', logos: [ctx.FH('sidbi.png'), ctx.FH('hdfc.svg'), ctx.FH('bob.png'), ctx.FH('sbi.png')], more: 1, cta: 'See all offers', id: 'offers' },
 ];
 const finCard = (f) => `<article class="dsk-card dbd-fin">
     <img class="dbd-fin__art" src="img/${f.art}" width="${f.artW}" height="40" alt="">
     <h3 class="dbd-fin__t">${f.name}</h3>
-    <div class="dbd-fin__amt"><div><p>${f.lbl}</p><b>${f.amt}</b></div>${ctx.logoStack(f.logos, f.more)}</div>
-    <div class="dbd-fin__foot"><p class="dbd-fin__seal">${ic('shield-check', 16)}${f.trust}</p>${ctx.btn(f.cta, 'to-finance', { size: 'sm', variant: 'secondary', iconRight: 'alt-arrow-right', attrs: { 'data-id': f.id } })}</div>
+    <div class="dbd-fin__amt"><p>${f.lbl}</p><b>${f.amt}</b></div>
+    <div class="dbd-fin__foot"><p class="dbd-fin__seal"><span class="dbd-fin__logos">${f.logos.map((l) => `<img src="${l}" alt="">`).join('')}</span>${f.trust}</p>${ctx.btn(f.cta, 'to-finance', { size: 'sm', variant: 'secondary', iconRight: 'alt-arrow-right', attrs: { 'data-id': f.id } })}</div>
   </article>`;
-const money = () => `<section class="dsk-sec" aria-labelledby="dbd-money-t">
-    <div class="dsk-sec__head"><h2 class="dsk-sec__title" id="dbd-money-t">Money for your business</h2></div>
+const money = () => `<section class="dsk-sec dbd-money" aria-labelledby="dbd-money-t">
+    <div class="dsk-sec__head"><h2 class="dsk-sec__title" id="dbd-money-t">Finance your business</h2></div>
     <div class="dsk-grid2">${FIN().map(finCard).join('')}</div>
   </section>`;
 
@@ -184,8 +181,7 @@ function page() {
       <div class="dsk-page dbd-page">
         <div class="dsk-head dbd-head"><p class="dbd-head__date">Saturday, 12 December</p><h1 class="dsk-head__title">Welcome, ${ctx.BIZ}</h1></div>
         <div class="dsk-row">${hero()}${bmrCard()}</div>
-        ${money()}
-        ${todos()}
+        <div class="dbd-pair">${money()}${todos()}</div>
         ${network()}
       </div>
     </div>
