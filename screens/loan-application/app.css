@@ -656,6 +656,13 @@ img.logo { background: var(--colorScheme-surface); outline: 1px solid var(--colo
 .sub-refine__text h3 { font: var(--textTheme-titleLarge); font-weight: 300; color: var(--colorScheme-onSurface); }
 .sub-refine__text p { font: var(--textTheme-bodySmall); font-weight: 400; color: var(--colorScheme-onSurfaceVariant); margin: var(--spacing-s2) 0 var(--spacing-s16); max-width: 200px; }
 .sub-refine__art { flex: none; width: 121px; height: auto; margin-right: var(--spacing-s20); }
+/* Refined (17 Dec): the answers as chips under the title row, full width; the art steps down a size */
+.sub-refine.is-done { flex-wrap: wrap; align-items: flex-start; row-gap: var(--spacing-s12); }
+.sub-refine.is-done .sub-refine__text p { margin-bottom: 0; }
+.sub-refine.is-done .sub-refine__art { width: 88px; }
+.sub-refine__ans { flex: 1 0 100%; display: flex; flex-direction: column; align-items: flex-start; gap: var(--spacing-s16); padding-right: var(--spacing-s16); }
+.sub-chips { display: flex; flex-wrap: wrap; gap: var(--spacing-s8); align-self: stretch; }
+.lempty .sub-chips { justify-content: center; margin-top: var(--spacing-s4); }
 .section + .section.sub-key { margin-top: 56px; }
 .sub .section:last-of-type { gap: var(--spacing-s24); margin-top: var(--spacing-s8); }
 
@@ -1845,7 +1852,7 @@ img.logo { background: var(--colorScheme-surface); outline: 1px solid var(--colo
 .dp-tbl tbody tr:hover > * { background: var(--colorScheme-surfaceContainerLow); }
 .dp-tbl th:first-child, .dp-tbl td:first-child { width: 28%; }
 .dp-tbl th:nth-child(2), .dp-tbl td:nth-child(2) { width: 13%; }
-.dp-tbl th:nth-child(3), .dp-tbl td:nth-child(3) { width: 12%; padding-right: var(--spacing-s24); }
+.dp-tbl th:nth-child(3), .dp-tbl td:nth-child(3) { width: 12%; padding-right: var(--spacing-s16); }
 .dp-tbl th:nth-child(4), .dp-tbl td:nth-child(4) { width: 17%; }
 .dp-tbl th:nth-child(5), .dp-tbl td:nth-child(5) { width: 18%; }
 .dp-tbl__who { margin-top: var(--spacing-s2); }

@@ -688,6 +688,9 @@ html:not([data-view="desktop"]) [data-deskonly] { display: none; }
 .dsk-sref__txt { display: flex; flex-direction: column; align-items: stretch; gap: var(--spacing-s4); }
 .dsk-sref__t { font: var(--textTheme-headlineSmall); font-weight: 300; color: var(--colorScheme-onSurface); }
 .dsk-sref__s { margin-bottom: var(--spacing-s16); font: var(--textTheme-bodyMedium); font-weight: 400; color: var(--colorScheme-onSurfaceVariant); }
+.dsk-sref .sub-chips { margin-bottom: var(--spacing-s16); }
+.dsk-snomatch { min-height: 0; padding-block: var(--spacing-s48); }
+.dsk-snomatch .sub-chips { justify-content: center; max-width: 480px; }
 .dsk-sref.is-wide { flex-direction: row; align-items: center; }
 .dsk-sref.is-wide .dsk-sref__art { order: 0; width: 140px; }
 .dsk-sref.is-wide .dsk-sref__txt { align-items: flex-start; }

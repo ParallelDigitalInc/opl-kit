@@ -730,7 +730,7 @@ function subHero() {
 }
 // Refine: the side card beside the hero (the CIBIL card's place on Loans). Answered, it says so and offers Edit answers.
 const subRefineCard = (wide) => { const done = !!ctx.S.refine;
-  return `<section class="dsk-card dsk-sref ${wide ? 'is-wide' : ''}" aria-labelledby="dsk-sref-t"><div class="dsk-sref__txt"><h2 class="dsk-sref__t" id="dsk-sref-t">${done ? 'Matches refined' : 'Refine your matches'}</h2><p class="dsk-sref__s">${done ? 'Your answers narrow these schemes. Change them any time.' : 'Answer a few questions to get more accurate subsidy matches'}</p>${ctx.ui.button({ label: done ? 'Edit answers' : 'Refine now', variant: done ? 'secondary' : 'primary', size: 'md', iconRight: 'alt-arrow-right', attrs: { 'data-act': 'sub-refine' } })}</div><img class="dsk-sref__art" src="img/sub/refine.png" alt=""></section>`; };
+  return `<section class="dsk-card dsk-sref ${wide ? 'is-wide' : ''}" aria-labelledby="dsk-sref-t"><div class="dsk-sref__txt"><h2 class="dsk-sref__t" id="dsk-sref-t">${done ? 'Your answers' : 'Refine your matches'}</h2><p class="dsk-sref__s">${done ? 'Select one to change it.' : 'Answer a few questions to get more accurate subsidy matches'}</p>${done ? ctx.refChips() : ''}${ctx.ui.button({ label: done ? 'Edit answers' : 'Refine now', variant: done ? 'secondary' : 'primary', size: 'md', iconRight: 'alt-arrow-right', attrs: { 'data-act': 'sub-refine' } })}</div><img class="dsk-sref__art" src="img/sub/refine.png" alt=""></section>`; };
 const subLoc = () => { const { S } = ctx; const st = S.subState || 'Gujarat';
   return `<p class="sub-key__loc dsk-sloc">${ic('map-point')}<span>Based on your unit in ${S.singleGst ? `<b class="sub-key__state is-plain">${st}</b>` : `<button type="button" class="sub-key__state" data-act="sub-loc" aria-label="${st}. Change your unit's state">${st}</button>`}</span></p>`; };
 const subGrid = (list, moved) => `<div class="dsk-grid3 dsk-sgrid ${moved ? 'is-filtered' : ''}">${list.map((x, i) => ctx.subCard(x, i)).join('')}</div>`;
@@ -740,17 +740,21 @@ D.subsidies = () => {
   if (S.ui === 'error') return page('subsidies', subErr());
   if (S.ui === 'empty') return page('subsidies', `<div class="state dsk-state"><span class="state__icon">${ic('document-text', 28)}</span><h2>No schemes match yet</h2><p>Answer a few questions about your business and we’ll match the schemes you can use.</p>${ctx.ui.button({ label: 'Refine your matches', attrs: { 'data-act': 'sub-refine' } })}</div>`);
   const n = SUB.schemes.length;
+  // Refined to nothing (a trading unit): why, the answers, Edit answers; Explore stays below
+  if (S.refine && !n && !loading()) return page('subsidies', `<div class="state dsk-state dsk-snomatch"><img class="dsk-state__art" src="img/sub/listing-unit.png" alt=""><h2 aria-live="polite">No schemes match your answers</h2><p>${ctx.refNoneMsg()}</p>${ctx.refChips()}${ctx.ui.button({ label: 'Edit answers', variant: 'secondary', attrs: { 'data-act': 'sub-refine' } })}</div>
+    ${subExpCard()}`);
   return page('subsidies', `<div class="dsk-row">${subHero()}${subRefineCard()}</div>
     <section class="dsk-sec" aria-labelledby="dsk-skey-t">
-      <div class="dsk-sec__head"><div><h2 class="dsk-sec__title" id="dsk-skey-t">Key schemes<span class="dsk-count dsk-sec__count">${n}</span></h2>${subLoc()}</div>${viewAll('View all', 'sub-all')}</div>
+      <div class="dsk-sec__head"><div><h2 class="dsk-sec__title" id="dsk-skey-t">${S.refine ? 'Matches refined' : 'Key schemes'}<span class="dsk-count dsk-sec__count">${n}</span></h2>${subLoc()}</div>${viewAll('View all', 'sub-all')}</div>
       ${loading() ? `<div class="dsk-grid3">${ctx.subCardSk().repeat(3)}</div>` : subGrid(SUB.schemes, S.subFiltered)}
     </section>
-    <section class="dsk-card dsk-sexp" aria-labelledby="dsk-sexp-t">
+    ${subExpCard()}`);
+};
+const subExpCard = () => `<section class="dsk-card dsk-sexp" aria-labelledby="dsk-sexp-t">
       ${sky()}<div class="dsk-sexp__txt"><h2 class="dsk-sexp__t" id="dsk-sexp-t">Planning a new unit in another state, or a new product line?</h2><p class="dsk-sexp__s">See the schemes a new unit could get, by state, sector and size.</p>
         ${ctx.ui.button({ label: 'Explore now', variant: 'outline', size: 'md', iconRight: 'alt-arrow-right', attrs: { 'data-act': 'sub-explore' } })}</div>
       <div class="dsk-sexp__art" aria-hidden="true"><img src="img/sub/explore.png" alt=""></div>
-    </section>`);
-};
+    </section>`;
 
 /* Explore listing: one toolbar row (Refine + All / Central / State on the left, the count and the unit's place on the
    right), then Key schemes and Other schemes on the 3-up grid. Exploring a new unit swaps the toolbar's left side for
@@ -773,7 +777,7 @@ D['sub-list'] = () => {
   if (S.ui === 'error') body = subErr();
   else if (!m.all.length && !loading()) body = `${f.mine ? '' : critCard(f, ch)}<div class="state dsk-state"><img class="dsk-state__art" src="img/sub/listing-unit.png" alt=""><h2 aria-live="polite">No subsidies match these answers</h2><p>Try another activity or enterprise size.</p>${ui.button({ label: 'Change answers', variant: 'secondary', attrs: { 'data-act': 'crit-all' } })}</div>`;
   else body = `${f.mine ? '' : critCard(f, ch)}<div class="dsk-sbar" role="toolbar" aria-label="Filter subsidies"><div class="dsk-sbar__l">${left}</div><div class="dsk-sbar__r">${right}</div></div>
-    <div class="dsk-slist">${keys.length || loading() ? `<section class="dsk-sec"><h2 class="dsk-sec__title">Key schemes</h2>${loading() ? `<div class="dsk-grid3">${ctx.subCardSk().repeat(3)}</div>` : subGrid(keys, moved)}</section>` : ''}
+    <div class="dsk-slist">${keys.length || loading() ? `<section class="dsk-sec"><h2 class="dsk-sec__title">${f.mine && answered ? 'Matches refined' : 'Key schemes'}</h2>${loading() ? `<div class="dsk-grid3">${ctx.subCardSk().repeat(3)}</div>` : subGrid(keys, moved)}</section>` : ''}
     ${others.length ? `<section class="dsk-sec"><h2 class="dsk-sec__title">Other schemes</h2>${subGrid(others, moved)}</section>` : ''}
     ${!n && !loading() ? `<p class="dsk-snone">No ${S.listFilter.toLowerCase()} government schemes for this unit yet.</p>` : ''}
     ${f.mine && !answered ? subRefineCard(true) : ''}</div>`;

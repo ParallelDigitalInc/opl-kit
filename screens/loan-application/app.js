@@ -92,7 +92,7 @@ const S = {
   citi: 'waiting', sidbi: 'waiting', // sidbi: waiting | closed | lsp
   kfsRead: false, kfsAgree: false, nesl: 0,
   amount: 50e5, asked: 50e5, amtLast: 50e5, amtErr: '', need: null, amtFor: 'apply',
-  subFilter: null, subFiltered: false, subCounted: false, subSeen: new Set(),
+  subFilter: null, subTrade: false, subFiltered: false, subCounted: false, subSeen: new Set(),
   homeSlide: 0, homeEntered: false, homeNudged: false, homeCounted: new Set(), homeStack: {},
 };
 function price() { // offer figures follow the amount asked
@@ -174,10 +174,14 @@ const PRESETS = {
   nesl: () => { S.citi = 'sanctioned'; S.sidbi = 'closed'; S.nesl = 0; },
   disbursal: () => { S.citi = 'disbursing'; S.sidbi = 'closed'; return ['citi', null]; },
   sidbi: () => { S.sidbi = 'lsp'; S.citi = 'closed'; },
-  subsidies: () => { S.subFilter = null; S.subCounted = false; S.subSeen = new Set(); S.singleGst = false; },
+  subsidies: () => { S.subFilter = null; S.subCounted = false; S.subSeen = new Set(); S.singleGst = false; S.refine = null; S.subTrade = false; },
+  // Refined (17 Dec, Gajendra): Key schemes becomes Matches refined, the answers show as chips, the total follows
+  'sub-refined': () => { S.subFilter = null; S.subCounted = false; S.subSeen = new Set(['refine', 'explore']); S.singleGst = false; S.subTrade = false; S.refine = [...REF_DEMO]; return ['subsidies', null]; },
+  // A trading unit: most schemes leave pure trading out, so the answers can leave nothing (Gajendra, 15 Dec)
+  'sub-refined-none': () => { S.subFilter = null; S.subCounted = false; S.subSeen = new Set(['refine', 'explore']); S.singleGst = false; S.subTrade = true; S.refine = [...REF_DEMO]; return ['subsidies', null]; },
   // One GST registration: the state is plain text, there is nothing to pick (Shreya, 11 Dec)
-  'sub-single': () => { S.subFilter = null; S.subCounted = false; S.subSeen = new Set(); S.singleGst = true; S.subState = 'Gujarat'; return ['subsidies', null]; },
-  'sub-list': () => { S.listFor = null; S.listFilter = null; },
+  'sub-single': () => { S.subFilter = null; S.subCounted = false; S.subSeen = new Set(); S.singleGst = true; S.subState = 'Gujarat'; S.refine = null; S.subTrade = false; return ['subsidies', null]; },
+  'sub-list': () => { S.listFor = null; S.listFilter = null; S.refine = null; S.subTrade = false; },
   'sub-detail': () => { S.schemeId = 'textile'; S.benMore = false; S.est = null; S.estRes = null; },
   'sub-est-sheet': () => { S.schemeId = 'textile'; S.benMore = false; S.est = null; S.estRes = null; S.estDraft = estDefault(); S.estStep = 0; return ['sub-detail', 'subEst']; },
   'sub-est-details': () => { S.schemeId = 'textile'; S.benMore = false; S.est = null; S.estRes = null; S.estDraft = estDefault(); S.estStep = 1; return ['sub-detail', 'subEst']; },
@@ -821,17 +825,20 @@ const CRIT = {
 };
 // Stand-in matching rules until OPL shares the eligibility data: textile policies need a textile unit, PMEGP is for
 // micro units, the technology and certification schemes are for manufacturers.
-const refOut = (x) => { const r = S.refine; if (!r) return false; // refine answers narrow the list (stand-in rules, 12 Dec)
-  return (x.id === 'clcss' && r[0] === 'No') || (x.id === 'ramp' && r[1] === 'No') || (x.id === 'mas' && r[2] === 'No'); };
-const fits = (x, f) => !(f.mine && refOut(x)) && !((/Textile/.test(x.name) && f.activity !== 'Textiles') || (x.id === 'pmegp' && f.size !== 'Micro') || (['zed', 'clcss', 'ramp'].includes(x.id) && f.sector !== 'Manufacturing'));
+const refOut = (x) => { const r = S.refine; if (!r) return false; // refine answers narrow the list (stand-in rules, 12 Dec; ZED and solar 17 Dec)
+  return (x.id === 'clcss' && r[0] === 'No') || (['ramp', 'gsolar'].includes(x.id) && r[1] === 'No') || (x.id === 'mas' && r[2] === 'No') || (x.id === 'zed' && r[3] === 'No'); };
+// Pure trading units: no scheme fits yet (stand-in, 17 Dec; Gajendra, 15 Dec: trading may get none)
+const fits = (x, f) => f.sector !== 'Trading' && !(f.mine && refOut(x)) && !((/Textile/.test(x.name) && f.activity !== 'Textiles') || (x.id === 'pmegp' && f.size !== 'Micro') || (['zed', 'clcss', 'ramp'].includes(x.id) && f.sector !== 'Manufacturing'));
 const showN = (f) => { const n = matchFor(f).all.length; return n ? `Show ${n} ${n === 1 ? 'subsidy' : 'subsidies'}` : 'No subsidies match'; };
 const matchFor = (f) => { const all = allFor(f.state).filter((x) => fits(x, f));
   const st = all.find((x) => x.key && x.gov.startsWith('State')) || all.find((x) => x.gov.startsWith('State'));
-  const keys = [all.find((x) => x.id === 'lean'), st, all.find((x) => x.id === 'zed')].filter(Boolean);
+  let keys = [all.find((x) => x.id === 'lean'), st, all.find((x) => x.id === 'zed')].filter(Boolean);
+  // Refined: a key scheme the answers rule out gives its slot to the next biggest match, so the total can fall or rise
+  if (f.mine && S.refine) keys = [...keys, ...all.filter((x) => !keys.includes(x)).sort((a, b) => b.upto - a.upto)].slice(0, 3);
   return { all, keys, others: all.filter((x) => !keys.includes(x)) }; };
 const keyFor = (st) => { const all = allFor(st); const k = all.filter((x) => x.key); return [k.find((x) => x.id === 'lean'), k.find((x) => x.gov.startsWith('State')), k.find((x) => x.id === 'zed')].filter(Boolean); };
 const SUB = {
-  get schemes() { return keyFor(S.subState || 'Gujarat'); },
+  get schemes() { return S.refine ? matchFor(LIST_DEFAULT()).keys : keyFor(S.subState || 'Gujarat'); },
   benefits: [['settings', 'Capital', 2], ['sale', 'Interest', 1], ['gift', 'Other benefits', 6]],
 };
 const schemeLogo = (x, cls) => (x.logo ? `<img class="${cls}" src="img/sub/${x.logo}" alt="">` : `<span class="${cls} slogo--initials" aria-hidden="true">${x.initials}</span>`);
@@ -844,6 +851,16 @@ const subCard = (s, i = 0) => `<article class="scard" style="--i:${i}" role="but
   </article>`;
 const subCardSk = () => `<div class="scard scard--sk" aria-hidden="true"><div class="scard__media">${sk('100%', 128)}</div><div class="scard__body">${sk('40px', 40, 'sk--c')}${sk('80%', 16)}${sk('55%', 16)}</div><div class="scard__foot"><div class="stack gap-6">${sk('90px', 10)}${sk('120px', 18)}</div></div></div>`;
 const subError = () => `<div class="state"><span class="state__icon state__icon--err">${icon('danger-circle', 28)}</span><h2>Couldn’t load your subsidies</h2><p>Check your connection and try again.</p>${btn('Try again', 'sub-retry', { variant: 'secondary' })}</div>`;
+const subFoot = () => `<footer class="sub-foot sub-reveal ${S.subSeen.has('explore') ? 'is-in' : ''}" data-reveal="explore">
+        <h3>Planning a new unit in another state, or a new product line?</h3>
+        ${btn('Explore now', 'sub-explore', { size: 'sm', variant: 'secondary', iconRight: 'alt-arrow-right' })}
+        <div class="sub-foot__art" aria-hidden="true"><img src="img/sub/explore.png" alt=""></div>
+        <div class="sub-foot__ground"></div>
+      </footer>`;
+// Refined to nothing: say why, show the answers, offer to change them; Explore stays below
+const refNoneMsg = () => (S.subTrade ? 'Most schemes are for units that make goods or offer services. We’ll let you know when one fits your trading business.' : 'Try changing an answer, or explore schemes for a new unit.');
+const refNone = () => `<div class="section"><div class="lempty"><img class="lempty__art" src="img/sub/listing-unit.png" alt=""><h2 class="lempty__title" aria-live="polite">No schemes match your answers</h2><p>${refNoneMsg()}</p>${refChips()}${btn('Edit answers', 'sub-refine', { variant: 'secondary', size: 'sm' })}</div></div>
+      ${subFoot()}`;
 const subEmpty = () => `<div class="state"><span class="state__icon">${icon('document-text', 28)}</span><h2>No schemes match yet</h2><p>Answer a few questions about your business and we’ll match the schemes you can use.</p>${btn('Refine your matches', 'sub-refine')}</div>`;
 
 SCREENS.subsidies = () => {
@@ -852,24 +869,20 @@ SCREENS.subsidies = () => {
   let main;
   if (S.ui === 'error') main = subError();
   else if (S.ui === 'empty') main = subEmpty();
+  else if (S.refine && !n && !loading) main = refNone();
   else main = `
       <div class="sub-hero">${loading ? `<div class="stack gap-8" style="align-items:center">${sk('180px', 16)}${sk('220px', 32)}</div>`
         : `<p class="sub-hero__lbl">Assistance up to</p><p class="sub-hero__fig" data-crore="${subTotal()}">${crore(subTotal())}</p>`}</div>
       <div class="sub-bens" aria-label="Benefits by type">${SUB.benefits.map(([ic, l, c], i) => `<button type="button" class="sub-ben" style="--i:${i}" data-act="sub-benefit" data-id="${l}">${icon(ic, 20)}<span>${l}</span><span class="sub-ben__n">${c}</span>${icon('alt-arrow-right', 16)}</button>`).join('')}</div>
       <div class="section sub-key">
-        <div class="sub-key__head"><h2 class="section__title">Key schemes</h2>${ui.button({ label: 'View all', variant: 'link', iconRight: 'alt-arrow-right', className: 'btn--link-dark', attrs: { 'data-act': 'sub-all' } })}</div>
+        <div class="sub-key__head"><h2 class="section__title">${S.refine ? 'Matches refined' : 'Key schemes'}</h2>${ui.button({ label: 'View all', variant: 'link', iconRight: 'alt-arrow-right', className: 'btn--link-dark', attrs: { 'data-act': 'sub-all' } })}</div>
         <p class="sub-key__loc">${icon('map-point', 16)}<span>Based on your unit in ${S.singleGst ? `<b class="sub-key__state is-plain">Gujarat</b>` : `<button type="button" class="sub-key__state" data-act="sub-loc" aria-label="${S.subState || 'Gujarat'}. Change your unit's state">${S.subState || 'Gujarat'}</button>`}</span></p>
       </div>
       <div class="picks sub-picks ${S.subFiltered ? 'is-filtered' : ''}">${loading ? subCardSk() + subCardSk() : SUB.schemes.map((x, i) => subCard(x, i)).join('')}</div>
       <div class="section">
-        <div class="sub-refine sub-reveal ${S.subSeen.has('refine') ? 'is-in' : ''}" data-reveal="refine"><div class="sub-refine__text"><h3>${S.refine ? 'Matches refined' : 'Refine your matches'}</h3><p>${S.refine ? 'Your answers narrow these schemes. Change them any time.' : 'Answer a few questions to get more accurate subsidy matches'}</p>${btn(S.refine ? 'Edit answers' : 'Refine now', 'sub-refine', { size: 'sm', variant: S.refine ? 'secondary' : 'primary', iconRight: 'alt-arrow-right' })}</div><img class="sub-refine__art" src="img/sub/refine.png" alt=""></div>
+        ${refineCard(`sub-reveal ${S.subSeen.has('refine') ? 'is-in' : ''}`, 'data-reveal="refine"')}
       </div>
-      <footer class="sub-foot sub-reveal ${S.subSeen.has('explore') ? 'is-in' : ''}" data-reveal="explore">
-        <h3>Planning a new unit in another state, or a new product line?</h3>
-        ${btn('Explore now', 'sub-explore', { size: 'sm', variant: 'secondary', iconRight: 'alt-arrow-right' })}
-        <div class="sub-foot__art" aria-hidden="true"><img src="img/sub/explore.png" alt=""></div>
-        <div class="sub-foot__ground"></div>
-      </footer>`;
+      ${subFoot()}`;
   return `
   <section class="screen sub ${S.back ? 'is-back' : ''}">
     ${sky('soft')}${status()}
@@ -883,12 +896,16 @@ SCREENS.subsidies = () => {
 /* Explore listing (team Figma "Explore subsidies" 596:10301): the summary of what the list is for, the count, key
    schemes as photo cards, then other schemes as compact rows (lighter than eight photo cards, and it scales), with
    Central / State filters. Reached from View all, the benefit chips, and the Explore sheet's Find subsidies. */
-const LIST_DEFAULT = () => ({ state: S.subState || 'Gujarat', sector: 'Manufacturing', activity: 'Textiles', size: 'Medium', mine: true });
+const LIST_DEFAULT = () => ({ state: S.subState || 'Gujarat', sector: S.subTrade ? 'Trading' : 'Manufacturing', activity: 'Textiles', size: 'Medium', mine: true });
 const UNIT_CITY = { Gujarat: 'Surat', Maharashtra: 'Pune', Rajasthan: 'Jaipur' }; // from the GST registration address
 const isMyUnit = (f) => { const d = LIST_DEFAULT(); return ['state', 'sector', 'activity', 'size'].every((k) => f[k] === d[k]); };
-const refineCard = () => S.refine
-  ? `<div class="sub-refine is-in"><div class="sub-refine__text"><h3>Matches refined</h3><p>Your answers narrow these schemes. Change them any time.</p>${btn('Edit answers', 'sub-refine', { size: 'sm', variant: 'secondary', iconRight: 'alt-arrow-right' })}</div><img class="sub-refine__art" src="img/sub/refine.png" alt=""></div>`
-  : `<div class="sub-refine is-in"><div class="sub-refine__text"><h3>Refine your matches</h3><p>Answer a few questions to get more accurate subsidy matches</p>${btn('Refine now', 'sub-refine', { size: 'sm', variant: 'primary', iconRight: 'alt-arrow-right' })}</div><img class="sub-refine__art" src="img/sub/refine.png" alt=""></div>`;
+/* Refine card. Answered, it shows the answers as chips (Gajendra, 15 Dec: "I'm not seeing what refinement I have done");
+   each chip reopens its question. */
+const refChips = () => `<div class="sub-chips">${(S.refine || []).map((a, i) => (a ? `<button type="button" class="chip chip--sm" data-act="sub-refine-q" data-id="${i}" aria-label="${REF_SHORT[i]}: ${a}. Change this answer">${icon(REF_IC[a], 16)}<span>${REF_SHORT[i]}</span></button>` : '')).join('')}</div>`;
+const REF_IC = { Yes: 'check-circle', No: 'close-circle', 'Not sure': 'question-circle' }; // an answer reads as its mark, so two chips fit a row
+const refineCard = (cls = 'is-in', attrs = '') => S.refine
+  ? `<div class="sub-refine is-done ${cls}" ${attrs}><div class="sub-refine__text"><h3>Your answers</h3><p>Tap one to change it.</p></div><img class="sub-refine__art" src="img/sub/refine.png" alt=""><div class="sub-refine__ans">${refChips()}${btn('Edit answers', 'sub-refine', { size: 'sm', variant: 'secondary', iconRight: 'alt-arrow-right' })}</div></div>`
+  : `<div class="sub-refine ${cls}" ${attrs}><div class="sub-refine__text"><h3>Refine your matches</h3><p>Answer a few questions to get more accurate subsidy matches</p>${btn('Refine now', 'sub-refine', { size: 'sm', variant: 'primary', iconRight: 'alt-arrow-right' })}</div><img class="sub-refine__art" src="img/sub/refine.png" alt=""></div>`;
 /* Your unit's place as one string: the city only for the registered unit */
 const unitPlace = (f) => `${isMyUnit(f) && UNIT_CITY[f.state] ? `${UNIT_CITY[f.state]}, ` : ''}${f.state}`;
 SCREENS['sub-list'] = () => {
@@ -908,7 +925,7 @@ SCREENS['sub-list'] = () => {
   else main = `
       ${f.mine ? '' : critRow(f, ch)}
       <div class="section ltop">${bar}${stat}</div>
-      ${keys.length || loading ? `<div class="section lsec"><h2 class="lsec__title">Key schemes</h2>
+      ${keys.length || loading ? `<div class="section lsec"><h2 class="lsec__title">${f.mine && answered ? 'Matches refined' : 'Key schemes'}</h2>
         <div class="lkeys ${moved ? 'is-filtered' : ''}">${loading ? subCardSk() : keys.map((x, i) => subCard(x, i)).join('')}</div></div>` : ''}
       ${others.length ? `<div class="section lsec"><h2 class="lsec__title">Other schemes</h2>
         <div class="lkeys ${moved ? 'is-filtered' : ''}">${others.map((x, i) => subCard(x, i)).join('')}</div></div>` : ''}
@@ -1303,6 +1320,8 @@ SHEETS.subBasis = () => { const f = S.listFor || LIST_DEFAULT(); const mine = is
    screen, starting straight on question 1 (13 Dec, Shreya: "After clicking 'try now', I don't need one more click"). Question N of 6 with a segmented progress bar, back, Yes / No / Not sure as full-width choices that
    move on by themselves, Skip on every question but the last, Show my matches at the end. Answers narrow the list;
    they never touch the business profile. */
+const REF_SHORT = ['Term loan', 'Machinery', 'Exports', 'Patent', 'Hiring', 'Industrial area']; // chip labels; the chip's aria-label says the answer
+const REF_DEMO = ['Yes', 'Yes', 'No', 'No', 'Yes', 'Not sure']; // the presenter's refined steps
 const REF_Q = ['There are subsidies for businesses that have taken, or plan to take, a term loan. Have you?', 'Have you invested in new plant, machinery or equipment in the last 24 months?', 'Do you export, or plan to export, any part of your output?', 'Have you filed, or do you plan to file, a patent, design or trademark?', 'Are you planning to add employees over the next 12 months?', 'Is your unit in a notified industrial area, park or cluster?'];
 SHEETS.subRefine = () => { const q = S.refStep; const a = S.refDraft;
   const last = q === REF_Q.length - 1;
@@ -2356,7 +2375,7 @@ function currentJump() {
   if (S.route === 'sub-detail' && S.schemeId === 'agujarat') return S.sheet === 'subBenAll' ? 'sub-ben-all' : S.sheet === 'subBenefit' ? 'sub-ben-ag' : S.sheet === 'subEst' ? 'sub-est-ag' : 'sub-detail-ag';
   if (S.route === 'sub-estimate' && S.estRes && S.estRes.at === 'agujarat') return 'sub-estimate-ag';
   if (S.route === 'sub-detail') return S.sheet === 'subBenefit' ? 'sub-benefit-sheet' : S.sheet === 'subEst' ? (S.estStep ? 'sub-est-details' : 'sub-est-sheet') : S.schemeId && S.schemeId !== 'textile' ? 'sub-detail-other' : S.estRes ? 'sub-detail-est' : 'sub-detail';
-  if (S.route === 'subsidies') return S.sheet === 'subRefine' ? 'sub-refine-sheet' : S.sheet === 'subState' ? 'sub-units' : S.sheet === 'subExplore' ? 'sub-explore-sheet' : S.singleGst ? 'sub-single' : 'subsidies';
+  if (S.route === 'subsidies') return S.sheet === 'subRefine' ? 'sub-refine-sheet' : S.sheet === 'subState' ? 'sub-units' : S.sheet === 'subExplore' ? 'sub-explore-sheet' : S.singleGst ? 'sub-single' : S.refine ? (S.subTrade ? 'sub-refined-none' : 'sub-refined') : 'subsidies';
   if (S.route === 'citi') return { kfs: 'kfs', verifying: 'verifying', sanctioned: 'sanctioned', disbursing: 'disbursal', disbursed: 'disbursal' }[S.citi] || 'track';
   if (['nesl', 'nesl-handoff', 'confirming'].includes(S.route)) return 'nesl';
   if (S.route === 'track') return sending() ? 'sending' : 'track';
@@ -2632,13 +2651,17 @@ app.addEventListener('click', (e) => {
     case 'est-pile': if (reduced || !el.querySelector('.epile__b')) break; el.classList.remove('is-tap'); void el.offsetWidth; el.classList.add('is-tap');
       el.querySelector('.epile__b:last-of-type')?.addEventListener('animationend', () => { el.classList.add('is-rest'); el.classList.remove('is-tap'); }, { once: true }); break;
     case 'sub-link': toast(`${id} opens on the official site`); break;
+    case 'sub-refine-q': S.refStep = +id; S.refDraft = [...(S.refine || [])]; openSheet('subRefine'); break;
     case 'sub-refine': S.refStep = 0; S.refDraft = S.refine ? [...S.refine] : []; openSheet('subRefine'); break;
     case 'ref-go': if (+id >= 0) { S.refStep = +id; render(false); } break;
     case 'ref-ans': { const q = S.refStep; S.refDraft[q] = id; render(false);
       if (q < REF_Q.length - 1) setTimeout(() => { if (S.sheet === 'subRefine' && S.refStep === q) { S.refStep = q + 1; render(false); } }, 380); break; }
     case 'ref-apply': { el.disabled = true; el.querySelector('span').textContent = 'Matching';
       setTimeout(() => closeSheet(() => { S.refine = S.refDraft.some(Boolean) ? [...S.refDraft] : null; if (!S.listFor || !S.listFor.mine) S.listFor = LIST_DEFAULT();
-        S.critChanged = ['refine']; const n = matchFor(S.listFor).all.length;
+        const n = matchFor(S.listFor).all.length;
+        // Home stays home (Gajendra, 15 Dec): the cards re-deal and the total counts again
+        if (S.route === 'subsidies') { S.subCounted = false; S.subFiltered = true; render(false); S.subFiltered = false; toast(n ? `${n} ${n === 1 ? 'scheme matches' : 'schemes match'} your answers` : 'No schemes match your answers'); return; }
+        S.critChanged = ['refine'];
         if (S.route === 'sub-list') render(false); else go('sub-list'); toast(`Showing ${n} refined ${n === 1 ? 'match' : 'matches'}`); }), 1200); break; }
     case 'sub-basis': openSheet('subBasis'); break;
     case 'basis-reset': closeSheet(() => { S.listFor = LIST_DEFAULT(); S.critChanged = ['state', 'sector', 'activity', 'size']; render(false); }); break;
@@ -2683,7 +2706,7 @@ if (VIEW === 'desktop') desk = (await import(`./desktop.js${/[?&]h=full/.test(lo
   { app, S, L, PICKS, ALL, OFFER, CITI, STAGES, SCREENS, SHEETS, PRESETS, inr, lakh, ui, icon,
   go, render, toast, offerCard, compareTray, logo, tag, sk, offline, STATES, CENTRAL, DOCS, kfsRows, kfsPart2, schedule, DONE_SUB, want, waSwitch,
   // Subsidies, for the desktop screens (13 Dec)
-  SUB, subCard, subCardSk, crore, subTotal, matchFor, LIST_DEFAULT, unitPlace, critRow, BEN, DETAIL, COMMON_DOCS, schemeById, schemeLogo, benTile, CRIT, REF_Q, estimate, estDefault, estPlay, LONG_LIST, estCfg, askReveal, subAfter,
+  SUB, refChips, refNoneMsg, subCard, subCardSk, crore, subTotal, matchFor, LIST_DEFAULT, unitPlace, critRow, BEN, DETAIL, COMMON_DOCS, schemeById, schemeLogo, benTile, CRIT, REF_Q, estimate, estDefault, estPlay, LONG_LIST, estCfg, askReveal, subAfter,
   // CMR (14 Dec): one gauge for both views, the sheet's data
   cmrGauge, mountCmrGauge, CMR, CMR_FACTORS,
   mlCard, mlParts, mlSplit, BUREAU, HIST_M, histDots, TRACK, mlEntry, stmtLine, mlRing, // My loans: the loan card and the two-part split, shared with desktop (16 Dec)
