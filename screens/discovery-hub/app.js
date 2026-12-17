@@ -302,7 +302,7 @@ const fact = (k, v) => `<div class="dh-fact"><span>${k}</span><b>${esc(v)}</b></
 const secTitle = (t, n, ui2 = 'stack') => `<div class="dh-ptitle"><h3 class="${ui2 === 'ui' ? 'is-ui' : ''}">${t}</h3>${n != null ? count(n) : ''}</div>`;
 // Private profile: the catalogue stays behind a blur until you connect.
 const lockedCat = (id) => `<div class="dh-catlock"><div class="dh-catlock__grid" aria-hidden="true">${[42, 43, 44, 45].map((n) => `<span><img src="${P(n)}" alt=""></span>`).join('')}</div>
-  <div class="dh-catlock__card"><span class="dh-catlock__i">${icon('lock-keyhole', 20)}</span><b>Catalogue and details are private</b><p>Connect to see their products and trade details</p></div></div>`;
+  <div class="dh-catlock__card"><span class="dh-catlock__i">${icon('lock-keyhole', 20)}</span><b>This catalogue is private</b><p>Connect to see their products</p></div></div>`;
 // Catalogue hidden by the business: nothing to show, ask for it instead.
 const hiddenCat = (id, b) => `<div class="dh-catoff"><span class="dh-catoff__i">${icon('gallery-remove', 22)}</span><b>Catalogue unavailable</b><p>${esc(b.name)} hasn’t shared their catalogue yet.</p>
   <div class="dh-catoff__acts">${S.catReq.has(id) ? btn('Catalogue requested', 'noop', { size: 'sm', variant: 'secondary', iconLeft: 'clock-circle', disabled: true }) : btn('Request catalogue', 'cat-request', { size: 'sm', variant: 'outline', iconLeft: 'notebook', attrs: { 'data-id': id } })}</div></div>`;
@@ -325,14 +325,16 @@ function profileScreen(id) {
   const kv = (k, v) => `<div class="kv"><span>${k}</span><b>${esc(v)}</b></div>`;
   const m = mutualOf(id);
 
-  // Layer 1 · who they are: name, the credential, three facts, then how you know them
-  const stats = [['In business', yrs, 'years'], locked ? ['Enterprise', b.ent, ''] : [svc ? 'Serves' : 'Sells in', states.length, states.length === 1 ? 'state' : 'states'], locked ? null : svc ? ['Services', services.length, ''] : noCat ? null : ['Catalogue', b.items || b.cat.length, 'products']].filter(Boolean);
+  // Layer 1 · who they are (Shreya, 17 Dec): the card's head on the sky, as Finance Hub's pick cards; the rank badge on
+  // the logo; the four trust markers (years, enterprise type, sector, constitution) in the first view
   const tel = (b.phone || '').replace(/\s/g, '');
+  const fact = (k, v) => `<div class="dh-pv__fact"><span>${k}</span><b>${esc(v)}</b></div>`;
   const identity = `<section class="ccard dh-pv__id">
-      <div class="dh-pv__who"><span class="dh-ar dh-ar--64 dh-ar--plain"><span class="dh-ar__logo">${b.logo != null ? `<img src="${P(b.logo)}" alt="">` : `<b>${initialsOf(b)}</b>`}</span></span>
-        <div class="dh-pv__name"><h2>${esc(b.name)}</h2><p>${esc(b.sector)} · ${esc(b.loc)}</p>
+      <div class="dh-pv__head"><div class="dh-pv__sky" aria-hidden="true"><i class="cloud dh-pv__cloud dh-pv__cloud--a" style="${drift(106, 0.3)}"></i><i class="cloud dh-pv__cloud dh-pv__cloud--b" style="${drift(85, 0.6)}"></i></div>
+        ${avatarRank(b, 64).replace('dh-ar ', 'dh-ar dh-ar--plain ')}
+        <div class="dh-pv__name"><h2>${esc(b.name)}</h2><p>${esc(b.loc)}</p>
           <span class="dh-bmr ${b.tier === 'Moderate' ? 'dh-bmr--mod' : ''}"><img src="${BMR_IMG[b.tier] || BMR_IMG.Excellent}" alt="">BMR ${rank} · ${b.tier}</span></div></div>
-      <div class="dh-pv__stats">${stats.map(([l, v, u]) => `<div class="dh-pv__stat"><span>${l}</span><span class="fig">${esc(String(v))}${u ? `<small>${u}</small>` : ''}</span></div>`).join('')}</div>
+      <div class="dh-pv__facts">${fact('In business', b.exp || 'Not shared')}${fact('Enterprise type', b.ent)}${fact('Sector', b.sector)}${fact('Constitution', b.cons || 'Not shared')}</div>
       ${conn ? `<div class="dh-pv__conn"><span class="tag tag--success">${icon('check-circle', 14)}Connected</span>${tel ? `<a class="btn btn--outline btn--sm" href="tel:${tel}">${icon('phone', 16)}<span>Call</span></a>` : ''}${b.email ? `<a class="btn btn--outline btn--sm" href="mailto:${b.email}">${icon('letter', 16)}<span>Email</span></a>` : ''}</div>`
         : `<div class="dh-mutual"><span class="dh-stack">${m.ids.map((k) => `<img src="${P(B[k].logo)}" alt="">`).join('')}</span><span>Mutual: ${esc(B[m.ids[0]].name)} +${m.n - 1}</span></div>`}
     </section>`;
@@ -343,7 +345,7 @@ function profileScreen(id) {
 
   const work = svc
     ? `${card(`<div class="dh-pv__rows">${services.map(([ic, t, sub]) => pfRow(ic, t, sub)).join('')}</div>`)}
-       ${section('Coverage', card(`<div class="dh-pv__kv">${tagRow('Service area', states)}${tagRow('Routes', ['Surat → Mumbai', 'Surat → Delhi', 'Surat → Ahmedabad'])}${tagRow('Pickup from', ['Sachin', 'Pandesara', 'Udhna', 'Kadodara'])}</div>`))}`
+       ${section('Coverage', card(`<div class="dh-pv__kv">${tagRow('Routes', ['Surat → Mumbai', 'Surat → Delhi', 'Surat → Ahmedabad'])}${tagRow('Pickup from', ['Sachin', 'Pandesara', 'Udhna', 'Kadodara'])}</div>`))}`
     : locked ? lockedCat(id) : noCat ? hiddenCat(id, b)
     : `<div class="dh-grid">${b.cat.slice(0, 4).map(([n, mm, im], i) => `<article class="dh-prod" style="--i:${i}"><div class="dh-prod__img"><img src="${P(im)}" alt="" loading="lazy">${conn ? ibtn('menu-dots-bold', `More for ${n}`, 'product', { size: 36, cls: 'dh-prod__more', attrs: ` data-i="${i}"`, icon: 16 }) : ''}</div><div class="dh-prod__t"><b>${n}</b><span>${mm}</span></div></article>`).join('')}</div>
        ${(b.items || 0) > 4 ? `<div class="dh-lnk">${ui.button({ label: `View all ${b.items} products`, variant: 'link', iconRight: 'alt-arrow-right', className: 'btn--link-dark', attrs: { 'data-act': 'noop' } })}</div>` : ''}`;
@@ -352,9 +354,8 @@ function profileScreen(id) {
       ${b.owner ? pfRow('user', esc(b.owner), 'Owner') : ''}
       ${conn ? `${b.phone ? pfRow('phone', `<a href="tel:${tel}">${esc(b.phone)}</a>`, '', ibtn('copy', 'Copy phone', 'copy', { size: 36, v: 'ghost', attrs: ' data-v="Phone number"' })) : ''}${b.email ? pfRow('letter', `<a href="mailto:${b.email}">${esc(b.email)}</a>`, '', ibtn('copy', 'Copy email', 'copy', { size: 36, v: 'ghost', attrs: ' data-v="Email"' })) : ''}`
         : `<div class="dh-locked">${icon('lock-keyhole', 16)}<span>Phone and email are shared once you connect</span></div>`}</div>`));
-  const details = card(`<div class="dh-pv__kv">${kv('Constitution', b.cons || 'Not shared')}${kv('Enterprise type', `${b.ent} (Udyam)`)}${locked ? '' : `${svc ? '' : tagRow('Sells in', states)}${tagRow(svc ? 'Industries served' : 'Also buys', svc ? ['Textiles', 'Garments', 'Yarn', 'Packaging'] : b.buys || [])}`}</div>`);
-  const about = `${locked ? `<div class="dh-locked">${icon('lock-keyhole', 16)}<span>About and trade details are shared once you connect</span></div>` : b.about ? `<p class="dh-pv__about">${esc(b.about)}</p>` : ''}
-      ${section('Business details', details)}
+  const trade = card(`<div class="dh-pv__kv">${tagRow(svc ? 'Service area' : 'Sells in', states)}${tagRow(svc ? 'Industries served' : 'Also buys', svc ? ['Textiles', 'Garments', 'Yarn', 'Packaging'] : b.buys || [])}</div>`);
+  const about = `${locked ? `<div class="dh-locked">${icon('lock-keyhole', 16)}<span>About and trade details are shared once you connect</span></div>` : `${b.about ? `<p class="dh-pv__about">${esc(b.about)}</p>` : ''}${section('Trade', trade)}`}
       ${contact}`;
 
   const saved = S.saved.has(id);

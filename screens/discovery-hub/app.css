@@ -892,3 +892,16 @@ button.dh-field { cursor: text; }
 .dh-pv__sec .section__title { padding: 0; }
 .dh-pv .dh-mutual > span:last-child { min-width: 0; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
 .dh-catoff p, .dh-catlock__card p { text-wrap: balance; }
+/* 17 Dec, Shreya: the identity card's head on the sky (Finance Hub's pick card), room to breathe, trust markers first */
+.dh-pv__id { gap: 0; padding: var(--spacing-s4); }
+.dh-pv__head { position: relative; isolation: isolate; overflow: hidden; display: flex; align-items: flex-start; gap: var(--spacing-s16); padding: var(--spacing-s24) var(--spacing-s20); border-radius: var(--radius-lg);
+  background: linear-gradient(color-mix(in srgb, var(--colorScheme-surface) 35%, transparent), color-mix(in srgb, var(--colorScheme-surface) 35%, transparent)), var(--gradients-skyHero); }
+.dh-pv__sky { position: absolute; inset: 0; z-index: -1; pointer-events: none; mix-blend-mode: color-dodge; }
+.dh-pv__cloud { width: 248px; height: 107px; }
+.dh-pv__cloud--a { left: 52%; top: 48px; opacity: .3; }
+.dh-pv__cloud--b { left: -150px; top: 20px; opacity: .2; }
+.dh-pv__facts { display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 1fr); gap: var(--spacing-s20) var(--spacing-s16); padding: var(--spacing-s20) var(--spacing-s16); }
+.dh-pv__fact { display: flex; flex-direction: column; gap: var(--spacing-s4); min-width: 0; }
+.dh-pv__fact span { font: var(--textTheme-bodySmall); font-weight: 400; color: var(--colorScheme-onSurfaceVariant); }
+.dh-pv__fact b { font: var(--textTheme-bodyLarge); font-weight: 500; color: var(--colorScheme-onSurface); }
+.dh-pv__id > .dh-mutual, .dh-pv__id > .dh-pv__conn { margin: 0 var(--spacing-s16) var(--spacing-s16); padding-top: var(--spacing-s16); box-shadow: inset 0 1px 0 var(--appColors-outlineSubtle); }
