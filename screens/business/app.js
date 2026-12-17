@@ -234,15 +234,17 @@ function hero(B, P, loading) {
 }
 const seg = () => `<div class="biz-seg" role="tablist" aria-label="ITR views">${[['overview', 'Overview'], ['ratios', 'Ratios']].map(([id, l]) => `<button type="button" role="tab" id="tab-${id}" aria-controls="panel-${id}" aria-selected="${S.tab === id}" tabindex="${S.tab === id ? 0 : -1}" data-act="tab" data-id="${id}">${l}</button>`).join('')}<span class="biz-seg__pill" aria-hidden="true" style="--at:${S.tab === 'ratios' ? 1 : 0}"></span></div>`;
 
-// Where every ₹100 of sales goes: the year's costs as one bar, so the owner sees what grew (largest-remainder rounding,
-// so the five parts always add up to ₹100)
-const SPLIT = [['make', 'Materials and making', (b) => b.cogs], ['run', 'Salaries, rent and admin', (b) => b.emp + b.adm], ['loan', 'Interest and depreciation', (b) => b.int + b.dep], ['tax', 'Tax', (b) => b.tax], ['keep', 'You keep (net profit)', (b) => b.pat]];
-const per100 = (b) => { const raw = SPLIT.map(([, , f]) => (f(b) / b.rev) * 100); const fl = raw.map(Math.floor); let left = 100 - fl.reduce((x, y) => x + y, 0);
-  raw.map((v, i) => [v - fl[i], i]).sort((x, y) => y[0] - x[0]).forEach(([, i]) => { if (left > 0) { fl[i] += 1; left -= 1; } }); return fl; };
-function hundred(B, P) {
-  const now = per100(B); const was = P ? per100(P) : null;
-  return `<div class="ccard biz-100"><div class="biz-100__bar" role="img" aria-label="Of every ₹100 of sales: ${SPLIT.map(([, l], i) => `${l} ₹${now[i]}`).join(', ')}">${SPLIT.map(([id], i) => `<i class="biz-100__s biz-100__s--${id}" style="--w:${now[i]}"></i>`).join('')}</div>
-    <ul class="biz-100__key">${SPLIT.map(([id, l], i) => `<li><i class="biz-100__dot biz-100__s--${id}"></i><span class="grow">${l}</span><b>₹${now[i]}</b>${was ? `<small class="${now[i] === was[i] ? '' : (now[i] > was[i]) === (id === 'keep') ? 'is-good' : 'is-bad'}">${now[i] === was[i] ? 'same' : `was ₹${was[i]}`}</small>` : ''}</li>`).join('')}</ul></div>`;
+// Where your money went: real rupees, biggest first, one icon and one bar each (refs: YNAB, Wise and GoPay spending
+// breakdowns; Shreya, 17 Dec: "this 100 rupee convention is not relevant for small and medium businesses"). Only a cost
+// that grew by a Lakh or more says so, so the reason profit fell is the one thing flagged.
+const WENT = [['make', 'box', 'Materials and making', (b) => b.cogs], ['run', 'users-group-rounded', 'Salaries and rent', (b) => b.emp + b.adm],
+  ['loan', 'hand-money', 'Loans and machines', (b) => b.int + b.dep], ['tax', 'bill', 'Tax', (b) => b.tax]];
+function wentOut(B, P) {
+  const total = WENT.reduce((t, [, , , f]) => t + f(B), 0);
+  return `<div class="ccard biz-went"><p class="biz-went__t"><b>${money(total)}</b> went out in ${full(S.fy)}</p>
+    <ul>${WENT.map(([id, ic, l, f]) => { const v = f(B); const d = P ? v - f(P) : 0;
+      return `<li><span class="biz-went__i biz-went__i--${id}" aria-hidden="true">${icon(ic, 20)}</span><span class="grow"><span class="biz-went__row"><span>${l}</span><b>${money(v)}</b></span>
+        <span class="biz-went__bar" aria-hidden="true"><i style="--w:${((v / total) * 100).toFixed(1)}%"></i></span>${d >= 1 ? `<span class="biz-went__more">${icon('arrow-up', 12)}${lakh(d)} more than ${short(prevOf(S.fy))}</span>` : ''}</span></li>`; }).join('')}</ul></div>`;
 }
 const PNL = (B, P) => [['Revenue from sales', 'rev'], ['Materials', 'mat', 1], ['Making costs (power, job work)', 'mfg', 1], ['Gross profit', 'gp', 0, 1], ['Salaries and wages', 'emp', 1], ['Rent, admin and selling', 'adm', 1], ['Operating profit', 'ebitda', 0, 1], ['Depreciation', 'dep', 1], ['Interest', 'int', 1], ['Profit before tax', 'pbt', 0, 1], ['Tax', 'tax', 1], ['Net profit', 'pat', 0, 2]];
 const BS = [['What the business owns', null], ['Cash and bank', 'cash'], ['Money buyers owe you', 'debtors'], ['Stock', 'stock'], ['Other short-term assets', 'oca'], ['Machines and buildings', 'fa'], ['Total', 'ta', 0, 2], ['What it owes, and the owners’ share', null], ['Money you owe suppliers', 'cred'], ['Other short-term dues', 'ocl'], ['Short-term loans (cash credit)', 'stb'], ['Long-term loans', 'ltb'], ['Owners’ money (net worth)', 'nw'], ['Total', 'ta', 0, 2]];
@@ -261,8 +263,8 @@ function overview(B, P, loading) {
       </div>
     </div>
     <div class="section">
-      <div class="biz-h"><h2 class="section__title">Where ₹100 of sales goes</h2><span class="meta">${short(S.fy)}${P ? ` and ${short(prevOf(S.fy))}` : ''}</span></div>
-      ${hundred(B, P)}
+      <h2 class="section__title">Where your money went</h2>
+      ${wentOut(B, P)}
     </div>
     ${P ? '' : `<div class="section"><div class="biz-note">${icon('info-circle', 20)}<p>This is the oldest return on OPL, so there’s no earlier year to compare with.</p></div></div>`}
     <div class="section" id="itr-stm">
