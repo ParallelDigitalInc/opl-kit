@@ -155,21 +155,22 @@ const GLANCE = { sales: sum(GST.sales), salesUp: 12 };
 // 1163:46855): the picked point gets a ringed dot, a thin rule to the baseline and, where the card's figures don't already
 // say it, a white tooltip with its value. Tap or drag across to pick another point.
 const CHARTS = {}; // id -> { labels, a, b, names, tip, figs(i) } so a pick can redraw just the chart and its figures
-function smooth(pts) { // Catmull-Rom through the points, as cubic Béziers; y clamped so a curve never overshoots the data's range
-  const ys = pts.map((p) => p[1]); const lo = Math.min(...ys); const hi = Math.max(...ys); const cl = (v) => Math.min(hi, Math.max(lo, v));
+function smooth(pts) { // monotone cubic (Fritsch-Carlson): passes through every point and never bulges past it, so no false wiggles
+  const n = pts.length; if (n < 2) return `M${pts[0][0]},${pts[0][1]}`;
+  const dx = []; const m = []; for (let i = 0; i < n - 1; i++) { dx.push(pts[i + 1][0] - pts[i][0]); m.push((pts[i + 1][1] - pts[i][1]) / dx[i]); }
+  const t = [m[0]]; for (let i = 1; i < n - 1; i++) t.push(m[i - 1] * m[i] <= 0 ? 0 : (3 * (dx[i - 1] + dx[i])) / ((2 * dx[i] + dx[i - 1]) / m[i - 1] + (dx[i] + 2 * dx[i - 1]) / m[i])); t.push(m[n - 2]);
   let d = `M${pts[0][0].toFixed(1)},${pts[0][1].toFixed(1)}`;
-  for (let i = 0; i < pts.length - 1; i++) { const p0 = pts[i - 1] || pts[i]; const p1 = pts[i]; const p2 = pts[i + 1]; const p3 = pts[i + 2] || p2;
-    const c1 = [p1[0] + (p2[0] - p0[0]) / 6, cl(p1[1] + (p2[1] - p0[1]) / 6)]; const c2 = [p2[0] - (p3[0] - p1[0]) / 6, cl(p2[1] - (p3[1] - p1[1]) / 6)];
-    d += ` C${c1[0].toFixed(1)},${c1[1].toFixed(1)} ${c2[0].toFixed(1)},${c2[1].toFixed(1)} ${p2[0].toFixed(1)},${p2[1].toFixed(1)}`; }
+  for (let i = 0; i < n - 1; i++) { const h = dx[i] / 3; d += ` C${(pts[i][0] + h).toFixed(1)},${(pts[i][1] + t[i] * h).toFixed(1)} ${(pts[i + 1][0] - h).toFixed(1)},${(pts[i + 1][1] - t[i + 1] * h).toFixed(1)} ${pts[i + 1][0].toFixed(1)},${pts[i + 1][1].toFixed(1)}`; }
   return d;
 }
 function areaChart(id, labels, a, b, pick, names, o = {}) {
   CHARTS[id] = { labels, a, b, names, tip: !!o.tip, inset: o.inset || 0, figs: o.figs || null };
-  const W = 350; const H = o.tip ? 168 : 132; const top = o.tip ? 64 : 16; const bot = 28; const ins = o.inset || 0;
-  const hi = Math.max(...a, ...b) * 1.06; const lo = Math.min(...a, ...b) * 0.6; // lines needn't start at ₹0; this shows the real shape
+  const W = 350; const H = o.tip ? 184 : 140; const top = o.tip ? 72 : 20; const bot = 32; const ins = o.inset || 0;
+  const hi = Math.max(...a, ...b) * 1.06; const lo = Math.min(...a, ...b) - (hi - Math.min(...a, ...b)) * 0.35; // lines needn't start at ₹0; this shows the real shape
   const x = (i) => ins + (i * (W - 2 * ins)) / (labels.length - 1); const y = (v) => top + (1 - (v - lo) / (hi - lo)) * (H - top - bot);
   const P = (s2) => s2.map((v, i) => [x(i), y(v)]);
-  const area = (s2) => `${smooth(P(s2))} L${x(s2.length - 1)},${H - bot} L${x(0)},${H - bot} Z`;
+  const run = (s2) => (ins ? `M0,${y(s2[0]).toFixed(1)} L` : 'M') + smooth(P(s2)).slice(1) + (ins ? ` L${W},${y(s2[s2.length - 1]).toFixed(1)}` : ''); // flat lead-in and lead-out to the card's edges
+  const area = (s2) => `${run(s2)} L${ins ? W : x(s2.length - 1)},${H - bot} L${ins ? 0 : x(0)},${H - bot} Z`;
   const px = x(pick); const py = y(a[pick]);
   const every = labels.length > 6 ? 3 : 1;
   const ticks = labels.map((m, i) => (i % every !== (labels.length > 6 ? 2 : 0) && i !== pick ? '' : `<text class="${i === pick ? 'is-on' : ''}" x="${x(i)}" y="${H - 8}" text-anchor="${ins ? 'middle' : i === 0 ? 'start' : i === labels.length - 1 ? 'end' : 'middle'}">${m}</text>`)).join('');
@@ -178,11 +179,11 @@ function areaChart(id, labels, a, b, pick, names, o = {}) {
       <defs><linearGradient id="${id}-wa" x1="0" x2="0" y1="0" y2="1"><stop offset="0" class="biz-ac__s biz-ac__s--a0"/><stop offset="1" class="biz-ac__s biz-ac__s--a1"/></linearGradient><linearGradient id="${id}-wb" x1="0" x2="0" y1="0" y2="1"><stop offset="0" class="biz-ac__s biz-ac__s--b0"/><stop offset="1" class="biz-ac__s biz-ac__s--b1"/></linearGradient></defs>
       <path d="${area(a)}" fill="url(#${id}-wa)"/><path d="${area(b)}" fill="url(#${id}-wb)"/>
       <line class="biz-ac__base" x1="0" x2="${W}" y1="${H - bot}" y2="${H - bot}"/>
-      <path class="biz-ac__line biz-ac__line--b" d="${smooth(P(b))}"/><path class="biz-ac__line biz-ac__line--a" d="${smooth(P(a))}"/>
+      <path class="biz-ac__line biz-ac__line--b" d="${run(b)}"/><path class="biz-ac__line biz-ac__line--a" d="${run(a)}"/>
       <line class="biz-ac__rule" x1="${px}" x2="${px}" y1="${py}" y2="${H - bot}"/>
-      <circle class="biz-ac__dot biz-ac__dot--b" cx="${px}" cy="${y(b[pick])}" r="4"/><circle class="biz-ac__ring" cx="${px}" cy="${py}" r="8"/><circle class="biz-ac__dot" cx="${px}" cy="${py}" r="5"/>
+      <circle class="biz-ac__ring" cx="${px}" cy="${py}" r="8"/><circle class="biz-ac__dot" cx="${px}" cy="${py}" r="5"/>
       <g class="biz-ac__x">${ticks}</g></svg>
-      ${o.tip ? `<span class="biz-ac__tip" style="--x:${tipX.toFixed(2)}%;--y:${(((py - 12) / H) * 100).toFixed(2)}%"><b>${lakh(a[pick])}</b><small>${names[0]}, ${labels[pick]}</small></span>` : ''}</div>`;
+      ${o.tip ? `<span class="biz-ac__tip" style="--x:${tipX.toFixed(2)}%;--y:${(((py - 16) / H) * 100).toFixed(2)}%"><b>${lakh(a[pick])}</b><small>${names[0]}, ${labels[pick]}</small></span>` : ''}</div>`;
 }
 const gstFigs = (L, i = S.pick.gst) => `<div class="biz-figs" data-figs="gst">${legend('a', `Sales in ${MONTHS[i]}`, L ? sk('96px', 24) : lakh(GST.sales[i]))}${legend('b', `Purchases in ${MONTHS[i]}`, L ? sk('96px', 24) : lakh(GST.buys[i]))}</div>`;
 // Money left over each month (in minus out): one bar a month, so the gap the area lines hid is the thing you see
