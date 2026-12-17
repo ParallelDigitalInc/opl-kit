@@ -1016,3 +1016,13 @@ button.dh-prod { width: 100%; text-align: left; }
 .dh-net .dh-nrow { cursor: pointer; }
 .dh-net .dh-nrow:active { background: var(--colorScheme-surfaceContainerLow); }
 .dh-net .dh-nrow > .btn { flex: none; }
+/* Menus (17 Dec): the profile, chat and My business More sheets share one layout: 48px rows with no sheet gap
+   between them, a round 48 logo with the name in Medium over a hairline, an inset rule before the red actions */
+.dh-sheet--more, .dh-sheet--chatMore, .dh-sheet--mbMore { padding: 0 var(--spacing-s12) var(--spacing-s24); gap: 0; }
+.dh-mhead { padding: var(--spacing-s4) var(--spacing-s12) var(--spacing-s16); margin-bottom: var(--spacing-s8); box-shadow: inset 0 -1px 0 var(--appColors-outlineSubtle); }
+.dh-mhead img, .dh-mhead__ph { width: 48px; height: 48px; border-radius: var(--radius-full); }
+.dh-mhead > span b { font: var(--textTheme-bodyLarge); font-weight: 500; }
+.dh-mitem { padding: var(--spacing-s12); }
+.dh-div--menu { margin: var(--spacing-s8) var(--spacing-s12); width: auto; }
+.dh-mhead > .dh-mhead__ph { display: grid; place-items: center; gap: 0; }
+.dh-mhead > .dh-mhead__ph b { font: var(--textTheme-bodyMedium); font-weight: 500; color: var(--colorScheme-onPrimaryContainer); }
