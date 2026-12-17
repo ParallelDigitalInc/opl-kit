@@ -131,7 +131,7 @@
 .dh-av b { width: 100%; height: 100%; border-radius: var(--radius-full); display: grid; place-items: center; background: var(--colorScheme-primaryContainer); font: var(--textTheme-labelMedium); font-weight: 500; color: var(--colorScheme-onPrimaryContainer); }
 .dh-av--tone b, .dh-av--white b { background: var(--colorScheme-surfaceContainer); font: var(--textTheme-bodyMedium); color: var(--colorScheme-onSurfaceVariant); }
 .dh-av--white b { background: var(--colorScheme-surface); }
-.dh-online { position: absolute; left: 28px; top: 28px; width: 12px; height: 12px; border-radius: var(--radius-full); background: var(--appColors-success); box-shadow: 0 0 0 2px var(--colorScheme-surface); }
+.dh-online { position: absolute; right: 0; bottom: 0; width: 12px; height: 12px; border-radius: var(--radius-full); background: var(--appColors-success); box-shadow: 0 0 0 2px var(--colorScheme-surface); }
 
 /* ---------- Business card · Connect (474:15050): 300 wide, r20 hairline, cover 106, body 40 16 16 ---------- */
 .dh-card { position: relative; flex: none; width: 300px; display: flex; flex-direction: column; background: var(--colorScheme-surface); border-radius: var(--radius-xl); box-shadow: var(--stroke-card), var(--elevation-level1); overflow: hidden; cursor: pointer; scroll-snap-align: start; transition: transform var(--motion-fast) var(--motion-ease); }
@@ -721,7 +721,7 @@ button.dh-field { cursor: text; }
 .dh-field:has(.dh-field__suf) input { flex: none; field-sizing: content; min-width: 1ch; max-width: 80px; }
 .dh-field__suf { white-space: nowrap; margin-left: var(--spacing-s2); color: var(--colorScheme-onSurface); }
 .dh-field > .icon:last-child:not(:first-child), .dh-selected > .icon { color: var(--colorScheme-onSurface); }
-.dh-av img.dh-av__rank { position: absolute; inset: auto; left: 26px; top: 26px; width: 18px; height: 19px; border-radius: 0; }
+.dh-av img.dh-av__rank { position: absolute; inset: auto; right: -4px; bottom: -5px; width: 18px; height: 19px; border-radius: 0; } /* anchored to the corner, so it sits the same on 40 and 48 avatars */
 .dh-req__acts { justify-content: flex-end; }
 .dh-subbody > *, .dh-form > *, .dh-convo > *, .dh-obbody > *, .dh-stack12 > * { flex-shrink: 0; }
 .dh-mbrow.is-nophoto .dh-mbrow__img { background: var(--colorScheme-errorContainer); color: var(--colorScheme-error); }
@@ -1011,3 +1011,5 @@ button.dh-prod { width: 100%; text-align: left; }
 .dh-empty--done b { font: var(--textTheme-bodyLarge); font-weight: 500; color: var(--colorScheme-onSurface); }
 .dh-empty--done span { font: var(--textTheme-bodySmall); font-weight: 400; color: var(--colorScheme-onSurfaceVariant); }
 .dh-reqpage .dh-req + .dh-req { margin-top: var(--spacing-s8); }
+
+.dh-net .dh-av img.dh-av__rank, .dh-reqpage .dh-av img.dh-av__rank { width: 20px; height: 21px; right: -3px; bottom: -4px; }
