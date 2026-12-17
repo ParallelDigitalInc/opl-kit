@@ -29,7 +29,13 @@
 .dsk-biz .avatar { --_s: 22px; flex: none; font: var(--textTheme-labelSmall); font-weight: 500; }
 .dsk-biz__name { min-width: 0; font: var(--textTheme-bodyMedium); font-weight: 500; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
 .dsk-biz .icon { flex: none; margin-left: calc(-1 * var(--spacing-s4)); color: var(--appColors-onSurfaceSubtle); }
-.dsk-nav__head > .iconbtn { flex: none; color: var(--colorScheme-onSurfaceVariant); }
+.dsk-nav__head > .iconbtn { flex: none; }
+/* The hide / show button is a quiet tool (Shreya, 17 Dec: "can be subtle and spaced a bit better"): small, in the
+   subtle grey of the rail icons and the search pill, darker on hover. In the top bar (folded) its icon sits on the
+   page's content edge, under "Loans", with 12 before the search pill. */
+.dsk-navtog { color: var(--appColors-onSurfaceSubtle); }
+.dsk-navtog:hover { color: var(--colorScheme-onSurface); }
+.dsk-top__start > .dsk-navtog { margin-left: calc(-1 * var(--spacing-s10)); margin-right: var(--spacing-s4); }
 .dsk-nav__group { display: flex; flex-direction: column; gap: var(--spacing-s2); }
 .dsk-nav__label { height: 20px; margin-bottom: var(--spacing-s2); display: flex; align-items: center; padding-left: var(--spacing-s10); font: var(--textTheme-bodySmall); font-weight: 500; color: var(--appColors-onSurfaceSubtle); white-space: nowrap; }
 .dsk-nav__item { height: 36px; display: flex; align-items: center; gap: var(--spacing-s10); padding: 0 var(--spacing-s10); border-radius: var(--radius-sm); font: var(--textTheme-bodyMedium); font-weight: 400; color: var(--colorScheme-onSurfaceVariant); text-align: left; white-space: nowrap; transition: background-color var(--motion-fast) var(--motion-ease), color var(--motion-fast) var(--motion-ease); }
@@ -104,7 +110,15 @@
 
 /* Page header (240:207846): pt 24, H1 30 Light, tabs 44 high; page content crossfades, the shell never moves */
 .dsk-page { padding: 0 var(--spacing-s32) var(--spacing-s48); display: flex; flex-direction: column; gap: var(--spacing-s40); animation: fade-in var(--motion-base) var(--motion-ease); }
-.screen.is-still .dsk-page { animation: none; }
+.screen.is-still .dsk-page, .screen.is-vt .dsk-page { animation: none; } /* is-vt: the view transition already changes it; no second fade */
+/* Desktop moves (Shreya, 17 Dec: "a weird slide animation and a weird refresh. It's not smooth"). The phone's moves
+   (tabs dissolve, push and back slide the whole screen) are for a phone; on desktop they slid the sidebar and top bar
+   in with the page. Here the shell holds still and only the main panel changes, in one short crossfade (two opaque
+   snapshots, so what matches stays put), whatever the kind of move. The phone keeps its own moves. */
+.screen.dsk { view-transition-name: none; }
+.dsk-main { view-transition-name: vt-dmain; }
+::view-transition-group(vt-dmain) { animation: none; }
+::view-transition-old(vt-dmain), ::view-transition-new(vt-dmain) { animation-duration: 180ms; animation-timing-function: var(--motion-ease); }
 .dsk-page.has-tray { padding-bottom: 120px; } /* room for the compare tray */
 .dsk-head { display: flex; flex-direction: column; gap: var(--spacing-s16); padding-top: var(--spacing-s24); margin-bottom: calc(var(--spacing-s16) - var(--spacing-s40)); }
 .dsk-head__title { font: var(--textTheme-displayMedium); font-weight: 300; letter-spacing: -0.01em; color: var(--colorScheme-onSurface); }

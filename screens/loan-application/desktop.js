@@ -38,12 +38,12 @@ function navItem([icn, label, key], cur) {
 }
 // Sidebar finesse (17 Dec, refs Mercury, Attio, Linear): the switcher is a plain row on the icon column, short name
 // (the legal name lives in its menu), and the hide button sits beside it. Folded, the button moves to the top bar.
-const navToggle = (size = 'md') => ctx.ui.iconButton({ name: 'sidebar-minimalistic', size, label: ctx.S.dskNav ? 'Show sidebar' : 'Hide sidebar', attrs: { 'data-dact': 'nav-toggle' } });
+const navToggle = () => ctx.ui.iconButton({ name: 'sidebar-minimalistic', size: 'sm', className: 'dsk-navtog', label: ctx.S.dskNav ? 'Show sidebar' : 'Hide sidebar', attrs: { 'data-dact': 'nav-toggle' } });
 const sidebar = (route) => `<aside class="dsk-nav" aria-label="Main">
     <div class="dsk-nav__head">
       <button type="button" class="dsk-biz" data-act="home-soon" aria-label="Switch business. Ratan Fabrics Pvt. Ltd.">
         ${ctx.ui.avatar({ name: 'Ratan Fabrics', size: 'sm', accent: 'teal' })}<span class="dsk-biz__name">Ratan Fabrics</span>${ic('alt-arrow-down')}
-      </button>${ctx.S.dskNav ? '' : navToggle('sm')}
+      </button>${ctx.S.dskNav ? '' : navToggle()}
     </div>
     ${NAV.map(([label, items]) => `<nav class="dsk-nav__group" aria-label="${label}"><p class="dsk-nav__label">${label}</p>${items.map((it) => navItem(it, section(route))).join('')}</nav>`).join('')}
     <div class="dsk-nav__foot">${navItem(['headphones-round', 'Help & Support'])}${navItem(['settings', 'Settings'])}</div>
