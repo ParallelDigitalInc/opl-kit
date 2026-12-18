@@ -186,16 +186,29 @@
   </div>
 </section>
 
-<!-- ============ 2 · 2047: the why (OPL Section 2, paragraph 1) ============
-     Title lifted from OPL's own sentence (doc tab: Titles, read in order). The year and OPL's About Us figures roll
+<!-- ============ 2 · Viksit Bharat 2047 (Shreya's Figma 1548:46579, 18 Dec) ============
+     Name, subtitle and paragraph are her frame's copy (OPL Section 2). The riverfront is her Viksit-Bharat-Parallax-Kit:
+     nine depth layers drawn on a canvas, a 12 s seamless loop (train, turbines), depth parallax on scroll (riverfront.js).
+     Clouds drawn in code (sky.js). The pause control is Proposed. -->
+<section class="v47" id="vision" aria-labelledby="v47-h">
+  <div class="lp-wrap v47__head">
+    <h2 class="v47__title" id="v47-h"><span class="v47__name">MSME<span>47</span></span><span class="sr-only">: </span><span class="v47__sub">A Cornerstone of Bharat’s <span class="nb">100-Year</span> Journey</span></h2>
+  </div>
+  <div class="v47__scene" data-river>
+    <canvas role="img" aria-label="A passenger train crosses a green Indian riverfront at sunrise: a port, a bridge, a growing city, wind turbines and fields."></canvas>
+    <img class="hs-cloud v47__cloud v47__cloud--l" data-cloud="puff-wide" data-seed="21" data-later src="data:image/gif;base64,R0lGODlhAQABAAAAACH5BAEKAAEALAAAAAABAAEAAAICTAEAOw==" alt="">
+    <img class="hs-cloud v47__cloud v47__cloud--r" data-cloud="puff-wide" data-seed="23" data-later src="data:image/gif;base64,R0lGODlhAQABAAAAACH5BAEKAAEALAAAAAABAAEAAAICTAEAOw==" alt="">
+    <button type="button" class="v47__toggle" data-river-toggle aria-pressed="false" aria-label="Pause the riverfront animation"><i data-icon="pause" data-size="16"></i><i data-icon="play" data-size="16"></i></button>
+  </div>
+  <p class="lp-wrap v47__text" data-type>When India celebrates 100 years of independence in 2047, the strength of its MSMEs will be one of the clearest measures of a Viksit Bharat. MSME47 aims to be a cornerstone of that journey. It gives every enterprise, from a village workshop to a growing manufacturer, the same access to credit, capital, government support, and trusted networks.</p>
+</section>
+
+<!-- ============ 2b · 2047 in figures ============
+     Its old heading and lead (OPL Section 2, paragraph 1) now read as the paragraph above (18 Dec). The year and OPL's About Us figures roll
      through one raised pill as you scroll (ref: Mastercard number reel). "60 lakh+ reached" is off until OPL confirms it. -->
-<section class="p47" aria-labelledby="p47-h" data-reel>
+<section class="p47" aria-label="MSME47 in figures" data-reel>
   <div class="p47__pin">
     <div class="lp-wrap p47__frame">
-      <div class="p47__head">
-        <h2 class="lp-h2" id="p47-h">The strength of India’s MSMEs will be one of the clearest measures of a Viksit Bharat.</h2>
-        <p class="lp-lead">MSME47 aims to be a cornerstone of Bharat’s 100-year journey. It gives every enterprise, from a village workshop to a growing manufacturer, the same access to credit, capital, government support, and trusted networks.</p>
-      </div>
       <div class="p47__row" aria-hidden="true">
         <p class="p47__count"><b data-reel-n>01</b><span>/ 03</span></p>
         <div class="p47__pill"><div class="p47__track" data-reel-track><span>2047</span><span>10 crore+</span><span>38.9 crore</span></div></div>
@@ -543,6 +556,7 @@
 <button type="button" class="lp-pres-show" aria-label="Show presenter" hidden><i data-icon="tuning-2" data-size="20"></i></button>
 <script type="module" src="landing.js"></script>
 <script type="module" src="sections.js"></script>
+<script type="module">import { mountRiverfront } from './riverfront.js'; document.querySelectorAll('[data-river]').forEach(mountRiverfront);</script>
 <script type="module" src="benefits-v1.js"></script>
 <script type="module">import { mountBmrSection } from './bmr-sec.js'; document.querySelectorAll('[data-bms]').forEach(mountBmrSection);</script>
 </body>

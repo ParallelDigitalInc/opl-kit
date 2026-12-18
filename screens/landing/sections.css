@@ -138,6 +138,34 @@
 .pc .olist.is-in .olist__foot { opacity: 1; }
 
 /* ---------- 2047: number reel ---------- */
+/* ---------- 2 · Viksit Bharat 2047: name, riverfront, paragraph (Shreya's Figma 1548:46579, 18 Dec) ----------
+   Type: her frame sets MSME47 at 100 / subtitle and paragraph at 56, Stack Sans; held to Light (the two-weight rule). */
+.v47 { position: relative; padding-top: clamp(96px, 11vw, calc(var(--spacing-s40) * 4)); padding-bottom: var(--spacing-s48); background: var(--colorScheme-surface); overflow-x: clip; }
+.v47__head { position: relative; z-index: 2; text-align: center; }
+.v47__title { display: flex; flex-direction: column; align-items: center; gap: clamp(24px, 4.4vw, 64px); }
+.v47__name { font: 300 clamp(60px, 7vw, 100px)/0.88 var(--font-display); letter-spacing: -0.03em; color: var(--colorScheme-onSurface); } /* lint-ignore */
+.v47__name span { color: var(--colorScheme-primary); }
+.v47__sub { max-width: 17ch; font: 300 clamp(30px, 3.9vw, 56px)/1.14 var(--font-display); letter-spacing: -0.02em; color: var(--colorScheme-onSurfaceVariant); text-wrap: balance; } /* lint-ignore */
+/* the scene rises behind the subtitle: its sky melts into the page above, its fields into the page below */
+.v47__scene { position: relative; z-index: 1; width: 100%; aspect-ratio: 21 / 9; margin-top: -12.5vw; }
+.v47__scene canvas { display: block; width: 100%; height: 100%; opacity: 0; transition: opacity 1200ms var(--lp-ease-out);
+  -webkit-mask-image: linear-gradient(180deg, transparent 0, black 34%, black 76%, transparent 100%);
+          mask-image: linear-gradient(180deg, transparent 0, black 34%, black 76%, transparent 100%); }
+.v47__scene.is-ready canvas { opacity: 1; }
+.v47__cloud { z-index: 2; pointer-events: none; }
+.v47__cloud--l { width: clamp(280px, 40vw, 580px); left: -4%; bottom: -18%; }
+.v47__cloud--r { width: clamp(320px, 54vw, 780px); right: -14%; bottom: -22%; }
+.v47__toggle { position: absolute; z-index: 3; right: var(--lp-gutter); bottom: var(--spacing-s16); display: grid; place-items: center; width: 40px; height: 40px; border-radius: var(--radius-full); background: var(--colorScheme-surface); color: var(--colorScheme-onSurface); box-shadow: var(--stroke-card), var(--elevation-level2); transition: transform var(--motion-base) var(--lp-ease-out), box-shadow var(--motion-base) var(--lp-ease-out); }
+.v47__toggle:hover { transform: translateY(-2px); box-shadow: var(--stroke-card), var(--elevation-level3); }
+.v47__toggle:active { transform: scale(.96); }
+.v47__toggle .icon + .icon, .v47.is-paused .v47__toggle .icon:first-child, .v47__scene.is-paused .v47__toggle .icon:first-child { display: none; }
+.v47__scene.is-paused .v47__toggle .icon + .icon { display: block; }
+/* soft typewriter: letters wait faded, then fill in order (sections.js) */
+.v47__text.is-tw .tw-w { white-space: nowrap; }
+.v47__text.is-tw .tw-c { opacity: .14; transition: opacity 520ms var(--lp-ease-out); }
+.v47__text.is-typed .tw-c { opacity: 1; transition-delay: calc(var(--i) * var(--tw-step, 12ms)); }
+.v47__text { position: relative; z-index: 2; max-width: calc(1280px + 2 * var(--lp-gutter)); margin-top: clamp(40px, 6.4vw, 96px); font: 300 clamp(24px, 3.9vw, 56px)/1.14 var(--font-display); letter-spacing: -0.02em; color: var(--colorScheme-onSurface); text-align: center; text-wrap: pretty; } /* lint-ignore */
+
 .p47 { position: relative; padding: 0; background: var(--colorScheme-surface); }
 .p47__pin { display: grid; place-items: center; padding-block: clamp(96px, 11vw, calc(var(--spacing-s40) * 4)) var(--spacing-s48); }
 .p47__frame { display: flex; flex-direction: column; align-items: center; gap: var(--spacing-s40); text-align: center; }
@@ -423,6 +451,12 @@
 
 /* ---------- Phone ---------- */
 @media (max-width: 720px) {
+  .v47 { padding-top: calc(var(--spacing-s48) * 2); }
+  .v47__scene { aspect-ratio: auto; height: 360px; margin-top: calc(var(--spacing-s40) * -1); }
+  .v47__cloud--l { width: 260px; left: -24%; bottom: -12%; }
+  .v47__cloud--r { width: 300px; right: -30%; bottom: -14%; }
+  .v47__toggle { bottom: var(--spacing-s8); }
+  .v47__text { text-align: left; }
   .how__card { padding: var(--spacing-s24) var(--spacing-s16); min-height: 0; }
   .how__stage, .how .lp-bmr__stage { min-height: 360px; }
   .how__ui { --pc-z: .86; }
