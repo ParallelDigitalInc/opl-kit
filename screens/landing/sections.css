@@ -861,6 +861,9 @@
 .tcons__ic { flex: none; display: grid; place-items: center; width: 48px; height: 48px; border-radius: var(--radius-full); background: color-mix(in srgb, var(--colorScheme-onSecondary) 12%, transparent); }
 .tcons__h { font: var(--textTheme-titleLarge); font-weight: 400; }
 .tcons__p { margin-top: var(--spacing-s4); font: var(--textTheme-bodyLarge); font-weight: 400; color: color-mix(in srgb, var(--colorScheme-onSecondary) 74%, transparent); max-width: 70ch; }
+/* compliance (Shreya, 18 Dec: ISO 27001 and DPDP): two quiet pills under the consent line */
+.tcons__certs { display: flex; flex-wrap: wrap; gap: var(--spacing-s8); margin: var(--spacing-s16) 0 0; padding: 0; list-style: none; }
+.tcons__certs li { display: inline-flex; align-items: center; gap: var(--spacing-s8); padding: var(--spacing-s8) var(--spacing-s16); border-radius: var(--radius-full); background: color-mix(in srgb, var(--colorScheme-onTertiary) 12%, transparent); font: var(--textTheme-bodyMedium); font-weight: 500; color: var(--colorScheme-onTertiary); }
 
 /* ---------- Close (17 Dec): product cards fan out around one statement (ref: INK Games card ring, flat) ---------- */
 .cfan { position: relative; z-index: 3; display: grid; place-items: center; min-height: clamp(560px, 72vh, 760px); }
