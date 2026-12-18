@@ -152,7 +152,7 @@
 /* cards (ref Billow, 18 Dec): one container each; a sky top holding a slice of the live product that fades into the white
    text below, centred text */
 .bmp__card { display: flex; flex-direction: column; overflow: hidden; border: 1px solid var(--colorScheme-outlineVariant); border-radius: var(--radius-xl); background: var(--colorScheme-surface); box-shadow: var(--elevation-level1); }
-.bmp__pic { position: relative; height: 272px; overflow: hidden; isolation: isolate;
+.bmp__pic { position: relative; height: 296px; overflow: hidden; isolation: isolate;
   background: linear-gradient(180deg, color-mix(in srgb, var(--appColors-infoContainer) 100%, var(--colorScheme-primaryContainer)) 0%, var(--appColors-infoContainer) 45%, var(--colorScheme-surface) 100%); }
 .bmp__pic::before { content: ""; position: absolute; inset: auto -20% -6% -20%; height: 60%; z-index: -1; background: var(--cloud-floor) center bottom / 100% auto no-repeat; opacity: .9; }
 .bmp__pic::after { content: ""; position: absolute; left: 0; right: 0; bottom: 0; height: 72px; z-index: 2; pointer-events: none; background: linear-gradient(180deg, color-mix(in srgb, var(--colorScheme-surface) 0%, transparent) 0%, var(--colorScheme-surface) 100%); }
@@ -162,9 +162,6 @@
 
 /* the app slices (Figma 1236:52483), drawn at the app's own 350px size and zoomed into the sky */
 .bmp__mob { position: absolute; left: 50%; top: var(--spacing-s32); width: 350px; translate: -50% 0; zoom: .86; text-align: left; } /* lint-ignore */
-.kyb { position: relative; z-index: 2; display: flex; flex-direction: column; gap: var(--spacing-s12); padding: var(--spacing-s20); border: 1px solid var(--colorScheme-outlineVariant); border-radius: var(--radius-lg); background: var(--colorScheme-surface); box-shadow: var(--elevation-level2); }
-.bmp__mob--kyb { top: calc(var(--spacing-s48) + var(--spacing-s16)); }
-.kyb--back { position: absolute; z-index: 1; left: var(--spacing-s16); right: var(--spacing-s16); top: calc(-1 * var(--spacing-s48) - var(--spacing-s4)); padding-block: var(--spacing-s12) var(--spacing-s40); background: color-mix(in srgb, var(--colorScheme-surface) 88%, var(--appColors-infoContainer)); box-shadow: var(--elevation-level1); }
 .kyb__h { display: flex; align-items: center; justify-content: space-between; }
 .kyb__h b { display: block; font: 300 16px/22px var(--font-display); color: var(--colorScheme-onSurface); } /* lint-ignore */
 .kyb__h span { font: var(--textTheme-bodySmall); font-weight: 500; color: var(--colorScheme-onSurfaceVariant); }
@@ -173,16 +170,53 @@
 .kyb__figs { display: grid; grid-template-columns: 1fr 1fr; gap: var(--spacing-s12); }
 .kyb__figs span { display: block; font: var(--textTheme-bodySmall); font-weight: 500; color: var(--colorScheme-onSurfaceVariant); }
 .kyb__figs b { font: 300 20px/28px var(--font-display); color: var(--colorScheme-onSurface); } /* lint-ignore */
-.kyb__ins { font: 300 16px/22px var(--font-display); background: linear-gradient(-55deg, #0B7F70 -8%, #1C55C2 105%); -webkit-background-clip: text; background-clip: text; color: transparent; } /* lint-ignore */
-.bmp__mob--waf { display: flex; flex-direction: column; gap: var(--spacing-s10); top: var(--spacing-s24); zoom: .8; } /* lint-ignore */
-.waf__h { font: 300 20px/28px var(--font-display); color: var(--colorScheme-onSurface); } /* lint-ignore */
-.waf__row { display: flex; align-items: center; justify-content: space-between; padding: var(--spacing-s16) var(--spacing-s20); border: 1px solid var(--colorScheme-outlineVariant); border-radius: var(--radius-lg); background: var(--colorScheme-surface); box-shadow: var(--elevation-level1); }
-.waf__row div { display: flex; flex-direction: column; gap: var(--spacing-s6); }
-.waf__row span { font: 300 16px/22px var(--font-display); color: var(--colorScheme-onSurfaceVariant); } /* lint-ignore */
-.waf__row b { font: 300 20px/24px var(--font-display); letter-spacing: -0.01em; } /* lint-ignore */
-.waf__row .is-warn { color: var(--appColors-onWarningContainer); }
-.waf__row .is-ok { color: var(--appColors-success); }
-.waf__row .icon { color: var(--colorScheme-onSurfaceVariant); }
+
+/* card 1: the app's Bank Statements analytics card; the two lines draw in left to right, then the month point and its tooltip */
+.bmp__mob--bsc { top: var(--spacing-s24); zoom: .76; } /* lint-ignore */
+.bsc { display: flex; flex-direction: column; gap: var(--spacing-s12); overflow: hidden; padding: var(--spacing-s20); border: 1px solid var(--colorScheme-outlineVariant); border-radius: var(--radius-lg); background: var(--colorScheme-surface); box-shadow: var(--elevation-level2); }
+.bsc__dot { display: inline-block; width: 8px; height: 8px; margin-right: var(--spacing-s6); border-radius: var(--radius-full); vertical-align: 1px; }
+.bsc__dot--in { background: var(--appColors-info); }
+.bsc__dot--out { background: var(--appColors-success); }
+.bsc__chart { position: relative; height: 181px; margin-top: var(--spacing-s4); }
+.bsc__lines { position: absolute; inset: 0 -20px; clip-path: inset(0 100% 0 0); transition: clip-path 1600ms cubic-bezier(.22, 1, .36, 1); transition-delay: 300ms; } /* lint-ignore */
+.bsc__lines img { position: absolute; left: 1px; width: 348px; max-width: none; } /* lint-ignore */
+.bsc__lines .wi { top: 32.21%; height: 51.22%; } /* lint-ignore */
+.bsc__lines .wo { top: 37.9%; height: 45.53%; } /* lint-ignore */
+.bsc__lines .li { top: 32.21%; height: 14.23%; } /* lint-ignore */
+.bsc__lines .lo { top: 37.9%; height: 19.92%; } /* lint-ignore */
+.bsc__rule { position: absolute; left: 155px; top: 77px; width: 1px; height: 74px; background: var(--colorScheme-surface); } /* lint-ignore */
+.bsc__pt { position: absolute; left: 150px; top: 72px; width: 11px; height: 11px; border-radius: var(--radius-full); background: var(--appColors-info); box-shadow: 0 0 0 2px var(--colorScheme-surface), 0 0 0 3px var(--appColors-info); } /* lint-ignore */
+.bsc__tip { position: absolute; left: 90px; top: 6px; width: 130px; display: flex; flex-direction: column; align-items: center; gap: var(--spacing-s4); padding: var(--spacing-s8) var(--spacing-s12); border-radius: var(--radius-sm); background: var(--colorScheme-surface); box-shadow: var(--elevation-level2); } /* lint-ignore */
+.bsc__tip b { font: 300 14px/20px var(--font-display); color: var(--colorScheme-onSurface); } /* lint-ignore */
+.bsc__tip span { font: var(--textTheme-bodySmall); color: var(--colorScheme-onSurfaceVariant); white-space: nowrap; }
+.bsc__axis { position: absolute; left: -20px; right: -20px; top: 151px; height: 30px; border-top: 1px solid var(--colorScheme-outlineVariant); background: var(--colorScheme-surface); font: var(--textTheme-labelSmall); color: var(--appColors-onSurfaceSubtle); } /* lint-ignore */
+.bsc__axis span { position: absolute; top: var(--spacing-s6); }
+.bsc__axis span:nth-child(1) { left: var(--spacing-s20); }
+.bsc__axis span:nth-child(2) { left: 155px; translate: -25% 0; } /* lint-ignore */
+.bsc__axis span:nth-child(3) { right: var(--spacing-s20); }
+.bsc__rule, .bsc__pt, .bsc__tip { opacity: 0; transition: opacity 400ms var(--lp-ease-out), scale 500ms var(--lp-spring); transition-delay: 1500ms; }
+.bsc__pt { scale: .4; }
+.bsc__tip { scale: .92; transform-origin: 50% 100%; }
+.bmp__cards.is-in .bsc__lines { clip-path: inset(0 0 0 0); }
+.bmp__cards.is-in .bsc__rule, .bmp__cards.is-in .bsc__pt, .bmp__cards.is-in .bsc__tip { opacity: 1; scale: 1; }
+
+/* card 2: what affects the score, as three vertical cards: source, one value in its colour, what it means */
+.bmp__mob--vcs { display: flex; justify-content: center; gap: var(--spacing-s8); width: auto; top: var(--spacing-s48); zoom: 1; }
+.vc { display: flex; flex-direction: column; align-items: flex-start; gap: var(--spacing-s4); width: 104px; padding: var(--spacing-s12); border: 1px solid var(--colorScheme-outlineVariant); border-radius: var(--radius-lg); background: var(--colorScheme-surface); box-shadow: var(--elevation-level2);
+  opacity: 0; translate: 0 var(--spacing-s16); transition: opacity 600ms var(--lp-ease-out), translate 700ms var(--lp-ease-out); transition-delay: calc(400ms + var(--v, 0) * 160ms); }
+.bmp__cards.is-in .vc { opacity: 1; translate: none; }
+.vc__ic { display: grid; place-items: center; width: 32px; height: 32px; margin-bottom: var(--spacing-s8); border-radius: var(--radius-sm); }
+.vc--warn .vc__ic { background: var(--appColors-warningContainer); color: var(--appColors-onWarningContainer); }
+.vc--ok .vc__ic { background: var(--appColors-successContainer); color: var(--appColors-onSuccessContainer); }
+.vc__src { min-height: 32px; font: var(--textTheme-labelSmall); font-weight: 500; color: var(--colorScheme-onSurfaceVariant); }
+.vc__v { font: 300 22px/28px var(--font-display); letter-spacing: -0.01em; white-space: nowrap; } /* lint-ignore */
+.vc--warn .vc__v { color: var(--appColors-onWarningContainer); }
+.vc--ok .vc__v { color: var(--appColors-success); }
+.vc__l { font: var(--textTheme-labelSmall); color: var(--colorScheme-onSurfaceVariant); }
+@media (prefers-reduced-motion: reduce) {
+  .bsc__lines { clip-path: none !important; transition: none !important; }
+  .bsc__rule, .bsc__pt, .bsc__tip, .vc { opacity: 1 !important; scale: 1 !important; translate: none !important; transition: none !important; }
+}
 
 /* card 3: full cards stacked and centred; the front one steps down and away, the next comes forward (sections.js) */
 .bmx { top: calc(var(--spacing-s48) + var(--spacing-s8)); height: 200px; zoom: .9; } /* lint-ignore */
@@ -223,6 +257,8 @@
   }
 @media (max-width: 720px) {
   .bmp__stage { width: min(100%, 320px); }
+  .vc { width: 96px; padding: var(--spacing-s10); }
+  .vc__v { font-size: 20px; } /* lint-ignore */
   .bmp__t { font-size: 18px; line-height: 24px; } /* lint-ignore */
   .bmp__p { font: var(--textTheme-bodyMedium); }
   .bmp__close { flex-direction: column; align-items: stretch; }

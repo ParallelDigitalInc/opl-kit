@@ -347,20 +347,26 @@
     </div>
 
     <!-- 18 Dec (cleaned up, ref Billow): each card is one container; its top is a sky with a slice of the app fading into the
-         text. Card 1: the app's Know your business entries; card 2: BMR Insights' "What affects your score" rows (Figma
-         1236:52483, nodes 1367:30248 and 1347:29239; no badge, since the video above already shows it); card 3: a stack of
+         text. Card 1: the app's Bank Statements analytics card with its money in / out lines (Figma 1236:52483, 1236:52693);
+         card 2: BMR Insights' "What affects your score" as three vertical cards (1347:29239; no badge, since the video above already shows it); card 3: a stack of
          Finance Hub lenders (names kept, Shreya 18 Dec) and government schemes that steps forward one card at a time.
          Titles and lines are OPL's words (content doc: "verified GST filings, ITRs"; Section 2 "find out how to improve it";
          "What is BMR?" + Section 6 "Spot your strengths and risk areas early"; Section 3 title "Unlock better Opportunities"). -->
     <ol class="bmp__cards" data-bmp-cards>
       <li class="bmp__card" style="--c:0">
         <div class="bmp__pic" aria-hidden="true" inert>
-          <div class="bmp__mob bmp__mob--kyb">
-            <article class="kyb kyb--back"><div class="kyb__h"><div><b>Income Tax Returns</b><span>FY 2025–26</span></div><span class="kyb__go"><i data-icon="alt-arrow-right" data-size="16"></i></span></div></article>
-            <article class="kyb"><div class="kyb__h"><div><b>Bank Statements</b><span>Latest quarter</span></div><span class="kyb__go"><i data-icon="alt-arrow-right" data-size="16"></i></span></div>
+          <div class="bmp__mob bmp__mob--bsc">
+            <article class="bsc">
+              <div class="kyb__h"><div><b>Bank Statements</b><span>Latest quarter</span></div><span class="kyb__go"><i data-icon="alt-arrow-right" data-size="16"></i></span></div>
               <i class="kyb__hr"></i>
-              <div class="kyb__figs"><div><span>Credit</span><b>₹45 Lakhs</b></div><div><span>Debit</span><b>₹38 Lakhs</b></div></div>
-              <p class="kyb__ins">You received ₹7 lakh more than you paid out this quarter.</p></article>
+              <div class="kyb__figs"><div><span><i class="bsc__dot bsc__dot--in"></i>Credit</span><b>₹45 Lakhs</b></div><div><span><i class="bsc__dot bsc__dot--out"></i>Debit</span><b>₹38 Lakhs</b></div></div>
+              <div class="bsc__chart">
+                <div class="bsc__lines"><img class="w wi" src="img/hero2/bank-in-wash.svg" alt=""><img class="w wo" src="img/hero2/bank-out-wash.svg" alt=""><img class="l li" src="img/hero2/bank-in.svg" alt=""><img class="l lo" src="img/hero2/bank-out.svg" alt=""></div>
+                <i class="bsc__rule"></i><i class="bsc__pt"></i>
+                <span class="bsc__tip"><b>₹16,00,000</b><span>Feb ’26 · Money out</span></span>
+                <span class="bsc__axis"><span>Jan ’26</span><span>Feb ’26</span><span>Mar ’26</span></span>
+              </div>
+            </article>
           </div>
         </div>
         <div class="bmp__txt"><h3 class="bmp__t">Built on verified data</h3>
@@ -368,11 +374,10 @@
       </li>
       <li class="bmp__card" style="--c:1">
         <div class="bmp__pic" aria-hidden="true" inert>
-          <div class="bmp__mob bmp__mob--waf">
-            <p class="waf__h">What affects your score</p>
-            <div class="waf__row"><div><span>Bank statements</span><b class="is-warn">Balance fell 88.2%</b></div><i data-icon="alt-arrow-down" data-size="20"></i></div>
-            <div class="waf__row"><div><span>Income Tax Returns</span><b class="is-warn">1.39× asset cover</b></div><i data-icon="alt-arrow-down" data-size="20"></i></div>
-            <div class="waf__row"><div><span>Credit Bureau</span><b class="is-ok">All EMIs paid on time</b></div><i data-icon="alt-arrow-down" data-size="20"></i></div>
+          <div class="bmp__mob bmp__mob--vcs">
+            <div class="vc vc--warn" style="--v:0"><span class="vc__ic"><i data-icon="buildings" data-size="18"></i></span><span class="vc__src">Bank statements</span><b class="vc__v">88.2%</b><span class="vc__l">Balance fell</span></div>
+            <div class="vc vc--warn" style="--v:1"><span class="vc__ic"><i data-icon="bill" data-size="18"></i></span><span class="vc__src">Income Tax Returns</span><b class="vc__v">1.39×</b><span class="vc__l">Asset cover</span></div>
+            <div class="vc vc--ok" style="--v:2"><span class="vc__ic"><i data-icon="shield-check" data-size="18"></i></span><span class="vc__src">Credit Bureau</span><b class="vc__v">On time</b><span class="vc__l">All EMIs paid</span></div>
           </div>
         </div>
         <div class="bmp__txt"><h3 class="bmp__t">Know your rank, and how to improve it</h3>
