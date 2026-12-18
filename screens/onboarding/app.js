@@ -28,7 +28,8 @@ const RECORDS = [
   ['banknote', 'Bank statements', 'Through an Account Aggregator'],
   ['card-search', 'Credit bureau', 'Loans and repayment history'],
 ];
-const DETAILS = [['PAN', 'AABCR••••4F'], ['Constitution', 'Private Limited'], ['Incorporated', '12 Mar 2016'], ['Enterprise type', 'Manufacturing'], ['Owner', 'Ankit Shah']];
+// The PAN in full: it's the one thing this screen asks the owner to check (Shreya, 18 Dec review)
+const DETAILS = [['PAN', 'AABCR1234F'], ['Constitution', 'Private Limited'], ['Incorporated', '12 Mar 2016'], ['Enterprise type', 'Manufacturing'], ['Owner', 'Ankit Shah']];
 const GSTINS = [['24AABCR1234F1Z5', 'Gujarat'], ['27AABCR1234F1Z3', 'Maharashtra'], ['08AABCR1234F1Z9', 'Rajasthan'], ['09AABCR1234F1Z7', 'Uttar Pradesh'], ['33AABCR1234F1Z1', 'Tamil Nadu']];
 // Meeting decision (16 Dec): only SBI and Bank of Baroda logos/labels.
 const ACCOUNTS = [['sbi', 'SBI', '4821', 'Current account'], ['bob', 'Bank of Baroda', '0937', 'Current account'], ['sbi', 'SBI', '1150', 'Cash credit']];
@@ -238,12 +239,15 @@ const udyamOtp = () => screen('ob-form', `${status()}${bar({ skip: false })}<div
 
 /* ---------------- Business found (74) · PAN-correct path only ---------------- */
 const business = () => screen('ob-form', `${status()}${bar()}<div class="body">
-    ${head('Check your business details', 'We fetched these from your Udyam number. Start with your PAN.')}
+    ${head('Check your business details', 'We fetched these from your Udyam registration.')}
     <div class="ob-biz ob-rise"><div class="ob-biz__sky">${clouds()}</div><span class="ob-biz__av">${icon('buildings', 20)}</span>
-      <div class="ob-biz__row"><div><p class="ob-biz__n">Ratan Fabrics Pvt. Ltd.</p><p class="ob-biz__l">Surat, Gujarat</p></div><span class="ob-pill ob-pill--ok">${icon('verified-check-bold', 16)}Udyam verified</span></div></div>
-    <div class="ob-box ob-rise" style="--d:1"><p class="ob-box__h">Auto-fetched details</p>
-      ${DETAILS.map(([k, v], i) => `<div class="ob-kv ${i ? '' : 'ob-kv--key'}" style="--d:${i + 2}"><span>${k}${i ? '' : '<em>Check this</em>'}</span><b>${v}</b></div>`).join('')}</div></div>
-    ${foot(sec('PAN is incorrect', 'pan-wrong', null, 'arrow-right-up') + cta('Yes, details are correct', 'next', { busy: 600 }))}`);
+      <div class="ob-biz__row"><div><p class="ob-biz__n">Ratan Fabrics Pvt. Ltd.</p><p class="ob-biz__l">Surat, Gujarat</p></div><span class="ob-pill ob-pill--ok">${icon('verified-check-bold', 16)}Udyam verified</span></div>
+      <div class="ob-biz__list">
+        <div class="ob-kv ob-kv--pan" style="--d:1"><div class="ob-kv__top"><span>PAN</span><b>${DETAILS[0][1]}</b></div>
+          <p class="ob-kv__why">Your GST and tax records come from this PAN.</p>
+          <button type="button" class="ob-link" data-act="pan-wrong">Not your PAN? Correct it on Udyam${icon('alt-arrow-right', 16)}</button></div>
+        ${DETAILS.slice(1).map(([k, v], i) => `<div class="ob-kv" style="--d:${i + 2}"><span>${k}</span><b>${v}</b></div>`).join('')}</div></div></div>
+    ${foot(cta('Yes, details are correct', 'next', { busy: 600 }))}`);
 
 /* ---------------- GST (76 · 77 · 78) ---------------- */
 const gstins = () => { const all = S.gst.size === GSTINS.length;
