@@ -229,7 +229,7 @@ const lag = (el) => Number(el.style.getPropertyValue('--lag') || 0) * 1300;
 // Live product cards (tools/snip-product.mjs): loaded once a live panel is near, each sized to fit its panel
 let snipsP = null;
 const fitLive = (el) => { const box = el.closest('.fr__cards'); if (!box || !box.clientWidth) return; el.style.setProperty('--fz', '1');
-  const k = Math.min(1, (box.clientWidth - 8) / el.scrollWidth, (box.clientHeight - 16) / el.scrollHeight); el.style.setProperty('--fz', k.toFixed(3)); };
+  const k = Math.min(+(el.dataset.grow || 1), (box.clientWidth - 8) / el.scrollWidth, (box.clientHeight - 16) / el.scrollHeight); /* data-grow: a card set a size up where it fits */ el.style.setProperty('--fz', k.toFixed(3)); };
 const fillLive = (sec) => { if (sec.dataset.live) return; sec.dataset.live = '1';
   (snipsP ||= import('./product-snips.js?v=11')).then(({ SNIPS }) => {
     $$('[data-snip]', sec).forEach((el) => { el.innerHTML = SNIPS[el.dataset.snip] || ''; markUnits(el); });
@@ -275,6 +275,8 @@ function liveFlow(sec, stage, i, dur) {
       const pod = $('img[src*="podium"]', root); const pile = pod && pod.parentElement;
       const bs = pile ? [...pile.children].filter((c) => c !== pod && c.querySelector('img')) : [];
       const brk = $$('.fr-snip__part > :not(style)', stage)[1]; const rows = brk ? [...brk.children] : [];
+      // less data (Shreya, 18 Dec): each row is the benefit and its amount; the working lines under the names go
+      rows.forEach((r) => [...r.querySelectorAll('*')].filter((x) => !x.children.length && !/^₹[\d.,]+ (Lakh|Crore)$/.test(x.textContent.trim()) && /\d/.test(x.textContent)).forEach((x) => { x.style.display = 'none'; }));
       const fig = leaf(root, /^₹[\d.]+ (Crore|Lakh)$/);
       const parts = [60, 40, 12]; let sum = 0; // the hub's breakdown for Gujarat Textile Policy 2024, in lakh
       const fmt = (l) => (l < 100 ? `₹${Math.round(l)} Lakh` : `₹${(l / 100).toFixed(2).replace(/\.?0+$/, '')} Crore`);
