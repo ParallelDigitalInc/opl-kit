@@ -145,7 +145,10 @@
 .db-home .db-tips__i { width: 32px; height: 32px; background: var(--colorScheme-surface); color: var(--appColors-success); }
 .db-home .db-tips__list { gap: var(--spacing-s10); padding-bottom: var(--spacing-s16); }
 /* Business at a glance: the well fades to the right; outline button; filled triangles; insight in blue to teal */
-.db-home .db-glance__well { background: linear-gradient(90deg, var(--_well), color-mix(in srgb, var(--_well) 35%, var(--colorScheme-surface))); }
+.db-home .db-glance__well { background: color-mix(in srgb, var(--_well) 55%, var(--colorScheme-surface)); }
+/* the tag sits on its own strip, from beside the art to the right edge, fading out (Figma 16:1616) */
+.db-home .db-glance__well::before { content: ''; position: absolute; left: 45px; right: 0; top: 0; height: 32px; border-radius: 0 var(--radius-lg) 0 0; background: linear-gradient(90deg, var(--_well), color-mix(in srgb, var(--_well) 0%, transparent)); pointer-events: none; }
+.db-home .db-glance__tag { z-index: 1; top: var(--spacing-s8); }
 .db-home .db-delta svg { flex: none; }
 .db-home .db-glance__ins { background: linear-gradient(90deg, var(--colorScheme-primary), var(--colorScheme-tertiary)); -webkit-background-clip: text; background-clip: text; color: transparent; }
 /* To-dos: the original's rust for the urgent one (chip, date tile, warm card); the others white with a warm grey */
@@ -166,3 +169,27 @@
 .db-home .db-net__note::before { content: ''; position: absolute; left: 0; right: 0; top: 0; height: 1px; background: var(--appColors-outlineSubtle); }
 .db-home .db-peers img { box-shadow: 0 0 0 2px var(--colorScheme-surface); }
 .db-home .db-tips__i .icon { color: var(--appColors-success); }
+
+/* ---------- The original's motion (BMR intro v3; Figma Hand-Offs 16:1579, 18 Dec) ---------- */
+/* Tips bubble: 13px inside the button's edges; folded, the Score breakdown button covers its lower edge */
+.db-home .db-tips { width: auto; align-self: stretch; margin: var(--spacing-s12) var(--spacing-s12) 0; }
+.db-home .db-hero__cta { position: relative; z-index: 1; margin-top: calc(-1 * (var(--spacing-s16) + var(--spacing-s20))); }
+.db-home .db-tips__list { display: grid; padding-bottom: calc(var(--spacing-s16) + var(--spacing-s20)); overflow: hidden; transition: height 420ms cubic-bezier(.22,.9,.3,1); }
+.db-home .db-tips__list li { grid-area: 1 / 1; opacity: 0; animation: none; transition: opacity 300ms ease; }
+.db-home .db-tips__list li.is-on { opacity: 1; }
+.db-home .db-tips.is-open .db-tips__list { display: flex; flex-direction: column; }
+.db-home .db-tips.is-open .db-tips__list li { opacity: 1; }
+/* To-dos: the front card leaves with a tilt; the next comes in from the side, as the original deck */
+.db-deck.is-shuffling-back .db-todo[data-pos="0"] { transform: translateX(110%) rotate(4deg); opacity: 0; }
+.db-deck.is-dealt .db-todo[data-pos="0"] { animation: db-deal 420ms cubic-bezier(.22,.9,.3,1) both; }
+.db-deck.is-dealt-back .db-todo[data-pos="0"] { animation: db-deal-back 420ms cubic-bezier(.22,.9,.3,1) both; }
+@keyframes db-deal { from { opacity: 0; transform: translateX(16px) scale(.97); } }
+@keyframes db-deal-back { from { opacity: 0; transform: translateX(-16px) scale(.97); } }
+.db-deck { touch-action: pan-y; cursor: grab; }
+.db-deck .db-todo[data-pos="0"] { transition: transform 420ms cubic-bezier(.3,0,.2,1), opacity 300ms ease; }
+/* Money: a flat hill (42px rise across the width) under the bag, the mint panel fading to white under the cards */
+.db-home .db-money { padding-top: 76px; } /* lint-ignore */ /* Figma 16:1579: the title starts at 100 */
+.db-home .db-money__art { width: 117px; height: 78px; }
+.db-home .db-money { overflow-x: clip; background: linear-gradient(180deg, var(--appColors-successContainer), var(--colorScheme-surface)) 0 100px / 100% 354px no-repeat; } /* lint-ignore */ /* the mint panel under the hill, 354px to white (Figma moneyPanel) */
+.db-home .db-money::before { left: calc(50% - 519px); right: auto; width: 1038px; top: 58px; height: 42px; border-radius: 0; clip-path: circle(519px at 50% 519px); background: linear-gradient(180deg, color-mix(in srgb, var(--appColors-success) 8%, var(--appColors-successContainer)), var(--appColors-successContainer)); } /* lint-ignore */ /* the hill, measured off the original export: an arc of a 519px circle, 42px high at the centre, 4px at the screen edges */
+@media (prefers-reduced-motion: reduce) { .db-home .db-tips__list, .db-home .db-tips__list li, .db-deck .db-todo { transition: none !important; animation: none !important; } }
