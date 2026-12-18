@@ -4,6 +4,9 @@
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
   <title>Dashboard · OPL prototype</title>
+  <!-- the two kit fonts, fetched with the page (18 Dec) so text never paints in a fallback first -->
+  <link rel="preload" href="../../assets/fonts/manrope-latin.woff2" as="font" type="font/woff2" crossorigin>
+  <link rel="preload" href="../../assets/fonts/stack-sans-text-latin.woff2" as="font" type="font/woff2" crossorigin>
   <link rel="stylesheet" href="../../css/tokens.css">
   <link rel="stylesheet" href="../../css/base.css">
   <link rel="stylesheet" href="../../css/components.css">
@@ -11,6 +14,9 @@
        Discovery Hub does, so the three read as one app. The dashboard's own parts live in app.css. -->
   <link rel="stylesheet" href="../loan-application/app.css">
   <link rel="stylesheet" href="app.css">
+  <!-- Desktop (?view=desktop): Finance Hub's desktop shell and parts, then the dashboard's own placement -->
+  <link rel="stylesheet" href="../loan-application/desktop.css">
+  <link rel="stylesheet" href="desktop.css">
   <link rel="stylesheet" href="../../css/shell.css">
   <!-- OPL shell boot: Present mode, the panel and the view before the first paint; marks hub-to-hub arrivals (js/boot.js) -->
   <script src="../../js/boot.js"></script>
@@ -33,9 +39,10 @@
         <p class="pres__label">Home</p>
         <a class="pres__link" href="#home" data-jump="home">Dashboard</a>
         <a class="pres__link pres__link--sub" href="#reveal" data-jump="reveal">BMR reveal</a>
-        <a class="pres__link pres__link--sub" href="#tips" data-jump="tips">To maintain your rank</a>
+        <a class="pres__link pres__link--sub" href="#tips" data-jump="tips" data-mobonly>To maintain your rank</a>
         <a class="pres__link pres__link--sub" href="#breakdown" data-jump="breakdown">Score breakdown</a>
-        <a class="pres__link pres__link--sub" href="#todos" data-jump="todos">To-dos · all 3</a>
+        <a class="pres__link pres__link--sub" href="#todos" data-jump="todos" data-mobonly>To-dos · all 3</a>
+        <a class="pres__link pres__link--sub" href="#done" data-jump="done">To-dos · all sent</a>
       </nav>
       <button type="button" class="pres__reset" data-reset>Reset prototype</button>
     </aside>

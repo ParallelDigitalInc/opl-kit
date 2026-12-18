@@ -4,6 +4,9 @@
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
   <title>Discovery Hub · OPL prototype</title>
+  <!-- the two kit fonts, fetched with the page (18 Dec) so text never paints in a fallback first -->
+  <link rel="preload" href="../../assets/fonts/manrope-latin.woff2" as="font" type="font/woff2" crossorigin>
+  <link rel="preload" href="../../assets/fonts/stack-sans-text-latin.woff2" as="font" type="font/woff2" crossorigin>
   <link rel="stylesheet" href="../../css/tokens.css">
   <link rel="stylesheet" href="../../css/base.css">
   <link rel="stylesheet" href="../../css/components.css">
@@ -45,18 +48,18 @@
         <a class="pres__link pres__link--sub" href="#ob-catalogue" data-jump="ob-catalogue">Catalogue</a>
         <a class="pres__link" href="#ob-buy" data-jump="ob-buy"><span class="pres__n">4</span>What you buy</a>
         <a class="pres__link pres__link--sub" href="#ob-buy-search" data-jump="ob-buy-search">Search products</a>
-        <a class="pres__link" href="#ob-privacy" data-jump="ob-privacy"><span class="pres__n">5</span>Privacy and visibility</a>
         <a class="pres__link" href="#ob-live" data-jump="ob-live">You’re live</a>
       </nav>
       <nav class="pres__group" aria-label="Business profiles">
         <p class="pres__label">Business profiles</p>
         <a class="pres__link" href="#profile" data-jump="profile">Buyer / seller</a>
+        <a class="pres__link pres__link--sub" href="#profile-about" data-jump="profile-about">About tab</a>
         <a class="pres__link" href="#service" data-jump="service">Service provider</a>
         <a class="pres__link pres__link--sub" href="#service-more" data-jump="service-more">More menu</a>
         <a class="pres__link" href="#profile-private" data-jump="profile-private">Private profile</a>
         <a class="pres__link" href="#profile-nocat" data-jump="profile-nocat">Catalogue hidden</a>
         <a class="pres__link" href="#connected" data-jump="connected">Connected</a>
-        <a class="pres__link pres__link--sub" href="#product-sheet" data-jump="product-sheet">Product menu</a>
+        <a class="pres__link pres__link--sub" href="#product-sheet" data-jump="product-sheet">Product details</a>
       </nav>
       <nav class="pres__group" aria-label="Ask for a quote">
         <p class="pres__label">Ask for a quote</p>
@@ -82,6 +85,10 @@
         <p class="pres__label">My business</p>
         <a class="pres__link" href="#mybiz" data-jump="mybiz">My business · list</a>
         <a class="pres__link pres__link--sub" href="#mybiz-grid" data-jump="mybiz-grid">Catalogue as grid</a>
+        <a class="pres__link pres__link--sub" href="#mybiz-filter" data-jump="mybiz-filter">Filter products</a>
+        <a class="pres__link pres__link--sub" href="#mybiz-add" data-jump="mybiz-add">Add a product</a>
+        <a class="pres__link pres__link--sub" href="#mybiz-about" data-jump="mybiz-about">About tab</a>
+        <a class="pres__link pres__link--sub" href="#mybiz-cert" data-jump="mybiz-cert">Add a certificate</a>
         <a class="pres__link pres__link--sub" href="#mybiz-more" data-jump="mybiz-more">More menu</a>
         <a class="pres__link" href="#edit" data-jump="edit">Edit profile</a>
         <a class="pres__link" href="#privacy" data-jump="privacy">Privacy and visibility</a>

@@ -207,7 +207,7 @@
 .pc .dh-bmr__badge .bmrb img { width: 100%; height: 100%; object-fit: contain; }
 .pc.is-live .dh-bmr__badge .bmrb img { animation: dh-fill 1300ms var(--pc-ease) both; }
 @keyframes dh-fill { 0%, 45% { filter: grayscale(1) brightness(1.3); opacity: .7; } 100% { filter: none; opacity: 1; } }
-.pc .dh-bmr__badge .shine { position: absolute; inset: 0; -webkit-mask: url("img/ui/d_badge.png") center / contain no-repeat; mask: url("img/ui/d_badge.png") center / contain no-repeat;
+.pc .dh-bmr__badge .shine { position: absolute; inset: 0; -webkit-mask: url("img/ui/d_badge.webp") center / contain no-repeat; mask: url("img/ui/d_badge.webp") center / contain no-repeat;
   background: linear-gradient(115deg, transparent 35%, color-mix(in srgb, var(--colorScheme-surface) 55%, transparent) 48%, transparent 60%) no-repeat; background-size: 250% 100%; background-position: 150% 0; animation: pc-shine 4.8s var(--pc-ease) 1.2s infinite; }
 .pc .dh-bmr__badge .num { position: absolute; left: 0; right: 0; top: 27%; display: flex; justify-content: center; color: var(--colorScheme-onPrimary); }
 .pc .dh-bmr__badge .num b { font: var(--textTheme-displayLarge); font-weight: 400; }

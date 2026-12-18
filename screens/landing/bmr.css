@@ -59,7 +59,7 @@
 /* badge: faded mono, then colour, then a shine; sparkles and the ribbon last */
 .rk__badge { position: absolute; left: 72px; top: 57px; width: 257px; height: 286px; opacity: 0; pointer-events: none; }
 .rk__shine { position: absolute; left: 72px; top: 57px; width: 257px; height: 286px; opacity: 0;
-  -webkit-mask: url("img/ui/d_badge.png") center / contain no-repeat; mask: url("img/ui/d_badge.png") center / contain no-repeat;
+  -webkit-mask: url("img/ui/d_badge.webp") center / contain no-repeat; mask: url("img/ui/d_badge.webp") center / contain no-repeat;
   background: linear-gradient(115deg, transparent 35%, color-mix(in srgb, var(--colorScheme-surface) 60%, transparent) 48%, transparent 60%) no-repeat; background-size: 250% 100%; background-position: 150% 0; }
 .rk.is-badge .rk__morph { opacity: 0; transition-delay: 450ms; transition-duration: 500ms; }
 .rk.is-badge .rk__badge { animation: rk-fill 1100ms var(--rk-ease) both; }

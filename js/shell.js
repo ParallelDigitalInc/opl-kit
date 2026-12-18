@@ -7,7 +7,7 @@
 
    What it adds, without touching a hub's own code:
    - Hub menu: the presenter panel's title opens a list of the hubs (js/hubs.js).
-   - Platform nav: the mobile footer (Home / Business / Finance / Grow) and the desktop sidebar open the other hubs.
+   - Platform nav: the mobile footer (Home / Business / Finance / Discover) and the desktop sidebar open the other hubs.
      A hub that isn't ready, or isn't built for the view on screen, still gets the hub's own "outside this prototype".
    - Present mode (Shift+F, or the button beside Hide): the panel leaves and comes back as an overlay from the left edge
      (or Shift+P); the phone scales to the window's height; the desktop canvas fills the window edge to edge.
@@ -25,6 +25,12 @@ const store = {
   get: (k) => { try { return localStorage.getItem(k); } catch (_) { return null; } },
   set: (k, v) => { try { localStorage.setItem(k, v); } catch (_) { /* private mode */ } },
 };
+// Per tab (18 Dec, "it randomly switches"): the view and Present mode belong to this tab, so another tab, or a test tab,
+// can't flip them; a new tab starts in the default view
+const tab = {
+  get: (k) => { try { return sessionStorage.getItem(k); } catch (_) { return null; } },
+  set: (k, v) => { try { sessionStorage.setItem(k, v); } catch (_) { /* private mode */ } },
+};
 const typing = (t) => !!t?.closest?.('input, textarea, select, [contenteditable]');
 
 /* ---------- Where we are ---------- */
@@ -35,16 +41,42 @@ const askedDesktop = new URLSearchParams(location.search).get('view') === 'deskt
 if (cur?.dpath && askedDesktop && !under(cur.dpath)) location.replace(hubUrl(cur, ROOT, 'desktop'));
 const urlView = (cur?.dpath ? under(cur.dpath) : askedDesktop) ? 'desktop' : 'mobile';
 // The view on screen. Pages without a panel (the landing page) carry the presenter's last view through.
-const view = !cur || cur.panel === false ? (store.get('opl-view') || 'mobile') : cur.views.length > 1 ? urlView : cur.views[0];
-if (cur && cur.views.length > 1) store.set('opl-view', view);
-const go = (h, hash) => { location.href = hubUrl(h, ROOT, view, hash); };
+const view = !cur || cur.panel === false ? (tab.get('opl-view') || 'mobile') : cur.views.length > 1 ? urlView : cur.views[0];
+if (cur && cur.views.length > 1) tab.set('opl-view', view);
+
+/* ---------- Where you were: each page's screen, kept for this tab ----------
+   Leaving a hub keeps its screen (the hash every hub keeps in step with what's on screen); coming back opens it there,
+   not on the hub's home. Hubs built ahead in the background open at their plain address and move to the kept screen
+   as they're shown; a ported prototype (never built ahead) is opened at the kept screen directly. */
+const spotKey = (u) => `opl-spot:${new URL(u, location.href).pathname}`;
+const keepSpot = () => { if (cur && location.hash.length > 1) tab.set(spotKey(location.href), location.hash.slice(1)); };
+addEventListener('pagehide', keepSpot);
+const isPortUrl = (u) => PORTS.some((p) => new URL(u).pathname.startsWith(new URL(p, ROOT).pathname));
+const go = (h, hash) => {
+  keepSpot();
+  const u = hubUrl(h, ROOT, view);
+  location.href = hash ? hubUrl(h, ROOT, view, hash) : isPortUrl(u) ? hubUrl(h, ROOT, view, tab.get(spotKey(u)) || '') : u;
+};
+// Only when you came without a screen in the address: the hub itself writes its home screen into the hash on load, so
+// the address you navigated to decides, not the one on show now
+const cameWithScreen = () => { const n = performance.getEntriesByType('navigation')[0]; return !!(n && new URL(n.name).hash.length > 1); };
+const resumeSpot = () => {
+  if (!cur || cameWithScreen()) return;
+  const s = tab.get(spotKey(location.href)); if (!s || location.hash.slice(1) === s) return;
+  history.replaceState(null, '', `${location.pathname}${location.search}#${s}`);
+  dispatchEvent(new HashChangeEvent('hashchange'));
+};
+// a hub built ahead restores as it's shown; one loaded now restores once its own script is listening
+if (document.prerendering) document.addEventListener('prerenderingchange', resumeSpot, { once: true });
+else if (document.readyState === 'loading') addEventListener('DOMContentLoaded', () => setTimeout(resumeSpot)); else setTimeout(resumeSpot);
 
 /* ---------- Platform nav: other hubs open from the footer and the sidebar ---------- */
 // Capture phase, so it answers before the hub's own handler (which would toast "outside this prototype").
 window.addEventListener('click', (e) => {
-  const el = e.target.closest?.('nav[data-nav="main"] [data-to], .dsk-nav__item[title]');
+  const el = e.target.closest?.('nav[data-nav="main"] [data-to], .dsk-nav__item[data-side]');
   if (!el) return;
-  const h = el.dataset.to ? HUBS.find((x) => x.nav === el.dataset.to) : HUBS.find((x) => x.side === el.title);
+  // a sidebar row answers by its label (the Dashboard's rows also carry a data-to of their own)
+  const h = el.matches('.dsk-nav__item') ? HUBS.find((x) => x.side === el.dataset.side) : HUBS.find((x) => x.nav === el.dataset.to);
   if (!h || !ready(h) || h === cur || (h.path && !h.views.includes(view))) return; // a hub outside the kit opens as it is
   e.preventDefault(); e.stopImmediatePropagation();
   go(h);
@@ -89,7 +121,7 @@ if (pres && head && title) {
   // Mobile | Desktop, for a hub built in both whose page has no switch of its own (Finance Hub has one)
   if (cur && cur.views.length > 1 && !document.querySelector('[data-viewswitch]')) {
     head.insertAdjacentHTML('beforeend', `<div class="pres__view" data-viewswitch><div class="pres__seg" role="group" aria-label="View">${['mobile', 'desktop'].map((v) => `<button type="button" data-shell-view="${v}" aria-pressed="${v === view}">${v === 'mobile' ? 'Mobile' : 'Desktop'}</button>`).join('')}</div></div>`);
-    head.addEventListener('click', (e) => { const b = e.target.closest('[data-shell-view]'); if (b && b.dataset.shellView !== view) { store.set('opl-view', b.dataset.shellView); location.href = hubUrl(cur, ROOT, b.dataset.shellView); } });
+    head.addEventListener('click', (e) => { const b = e.target.closest('[data-shell-view]'); if (b && b.dataset.shellView !== view) { tab.set('opl-view', b.dataset.shellView); location.href = hubUrl(cur, ROOT, b.dataset.shellView); } });
   }
 
   const tools = pres.querySelector('.pres__tools');
@@ -126,7 +158,7 @@ function hint() {
 }
 function setPresent(on, { save = true, announce = true } = {}) {
   html.toggleAttribute('data-present', on);
-  if (save) store.set('opl-present', on ? '1' : '0');
+  if (save) tab.set('opl-present', on ? '1' : '0');
   pres?.classList.remove('is-peek');
   const b = pres?.querySelector('[data-shell="present"]');
   if (b) { b.setAttribute('aria-pressed', String(on)); b.innerHTML = icon(on ? 'minimize-square-minimalistic' : 'maximize-square-minimalistic', 16); const t = on ? 'Leave present mode (Shift+F)' : 'Present (Shift+F)'; b.title = t; b.setAttribute('aria-label', t); }
@@ -135,7 +167,7 @@ function setPresent(on, { save = true, announce = true } = {}) {
   if (on && announce) hint();
 }
 fit(); window.addEventListener('resize', fit);
-setPresent(store.get('opl-present') === '1', { save: false, announce: false });
+setPresent(tab.get('opl-present') === '1', { save: false, announce: false });
 document.addEventListener('click', (e) => { if (e.target.closest('[data-shell="present"]')) setPresent(!html.hasAttribute('data-present')); });
 
 // The panel as an overlay while presenting: it slides in from the left edge, and out once the pointer leaves it.
@@ -172,11 +204,13 @@ window.addEventListener('keydown', (e) => {
 const idle = window.requestIdleCallback || ((f) => setTimeout(f, 1200));
 if (!document.prerendering) idle(() => {
   if (document.querySelector('#app [data-act="mitra"]')) mitra(); // ready before the first tap
-  const isPort = (u) => PORTS.some((p) => new URL(u).pathname.startsWith(new URL(p, ROOT).pathname));
+  const isPort = isPortUrl;
   const next = HUBS.filter((h) => h.path && h !== cur && h.panel !== false).map((h) => hubUrl(h, ROOT, view));
   if (HTMLScriptElement.supports?.('speculationrules')) {
     const r = document.createElement('script'); r.type = 'speculationrules';
-    r.textContent = JSON.stringify({ prerender: [{ source: 'list', urls: next.filter((u) => !isPort(u)), eagerness: 'immediate' }] });
+    // a ported prototype is built at the screen you'd come back to (go() opens it there), so the two addresses match
+    const urls = next.map((u) => (isPort(u) && tab.get(spotKey(u)) ? `${u}#${tab.get(spotKey(u))}` : u));
+    r.textContent = JSON.stringify({ prerender: [{ source: 'list', urls, eagerness: 'immediate' }] });
     document.head.append(r);
   }
   // and the files themselves, for browsers (or settings) that don't build pages ahead (a port: its page only)
@@ -185,4 +219,4 @@ if (!document.prerendering) idle(() => {
   }));
 });
 // A hub readied in the background was built before you arrived: catch it up with what the presenter changed since
-addEventListener('pagereveal', () => { setPresent(store.get('opl-present') === '1', { save: false, announce: false }); });
+addEventListener('pagereveal', () => { setPresent(tab.get('opl-present') === '1', { save: false, announce: false }); });

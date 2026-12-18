@@ -1,0 +1,25 @@
+<svg preserveAspectRatio="none" overflow="visible" style="display: block;" width="22.914" height="24.12" viewBox="0 0 22.914 24.12" fill="none" xmlns="http://www.w3.org/2000/svg" xmlns:xlink="http://www.w3.org/1999/xlink">
+<g id="Vector" filter="url(#filter0_d_0_419)">
+<use xlink:href="#stroke0_0_419" fill="url(#paint0_linear_0_419)"/>
+<mask id="stroke1_0_419" fill="white">
+<use xlink:href="#stroke0_0_419"/>
+</mask>
+<path d="M22.7043 11.7555L19.9625 3.05013C19.3897 1.23138 17.7469 0 15.8932 0H7.02076C5.16711 0 3.52427 1.23138 2.95145 3.05013L0.209708 11.7555C-0.363103 13.5743 0.264405 15.5667 1.76404 16.6907L8.94203 22.071C10.4417 23.195 12.4723 23.195 13.972 22.071L21.15 16.6907C22.6496 15.5667 23.2771 13.5743 22.7043 11.7555Z" stroke-width="4.824" stroke="white" stroke-opacity="0.4" mask="url(#stroke1_0_419)"/>
+</g>
+<defs>
+<filter id="filter0_d_0_419" x="0" y="0" width="22.914" height="24.12" filterUnits="userSpaceOnUse" color-interpolation-filters="sRGB">
+<feFlood flood-opacity="0" result="BackgroundImageFix"/>
+<feColorMatrix in="SourceAlpha" type="matrix" values="0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 127 0" result="hardAlpha"/>
+<feOffset dy="1.206"/>
+<feComposite in2="hardAlpha" operator="out"/>
+<feColorMatrix type="matrix" values="0 0 0 0 0.300741 0 0 0 0 0.171852 0 0 0 0 0.0192593 0 0 0 1 0"/>
+<feBlend mode="normal" in2="BackgroundImageFix" result="effect1_dropShadow_0_419"/>
+<feBlend mode="normal" in="SourceGraphic" in2="effect1_dropShadow_0_419" result="shape"/>
+</filter>
+<linearGradient id="paint0_linear_0_419" x1="11.4573" y1="23.956" x2="11.4573" y2="-2.52914" gradientUnits="userSpaceOnUse">
+<stop stop-color="#F07E00"/>
+<stop offset="1" stop-color="#F7F4CF"/>
+</linearGradient>
+<path id="stroke0_0_419" d="M13.972 22.071C12.4723 23.195 10.4417 23.195 8.94203 22.071L1.76404 16.6907C0.264405 15.5667 -0.363103 13.5743 0.209708 11.7555L2.95145 3.05013C3.52427 1.23138 5.16711 0 7.02076 0H15.8932C17.7469 0 19.3897 1.23138 19.9625 3.05013L22.7043 11.7555C23.2771 13.5743 22.6496 15.5667 21.15 16.6907L13.972 22.071Z"/>
+</defs>
+</svg>

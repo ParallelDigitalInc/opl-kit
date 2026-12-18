@@ -130,8 +130,8 @@ export function network() {
 // own sections (BMR hero, To-dos by AI Mitra, Business at a glance, Finance your business) from the BMR home prototype.
 // Data is that prototype's, except the loans figure, which follows Finance Hub (₹50 Lakh, its real lenders).
 const NAV = [
-  ['Know your business', [['home-angle', 'Dashboard', true], ['round-graph', 'BMR insights'], ['money-bag', 'GST'], ['bill', 'Taxes'], ['buildings', 'Bank']]],
-  ['Get financing', [['banknote-2', 'Loans'], ['hand-stars', 'Govt. subsidies'], ['pie-chart', 'Equity'], ['shield-star', 'Insurance']]],
+  ['Know your business', [['home-angle', 'Dashboard', true], ['round-graph', 'BMR insights'], ['money-bag-rupee', 'GST'], ['bill', 'Taxes'], ['buildings', 'Bank']]],
+  ['Get financing', [['banknote-2', 'Loans'], ['hand-stars', 'Subsidies'], ['pie-chart', 'Equity'], ['shield-star', 'Insurance']]],
   ['Grow business', [['shop-2', 'Discovery Hub'], ['feed', 'News']]],
 ];
 const navItem = ([ic, label, on]) => `<span class="dsk-nav__item" ${on ? 'aria-current="page"' : ''}>${icon(ic, 20)}<span>${label}</span></span>`;

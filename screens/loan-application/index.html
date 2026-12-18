@@ -4,6 +4,9 @@
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
   <title>Finance Hub · Loans and subsidies · OPL prototype</title>
+  <!-- the two kit fonts, fetched with the page (18 Dec) so text never paints in a fallback first -->
+  <link rel="preload" href="../../assets/fonts/manrope-latin.woff2" as="font" type="font/woff2" crossorigin>
+  <link rel="preload" href="../../assets/fonts/stack-sans-text-latin.woff2" as="font" type="font/woff2" crossorigin>
   <link rel="stylesheet" href="../../css/tokens.css">
   <link rel="stylesheet" href="../../css/base.css">
   <link rel="stylesheet" href="../../css/components.css">
@@ -72,7 +75,10 @@
         <a class="pres__link pres__link--sub" href="#sub-units" data-jump="sub-units">Unit location sheet · 2+ GSTINs</a>
         <a class="pres__link pres__link--sub" href="#sub-single" data-jump="sub-single">One GSTIN · state as text</a>
         <a class="pres__link pres__link--sub" href="#sub-refine-sheet" data-jump="sub-refine-sheet">Refine your matches</a>
+        <a class="pres__link pres__link--sub" href="#sub-refined" data-jump="sub-refined">Matches refined</a>
+        <a class="pres__link pres__link--sub" href="#sub-refined-none" data-jump="sub-refined-none">Refined · no matches (trading unit)</a>
         <a class="pres__link" href="#sub-list" data-jump="sub-list">View all · your unit</a>
+        <a class="pres__link pres__link--sub" href="#sub-list-capital" data-jump="sub-list-capital">Filtered · capital schemes</a>
         <a class="pres__link pres__link--sub" href="#sub-explore-sheet" data-jump="sub-explore-sheet">Explore for a new unit</a>
         <a class="pres__link" href="#sub-list-new" data-jump="sub-list-new">Explore listing · new unit</a>
         <a class="pres__link" href="#sub-detail" data-jump="sub-detail">Scheme detail · textile policy</a>
@@ -82,6 +88,7 @@
         <a class="pres__link" href="#sub-estimate" data-jump="sub-estimate">Your estimate</a>
         <a class="pres__link pres__link--sub" href="#sub-detail-est" data-jump="sub-detail-est">Scheme detail · after estimate</a>
         <a class="pres__link pres__link--sub" href="#sub-detail-other" data-jump="sub-detail-other">Scheme without published details</a>
+        <a class="pres__link pres__link--sub" href="#sub-detail-lean" data-jump="sub-detail-lean">Percentage-only scheme · MSME LEAN</a>
         <a class="pres__link" href="#sub-detail-ag" data-jump="sub-detail-ag">Aatmanirbhar · many benefits</a>
         <a class="pres__link pres__link--sub" href="#sub-ben-all" data-jump="sub-ben-all">All benefits · search</a>
         <a class="pres__link pres__link--sub" href="#sub-ben-ag" data-jump="sub-ben-ag">Benefit with its own documents</a>

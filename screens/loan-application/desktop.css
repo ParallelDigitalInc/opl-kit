@@ -19,25 +19,46 @@
 .dsk { --dsk-nav: 229px; display: grid; grid-template-columns: var(--dsk-nav) minmax(0, 1fr); background: var(--colorScheme-surfaceContainerLow); animation: none; }
 .dsk.is-collapsed { --dsk-nav: 72px; }
 
-/* Sidebar (240:206744): 229 wide, padding 20/16, groups 16 apart, items 36 high */
-.dsk-nav { display: flex; flex-direction: column; gap: var(--spacing-s16); padding: var(--spacing-s16) var(--spacing-s16) var(--spacing-s20); min-height: 0; overflow-y: auto; scrollbar-width: none; }
-.dsk-biz { display: flex; align-items: center; gap: var(--spacing-s4); padding: var(--spacing-s12) var(--spacing-s12) var(--spacing-s12) var(--spacing-s8); border-radius: var(--radius-lg); background: var(--colorScheme-surface); box-shadow: var(--stroke-card); color: var(--colorScheme-onSurface); text-align: left; transition: box-shadow var(--motion-fast) var(--motion-ease); }
-.dsk-biz:hover { box-shadow: inset 0 0 0 1px var(--colorScheme-outline); }
-.dsk-biz .avatar { --_s: 24px; font: var(--textTheme-labelSmall); font-weight: 500; }
-.dsk-biz__name { flex: 1 1 auto; min-width: 0; margin-left: var(--spacing-s4); font: var(--textTheme-bodyMedium); font-weight: 500; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
-.dsk-biz .icon { color: var(--colorScheme-onSurfaceVariant); }
+/* Sidebar (240:206744): 229 wide, items 36 high. Finesse pass 17 Dec (refs Mercury, Attio, Linear, Whop, Copilot):
+   regular labels with the active row in Medium, 18px icons quieter than the text, labels tight to their group,
+   the switcher a plain row on the icon column with the hide button beside it, no rule above the footer. */
+.dsk-nav { display: flex; flex-direction: column; gap: var(--spacing-s20); padding: var(--spacing-s20) var(--spacing-s16); min-height: 0; overflow-y: auto; scrollbar-width: none; }
+.dsk-nav__head { display: flex; align-items: center; gap: var(--spacing-s4); }
+.dsk-biz { flex: 1 1 auto; min-width: 0; height: 40px; display: flex; align-items: center; gap: var(--spacing-s8); padding: 0 var(--spacing-s8); border-radius: var(--radius-sm); color: var(--colorScheme-onSurface); text-align: left; transition: background-color var(--motion-fast) var(--motion-ease); }
+.dsk-biz:hover { background: var(--colorScheme-surfaceContainer); }
+.dsk-biz .avatar { --_s: 22px; flex: none; font: var(--textTheme-labelSmall); font-weight: 500; }
+.dsk-biz__name { min-width: 0; font: var(--textTheme-bodyMedium); font-weight: 500; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+.dsk-biz .icon { flex: none; margin-left: calc(-1 * var(--spacing-s4)); color: var(--appColors-onSurfaceSubtle); }
+.dsk-nav__head > .iconbtn { flex: none; }
+/* The hide / show button is a quiet tool (Shreya, 17 Dec: "can be subtle and spaced a bit better"): small, in the
+   subtle grey of the rail icons and the search pill, darker on hover. In the top bar (folded) its icon sits on the
+   page's content edge, under "Loans", with 12 before the search pill. */
+.dsk-navtog { color: var(--appColors-onSurfaceSubtle); }
+.dsk-navtog:hover { color: var(--colorScheme-onSurface); }
+.dsk-top__start > .dsk-navtog { margin-left: calc(-1 * var(--spacing-s10)); margin-right: var(--spacing-s4); }
 .dsk-nav__group { display: flex; flex-direction: column; gap: var(--spacing-s2); }
-.dsk-nav__label { height: 28px; display: flex; align-items: center; padding-left: var(--spacing-s10); font: var(--textTheme-bodySmall); font-weight: 500; color: var(--appColors-onSurfaceSubtle); white-space: nowrap; }
-.dsk-nav__item { height: 36px; display: flex; align-items: center; gap: var(--spacing-s10); padding: 0 var(--spacing-s10); border-radius: var(--radius-sm); font: var(--textTheme-bodyMedium); font-weight: 500; color: var(--colorScheme-onSurfaceVariant); text-align: left; white-space: nowrap; transition: background var(--motion-fast) var(--motion-ease), color var(--motion-fast) var(--motion-ease); }
+.dsk-nav__label { height: 20px; margin-bottom: var(--spacing-s2); display: flex; align-items: center; padding-left: var(--spacing-s10); font: var(--textTheme-bodySmall); font-weight: 500; color: var(--appColors-onSurfaceSubtle); white-space: nowrap; }
+.dsk-nav__item { height: 36px; display: flex; align-items: center; gap: var(--spacing-s10); padding: 0 var(--spacing-s10); border-radius: var(--radius-sm); font: var(--textTheme-bodyMedium); font-weight: 400; color: var(--colorScheme-onSurfaceVariant); text-align: left; white-space: nowrap; transition: background-color var(--motion-fast) var(--motion-ease), color var(--motion-fast) var(--motion-ease); }
+.dsk-nav__item .icon { flex: none; color: var(--appColors-onSurfaceSubtle); transition: color var(--motion-fast) var(--motion-ease); }
 .dsk-nav__item:hover { background: var(--colorScheme-surfaceContainer); color: var(--colorScheme-onSurface); }
-.dsk-nav__item[aria-current="page"] { background: var(--colorScheme-primaryContainer); color: var(--colorScheme-secondary); }
+.dsk-nav__item:hover .icon { color: var(--colorScheme-onSurfaceVariant); }
+.dsk-nav__item[aria-current="page"] { background: var(--colorScheme-primaryContainer); color: var(--colorScheme-secondary); font-weight: 500; }
+.dsk-nav__item[aria-current="page"] .icon { color: currentColor; }
 .dsk-nav__item:focus-visible, .dsk-biz:focus-visible { box-shadow: var(--focusRing); }
-.dsk-nav__foot { margin-top: auto; display: flex; flex-direction: column; gap: var(--spacing-s6); padding-top: var(--spacing-s6); box-shadow: inset 0 1px 0 var(--colorScheme-outlineVariant); }
-/* Folded: icons only, labels become tooltips (title) */
-.dsk.is-collapsed .dsk-nav { padding-inline: var(--spacing-s12); align-items: stretch; }
-.dsk.is-collapsed .dsk-nav__item, .dsk.is-collapsed .dsk-biz { justify-content: center; padding-inline: 0; }
-.dsk.is-collapsed .dsk-nav__item span, .dsk.is-collapsed .dsk-biz__name, .dsk.is-collapsed .dsk-biz > .icon { display: none; }
-.dsk.is-collapsed .dsk-nav__label { visibility: hidden; height: 12px; }
+.dsk-nav__foot { margin-top: auto; display: flex; flex-direction: column; gap: var(--spacing-s2); }
+/* Folded rail (17 Dec, refs Quicken, Linear): 40px square targets centred in the 72 rail, 20px icons, the active page
+   a tinted square, groups apart by space alone. Labels become a small white tip beside the icon on hover or focus
+   (the kit's tip: surface, stroke-card, level2), not the slow native title. The hide button moves to the top bar. */
+.dsk.is-collapsed .dsk-nav { position: relative; z-index: 3; padding-inline: var(--spacing-s16); align-items: center; gap: var(--spacing-s16); overflow: visible; }
+.dsk.is-collapsed .dsk-nav__head, .dsk.is-collapsed .dsk-nav__group, .dsk.is-collapsed .dsk-nav__foot { gap: var(--spacing-s4); align-items: center; }
+.dsk.is-collapsed .dsk-nav__label { display: none; }
+.dsk.is-collapsed .dsk-nav__item, .dsk.is-collapsed .dsk-biz { position: relative; flex: none; width: 40px; height: 40px; justify-content: center; padding: 0; }
+.dsk.is-collapsed .dsk-nav__item .icon { width: 20px; height: 20px; }
+.dsk.is-collapsed .dsk-biz .avatar { --_s: 24px; }
+.dsk.is-collapsed .dsk-biz > .icon { display: none; }
+.dsk.is-collapsed .dsk-nav__txt, .dsk.is-collapsed .dsk-biz__name { position: absolute; left: calc(100% + var(--spacing-s12)); top: 50%; z-index: 4; padding: var(--spacing-s6) var(--spacing-s10); border-radius: var(--radius-sm); background: var(--colorScheme-surface); box-shadow: var(--stroke-card), var(--elevation-level2); font: var(--textTheme-bodySmall); font-weight: 500; color: var(--colorScheme-onSurface); white-space: nowrap; overflow: visible; pointer-events: none; opacity: 0; visibility: hidden; transform: translate(-4px, -50%); transition: opacity var(--motion-fast) var(--motion-ease), transform var(--motion-fast) var(--motion-ease), visibility 0s linear var(--motion-fast); }
+.dsk.is-collapsed :is(.dsk-nav__item, .dsk-biz):is(:hover, :focus-visible) :is(.dsk-nav__txt, .dsk-biz__name) { opacity: 1; visibility: visible; transform: translate(0, -50%); transition-delay: 0s; }
+@media (prefers-reduced-motion: reduce) { .dsk.is-collapsed :is(.dsk-nav__txt, .dsk-biz__name) { transition: none; transform: translate(0, -50%); } }
 
 /* Main panel: white, inset 8 from the top, lifted by level1, no stroke against the sidebar (Shreya, 12 Dec) */
 .dsk-main { margin-top: var(--spacing-s8); background: var(--colorScheme-surface); border-top-left-radius: var(--radius-lg); box-shadow: var(--elevation-level1); scrollbar-width: thin; scrollbar-color: var(--colorScheme-outlineVariant) transparent; }
@@ -89,7 +110,15 @@
 
 /* Page header (240:207846): pt 24, H1 30 Light, tabs 44 high; page content crossfades, the shell never moves */
 .dsk-page { padding: 0 var(--spacing-s32) var(--spacing-s48); display: flex; flex-direction: column; gap: var(--spacing-s40); animation: fade-in var(--motion-base) var(--motion-ease); }
-.screen.is-still .dsk-page { animation: none; }
+.screen.is-still .dsk-page, .screen.is-vt .dsk-page { animation: none; } /* is-vt: the view transition already changes it; no second fade */
+/* Desktop moves (Shreya, 17 Dec: "a weird slide animation and a weird refresh. It's not smooth"). The phone's moves
+   (tabs dissolve, push and back slide the whole screen) are for a phone; on desktop they slid the sidebar and top bar
+   in with the page. Here the shell holds still and only the main panel changes, in one short crossfade (two opaque
+   snapshots, so what matches stays put), whatever the kind of move. The phone keeps its own moves. */
+.screen.dsk { view-transition-name: none; }
+.dsk-main { view-transition-name: vt-dmain; }
+::view-transition-group(vt-dmain) { animation: none; }
+::view-transition-old(vt-dmain), ::view-transition-new(vt-dmain) { animation-duration: 180ms; animation-timing-function: var(--motion-ease); }
 .dsk-page.has-tray { padding-bottom: 120px; } /* room for the compare tray */
 .dsk-head { display: flex; flex-direction: column; gap: var(--spacing-s16); padding-top: var(--spacing-s24); margin-bottom: calc(var(--spacing-s16) - var(--spacing-s40)); }
 .dsk-head__title { font: var(--textTheme-displayMedium); font-weight: 300; letter-spacing: -0.01em; color: var(--colorScheme-onSurface); }
@@ -688,6 +717,9 @@ html:not([data-view="desktop"]) [data-deskonly] { display: none; }
 .dsk-sref__txt { display: flex; flex-direction: column; align-items: stretch; gap: var(--spacing-s4); }
 .dsk-sref__t { font: var(--textTheme-headlineSmall); font-weight: 300; color: var(--colorScheme-onSurface); }
 .dsk-sref__s { margin-bottom: var(--spacing-s16); font: var(--textTheme-bodyMedium); font-weight: 400; color: var(--colorScheme-onSurfaceVariant); }
+.dsk-sref.is-done { position: relative; justify-content: flex-start; align-items: flex-start; }
+.dsk-sref.is-done .dsk-sref__txt { gap: var(--spacing-s12); }
+.dsk-sref.is-done .dsk-sref__art { position: absolute; right: var(--spacing-s16); bottom: var(--spacing-s16); width: 140px; order: 0; }
 .dsk-sref.is-wide { flex-direction: row; align-items: center; }
 .dsk-sref.is-wide .dsk-sref__art { order: 0; width: 140px; }
 .dsk-sref.is-wide .dsk-sref__txt { align-items: flex-start; }
@@ -797,11 +829,11 @@ html:not([data-view="desktop"]) [data-deskonly] { display: none; }
 .dsk-rq__pg i { height: 4px; border-radius: var(--radius-full); background: var(--colorScheme-surfaceContainerHigh); transition: background-color var(--motion-base) var(--motion-ease); }
 .dsk-rq__pg i.is-done, .dsk-rq__pg i.is-on { background: var(--colorScheme-primary); }
 .dsk-rq__q { margin-top: var(--spacing-s8); font: var(--textTheme-headlineSmall); font-weight: 300; color: var(--colorScheme-onSurface); text-wrap: pretty; }
-.dsk-rq__opts { max-height: none; }
-.dsk-rq__opt { min-height: 56px; }
-.dsk-rq__opt:hover .pick__radio { box-shadow: inset 0 0 0 1.5px var(--colorScheme-onSurfaceVariant); }
-.dsk-rq__opt[aria-checked="true"]:hover .pick__radio { box-shadow: inset 0 0 0 6px var(--colorScheme-primary); }
-.dsk-rq__opt:focus-visible { outline: none; box-shadow: var(--focusRing); }
+.dsk-rq__opts { margin-top: var(--spacing-s8); }
+.dsk-rq__opts .rch { min-height: 48px; }
+.dsk-rq__opts .rch:hover { background: var(--colorScheme-surfaceContainerLow); box-shadow: inset 0 0 0 1px var(--colorScheme-outline); }
+.dsk-rq__opts .rch.is-on:hover { background: var(--colorScheme-primaryContainer); box-shadow: inset 0 0 0 1.5px var(--colorScheme-primary); }
+.dsk-rq__opts .rch:focus-visible { outline: none; box-shadow: var(--focusRing); }
 .dsk-sexp__art { width: 400px; background: radial-gradient(ellipse 190px 40px at 50% 100%, var(--colorScheme-tertiaryContainer) 99%, transparent 100%); }
 .dsk-sexp__art img { width: 236px; }
 
@@ -1086,7 +1118,6 @@ html:not([data-view="desktop"]) [data-deskonly] { display: none; }
 /* ---- Total outstanding by loan: the breakdown under Your loans (16 Dec) ---- */
 .dsk-bd { gap: var(--spacing-s16); padding: var(--spacing-s20) var(--spacing-s24); }
 .dsk-bd__head { display: flex; align-items: baseline; justify-content: space-between; gap: var(--spacing-s16); }
-.dsk-bd__sum { font: var(--textTheme-headlineSmall); font-weight: 300; color: var(--colorScheme-onSurface); font-variant-numeric: tabular-nums; }
 .dsk-bd__bar { display: flex; gap: var(--spacing-s2); height: 8px; }
 .dsk-bd__bar i { min-width: 8px; border-radius: var(--radius-full); background: var(--c); }
 .dsk-bd__list { list-style: none; margin: 0; padding: 0; display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: var(--spacing-s16); }
@@ -1132,12 +1163,9 @@ html:not([data-view="desktop"]) [data-deskonly] { display: none; }
 .ml-entry--wide .ml-entry__key b { margin-left: var(--spacing-s16); }
 .ml-entry--wide .ml-entry__cta { grid-area: cta; align-self: center; }
 
-/* Total outstanding by loan, as the Overview card: ring | total | loans (16 Dec) */
+/* Total outstanding by loan, as the Overview card: ring | loans (16 Dec; the repeated total left 17 Dec) */
 .dsk-bd__body { display: flex; align-items: center; gap: var(--spacing-s40); }
 .dsk-bd .ml-ring { width: 112px; height: 112px; }
-.dsk-bd__sum { flex: none; display: flex; flex-direction: column; gap: var(--spacing-s2); margin: 0; }
-.dsk-bd__sum small { font: var(--textTheme-bodySmall); font-weight: 400; color: var(--colorScheme-onSurfaceVariant); }
-.dsk-bd__sum b { font: var(--textTheme-headlineMedium); font-weight: 300; color: var(--colorScheme-onSurface); font-variant-numeric: tabular-nums; }
 .dsk-bd .dsk-bd__list { flex: 1 1 auto; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: var(--spacing-s16) var(--spacing-s40); }
 .dsk-bd .dsk-bd__list li { flex-direction: row; align-items: center; justify-content: space-between; gap: var(--spacing-s12); }
 .dsk-bd .dsk-bd__k { font: var(--textTheme-bodyMedium); font-weight: 400; }

@@ -11,11 +11,11 @@ body { background: var(--colorScheme-surfaceContainer); }
    the contents are organized"). A quiet card: title with reset and hide, the Mobile | Desktop switch under it, then the
    steps as sections that open one at a time (label, step count, chevron); Home is a plain row. Current step on
    primaryContainer. */
-.pres { width: 264px; flex: none; align-self: stretch; display: flex; flex-direction: column; max-height: calc(100dvh - 48px); overflow: hidden; border-radius: var(--radius-card); background: var(--colorScheme-surface); box-shadow: var(--stroke-card), var(--elevation-level1); }
+.pres { width: 280px; flex: none; align-self: stretch; display: flex; flex-direction: column; max-height: calc(100dvh - 48px); overflow: hidden; border-radius: var(--radius-card); background: var(--colorScheme-surface); box-shadow: var(--stroke-card), var(--elevation-level1); }
 .pres__head { display: flex; flex-direction: column; gap: var(--spacing-s12); padding: var(--spacing-s16) var(--spacing-s12) var(--spacing-s16) var(--spacing-s20); }
 .pres__top { display: flex; align-items: center; justify-content: space-between; gap: var(--spacing-s8); }
 .pres__title { font: var(--textTheme-headlineSmall); font-weight: 300; color: var(--colorScheme-onSurface); }
-.pres__tools { display: flex; align-items: center; gap: var(--spacing-s2); }
+.pres__tools { display: flex; align-items: center; gap: 0; }
 .pres__tools .iconbtn { color: var(--colorScheme-onSurfaceVariant); }
 /* Mobile | Desktop: a segmented switch across the head */
 .pres__view { margin-right: var(--spacing-s8); }
@@ -143,9 +143,11 @@ html[data-vt="back"]::view-transition-new(vt-page) { animation-name: vt-under-ba
 /* Sky: Loans overview geometry (137:9669: 411px skyHero, clouds at 242/30 460w and −110/162 292w), lighter than the 600px
    Offers sky. Fades to white as the page scrolls (--fade, set in app.js); the clouds drift slowly one way, left to right (Shreya, 11 Dec: "it's a sky"). */
 .skytop { position: absolute; left: 0; right: 0; top: 0; height: 411px; z-index: 0; pointer-events: none; isolation: isolate; overflow: hidden;
-  background: var(--gradients-skyHero); opacity: calc(var(--sky-base, 1) * var(--fade, 1)); }
-.skytop--subtle { --sky-base: .42; height: 360px; }
-.skytop--soft { --sky-base: .7; } /* hub screens between full and subtle (Shreya, 11 Dec: subtle "became too low opacity") */
+  background: var(--gradients-skyHero); opacity: calc(var(--sky-base, .72) * var(--fade, 1)); }
+/* Sky strength matches Discovery Hub's (Shreya, 17 Dec: "I like Discover's opacity, apply in Finance"): .72 on hub
+   screens, .66 on inner ones. Was 1 / .7 / .42. */
+.skytop--subtle { --sky-base: .66; height: 360px; }
+.skytop--soft { --sky-base: .72; } /* hub screens between full and subtle (Shreya, 11 Dec: subtle "became too low opacity") */
 .cloud { position: absolute; display: block; background: url("../../assets/img/cloud.webp") center / contain no-repeat; mix-blend-mode: hard-light; will-change: transform; }
 .cloud--r { left: 242px; top: 30px; width: 460px; height: 198px; animation: drift-r 106s linear infinite; }
 .cloud--l { left: -110px; top: 162px; width: 292px; height: 126px; animation: drift-l 85s linear infinite; }
@@ -656,6 +658,18 @@ img.logo { background: var(--colorScheme-surface); outline: 1px solid var(--colo
 .sub-refine__text h3 { font: var(--textTheme-titleLarge); font-weight: 300; color: var(--colorScheme-onSurface); }
 .sub-refine__text p { font: var(--textTheme-bodySmall); font-weight: 400; color: var(--colorScheme-onSurfaceVariant); margin: var(--spacing-s2) 0 var(--spacing-s16); max-width: 200px; }
 .sub-refine__art { flex: none; width: 121px; height: auto; margin-right: var(--spacing-s20); }
+/* Refined banner, Shreya's design (playground 7, 1232:5788): a column, title over the answer chips, the primary Edit
+   answers with a pen, the art tucked into the bottom-right corner */
+.sub-refine--done { flex-direction: column; align-items: flex-start; justify-content: space-between; gap: var(--spacing-s16); min-height: 176px; padding: var(--spacing-s20); }
+.sub-refine__head { display: flex; flex-direction: column; gap: var(--spacing-s12); }
+.sub-refine__head h3 { font: var(--textTheme-titleLarge); font-weight: 300; color: var(--colorScheme-onSurface); }
+.sub-refine--done .sub-refine__art { position: absolute; right: var(--spacing-s12); bottom: var(--spacing-s16); width: 121px; height: 64px; object-fit: contain; margin: 0; }
+.sub-facts { display: flex; flex-wrap: wrap; align-items: center; gap: var(--spacing-s6); }
+.sub-fact { cursor: default; box-shadow: inset 0 0 0 1px var(--colorScheme-outlineVariant); }
+.sub-fact:hover { background: var(--colorScheme-surface); }
+.sub-more { font: var(--textTheme-bodyMedium); font-weight: 500; color: var(--colorScheme-onSurface); }
+.lempty--refined { padding-top: var(--spacing-s48); }
+.lempty--refined .btn--link-dark { margin-top: 0; }
 .section + .section.sub-key { margin-top: 56px; }
 .sub .section:last-of-type { gap: var(--spacing-s24); margin-top: var(--spacing-s8); }
 
@@ -856,6 +870,9 @@ img.logo { background: var(--colorScheme-surface); outline: 1px solid var(--colo
 .lkeys .scard { width: 100%; }
 .lrows__empty { font: var(--textTheme-bodyMedium); font-weight: 400; color: var(--colorScheme-onSurfaceVariant); padding: var(--spacing-s12) 0; }
 /* Initials stand in for a state's emblem until OPL shares it: solid accent, white letters (DESIGN.md avatars) */
+.scard__of { display: block; margin-top: var(--spacing-s2); font: var(--textTheme-bodySmall); font-weight: 400; color: var(--colorScheme-onSurfaceVariant); } /* percentage-only schemes: what the % is of */
+.sdet__fig .scard__of { font: var(--textTheme-bodyMedium); font-weight: 400; }
+.lbar__ben .icon { width: 16px; height: 16px; }
 .slogo--initials { display: grid; place-items: center; background: var(--colorScheme-secondary); color: var(--colorScheme-onSecondary); font: var(--textTheme-labelMedium); font-weight: 500; }
 .scard__logo.slogo--initials { box-shadow: 0 0 0 3px var(--colorScheme-surface); }
 .hcard .slogo--initials { width: 40px; height: 40px; border-radius: var(--radius-full); flex: none; }
@@ -1540,7 +1557,7 @@ img.logo { background: var(--colorScheme-surface); outline: 1px solid var(--colo
 .bmr.is-pending .bmr__n, .bmr.is-pending .bmr__w { opacity: .55; }
 .bmr.is-reveal .bmr__crop--col { animation: bmr-fill 800ms var(--motion-ease) both; }
 .bmr.is-reveal .bmr__n, .bmr.is-reveal .bmr__w { transition: opacity 600ms var(--motion-ease) 200ms; }
-.bmr__shine { position: absolute; inset: 0; pointer-events: none; -webkit-mask: url("img/bmr/hex.png") -42.5px -44.3px / 189.5px 206.9px no-repeat; mask: url("img/bmr/hex.png") -42.5px -44.3px / 189.5px 206.9px no-repeat; background: linear-gradient(110deg, transparent 35%, color-mix(in srgb, var(--colorScheme-surface) 70%, transparent) 50%, transparent 65%) -150% 0 / 250% 100% no-repeat; opacity: 0; }
+.bmr__shine { position: absolute; inset: 0; pointer-events: none; -webkit-mask: url("img/bmr/hex.webp") -42.5px -44.3px / 189.5px 206.9px no-repeat; mask: url("img/bmr/hex.webp") -42.5px -44.3px / 189.5px 206.9px no-repeat; background: linear-gradient(110deg, transparent 35%, color-mix(in srgb, var(--colorScheme-surface) 70%, transparent) 50%, transparent 65%) -150% 0 / 250% 100% no-repeat; opacity: 0; }
 .bmr.is-reveal .bmr__shine { animation: bmr-shine 900ms var(--motion-ease) 650ms both; }
 .bmr.is-reveal .bmr__pill { animation: bmr-pill 500ms var(--motion-ease) 500ms both; }
 @keyframes bmr-fill { from { opacity: 0; } to { opacity: 1; } }
@@ -1845,7 +1862,7 @@ img.logo { background: var(--colorScheme-surface); outline: 1px solid var(--colo
 .dp-tbl tbody tr:hover > * { background: var(--colorScheme-surfaceContainerLow); }
 .dp-tbl th:first-child, .dp-tbl td:first-child { width: 28%; }
 .dp-tbl th:nth-child(2), .dp-tbl td:nth-child(2) { width: 13%; }
-.dp-tbl th:nth-child(3), .dp-tbl td:nth-child(3) { width: 12%; padding-right: var(--spacing-s24); }
+.dp-tbl th:nth-child(3), .dp-tbl td:nth-child(3) { width: 12%; padding-right: var(--spacing-s16); }
 .dp-tbl th:nth-child(4), .dp-tbl td:nth-child(4) { width: 17%; }
 .dp-tbl th:nth-child(5), .dp-tbl td:nth-child(5) { width: 18%; }
 .dp-tbl__who { margin-top: var(--spacing-s2); }
@@ -1925,19 +1942,16 @@ img.logo { background: var(--colorScheme-surface); outline: 1px solid var(--colo
 
 /* ---- Total outstanding by loan, mobile: under the loan cards (16 Dec) ---- */
 .ml-bd { display: flex; flex-direction: column; gap: var(--spacing-s16); padding: var(--spacing-s20); }
-.ml-bd__head { display: flex; align-items: baseline; justify-content: space-between; gap: var(--spacing-s12); }
-.ml-bd__head h3 { font: var(--textTheme-titleLarge); font-weight: 300; color: var(--colorScheme-onSurface); }
-.ml-bd__head b { font: var(--textTheme-titleLarge); font-weight: 300; color: var(--colorScheme-onSurface); white-space: nowrap; }
-.ml-bd__bar { display: flex; gap: var(--spacing-s2); height: 8px; }
-.ml-bd__bar i { min-width: 8px; border-radius: var(--radius-full); background: var(--c); }
+.ml-bd__top { display: flex; align-items: center; justify-content: space-between; gap: var(--spacing-s16); }
+.ml-bd__top h3 { font: var(--textTheme-titleLarge); font-weight: 300; color: var(--colorScheme-onSurface); }
+.ml-bd .ml-ring { width: 80px; height: 80px; }
 .ml-bd__list { list-style: none; margin: 0; padding: 0; display: flex; flex-direction: column; gap: var(--spacing-s12); }
 .ml-bd__list li { display: flex; align-items: baseline; justify-content: space-between; gap: var(--spacing-s12); }
 .ml-bd__k { display: flex; align-items: center; gap: var(--spacing-s8); min-width: 0; font: var(--textTheme-bodyMedium); font-weight: 400; color: var(--colorScheme-onSurfaceVariant); white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
-.ml-bd__k > span { color: var(--appColors-onSurfaceSubtle); }
 .ml-bd__k .dp-sw { width: 8px; height: 8px; border-radius: var(--radius-full); }
 .ml-bd__v { flex: none; display: flex; align-items: baseline; gap: var(--spacing-s8); }
-.ml-bd__v b { font: var(--textTheme-bodyMedium); font-weight: 500; color: var(--colorScheme-onSurface); }
-.ml-bd__v small { min-width: 28px; text-align: right; font: var(--textTheme-bodySmall); font-weight: 400; color: var(--appColors-onSurfaceSubtle); }
+.ml-bd__v b { font: var(--textTheme-bodyMedium); font-weight: 500; color: var(--colorScheme-onSurface); font-variant-numeric: tabular-nums; }
+.ml-bd__v small { min-width: 32px; text-align: right; font: var(--textTheme-bodySmall); font-weight: 400; color: var(--appColors-onSurfaceSubtle); }
 
 /* ---- Due day: a day-of-month picker under the field (16 Dec) ---- */
 .dp-f > span#trk-due-l { font: var(--textTheme-bodySmall); font-weight: 500; color: var(--colorScheme-onSurfaceVariant); }
@@ -2029,5 +2043,4 @@ img.logo { background: var(--colorScheme-surface); outline: 1px solid var(--colo
 .dp-stmt__link:focus-visible { outline: none; box-shadow: var(--focusRing); }
 .ml-cards + .dp-stmt { padding: 0 var(--spacing-s4); }
 @media (max-width: 374px) { .ml-entry:not(.ml-entry--wide) .ml-entry__body { gap: var(--spacing-s12); } .ml-entry:not(.ml-entry--wide) .ml-ring { width: 76px; height: 76px; } .ml-entry:not(.ml-entry--wide) { padding: var(--spacing-s16); } } /* narrow phones: the ring gives way so loan names stay whole */
-.ml-bd .ml-entry__body { margin-top: calc(-1 * var(--spacing-s4)); }
-@media (max-width: 374px) { .ml-bd .ml-entry__body { gap: var(--spacing-s12); } .ml-bd .ml-ring { width: 76px; height: 76px; } .ml-bd { padding: var(--spacing-s16); } }
+@media (max-width: 374px) { .ml-bd .ml-ring { width: 72px; height: 72px; } .ml-bd { padding: var(--spacing-s16); } }
