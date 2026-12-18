@@ -297,7 +297,6 @@
    Dashboard white. A white panel has no box; its steps sit on a light fill and its window fades out at the bottom. */
 .fr--market { --fr-tint: var(--appColors-successContainer); }
 .fr--subs, .fr--dash { --fr-tint: var(--colorScheme-surface); }
-.fr--subs .fr__step:not(.is-on), .fr--dash .fr__step:not(.is-on) { background: var(--colorScheme-surfaceContainerLow); }
 .fr--subs .fr__step.is-on, .fr--dash .fr__step.is-on { box-shadow: var(--stroke-card), var(--elevation-level1); }
 .fr--subs .fr__n, .fr--dash .fr__n { background: var(--colorScheme-surfaceContainer); }
 .fr--subs .fr__win, .fr--dash .fr__win { -webkit-mask-image: linear-gradient(180deg, black 70%, transparent); mask-image: linear-gradient(180deg, black 70%, transparent); }
@@ -317,7 +316,7 @@
 /* steps: three equal tabs; the one on show is solid white, and a soft tonal fill runs across it while it plays */
 .fr__steps { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: var(--spacing-s8); margin: 0; padding: 0; list-style: none; }
 .fr__step { position: relative; isolation: isolate; display: flex; align-items: center; gap: var(--spacing-s12); width: 100%; height: 100%; padding: var(--spacing-s16) var(--spacing-s20); overflow: hidden; border: 0; border-radius: var(--radius-lg);
-  background: color-mix(in srgb, var(--colorScheme-surface) 45%, transparent); color: var(--colorScheme-onSurfaceVariant); text-align: left; cursor: pointer; transition: background-color 300ms var(--lp-ease-out), color 300ms var(--lp-ease-out), box-shadow 300ms var(--lp-ease-out); }
+  background: transparent; color: var(--colorScheme-onSurfaceVariant); text-align: left; cursor: pointer; transition: background-color 300ms var(--lp-ease-out), color 300ms var(--lp-ease-out), box-shadow 300ms var(--lp-ease-out); }
 .fr__step:hover { color: var(--colorScheme-onSurface); }
 .fr__step:focus-visible { outline: none; box-shadow: var(--focusRing); }
 .fr__n { flex: none; display: grid; place-items: center; width: 28px; height: 28px; border-radius: var(--radius-full); background: var(--colorScheme-surface); font: var(--textTheme-bodySmall); font-weight: 500; color: var(--colorScheme-onSurface); transition: background-color 300ms, color 300ms; }
@@ -326,7 +325,7 @@
   background: linear-gradient(90deg, var(--colorScheme-primaryContainer) 80%, color-mix(in srgb, var(--colorScheme-primaryContainer) 0%, transparent)); }
 .fr__step.is-on { background: var(--colorScheme-surface); color: var(--colorScheme-onSurface); box-shadow: var(--elevation-level1); }
 .fr__step.is-on .fr__n { background: var(--colorScheme-secondary); color: var(--colorScheme-onPrimary); }
-.fr.is-playing .fr__step.is-on .fr__bar { opacity: .6; animation: fr-bar var(--fr-dur) linear both; }
+.fr__bar { display: none; } /* the active step is the white one; no fill running across it (18 Dec hygiene) */
 @keyframes fr-bar { to { transform: scaleX(1); } }
 
 /* the product: browser window on desktop (the hero's window), phone below 860px */
