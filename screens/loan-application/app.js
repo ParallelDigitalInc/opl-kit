@@ -311,7 +311,7 @@ const NUDGE_OPTS = ['a', 'a2', 'b'];
 let nudgeOpt = new URLSearchParams(location.search).get('nudge') || 'a';
 if (!NUDGE_OPTS.includes(nudgeOpt)) nudgeOpt = 'a';
 const amountNudge = () => (nudgeOpt !== 'b'
-  ? `<button type="button" class="nudge nudge--a ${nudgeOpt === 'a2' ? 'nudge--sec' : ''}" data-act="need"><span class="nudge__text"><span class="nudge__row"><span class="nudge__t">How much do you need?</span><span class="nudge__go" aria-hidden="true">${icon('alt-arrow-right', 16)}</span></span><span class="nudge__s">See your EMI with each lender</span></span><img class="nudge__art" src="img/money-bag.png" alt=""></button>`
+  ? `<button type="button" class="nudge nudge--a ${nudgeOpt === 'a2' ? 'nudge--sec' : ''}" data-act="need"><span class="nudge__text"><span class="nudge__row"><span class="nudge__t">How much do you need?</span><span class="nudge__go" aria-hidden="true">${icon('alt-arrow-right', 16)}</span></span><span class="nudge__s">See your EMI with each lender</span></span><img class="nudge__art" src="img/money-bag.webp" alt=""></button>`
   : `<button type="button" class="nudge nudge--b skypanel" data-act="need"><span class="nudge__text"><span class="nudge__t">How much do you need?</span><span class="nudge__s">See your EMI with each lender</span></span><span class="nudge__btn">Set amount</span></button>`);
 function setNudge(opt) {
   nudgeOpt = opt; localStorage.setItem('opl-nudge', opt);
@@ -465,7 +465,7 @@ const lenderRows = (n) => S.applyTo.map((id) => lenderRow(id, n)).join('');
 const PILE_DX = [0, -7, 6, -4];
 const pileCount = (n) => Math.min(8, Math.max(1, Math.ceil(n / 10e5)));
 const pileB = (i, cls = '') => `<span class="amt-pile__b ${cls}" style="--i:${i};--dx:${PILE_DX[i % 4]}px;--d:${i * 90}ms"><img src="img/money/bundle.png" alt=""></span>`;
-const amtPile = (n) => `<div class="amt-pile" aria-hidden="true" style="--h:${30 + (pileCount(amtMax()) - 1) * 12 + 36}px"><img class="amt-pile__pod" src="img/money/podium.png" alt="">${Array.from({ length: pileCount(n) }, (_, i) => pileB(i)).join('')}</div>`;
+const amtPile = (n) => `<div class="amt-pile" aria-hidden="true" style="--h:${30 + (pileCount(amtMax()) - 1) * 12 + 36}px"><img class="amt-pile__pod" src="img/money/podium.webp" alt="">${Array.from({ length: pileCount(n) }, (_, i) => pileB(i)).join('')}</div>`;
 function paintPile(n) {
   const pile = app.querySelector('.amt-pile'); if (!pile) return; const k = pileCount(n);
   let have = [...pile.querySelectorAll('.amt-pile__b:not(.is-leaving)')];
@@ -867,7 +867,7 @@ const subError = () => `<div class="state"><span class="state__icon state__icon-
 const subFoot = () => `<footer class="sub-foot sub-reveal ${S.subSeen.has('explore') ? 'is-in' : ''}" data-reveal="explore">
         <h3>Planning a new unit in another state, or a new product line?</h3>
         ${btn('Explore now', 'sub-explore', { size: 'sm', variant: 'secondary', iconRight: 'alt-arrow-right' })}
-        <div class="sub-foot__art" aria-hidden="true"><img src="img/sub/explore.png" alt=""></div>
+        <div class="sub-foot__art" aria-hidden="true"><img src="img/sub/explore.webp" alt=""></div>
         <div class="sub-foot__ground"></div>
       </footer>`;
 // Refined to nothing: one block. Why in one line, Edit answers as the way on, Explore as the quiet other road
@@ -925,8 +925,8 @@ const refFacts = (max = 4) => { const f = REF_FACT.filter((_, i) => (S.refine ||
   const more = f.length - Math.min(max, f.length);
   return `<div class="sub-facts" role="group" aria-label="Your answers: ${f.join(', ')}">${f.slice(0, max).map((x) => `<span class="chip chip--sm sub-fact">${x}</span>`).join('')}${more ? `<span class="sub-more">+${more} more</span>` : ''}</div>`; };
 const refineCard = (cls = 'is-in', attrs = '') => (S.refine
-  ? `<div class="sub-refine sub-refine--done ${cls}" ${attrs}><div class="sub-refine__head"><h3>Refined by ${refAnswers()} answers</h3>${refFacts()}</div>${btn('Edit answers', 'sub-refine', { size: 'sm', iconRight: 'pen' })}<img class="sub-refine__art" src="img/sub/refine.png" alt=""></div>`
-  : `<div class="sub-refine ${cls}" ${attrs}><div class="sub-refine__text"><h3>Refine your matches</h3><p>Answer a few questions to get more accurate subsidy matches</p>${btn('Refine now', 'sub-refine', { size: 'sm', iconRight: 'alt-arrow-right' })}</div><img class="sub-refine__art" src="img/sub/refine.png" alt=""></div>`);
+  ? `<div class="sub-refine sub-refine--done ${cls}" ${attrs}><div class="sub-refine__head"><h3>Refined by ${refAnswers()} answers</h3>${refFacts()}</div>${btn('Edit answers', 'sub-refine', { size: 'sm', iconRight: 'pen' })}<img class="sub-refine__art" src="img/sub/refine.webp" alt=""></div>`
+  : `<div class="sub-refine ${cls}" ${attrs}><div class="sub-refine__text"><h3>Refine your matches</h3><p>Answer a few questions to get more accurate subsidy matches</p>${btn('Refine now', 'sub-refine', { size: 'sm', iconRight: 'alt-arrow-right' })}</div><img class="sub-refine__art" src="img/sub/refine.webp" alt=""></div>`);
 /* Your unit's place as one string: the city only for the registered unit */
 const unitPlace = (f) => `${isMyUnit(f) && UNIT_CITY[f.state] ? `${UNIT_CITY[f.state]}, ` : ''}${f.state}`;
 SCREENS['sub-list'] = () => {
@@ -1052,7 +1052,7 @@ SCREENS['sub-detail'] = () => {
     <header class="hdr on-sky sdet__hdr">${hbtn('alt-arrow-left', 'Back', 'back')}<div class="grow" style="min-width:0"><h1 class="hdr__title sdet__name">${x.name}</h1></div>${help()}</header>
     <div class="body on-sky">${offline()}
       <div class="sdet__hero">
-        <div class="sart" data-act="sub-art" aria-hidden="true"><img class="sart__podium" src="img/sub/detail-art-podium.png" alt=""><img class="sart__cash" src="img/sub/detail-art-cash.png" alt=""><img class="sart__coins" src="img/sub/detail-art-coins.png" alt=""></div>
+        <div class="sart" data-act="sub-art" aria-hidden="true"><img class="sart__podium" src="img/sub/detail-art-podium.webp" alt=""><img class="sart__cash" src="img/sub/detail-art-cash.webp" alt=""><img class="sart__coins" src="img/sub/detail-art-coins.png" alt=""></div>
         <button type="button" class="sdet__lbl" data-act="sub-upto">Assistance up to ${icon('info-circle', 16)}</button>
         <p class="sdet__fig">${amtFig(x)}</p>
         ${est ? `<div class="sest"><button type="button" class="sest__main" data-act="sub-est-view"><span>Your estimate</span><b>${crore(est.total)}</b>${icon('alt-arrow-right', 16)}</button><button type="button" class="sest__mod" data-act="sub-calc">Modify</button></div>`
@@ -1280,7 +1280,7 @@ SCREENS['sub-estimate'] = () => { const r = S.estRes || estimate(estDefault()); 
     <header class="hdr on-sky sdet__hdr">${hbtn('alt-arrow-left', 'Back', 'back')}<div class="grow" style="min-width:0"><h1 class="hdr__title">Your estimate</h1></div>${help()}</header>
     <div class="body on-sky">${offline()}
       <div class="sdet__hero">
-        <div class="epile" data-act="est-pile" aria-hidden="true" style="--thud:${thud};--step:${step}px;--h:${Math.max(152, 91 + (n - 1) * step)}px"><img class="epile__pod" src="img/money/podium.png" alt="">${got.map((w, i) => `<span class="epile__b" style="--i:${i};--dx:${DX[i]}px;--d:${land(i) - 300}ms"><img src="img/money/bundle.png" alt=""></span>`).join('')}</div>
+        <div class="epile" data-act="est-pile" aria-hidden="true" style="--thud:${thud};--step:${step}px;--h:${Math.max(152, 91 + (n - 1) * step)}px"><img class="epile__pod" src="img/money/podium.webp" alt="">${got.map((w, i) => `<span class="epile__b" style="--i:${i};--dx:${DX[i]}px;--d:${land(i) - 300}ms"><img src="img/money/bundle.png" alt=""></span>`).join('')}</div>
         <p class="sdet__lbl">You could get</p>
         <p class="sdet__fig" data-est-steps="${cum.join(',')}" data-est-at="${got.map((_, i) => land(i)).join(',')}">${crore(r.total)}</p>
         <p class="est__ctx">From ${n} benefit${n === 1 ? '' : 's'} of ${x.name}</p>
@@ -1437,7 +1437,7 @@ SCREENS.home = () => {
         <div class="sub-key__head"><h2 class="section__title">Top scheme matches</h2>${ui.button({ label: `View all ${matchFor(LIST_DEFAULT()).all.length}`, variant: 'link', iconRight: 'alt-arrow-right', className: 'btn--link-dark', attrs: { 'data-act': 'sub-all' } })}</div>
       </div>
       <div class="picks sub-picks home-picks">${loading ? subCardSk() + subCardSk() : SUB.schemes.map((x, i) => subCard(x, i)).join('')}</div>
-      <div class="section"><div class="home-help"><div class="home-help__txt"><h3>Need help?<br>We’re here for you</h3>${btn('Request a call', 'help', { size: 'sm', iconLeft: 'phone' })}</div><img class="home-help__art" src="img/home/help.png" alt=""></div></div>
+      <div class="section"><div class="home-help"><div class="home-help__txt"><h3>Need help?<br>We’re here for you</h3>${btn('Request a call', 'help', { size: 'sm', iconLeft: 'phone' })}</div><img class="home-help__art" src="img/home/help.webp" alt=""></div></div>
       ${trust()}`;
   return `
   <section class="screen home ${enter ? 'is-entering' : ''} ${S.back ? 'is-back' : ''}">
@@ -1614,7 +1614,7 @@ SHEETS.bureau = () => { const b = S.bureau || { step: 'idle', consent: false };
     <div class="sheet__actions">${ui.button({ label: 'Refresh now', variant: 'primary', size: 'lg', block: true, disabled: !b.consent, attrs: { 'data-act': 'bureau-go' } })}${ui.button({ label: 'Cancel', variant: 'ghost', size: 'md', attrs: { 'data-act': 'close-sheet' } })}</div>`; };
 
 // BMR as the mobile handoff draws it (OPL Hand-Offs 46:339, badge 46:620); replaces the CMR here (15 Dec)
-const bmrBadge = (word = 'Excellent', size = '', state = '') => `<div class="bmr ${size ? `bmr--${size}` : ''} ${state}" role="img" aria-label="BMR 2, ${word.toLowerCase()}"><span class="bmr__badge"><span class="bmr__crop bmr__crop--mono"><img src="img/bmr/hex.png" alt=""></span><span class="bmr__crop bmr__crop--col"><img src="img/bmr/hex.png" alt=""></span><span class="bmr__shine"></span><img class="bmr__n" src="img/bmr/2.svg" alt=""><span class="bmr__w">BMR</span></span><span class="bmr__pill">${word}</span></div>`;
+const bmrBadge = (word = 'Excellent', size = '', state = '') => `<div class="bmr ${size ? `bmr--${size}` : ''} ${state}" role="img" aria-label="BMR 2, ${word.toLowerCase()}"><span class="bmr__badge"><span class="bmr__crop bmr__crop--mono"><img src="img/bmr/hex.webp" alt=""></span><span class="bmr__crop bmr__crop--col"><img src="img/bmr/hex.webp" alt=""></span><span class="bmr__shine"></span><img class="bmr__n" src="img/bmr/2.svg" alt=""><span class="bmr__w">BMR</span></span><span class="bmr__pill">${word}</span></div>`;
 // Refs (Shreya, 15 Dec: CRED money): the figure is the hero, centred, with three plain stats under a dashed rule
 // (CRED's Invested · Total returns · XIRR), and the analysis as three small gauge tiles with one coloured verdict
 // each (CRED's "Analyse your wealth"). The arcs fill once on first view.
@@ -2055,7 +2055,7 @@ SCREENS.loans = () => {
       <div class="section">${btn(`See all ${ALL.length} loans`, 'to-offers', { block: true, iconRight: 'alt-arrow-right' })}</div>
       ${apps}
       <div class="section lov-sec">${loading ? sk('100%', 76) : mlEntry()}</div>
-      <div class="section lov-sec"><div class="home-help"><div class="home-help__txt"><h3>Need help?<br>We’re here for you</h3>${btn('Request a call', 'help', { size: 'sm', iconLeft: 'phone' })}</div><img class="home-help__art" src="img/home/help.png" alt=""></div></div>
+      <div class="section lov-sec"><div class="home-help"><div class="home-help__txt"><h3>Need help?<br>We’re here for you</h3>${btn('Request a call', 'help', { size: 'sm', iconLeft: 'phone' })}</div><img class="home-help__art" src="img/home/help.webp" alt=""></div></div>
       ${trust()}`;
   return `
   <section class="screen lov ${S.back ? 'is-back' : ''}">

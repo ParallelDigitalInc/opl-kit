@@ -736,8 +736,8 @@ function subHero() {
 // Refine: the side card beside the hero (the CIBIL card's place on Loans). Answered, it says so and offers Edit answers.
 // Answered: Shreya's refined banner (1232:5788) in the side card: title, the answers as chips, Edit answers with a pen
 const subRefineCard = (wide) => { const { S, ui } = ctx;
-  if (S.refine) return `<section class="dsk-card dsk-sref is-done ${wide ? 'is-wide' : ''}" aria-labelledby="dsk-sref-t"><div class="dsk-sref__txt"><h2 class="dsk-sref__t" id="dsk-sref-t">Refined by ${ctx.refAnswers()} answers</h2>${ctx.refFacts()}</div>${ui.button({ label: 'Edit answers', size: 'md', iconRight: 'pen', attrs: { 'data-act': 'sub-refine' } })}<img class="dsk-sref__art" src="img/sub/refine.png" alt=""></section>`;
-  return `<section class="dsk-card dsk-sref ${wide ? 'is-wide' : ''}" aria-labelledby="dsk-sref-t"><div class="dsk-sref__txt"><h2 class="dsk-sref__t" id="dsk-sref-t">Refine your matches</h2><p class="dsk-sref__s">Answer a few questions to get more accurate subsidy matches</p>${ui.button({ label: 'Refine now', size: 'md', iconRight: 'alt-arrow-right', attrs: { 'data-act': 'sub-refine' } })}</div><img class="dsk-sref__art" src="img/sub/refine.png" alt=""></section>`; };
+  if (S.refine) return `<section class="dsk-card dsk-sref is-done ${wide ? 'is-wide' : ''}" aria-labelledby="dsk-sref-t"><div class="dsk-sref__txt"><h2 class="dsk-sref__t" id="dsk-sref-t">Refined by ${ctx.refAnswers()} answers</h2>${ctx.refFacts()}</div>${ui.button({ label: 'Edit answers', size: 'md', iconRight: 'pen', attrs: { 'data-act': 'sub-refine' } })}<img class="dsk-sref__art" src="img/sub/refine.webp" alt=""></section>`;
+  return `<section class="dsk-card dsk-sref ${wide ? 'is-wide' : ''}" aria-labelledby="dsk-sref-t"><div class="dsk-sref__txt"><h2 class="dsk-sref__t" id="dsk-sref-t">Refine your matches</h2><p class="dsk-sref__s">Answer a few questions to get more accurate subsidy matches</p>${ui.button({ label: 'Refine now', size: 'md', iconRight: 'alt-arrow-right', attrs: { 'data-act': 'sub-refine' } })}</div><img class="dsk-sref__art" src="img/sub/refine.webp" alt=""></section>`; };
 const subLoc = () => { const { S } = ctx; const st = S.subState || 'Gujarat';
   return `<p class="sub-key__loc dsk-sloc">${ic('map-point')}<span>Based on your unit in ${S.singleGst ? `<b class="sub-key__state is-plain">${st}</b>` : `<button type="button" class="sub-key__state" data-act="sub-loc" aria-label="${st}. Change your unit's state">${st}</button>`}</span></p>`; };
 const subGrid = (list, moved) => `<div class="dsk-grid3 dsk-sgrid ${moved ? 'is-filtered' : ''}">${list.map((x, i) => ctx.subCard(x, i)).join('')}</div>`;
@@ -759,7 +759,7 @@ D.subsidies = () => {
 const subExpCard = () => `<section class="dsk-card dsk-sexp" aria-labelledby="dsk-sexp-t">
       ${sky()}<div class="dsk-sexp__txt"><h2 class="dsk-sexp__t" id="dsk-sexp-t">Planning a new unit in another state, or a new product line?</h2><p class="dsk-sexp__s">See the schemes a new unit could get, by state, sector and size.</p>
         ${ctx.ui.button({ label: 'Explore now', variant: 'outline', size: 'md', iconRight: 'alt-arrow-right', attrs: { 'data-act': 'sub-explore' } })}</div>
-      <div class="dsk-sexp__art" aria-hidden="true"><img src="img/sub/explore.png" alt=""></div>
+      <div class="dsk-sexp__art" aria-hidden="true"><img src="img/sub/explore.webp" alt=""></div>
     </section>`;
 
 /* Explore listing: one toolbar row (Refine + All / Central / State on the left, the count and the unit's place on the
@@ -767,7 +767,7 @@ const subExpCard = () => `<section class="dsk-card dsk-sexp" aria-labelledby="ds
    the four answer chips (mobile's crit row). */
 // Exploring a new unit: the four answers as one card of label/value fields with the factory art, as the old desktop
 // Explore frame 2289:331249 (each field opens its question, the shared crit data-act).
-const critCard = (f, ch) => `<section class="dsk-card dsk-scrit" aria-label="Showing subsidies for">${['state', 'sector', 'activity', 'size'].map((k) => `<button type="button" class="dsk-scrit__f ${ch && ch.includes(k) ? 'is-changed' : ''}" data-act="crit" data-id="${k}" aria-label="${ctx.CRIT[k].label}: ${f[k]}. Change"><span>${ctx.CRIT[k].label}</span><b>${f[k]}${ic('alt-arrow-down')}</b></button>`).join('')}<div class="dsk-scrit__art" aria-hidden="true"><img src="img/sub/explore.png" alt=""></div></section>`;
+const critCard = (f, ch) => `<section class="dsk-card dsk-scrit" aria-label="Showing subsidies for">${['state', 'sector', 'activity', 'size'].map((k) => `<button type="button" class="dsk-scrit__f ${ch && ch.includes(k) ? 'is-changed' : ''}" data-act="crit" data-id="${k}" aria-label="${ctx.CRIT[k].label}: ${f[k]}. Change"><span>${ctx.CRIT[k].label}</span><b>${f[k]}${ic('alt-arrow-down')}</b></button>`).join('')}<div class="dsk-scrit__art" aria-hidden="true"><img src="img/sub/explore.webp" alt=""></div></section>`;
 const subCrumbs = (last, mid) => crumbs([['Subsidies', 'data-act="home-subsidies"'], ...(mid ? [mid] : []), [last]]);
 D['sub-list'] = () => {
   const { S, ui } = ctx; const f = S.listFor || ctx.LIST_DEFAULT(); const m = ctx.matchFor(f);
@@ -809,7 +809,7 @@ function subDetail(overlay = '') {
   const hero = `<div class="dsk-sdwrap"><section class="dsk-hero dsk-sdhero" aria-label="Assistance">
     <div class="dsk-hero__sky" aria-hidden="true"><div class="dsk-hero__drift" style="${drift(100, 0)}"><i class="dsk-hero__cloud dsk-hero__cloud--a"></i><i class="dsk-hero__cloud dsk-hero__cloud--b"></i><i class="dsk-hero__cloud dsk-hero__cloud--a2"></i><i class="dsk-hero__cloud dsk-hero__cloud--b2"></i></div></div>
     <div class="dsk-sdhero__top"><div class="dsk-hero__head"><button type="button" class="dsk-hero__lbl dsk-sdhero__lbl" aria-describedby="dsk-upto-tip">Assistance up to ${ic('info-circle')}</button><p class="dsk-hero__fig">${ctx.amtFig(x)}</p>${cta ? `<div class="dsk-sdhero__cta">${cta}</div>` : ''}</div>
-      <div class="sart dsk-sart" data-act="sub-art" aria-hidden="true"><img class="sart__podium" src="img/sub/detail-art-podium.png" alt=""><img class="sart__cash" src="img/sub/detail-art-cash.png" alt=""><img class="sart__coins" src="img/sub/detail-art-coins.png" alt=""></div></div>
+      <div class="sart dsk-sart" data-act="sub-art" aria-hidden="true"><img class="sart__podium" src="img/sub/detail-art-podium.webp" alt=""><img class="sart__cash" src="img/sub/detail-art-cash.webp" alt=""><img class="sart__coins" src="img/sub/detail-art-coins.png" alt=""></div></div>
     ${d ? `<div class="dsk-hero__glass"><div class="dsk-speriod"><span class="dsk-fact__icon">${ic('calendar', 20)}</span><div><p class="dsk-fact__lbl">Operating period</p><p class="dsk-speriod__v">${d.until ? `${d.since} – ${d.until}` : `Since ${d.since}`}</p></div>${d.until ? '' : ctx.tag(['Ongoing scheme', 'success'])}</div></div>` : ''}
   </section><span class="dsk-tip" role="tooltip" id="dsk-upto-tip">The most this scheme can give a unit, across all its benefits. What you get depends on your investment, your unit's location and the department's approval.</span></div>`;
   // A long list (past ctx.LONG_LIST, e.g. Aatmanirbhar's 17) shows 4 tiles and opens the rest in the searchable drawer
@@ -849,7 +849,7 @@ D['sub-estimate'] = () => {
       <div class="dsk-modal__head"><div class="dsk-modal__titles"><h2 class="dsk-modal__title" id="dsk-edrawer-t">Your estimate</h2><p>${x.name}</p></div>${ctx.ui.iconButton({ name: 'close', label: 'Close', attrs: { 'data-act': 'back' } })}</div>
       <div class="dsk-edrawer__body">
         <div class="dsk-ehero">${sky()}
-          <div class="epile" data-act="est-pile" aria-hidden="true" style="--thud:${thud};--step:${step}px;--h:${Math.max(152, 91 + (n - 1) * step)}px"><img class="epile__pod" src="img/money/podium.png" alt="">${got.map((w, i) => `<span class="epile__b" style="--i:${i};--dx:${DX[i]}px;--d:${land(i) - 300}ms"><img src="img/money/bundle.png" alt=""></span>`).join('')}</div>
+          <div class="epile" data-act="est-pile" aria-hidden="true" style="--thud:${thud};--step:${step}px;--h:${Math.max(152, 91 + (n - 1) * step)}px"><img class="epile__pod" src="img/money/podium.webp" alt="">${got.map((w, i) => `<span class="epile__b" style="--i:${i};--dx:${DX[i]}px;--d:${land(i) - 300}ms"><img src="img/money/bundle.png" alt=""></span>`).join('')}</div>
           <p class="dsk-ehero__lbl">You could get</p>
           <p class="dsk-ehero__fig" data-est-steps="${cum.join(',')}" data-est-at="${got.map((_, i) => land(i)).join(',')}">${crore(r.total)}</p>
           <p class="dsk-ehero__ctx">From ${n} benefit${n === 1 ? '' : 's'}</p>

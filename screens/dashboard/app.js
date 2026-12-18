@@ -72,7 +72,7 @@ const btn = (label, act, o = {}) => ui.button({ label, size: o.size || 'md', var
 const mitra = () => ui.aiMitra().replace('class="ai-mitra"', 'class="ai-mitra" data-act="mitra"');
 const NAV = [['home', 'Home', 'home-angle'], ['business', 'Business', 'shop'], ['finance', 'Finance', 'case-rupee'], ['grow', 'Discover', 'global']];
 const nav = () => `<div class="fnav-fade" aria-hidden="true"></div><nav class="fnav glass-nav" data-nav="main" data-at="0" style="--at:0" aria-label="Main"><span class="fnav__blob" aria-hidden="true"></span><div class="fnav__items">${NAV.map(([r, l, i]) => `<button type="button" data-act="nav" data-to="${r}"${r === 'home' ? ' aria-current="page"' : ''}>${icon(r === 'home' ? `${i}-bold` : i, 20)}<span>${l}</span></button>`).join('')}</div></nav>`;
-const bmrBadge = () => `<div class="bmr ${S.revealed || reduced ? '' : 'is-pending'}" role="img" aria-label="BMR 2, excellent"><span class="bmr__badge"><span class="bmr__crop bmr__crop--mono"><img src="${FH('bmr/hex.png')}" alt=""></span><span class="bmr__crop bmr__crop--col"><img src="${FH('bmr/hex.png')}" alt=""></span><span class="bmr__shine"></span><img class="bmr__n" src="${FH('bmr/2.svg')}" alt=""><span class="bmr__w">BMR</span></span><span class="bmr__pill">Excellent</span></div>`;
+const bmrBadge = () => `<div class="bmr ${S.revealed || reduced ? '' : 'is-pending'}" role="img" aria-label="BMR 2, excellent"><span class="bmr__badge"><span class="bmr__crop bmr__crop--mono"><img src="${FH('bmr/hex.webp')}" alt=""></span><span class="bmr__crop bmr__crop--col"><img src="${FH('bmr/hex.webp')}" alt=""></span><span class="bmr__shine"></span><img class="bmr__n" src="${FH('bmr/2.svg')}" alt=""><span class="bmr__w">BMR</span></span><span class="bmr__pill">Excellent</span></div>`;
 
 /* ---------------- Sections ---------------- */
 const tipsCard = () => `<div class="db-tips ${S.tipsOpen ? 'is-open' : ''}">
@@ -113,7 +113,7 @@ const todos = () => {
 };
 const logoStack = (srcs, more) => `<div class="db-logos"><span>${srcs.map((s) => `<img src="${s}" alt="">`).join('')}</span><em>+ ${more}</em></div>`;
 const money = () => `<section class="db-money">
-    <div class="db-money__art" aria-hidden="true"><img src="${asset('img/building.png')}" alt=""></div>
+    <div class="db-money__art" aria-hidden="true"><img src="${asset('img/building.webp')}" alt=""></div>
     <h2 class="db-money__t">Money for your business</h2>
     <div class="db-rail">
       <article class="db-fin">

@@ -36,8 +36,9 @@ export const HUBS = [
 
 export const ready = (h) => !!(h.path || h.url);
 
-/** Pages that run a ported prototype (js/port.js). They are heavy (a whole prototype in a frame), so other hubs don't
- *  build them in the background: they load when opened. */
+/** Pages that run a ported prototype (js/port.js). Since 18 Dec their images are files, not text inside the page
+ *  (desktop Discovery went from 2.6 MB to 425 KB), so they're built in the background like the other hubs; the shell
+ *  opens them at the screen you left them on. */
 export const PORTS = ['screens/bmr-intro/', 'screens/discovery-desktop/'];
 
 /** Every page of a hub, from the kit root. */

@@ -8,7 +8,7 @@
   var d = document.documentElement;
   function apply() {
     try {
-      d.toggleAttribute('data-present', localStorage.getItem('opl-present') === '1');
+      d.toggleAttribute('data-present', sessionStorage.getItem('opl-present') === '1'); // per tab, as js/shell.js
       d.toggleAttribute('data-pres-hidden', localStorage.getItem('opl-pres-hidden') === '1');
     } catch (e) { /* private mode */ }
   }

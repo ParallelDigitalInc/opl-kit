@@ -2,6 +2,33 @@
 // Its own bar (jump to screen, Restart, Notes) stays in it, hidden: the panel uses its jump list; its notes for the
 // screen on show sit under the panel's steps.
 import { mountPort, openHub } from '../../js/port.js';
+import { icon } from '../../js/icons.js';
+import * as ui from '../../js/ui.js';
+
+// The sidebar is the kit's (18 Dec, "the side nav was old"): the same groups, Solar icons, business switcher and current
+// row as Finance Hub's and the Dashboard's desktop (screens/loan-application/desktop.css, .dsk-nav). The prototype draws
+// its own sidebar on each screen; the kit swaps in this markup and the sidebar rules, so all desktop hubs show one sidebar.
+const NAV = [
+  ['Know your business', [['home-angle', 'Dashboard'], ['round-graph', 'BMR insights'], ['money-bag-rupee', 'GST'], ['bill', 'Taxes'], ['buildings', 'Bank']]],
+  ['Get financing', [['banknote-2', 'Loans'], ['hand-stars', 'Subsidies'], ['pie-chart', 'Equity'], ['shield-star', 'Insurance']]],
+  ['Grow business', [['shop-2', 'Discovery Hub'], ['feed', 'News']]],
+];
+const navItem = ([icn, label]) => `<button type="button" class="dsk-nav__item" data-side="${label}" ${label === 'Discovery Hub' ? 'aria-current="page"' : ''}>${icon(icn, 18)}<span class="dsk-nav__txt">${label}</span></button>`;
+const SIDEBAR = `<aside class="dh-side dsk-nav" aria-label="Main">
+    <div class="dsk-nav__head"><button type="button" class="dsk-biz" aria-label="Switch business. Ratan Fabrics Pvt. Ltd.">${ui.avatar({ name: 'Ratan Fabrics', size: 'sm', accent: 'teal' })}<span class="dsk-biz__name">Ratan Fabrics</span>${icon('alt-arrow-down', 16)}</button></div>
+    ${NAV.map(([label, items]) => `<nav class="dsk-nav__group" aria-label="${label}"><p class="dsk-nav__label">${label}</p>${items.map(navItem).join('')}</nav>`).join('')}
+    <div class="dsk-nav__foot">${navItem(['headphones-round', 'Help & Support'])}${navItem(['settings', 'Settings'])}</div>
+  </aside>`;
+const KIT = new URL('../../', import.meta.url);
+// the kit's sidebar rules, read from Finance Hub's desktop.css and the kit components (avatar, icons), as they are
+async function sidebarCss() {
+  const [dsk, comp] = await Promise.all([fetch(new URL('screens/loan-application/desktop.css', KIT)).then((r) => r.text()), fetch(new URL('css/components.css', KIT)).then((r) => r.text())]);
+  const pick = (css, re) => (css.match(/[^{}]+\{[^{}]*\}/g) || []).filter((r) => re.test(r.split('{')[0])).join('\n');
+  return `${pick(dsk, /\.dsk-(nav|biz)/)}\n${pick(comp, /^\s*\.(avatar|icon)\b/)}
+    .dh-side.dsk-nav { width: 229px; flex: none; background: var(--colorScheme-surfaceContainerLow); font-family: var(--ui); }
+    .dsk-nav button { font-family: inherit; cursor: pointer; border: 0; background: none; }
+    .dsk-nav__item[aria-current="page"] { background: var(--colorScheme-primaryContainer); }`;
+}
 
 const sel = (doc) => doc.getElementById('jump');
 
@@ -16,6 +43,13 @@ mountPort({
     .ob, .ms-pg, #app > div[style*="height:1024px"] { height: 100vh !important; }
     .ms-pg { min-height: 0 !important; }`,
   watch: (doc) => doc.getElementById('app'),
+  ready: async (w, doc) => {
+    const tokens = doc.createElement('link'); tokens.rel = 'stylesheet'; tokens.href = new URL('css/tokens.css', KIT).href; doc.head.append(tokens);
+    const st = doc.createElement('style'); st.textContent = await sidebarCss(); doc.head.append(st);
+    // the prototype redraws its screens often: swap its old sidebar for the kit's whenever one appears
+    const swap = () => doc.querySelectorAll('aside.dh-side:not(.dsk-nav)').forEach((a) => { a.outerHTML = SIDEBAR; });
+    swap(); new w.MutationObserver(swap).observe(doc.getElementById('app'), { childList: true, subtree: true });
+  },
   // go live is four steps (Shreya, 17 Dec): who sees what is set in each section; the prototype's step-5 variant stays out of the panel
   current: (w, doc) => sel(doc).value || null,
   jump: (w, doc, step) => { const s = sel(doc); s.value = step; s.dispatchEvent(new Event('change')); },
@@ -25,8 +59,9 @@ mountPort({
   },
   // The sidebar: Loans and Subsidies open Finance Hub's desktop view, in this link
   links: (t) => {
-    const nav = t.closest('.dh-nav'); if (!nav) return false;
-    const label = nav.textContent.trim();
+    const nav = t.closest('.dsk-nav__item, .dh-nav'); if (!nav) return false;
+    const label = nav.dataset.side || nav.textContent.trim();
+    if (label === 'Dashboard') { openHub('home', '', 'desktop'); return true; }
     if (label === 'Loans') { openHub('finance', 'home', 'desktop'); return true; }
     if (label === 'Subsidies' || label === 'Govt. subsidies') { openHub('finance', 'subsidies', 'desktop'); return true; }
     return false;

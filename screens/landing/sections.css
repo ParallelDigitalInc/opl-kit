@@ -241,7 +241,7 @@
 .pc .dsb__top { display: flex; align-items: center; gap: var(--spacing-s20); }
 .pc .dsb__badge { position: relative; flex: none; width: 104px; aspect-ratio: 257 / 286; }
 .pc .dsb__badge img { width: 100%; height: 100%; }
-.pc .dsb__badge .shine { position: absolute; inset: 0; -webkit-mask: url("img/ui/d_badge.png") center / contain no-repeat; mask: url("img/ui/d_badge.png") center / contain no-repeat;
+.pc .dsb__badge .shine { position: absolute; inset: 0; -webkit-mask: url("img/ui/d_badge.webp") center / contain no-repeat; mask: url("img/ui/d_badge.webp") center / contain no-repeat;
   background: linear-gradient(115deg, transparent 35%, color-mix(in srgb, var(--colorScheme-surface) 55%, transparent) 48%, transparent 60%) no-repeat; background-size: 250% 100%; background-position: 150% 0; animation: pc-shine 4.8s var(--pc-ease) 1.2s infinite; }
 .pc .dsb__badge b { position: absolute; left: 0; right: 0; top: 22%; text-align: center; font: var(--textTheme-displayLarge); font-weight: 300; color: var(--colorScheme-onPrimary); }
 .pc .dsb__id { display: flex; flex-direction: column; align-items: flex-start; gap: var(--spacing-s6); min-width: 0; }
@@ -369,7 +369,7 @@
 .orb__hub { position: absolute; left: 50%; top: 50%; width: 38%; aspect-ratio: 257 / 286; translate: -50% -50%; animation: pc-float 4.8s ease-in-out infinite; }
 .orb__hub img { width: 100%; height: 100%; }
 .orb__hub b { position: absolute; left: 0; right: 0; top: 24%; text-align: center; font: 300 clamp(40px, 4.6vw, 64px)/1 var(--font-display); color: var(--colorScheme-onPrimary); } /* lint-ignore */
-.orb__shine { position: absolute; inset: 0; -webkit-mask: url("img/ui/d_badge.png") center / contain no-repeat; mask: url("img/ui/d_badge.png") center / contain no-repeat;
+.orb__shine { position: absolute; inset: 0; -webkit-mask: url("img/ui/d_badge.webp") center / contain no-repeat; mask: url("img/ui/d_badge.webp") center / contain no-repeat;
   background: linear-gradient(115deg, transparent 35%, color-mix(in srgb, var(--colorScheme-surface) 55%, transparent) 48%, transparent 60%) no-repeat; background-size: 250% 100%; background-position: 150% 0; animation: pc-shine 4.8s var(--lp-ease-out) 1.2s infinite; }
 .orb__disc { position: absolute; left: var(--x, 50%); top: var(--y, 50%); display: grid; place-items: center; width: 76px; height: 76px; translate: -50% -50%; scale: var(--s, 1);
   border-radius: var(--radius-full); background: var(--colorScheme-surface); box-shadow: var(--elevation-level3);

@@ -1557,7 +1557,7 @@ img.logo { background: var(--colorScheme-surface); outline: 1px solid var(--colo
 .bmr.is-pending .bmr__n, .bmr.is-pending .bmr__w { opacity: .55; }
 .bmr.is-reveal .bmr__crop--col { animation: bmr-fill 800ms var(--motion-ease) both; }
 .bmr.is-reveal .bmr__n, .bmr.is-reveal .bmr__w { transition: opacity 600ms var(--motion-ease) 200ms; }
-.bmr__shine { position: absolute; inset: 0; pointer-events: none; -webkit-mask: url("img/bmr/hex.png") -42.5px -44.3px / 189.5px 206.9px no-repeat; mask: url("img/bmr/hex.png") -42.5px -44.3px / 189.5px 206.9px no-repeat; background: linear-gradient(110deg, transparent 35%, color-mix(in srgb, var(--colorScheme-surface) 70%, transparent) 50%, transparent 65%) -150% 0 / 250% 100% no-repeat; opacity: 0; }
+.bmr__shine { position: absolute; inset: 0; pointer-events: none; -webkit-mask: url("img/bmr/hex.webp") -42.5px -44.3px / 189.5px 206.9px no-repeat; mask: url("img/bmr/hex.webp") -42.5px -44.3px / 189.5px 206.9px no-repeat; background: linear-gradient(110deg, transparent 35%, color-mix(in srgb, var(--colorScheme-surface) 70%, transparent) 50%, transparent 65%) -150% 0 / 250% 100% no-repeat; opacity: 0; }
 .bmr.is-reveal .bmr__shine { animation: bmr-shine 900ms var(--motion-ease) 650ms both; }
 .bmr.is-reveal .bmr__pill { animation: bmr-pill 500ms var(--motion-ease) 500ms both; }
 @keyframes bmr-fill { from { opacity: 0; } to { opacity: 1; } }

@@ -32,7 +32,7 @@ export function mountRank(root) {
     <svg class="rk__svg" viewBox="0 0 400 400" aria-hidden="true"><g class="rk__track"></g><g class="rk__fill"></g><path class="rk__morph"></path><g class="rk__knob"><circle r="17"></circle><path d="M-4 -6v12M0 -6v12M4 -6v12"></path></g></svg>
     <p class="rk__end rk__end--best">1</p><p class="rk__end rk__end--work">10</p>
     <div class="rk__float">
-      <img class="rk__badge" src="img/ui/d_badge.png" width="257" height="286" alt="">
+      <img class="rk__badge" src="img/ui/d_badge.webp" width="257" height="286" alt="">
       <i class="rk__shine"></i>
       ${[0, 1, 2, 3, 4].map((i) => `<svg class="rk__spark rk__spark--${i}" viewBox="0 0 24 24"><path d="M12 0C12.9 7.2 16.8 11.1 24 12C16.8 12.9 12.9 16.8 12 24C11.1 16.8 7.2 12.9 0 12C7.2 11.1 11.1 7.2 12 0Z"/></svg>`).join('')}
       <p class="rk__num"><span>10</span></p>
