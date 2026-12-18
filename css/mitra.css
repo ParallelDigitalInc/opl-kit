@@ -51,7 +51,7 @@
 .mi-thread::-webkit-scrollbar { display: none; }
 .mi-spacer { flex: none; }
 
-/* start: the glass orb, Hi Sunita, three questions */
+/* start: the glass orb, Hi Ratan Fabrics, three questions */
 .mi-startv { min-height: 100%; display: flex; flex-direction: column; }
 .mi-hello { display: flex; flex-direction: column; align-items: center; text-align: center; padding-top: var(--spacing-s4); }
 .mi-sheet.is-full .mi-hello { padding-top: var(--spacing-s40); }
