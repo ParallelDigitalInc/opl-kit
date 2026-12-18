@@ -86,7 +86,7 @@ const fmtDelta = (k, d) => { const u = unitOf(k); const a = Math.abs(d); return 
 const sameR = (k, d) => (unitOf(k) === 'days' ? Math.round(Math.abs(d)) === 0 : unitOf(k) === '%' ? Math.abs(d) < 0.05 : Math.abs(d) < 0.005);
 
 /* ---------------- State and routing ---------------- */
-const fresh = () => ({ route: 'home', tab: 'overview', fy: YEARS[0], sheet: null, ratio: 'deb', ui: 'default', has: true, add: null, reading: -1, open: new Set(), back: false, toast: null, pick: { gst: 11, bank: 5, itr: null } });
+const fresh = () => ({ route: 'home', tab: 'overview', fy: YEARS[0], sheet: null, ratio: 'deb', ui: 'default', has: true, add: null, reading: -1, open: new Set(), back: false, toast: null, pick: { gst: 11, bank: 5, itr: null }, read: 0 });
 let S = fresh();
 let timers = [];
 const later = (fn, ms) => timers.push(setTimeout(fn, ms));
@@ -95,7 +95,7 @@ const PRESETS = {
   business: () => ({}),
   'biz-loading': () => ({ ui: 'loading' }),
   itr: () => ({ route: 'itr' }),
-  'itr-statements': () => ({ route: 'itr', open: new Set(['pnl']), scrollTo: 'itr-stm' }),
+  'itr-statements': () => ({ route: 'itr', tab: 'statements', open: new Set(['pnl']) }),
   'itr-ratios': () => ({ route: 'itr', tab: 'ratios' }),
   'itr-ratio': () => ({ route: 'itr', tab: 'ratios', sheet: 'ratio', ratio: 'deb' }),
   'itr-year': () => ({ route: 'itr', sheet: 'year' }),
@@ -115,7 +115,7 @@ const currentJump = () => {
   if (S.sheet === 'ratio') return 'itr-ratio';
   if (S.tab === 'ratios') return 'itr-ratios';
   if (S.fy === YEARS[YEARS.length - 1]) return 'itr-first';
-  return S.open.size ? 'itr-statements' : 'itr';
+  return S.tab === 'statements' ? 'itr-statements' : 'itr';
 };
 
 /* ---------------- Atoms (Finance Hub's shell) ---------------- */
@@ -141,12 +141,14 @@ const NAVS = {
   // Inside Business, the footer becomes the section's own nav (as Loans does in Finance Hub; OPL's module: Analytics / GST / ITR / Bank)
   // Labels and icons from Sanchari's section nav (playground 7, 1163:46524): Analytics is the Business home's overview
   biz: { label: 'Your business records', items: [['analytics', 'Analytics', 'chart-square'], ['gst', 'GST', 'bill-list'], ['itr', 'ITRs', 'clipboard-check'], ['bank', 'Bank', 'card']] },
+  // Inside ITR its own views take the footer, as GST's Sales / ITC / Compliance do in the Intelligence Hub frames (1236:52924)
+  itr: { label: 'Income tax return', items: [['t-overview', 'Overview', 'chart-square'], ['t-ratios', 'Ratios', 'chart-2'], ['t-statements', 'Statements', 'document-text']] },
 };
 const navbar = (kind, cur) => { const n = NAVS[kind]; const at = n.items.findIndex(([r]) => r === cur);
   return `<div class="fnav-fade" aria-hidden="true"></div><nav class="fnav glass-nav" data-nav="${kind}" data-at="${at}" style="--at:${at}" aria-label="${n.label}"><span class="fnav__blob" aria-hidden="true"></span><div class="fnav__items">${n.items.map(([r, l, i]) => `<button type="button" data-act="nav" data-to="${r}"${r === cur ? ' aria-current="page"' : ''}>${icon(r === cur ? `${i}-bold` : i, 20)}<span>${l}</span></button>`).join('')}</div></nav>`; };
 const offline = () => (S.ui === 'offline' ? `<div class="section biz-offline">${ui.banner({ tone: 'warning', title: 'You’re offline', body: 'Showing your return as it was at 9:41 am. We’ll refresh when you’re back online.' })}</div>` : '');
 const errorBlock = (what, act) => `<div class="state"><span class="state__icon state__icon--err">${icon('danger-circle', 28)}</span><h2>Couldn’t load ${what}</h2><p>Check your connection and try again. Your records are safe.</p>${btn('Try again', act, { variant: 'secondary' })}</div>`;
-const bmrMini = () => `<span class="bmr biz-bmr__badge" aria-hidden="true"><span class="bmr__badge"><span class="bmr__crop bmr__crop--col"><img src="${FH('bmr/hex.webp')}" alt=""></span><img class="bmr__n" src="${FH('bmr/2.svg')}" alt=""><span class="bmr__w">BMR</span></span></span>`;
+const bmrBig = () => `<div class="bmr biz-kyb__bmr" role="img" aria-label="BMR 2, excellent"><span class="bmr__badge"><span class="bmr__crop bmr__crop--col"><img src="${FH('bmr/hex.webp')}" alt=""></span><img class="bmr__n" src="${FH('bmr/2.svg')}" alt=""><span class="bmr__w">BMR</span></span><span class="bmr__pill">Excellent</span></div>`;
 
 /* ---------------- Business home ---------------- */
 // Sanchari's Analytics frame (playground 7, "After feedback" 1163:46425) is the pattern: one card per record with its
@@ -192,55 +194,50 @@ function areaChart(id, labels, a, b, pick, names, o = {}) {
       <g class="biz-ac__x">${ticks}</g></svg>
       ${o.tip ? `<span class="biz-ac__tip" style="--x:${tipX.toFixed(2)}%;--y:${(((py - 16) / H) * 100).toFixed(2)}%"><b>${lakh(a[pick])}</b><small>${names[0]}, ${labels[pick]}</small></span>` : ''}</div>`;
 }
-const gstFigs = (L, i = S.pick.gst) => `<div class="biz-figs" data-figs="gst">${legend('a', `Sales in ${MONTHS[i]}`, L ? sk('96px', 24) : lakh(GST.sales[i]))}${legend('b', `Purchases in ${MONTHS[i]}`, L ? sk('96px', 24) : lakh(GST.buys[i]))}</div>`;
-// Money left over each month (in minus out): one bar a month, so the gap the area lines hid is the thing you see
-function netBars(months, inn, out) {
-  const net = inn.map((v, i) => v - out[i]); const hi = Math.max(...net);
-  return `<ul class="biz-nb" aria-label="Money left over each month">${net.map((v, i) => `<li><b>${v >= 0 ? '+' : '−'}₹${Math.abs(v).toFixed(1)} L</b><span class="biz-nb__t"><i style="--h:${((Math.abs(v) / hi) * 100).toFixed(0)}%"></i></span><span>${months[i]}</span></li>`).join('')}</ul>`;
-}
 const legend = (tone, label, fig) => `<div class="biz-fig"><span class="biz-fig__l">${tone ? `<i class="biz-dot biz-dot--${tone}"></i>` : ''}${label}</span><b>${fig}</b></div>`;
 const look = (ic, text, act, label = 'Review') => `<div class="biz-look">${icon(ic, 16)}<span class="grow">${text}</span><button type="button" class="biz-look__btn" data-act="${act}">${label}</button></div>`;
 const recHead = (title, sub, act) => `<div class="biz-rec__head"><span class="grow"><h3 class="biz-rec__t">${title}</h3><span class="biz-rec__p">${sub}</span></span><button type="button" class="biz-go" data-act="${act}" aria-label="Open ${title}">${icon('alt-arrow-right', 16)}</button></div>`;
+// A figure with its change on last year, as the KYB home draws it: a double arrow, the %, "from FY 24-25"
+const trend = (d, vs) => `<span class="biz-trend ${d >= 0 ? 'is-up' : 'is-down'}" aria-label="${d >= 0 ? 'Up' : 'Down'} ${Math.abs(d).toFixed(1)}% from ${vs}">${icon(d >= 0 ? 'double-alt-arrow-up' : 'double-alt-arrow-down', 14)}<b>${Math.abs(d).toFixed(1)}%</b><span>from ${vs}</span></span>`;
+const kv = (label, fig, extra = '') => `<div class="biz-kv"><span class="biz-kv__l">${label}</span><span class="biz-kv__row"><b>${fig}</b>${extra}</span></div>`;
+const insight = (t) => `<p class="biz-insight">${t}</p>`;
+// GST's three reads, one at a time with a pager, as in the KYB home's GST card
+const GST_READS = ['Your top 5 buyers bring in 54% of your sales.', 'Your sales dip every March, then pick up by May.', `You bought ${crore(sum(GST.buys))} of goods, 73% of what you sold.`];
+const QTR = { inn: sum(BANK.inn.slice(3)), out: sum(BANK.out.slice(3)) }; // Sep to Nov
 const RECS = {
-  gst: (L) => `<article class="ccard biz-rec" style="--i:0">${recHead('GST returns', 'Every month · filed on time', 'open-gst')}
-      ${gstFigs(L)}
-      ${L ? sk('100%', 116) : `${areaChart('gst', MONTHS, GST.sales, GST.buys, S.pick.gst, ['Sales', 'Purchases'], { figs: (i) => gstFigs(false, i), inset: 12 })}<p class="biz-hint">Tap a month to see its figures</p>`}
-      <p class="biz-say">Your sales dip every March. Your top 5 buyers bring in 54% of your sales.</p></article>`,
-  bank: (L) => `<article class="ccard biz-rec biz-rec--look" style="--i:1">${recHead('Bank statements', '2 accounts · synced 2 days ago', 'open-bank')}
-      <div class="biz-fig biz-fig--one"><span class="biz-fig__l">Left over in the last 6 months</span><b>${L ? sk('120px', 24) : lakh(sum(BANK.inn) - sum(BANK.out))}</b></div>
-      ${L ? sk('100%', 96) : netBars(BANK.months, BANK.inn, BANK.out)}
-      <p class="biz-say">More came in than went out every month. Your biggest payment in November was ₹18 Lakh, to Shah Yarns.</p>
-      ${L ? '' : look('wallet-2', '2 cheques from buyers bounced in November', 'look-cheques', 'See cheques')}</article>`,
-  itr: (L) => { const k = (NOW.pat / NOW.rev) * 100;
-    return `<article class="ccard biz-rec" style="--i:2">${recHead('Income tax returns', `${full(YEARS[0])} · filed on ${NOW.filed}`, 'open-itr')}
-      <div class="biz-figs">${legend('', 'Sales', L ? sk('96px', 24) : crore(NOW.rev))}${legend('', 'Net profit', L ? sk('96px', 24) : lakh(NOW.pat))}</div>
-      <p class="biz-say">You kept ₹${k.toFixed(0)} of every ₹100 of sales, down from ₹${((PREV.pat / PREV.rev) * 100).toFixed(0)} the year before.</p></article>`; },
-  match: (L) => { const g = GST.sales[11]; const b = BANK.inn[5]; const d = b - g;
-    return `<article class="ccard biz-rec biz-rec--look" style="--i:3">${recHead('Do sales and bank match?', 'November 2026', 'open-match')}
-      <div class="biz-figs">${legend('', 'GST sales', L ? sk('96px', 24) : lakh(g))}${legend('', 'Money into the bank', L ? sk('96px', 24) : lakh(b))}</div>
-      <p class="biz-say">Lenders compare these two. A gap is fine when you can explain it, like an advance from a buyer.</p>
-      ${L ? '' : look('notification-lines-remove', `${lakh(d)} more in the bank than in GST sales`, 'look-gap', 'Add a reason')}</article>`; },
+  analytics: () => `<article class="ccard biz-rec biz-rec--entry" style="--i:0">${recHead('Analytics', 'See sales, profit and cash flow', 'open-analytics')}<p class="biz-rec__sync">Synced 2 days ago</p></article>`,
+  gst: (L) => `<article class="ccard biz-rec" style="--i:1">${recHead('GST returns', 'Last 12 months', 'open-gst')}<hr class="biz-rule">
+      <div class="biz-rec__body">${kv('Total sales', L ? sk('120px', 28) : crore(GLANCE.sales).replace('.20', '.2'), L ? '' : trend(GLANCE.salesUp, 'last year'))}
+      ${L ? sk('100%', 44) : `<button type="button" class="biz-reads" data-act="read" aria-label="${GST_READS[S.read]} Read ${S.read + 1} of ${GST_READS.length}. Next">${insight(GST_READS[S.read])}
+        <span class="biz-pager"><span>${S.read + 1} of ${GST_READS.length}</span><span class="biz-pager__dots" aria-hidden="true">${GST_READS.map((_, i) => `<i class="${i === S.read ? 'is-on' : ''}"></i>`).join('')}</span></span></button>`}</div></article>`,
+  itr: (L) => { const d = pct(NOW.rev, PREV.rev); const less = PREV.pat - NOW.pat;
+    return `<article class="ccard biz-rec" style="--i:2">${recHead('Income tax returns', full(YEARS[0]), 'open-itr')}<hr class="biz-rule">
+      <div class="biz-rec__body">${kv('Sales', L ? sk('120px', 28) : crore(NOW.rev), L ? '' : trend(d, short(YEARS[1])))}
+      ${L ? sk('100%', 44) : insight(`You kept ${lakh(NOW.pat)} after tax, ${lakh(less, 0)} less than in ${short(YEARS[1])}.`)}</div></article>`; },
+  bank: (L) => `<article class="ccard biz-rec biz-rec--look" style="--i:3">${recHead('Bank statements', 'Latest quarter, Sep to Nov', 'open-bank')}<hr class="biz-rule">
+      <div class="biz-rec__body"><div class="biz-kvs">${kv('Money in', L ? sk('96px', 28) : crore(QTR.inn))}${kv('Money out', L ? sk('96px', 28) : crore(QTR.out))}</div>
+      ${L ? sk('100%', 44) : insight(`You received ${lakh(QTR.inn - QTR.out)} more than you paid out this quarter.`)}</div>
+      ${L ? '' : look('wallet-2', '2 buyer cheques bounced in November', 'look-cheques')}</article>`,
 };
+// KYB home (Shreya's Figma, playground 7, Intelligence Hub 1367:30141): the rank leads, then one card per record with
+// its figure, its change and one read in words. Charts live a tap away, in the records' own screens.
 function homeScreen() {
   const L = S.ui === 'loading';
   const main = S.ui === 'error' ? errorBlock('your business records', 'retry') : `
-      <div class="sub-hero biz-hero">
-        <p class="sub-hero__lbl">Sales in the last 12 months</p>
-        <p class="sub-hero__fig" ${L ? '' : `data-count="${GLANCE.sales}"`}>${L ? sk('200px', 36) : crore(GLANCE.sales).replace('.20', '.2')}</p>
-        <div class="biz-hero__sub">${L ? sk('160px', 24, 'sk--c') : delta(1, 'up', `${GLANCE.salesUp}%`, 'on last year')}</div>
-      </div>
-      <div class="section biz-top">
-        <button type="button" class="biz-bmr" data-act="bmr" aria-label="Bharat MSME Rank 2, Excellent. See BMR insights">${bmrMini()}<span class="grow"><b>Bharat MSME Rank 2</b><small>Read from the records below, every month</small></span>${tag('Excellent', 'success')}${icon('alt-arrow-right', 16)}</button>
-        ${L ? '' : ask('How is my business doing?')}
+      <div class="biz-kyb">
+        <p class="biz-kyb__l">Bharat MSME Rank</p>
+        <p class="biz-kyb__n">Ratan Fabrics Pvt. Ltd.</p>
+        ${bmrBig()}
+        <p class="biz-kyb__date">Assessed 13 Oct 2026</p>
+        ${btn('View BMR insights', 'bmr', { iconRight: 'alt-arrow-right', block: true, className: 'biz-kyb__cta' })}
       </div>
       <div class="section biz-recs">
-        <h2 class="section__title">Your records</h2>
-        ${['gst', 'bank', 'itr', 'match'].map((k) => RECS[k](L)).join('')}
-        <p class="biz-src">${icon('shield-check', 16)}<span>Only you and the lenders you apply to can see these. We read them; we never file or change them.</span></p>
+        <h2 class="section__title">Your business data</h2>
+        ${['analytics', 'gst', 'itr', 'bank'].map((k) => RECS[k](L)).join('')}
       </div>`;
   return `<section class="screen biz biz-home ${S.back ? 'is-back' : ''} ${S.entered || STILL ? '' : 'is-entering'}">
     ${sky()}${status()}
-    <header class="hdr on-sky"><div class="grow" style="min-width:0"><h1 class="hdr__title">Know your business</h1></div>${hbtn('bell', 'Notifications')}${help()}<button type="button" class="hdr__avatar" data-act="soon" aria-label="Your profile"><img src="${FH('home/avatar.jpg')}" alt=""></button></header>
+    <header class="hdr on-sky"><div class="grow" style="min-width:0"><h1 class="hdr__title">Know your business</h1></div>${hbtn('bell', 'Notifications')}${help()}</header>
     <div class="body on-sky">${main}<div class="spacer-nav"></div></div>
     <div class="mitra-wrap">${mitra()}</div>
     ${navbar('main', 'business')}
@@ -248,18 +245,22 @@ function homeScreen() {
 }
 
 /* ---------------- ITR ---------------- */
-const chev = icon('alt-arrow-down', 16);
-function hero(B, P, loading) {
-  const d = P ? pct(B.rev, P.rev) : null;
-  return `<div class="sub-hero biz-hero biz-hero--itr">
-      <p class="sub-hero__lbl">Sales for the year</p>
-      <p class="sub-hero__fig" ${loading ? '' : `data-count="${B.rev}"`}>${loading ? sk('200px', 36) : crore(B.rev)}</p>
-      <div class="biz-hero__sub">${loading ? sk('150px', 24, 'sk--c') : P ? delta(d, 'up', `${Math.abs(d).toFixed(0)}%`, `on ${short(prevOf(S.fy))}`) : '<span class="tag biz-tag">First return on OPL</span>'}</div>
-      <button type="button" class="chip biz-year" data-static data-act="year" aria-haspopup="dialog" aria-label="Financial year ${S.fy}. Change">${icon('calendar', 16)}<span>${full(S.fy)}</span>${chev}</button>
-      <p class="meta biz-filed">${loading ? sk('180px', 12) : `Filed on ${B.filed} · PAN ••••••689H`}</p>
-    </div>`;
+// The headline, as the GST screen draws it (1236:52954): what it is, the year to change, the figure, then one read in a
+// bubble that points up at it
+function heroRead(B, P) {
+  if (!P) return 'This is your oldest return on OPL, so there’s no earlier year to compare with.';
+  if (S.fy === YEARS[0]) return 'Sales grew 12%, but you kept less of them. Materials and interest grew faster than sales.';
+  const d = pct(B.rev, P.rev); const kept = B.pat >= P.pat;
+  return `Sales ${d >= 0 ? 'grew' : 'fell'} ${Math.abs(d).toFixed(0)}% on ${short(prevOf(S.fy))}, ${kept ? 'and you kept more of them.' : 'but you kept less of them.'}`;
 }
-const seg = () => `<div class="biz-seg" role="tablist" aria-label="ITR views">${[['overview', 'Overview'], ['ratios', 'Ratios']].map(([id, l]) => `<button type="button" role="tab" id="tab-${id}" aria-controls="panel-${id}" aria-selected="${S.tab === id}" tabindex="${S.tab === id ? 0 : -1}" data-act="tab" data-id="${id}">${l}</button>`).join('')}<span class="biz-seg__pill" aria-hidden="true" style="--at:${S.tab === 'ratios' ? 1 : 0}"></span></div>`;
+function hero(B, P, loading) {
+  return `<div class="biz-head">
+      <p class="biz-head__l">Sales for the year</p>
+      <button type="button" class="biz-head__pick" data-act="year" aria-haspopup="dialog" aria-label="Financial year ${S.fy}. Change"><span>${full(S.fy)}</span>${icon('alt-arrow-down', 16)}</button>
+      <p class="biz-head__fig" ${loading ? '' : `data-count="${B.rev}"`}>${loading ? sk('200px', 40) : crore(B.rev)}</p>
+    </div>
+    <div class="section"><div class="biz-bubble">${loading ? sk('100%', 48) : `<p class="biz-insight biz-insight--lg">${heroRead(B, P)}</p>`}</div></div>`;
+}
 
 // Full statements, read top to bottom in plain words (Shreya, 17 Dec: "this is so hard to understand"; the CA's table
 // had bare ₹ Lakh numbers, minus signs, two year columns and terms like Gross profit). Every line carries its ₹ and unit;
@@ -288,10 +289,10 @@ const accItem = (id, title, sub, body) => `<details class="acc biz-acc" data-acc
 function profitCard(B, P) {
   const ys = [...YEARS].reverse(); const books = ys.map(book); const i = S.pick.itr ?? ys.indexOf(S.fy);
   return `<div class="ccard biz-rec biz-profit">
-      <div class="biz-rec__head biz-profit__head"><h3 class="biz-rec__t">Profit</h3><span class="biz-profit__fy">${full(S.fy)}</span></div>
+      <div class="biz-rec__head biz-profit__head"><h3 class="biz-rec__t">Operating and net profit</h3><span class="biz-profit__fy">${full(S.fy)}</span></div><hr class="biz-rule">
       <div class="biz-figs">${legend('a', 'Operating profit', lakh(B.ebitda))}${legend('b', 'Net profit', lakh(B.pat))}</div>
       ${areaChart('itr', ys.map(short), books.map((x) => x.ebitda), books.map((x) => x.pat), i, ['Operating profit', 'Net profit'], { tip: true, inset: 12 })}
-      ${S.fy === YEARS[0] ? `<p class="biz-say">Sales grew 12%, but you kept less of them. Materials and interest grew faster than sales.</p>${ask('Why did my profit fall?')}` : ''}
+      ${S.fy === YEARS[0] ? ask('Why did my profit fall?') : ''}
     </div>`;
 }
 // Year on year, from OPL's ITR screen (removed in the older-user pass without asking; restored 17 Dec). Change bars
@@ -309,19 +310,25 @@ function yoy(B, P) {
     <div class="biz-yoy__axis" aria-hidden="true"><span>← Fell</span><span>Grew →</span></div></div>`;
 }
 function overview(B, P, loading) {
-  if (loading) return `<div class="section"><div class="ccard biz-sum">${sk('100%', 56)}${sk('80%', 14)}${sk('60%', 14)}</div></div><div class="section"><div class="ccard">${sk('100%', 132)}</div></div>`;
+  if (loading) return `<div class="section"><div class="ccard">${sk('40%', 16)}${sk('100%', 132)}</div></div><div class="section"><div class="ccard">${sk('100%', 132)}</div></div>`;
   return `<div class="section">
+      <h2 class="section__title">Profit</h2>
       ${profitCard(B, P)}
     </div>
     ${P ? `<div class="section">
       <div class="biz-h"><h2 class="section__title">Year on year</h2><span class="meta">${short(prevOf(S.fy))} to ${short(S.fy)}</span></div>
       ${yoy(B, P)}
-    </div>` : ''}
-    ${P ? '' : `<div class="section"><div class="biz-note">${icon('info-circle', 20)}<p>This is the oldest return on OPL, so there’s no earlier year to compare with.</p></div></div>`}
-    <div class="section" id="itr-stm">
+    </div>` : ''}`;
+}
+// Full statements, their own view: the plain-words P&L and balance sheet, the return's filing, and its PDF
+function statements(B, loading) {
+  if (loading) return `<div class="section"><div class="ccard">${sk('60%', 16)}${sk('100%', 14)}</div></div>`;
+  return `<div class="section" id="itr-stm">
       <div class="biz-h"><h2 class="section__title">Full statements</h2><span class="meta">For you or your CA</span></div>
       ${accItem('pnl', 'Profit and loss', `From sales to what you kept, ${full(S.fy)}`, stmList(PNL, B))}
       ${accItem('bs', 'Balance sheet', `What it owns and owes on 31 Mar ${S.fy.slice(0, 2)}${S.fy.slice(5)}`, stmList(BS, B))}
+      <p class="meta biz-filed">ITR-6 filed on ${B.filed} · PAN ••••••689H</p>
+      ${btn('Download this return', 'download', { variant: 'secondary', iconLeft: 'download-minimalistic', block: true })}
     </div>`;
 }
 // One ratio, as OPL draws it: the name, this year's value and last year's, and a bar for each year on the group's scale
@@ -385,14 +392,14 @@ function itrScreen() {
   let main;
   if (S.ui === 'error') main = errorBlock('your income tax return', 'retry');
   else if (!S.has) main = emptyItr();
-  else main = `${hero(B, P, loading)}${offline()}<div class="section biz-segwrap">${seg()}</div>
-      <div class="biz-panel" role="tabpanel" id="panel-${S.tab}" aria-labelledby="tab-${S.tab}">${S.tab === 'ratios' ? ratios(B, P, loading) : overview(B, P, loading)}</div>`;
+  else main = `${hero(B, P, loading)}${offline()}
+      <div class="biz-panel">${S.tab === 'ratios' ? ratios(B, P, loading) : S.tab === 'statements' ? statements(B, loading) : overview(B, P, loading)}</div>`;
   return `<section class="screen biz biz-itr ${S.back ? 'is-back' : ''}">
     ${sky()}${status()}
-    <header class="hdr on-sky"><button type="button" class="hdr__back" data-act="back" aria-label="Back">${icon('arrow-left', 24)}</button><div class="grow" style="min-width:0"><h1 class="hdr__title">Income tax returns</h1></div>${S.has && S.ui !== 'error' ? hbtn('download-minimalistic', 'Download this return as PDF', 'download') : ''}${help()}</header>
+    <header class="hdr on-sky"><button type="button" class="hdr__back" data-act="back" aria-label="Back">${icon('arrow-left', 24)}</button><div class="grow" style="min-width:0"><h1 class="hdr__title">Income tax returns</h1></div>${hbtn('bell', 'Notifications')}${help()}</header>
     <div class="body on-sky">${main}<div class="spacer-nav"></div></div>
     <div class="mitra-wrap">${mitra()}</div>
-    ${navbar('biz', 'itr')}
+    ${S.has && S.ui !== 'error' ? navbar('itr', `t-${S.tab}`) : navbar('biz', 'itr')}
   </section>`;
 }
 
@@ -519,6 +526,7 @@ const ACTS = {
     const to = el.dataset.to;
     if (to === 'business') return app.querySelector('.body')?.scrollTo({ top: 0, behavior: reduced ? 'auto' : 'smooth' });
     if (to === 'itr') return app.querySelector('.body')?.scrollTo({ top: 0, behavior: reduced ? 'auto' : 'smooth' });
+    if (to.startsWith('t-')) { const t = to.slice(2); if (S.tab !== t) { S.tab = t; render(false); } return app.querySelector('.body')?.scrollTo({ top: 0, behavior: reduced ? 'auto' : 'smooth' }); }
     if (to === 'analytics') return go('home'); // the section's overview is the Business home
     if (SOON[to]) return toast(`${SOON[to]} is coming next`);
     toast('Coming in the next version');
@@ -527,13 +535,12 @@ const ACTS = {
   'open-itr': () => go('itr'),
   'open-gst': () => toast('GST is coming next'),
   'open-bank': () => toast('Bank is coming next'),
-  'open-match': () => toast('Analytics is coming next'),
+  'open-analytics': () => toast('Analytics is coming next'),
+  read: () => { S.read = (S.read + 1) % GST_READS.length; render(false); },
   'look-cheques': () => toast('Cheque details open in Bank, coming next'),
-  'look-gap': () => toast('You can explain this gap in Analytics, coming next'),
   bmr: () => toast('BMR insights is coming next'),
   retry: (el) => busy(el, 700, () => { S.ui = 'default'; render(false); }),
   scrim: (el, e) => { if (e.target === el && !S.add) closeSheet(); },
-  tab: (el) => { if (S.tab === el.dataset.id) return; S.tab = el.dataset.id; render(false); const b = app.querySelector('.body'); const w = app.querySelector('.biz-segwrap'); if (b && w && b.scrollTop > w.offsetTop) b.scrollTop = w.offsetTop - 8; },
   year: () => openSheet('year'),
   'pick-year': (el) => { const y = el.dataset.id; closeSheet(() => { if (y !== S.fy) { S.fy = y; S.pick.itr = null; S.toast = `Showing ${full(y)}`; render(); } }); },
   ratio: (el) => { S.ratio = el.dataset.id; openSheet('ratio'); },
@@ -550,7 +557,6 @@ app.addEventListener('click', (e) => {
 app.addEventListener('keydown', (e) => {
   if ((e.key === 'Enter' || e.key === ' ') && e.target.matches('[role="link"][data-act]')) { e.preventDefault(); e.target.click(); }
   if (e.key === 'Escape' && S.sheet && !S.add) closeSheet();
-  if ((e.key === 'ArrowLeft' || e.key === 'ArrowRight') && e.target.matches('.biz-seg [role="tab"]')) { e.preventDefault(); S.tab = S.tab === 'overview' ? 'ratios' : 'overview'; render(false); app.querySelector(`#tab-${S.tab}`)?.focus(); }
 });
 
 function fromHash() {
