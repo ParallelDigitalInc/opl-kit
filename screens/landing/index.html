@@ -346,19 +346,29 @@
       </div>
     </div>
 
-    <ol class="bmp__cards">
+    <!-- 18 Dec: each card carries a small piece of product UI (Billow). Sources and periods are the consent sheet's; the scale is the
+         product's 1-10 bands; the offer is the hero's loan card (lender-neutral here) and the content doc's "Digital approval within
+         30 minutes". Each plays once when the row arrives (sections.js); reduced motion shows the end state. Proposed. -->
+    <ol class="bmp__cards" data-bmp-cards>
       <li class="bmp__card">
-        <span class="bmp__ic" aria-hidden="true"><i data-icon="document-text" data-size="24"></i></span>
+        <div class="bmp__pic" aria-hidden="true"><div class="bmp__ui bmp__ui--docs"><span class="bmp__row" style="--k:0"><span class="bmp__ri"><i data-icon="document-text" data-size="16"></i></span><span class="bmp__rt"><b>GST returns</b><small>Last 12 months</small></span><span class="bmp__st"><span class="bmp__wait">Reading</span><span class="bmp__ok"><svg viewBox="0 0 16 16" width="12" height="12" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M3.5 8.5l3 3 6-7"/></svg>Read</span></span></span><span class="bmp__row" style="--k:1"><span class="bmp__ri"><i data-icon="bill" data-size="16"></i></span><span class="bmp__rt"><b>ITR</b><small>Latest return</small></span><span class="bmp__st"><span class="bmp__wait">Reading</span><span class="bmp__ok"><svg viewBox="0 0 16 16" width="12" height="12" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M3.5 8.5l3 3 6-7"/></svg>Read</span></span></span><span class="bmp__row" style="--k:2"><span class="bmp__ri"><i data-icon="buildings" data-size="16"></i></span><span class="bmp__rt"><b>Bank statements</b><small>Last 6 months</small></span><span class="bmp__st"><span class="bmp__wait">Reading</span><span class="bmp__ok"><svg viewBox="0 0 16 16" width="12" height="12" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M3.5 8.5l3 3 6-7"/></svg>Read</span></span></span><span class="bmp__row" style="--k:3"><span class="bmp__ri"><i data-icon="shield-check" data-size="16"></i></span><span class="bmp__rt"><b>Bureau data</b><small>Credit report</small></span><span class="bmp__st"><span class="bmp__wait">Reading</span><span class="bmp__ok"><svg viewBox="0 0 16 16" width="12" height="12" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M3.5 8.5l3 3 6-7"/></svg>Read</span></span></span></div></div>
         <h3 class="bmp__t">Read from your records</h3>
         <p class="bmp__p">Your GST returns, ITR, bank statements and bureau data.</p>
       </li>
       <li class="bmp__card">
-        <span class="bmp__ic" aria-hidden="true"><i data-icon="round-graph" data-size="24"></i></span>
+        <div class="bmp__pic" aria-hidden="true"><div class="bmp__ui bmp__ui--scale">
+          <span class="bmp__sh"><b>Your BMR</b><span class="bmp__rank">2 · Excellent</span></span>
+          <span class="bmp__scale"><span class="bmp__knob"></span><i class="bmp__cell bmp__cell--ex"><span>1</span></i><i class="bmp__cell bmp__cell--ex"><span>2</span></i><i class="bmp__cell bmp__cell--ex"><span>3</span></i><i class="bmp__cell bmp__cell--mod"><span>4</span></i><i class="bmp__cell bmp__cell--mod"><span>5</span></i><i class="bmp__cell bmp__cell--mod"><span>6</span></i><i class="bmp__cell bmp__cell--mod"><span>7</span></i><i class="bmp__cell bmp__cell--work"><span>8</span></i><i class="bmp__cell bmp__cell--work"><span>9</span></i><i class="bmp__cell bmp__cell--work"><span>10</span></i></span>
+          <span class="bmp__legend"><span>1 is the best</span><span>10 needs work</span></span>
+        </div></div>
         <h3 class="bmp__t">One rank, from 1 to 10</h3>
         <p class="bmp__p">1 indicates excellent business health and 10 indicates poor business health.</p>
       </li>
       <li class="bmp__card">
-        <span class="bmp__ic" aria-hidden="true"><i data-icon="banknote-2" data-size="24"></i></span>
+        <div class="bmp__pic" aria-hidden="true"><div class="bmp__ui bmp__ui--offer">
+          <span class="bmp__row" style="--k:0"><span class="bmp__ri"><i data-icon="banknote-2" data-size="16"></i></span><span class="bmp__rt"><b>Term loan</b><small>Up to ₹50 Lakh · 9.80% p.a.</small></span><span class="bmp__tag">Collateral Free</span></span>
+          <span class="bmp__row" style="--k:1"><span class="bmp__ri"><i data-icon="clock-circle" data-size="16"></i></span><span class="bmp__rt"><b>Digital approval</b><small>Within 30 minutes</small></span><span class="bmp__st"><span class="bmp__wait">In review</span><span class="bmp__ok"><svg viewBox="0 0 16 16" width="12" height="12" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M3.5 8.5l3 3 6-7"/></svg>Approved</span></span></span>
+        </div></div>
         <h3 class="bmp__t">Better offers, faster</h3>
         <p class="bmp__p">Better loan offers, faster approvals, and the trust of your industry network.</p>
       </li>

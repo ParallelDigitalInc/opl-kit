@@ -147,6 +147,12 @@ const lag = (el) => Number(el.style.getPropertyValue('--lag') || 0) * 1300;
   }
 }
 
+// ---------- BMR cards: each small product picture plays once as the row arrives, one card after another ----------
+{
+  const row = $('[data-bmp-cards]');
+  if (row) { $$('.bmp__card', row).forEach((c, i) => c.style.setProperty('--c', i)); once(row, () => row.classList.add('is-in'), 0.35); }
+}
+
 // ---------- 2047: the paragraph fills in word by word, driven by scroll (18 Dec, Shreya) ----------
 // Each word waits faded and fills as you scroll through the paragraph, with a soft band about three words wide; scrolling
 // back up empties it again. It starts when the paragraph's top reaches 85% of the screen and is full when its bottom
