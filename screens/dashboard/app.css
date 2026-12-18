@@ -136,3 +136,33 @@
 .db-tlist .btn { flex: none; width: auto; }
 
 @media (prefers-reduced-motion: reduce) { .db-home *, .db-sheet * { animation: none !important; transition: none !important; } }
+
+/* ---------- Mobile, back to the original (BMR intro v3 export, 18 Dec: "not accurate to the original in assets and
+   treatment"). Type stays on the kit's hierarchy; shapes, colours and assets follow the original. ---------- */
+/* To maintain your rank: the original's mint speech bubble, open on arrival, its notch pointing up at the greeting */
+.db-home .db-tips { position: relative; overflow: visible; margin-top: var(--spacing-s12); background: linear-gradient(180deg, var(--colorScheme-tertiaryContainer), color-mix(in srgb, var(--colorScheme-tertiaryContainer) 30%, var(--colorScheme-surface))); box-shadow: inset 0 0 0 1px color-mix(in srgb, var(--colorScheme-tertiary) 14%, transparent); backdrop-filter: none; -webkit-backdrop-filter: none; }
+.db-home .db-tips::before { content: ''; position: absolute; left: 50%; top: -7px; width: 14px; height: 14px; transform: translateX(-50%) rotate(45deg); border-radius: var(--radius-xs, 3px) 0 0 0; background: var(--colorScheme-tertiaryContainer); box-shadow: inset 1px 1px 0 color-mix(in srgb, var(--colorScheme-tertiary) 14%, transparent); } /* lint-ignore */
+.db-home .db-tips__i { width: 32px; height: 32px; background: var(--colorScheme-surface); color: var(--appColors-success); }
+.db-home .db-tips__list { gap: var(--spacing-s10); padding-bottom: var(--spacing-s16); }
+/* Business at a glance: the well fades to the right; outline button; filled triangles; insight in blue to teal */
+.db-home .db-glance__well { background: linear-gradient(90deg, var(--_well), color-mix(in srgb, var(--_well) 35%, var(--colorScheme-surface))); }
+.db-home .db-delta svg { flex: none; }
+.db-home .db-glance__ins { background: linear-gradient(90deg, var(--colorScheme-primary), var(--colorScheme-tertiary)); -webkit-background-clip: text; background-clip: text; color: transparent; }
+/* To-dos: the original's rust for the urgent one (chip, date tile, warm card); the others white with a warm grey */
+.db-home .db-todo { --_rust: color-mix(in srgb, var(--colorScheme-error) 60%, var(--appColors-warning)); }
+.db-home .db-todo.is-urgent { background: linear-gradient(180deg, var(--colorScheme-surface), color-mix(in srgb, var(--_rust) 7%, var(--colorScheme-surface))); box-shadow: inset 0 0 0 1px color-mix(in srgb, var(--_rust) 22%, transparent), var(--elevation-level2); }
+.db-home .db-todo.is-urgent .db-todo__due { background: var(--_rust); color: var(--colorScheme-onPrimary); }
+.db-home .db-todo.is-urgent .db-todo__date { background: color-mix(in srgb, var(--_rust) 12%, var(--colorScheme-surface)); color: var(--_rust); }
+.db-home .db-todo__date small { text-transform: uppercase; }
+.db-home .db-todo:not(.is-urgent) .db-todo__date, .db-home .db-todo:not(.is-urgent) .db-todo__due { background: var(--colorScheme-surfaceContainer); color: var(--colorScheme-onSurface); }
+/* Money: four logos in a row, overlapping, each in a white ring */
+.db-home .db-logos img { width: 36px; height: 36px; margin-right: calc(-1 * var(--spacing-s10)); }
+/* Your network: the name sits in a grey panel; the note runs blue to teal */
+.db-home .db-net { padding: var(--spacing-s4) var(--spacing-s4) var(--spacing-s16); }
+.db-home .db-net__id { padding: var(--spacing-s12); border-radius: var(--radius-lg); background: var(--colorScheme-surfaceContainerLow); }
+.db-home .db-net__id img { width: 44px; height: 44px; box-shadow: none; }
+.db-home .db-net > :not(.db-net__id) { margin: 0 var(--spacing-s12); }
+.db-home .db-net__note { background: linear-gradient(90deg, var(--colorScheme-primary), var(--colorScheme-tertiary)); -webkit-background-clip: text; background-clip: text; color: transparent; box-shadow: none; position: relative; }
+.db-home .db-net__note::before { content: ''; position: absolute; left: 0; right: 0; top: 0; height: 1px; background: var(--appColors-outlineSubtle); }
+.db-home .db-peers img { box-shadow: 0 0 0 2px var(--colorScheme-surface); }
+.db-home .db-tips__i .icon { color: var(--appColors-success); }

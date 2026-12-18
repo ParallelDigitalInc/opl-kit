@@ -43,10 +43,17 @@ const NET = [
   { id: 'sundar', name: 'Sundar Textiles Co.', loc: 'Mumbai, Maharashtra', exp: '9 years', sector: 'Silk weaving', logo: 17, covers: [49, 36, 52], more: 4, note: 'Sells silk fabric across Gujarat and Maharashtra.' },
   { id: 'cottonking', name: 'Cotton King Mills', loc: 'Ahmedabad, Gujarat', exp: '18 years', sector: 'Cotton fabric', logo: 3, covers: [0, 1, 2], more: 6, note: 'Makes cotton fabric in Ahmedabad, 260 km from your unit.' },
 ];
+// Mobile's network cards are the BMR intro's own (18 Dec, "not accurate to the original in assets and treatment"):
+// its businesses, logos and product photos, cut from the original's Figma export (img/orig). Desktop keeps NET.
+const OG = (f) => asset(`img/orig/${f}`);
+const NET_M = [
+  { id: 'vijay', name: 'Vijay Shirts', loc: 'Kolkata, India', exp: '9+ years', sector: 'Textile - Shirts', logoSrc: OG('logo-vijay.png'), photos: [OG('p1.jpg'), OG('p2.jpg'), OG('p3.jpg')], more: 4, note: 'Buys cotton poplin regularly. Their unit is 40 km from yours.' },
+  { id: 'cheapjack', name: 'Cheap Jack', loc: 'Hyderabad, India', exp: '9+ years', sector: 'Textile - Shirts', logoSrc: OG('logo-cheapjack.png'), photos: [OG('p4.jpg'), OG('p5.jpg'), OG('p6.jpg')], more: 4, note: 'Buys cotton poplin regularly. Their unit is 40 km from yours.' },
+];
 const RECORDS = [['bill-list', 'GST returns', 'Filed on time every month', true], ['buildings', 'Bank statements', 'Steady cash flow', true], ['document-text', 'Income tax returns', 'Filed on time', true], ['round-graph', 'Credit bureau report', 'You use 54% of your cash credit limit', false]];
 
 /* ---------------- State and routing ---------------- */
-const fresh = () => ({ route: 'home', sheet: null, tipsOpen: false, tip: 0, todo: 0, sent: new Set(), asked: new Set(), revealed: false, toast: null });
+const fresh = () => ({ route: 'home', sheet: null, tipsOpen: !DESK, tip: 0, todo: 0, sent: new Set(), asked: new Set(), revealed: false, toast: null });
 let S = fresh();
 let timers = [];
 const later = (fn, ms) => timers.push(setTimeout(fn, ms));
@@ -60,7 +67,7 @@ const PRESETS = {
   done: () => ({ sent: new Set(TODOS.map((t) => t.id)) }), // all sent to the CA: the caught-up state
 };
 if (DESK) PRESETS.tips = () => ({}); // desktop shows the tips open, in the hero
-const currentJump = () => (S.sheet === 'breakdown' ? 'breakdown' : S.sheet === 'todos' ? 'todos' : S.tipsOpen ? 'tips' : S.sent.size === TODOS.length ? 'done' : 'home');
+const currentJump = () => (S.sheet === 'breakdown' ? 'breakdown' : S.sheet === 'todos' ? 'todos' : S.sent.size === TODOS.length ? 'done' : 'home'); // the tips are open on arrival (the original's bubble), so they're part of home
 
 /* ---------------- Atoms (Finance Hub's shell) ---------------- */
 const status = () => '<div class="status" aria-hidden="true"><span>9:41</span><span class="status__icons"><i></i><i></i><i></i></span></div>';
@@ -85,7 +92,7 @@ const hero = () => `<section class="db-hero">
     ${tipsCard()}
     ${btn('Score breakdown', 'breakdown', { iconRight: 'alt-arrow-right', block: true, className: 'db-hero__cta' })}
   </section>`;
-const delta = ([dir, v]) => `<span class="db-delta db-delta--${dir}">${icon(dir === 'up' ? 'alt-arrow-up' : 'alt-arrow-down', 12)}${v}</span>`;
+const delta = ([dir, v]) => `<span class="db-delta db-delta--${dir}" aria-label="${dir} ${v}"><svg width="10" height="8" viewBox="0 0 10 8" aria-hidden="true"><path d="${dir === 'up' ? 'M5 0 10 8H0z' : 'M5 8 0 0h10z'}" fill="currentColor"/></svg>${v}</span>`;
 const glanceCard = (g, i) => `<article class="db-glance db-glance--${g.tone}" style="--i:${i}">
     <div class="db-glance__well">
       <img class="db-glance__art" src="${asset(`img/${g.art}`)}" alt="">
@@ -94,13 +101,13 @@ const glanceCard = (g, i) => `<article class="db-glance db-glance--${g.tone}" st
       ${g.sub ? `<span class="db-glance__sub">${g.sub}</span>` : ''}
     </div>
     <p class="db-glance__ins">${g.insight}</p>
-    ${btn(g.cta, 'glance', { variant: 'secondary', block: true, attrs: { 'data-id': g.tag } })}
+    ${btn(g.cta, 'glance', { variant: 'outline', block: true, attrs: { 'data-id': g.tag } })}
   </article>`;
 const open = () => TODOS.filter((t) => !S.sent.has(t.id));
 const todoCard = (t, pos) => `<div class="db-todo ${t.urgent ? 'is-urgent' : ''}" data-pos="${pos}" ${pos ? 'inert' : ''}>
     <span class="db-todo__due">${t.due}</span>
     <div class="db-todo__top"><span class="db-todo__date"><b>${t.day}</b><small>${t.mon}</small></span><span class="db-todo__t"><b>${t.title}</b><small>${t.sub}</small></span></div>
-    <div class="db-todo__acts">${btn('Send to CA', 'send-ca', { iconRight: 'alt-arrow-right', attrs: { 'data-id': t.id }, className: 'grow' })}${btn('Later', 'todo-later', { variant: 'secondary' })}</div>
+    <div class="db-todo__acts">${btn('Send to CA', 'send-ca', { iconRight: 'alt-arrow-right', attrs: { 'data-id': t.id }, className: 'grow' })}${btn('Later', 'todo-later', { variant: 'outline' })}</div>
   </div>`;
 const todos = () => {
   const list = open(); const r = list.length ? S.todo % list.length : 0; const deck = [...list.slice(r), ...list.slice(0, r)];
@@ -117,39 +124,39 @@ const money = () => `<section class="db-money">
     <h2 class="db-money__t">Money for your business</h2>
     <div class="db-rail">
       <article class="db-fin">
-        <span class="db-kind">${icon('hand-stars', 16)}Subsidies</span>
+        <span class="db-kind">${icon('wallet-2', 16)}Subsidies</span>
         <div class="db-fin__amt"><small>Get assistance</small><b>Up to ₹2 Crore</b></div>
-        ${logoStack([FH('sub/logo-gujarat.png'), FH('sub/logo-msme.png')], 7)}
+        ${logoStack([FH('sub/logo-msme.png'), asset('img/logo-gsem.png'), FH('sub/logo-msme.png'), asset('img/logo-gsem.png')], 12)}
         <p class="db-fin__proof">800+ businesses found subsidies through OPL</p>
         ${btn('See all subsidies', 'to-finance', { iconRight: 'alt-arrow-right', block: true, attrs: { 'data-id': 'subsidies' } })}
       </article>
       <article class="db-fin">
-        <span class="db-kind">${icon('banknote', 16)}Loans</span>
+        <span class="db-kind">${icon('wallet-2', 16)}Loans</span>
         <div class="db-fin__amt"><small>Borrow up to</small><b>Up to ₹50 Lakh</b></div>
-        ${logoStack([FH('sidbi.png'), FH('hdfc.svg'), FH('bob.png'), FH('sbi.png')], 1)}
+        ${logoStack([FH('citi.png'), FH('bob.png'), FH('citi.png'), FH('bob.png')], 6)}
         <p class="db-fin__proof">1,200+ businesses applied for loans through OPL</p>
         ${btn('See all offers', 'to-finance', { iconRight: 'alt-arrow-right', block: true, attrs: { 'data-id': 'offers' } })}
       </article>
     </div>
   </section>`;
 const netCard = (b) => `<article class="db-net" role="link" tabindex="0" data-act="open-biz" data-id="${b.id}" aria-label="${esc(b.name)}, ${esc(b.loc)}">
-    <div class="db-net__id"><img src="${DH(b.logo)}" alt=""><span><b>${esc(b.name)}</b><small>${esc(b.loc)}</small></span></div>
+    <div class="db-net__id"><img src="${b.logoSrc || DH(b.logo)}" alt=""><span><b>${esc(b.name)}</b><small>${esc(b.loc)}</small></span></div>
     <div class="db-net__figs"><span><small>Experience</small><b>${b.exp}</b></span><span><small>Industry</small><b>${b.sector}</b></span></div>
-    <div class="db-net__ph">${b.covers.map((c) => `<img src="${DH(c)}" alt="">`).join('')}<span>+${b.more}</span></div>
+    <div class="db-net__ph">${(b.photos || b.covers.map(DH)).map((c) => `<img src="${c}" alt="">`).join('')}<span>+${b.more}</span></div>
     <p class="db-net__note">${b.note}</p>
     <div class="db-net__acts">${S.asked.has(b.id) ? btn('Request sent', 'noop', { variant: 'secondary', iconLeft: 'check-circle', className: 'grow' }) : btn('Connect', 'connect', { iconLeft: 'user-plus', attrs: { 'data-id': b.id }, className: 'grow' })}<button type="button" class="db-net__msg" data-act="open-biz" data-id="${b.id}" aria-label="Message ${esc(b.name)}">${icon('chat-round-line', 18)}</button></div>
   </article>`;
 const network = () => `<section class="db-sec">
     <p class="db-kicker">Your network</p>
     <h2 class="db-lead">1,240 textile businesses in Gujarat are on OPL</h2>
-    <div class="db-peers"><span>${[17, 3, 21, 11].map((n) => `<img src="${DH(n)}" alt="">`).join('')}</span><p>14 could be buyers or suppliers for you</p></div>
+    <div class="db-peers"><span>${['logo-vijay.png', 'logo-cheapjack.png', 'logo-vijay.png', 'logo-cheapjack.png'].map((f) => `<img src="${OG(f)}" alt="">`).join('')}</span><p>14 could be buyers or suppliers for you</p></div>
   </section>
-  <div class="db-rail db-rail--net">${NET.map(netCard).join('')}</div>`;
+  <div class="db-rail db-rail--net">${NET_M.map(netCard).join('')}</div>`;
 
 const SCREENS = {
   home: () => `<section class="screen db-home ${S.entered ? '' : 'is-entering'}">
     ${sky()}${status()}
-    <header class="hdr on-sky"><div class="grow" style="min-width:0"><h1 class="hdr__title">Welcome!</h1></div>${hbtn('bell', 'Notifications')}${hbtn('headphones-round', 'Talk to an expert')}<button type="button" class="hdr__avatar" data-act="soon" aria-label="Your profile"><img src="${FH('home/avatar.jpg')}" alt=""></button></header>
+    <header class="hdr on-sky"><div class="grow" style="min-width:0"><h1 class="hdr__title">Welcome!</h1></div>${hbtn('bell', 'Notifications')}${hbtn('headphones-round', 'Talk to an expert')}<button type="button" class="hdr__avatar" data-act="soon" aria-label="Your profile"><img src="${OG('avatar.png')}" alt=""></button></header>
     <div class="body on-sky">
       ${hero()}
       <section class="db-sec"><h2 class="db-h">Business at a glance</h2></section>
