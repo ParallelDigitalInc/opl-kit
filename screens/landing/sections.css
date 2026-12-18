@@ -416,6 +416,32 @@
 .fr-row { opacity: 0; translate: 0 var(--spacing-s8); transition: opacity 350ms var(--lp-ease-out), translate 450ms var(--lp-ease-out); }
 .fr-row.is-in { opacity: 1; translate: none; }
 .fr__stage.is-on .fr-drop { animation: fr-pile-drop 420ms both; }
+/* Buyers and suppliers (18 Dec): the profile's Connect button swaps to "Request sent" in place; the hub's toasts arrive under
+   the card they belong to */
+.fr__mkt-pro > .fr-snip__part:nth-child(n + 2), .fr__mkt-enq > .fr-snip__part:nth-child(2) { padding: 0 var(--spacing-s16) var(--spacing-s16); }
+.fr__mkt-pro > .fr-snip__part:nth-child(3) { display: none; }
+.fr__mkt-pro > .fr-snip__part:nth-child(2).is-out { display: none; }
+.fr__mkt-pro > .fr-snip__part:nth-child(2).is-out + .fr-snip__part { display: block; animation: fr-in 300ms var(--lp-ease-out) both; }
+.fr__mkt-pro > .fr-snip__part:nth-child(4), .fr__mkt-enq > .fr-snip__part:nth-child(2) { opacity: 0; translate: 0 var(--spacing-s12); transition: opacity 300ms var(--lp-ease-out), translate 400ms var(--lp-ease-out); }
+.fr__mkt-pro > .fr-snip__part.is-in, .fr__mkt-enq > .fr-snip__part.is-in { opacity: 1; translate: none; }
+@keyframes fr-in { from { opacity: 0; transform: scale(.96); } to { opacity: 1; transform: none; } }
+/* the hub pins its toast to the screen; here it sits in the card's flow, under the card it belongs to */
+.fr__mkt-pro > .fr-snip__part:nth-child(4) > :not(style), .fr__mkt-enq > .fr-snip__part:nth-child(2) > :not(style) { position: relative !important; inset: auto !important; transform: none !important; width: auto !important; max-width: 100%; }
+.fr__mkt-pro > .fr-snip__part:nth-child(n + 2) { align-self: stretch; }
+.fr-nopseudo::before, .fr-nopseudo::after { display: none !important; }
+.fr__mkt-pro > .fr-snip__part:nth-child(n + 2) > :not(style) { width: 100% !important; }
+/* the profile's own sky band sat inset like a card in a card: the whole card carries the sky instead */
+.fr__mkt-pro > .fr-snip__part:first-child > :not(style), .fr__mkt-pro > .fr-snip__part:first-child > :not(style) > :first-child { background: none !important; border: 0 !important; box-shadow: none !important; }
+/* Dashboard (18 Dec): OPL's three lines as a plain list; the analytics records stacked, each its own card */
+.fr__list { display: grid; gap: var(--spacing-s8); margin: 0; padding: 0; list-style: none; font: var(--textTheme-bodyLarge); color: var(--colorScheme-onSurface); }
+.fr__list li { display: flex; gap: var(--spacing-s12); align-items: baseline; }
+.fr__list li::before { content: ""; flex: none; width: 6px; height: 6px; border-radius: var(--radius-full); background: var(--colorScheme-secondary); translate: 0 -2px; }
+.fr__live--stack { display: flex; flex-direction: column; gap: var(--spacing-s12); }
+.fr__live--stack > .fr-snip__part { box-shadow: var(--elevation-level2); }
+.fr__live--stack > .fr-snip__part { opacity: 0; translate: 0 var(--spacing-s16); transition: opacity 400ms var(--lp-ease-out), translate 500ms var(--lp-ease-out); }
+.fr__stage.is-on .fr__live--stack > .fr-snip__part { opacity: 1; translate: none; }
+.fr__stage.is-on .fr__live--stack > .fr-snip__part:nth-child(2) { transition-delay: 150ms; }
+.fr__stage.is-on .fr__live--stack > .fr-snip__part:nth-child(3) { transition-delay: 300ms; }
 /* lender logos a size up (Shreya, 18 Dec: "the SBI logo can be bigger") */
 .fr__live img[src*="/img/sbi"] { scale: 1.4; }
 .fr-press { scale: .95; transition: scale 160ms var(--lp-ease-out); }

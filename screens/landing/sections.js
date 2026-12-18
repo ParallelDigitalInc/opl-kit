@@ -231,13 +231,13 @@ let snipsP = null;
 const fitLive = (el) => { const box = el.closest('.fr__cards'); if (!box || !box.clientWidth) return; el.style.setProperty('--fz', '1');
   const k = Math.min(+(el.dataset.grow || 1), (box.clientWidth - 8) / el.scrollWidth, (box.clientHeight - 16) / el.scrollHeight); /* data-grow: a card set a size up where it fits */ el.style.setProperty('--fz', k.toFixed(3)); };
 const fillLive = (sec) => { if (sec.dataset.live) return; sec.dataset.live = '1';
-  (snipsP ||= import('./product-snips.js?v=11')).then(({ SNIPS }) => {
+  (snipsP ||= import('./product-snips.js?v=16')).then(({ SNIPS }) => {
     $$('[data-snip]', sec).forEach((el) => { el.innerHTML = SNIPS[el.dataset.snip] || ''; markUnits(el); });
     $$('.fr__cards', sec).forEach((box) => box.prepend(Object.assign(document.createElement('i'), { className: 'fr__shell' })));
     requestAnimationFrame(() => { $$('[data-snip]', sec).forEach(fitLive); shellSoon(sec); sec.dispatchEvent(new Event('fr:filled')); });
   }); };
 // the shell takes the size of the card on show, in each view's box
-const shellTo = (sec) => $$('.fr__cards', sec).forEach((box) => { const sh = $('.fr__shell', box); box.classList.toggle('is-deck', !!$('.fr__stage.is-on .fr__deck', box)); const on = $('.fr__stage.is-on .fr__live--col', box) || $('.fr__stage.is-on .fr-snip__part', box); if (!sh || !on) return;
+const shellTo = (sec) => $$('.fr__cards', sec).forEach((box) => { const sh = $('.fr__shell', box); box.classList.toggle('is-deck', !!$('.fr__stage.is-on :is(.fr__deck, .fr__live--stack)', box)); const on = $('.fr__stage.is-on .fr__live--col', box) || $('.fr__stage.is-on .fr-snip__part', box); if (!sh || !on) return;
   const r = on.getBoundingClientRect(); if (!r.width) return; sh.style.setProperty('--sw', `${r.width}px`); sh.style.setProperty('--sh', `${r.height}px`); });
 const shellSoon = (sec) => { shellTo(sec); setTimeout(() => shellTo(sec), 500); setTimeout(() => shellTo(sec), 1200); }; // again once photos and fonts settle
 addEventListener('resize', () => { $$('.fr--live [data-snip]').forEach(fitLive); $$('.fr--live').forEach(shellTo); });
@@ -263,6 +263,38 @@ function liveFlow(sec, stage, i, dur) {
   (flows.get(sec) || []).forEach(clearTimeout); const timers = []; flows.set(sec, timers);
   const root = $('.fr-snip__part > :not(style)', stage); if (!root || reduce) return;
   const n = $$('.fr-u', stage).length; const settle = 450 + n * 70;
+  if (sec.id === 'dashboard') { // the charts: figures count up, the lines draw in, the areas fill after them
+    countUp(stage);
+    $$('svg path, svg polyline', stage).forEach((p) => { const cs = getComputedStyle(p);
+      if (cs.stroke !== 'none' && (cs.fill === 'none' || cs.fill === 'rgba(0, 0, 0, 0)') && p.getTotalLength) { const L = p.getTotalLength();
+        p.style.strokeDasharray = `${L}`; p.style.strokeDashoffset = `${L}`; p.style.transition = 'none'; void p.getBoundingClientRect();
+        p.style.transition = 'stroke-dashoffset 1400ms cubic-bezier(.65, 0, .35, 1) 300ms'; p.style.strokeDashoffset = '0'; }
+      else { p.style.opacity = '0'; p.style.transition = 'none'; void p.getBoundingClientRect(); p.style.transition = 'opacity 700ms ease 1100ms'; p.style.opacity = ''; } });
+    return;
+  }
+  if (sec.id === 'market') { // the businesses suggested for you -> Sundar Textiles picked -> Connect -> an enquiry, sent
+    const parts = $$('.fr-snip__part', stage);
+    if (i === 0) {
+      const deck = stage.querySelector('.fr__deck'); deck.classList.remove('is-picked', 'is-fanned');
+      timers.push(setTimeout(() => deck.classList.add('is-fanned'), 480));
+      tap(leaf(root, /^Sundar Textiles/), dur - 1700, timers);
+      timers.push(setTimeout(() => deck.classList.add('is-picked'), dur - 1450));
+    } else if (i === 1) { // the profile; Connect is tapped, becomes "Request sent", and the hub's toast arrives
+      // the hub's cloud layer belongs to its screen-wide sky; inside this card it reads as a clipped box: the card's sky stays
+      $$('*', parts[0] || stage).forEach((el) => { if (/url\(/.test(getComputedStyle(el).backgroundImage)) el.style.backgroundImage = 'none';
+        ['::before', '::after'].forEach((pe) => { if (/url\(/.test(getComputedStyle(el, pe).backgroundImage)) el.classList.add('fr-nopseudo'); }); });
+      $$('img[src*="cloud"], img[src*="sky"]', parts[0] || stage).forEach((im) => { im.style.display = 'none'; });
+      const [, btn, sent, toast] = parts; [sent, toast].forEach((p) => p && p.classList.remove('is-in')); if (btn) btn.classList.remove('is-out');
+      tap(btn && btn.querySelector(':scope > :not(style)'), 1500, timers);
+      timers.push(setTimeout(() => { if (btn) btn.classList.add('is-out'); if (sent) sent.classList.add('is-in'); }, 1700));
+      timers.push(setTimeout(() => toast && toast.classList.add('is-in'), 2100));
+    } else { // the enquiry: Send enquiry is tapped and the hub's toast confirms it
+      const [sheet, toast] = parts; if (toast) toast.classList.remove('is-in');
+      tap(sheet && btnText(sheet, 'Send enquiry'), 1600, timers);
+      timers.push(setTimeout(() => toast && toast.classList.add('is-in'), 1900));
+    }
+    return;
+  }
   if (sec.id === 'schemes') { // Shreya, 18 Dec: a stack of schemes, one picked, its benefits, then the delight of the estimate
     if (i === 0) { // the deck deals in and fans; the top scheme is tapped, lifts, the others fall away
       const deck = stage.querySelector('.fr__deck'); deck.classList.remove('is-picked', 'is-fanned');
@@ -336,7 +368,7 @@ $$('[data-fr]').forEach((sec) => {
     $$('.fr__shot--2', sec).forEach((im) => { im.style.animation = 'none'; void im.offsetWidth; im.style.animation = ''; });
     if (snip && !reduce) { snip.classList.remove('is-shine'); void snip.offsetWidth; snip.classList.add('is-shine'); }
   };
-  const play = () => { clearInterval(timer); if (reduce || !visible) return; sec.classList.add('is-playing'); timer = setInterval(() => show((at + 1) % N), DUR); };
+  const play = () => { clearInterval(timer); if (reduce || !visible || N < 2) return; /* one card: nothing to cycle */ sec.classList.add('is-playing'); timer = setInterval(() => show((at + 1) % N), DUR); };
   steps.forEach((b, i) => b.addEventListener('click', () => { show(i); play(); }));
   sec.addEventListener('fr:filled', () => show(at)); // the cards arrived: run the step on show again with them
   show(0);

@@ -12,7 +12,9 @@ import { fileURLToPath } from 'node:url';
 const BASE = (process.argv[2] || 'http://localhost:4193').replace(/\/$/, '');
 const ROOT = join(dirname(fileURLToPath(import.meta.url)), '..');
 const D = { w: 1440, h: 900, dpr: 1 }; const M = { w: 390, h: 844, dpr: 1 };
-// key: [viewport, url, [selector, index] list]. Several pieces sit side by side in the order given.
+// key: [viewport, url, [selector, index, before?, wait?] list]. Several pieces sit side by side in the order given. A piece's
+// optional `before` is a script run in the hub first (awaited if it returns a promise; then `wait` ms, default 1200), so one
+// key can hold a card before and after a real tap.
 const JOBS = {
   // Loans (Shreya, 18 Dec): SBI's offer card -> tap Apply now -> the apply sheet the hub opens for SBI -> money on its way.
   // A 4th entry is a script run in the hub before the snapshot (a real tap, so the sheet is the product's own).
@@ -23,6 +25,16 @@ const JOBS = {
   'subs-1-m': [M, '/screens/loan-application/#subsidies', [['article.scard', 0], ['article.scard', 1], ['article.scard', 2]]],
   'subs-2-m': [M, '/screens/loan-application/#sub-detail', [['.sdet__hero', 0], ['.bgrid', 0]]],
   'subs-3-m': [M, '/screens/loan-application/#sub-estimate', [['.sdet__hero', 0], ['.ebrk', 0]]],
+  // Buyers and suppliers (Discovery Hub, 18 Dec): the businesses suggested for you (Sundar Textiles on top) -> Sundar's profile,
+  // Connect tapped, request sent -> Sundar accepts -> Ask for quote: the enquiry, sent. Every state is the hub's own, after real taps.
+  // Dashboard (18 Dec, Shreya: "use graphs and charts we have"): the Analytics charts, GST returns and bank statements
+  'dash-1-m': [M, '/screens/business/#analytics', [['article.ccard.biz-rec', 0]]],
+  'dash-2-m': [M, '/screens/business/#analytics', [['article.ccard.biz-rec', 1]]],
+  'mkt-1-m': [M, '/screens/discovery-hub/#home', [['.dh-rail .dh-card', 0], ['.dh-rail .dh-card', 2], ['.dh-rail .dh-card', 3]]],
+  'mkt-2-m': [M, '/screens/discovery-hub/#profile', [['section.dh-pv__id', 0], ['.dh-actionbar .btn', 0],
+    ['.dh-actionbar .btn', 0, `document.querySelector('.dh-actionbar [data-act="connect"]').click()`, 1500], ['.toast-app', 0, '', 0]]],
+  'mkt-3-m': [M, '/screens/discovery-hub/#enquiry-ready', [['.sheet', 0], ['.toast-app', 0, `document.querySelector('.sheet [data-act="enq-send"]').click();
+    new Promise((r) => { const t = setInterval(() => { if (document.querySelector('.toast-app')) { clearInterval(t); r(); } }, 100); })`, 700]]],
 };
 
 // runs in the hub page: returns the inlined HTML of one element
@@ -50,7 +62,7 @@ const SNAP = String(function snap(sel, idx, pre) {
     if (tag === 'img' && src.currentSrc) out.setAttribute('src', new URL(src.currentSrc, location.href).pathname);
     if (tag === 'img') out.removeAttribute('srcset');
     let st = decl(cs, def(tag, ns), pcs);
-    if (!pcs) st += `margin:0;width:${cs.width};height:auto;min-height:0;`; // the card hugs its content (no row-stretched height)
+    if (!pcs) st += `margin:0;width:${cs.width};height:${tag === 'button' ? cs.height : 'auto'};min-height:0;`; // the card hugs its content (no row-stretched height); a button keeps its own
     out.setAttribute('style', st);
     for (const pe of ['::before', '::after']) { const p = getComputedStyle(src, pe); const c = p.getPropertyValue('content');
       if (!c || c === 'none' || c === 'normal') continue; const k = `${pre}${n++}`; out.classList.add(k);
@@ -81,7 +93,8 @@ for (const [key, [vp, path, pieces, pre]] of Object.entries(JOBS)) {
   await send('Page.navigate', { url: BASE + path }); await sleep(4500);
   if (pre) { await send('Runtime.evaluate', { expression: pre }); await sleep(2500); }
   const parts = [];
-  for (const [sel, idx] of pieces) {
+  for (const [sel, idx, before, wait] of pieces) {
+    if (before) { await send('Runtime.evaluate', { expression: before, awaitPromise: true }); await sleep(wait ?? 1200); }
     const r = await send('Runtime.evaluate', { expression: `(${SNAP})(${JSON.stringify(sel)}, ${idx}, ${JSON.stringify(key.replace(/[^a-z0-9]/g, '') + parts.length + 'p')})`, returnByValue: true });
     const v = r.result.value; if (!v) { console.error('missing', key, sel); continue; } parts.push(v);
   }

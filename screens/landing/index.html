@@ -484,70 +484,47 @@
 </section>
 
 <!-- ============ 7 · Buyers and suppliers (OPL Section 7) as a feature panel: your profile, your matches, connect (snips from the Discovery Hub prototype). "Grow together" (OPL) closes the lead. ============ -->
-<section class="lp-sec fr fr--market" id="market" data-fr>
+<section class="lp-sec fr fr--market fr--live" id="market" data-fr>
   <div class="lp-wrap">
     <div class="fr__panel">
       <div class="fr__head">
-        <h2 class="lp-h2 fr__title">Get discovered by verified buyers and suppliers.</h2>
+        <h2 class="lp-h2 fr__title">Buyers &amp; Suppliers Matched</h2>
         <div class="fr__intro">
-          <p class="lp-lead fr__lead">Create your business profile and get discovered by verified buyers and suppliers looking for businesses like yours. Connect with other business owners and experts, learn from each other and do business together.</p>
-          <div class="lp-actions"><a class="btn btn--primary btn--lg lp-btn-xl" href="#start"><span>Create your profile</span><i data-icon="arrow-right" data-size="20"></i></a></div>
+          <p class="lp-lead fr__lead">Create your profile and get discovered by verified buyers and suppliers looking for business like yours.</p>
         </div>
       </div>
-      <ol class="fr__steps">
-          <li><button type="button" class="fr__step" data-fr-step="0"><span class="fr__n">1</span><span class="fr__st">Create your business profile</span><i class="fr__bar"></i></button></li>
-          <li><button type="button" class="fr__step" data-fr-step="1"><span class="fr__n">2</span><span class="fr__st">Get matched with verified buyers and suppliers</span><i class="fr__bar"></i></button></li>
-          <li><button type="button" class="fr__step" data-fr-step="2"><span class="fr__n">3</span><span class="fr__st">Connect and do business together</span><i class="fr__bar"></i></button></li>
-        </ol>
-      <!-- Real product screens (kit main, 18 Dec): desktop hub in a browser window on desktop, the app in a phone below 1080px -->
-      <div class="fr__snip" aria-hidden="true">
-        <div class="fr__win"><div class="bw__bar"><img src="img/hero2/win-dots.svg" width="35" height="8" alt=""></div>
-          <div class="fr__screen">
-              <div class="fr__stage" data-fr-stage="0"><img class="fr__shot" src="img/snips/dis-mybiz-d.webp" width="1800" height="1125" alt="" loading="lazy" decoding="async"></div>
-              <div class="fr__stage" data-fr-stage="1"><img class="fr__shot" src="img/snips/dis-repeat-d.webp" width="1800" height="1125" alt="" loading="lazy" decoding="async"></div>
-              <div class="fr__stage" data-fr-stage="2"><img class="fr__shot" src="img/snips/dis-bizSundar-d.webp" width="1800" height="1125" alt="" loading="lazy" decoding="async"><img class="fr__shot fr__shot--2" src="img/snips/dis-messages-d.webp" width="1800" height="1125" alt="" loading="lazy" decoding="async"></div>
-          </div>
+      <!-- The Discovery Hub's own cards (tools/snip-product.mjs, keys mkt-*; first found by a subagent, 18 Dec): the businesses
+           suggested for you as a stack, Sundar Textiles picked -> its profile, Connect tapped, request sent -> an enquiry, sent.
+           OPL gives no bullets here, so no steps: the cards play on their own. -->
+      <div class="fr__snip" aria-hidden="true" inert>
+        <div class="fr__cards fr__cards--m">
+          <div class="fr__stage" data-fr-stage="0"><div class="fr__live fr__deck" data-snip="mkt-1-m" data-grow="1.12"></div></div>
+          <div class="fr__stage" data-fr-stage="1"><div class="fr__live fr__live--col fr__sky fr__mkt-pro" data-snip="mkt-2-m"></div></div>
+          <div class="fr__stage" data-fr-stage="2"><div class="fr__live fr__live--col fr__mkt-enq" data-snip="mkt-3-m"></div></div>
         </div>
-        <div class="fr__phone"><div class="fr__screen">
-              <div class="fr__stage" data-fr-stage="0"><img class="fr__shot" src="img/snips/dis-mybiz-m.webp" width="660" height="1428" alt="" loading="lazy" decoding="async"></div>
-              <div class="fr__stage" data-fr-stage="1"><img class="fr__shot" src="img/snips/dis-home-m.webp" width="660" height="1428" alt="" loading="lazy" decoding="async"></div>
-              <div class="fr__stage" data-fr-stage="2"><img class="fr__shot" src="img/snips/dis-connected-m.webp" width="660" height="1428" alt="" loading="lazy" decoding="async"><img class="fr__shot fr__shot--2" src="img/snips/dis-quote-sent-m.webp" width="660" height="1428" alt="" loading="lazy" decoding="async"></div>
-        </div></div>
       </div>
     </div>
   </div>
 </section>
 
 <!-- ============ 8 · Dashboard (OPL Section 6) as a feature panel: finances in one place, strengths and risks, alerts before deadlines (snips from the BMR home prototype). The BMR state is gone: the BMR section above covers it. ============ -->
-<section class="lp-sec fr fr--dash" id="dashboard" data-fr>
+<section class="lp-sec fr fr--dash fr--live" id="dashboard" data-fr>
   <div class="lp-wrap">
     <div class="fr__panel">
       <div class="fr__head">
         <h2 class="lp-h2 fr__title">Act on what matters, before it becomes a problem.</h2>
         <div class="fr__intro">
-          <p class="lp-lead fr__lead">Your complete business dashboard. Monitor your finances, operations, and market position in one place, refreshed periodically as your GST, ITR, and other data are updated.</p>
+          <p class="lp-lead fr__lead">Track your finances, operations and market standing in one view – refreshed automatically as your GST and ITR filings update.</p>
+          <ul class="fr__list"><li>Instantly check your business health</li><li>Spot your strengths and risk areas early</li><li>Get alerts before compliance deadlines pass</li></ul>
           
         </div>
       </div>
-      <ol class="fr__steps">
-          <li><button type="button" class="fr__step" data-fr-step="0"><span class="fr__n">1</span><span class="fr__st">Monitor your finances in one place</span><i class="fr__bar"></i></button></li>
-          <li><button type="button" class="fr__step" data-fr-step="1"><span class="fr__n">2</span><span class="fr__st">Spot your strengths and risk areas early</span><i class="fr__bar"></i></button></li>
-          <li><button type="button" class="fr__step" data-fr-step="2"><span class="fr__n">3</span><span class="fr__st">Get alerts before compliance deadlines pass</span><i class="fr__bar"></i></button></li>
-        </ol>
-      <!-- Real product screens (kit main, 18 Dec): desktop hub in a browser window on desktop, the app in a phone below 1080px -->
-      <div class="fr__snip" aria-hidden="true">
-        <div class="fr__win"><div class="bw__bar"><img src="img/hero2/win-dots.svg" width="35" height="8" alt=""></div>
-          <div class="fr__screen">
-              <div class="fr__stage" data-fr-stage="0"><img class="fr__shot" src="img/snips/dash-home-d.webp" width="1800" height="1125" alt="" loading="lazy" decoding="async"></div>
-              <div class="fr__stage" data-fr-stage="1"><img class="fr__shot" src="img/snips/dash-breakdown-d.webp" width="1800" height="1125" alt="" loading="lazy" decoding="async"></div>
-              <div class="fr__stage" data-fr-stage="2"><img class="fr__shot fr__shot--todos" src="img/snips/dash-home-d.webp" width="1800" height="1125" alt="" loading="lazy" decoding="async"></div>
-          </div>
+      <!-- The Business analytics hub's own charts (tools/snip-product.mjs, dash-*): GST returns, then bank statements; lines draw in -->
+      <div class="fr__snip" aria-hidden="true" inert>
+        <div class="fr__cards fr__cards--m">
+          <div class="fr__stage" data-fr-stage="0"><div class="fr__live" data-snip="dash-1-m"></div></div>
+          <div class="fr__stage" data-fr-stage="1"><div class="fr__live" data-snip="dash-2-m"></div></div>
         </div>
-        <div class="fr__phone"><div class="fr__screen">
-              <div class="fr__stage" data-fr-stage="0"><img class="fr__shot" src="img/snips/dash-glance-m.webp" width="660" height="1428" alt="" loading="lazy" decoding="async"></div>
-              <div class="fr__stage" data-fr-stage="1"><img class="fr__shot" src="img/snips/dash-breakdown-m.webp" width="660" height="1428" alt="" loading="lazy" decoding="async"></div>
-              <div class="fr__stage" data-fr-stage="2"><img class="fr__shot" src="img/snips/dash-todos-m.webp" width="660" height="1428" alt="" loading="lazy" decoding="async"></div>
-        </div></div>
       </div>
     </div>
   </div>
