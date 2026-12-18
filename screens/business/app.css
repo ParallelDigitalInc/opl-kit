@@ -67,7 +67,8 @@
 .biz-dot--a { background: var(--colorScheme-primary); }
 .biz-dot--b { background: var(--colorScheme-secondary); }
 .biz-say { font: var(--textTheme-bodyMedium); font-weight: 400; color: var(--colorScheme-onPrimaryContainer); }
-.biz-look { display: flex; align-items: center; gap: var(--spacing-s8); padding: var(--spacing-s10) var(--spacing-s8) var(--spacing-s10) var(--spacing-s12); border-radius: var(--radius-md); background: var(--appColors-warningContainer); color: var(--colorScheme-onSurface); font: var(--textTheme-bodySmall); font-weight: 500; }
+/* The warning and its action read at one size (Shreya, 18 Dec: the CTA was bigger than the warning); weight tells them apart */
+.biz-look { display: flex; align-items: center; gap: var(--spacing-s8); padding: var(--spacing-s6) var(--spacing-s4) var(--spacing-s6) var(--spacing-s12); border-radius: var(--radius-md); background: var(--appColors-warningContainer); color: var(--colorScheme-onSurface); font: var(--textTheme-bodyMedium); font-weight: 400; }
 .biz-look > .icon { flex: none; }
 .biz-look__btn { position: relative; flex: none; height: 36px; padding: 0 var(--spacing-s8); border-radius: var(--radius-full); font: var(--textTheme-bodyMedium); font-weight: 500; color: var(--colorScheme-onSurface); }
 .biz-look__btn::after { content: ''; position: absolute; inset: calc(var(--spacing-s4) * -1) 0; }
@@ -482,3 +483,4 @@
 
 .biz-rows b.is-watch, .biz-rows--gstin > li > b.is-watch { color: var(--appColors-onWarningContainer); }
 .biz-rows b.is-ok { color: var(--appColors-onSuccessContainer); }
+.biz-rows li.is-dim { opacity: .45; }
