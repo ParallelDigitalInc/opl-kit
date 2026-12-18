@@ -389,58 +389,70 @@ const lag = (el) => Number(el.style.getPropertyValue('--lag') || 0) * 1300;
   }
 }
 
-// ---------- Hero (18 Dec): the pill cycles OPL's four promises once, the matching card comes out beside the screen ----------
-// Ref: Notion's word pill (2.5s hold, label width morphs over 300ms on cubic-bezier(.86,0,.07,1)). One pass, resting on
-// business health; it runs again when the hero comes back into view. Reduced motion: the first promise, still.
+// ---------- Hero (18 Dec, Shreya's frame 1548:46579): one white pill keeps switching between three promises ----------
+// Ref: Notion's word pill (2.5 s a line; the label's width morphs over 300ms on cubic-bezier(.86,0,.07,1)). Lines and icons
+// are hers (the pill plus the two she set beside the frame); each links to its section. Reduced motion: loans, still.
 {
   const pill = $('[data-pill]');
   const w = $('[data-pill-w]');
   const m = $('[data-pill-m]');
-  const stage = $('.hx-stage');
-  if (pill && w && m && stage) {
+  const ic = $('[data-pill-ic]');
+  if (pill && w && m && ic) {
     const STEPS = [
-      ['health', 'Assess your business health', 'var(--colorScheme-tertiary)'],
-      ['loans', 'Explore loan options', 'var(--colorScheme-primary)'],
-      ['subsidies', 'Discover government subsidies', 'var(--appColors-warning)'],
-      ['capital', 'Access capital and trusted networks', 'var(--appColors-success)'],
+      ['Explore Loans from Public & Private Banks', 'banknote', '#loans'],
+      ['Discover Government Subsidies', 'hand-stars', '#schemes'],
+      ['Connect with Buyers & Suppliers', 'global', '#market'],
     ];
-    const words = (t, cls = '') => t.split(' ').map((x, i, a) => `<span class="${cls}" style="--i:${i}">${x}${i < a.length - 1 ? ' ' : ''}</span>`).join('');
-    const fit = (t) => { m.textContent = t; w.style.width = `${m.offsetWidth}px`; };
-    const focus = (k) => $$('.hx-card', stage).forEach((el) => el.classList.toggle('is-focus', el.dataset.focus === k));
+    const esc = (t) => t.replace(/&/g, '&amp;');
+    const words = (t, cls = '') => t.split(' ').map((x, i, a) => `<span class="${cls}" style="--i:${i}">${esc(x)}${i < a.length - 1 ? ' ' : ''}</span>`).join('');
+    // phones: the longest line needs two lines, so the pill wraps and the width morph is off
+    const narrow = matchMedia('(max-width: 720px)');
+    const fit = (t) => { if (narrow.matches) { w.style.width = ''; return; } m.textContent = t; w.style.width = `${m.offsetWidth}px`; };
     let cur = 0;
     const show = (i) => {
       if (i === cur) return;
       cur = i;
-      const [k, label, c] = STEPS[i];
+      const [label, name, href] = STEPS[i];
       const old = $$('span', w);
-      old.forEach((s) => s.classList.add('is-out'));
-      pill.style.setProperty('--c', c);
-      focus(k);
+      old.forEach((x) => x.classList.add('is-out'));
+      ic.classList.add('is-out');
+      pill.href = href;
       fit(label);
       setTimeout(() => {
         w.innerHTML = words(label, 'is-pre');
+        ic.innerHTML = icon(name, 24);
         void w.offsetWidth;
-        $$('span', w).forEach((s) => s.classList.remove('is-pre'));
+        $$('span', w).forEach((x) => x.classList.remove('is-pre'));
+        ic.classList.remove('is-out');
       }, 200 + old.length * 12);
     };
-    w.innerHTML = words(STEPS[0][1]);
-    const settle = () => fit(STEPS[cur][1]);
+    w.innerHTML = words(STEPS[0][0]);
+    const settle = () => fit(STEPS[cur][0]);
     if (document.fonts) document.fonts.ready.then(settle); else settle();
     addEventListener('resize', settle);
     if (!reduce) {
-      const HOLD = 2600;
-      let timers = [];
-      const run = (delay) => {
-        timers.forEach(clearTimeout);
-        timers = [1, 2, 3, 0].map((i, j) => setTimeout(() => show(i), delay + HOLD * j));
-      };
-      run(2600);
-      let away = false;
-      new IntersectionObserver(([e]) => {
-        if (!e.isIntersecting) { away = true; timers.forEach(clearTimeout); show(0); }
-        else if (away) { away = false; run(900); }
-      }, { threshold: 0.35 }).observe($('.lp-hero'));
+      // keeps switching, as in Notion (2.5 s a line), but only while the hero is on screen
+      const HOLD = 2500;
+      let timer = 0;
+      const start = () => { clearInterval(timer); timer = setInterval(() => show((cur + 1) % STEPS.length), HOLD); };
+      new IntersectionObserver(([e]) => { if (e.isIntersecting) start(); else clearInterval(timer); }, { threshold: 0.2 }).observe($('.lp-hero'));
+      document.addEventListener('visibilitychange', () => { if (document.hidden) clearInterval(timer); else start(); });
     }
+  }
+}
+
+// ---------- Hero stage: her frame's 1440 design space, zoomed to the viewport (window and cards keep their places) ----------
+{
+  const stage = $('[data-stage]');
+  if (stage) {
+    const fitStage = () => {
+      const vw = document.documentElement.clientWidth;
+      const full = vw > 1080; // tablets show the window alone
+      const z = full ? Math.min(1, vw / 1440) : Math.min(1, (vw - 48) / 980);
+      stage.style.setProperty('--hz', z.toFixed(4));
+    };
+    fitStage();
+    addEventListener('resize', fitStage);
   }
 }
 

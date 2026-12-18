@@ -60,29 +60,164 @@
     <img class="hs-cloud hs-cloud--3" data-depth="0.1" data-cloud="puff" data-seed="8" src="data:image/gif;base64,R0lGODlhAQABAAAAACH5BAEKAAEALAAAAAABAAEAAAICTAEAOw==" alt="">
   </div>
 
+  <!-- 18 Dec (later): Shreya's hero, Figma playground 7, 1548:46579 (top). Sky-blue hero, the desktop dashboard in a browser
+       window with four cards around it, one white pill that cycles OPL's four promises and links to each section.
+       Lender: Bank of Baroda on the loan card, on her call (18 Dec). Copy is her frame's. Screen readers get OPL's full sentence. -->
   <div class="lp-wrap lp-hero__center">
-    <h1 class="lp-h1 hx-h1" data-words><span class="l">Grow your business.</span> <span class="l">Be part of India’s growth story.</span></h1>
-    <!-- 18 Dec, centred hero (refs: Notion word pill, Aside sky panel, Fora product in a landscape). OPL's hero sentence is
-         split: its list of four becomes the pill, which cycles once and rests on business health while the matching card
-         comes out beside the screen; the rest of the sentence stays as the lead. Screen readers get the whole sentence. -->
+    <h1 class="lp-h1 hx-h1" data-words><span class="l">Grow your business.</span> <span class="l">Be a part of India’s Growth Story</span></h1>
     <p class="sr-only">MSME47 is India’s first Business Health Infrastructure, helping MSMEs assess their business health through Bharat MSME Rank (BMR), explore loan options from top banks of India, discover government subsidies, and access capital as well as trusted networks to start, grow, and scale with confidence.</p>
-    <p class="hx-pill" data-pill aria-hidden="true"><i class="hx-pill__dot"></i><span class="hx-pill__w" data-pill-w>Assess your business health</span><span class="hx-pill__m" data-pill-m></span></p>
-    <p class="hx-lead" aria-hidden="true">MSME47 is India’s first Business Health Infrastructure, helping MSMEs start, grow, and scale with confidence.</p>
-    <div class="lp-actions hx-actions">
-      <a class="btn btn--primary btn--lg lp-btn-xl" href="#start"><span>Get early access</span><i data-icon="arrow-right" data-size="20"></i></a>
-      <button type="button" class="lp-mitra-btn"><span class="ai-mitra" aria-hidden="true"><img class="ai-mitra__mark" src="../../assets/img/ai-mitra.svg" width="24" height="24" alt=""></span>Ask AI Mitra</button>
-    </div>
+    <p class="hx-lead" aria-hidden="true">MSME47 is India’s first <b>Business Health Infrastructure,</b> <span class="nb">helping MSMEs start, grow, and scale with confidence.</span></p>
+    <a class="hx-pill" href="#loans" data-pill><span class="hx-pill__ic" data-pill-ic><i data-icon="banknote" data-size="24"></i></span><span class="hx-pill__w" data-pill-w>Explore Loans from Public &amp; Private Banks</span><span class="hx-pill__m" data-pill-m aria-hidden="true"></span><i class="hx-pill__go" data-icon="alt-arrow-right" data-size="24"></i></a>
   </div>
 
-  <!-- The screen starts sunk in the landscape, tilted back; scrolling lifts it to face front (Shreya, 18 Dec). One card at a
-       time comes out from the screen's edge, matching the pill; the cards ride the screen's tilt. Removed 18 Dec: the Average Balance and "File GSTR-1" to-do cards. -->
+  <!-- The window starts tilted back and lifts to face front as you scroll (Shreya, 18 Dec). Display mocks: aria-hidden, inert.
+       Desktop and tablet: the browser window (tablet drops the cards). Phones: the app's own home screen. -->
   <div class="hx" aria-hidden="true" inert>
-    <!-- 18 Dec: the landscape is off for now (Shreya); the video comes back later. A white veil stands in for the ground:
-         it hides the screen below the rank line at first and falls away as you scroll. -->
-    <div class="hx-veil" aria-hidden="true"></div>
-    <div class="hx-stage">
+    <div class="hx-stage" data-stage>
       <div class="hx-lift" data-lift>
-      <div class="hx-dash" data-focus="health">
+        <div class="bw">
+          <div class="bw__bar"><img src="img/hero2/win-dots.svg" width="35" height="8" alt=""></div>
+          <div class="bw__screen">
+            <div class="dk">
+              <aside class="dk-side">
+                <div class="dk-biz"><span class="dk-biz__av">RF</span><span class="dk-biz__n">Ratan Fabrics</span><i data-icon="alt-arrow-down" data-size="16"></i><span class="dk-biz__hide"><i data-icon="sidebar-minimalistic" data-size="16"></i></span></div>
+                <div class="dk-grp"><p>Know your business</p>
+                  <span class="dk-it is-on"><i data-icon="home-angle" data-size="18"></i>Dashboard</span>
+                  <span class="dk-it"><i data-icon="round-graph" data-size="18"></i>BMR insights</span>
+                  <span class="dk-it"><i data-icon="money-bag" data-size="18"></i>GST</span>
+                  <span class="dk-it"><i data-icon="bill" data-size="18"></i>Taxes</span>
+                  <span class="dk-it"><i data-icon="buildings" data-size="18"></i>Bank</span></div>
+                <div class="dk-grp"><p>Get financing</p>
+                  <span class="dk-it"><i data-icon="banknote-2" data-size="18"></i>Loans</span>
+                  <span class="dk-it"><i data-icon="hand-stars" data-size="18"></i>Subsidies</span>
+                  <span class="dk-it"><i data-icon="pie-chart" data-size="18"></i>Equity</span>
+                  <span class="dk-it"><i data-icon="shield-star" data-size="18"></i>Insurance</span></div>
+                <div class="dk-grp"><p>Grow business</p>
+                  <span class="dk-it"><i data-icon="shop-2" data-size="18"></i>Discovery Hub</span>
+                  <span class="dk-it"><i data-icon="feed" data-size="18"></i>News</span></div>
+                <div class="dk-grp dk-grp--foot">
+                  <span class="dk-it"><i data-icon="headphones-round" data-size="18"></i>Help &amp; Support</span>
+                  <span class="dk-it"><i data-icon="settings" data-size="18"></i>Settings</span></div>
+              </aside>
+              <div class="dk-main">
+                <header class="dk-top">
+                  <span class="dk-search"><i data-icon="magnifer" data-size="16"></i><span>Search</span><kbd>⌘K</kbd></span>
+                  <span class="dk-acts"><span class="dk-ib"><i data-icon="headphones-round" data-size="20"></i></span><span class="dk-ib is-dot"><i data-icon="bell" data-size="20"></i></span><span class="dk-ib is-dot"><i data-icon="chat-round-dots" data-size="20"></i></span><span class="dk-lang"><b>EN</b><span>हिं</span></span></span>
+                </header>
+                <div class="dk-body">
+                  <div class="dk-row dk-row--1">
+                    <section class="dk-rev">
+                      <div class="dk-rev__head"><p>Total Revenue</p><p class="dk-rev__fig">₹4.2 Crore <span class="dk-chip dk-chip--up"><img src="img/hero2/delta-up.svg" width="14" height="14" alt="">12%</span></p></div>
+                      <div class="dk-rev__card">
+                        <div class="dk-rev__cols">
+                          <div class="dk-stat"><span class="dk-stat__ic"><i data-icon="hand-money" data-size="24"></i></span><div><p>Money received</p><b>₹42 Lakh</b></div></div>
+                          <div class="dk-stat"><span class="dk-stat__ic"><i data-icon="card" data-size="24"></i></span><div><p>Money paid</p><b>₹39 Lakh</b></div></div>
+                          <div class="dk-stat"><span class="dk-stat__ic"><i data-icon="wallet-money" data-size="24"></i></span><div><p>Average balance</p><b>₹6.1 Lakh <span class="dk-dn"><img src="img/hero2/delta-down.svg" width="14" height="14" alt="">8%</span></b></div></div>
+                        </div>
+                        <p class="dk-ask"><img src="../../assets/img/ai-mitra.svg" width="16" height="16" alt="">Why is my cash down when sales are up?<i data-icon="alt-arrow-right" data-size="16"></i></p>
+                      </div>
+                    </section>
+                    <section class="dk-bmr">
+                      <div class="dk-bmr__head"><p>Your BMR <i data-icon="info-circle" data-size="16"></i></p><span>Updated every month</span></div>
+                      <div class="dk-bmr__mid"><span class="dk-badge"><img class="dk-badge__art" src="img/hero2/bmr-badge.png" alt=""><img class="dk-badge__n" src="img/hero2/bmr-2.svg" alt=""><span class="dk-badge__t">BMR</span></span><span class="dk-bmr__pill">Excellent</span></div>
+                      <p class="dk-ask"><img src="../../assets/img/ai-mitra.svg" width="16" height="16" alt="">How can I improve my BMR?<i data-icon="alt-arrow-right" data-size="16"></i></p>
+                    </section>
+                  </div>
+                  <div class="dk-row dk-row--2">
+                    <section class="dk-fin">
+                      <p class="dk-h">Finance your business</p>
+                      <div class="dk-fin__grid">
+                        <article class="dk-card">
+                          <img class="dk-card__art" src="img/hero2/fin-subsidies.png" width="50" height="40" alt="">
+                          <p class="dk-card__t">Subsidies</p>
+                          <p class="dk-card__k">Get assistance up to</p><p class="dk-card__v">₹2 Crore</p>
+                          <p class="dk-logos"><span class="dk-st"><span><img src="img/hero2/gov-1.png" alt=""></span><span><img src="img/hero2/gov-2.png" alt=""></span><span><img src="img/hero2/gov-3.png" alt=""></span></span>10 official government schemes</p>
+                          <span class="dk-btn">See all subsidies<i data-icon="alt-arrow-right" data-size="16"></i></span>
+                        </article>
+                        <article class="dk-card">
+                          <img class="dk-card__art" src="img/hero2/fin-loans.png" width="48" height="40" alt="">
+                          <p class="dk-card__t">Loans</p>
+                          <p class="dk-card__k">Borrow up to</p><p class="dk-card__v">₹50 Lakh</p>
+                          <p class="dk-logos"><span class="dk-st"><span><img src="img/hero2/lender-1.png" alt=""></span><span class="dk-st__svg"><img src="img/hero2/lender-2-bg.svg" alt=""><img class="m" src="img/hero2/lender-2-mark.svg" alt=""></span><span><img src="img/hero2/lender-3.png" alt=""></span><span><img src="img/hero2/lender-4.png" alt=""></span></span>5 RBI-regulated lenders</p>
+                          <span class="dk-btn">See all offers<i data-icon="alt-arrow-right" data-size="16"></i></span>
+                        </article>
+                      </div>
+                    </section>
+                    <section class="dk-todo">
+                      <p class="dk-h">To-dos <span class="dk-count">2</span></p>
+                      <div class="dk-todo__card">
+                        <div class="dk-todo__it"><span class="dk-date dk-date--due"><b>15</b>Dec</span><div><p>Pay advance tax</p><span class="dk-due">Due in 3 days</span></div></div>
+                        <div class="dk-todo__it"><span class="dk-date"><b>31</b>Dec</span><div><p>Renew trade licence</p><span>In 19 days</span></div></div>
+                        <span class="dk-btn dk-btn--wide">View All (3)<i data-icon="alt-arrow-right" data-size="16"></i></span>
+                      </div>
+                    </section>
+                  </div>
+                  <section class="dk-net">
+                    <div class="dk-net__head"><p class="dk-h">Your network</p><span>View all<i data-icon="alt-arrow-right" data-size="16"></i></span></div>
+                    <p class="dk-net__sub">1,240 textile businesses in Gujarat are on OPL. 14 could be buyers or suppliers for you.</p>
+                    <div class="dk-net__row"><span></span><span></span><span></span></div>
+                  </section>
+                </div>
+              </div>
+            </div>
+          </div>
+        </div>
+
+        <!-- the four cards, placed as in her frame (1440 design space); drawn at their own size and zoomed to hers -->
+        <article class="hx-loan hb hb--loan">
+          <div class="hx-loan__top">
+            <div class="hx-loan__row"><span class="hx-logo"><img src="img/hero2/logo-bob.png" alt=""></span><span class="hx-tag">Collateral Free</span></div>
+            <div class="hx-loan__name"><p>Bank of Baroda</p><p>Term loan</p></div>
+          </div>
+          <div class="hx-loan__figs">
+            <div><p class="hx-k">Loan up to</p><p class="hx-v">₹50 Lakh</p></div>
+            <div><p class="hx-k">Interest</p><p class="hx-v">9.80%<small>p.a.</small></p></div>
+          </div>
+        </article>
+
+        <article class="hb hb--biz">
+          <div class="hb-biz__cover"><img src="img/hero2/biz-1.jpg" alt=""><img src="img/hero2/biz-2.jpg" alt=""><img src="img/hero2/biz-3.jpg" alt=""><span class="hb-biz__more">+12</span><span class="hb-biz__save"><i data-icon="bookmark" data-size="16"></i></span></div>
+          <span class="hb-biz__av"><img src="img/hero2/biz-logo.png" alt=""><span class="hb-biz__rank"><img src="img/hero2/rank-hex.svg" alt=""></span></span>
+          <div class="hb-biz__body">
+            <div class="hb-biz__id"><div><b>Sundar Textiles Co.</b><span>Mumbai, Maharashtra</span></div><span class="hb-biz__bmr"><span class="hb-biz__hex"><img src="img/hero2/bmr-badge.png" alt=""><img class="n" src="img/hero2/bmr-chip-2.svg" alt=""></span>Excellent</span></div>
+            <i class="hb-biz__hr"></i>
+            <div class="hb-biz__facts"><div><span>Enterprise type</span><b>Micro</b></div><div><span>Sector</span><b>Silk weaving</b></div></div>
+            <span class="hb-biz__btn"><i data-icon="user-plus" data-size="16"></i>Connect</span>
+          </div>
+        </article>
+
+        <article class="hx-sub hb hb--sub">
+          <div class="hx-sub__photo"><img src="img/hero2/sub-photo.jpg" alt=""></div>
+          <div class="hx-sub__body">
+            <span class="hx-sub__logo"><img class="hx-sub__logo-bg" src="img/hero2/sub-logo-bg.png" alt=""><img class="hx-sub__logo-m" src="img/hero2/sub-logo.png" alt=""></span>
+            <p class="hx-sub__name">MSME Competitive Lean Scheme</p>
+          </div>
+          <div class="hx-sub__foot">
+            <div><p class="hx-sub__k">Estimated assistance</p><p class="hx-sub__v">Up to ₹2.4 Lakhs</p></div>
+            <span class="hx-sub__go"><i data-icon="alt-arrow-right" data-size="18"></i></span>
+          </div>
+        </article>
+
+        <article class="hb hb--gst">
+          <div class="hb-gst__head"><div><b>GST returns</b><span>FY 2025–26</span></div><span class="hb-gst__go"><i data-icon="alt-arrow-right" data-size="16"></i></span></div>
+          <i class="hb-gst__hr"></i>
+          <div class="hb-gst__figs"><div><span><i class="dot dot--s"></i>Sales this year</span><b>₹1.00 Crore</b></div><div><span><i class="dot dot--p"></i>Purchases</span><b>₹70.66 Lakhs</b></div></div>
+          <div class="hb-gst__chart">
+            <img class="w ws" src="img/hero2/gst-sales-wash.svg" alt=""><img class="w wp" src="img/hero2/gst-purchases-wash.svg" alt="">
+            <img class="l ls" src="img/hero2/gst-sales.svg" alt=""><img class="l lp" src="img/hero2/gst-purchases.svg" alt="">
+            <i class="hb-gst__rule"></i><i class="hb-gst__pt"></i>
+            <span class="hb-gst__tip"><b>₹14,00,000</b><span>Jan ’26 · Sales</span></span>
+            <span class="hb-gst__axis"><span>Aug ’25</span><span>Oct ’25</span><span>Dec ’25</span><span>Feb ’26</span></span>
+          </div>
+          <p class="hb-gst__ins">Your top 5 customers bring in 54% of sales. You buy from many suppliers.</p>
+        </article>
+      </div>
+    </div>
+
+    <!-- phones: the app home screen (Shreya's 16 Dec design), not the desktop window -->
+    <div class="hx-phone">
+      <div class="hx-lift">
+      <div class="hx-dash">
         <div class="hx-dash__in">
           <div class="hx-head">
             <p class="hx-head__t">Welcome!</p>
@@ -99,7 +234,7 @@
                 <img class="hx-badge__n" src="img/hero/badge-2.svg" alt="">
                 <span class="hx-badge__t">BMR</span>
               </div>
-              <span class="hx-pill hx-pill--rank">Excellent</span>
+              <span class="hx-rankpill">Excellent</span>
               <p class="hx-rank__t">You have a great rank!</p>
             </div>
             <div class="hx-cta"><span class="hx-btn">See Rank Breakdown<img src="img/hero/chevron-white.svg" width="16" height="16" alt=""></span></div>
@@ -127,40 +262,11 @@
           </div>
         </div>
       </div>
-
-      <!-- No lender named outside the shareholders row (16 Dec): the card reads as a loan type, with a neutral mark -->
-        <article class="hx-loan hx-card" data-focus="loans">
-          <div class="hx-loan__top">
-            <div class="hx-loan__row"><span class="hx-logo hx-logo--mark"><i data-icon="buildings" data-size="24"></i></span><span class="hx-tag">Collateral Free</span></div>
-            <div class="hx-loan__name"><p>Term loan</p><p>From public &amp; private lenders</p></div>
-          </div>
-          <div class="hx-loan__figs">
-            <div><p class="hx-k">Loan up to</p><p class="hx-v">₹50 Lakh</p></div>
-            <div><p class="hx-k">Interest</p><p class="hx-v">9.80%<small>p.a.</small></p></div>
-          </div>
-        </article>
-
-        <article class="hx-sub hx-card" data-focus="subsidies">
-          <div class="hx-sub__photo"><img src="img/hero/scheme-photo.jpg" alt=""><span class="hx-sub__tag">Central Government</span></div>
-          <div class="hx-sub__body">
-            <span class="hx-sub__logo"><img class="hx-sub__logo-bg" src="img/hero/logo-msme-bg.png" alt=""><img class="hx-sub__logo-m" src="img/hero/logo-msme.png" alt=""></span>
-            <p class="hx-sub__name">MSME Competitive Lean Scheme</p>
-          </div>
-          <div class="hx-sub__foot">
-            <div><p class="hx-sub__k">Estimated assistance</p><p class="hx-sub__v">Up to ₹2.4 Lakhs</p></div>
-            <span class="hx-sub__go"><img src="img/hero/chevron-dark.svg" width="16" height="16" alt=""></span>
-          </div>
-        </article>
-
-        <div class="hx-net hx-card pc" data-card="network" data-focus="capital"></div>
       </div>
-
     </div>
   </div>
 
   <div class="hx-fade" aria-hidden="true"></div>
-
-  <div class="hs-bank" aria-hidden="true"><img data-cloud="bank" data-seed="3" src="data:image/gif;base64,R0lGODlhAQABAAAAACH5BAEKAAEALAAAAAABAAEAAAICTAEAOw==" alt=""></div>
 </section>
 
 <!-- ============ 1b · Who it's for (the hero's trust strip) ============

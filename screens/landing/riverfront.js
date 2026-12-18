@@ -30,7 +30,7 @@ export function mountRiverfront(root) {
   const base = new URL('img/riverfront/', import.meta.url);
   const reduce = matchMedia('(prefers-reduced-motion: reduce)');
   const assets = {};
-  let loaded = null, visible = false, paused = reduce.matches, ticking = false;
+  let loaded = null, ready = false, visible = false, paused = reduce.matches, ticking = false;
   let elapsed = 0, last = 0, scroll = 0, scrollGoal = 0;
   const focusX = () => (innerWidth < 760 ? 0.42 : 0.5); // phones: keep the turbines and the bridge in the crop
 
@@ -39,7 +39,7 @@ export function mountRiverfront(root) {
       const im = new Image();
       im.src = new URL(n + (n === 'masts' || n === 'rotor' ? '.svg' : '.webp'), base).href;
       await im.decode(); assets[n] = im;
-    }));
+    })).then(() => { ready = true; });
     return loaded;
   }
 
@@ -126,7 +126,7 @@ export function mountRiverfront(root) {
     if (paused && settled) { ticking = false; return; } // nothing moving: stop drawing until the next scroll or play
     requestAnimationFrame(frame);
   }
-  function kick() { if (ticking || !loaded || !visible) return; ticking = true; last = 0; requestAnimationFrame(frame); }
+  function kick() { if (ticking || !ready || !visible) return; ticking = true; last = 0; requestAnimationFrame(frame); }
 
   function setPaused(v) {
     paused = v;
@@ -145,7 +145,7 @@ export function mountRiverfront(root) {
   io.observe(root);
 
   addEventListener('scroll', () => { if (reduce.matches) return; readScroll(); kick(); }, { passive: true });
-  new ResizeObserver(() => { if (!loaded) return; resize(); readScroll(); if (!ticking) paint(elapsed / CONFIG.duration, reduce.matches ? 0 : scroll); }).observe(canvas);
+  new ResizeObserver(() => { if (!ready) return; resize(); readScroll(); if (!ticking) paint(elapsed / CONFIG.duration, reduce.matches ? 0 : scroll); }).observe(canvas);
   toggle?.addEventListener('click', () => setPaused(!paused));
   reduce.addEventListener('change', (e) => { if (e.matches) { scroll = scrollGoal = 0; setPaused(true); } });
   setPaused(paused);
