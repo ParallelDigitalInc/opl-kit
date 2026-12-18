@@ -277,7 +277,7 @@ img[data-cloud]:not(.is-drawn) { opacity: 0; }
 .lp-num .sfx { font: var(--mkt-h3l); letter-spacing: -0.01em; margin-left: var(--spacing-s4); color: var(--colorScheme-onSurfaceVariant); } /* lint-ignore */
 
 /* ---------- 6 · Trust (the page's one contrasting ground) ---------- */
-.lp-trust { padding-block: clamp(80px, 9vw, 120px); background: var(--colorScheme-secondary); color: var(--colorScheme-onSecondary); }
+.lp-trust { padding-block: clamp(80px, 9vw, 120px); background: var(--colorScheme-tertiary); color: var(--colorScheme-onTertiary); } /* teal for the trust markers (Shreya, 18 Dec) */
 
 /* ---------- 8 · FAQ ---------- */
 .lp-faq__grid { display: grid; grid-template-columns: 1fr 1.4fr; gap: var(--spacing-s48); align-items: start; }

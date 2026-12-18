@@ -293,9 +293,14 @@
    A step that is two screens (Loans: applications, then the sanction; Subsidies: the scheme, then its estimate) shows the
    second halfway through. Motion is the OPL reveal: a screen arrives faded mono, its colour fills, one shine passes. ---------- */
 .fr { --fr-tint: var(--appColors-infoContainer); --fr-dur: 4800ms; padding-block: clamp(24px, 3vw, 40px); }
-.fr--subs { --fr-tint: var(--colorScheme-secondaryContainer); }
+/* tinted and white panels alternate (Shreya, 18 Dec: "becoming sadly grey"): Loans blue, Subsidies white, Market green,
+   Dashboard white. A white panel has no box; its steps sit on a light fill and its window fades out at the bottom. */
 .fr--market { --fr-tint: var(--appColors-successContainer); }
-.fr--dash { --fr-tint: var(--colorScheme-surfaceContainer); }
+.fr--subs, .fr--dash { --fr-tint: var(--colorScheme-surface); }
+.fr--subs .fr__step:not(.is-on), .fr--dash .fr__step:not(.is-on) { background: var(--colorScheme-surfaceContainerLow); }
+.fr--subs .fr__step.is-on, .fr--dash .fr__step.is-on { box-shadow: var(--stroke-card), var(--elevation-level1); }
+.fr--subs .fr__n, .fr--dash .fr__n { background: var(--colorScheme-surfaceContainer); }
+.fr--subs .fr__win, .fr--dash .fr__win { -webkit-mask-image: linear-gradient(180deg, black 70%, transparent); mask-image: linear-gradient(180deg, black 70%, transparent); }
 .fr__panel { display: flex; flex-direction: column; gap: var(--spacing-s32); padding: clamp(40px, 4vw, 56px) clamp(24px, 4.4vw, 64px) 0; overflow: hidden; border-radius: var(--radius-xxl);
   background: linear-gradient(170deg, var(--fr-tint) 0%, color-mix(in srgb, var(--fr-tint) 40%, var(--colorScheme-surface)) 100%); }
 .fr__head { display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 1fr); gap: var(--spacing-s24) clamp(32px, 5vw, 80px); align-items: end; }
