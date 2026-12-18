@@ -147,10 +147,10 @@ const lag = (el) => Number(el.style.getPropertyValue('--lag') || 0) * 1300;
   }
 }
 
-// ---------- BMR cards: each small product picture plays once as the row arrives, one card after another ----------
+// ---------- BMR cards: each product card rises into its panel once as the row arrives, one after another ----------
 {
   const row = $('[data-bmp-cards]');
-  if (row) { $$('.bmp__card', row).forEach((c, i) => c.style.setProperty('--c', i)); once(row, () => row.classList.add('is-in'), 0.35); }
+  if (row) once(row, () => row.classList.add('is-in'), 0.35);
 }
 
 // ---------- 2047: the paragraph fills in word by word, driven by scroll (18 Dec, Shreya) ----------
