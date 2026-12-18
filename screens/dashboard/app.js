@@ -82,9 +82,11 @@ const nav = () => `<div class="fnav-fade" aria-hidden="true"></div><nav class="f
 const bmrBadge = () => `<div class="bmr ${S.revealed || reduced ? '' : 'is-pending'}" role="img" aria-label="BMR 2, excellent"><span class="bmr__badge"><span class="bmr__crop bmr__crop--mono"><img src="${FH('bmr/hex.webp')}" alt=""></span><span class="bmr__crop bmr__crop--col"><img src="${FH('bmr/hex.webp')}" alt=""></span><span class="bmr__shine"></span><img class="bmr__n" src="${FH('bmr/2.svg')}" alt=""><span class="bmr__w">BMR</span></span><span class="bmr__pill">Excellent</span></div>`;
 
 /* ---------------- Sections ---------------- */
+const WALLET = () => `<img src="${OG('wallet-money.svg')}" alt="" width="16" height="16">`; // the Figma's own icon (Hand-Offs 16:1870)
 const tipsCard = () => `<div class="db-tips ${S.tipsOpen ? 'is-open' : ''}">
+    <svg class="db-tips__notch" width="36" height="12" viewBox="0 -.5 35.102 11.6" aria-hidden="true"><path class="db-tips__notch-fill" d="M0 11.043C4.104 11.043 8.024 9.34 10.825 6.341L16.198.588C16.93-.196 18.172-.196 18.904.588L24.277 6.341C27.078 9.34 30.998 11.043 35.102 11.043Z"/><path class="db-tips__notch-line" d="M0 11.043C4.104 11.043 8.024 9.34 10.825 6.341L16.198.588C16.93-.196 18.172-.196 18.904.588L24.277 6.341C27.078 9.34 30.998 11.043 35.102 11.043" fill="none"/></svg>
     <button type="button" class="db-tips__head" data-act="tips" aria-expanded="${S.tipsOpen}"><span>To maintain your rank</span>${icon('alt-arrow-down', 16)}</button>
-    <ul class="db-tips__list">${TIPS.map(([ic, t], i) => `<li class="${i === S.tip ? 'is-on' : ''}" style="--i:${i}"><span class="db-tips__i">${icon(ic, 16)}</span><span>${t}</span></li>`).join('')}</ul>
+    <ul class="db-tips__list">${TIPS.map(([ic, t], i) => `<li class="${i === S.tip ? 'is-on' : ''}" style="--i:${i}"><span class="db-tips__i">${DESK ? icon(ic, 16) : WALLET()}</span><span>${t}</span></li>`).join('')}</ul>
   </div>`;
 const hero = () => `<section class="db-hero">
     ${bmrBadge()}
@@ -104,13 +106,15 @@ const glanceCard = (g, i) => `<article class="db-glance db-glance--${g.tone}" st
     ${btn(g.cta, 'glance', { variant: 'outline', block: true, attrs: { 'data-id': g.tag } })}
   </article>`;
 const open = () => TODOS.filter((t) => !S.sent.has(t.id));
-const todoCard = (t, pos) => `<div class="db-todo ${t.urgent ? 'is-urgent' : ''}" data-pos="${pos}" ${pos ? 'inert' : ''}>
+const todoCard = (t, front) => `<div class="db-todo ${t.urgent ? 'is-urgent' : ''} ${front ? 'is-front' : ''}" ${front ? '' : 'inert'}>
     <span class="db-todo__due">${t.due}</span>
     <div class="db-todo__top"><span class="db-todo__date"><b>${t.day}</b><small>${t.mon}</small></span><span class="db-todo__t"><b>${t.title}</b><small>${t.sub}</small></span></div>
     <div class="db-todo__acts">${btn('Send to CA', 'send-ca', { iconRight: 'alt-arrow-right', attrs: { 'data-id': t.id }, className: 'grow' })}${btn('Later', 'todo-later', { variant: 'outline' })}</div>
   </div>`;
-const deckHtml = () => { const list = open(); const r = list.length ? S.todo % list.length : 0; const deck = [...list.slice(r), ...list.slice(0, r)];
-  return list.length ? `<div class="db-deck ${S.dealt ? (S.dealt > 0 ? 'is-dealt' : 'is-dealt-back') : ''}" data-n="${Math.min(3, deck.length)}">${deck.map((t, i) => todoCard(t, Math.min(i, 2))).join('')}</div>` : ''; };
+// The deck, as the original (BMR intro v3): every card is in place; the front one leaves and the next comes in over two
+// plain card edges that never change, so nothing is drawn again and nothing flickers
+const deckHtml = () => { const list = open(); if (!list.length) return ''; const f = S.todo % list.length;
+  return `<div class="db-deck"><span class="db-deck__under db-deck__under--2" aria-hidden="true"></span><span class="db-deck__under db-deck__under--1" aria-hidden="true"></span>${list.map((t, i) => todoCard(t, i === f)).join('')}</div>`; };
 const todos = () => {
   const list = open();
   return `<section class="db-sec db-todos">
@@ -227,15 +231,22 @@ function setTips(open) {
   ul.addEventListener('transitionend', function end(e) { if (e.propertyName !== 'height') return; ul.style.height = ''; ul.removeEventListener('transitionend', end); });
 }
 // the front card leaves to one side with a tilt; the next comes in from the other
+let deckBusy = false;
 function shuffle(dir) {
-  const deck = app.querySelector('.db-deck'); if (!deck || open().length < 2) return;
-  if (reduced) { S.todo += dir > 0 ? 1 : open().length - 1; render(false); return; }
-  deck.classList.add(dir > 0 ? 'is-shuffling' : 'is-shuffling-back');
-  setTimeout(() => { S.todo += dir > 0 ? 1 : open().length - 1; S.dealt = dir; const d = app.querySelector('.db-deck'); if (!d) return render(false); d.outerHTML = deckHtml(); S.dealt = 0; deckDrag(app.querySelector('.db-deck')); }, 300); // only the deck is drawn again: nothing else on the page moves or replays
+  const deck = app.querySelector('.db-deck'); const list = open(); if (!deck || list.length < 2 || deckBusy) return;
+  const cards = [...deck.querySelectorAll('.db-todo')]; const f = S.todo % list.length; const n = (f + (dir > 0 ? 1 : list.length - 1)) % list.length;
+  const cur = cards[f]; const nxt = cards[n];
+  const done = () => { S.todo = n; cards.forEach((c, i) => { c.style.transition = ''; c.style.transform = ''; c.style.opacity = ''; c.classList.toggle('is-front', i === n); c.toggleAttribute('inert', i !== n); c.classList.remove('is-coming'); }); deckBusy = false; };
+  if (reduced) return done();
+  deckBusy = true;
+  nxt.classList.add('is-coming'); nxt.style.transition = 'none'; nxt.style.opacity = '0'; nxt.style.transform = `translateX(${dir * 16}px) scale(.97)`; void nxt.offsetWidth;
+  cur.style.transition = 'transform 420ms cubic-bezier(.3,0,.2,1), opacity 300ms ease'; cur.style.transform = `translateX(${-dir * 320}px) rotate(${-dir * 4}deg)`; cur.style.opacity = '0';
+  nxt.style.transition = 'transform 420ms cubic-bezier(.22,.9,.3,1), opacity 260ms ease'; nxt.style.transform = 'none'; nxt.style.opacity = '1';
+  setTimeout(done, 440);
 }
 function deckDrag(deck) {
   if (!deck || deck.dataset.drag) return; deck.dataset.drag = '1'; let sx = null; let card = null;
-  deck.addEventListener('pointerdown', (e) => { if (e.target.closest('button')) return; sx = e.clientX; card = deck.querySelector('[data-pos="0"]'); deckHold = true; deck.setPointerCapture(e.pointerId); });
+  deck.addEventListener('pointerdown', (e) => { if (e.target.closest('button')) return; sx = e.clientX; card = deck.querySelector('.db-todo.is-front'); deckHold = true; deck.setPointerCapture(e.pointerId); });
   deck.addEventListener('pointermove', (e) => { if (sx == null || !card) return; const dx = e.clientX - sx; card.style.transition = 'none'; card.style.transform = `translateX(${dx}px) rotate(${dx * 0.02}deg)`; });
   const end = (e) => { if (sx == null) return; const dx = e.clientX - sx; sx = null; deckHold = false; if (card) { card.style.transition = ''; card.style.transform = ''; } if (Math.abs(dx) > 64) shuffle(dx < 0 ? 1 : -1); };
   deck.addEventListener('pointerup', end); deck.addEventListener('pointercancel', end);
@@ -256,7 +267,6 @@ function after(freshRender) {
   if (!reduced && !tipTimer) tipTimer = setInterval(() => { if (S.tipsOpen || S.sheet || DESK) return; S.tip = (S.tip + 1) % TIPS.length; app.querySelectorAll('.db-tips__list li').forEach((li, i) => li.classList.toggle('is-on', i === S.tip)); }, 3200);
   // To-dos, as the original: the deck moves on every 3 s, and a swipe moves it by hand
   deckDrag(app.querySelector('.db-deck'));
-  S.dealt = 0; // the card that came in has done so: the next draw is still
   if (!reduced && !deckTimer) deckTimer = setInterval(() => { if (S.sheet || deckHold || document.hidden) return; shuffle(1); }, 3000);
   app.querySelectorAll('.db-rail').forEach(dragScroll);
   askReveal();
