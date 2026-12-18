@@ -53,6 +53,20 @@ export function loanStack() {
   </div>`;
 }
 
+// BMR section card 3 (18 Dec, Shreya: "an actual loan cards stack, a mix of loans and subsidies"): Finance Hub's home stack
+// (hcard), its lenders and tints, with government schemes from its subsidies data woven in. Cycles while on screen (landing.js).
+const SUB = {
+  lean: { name: 'MSME Competitive Lean', type: 'Subsidy · Central Government', img: 'sub/logo-msme.png' },
+  guj: { name: 'Aatmanirbhar Gujarat', type: 'Subsidy · State Government', img: 'sub/logo-gujarat.png' },
+};
+const SUB_TINT = ['#E6F4EC', '#3F9B6B']; /* lint-ignore */
+export function bmrMix() {
+  const loan = (id) => `<div class="hcard" style="--hc-top:${TINT[id][0]};--hc-edge:${TINT[id][1]}">${logo(id)}<div class="hcard__txt"><b>${L[id].name}</b><span>${L[id].type} · up to ${lakh(L[id].upto)}</span></div></div>`;
+  const sub = (k2) => `<div class="hcard" style="--hc-top:${SUB_TINT[0]};--hc-edge:${SUB_TINT[1]}"><img class="logo" src="${LA}${SUB[k2].img}" alt=""><div class="hcard__txt"><b>${SUB[k2].name}</b><span>${SUB[k2].type}</span></div></div>`;
+  const items = [loan('bob'), sub('lean'), loan('hdfc'), sub('guj'), loan('sidbi')];
+  return `<div class="hstack bmx" data-cycle>${items.map((c, j) => `<div class="hstack__item" data-pos="${j === 0 ? 'front' : j === 1 ? 'back' : 'queue'}">${c}</div>`).join('')}</div>`;
+}
+
 // Benefits card: what the BMR is built from (Proposed 16 Dec; the sources follow the content doc). The badge beside
 // it is the 3D badge (bmr3d.js).
 export function benBmr() {
@@ -279,4 +293,4 @@ export function matchRow() {
   </article>`).join('');
 }
 
-export const CARDS = { offer, loanStack, scheme, todos, subsidies, network, desktopHome, glance, benBmr, consent, offers, askBiz, matches, dashBmr, dashGlance, dashTodos, dashSales, meCard, matchRow };
+export const CARDS = { offer, loanStack, bmrMix, scheme, todos, subsidies, network, desktopHome, glance, benBmr, consent, offers, askBiz, matches, dashBmr, dashGlance, dashTodos, dashSales, meCard, matchRow };

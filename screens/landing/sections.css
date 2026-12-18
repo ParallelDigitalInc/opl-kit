@@ -149,23 +149,44 @@
 .bmp__stage { justify-self: center; width: min(100%, 520px); aspect-ratio: 1; }
 .bmp__video { display: block; width: 100%; height: 100%; object-fit: contain; background: var(--colorScheme-surface); }
 .bmp__cards { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: var(--spacing-s24); margin-top: var(--spacing-s40); }
-.bmp__card { display: flex; flex-direction: column; gap: var(--spacing-s8); padding: var(--spacing-s8) var(--spacing-s8) var(--spacing-s24); border: 1px solid var(--colorScheme-outlineVariant); border-radius: var(--radius-xl); background: var(--colorScheme-surface); box-shadow: var(--elevation-level1); }
-.bmp__card > .bmp__t, .bmp__card > .bmp__p { padding-inline: var(--spacing-s16); }
-.bmp__t { font: var(--mkt-h3); letter-spacing: -0.01em; color: var(--colorScheme-onSurface); } /* lint-ignore */
-.bmp__p { font: var(--textTheme-bodyLarge); font-weight: 400; color: var(--colorScheme-onSurfaceVariant); }
-/* the product pictures: a pale sky panel with a real product card (cards.js) peeking in from the top, fading out below;
-   each card rises in once as the row arrives (.is-in from sections.js), one after another */
-.bmp__pic { position: relative; display: flex; justify-content: center; align-items: flex-start; height: 260px; margin-bottom: var(--spacing-s16); padding: var(--spacing-s24) var(--spacing-s16) 0; overflow: hidden; border-radius: var(--radius-lg); background: linear-gradient(180deg, var(--appColors-infoContainer) 0%, color-mix(in srgb, var(--appColors-infoContainer) 35%, var(--colorScheme-surface)) 100%); }
-.bmp__pc { --pc-z: .78; flex: none; -webkit-mask-image: linear-gradient(180deg, black 62%, transparent 100%); mask-image: linear-gradient(180deg, black 62%, transparent 100%);
-  opacity: 0; translate: 0 var(--spacing-s24); transition: opacity 700ms var(--lp-ease-out), translate 900ms var(--lp-ease-out); transition-delay: calc(var(--c, 0) * 220ms); }
-.bmp__pc > * { box-shadow: var(--stroke-card), var(--elevation-level2); }
-.bmp__pc--glance { --pc-z: .8; }
-.bmp__pc--glance .gcard { width: 360px; }
-.bmp__pc--glance { margin-top: var(--spacing-s24); }
-.bmp__pc--bmr { --pc-z: .7; }
-.bmp__pc--offer { --pc-z: .78; }
-.bmp__cards.is-in .bmp__pc { opacity: 1; translate: none; }
-@media (prefers-reduced-motion: reduce) { .bmp__pc { opacity: 1 !important; translate: none !important; transition: none !important; } }
+/* cards (ref Billow, 18 Dec): one container each; a sky top holding a slice of the live product that fades into the white
+   text below, one navy floating label carrying the point, centred text */
+.bmp__card { display: flex; flex-direction: column; overflow: hidden; border: 1px solid var(--colorScheme-outlineVariant); border-radius: var(--radius-xl); background: var(--colorScheme-surface); box-shadow: var(--elevation-level1); }
+.bmp__pic { position: relative; height: 272px; overflow: hidden; isolation: isolate;
+  background: linear-gradient(180deg, color-mix(in srgb, var(--appColors-infoContainer) 100%, var(--colorScheme-primaryContainer)) 0%, var(--appColors-infoContainer) 45%, var(--colorScheme-surface) 100%); }
+.bmp__pic::before { content: ""; position: absolute; inset: auto -20% -6% -20%; height: 60%; z-index: -1; background: var(--cloud-floor) center bottom / 100% auto no-repeat; opacity: .9; }
+.bmp__pic::after { content: ""; position: absolute; left: 0; right: 0; bottom: 0; height: 72px; z-index: 2; pointer-events: none; background: linear-gradient(180deg, color-mix(in srgb, var(--colorScheme-surface) 0%, transparent) 0%, var(--colorScheme-surface) 100%); }
+.bmp__txt { display: flex; flex-direction: column; align-items: center; gap: var(--spacing-s8); padding: var(--spacing-s8) var(--spacing-s24) var(--spacing-s32); text-align: center; }
+.bmp__t { font: var(--mkt-h3); letter-spacing: -0.01em; color: var(--colorScheme-onSurface); text-wrap: balance; } /* lint-ignore */
+.bmp__p { max-width: 34ch; font: var(--textTheme-bodyLarge); font-weight: 400; color: var(--colorScheme-onSurfaceVariant); text-wrap: pretty; }
+
+/* the product slices: real dashboard panels at their own size, zoomed in */
+.bmp__dk { position: absolute; left: 50%; top: var(--spacing-s32); translate: -50% 0; text-align: left; }
+.bmp__dk--rev { width: 420px; height: 272px; zoom: .74; } /* lint-ignore */
+.bmp__dk--rev .dk-rev { height: 100%; box-shadow: var(--stroke-card), var(--elevation-level2); }
+.bmp__dk--rev .dk-rev__cols { grid-template-columns: repeat(2, 1fr); }
+.bmp__dk--bmr { width: 300px; height: 280px; zoom: .82; } /* lint-ignore */
+.bmp__dk--bmr .dk-bmr { height: 100%; box-shadow: var(--stroke-card), var(--elevation-level2); }
+.bmp__stack { position: absolute; left: 50%; top: var(--spacing-s48); translate: -50% 0; }
+.bmp__stack .hstack { width: 289px; margin-top: 0; }
+
+/* the floating label: the kit's primary navy, small, overlapping the slice */
+.bmp__flag { position: absolute; z-index: 3; display: inline-flex; align-items: center; gap: var(--spacing-s6); padding: var(--spacing-s8) var(--spacing-s12); border-radius: var(--radius-md); background: var(--gradients-primaryButton); box-shadow: var(--shadow-primaryButton), var(--elevation-level3); color: var(--colorScheme-onPrimary); font: var(--textTheme-bodySmall); font-weight: 500; white-space: nowrap; }
+.bmp__flag img { border-radius: var(--radius-full); background: var(--colorScheme-surface); }
+.bmp__flag--1 { right: var(--spacing-s32); top: 186px; } /* lint-ignore */
+.bmp__flag--2 { left: 50%; top: 224px; translate: -50% 0; } /* lint-ignore */
+.bmp__flag--3 { left: 50%; top: 188px; translate: -50% 0; } /* lint-ignore */
+
+/* once, as the row arrives: each slice rises in, then its label pops, card after card */
+.bmp__dk, .bmp__stack { opacity: 0; transition: opacity 700ms var(--lp-ease-out), translate 900ms var(--lp-ease-out); transition-delay: calc(var(--c, 0) * 220ms); }
+.bmp__dk, .bmp__stack { translate: -50% var(--spacing-s24); }
+.bmp__flag { opacity: 0; scale: .9; transition: opacity 400ms var(--lp-ease-out), scale 500ms var(--lp-spring); transition-delay: calc(var(--c, 0) * 220ms + 700ms); }
+.bmp__cards.is-in .bmp__dk, .bmp__cards.is-in .bmp__stack { opacity: 1; translate: -50% 0; }
+.bmp__cards.is-in .bmp__flag { opacity: 1; scale: 1; }
+@media (prefers-reduced-motion: reduce) {
+  .bmp__dk, .bmp__stack, .bmp__flag { opacity: 1 !important; scale: 1 !important; transition: none !important; }
+  .bmp__dk, .bmp__stack { translate: -50% 0 !important; }
+}
 
 .bmp__close { display: flex; align-items: center; justify-content: space-between; gap: var(--spacing-s32); margin-top: var(--spacing-s40); padding-top: var(--spacing-s32); border-top: 1px solid var(--colorScheme-outlineVariant); }
 .bmp__why { max-width: 58ch; font: 300 20px/1.45 var(--font-display); color: var(--colorScheme-onSurface); text-wrap: pretty; } /* lint-ignore */

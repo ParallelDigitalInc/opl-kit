@@ -346,26 +346,49 @@
       </div>
     </div>
 
-    <!-- 18 Dec (Shreya: "use elements from the live product"): each card shows a real product component from cards.js,
-         cropped at the top of a sky panel (ref: Billow). glance = the BMR home's Business at a glance revenue card;
-         dashBmr = the BMR home's rank card; offer = the Finance Hub loan offer card (lender-neutral).
-         Card titles and lines are OPL's words (content doc: "verified GST filings, ITRs"; Section 2 "find out how to improve it";
-         "What is BMR?" + Section 6 "Spot your strengths and risk areas early"; Section 3 title "Unlock better Opportunities"). -->
+    <!-- 18 Dec (cleaned up, ref Billow): each card is one container; its top is a sky with a slice of the live product fading
+         into the text, and one floating label carrying the point. Cards 1-2 are panels from Shreya's desktop dashboard
+         (Figma 1548:46579, as built in the hero); card 3 is Finance Hub's lender stack with government schemes woven in
+         (cards.js bmrMix). Labels are the product's own lines. Titles and lines are OPL's words (content doc: "verified GST
+         filings, ITRs"; Section 2 "find out how to improve it"; "What is BMR?" + Section 6 "Spot your strengths and risk areas
+         early"; Section 3 title "Unlock better Opportunities"). -->
     <ol class="bmp__cards" data-bmp-cards>
       <li class="bmp__card" style="--c:0">
-        <div class="bmp__pic" aria-hidden="true"><div class="pc pc--flow bmp__pc bmp__pc--glance" data-card="glance" inert></div></div>
-        <h3 class="bmp__t">Built on verified data</h3>
-        <p class="bmp__p">Your GST returns, ITR, bank statements and bureau data.</p>
+        <div class="bmp__pic" aria-hidden="true" inert>
+          <div class="bmp__dk bmp__dk--rev">
+            <section class="dk-rev">
+              <div class="dk-rev__head"><p>Total Revenue</p><p class="dk-rev__fig">₹4.2 Crore <span class="dk-chip dk-chip--up"><img src="img/hero2/delta-up.svg" width="14" height="14" alt="">12%</span></p></div>
+              <div class="dk-rev__card"><div class="dk-rev__cols">
+                <div class="dk-stat"><span class="dk-stat__ic"><i data-icon="hand-money" data-size="24"></i></span><div><p>Money received</p><b>₹42 Lakh</b></div></div>
+                <div class="dk-stat"><span class="dk-stat__ic"><i data-icon="card" data-size="24"></i></span><div><p>Money paid</p><b>₹39 Lakh</b></div></div>
+              </div></div>
+            </section>
+          </div>
+          <span class="bmp__flag bmp__flag--1"><i data-icon="document-text" data-size="16"></i>From GST returns</span>
+        </div>
+        <div class="bmp__txt"><h3 class="bmp__t">Built on verified data</h3>
+        <p class="bmp__p">Your GST returns, ITR, bank statements and bureau data.</p></div>
       </li>
       <li class="bmp__card" style="--c:1">
-        <div class="bmp__pic" aria-hidden="true"><div class="pc pc--flow bmp__pc bmp__pc--bmr" data-card="dashBmr" inert></div></div>
-        <h3 class="bmp__t">Know your rank, and how to improve it</h3>
-        <p class="bmp__p">Scored from 1 (excellent) to 10 (poor), so you can spot your strengths and risk areas early.</p>
+        <div class="bmp__pic" aria-hidden="true" inert>
+          <div class="bmp__dk bmp__dk--bmr">
+            <section class="dk-bmr">
+              <div class="dk-bmr__head"><p>Your BMR <i data-icon="info-circle" data-size="16"></i></p><span>Updated every month</span></div>
+              <div class="dk-bmr__mid"><span class="dk-badge"><img class="dk-badge__art" src="img/hero2/bmr-badge.png" alt=""><img class="dk-badge__n" src="img/hero2/bmr-2.svg" alt=""><span class="dk-badge__t">BMR</span></span><span class="dk-bmr__pill">Excellent</span></div>
+            </section>
+          </div>
+          <span class="bmp__flag bmp__flag--2"><img src="../../assets/img/ai-mitra.svg" width="16" height="16" alt="">How can I improve my BMR?</span>
+        </div>
+        <div class="bmp__txt"><h3 class="bmp__t">Know your rank, and how to improve it</h3>
+        <p class="bmp__p">Scored from 1 (excellent) to 10 (poor), so you can spot your strengths and risk areas early.</p></div>
       </li>
       <li class="bmp__card" style="--c:2">
-        <div class="bmp__pic" aria-hidden="true"><div class="pc pc--flow bmp__pc bmp__pc--offer" data-card="offer" inert></div></div>
-        <h3 class="bmp__t">Unlock better opportunities</h3>
-        <p class="bmp__p">Better loan offers, faster approvals, and the trust of your industry network.</p>
+        <div class="bmp__pic" aria-hidden="true" inert>
+          <div class="pc pc--flow bmp__stack" data-card="bmrMix"></div>
+          <span class="bmp__flag bmp__flag--3"><i data-icon="stopwatch" data-size="16"></i>Digital approval within 30 minutes</span>
+        </div>
+        <div class="bmp__txt"><h3 class="bmp__t">Unlock better opportunities</h3>
+        <p class="bmp__p">Better loan offers, faster approvals, and the trust of your industry network.</p></div>
       </li>
     </ol>
 
