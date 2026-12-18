@@ -53,7 +53,9 @@ const NET_M = [
 const RECORDS = [['bill-list', 'GST returns', 'Filed on time every month', true], ['buildings', 'Bank statements', 'Steady cash flow', true], ['document-text', 'Income tax returns', 'Filed on time', true], ['round-graph', 'Credit bureau report', 'You use 54% of your cash credit limit', false]];
 
 /* ---------------- State and routing ---------------- */
-const fresh = () => ({ route: 'home', sheet: null, tipsOpen: !DESK, tip: 0, todo: 0, sent: new Set(), asked: new Set(), revealed: false, toast: null });
+// the BMR badge fills in once per tab, on the first view; coming back to the Dashboard doesn't play it again
+const seenReveal = () => { try { return sessionStorage.getItem('opl-bmr-revealed') === '1'; } catch (_) { return false; } };
+const fresh = () => ({ route: 'home', sheet: null, tipsOpen: !DESK, tip: 0, todo: 0, sent: new Set(), asked: new Set(), revealed: seenReveal(), toast: null });
 let S = fresh();
 let timers = [];
 const later = (fn, ms) => timers.push(setTimeout(fn, ms));
@@ -254,7 +256,7 @@ function deckDrag(deck) {
 function after(freshRender) {
   // first view: the badge fills in once it's on screen (the kit's reveal), then stays filled
   const b = app.querySelector('.bmr.is-pending');
-  if (b) { const io = new IntersectionObserver(([e]) => { if (!e.isIntersecting) return; io.disconnect(); S.revealed = true; b.classList.replace('is-pending', 'is-reveal'); }, { threshold: 0.6 }); io.observe(b); }
+  if (b) { const io = new IntersectionObserver(([e]) => { if (!e.isIntersecting) return; io.disconnect(); S.revealed = true; try { sessionStorage.setItem('opl-bmr-revealed', '1'); } catch (_) { /* private mode */ } b.classList.replace('is-pending', 'is-reveal'); }, { threshold: 0.6 }); io.observe(b); }
   desk?.after();
   if (desk) return; // the rest is the phone's: its entrance, sky, rotating tips and swipe rails
   if (freshRender && !S.entered) later(() => { S.entered = true; app.querySelector('.db-home')?.classList.remove('is-entering'); }, 1600);
