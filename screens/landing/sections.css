@@ -719,7 +719,7 @@
 .shw__h { margin-bottom: var(--spacing-s24); text-align: center; font: var(--textTheme-bodyMedium); font-weight: 500; color: var(--colorScheme-onSurfaceVariant); }
 .shw__logos { display: grid; grid-template-columns: repeat(7, minmax(0, 1fr)); gap: var(--spacing-s20) var(--spacing-s24); align-items: center; }
 .shw__logos li { display: grid; place-items: center; height: 56px; }
-.shw__logos img { width: auto; height: 52px; max-width: 100%; object-fit: contain; filter: grayscale(1); opacity: .5;
+.shw__logos img { width: auto; height: 52px; max-width: 100%; object-fit: contain; /* in their own colours (Shreya, 18 Dec) */
   transition: filter 800ms var(--lp-ease-out), opacity 800ms var(--lp-ease-out); transition-delay: calc(var(--i, 0) * 70ms); }
 .shw__logos.is-in img { filter: none; opacity: 1; }
 
