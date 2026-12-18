@@ -223,6 +223,29 @@ const lag = (el) => Number(el.style.getPropertyValue('--lag') || 0) * 1300;
   }
 }
 
+// ---------- Feature panels (18 Dec, ref Teamway): each panel plays its three steps in turn while on screen ----------
+// The active step's bar fills over --fr-dur, then the next step and its product snip come up; after the third it starts
+// again. A click on a step shows it and restarts the timing. Off screen it stops. Reduced motion: no autoplay, steps by click.
+$$('[data-fr]').forEach((sec) => {
+  const steps = $$('[data-fr-step]', sec), stages = $$('[data-fr-stage]', sec);
+  const DUR = 3800;
+  let at = 0, timer = 0, visible = false;
+  const show = (i) => {
+    at = i;
+    steps.forEach((b, k) => { b.classList.toggle('is-on', k === i); b.setAttribute('aria-current', k === i ? 'step' : 'false'); });
+    stages.forEach((st, k) => st.classList.toggle('is-on', k === i));
+    // restart the bar's fill
+    const bar = $('.fr__bar', steps[i]); if (bar) { bar.style.animation = 'none'; void bar.offsetWidth; bar.style.animation = ''; }
+  };
+  const play = () => { clearInterval(timer); if (reduce || !visible) return; sec.classList.add('is-playing'); timer = setInterval(() => show((at + 1) % steps.length), DUR); };
+  steps.forEach((b, i) => b.addEventListener('click', () => { show(i); play(); }));
+  show(0);
+  new IntersectionObserver(([e]) => {
+    visible = e.isIntersecting;
+    if (visible) { sec.classList.add('is-in'); show(at); play(); } else { clearInterval(timer); sec.classList.remove('is-playing'); }
+  }, { threshold: 0.35 }).observe(sec);
+});
+
 // ---------- Loans: one offer settles into a row of three ----------
 {
   const row = $('[data-lrow]');

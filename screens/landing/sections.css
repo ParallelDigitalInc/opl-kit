@@ -287,6 +287,93 @@
   .lp-chapter__nav a { height: 44px; padding: 0 var(--spacing-s16) 0 var(--spacing-s12); font: var(--textTheme-bodyMedium); font-weight: 500; }
 }
 
+/* ---------- 5-8 · Feature panels (18 Dec, ref Teamway): one soft-tinted panel per feature, copy and three numbered steps on
+   one side, a snip of the product doing that step on the other. The panel plays its steps in turn while on screen (a thin
+   bar fills under the active one); a click picks a step. Panels come up from soft as they arrive (Teamway: .35 to 1). ---------- */
+.fr { --fr-tint: var(--appColors-infoContainer); --fr-dur: 3800ms; padding-block: clamp(32px, 4vw, 48px); }
+.fr--subs { --fr-tint: var(--appColors-warningContainer); }
+.fr--market { --fr-tint: var(--appColors-successContainer); }
+.fr--dash { --fr-tint: var(--colorScheme-surfaceContainer); }
+.fr__panel { display: grid; grid-template-columns: minmax(0, .95fr) minmax(0, 1.05fr); align-items: center; gap: clamp(32px, 4vw, 64px); padding: clamp(32px, 4.4vw, 64px); border-radius: var(--radius-xxl); background: linear-gradient(160deg, var(--fr-tint) 0%, color-mix(in srgb, var(--fr-tint) 45%, var(--colorScheme-surface)) 100%);
+  opacity: .35; scale: .98; transition: opacity 500ms var(--lp-ease-out), scale 1000ms cubic-bezier(.16, 1, .3, 1); } /* lint-ignore */
+.fr.is-in .fr__panel { opacity: 1; scale: 1; }
+.fr--flip .fr__copy { order: 2; }
+.fr__copy { display: flex; flex-direction: column; align-items: flex-start; gap: var(--spacing-s20); }
+.fr__title { max-width: 16ch; }
+.fr__lead { max-width: 48ch; }
+.fr__steps { display: flex; flex-direction: column; gap: var(--spacing-s4); width: 100%; max-width: 440px; margin-top: var(--spacing-s8); }
+.fr__step { position: relative; display: flex; align-items: center; gap: var(--spacing-s12); width: 100%; padding: var(--spacing-s12) var(--spacing-s16); overflow: hidden; border: 0; border-radius: var(--radius-md); background: transparent; text-align: left; cursor: pointer; color: var(--colorScheme-onSurfaceVariant); transition: background-color 300ms var(--lp-ease-out), color 300ms var(--lp-ease-out); }
+.fr__step:hover { color: var(--colorScheme-onSurface); }
+.fr__step:focus-visible { outline: none; box-shadow: var(--focusRing); }
+.fr__n { flex: none; display: grid; place-items: center; width: 28px; height: 28px; border-radius: var(--radius-full); background: color-mix(in srgb, var(--colorScheme-surface) 70%, transparent); font: var(--textTheme-bodySmall); font-weight: 500; color: var(--colorScheme-onSurfaceVariant); transition: background-color 300ms var(--lp-ease-out), color 300ms var(--lp-ease-out); }
+.fr__st { font: var(--textTheme-bodyLarge); font-weight: 500; }
+.fr__bar { position: absolute; left: var(--spacing-s16); right: var(--spacing-s16); bottom: 0; height: 2px; border-radius: var(--radius-full); background: var(--colorScheme-onSurface); transform-origin: 0 50%; transform: scaleX(0); opacity: 0; }
+.fr__step.is-on { background: var(--colorScheme-surface); color: var(--colorScheme-onSurface); box-shadow: var(--elevation-level1); }
+.fr__step.is-on .fr__n { background: var(--colorScheme-secondary); color: var(--colorScheme-onPrimary); }
+.fr.is-playing .fr__step.is-on .fr__bar { opacity: .7; animation: fr-bar var(--fr-dur) linear both; }
+@keyframes fr-bar { to { transform: scaleX(1); } }
+.fr__facts { display: flex; flex-wrap: wrap; gap: var(--spacing-s8) var(--spacing-s24); font: var(--textTheme-bodyMedium); font-weight: 500; color: var(--colorScheme-onSurface); }
+.fr__facts span { display: inline-flex; align-items: center; gap: var(--spacing-s6); }
+.fr__facts .icon { color: var(--colorScheme-primary); }
+.fr__stats { display: grid; grid-template-columns: repeat(4, auto); gap: var(--spacing-s24); margin: var(--spacing-s8) 0 0; }
+.fr__stats dt { font: 300 28px/1.1 var(--font-display); letter-spacing: -0.02em; color: var(--colorScheme-onSurface); } /* lint-ignore */
+.fr__stats dd { margin: var(--spacing-s4) 0 0; font: var(--textTheme-bodySmall); color: var(--colorScheme-onSurfaceVariant); }
+
+/* the snip: one stage per step, crossfading; each holds a real product piece (cards.js) */
+.fr__snip { position: relative; height: 460px; display: grid; place-items: center; min-width: 0; overflow: hidden; }
+.fr__stage { grid-area: 1 / 1; display: grid; place-items: center; width: 100%; height: 100%; opacity: 0; translate: 0 var(--spacing-s12); transition: opacity 500ms var(--lp-ease-out), translate 600ms var(--lp-ease-out); pointer-events: none; }
+.fr__stage.is-on { opacity: 1; translate: none; }
+.fr__pc { position: relative; }
+.fr__pc > * { box-shadow: var(--stroke-card), var(--elevation-level3); }
+.fr__pc--stack { --pc-z: 1.15; }
+.fr__pc--me { --pc-z: 1.3; }
+.fr__pc--glance > *, .fr__pc--todos > * { box-shadow: none; background: none; }
+.fr__mk { display: block; }
+.fr__mk.mk.is-in .mcard:nth-child(3) { display: none; }
+.fr__mk .pc { display: grid; grid-template-columns: repeat(2, 250px); gap: var(--spacing-s16); }
+
+/* the dashboard pieces animate when their stage comes up, as they did in the old dashboard states */
+.fr__stage.is-on { opacity: 1; z-index: 1; }
+.fr__stage.is-on .sales__bars i { transform: none; }
+
+/* loans: the application tracker (Proposed): steps fill in turn, then Approved */
+.trk { width: 340px; display: flex; flex-direction: column; gap: var(--spacing-s20); padding: var(--spacing-s24); border-radius: var(--radius-xl); background: var(--colorScheme-surface); box-shadow: var(--stroke-card), var(--elevation-level3); }
+.trk__h { display: flex; align-items: center; gap: var(--spacing-s12); }
+.trk__logo { width: 40px; height: 40px; border-radius: var(--radius-full); }
+.trk__h div { flex: 1; }
+.trk__h b { display: block; font: 300 16px/22px var(--font-display); color: var(--colorScheme-onSurface); } /* lint-ignore */
+.trk__h span { font: var(--textTheme-bodySmall); color: var(--colorScheme-onSurfaceVariant); }
+.trk__h .trk__chip { padding: var(--spacing-s4) var(--spacing-s10); border-radius: var(--radius-full); background: var(--appColors-successContainer); color: var(--appColors-onSuccessContainer); font: var(--textTheme-labelSmall); font-weight: 500; opacity: 0; scale: .8; transition: opacity 300ms var(--lp-ease-out), scale 400ms var(--lp-spring); }
+.trk__steps { display: grid; grid-template-columns: repeat(3, 1fr); gap: var(--spacing-s4); }
+.trk__steps li { display: flex; flex-direction: column; gap: var(--spacing-s8); font: var(--textTheme-bodySmall); color: var(--colorScheme-onSurfaceVariant); }
+.trk__steps i { display: block; height: 6px; border-radius: var(--radius-full); background: var(--colorScheme-surfaceContainer); background-image: linear-gradient(var(--appColors-success), var(--appColors-success)); background-repeat: no-repeat; background-size: 0% 100%; transition: background-size 600ms var(--lp-ease-out); }
+.trk__note { display: flex; align-items: center; gap: var(--spacing-s6); padding-top: var(--spacing-s12); border-top: 1px solid var(--appColors-outlineSubtle); font: var(--textTheme-bodySmall); font-weight: 500; color: var(--colorScheme-onSurface); }
+.fr__stage.is-on .trk__steps li:nth-child(1) i { background-size: 100% 100%; transition-delay: 300ms; }
+.fr__stage.is-on .trk__steps li:nth-child(2) i { background-size: 100% 100%; transition-delay: 1100ms; }
+.fr__stage.is-on .trk__steps li:nth-child(3) i { background-size: 100% 100%; transition-delay: 1900ms; }
+.fr__stage.is-on .trk__h .trk__chip { opacity: 1; scale: 1; transition-delay: 2500ms; }
+
+@media (max-width: 1080px) {
+  .fr__panel { grid-template-columns: minmax(0, 1fr); }
+  .fr--flip .fr__copy { order: 0; }
+  .fr__snip { height: 420px; }
+}
+@media (max-width: 720px) {
+  .fr__panel { padding: var(--spacing-s24) var(--spacing-s16); border-radius: var(--radius-xl); }
+  .fr__snip { height: 380px; zoom: .82; } /* lint-ignore */
+  .fr__mk .pc { grid-template-columns: 250px; }
+  .fr__mk.mk.is-in .mcard:nth-child(2) { display: none; }
+  .fr__pc--glance { --pc-z: 1; }
+  .fr__pc--glance .dsh-pair { grid-template-columns: 250px; }
+  .fr__pc--glance .gcard:nth-child(2) { display: none; }
+  .fr__stats { grid-template-columns: repeat(2, auto); }
+  .fr__st { font: var(--textTheme-bodyMedium); font-weight: 500; }
+}
+@media (prefers-reduced-motion: reduce) {
+  .fr__panel { opacity: 1; scale: 1; transition: none; }
+  .fr__stage { transition: none; }
+}
+
 /* ---------- 2 · Viksit Bharat 2047: name, riverfront, paragraph (Shreya's Figma 1548:46579, 18 Dec) ----------
    Type: her frame sets MSME47 at 100 / subtitle and paragraph at 56, Stack Sans; held to Light (the two-weight rule). */
 .v47 { position: relative; padding-top: clamp(96px, 11vw, calc(var(--spacing-s40) * 4)); padding-bottom: var(--spacing-s48); background: var(--colorScheme-surface); overflow-x: clip; }
