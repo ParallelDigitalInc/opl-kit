@@ -40,6 +40,7 @@ const ADDR0 = () => [
 const ADDR_FIELDS = ['Building, street', 'Area', 'City', 'State', 'PIN code'];
 
 // Flow order and the step each screen fills on the progress track (8 steps; the track never reads "done" before the rank).
+// The ending (Shreya, 18 Dec): unlock, the rank reveal, what BMR does (the intro slides), then the Dashboard home
 const FLOW = ['mobile', 'otp', 'consent', 'udyam', 'udyam-otp', 'business', 'gstins', 'gst-user', 'gst-otp', 'itr', 'bank', 'accounts', 'address', 'generating', 'bmr'];
 const STEP = { mobile: 1, otp: 1, consent: 2, udyam: 3, 'udyam-otp': 3, business: 4, gstins: 5, 'gst-user': 5, 'gst-otp': 5, itr: 6, bank: 7, accounts: 7, upload: 7, address: 8, 'address-edit': 8 };
 
@@ -328,15 +329,18 @@ const generating = (reveal = false) => screen(`ob-gen ${reveal ? 'is-reveal' : '
       <p class="ob-gen__s">This can take 1–2 minutes. You can go to your dashboard and we’ll let you know when it’s ready.</p>
     </div>
     <iframe class="ob-bmr__frame" title="Your Bharat MSME Rank" src="${asset('../../ports/bmr-intro/index.html')}" tabindex="-1"></iframe>`);
-// The bar fills and the lock wiggles twice, then it shakes open at 4.7 s with a soft click and chime. It stays unlocked
-// for 5 s, then the rank reveal fades in over it, straight into the number roll (Mallika, 18 Dec).
+// The bar fills and the lock wiggles twice, then it shakes open at 4.7 s with a soft click and chime (Mallika, 18 Dec).
+// It stays open for 5 s, then the rank reveal (Shreya, 18 Dec: unlock, reveal, what BMR does, then the dashboard).
 function genAfter() {
   const lock = app.querySelector('[data-lock]'); if (!lock) return;
   const ready = portReady();
   if (reduced) lock.classList.add('is-open'); else lock.classList.add('is-run');
   later(() => { lock.classList.add('is-open'); unlockSound(); }, reduced ? 0 : 4700);
-  later(() => ready.then((w) => { if (S.route !== 'generating' || !lock.isConnected) return; stack.push('generating'); S.route = 'bmr'; showReveal(w); syncHash(); }), (reduced ? 0 : 4700) + 5000);
+  later(() => ready.then((w) => { if (S.route !== 'generating' || !lock.isConnected) return; stack.push('generating'); S.route = 'bmr'; S.bmrReveal = true; hookPort(w); showReveal(w, true); syncHash(); }), (reduced ? 0 : 4700) + 5000);
 }
+
+// After the last slide, the real Dashboard home, with the rank already shown (its first-visit reveal is done)
+function toDashboard() { try { sessionStorage.setItem('opl-bmr-revealed', '1'); } catch (_) { /* private mode */ } location.href = `${asset('../dashboard/')}#home`; }
 
 /* ---------------- BMR intro and reveal (ports/bmr-intro) ----------------
    The existing BMR prototype, in a frame over the phone. It loads hidden while the lock runs and fades in on its first
@@ -362,13 +366,29 @@ function portReady() {
   });
 }
 // Start the port on its first intro screen (replaying that screen's entrance), or straight on the reveal.
+// The reveal is the port's own (number roll, confetti, "Great rank"); its last timer, the settle onto the port's dashboard,
+// is cancelled: the reveal holds, then the intro slides follow (Shreya, 18 Dec: unlock, reveal, what BMR does, dashboard).
+const REVEAL_HOLD = 3600;
+function showSlides(w) { const doc = w.document; doc.getElementById('restart')?.click(); const sl = doc.querySelector('.slide.on'); if (sl) { sl.classList.remove('anim'); void sl.offsetWidth; sl.classList.add('anim'); } }
 function showReveal(w, reveal = false) {
-  const scr = app.querySelector('.ob-gen'); const doc = w.document;
-  if (reveal) w.runDash?.();
-  else { doc.getElementById('restart')?.click(); const sl = doc.querySelector('.slide.on'); if (sl) { sl.classList.remove('anim'); void sl.offsetWidth; sl.classList.add('anim'); } }
+  const scr = app.querySelector('.ob-gen');
+  if (reveal && w.runDash) {
+    const ids = []; const st = w.setTimeout;
+    w.setTimeout = (fn, ms) => { const id = st.call(w, fn, ms); ids.push(id); return id; };
+    try { w.runDash(); } finally { w.setTimeout = st; }
+    w.clearTimeout(ids[ids.length - 1]);
+    later(() => { if (S.route !== 'bmr' || !S.bmrReveal) return; S.bmrReveal = false; showSlides(w); syncHash(); }, reduced ? 1200 : REVEAL_HOLD);
+  } else showSlides(w);
   requestAnimationFrame(() => scr?.classList.add('is-reveal'));
 }
-function bmrAfter() { portReady().then((w) => { if (S.route === 'bmr') showReveal(w, S.bmrReveal); }); }
+// The port's intro slides only: its Next on the last slide (and the right arrow there) goes to the Dashboard home
+function hookPort(w) {
+  const doc = w.document; if (doc.documentElement.dataset.obHooked) return; doc.documentElement.dataset.obHooked = '1';
+  const onLast = () => { const sl = [...doc.querySelectorAll('.slide')]; return sl.length && sl[sl.length - 1].classList.contains('on'); };
+  doc.getElementById('next')?.addEventListener('click', (e) => { if (!onLast()) return; e.stopImmediatePropagation(); toDashboard(); }, true);
+  doc.addEventListener('keydown', (e) => { if (e.key === 'ArrowRight' && onLast()) { e.stopImmediatePropagation(); toDashboard(); } }, true);
+}
+function bmrAfter() { portReady().then((w) => { if (S.route !== 'bmr') return; hookPort(w); showReveal(w, S.bmrReveal); }); }
 
 /* ---------------- Routing and render ---------------- */
 const SCREENS = { bmr, intro, mobile, otp: otpScreen, consent, udyam, 'udyam-otp': udyamOtp, business, gstins, 'gst-user': gstUser, 'gst-otp': gstOtp, itr, bank, accounts, upload, address, 'address-edit': addressEdit, generating };
@@ -497,7 +517,7 @@ const PRESETS = {
   gstins: () => ({ route: 'gstins' }), 'gst-user': () => ({ route: 'gst-user' }), 'gst-otp': () => ({ route: 'gst-otp' }),
   itr: () => ({ route: 'itr' }), 'itr-done': () => ({ route: 'itr', itrs: [{ y: 0, st: 2 }] }),
   bank: () => ({ route: 'bank' }), accounts: () => ({ route: 'accounts' }), upload: () => ({ route: 'upload', bank: 'pdf' }),
-  address: () => ({ route: 'address' }), 'address-edit': () => ({ route: 'address-edit' }), generating: () => ({ route: 'generating' }), bmr: () => ({ route: 'bmr' }), 'bmr-reveal': () => ({ route: 'bmr', bmrReveal: true }),
+  address: () => ({ route: 'address' }), 'address-edit': () => ({ route: 'address-edit' }), generating: () => ({ route: 'generating' }), reveal: () => ({ route: 'bmr', bmrReveal: true }), bmr: () => ({ route: 'bmr' }), 'bmr-reveal': () => ({ route: 'bmr', bmrReveal: true }),
 };
 function fromHash() {
   const id = location.hash.slice(1) || 'intro'; const p = PRESETS[id]; if (!p) return;
@@ -511,7 +531,7 @@ function fromHash() {
 function currentJump() {
   if (S.route === 'intro') return ['intro', 'intro-2', 'intro-3'][S.slide];
   if (S.route === 'itr' && S.itrs.length) return 'itr-done';
-  if (S.route === 'bmr' && S.bmrReveal) return 'bmr-reveal';
+  if (S.route === 'bmr' && S.bmrReveal) return 'reveal';
   return S.route;
 }
 function markJump(cur) { document.querySelectorAll('[data-jump]').forEach((a) => { if (a.dataset.jump === cur) a.setAttribute('aria-current', 'step'); else a.removeAttribute('aria-current'); }); document.querySelector('.pres')?.sync?.(); }
