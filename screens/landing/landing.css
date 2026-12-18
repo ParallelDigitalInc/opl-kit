@@ -390,3 +390,14 @@ img[data-cloud]:not(.is-drawn) { opacity: 0; }
 /* compliance line in the footer (ISO 27001, DPDP) */
 .lp-foot__certs { display: inline-flex; flex-wrap: wrap; gap: var(--spacing-s8) var(--spacing-s16); }
 .lp-foot__certs span { display: inline-flex; align-items: center; gap: var(--spacing-s6); color: var(--colorScheme-onSurface); }
+
+/* Ask AI Mitra, floating (Shreya, 18 Dec): frosted glass on the whole pill, not a glass disc around the mark */
+.lp-mitra-fab { position: fixed; right: var(--spacing-s24); bottom: var(--spacing-s24); z-index: 60; display: inline-flex; align-items: center; gap: var(--spacing-s10);
+  padding: var(--spacing-s8) var(--spacing-s20) var(--spacing-s8) var(--spacing-s10); border: 1px solid color-mix(in srgb, var(--colorScheme-surface) 80%, transparent); border-radius: var(--radius-full);
+  background: color-mix(in srgb, var(--colorScheme-surface) 58%, transparent); -webkit-backdrop-filter: blur(18px) saturate(160%); backdrop-filter: blur(18px) saturate(160%);
+  box-shadow: var(--elevation-level3); font: var(--textTheme-bodyLarge); color: var(--colorScheme-onSurface); cursor: pointer;
+  transition: transform var(--motion-base) var(--motion-ease), box-shadow var(--motion-base) var(--motion-ease); }
+.lp-mitra-fab img { display: block; width: 28px; height: 28px; }
+.lp-mitra-fab:hover { transform: translateY(-2px); box-shadow: var(--elevation-level4); }
+.lp-mitra-fab:focus-visible { outline: none; box-shadow: var(--elevation-level3), var(--focusRing); }
+@media (max-width: 860px) { .lp-mitra-fab { right: var(--spacing-s16); bottom: calc(var(--spacing-s48) * 2); } } /* above the sticky early-access bar */
