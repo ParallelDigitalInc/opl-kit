@@ -198,29 +198,31 @@ const legend = (tone, label, fig) => `<div class="biz-fig"><span class="biz-fig_
 const look = (ic, text, act, label = 'Review') => `<div class="biz-look">${icon(ic, 16)}<span class="grow">${text}</span><button type="button" class="biz-look__btn" data-act="${act}">${label}</button></div>`;
 const recHead = (title, sub, act) => `<div class="biz-rec__head"><span class="grow"><h3 class="biz-rec__t">${title}</h3><span class="biz-rec__p">${sub}</span></span><button type="button" class="biz-go" data-act="${act}" aria-label="Open ${title}">${icon('alt-arrow-right', 16)}</button></div>`;
 // A figure with its change on last year, as the KYB home draws it: a double arrow, the %, "from FY 24-25"
-const trend = (d, vs) => `<span class="biz-trend ${d >= 0 ? 'is-up' : 'is-down'}" aria-label="${d >= 0 ? 'Up' : 'Down'} ${Math.abs(d).toFixed(1)}% from ${vs}">${icon(d >= 0 ? 'double-alt-arrow-up' : 'double-alt-arrow-down', 14)}<b>${Math.abs(d).toFixed(1)}%</b><span>from ${vs}</span></span>`;
-const kv = (label, fig, extra = '') => `<div class="biz-kv"><span class="biz-kv__l">${label}</span><span class="biz-kv__row"><b>${fig}</b>${extra}</span></div>`;
+// The change on last year, as one small pill: arrow and whole % (Shreya, 18 Dec, option A: "heavy subtext and labels")
+const trend = (d, vs) => `<span class="tag ${d >= 0 ? 'tag--success' : 'tag--warning'} biz-tag" aria-label="${d >= 0 ? 'Up' : 'Down'} ${Math.round(Math.abs(d))}% from ${vs}">${icon('arrow-up', 12).replace('class="icon"', `class="icon ${d >= 0 ? '' : 'is-down'}"`)}${Math.round(Math.abs(d))}%</span>`;
+const kv = (label, fig, extra = '') => `<div class="biz-kv">${label ? `<span class="biz-kv__l">${label}</span>` : ''}<span class="biz-kv__row"><b>${fig}</b>${extra}</span></div>`;
+// AI Mitra's read keeps its weight: the card's one sentence, full size, in the teal-to-blue sheen
 const insight = (t) => `<p class="biz-insight">${t}</p>`;
-// GST's three reads, one at a time with a pager, as in the KYB home's GST card
+// GST's three reads, one at a time; the dots say where you are
 const GST_READS = ['Your top 5 buyers bring in 54% of your sales.', 'Your sales dip every March, then pick up by May.', `You bought ${crore(sum(GST.buys))} of goods, 73% of what you sold.`];
 const QTR = { inn: sum(BANK.inn.slice(3)), out: sum(BANK.out.slice(3)) }; // Sep to Nov
 const RECS = {
-  analytics: () => `<article class="ccard biz-rec biz-rec--entry" style="--i:0">${recHead('Analytics', 'See sales, profit and cash flow', 'open-analytics')}<p class="biz-rec__sync">Synced 2 days ago</p></article>`,
-  gst: (L) => `<article class="ccard biz-rec" style="--i:1">${recHead('GST returns', 'Last 12 months', 'open-gst')}<hr class="biz-rule">
-      <div class="biz-rec__body">${kv('Total sales', L ? sk('120px', 28) : crore(GLANCE.sales).replace('.20', '.2'), L ? '' : trend(GLANCE.salesUp, 'last year'))}
+  analytics: () => `<article class="ccard biz-rec biz-rec--entry" style="--i:0">${recHead('Analytics', 'Sales, profit and cash flow · synced 2 days ago', 'open-analytics')}</article>`,
+  gst: (L) => `<article class="ccard biz-rec" style="--i:1">${recHead('GST returns', 'Sales, last 12 months', 'open-gst')}
+      <div class="biz-rec__body">${kv('', L ? sk('120px', 28) : crore(GLANCE.sales).replace('.20', '.2'), L ? '' : trend(GLANCE.salesUp, 'last year'))}
       ${L ? sk('100%', 44) : `<button type="button" class="biz-reads" data-act="read" aria-label="${GST_READS[S.read]} Read ${S.read + 1} of ${GST_READS.length}. Next">${insight(GST_READS[S.read])}
-        <span class="biz-pager"><span>${S.read + 1} of ${GST_READS.length}</span><span class="biz-pager__dots" aria-hidden="true">${GST_READS.map((_, i) => `<i class="${i === S.read ? 'is-on' : ''}"></i>`).join('')}</span></span></button>`}</div></article>`,
+        <span class="biz-pager" aria-hidden="true"><span class="biz-pager__dots">${GST_READS.map((_, i) => `<i class="${i === S.read ? 'is-on' : ''}"></i>`).join('')}</span></span></button>`}</div></article>`,
   itr: (L) => { const d = pct(NOW.rev, PREV.rev); const less = PREV.pat - NOW.pat;
-    return `<article class="ccard biz-rec" style="--i:2">${recHead('Income tax returns', full(YEARS[0]), 'open-itr')}<hr class="biz-rule">
-      <div class="biz-rec__body">${kv('Sales', L ? sk('120px', 28) : crore(NOW.rev), L ? '' : trend(d, short(YEARS[1])))}
+    return `<article class="ccard biz-rec" style="--i:2">${recHead('Income tax returns', `Sales, ${full(YEARS[0])}`, 'open-itr')}
+      <div class="biz-rec__body">${kv('', L ? sk('120px', 28) : crore(NOW.rev), L ? '' : trend(d, short(YEARS[1])))}
       ${L ? sk('100%', 44) : insight(`You kept ${lakh(NOW.pat)} after tax, ${lakh(less, 0)} less than in ${short(YEARS[1])}.`)}</div></article>`; },
-  bank: (L) => `<article class="ccard biz-rec biz-rec--look" style="--i:3">${recHead('Bank statements', 'Latest quarter, Sep to Nov', 'open-bank')}<hr class="biz-rule">
+  bank: (L) => `<article class="ccard biz-rec biz-rec--look" style="--i:3">${recHead('Bank statements', 'Sep to Nov', 'open-bank')}
       <div class="biz-rec__body"><div class="biz-kvs">${kv('Money in', L ? sk('96px', 28) : crore(QTR.inn))}${kv('Money out', L ? sk('96px', 28) : crore(QTR.out))}</div>
-      ${L ? sk('100%', 44) : insight(`You received ${lakh(QTR.inn - QTR.out)} more than you paid out this quarter.`)}</div>
-      ${L ? '' : look('wallet-2', '2 buyer cheques bounced in November', 'look-cheques')}</article>`,
+      ${L ? sk('100%', 44) : insight(`${lakh(QTR.inn - QTR.out)} more came in than went out.`)}</div>
+      ${L ? '' : look('wallet-2', '2 cheques bounced in November', 'look-cheques')}</article>`,
 };
 // KYB home (Shreya's Figma, playground 7, Intelligence Hub 1367:30141): the rank leads, then one card per record with
-// its figure, its change and one read in words. Charts live a tap away, in the records' own screens.
+// its figure, its change and AI Mitra's one read. Charts live a tap away, in the records' own screens.
 function homeScreen() {
   const L = S.ui === 'loading';
   const main = S.ui === 'error' ? errorBlock('your business records', 'retry') : `
@@ -295,19 +297,18 @@ function profitCard(B, P) {
       ${S.fy === YEARS[0] ? ask('Why did my profit fall?') : ''}
     </div>`;
 }
-// Year on year, from OPL's ITR screen (removed in the older-user pass without asking; restored 17 Dec). Change bars
-// (Shreya, 18 Dec, picked B of three): one bar per figure on a shared % scale from a centre line, right and green when it
-// grew, left and amber when it fell, so the biggest move reads first (cash, -30%). The % sits in its own column.
+// Year on year, from OPL's ITR screen (restored 17 Dec). Change bars (Shreya, 18 Dec, option B) on one shared % scale
+// from a centre mark: right and green when it grew, left and amber when it fell. Since 18 Dec each figure is its own
+// card in a 2 by 2 grid, for breathing room ("The VD is good, but overall needs some breathing room").
 const YOY = [['rev', 'graph-up', 'Net sales'], ['ebitda', 'chart-2', 'Operating profit (EBITDA)'], ['pat', 'money-bag-rupee', 'Net profit'], ['cash', 'wallet-money', 'Cash and bank']];
 function yoy(B, P) {
   const ds = YOY.map(([k]) => pct(B[k], P[k])); const max = Math.max(...ds.map(Math.abs), 1);
-  return `<div class="ccard biz-yoy">
-    <ul>${YOY.map(([k, ic, l], i) => { const d = ds[i]; const up = d >= 0; const w = ((Math.abs(d) / max) * 50).toFixed(1);
-      return `<li aria-label="${l}: ${money(B[k])}, ${up ? 'up' : 'down'} ${Math.abs(d).toFixed(0)}% from ${money(P[k])}">
-        <span class="biz-yoy__i" aria-hidden="true">${icon(ic, 20)}</span>
-        <span class="grow biz-yoy__body" aria-hidden="true"><span class="biz-yoy__l">${l}</span>
-          <span class="biz-yoy__line"><b>${money(B[k])}</b><span class="biz-yoy__bar"><i class="${up ? 'is-up' : 'is-down'}" style="--w:${w}%"></i></span><span class="biz-yoy__d ${up ? 'is-up' : 'is-down'}">${up ? '+' : '−'}${Math.abs(d).toFixed(0)}%</span></span></span></li>`; }).join('')}</ul>
-    <div class="biz-yoy__axis" aria-hidden="true"><span>← Fell</span><span>Grew →</span></div></div>`;
+  return `<ul class="biz-yoy">${YOY.map(([k, ic, l], i) => { const d = ds[i]; const up = d >= 0; const w = ((Math.abs(d) / max) * 50).toFixed(1);
+    return `<li class="ccard biz-yoy__c" aria-label="${l}: ${money(B[k])}, ${up ? 'up' : 'down'} ${Math.abs(d).toFixed(0)}% from ${money(P[k])}">
+      <span class="biz-yoy__top" aria-hidden="true"><span class="biz-yoy__i">${icon(ic, 20)}</span><span class="biz-yoy__d ${up ? 'is-up' : 'is-down'}">${up ? '+' : '−'}${Math.abs(d).toFixed(0)}%</span></span>
+      <span class="biz-yoy__l" aria-hidden="true">${l}</span>
+      <b class="biz-yoy__v" aria-hidden="true">${money(B[k])}</b>
+      <span class="biz-yoy__bar" aria-hidden="true"><i class="${up ? 'is-up' : 'is-down'}" style="--w:${w}%"></i></span></li>`; }).join('')}</ul>`;
 }
 function overview(B, P, loading) {
   if (loading) return `<div class="section"><div class="ccard">${sk('40%', 16)}${sk('100%', 132)}</div></div><div class="section"><div class="ccard">${sk('100%', 132)}</div></div>`;
@@ -418,7 +419,7 @@ function bullet(k, v, was) {
 const closeX = () => `<button type="button" class="biz-x" data-act="close" aria-label="Close">${icon('close', 20)}</button>`;
 const SHEETS = {
   year: () => `<div class="sheet__grab"></div>
-    <div class="sheet__head sheet__head--stack biz-shead"><h2 class="sheet__title">Which year?</h2><p>Returns on OPL, newest first</p>${closeX()}</div>
+    <div class="sheet__head sheet__head--stack biz-shead"><h2 class="sheet__title">Select Financial Year</h2>${closeX()}</div>
     <ul class="biz-pick" role="radiogroup" aria-label="Financial year">${YEARS.map((y) => `<li><button type="button" role="radio" aria-checked="${y === S.fy}" data-act="pick-year" data-id="${y}"><span class="itile itile--neutral">${icon('calendar', 16)}</span><span class="grow"><b>${full(y)}</b><small>ITR-6 filed on ${BOOKS[y].filed}</small></span><span class="biz-radio" aria-hidden="true"></span></button></li>`).join('')}</ul>`,
   ratio: () => {
     const k = S.ratio; const R = RATIO[k]; const ys = [...YEARS].reverse(); const vals = ys.map((y) => book(y).r[k]); const max = Math.max(...vals) * 1.08;
@@ -457,7 +458,7 @@ function render(resetTimers = true) {
   const body = app.querySelector('.body'); const keep = !resetTimers && prevRoute === S.route; const scroll = keep && body ? body.scrollTop : 0;
   let html = S.route === 'itr' ? itrScreen() : homeScreen();
   if (keep) html = html.replace('class="screen', 'class="screen is-still');
-  const sh = S.sheet ? `<div class="sheet-scrim ${prevSheet === S.sheet ? 'is-still' : ''}" data-act="scrim"><div class="sheet biz-sheet" role="dialog" aria-modal="true" aria-label="${S.sheet === 'year' ? 'Choose a year' : S.sheet === 'ratio' ? RATIO[S.ratio].name : 'Add your ITR'}">${SHEETS[S.sheet]()}</div></div>` : '';
+  const sh = S.sheet ? `<div class="sheet-scrim ${prevSheet === S.sheet ? 'is-still' : ''}" data-act="scrim"><div class="sheet biz-sheet" role="dialog" aria-modal="true" aria-label="${S.sheet === 'year' ? 'Select Financial Year' : S.sheet === 'ratio' ? RATIO[S.ratio].name : 'Add your ITR'}">${SHEETS[S.sheet]()}</div></div>` : '';
   app.innerHTML = html + sh;
   const scr = app.querySelector('.screen'); const nv = scr.querySelector('.fnav'); scr.after(...[scr.querySelector('.fnav-fade'), nv].filter(Boolean));
   if (scroll) app.querySelector('.body').scrollTop = scroll;
