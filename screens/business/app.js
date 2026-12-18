@@ -224,7 +224,7 @@ function areaChart(id, labels, a, b, pick, names, o = {}) {
 }
 const legend = (tone, label, fig) => `<div class="biz-fig"><span class="biz-fig__l">${tone ? `<i class="biz-dot biz-dot--${tone}"></i>` : ''}${label}</span><b>${fig}</b></div>`;
 const look = (ic, text, act, label = 'Review') => `<div class="biz-look">${icon(ic, 16)}<span class="grow">${text}</span><button type="button" class="biz-look__btn" data-act="${act}">${label}</button></div>`;
-const recHead = (title, sub, act, meta = '') => `<div class="biz-rec__head"><span class="grow"><h3 class="biz-rec__t">${title}</h3><span class="biz-rec__p">${sub}</span>${meta ? `<span class="biz-rec__m">${meta}</span>` : ''}</span><button type="button" class="biz-go" data-act="${act}" aria-label="Open ${title}">${icon('alt-arrow-right', 16)}</button></div>`;
+const recHead = (title, sub, act, meta = '') => `<div class="biz-rec__head"><span class="grow"><h3 class="biz-rec__t">${title}</h3>${sub ? `<span class="biz-rec__p">${sub}</span>` : ''}${meta ? `<span class="biz-rec__m">${meta}</span>` : ''}</span><button type="button" class="biz-go" data-act="${act}" aria-label="Open ${title}">${icon('alt-arrow-right', 16)}</button></div>`;
 // A figure with its change on last year, as the KYB home draws it: a double arrow, the %, "from FY 24-25"
 // The change on last year, as one small pill: arrow and whole % (Shreya, 18 Dec, option A: "heavy subtext and labels")
 const trend = (d, vs) => `<span class="tag ${d >= 0 ? 'tag--success' : 'tag--warning'} biz-tag" aria-label="${d >= 0 ? 'Up' : 'Down'} ${Math.round(Math.abs(d))}% from ${vs}">${icon('arrow-up', 12).replace('class="icon"', `class="icon ${d >= 0 ? '' : 'is-down'}"`)}${Math.round(Math.abs(d))}%</span>`;
@@ -685,16 +685,17 @@ function analyticsScreen() {
           ${areaChart('ab', V.m, V.inn, V.out, S.pick.ab, ['Money in', 'Money out'], { tip: true, inset: 12 })}
           ${insight(`${lakh(sum(V.inn) - sum(V.out))} more came in than went out.`)}
           ${look('wallet-2', '2 cheques bounced in Nov', 'look-cheques')}</article>
-        <article class="ccard biz-rec">${recHead('Income tax returns', full(YEARS[0]), 'open-itr')}<hr class="biz-rule">
-          <div class="biz-figs">${legend('a2', 'Sales', crore(NOW.rev))}${legend('b', 'Net profit', lakh(NOW.pat))}</div>
-          <span class="biz-split" aria-hidden="true"><i class="is-a2" style="--w:${(100 - (NOW.pat / NOW.rev) * 100).toFixed(1)}%"></i><i class="is-b" style="--w:${((NOW.pat / NOW.rev) * 100).toFixed(1)}%"></i></span>
-          <p class="biz-splitkey"><span>Sales</span><span>Net profit, ${Math.round((NOW.pat / NOW.rev) * 100)}%</span></p></article>
-        <article class="ccard biz-rec biz-rec--look">${recHead('GST sales vs money in', 'Jun to Nov', 'open-gvb')}<hr class="biz-rule">
+        <article class="ccard biz-rec">${recHead('Income Tax Returns', full(YEARS[0]), 'open-itr')}<hr class="biz-rule">
+          <div class="biz-figs">${legend('', 'Revenue', crore(NOW.rev))}${legend('', 'Profit after tax', lakh(NOW.pat))}</div>
+          <div class="biz-pat" role="img" aria-label="Profit after tax is ${Math.round((NOW.pat / NOW.rev) * 100)}% of revenue" style="--w:${Math.max(4, (NOW.pat / NOW.rev) * 100).toFixed(1)}%">
+            <span class="biz-pat__track"><i></i></span><p class="biz-pat__k"><span>Revenue</span><span>Profit after tax</span></p></div></article>
+        <article class="ccard biz-rec biz-rec--look">${recHead('GST Sales vs Money In', '', 'open-gvb')}<hr class="biz-rule">
           <div class="biz-figs">${legend('', 'GST sales', crore(GVB.g))}${legend('', 'Bank deposits', crore(GVB.b))}</div>
-          <span class="biz-split" aria-hidden="true"><i class="is-a" style="--w:${((GVB.g / GVB.b) * 100).toFixed(1)}%"></i><i class="is-warn" style="--w:${((gap / GVB.b) * 100).toFixed(1)}%"></i></span>
-          <p class="biz-splitkey"><span>GST sales</span><span class="is-watch">Difference</span></p>
-          ${insight('Lenders compare these two. A gap is fine when you can explain it, like an advance from a buyer.')}
-          ${look('notification-lines-remove', `${lakh(gap)} more in the bank`, 'look-gap', 'Add a reason')}</article>
+          <div class="biz-gvb" role="img" aria-label="Bank deposits ${crore(GVB.b)}: GST sales ${crore(GVB.g)} and a ${lakh(gap)} difference">
+            <p class="biz-gvb__k"><span class="is-a">GST sales</span><span class="is-gap">Difference</span></p>
+            <span class="biz-gvb__bar"><i class="is-a" style="--w:${((GVB.g / GVB.b) * 100).toFixed(1)}%"></i><i class="is-gap"></i></span>
+            <span class="biz-gvb__br"><span>Bank deposits</span></span></div>
+          ${look('wallet-2', `${lakh(gap)} difference`, 'look-gap', 'Review')}</article>
       </div>
       <div class="spacer-nav"></div></div>
     <div class="mitra-wrap">${mitra()}</div>
@@ -711,14 +712,17 @@ const BMR_GST = [
 ];
 const BMR_SRC = [
   ['bank', 'Bank statements', 'Sep to Nov', 'Balance down 8%', 'watch', 'Your average balance is 8% lower than 6 months ago, because buyers are paying later.', ['See bank statements', 'open-bank']],
-  ['itr', 'Income tax returns', full(YEARS[0]), 'Net profit down 11%', 'watch', 'Sales grew 12%, but materials and interest grew faster, so you kept less.', ['See your ITR', 'open-itr']],
-  ['cb', 'Credit bureau', 'Last 24 months', 'All EMIs paid on time', 'ok', 'No missed payments on any of your loans. This holds your rank up most.', null],
+  ['itr', 'Income Tax Returns', full(YEARS[0]), 'Net profit down 11%', 'watch', 'Sales grew 12%, but materials and interest grew faster, so you kept less.', ['See your ITR', 'open-itr']],
+  ['cb', 'Credit Bureau', 'Last 24 months', 'All EMIs paid on time', 'ok', 'No missed payments on any of your loans. This holds your rank up most.', null],
 ];
 function bmrScreen() {
   const r = BMR_GST[S.bread];
-  const gslides = BMR_GST.map((x) => `<div class="biz-srcbody" data-h="${x.h}" data-tone="${x.tone}"><p class="body-m">${x.t}</p><button type="button" class="biz-link" data-act="${x.go[1]}">${x.go[0]}${icon('alt-arrow-right', 14)}</button></div>`);
-  const card = (id, title, line, body) => `<details class="ccard biz-src" ${S.bopen.has(id) ? 'open' : ''}><summary data-act="bsrc" data-id="${id}"><span class="grow"><small>${title}</small>${line}</span>${icon('alt-arrow-down', 20)}</summary>${body}</details>`;
-  const read = (h, tone, t, go) => `<div class="biz-srcbody">${h ? `<p class="biz-srch is-${tone}">${h}</p>` : ''}<p class="body-m">${t}</p>${go ? `<button type="button" class="biz-link" data-act="${go[1]}">${go[0]}${icon('alt-arrow-right', 14)}</button>` : ''}</div>`;
+  // The source cards as Shreya's BMR insights frame draws them (1347:29195): the source's name, then what it says in
+  // colour; GST, open, names its year and swipes its three reads below a hairline, with its strip tucked under the card
+  const link = (go) => (go ? `<button type="button" class="biz-link" data-act="${go[1]}">${go[0]}${icon('alt-arrow-right', 16)}</button>` : '');
+  const gslides = BMR_GST.map((x) => `<div class="biz-srcbody" data-h="${x.h}" data-tone="${x.tone}"><p class="biz-srch is-${x.tone}">${x.h}</p><p class="biz-src__d">${x.t}</p>${link(x.go)}</div>`);
+  const card = (id, title, sub, h, tone, body) => `<details class="ccard biz-src biz-src--${id}" ${S.bopen.has(id) ? 'open' : ''}><summary data-act="bsrc" data-id="${id}"><span class="grow"><span class="biz-src__t">${title}</span>${sub ? `<span class="biz-src__p">${sub}</span>` : ''}<b class="biz-srch is-${tone}"${id === 'gst' ? ' data-swipe-h="bread"' : ''}>${h}</b></span>${icon('alt-arrow-down', 24)}</summary>${body}</details>`;
+  const read = (t, go) => `<div class="biz-srcbody"><p class="biz-src__d">${t}</p>${link(go)}</div>`;
   return `<section class="screen biz biz-bmrs ${S.back ? 'is-back' : ''}">
     ${sky()}${status()}
     <header class="hdr on-sky"><button type="button" class="hdr__back" data-act="back" aria-label="Back">${icon('arrow-left', 24)}</button><div class="grow" style="min-width:0"><h1 class="hdr__title">BMR insights</h1></div>${hbtn('bell', 'Notifications')}${help()}</header>
@@ -728,8 +732,9 @@ function bmrScreen() {
       <div class="section"><div class="biz-bubble"><p class="biz-insight biz-insight--lg">You’re in good shape to borrow. Two things hold your rank back: buyers are paying later, and ${LATE_N} GST returns were filed late.</p></div></div>
       <div class="section biz-recs">
         <h2 class="section__title">What affects your rank</h2>
-        ${card('gst', 'GST returns · FY 2025-26', `<b class="biz-srch is-${r.tone}" data-swipe-h="bread">${r.h}</b>`, `<div class="biz-srcwrap">${swipe('bread', gslides, 'GST returns')}</div>`)}
-        ${BMR_SRC.map(([id, t, sub, h, tone, d, go]) => card(id, `${t} · ${sub}`, `<b class="biz-srch is-${tone}">${h}</b>`, read('', tone, d, go))).join('')}
+        <div class="biz-srcstack">${card('gst', 'GST returns', 'FY 2025-26', r.h, r.tone, `<div class="biz-srcwrap">${swipe('bread', gslides, 'GST returns')}</div>`)}
+          ${LATE_N ? look('alarm', `${LATE_N} returns filed late`, 'look-late') : ''}</div>
+        ${BMR_SRC.map(([id, t, , h, tone, d, go]) => card(id, t, '', h, tone, read(d, go))).join('')}
       </div>
       <div class="spacer-nav"></div></div>
     <div class="mitra-wrap">${mitra()}</div>
