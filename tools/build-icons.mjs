@@ -10,7 +10,8 @@ const root = join(dirname(fileURLToPath(import.meta.url)), '..');
 const set = JSON.parse(readFileSync(join(root, 'node_modules/@iconify-json/solar/icons.json'), 'utf8'));
 
 // Names as they appear in the OPL Figma files (Solar library, Style=Linear).
-const LINEAR = `unread
+const LINEAR = `play pause
+unread
 shield-minus alarm
 double-alt-arrow-up double-alt-arrow-down
 
