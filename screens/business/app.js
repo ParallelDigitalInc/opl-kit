@@ -52,13 +52,12 @@ const moneyShort = (n) => (n >= 100 ? `₹${(n / 100).toFixed(2)} Cr` : `₹${n.
 const pct = (a, b) => ((a - b) / Math.abs(b)) * 100;
 
 /* Ratios: what each one means in plain words, which way is better, and what a lender reads in it */
-// OPL's ITR Ratios, in their groups and order (Shreya, 18 Dec: "closer to OPL's"): profit and returns, holding days,
-// liquidity. Loans (debt to equity, interest cover) isn't in OPL's list; it stays because two lender checks read it.
+// OPL's ITR Ratios, in their groups and order (Shreya, 18 Dec: "closer to OPL's", then "stick to original proto"):
+// profit and returns, holding days, liquidity. Nothing beyond OPL's 16.
 const RGROUPS = [
   { id: 'profit', title: 'Profit and returns', unit: '%', ic: 'graph-up', keys: ['nm', 'gm', 'om', 'roe', 'roa', 'roce'] },
   { id: 'hold', title: 'Holding days', unit: 'days', ic: 'clock-circle', keys: ['inv', 'deb', 'cre', 'ccc', 'fat', 'tat', 'eqd'] },
   { id: 'liq', title: 'Liquidity', unit: 'times', ic: 'wallet-money', keys: ['cr', 'qr', 'cash'] },
-  { id: 'loan', title: 'Loans', unit: 'times', ic: 'hand-money', keys: ['de', 'ic'] },
 ];
 const RATIO = {
   gm: { name: 'Gross margin', sub: 'Left from sales after materials and making costs', good: 'up', lender: 'Shows how well your prices cover what goods cost you to make.' },
@@ -77,8 +76,6 @@ const RATIO = {
   cr: { name: 'Current ratio', sub: 'What you can turn into cash within a year, for every ₹1 due', good: 'up', lender: 'Lenders check it before a working capital loan.' , bench: { at: 1.33, max: 2.5, note: 'Lenders look for 1.33 or more' } },
   qr: { name: 'Quick ratio', sub: 'The same, without counting stock', good: 'up', lender: 'A stricter check: can you pay what’s due without selling stock?' },
   cash: { name: 'Cash ratio', sub: 'Cash in hand and bank, for every ₹1 due within a year', good: 'up', lender: 'Small for most manufacturers. Lenders read it with your bank statements.' },
-  de: { name: 'Debt to equity', sub: 'Loans for every ₹1 the owners have put in', good: 'down', lender: 'Yours leaves room to borrow more.' , bench: { at: 1, max: 2, note: 'Under 1 is comfortable' } },
-  ic: { name: 'Interest cover', sub: 'How many times your profit before interest and tax covers the interest', good: 'up', lender: 'It fell this year because your loans, and so your interest, grew.', ask: 'Why did my interest cover fall?' , bench: { at: 2, max: 8, note: 'Lenders want at least 2 times' } },
 };
 const unitOf = (k) => RGROUPS.find((g) => g.keys.includes(k)).unit;
 const fmtR = (k, v) => { const u = unitOf(k); return u === '%' ? `${v.toFixed(1)}%` : u === 'days' ? `${Math.round(v)} days` : `${v.toFixed(v < 1 ? 2 : 1)} times`; };
@@ -86,7 +83,7 @@ const fmtDelta = (k, d) => { const u = unitOf(k); const a = Math.abs(d); return 
 const sameR = (k, d) => (unitOf(k) === 'days' ? Math.round(Math.abs(d)) === 0 : unitOf(k) === '%' ? Math.abs(d) < 0.05 : Math.abs(d) < 0.005);
 
 /* ---------------- State and routing ---------------- */
-const fresh = () => ({ route: 'home', tab: 'overview', fy: YEARS[0], sheet: null, ratio: 'deb', ui: 'default', has: true, add: null, reading: -1, open: new Set(), back: false, toast: null, pick: { gst: 11, bank: 5, itr: null }, read: 0 });
+const fresh = () => ({ route: 'home', tab: 'overview', fy: YEARS[0], sheet: null, ratio: 'deb', ui: 'default', has: true, add: null, reading: -1, open: new Set(), back: false, toast: null, pick: { gst: 11, bank: 2, itr: null, ag: 11, ab: 2, q: null, mk: null, ms: null }, read: 0, acct: 'all', per: 3, stale: false, gtab: 'sales', gstin: 'all', gfy: YEARS[0], series: 'sales', metrics: ['avg', 'exports', 'invoices'], mdraft: [], bread: 0, bopen: new Set(['gst']), swot: new Set() });
 let S = fresh();
 let timers = [];
 const later = (fn, ms) => timers.push(setTimeout(fn, ms));
@@ -106,9 +103,39 @@ const PRESETS = {
   'itr-loading': () => ({ route: 'itr', ui: 'loading' }),
   'itr-error': () => ({ route: 'itr', ui: 'error' }),
   'itr-offline': () => ({ route: 'itr', ui: 'offline' }),
+  analytics: () => ({ route: 'analytics' }),
+  bmr: () => ({ route: 'bmr' }),
+  swot: () => ({ route: 'swot' }),
+  gst: () => ({ route: 'gst' }),
+  'gst-gstin': () => ({ route: 'gst', sheet: 'gstin' }),
+  'gst-gfy': () => ({ route: 'gst', sheet: 'gfy' }),
+  'gst-metrics': () => ({ route: 'gst', sheet: 'metrics', mdraft: ['avg', 'exports', 'invoices'] }),
+  'gst-series': () => ({ route: 'gst', sheet: 'series' }),
+  'gst-buyers': () => ({ route: 'gst', sheet: 'buyers' }),
+  'gst-suppliers': () => ({ route: 'gst', sheet: 'suppliers' }),
+  'gst-trade': () => ({ route: 'gst', sheet: 'trade' }),
+  'gst-itc': () => ({ route: 'gst', gtab: 'itc' }),
+  'gst-bytype': () => ({ route: 'gst', gtab: 'itc', sheet: 'bytype' }),
+  'gst-uncl': () => ({ route: 'gst', gtab: 'itc', sheet: 'uncl' }),
+  'gst-rev': () => ({ route: 'gst', gtab: 'itc', sheet: 'rev' }),
+  'gst-comp': () => ({ route: 'gst', gtab: 'comp' }),
+  'gst-howscore': () => ({ route: 'gst', gtab: 'comp', sheet: 'howscore' }),
+  'gst-filing': () => ({ route: 'gst', gtab: 'comp', sheet: 'filing' }),
+  'gst-diffs': () => ({ route: 'gst', gtab: 'comp', sheet: 'diffs' }),
+  'gst-pay': () => ({ route: 'gst', gtab: 'comp', sheet: 'pay' }),
+  bank: () => ({ route: 'bank' }),
+  'bank-acct': () => ({ route: 'bank', sheet: 'acct' }),
+  'bank-per': () => ({ route: 'bank', sheet: 'per' }),
+  'bank-cash': () => ({ route: 'bank', sheet: 'cash' }),
+  'bank-stale': () => ({ route: 'bank', stale: true }),
+  'bank-update': () => ({ route: 'bank', stale: true, sheet: 'update' }),
+  'bank-loading': () => ({ route: 'bank', ui: 'loading' }),
 };
 const currentJump = () => {
   if (S.route === 'home') return S.ui === 'loading' ? 'biz-loading' : 'business';
+  if (['analytics', 'bmr', 'swot'].includes(S.route)) return S.route;
+  if (S.route === 'gst') return S.sheet ? `gst-${S.sheet}` : S.gtab === 'sales' ? 'gst' : `gst-${S.gtab}`;
+  if (S.route === 'bank') return S.ui === 'loading' ? 'bank-loading' : S.sheet ? `bank-${S.sheet}` : S.stale ? 'bank-stale' : 'bank';
   if (!S.has) return S.sheet === 'add' ? (S.add ? 'itr-reading' : 'itr-add') : 'itr-none';
   if (S.ui !== 'default') return `itr-${S.ui}`;
   if (S.sheet === 'year') return 'itr-year';
@@ -142,6 +169,7 @@ const NAVS = {
   // Labels and icons from Sanchari's section nav (playground 7, 1163:46524): Analytics is the Business home's overview
   biz: { label: 'Your business records', items: [['analytics', 'Analytics', 'chart-square'], ['gst', 'GST', 'bill-list'], ['itr', 'ITRs', 'clipboard-check'], ['bank', 'Bank', 'card']] },
   // Inside ITR its own views take the footer, as GST's Sales / ITC / Compliance do in the Intelligence Hub frames (1236:52924)
+  gst: { label: 'GST returns', items: [['g-sales', 'Sales', 'chart-square'], ['g-itc', 'ITC', 'wallet-money'], ['g-comp', 'Compliance', 'shield-check']] },
   itr: { label: 'Income tax return', items: [['t-overview', 'Overview', 'chart-square'], ['t-ratios', 'Ratios', 'chart-2'], ['t-statements', 'Statements', 'document-text']] },
 };
 const navbar = (kind, cur) => { const n = NAVS[kind]; const at = n.items.findIndex(([r]) => r === cur);
@@ -204,22 +232,22 @@ const kv = (label, fig, extra = '') => `<div class="biz-kv">${label ? `<span cla
 // AI Mitra's read keeps its weight: the card's one sentence, full size, in the teal-to-blue sheen
 const insight = (t) => `<p class="biz-insight">${t}</p>`;
 // GST's three reads, one at a time; the dots say where you are
-const GST_READS = ['Your top 5 buyers bring in 54% of your sales.', 'Your sales dip every March, then pick up by May.', `You bought ${crore(sum(GST.buys))} of goods, 73% of what you sold.`];
 const QTR = { inn: sum(BANK.inn.slice(3)), out: sum(BANK.out.slice(3)) }; // Sep to Nov
 const RECS = {
   analytics: () => `<article class="ccard biz-rec biz-rec--entry" style="--i:0">${recHead('Analytics', 'Sales, profit and cash flow · synced 2 days ago', 'open-analytics')}</article>`,
-  gst: (L) => `<article class="ccard biz-rec" style="--i:1">${recHead('GST returns', 'Sales, last 12 months', 'open-gst')}
-      <div class="biz-rec__body">${kv('', L ? sk('120px', 28) : crore(GLANCE.sales).replace('.20', '.2'), L ? '' : trend(GLANCE.salesUp, 'last year'))}
-      ${L ? sk('100%', 44) : `<button type="button" class="biz-reads" data-act="read" aria-label="${GST_READS[S.read]} Read ${S.read + 1} of ${GST_READS.length}. Next">${insight(GST_READS[S.read])}
-        <span class="biz-pager" aria-hidden="true"><span class="biz-pager__dots">${GST_READS.map((_, i) => `<i class="${i === S.read ? 'is-on' : ''}"></i>`).join('')}</span></span></button>`}</div></article>`,
+  gst: (L) => { const g = HOME_GST[S.read];
+    return `<article class="ccard biz-rec" style="--i:1">${recHead('GST returns', 'FY 2025-26', 'open-gst')}
+      <div class="biz-rec__body">${kv(g[0], L ? sk('120px', 28) : g[1](), L ? '' : g[2]())}
+      ${L ? sk('100%', 44) : `<button type="button" class="biz-reads" data-act="read" aria-label="${g[0]}, ${g[1]()}. ${g[3]} ${S.read + 1} of ${HOME_GST.length}. Next">${insight(g[3])}
+        <span class="biz-pager" aria-hidden="true"><span class="biz-pager__dots">${HOME_GST.map((_, i) => `<i class="${i === S.read ? 'is-on' : ''}"></i>`).join('')}</span></span></button>`}</div></article>`; },
   itr: (L) => { const d = pct(NOW.rev, PREV.rev); const less = PREV.pat - NOW.pat;
-    return `<article class="ccard biz-rec" style="--i:2">${recHead('Income tax returns', `Sales, ${full(YEARS[0])}`, 'open-itr')}
-      <div class="biz-rec__body">${kv('', L ? sk('120px', 28) : crore(NOW.rev), L ? '' : trend(d, short(YEARS[1])))}
+    return `<article class="ccard biz-rec" style="--i:2">${recHead('Income tax returns', full(YEARS[0]), 'open-itr')}
+      <div class="biz-rec__body">${kv('Sales', L ? sk('120px', 28) : crore(NOW.rev), L ? '' : trend(d, short(YEARS[1])))}
       ${L ? sk('100%', 44) : insight(`You kept ${lakh(NOW.pat)} after tax, ${lakh(less, 0)} less than in ${short(YEARS[1])}.`)}</div></article>`; },
   bank: (L) => `<article class="ccard biz-rec biz-rec--look" style="--i:3">${recHead('Bank statements', 'Sep to Nov', 'open-bank')}
       <div class="biz-rec__body"><div class="biz-kvs">${kv('Money in', L ? sk('96px', 28) : crore(QTR.inn))}${kv('Money out', L ? sk('96px', 28) : crore(QTR.out))}</div>
       ${L ? sk('100%', 44) : insight(`${lakh(QTR.inn - QTR.out)} more came in than went out.`)}</div>
-      ${L ? '' : look('wallet-2', '2 cheques bounced in November', 'look-cheques')}</article>`,
+      ${L ? '' : look('wallet-2', '2 cheques bounced in Nov', 'look-cheques')}</article>`,
 };
 // KYB home (Shreya's Figma, playground 7, Intelligence Hub 1367:30141): the rank leads, then one card per record with
 // its figure, its change and AI Mitra's one read. Charts live a tap away, in the records' own screens.
@@ -233,6 +261,7 @@ function homeScreen() {
         <p class="biz-kyb__date">Assessed 13 Oct 2026</p>
         ${btn('View BMR insights', 'bmr', { iconRight: 'alt-arrow-right', block: true, className: 'biz-kyb__cta' })}
       </div>
+      <div class="section biz-swotentry"><article class="ccard biz-rec biz-rec--entry">${recHead('SWOT analysis', 'What’s working, what needs fixing', 'open-swot')}</article></div>
       <div class="section biz-recs">
         <h2 class="section__title">Your business data</h2>
         ${['analytics', 'gst', 'itr', 'bank'].map((k) => RECS[k](L)).join('')}
@@ -340,43 +369,11 @@ const ratioRow = (k, B, P, max) => { const R = RATIO[k]; const v = B.r[k]; const
 const ratioGroup = (g, B, P) => { const max = Math.max(...g.keys.flatMap((k) => [B.r[k], P ? P.r[k] : 0])) || 1;
   return `<div class="section biz-rgroup"><div class="biz-h"><h2 class="section__title biz-rgroup__t"><span class="biz-rgroup__i" aria-hidden="true">${icon(g.ic, 20)}</span>${g.title}</h2><span class="meta">${g.unit}</span></div>
     <ul class="ccard biz-rlist">${g.keys.map((k) => ratioRow(k, B, P, max)).join('')}</ul></div>`; };
-const inRange = (k, v) => { const R = RATIO[k]; return R.good === 'up' ? v >= R.bench.at : v <= R.bench.at; };
-// Ratios, read the way people read a credit score (Credit Karma's "Things you're doing well", Cleo's "Helping / Hurting",
-// Lloyds' "your next best action"): never the metric first. Each check is one sentence about the owner's own money, in
-// rupees and days, the ratio's name small above it, and a "Doing well" or "To watch" tag. Since 18 Dec they sit under
-// OPL's full ratio list, as "What a lender checks".
-const rs = (n) => `₹${n.toFixed(2)}`;
-const paise = (n) => `${Math.round(n * 100)} paise`;
-// Where you sit against the lender's mark, small enough for a row: the good side tinted, the mark, your dot, the mark's note
-// under it (the check's longer note lives in its sheet, with the bigger chart and last year)
-function zone(k, v) {
-  const b = RATIO[k].bench; const at = b.at / b.max; const pos = (n) => `${(Math.min(Math.max(n / b.max, 0), 1) * 100).toFixed(1)}%`; const goodUp = RATIO[k].good === 'up';
-  return `<span class="biz-zone"><span class="biz-zone__track"><i class="biz-zone__good" style="${goodUp ? `left:${pos(b.at)};right:0` : `left:0;right:calc(100% - ${pos(b.at)})`}"></i><i class="biz-zone__mark" style="left:${pos(b.at)}"></i><i class="biz-zone__dot" style="left:${pos(v)}"></i></span>
-    <span class="biz-zone__l"><span style="left:${pos(b.at)};translate:${at < 0.35 ? '-8px' : at > 0.65 ? 'calc(-100% + 8px)' : '-50%'} 0">${b.note}</span></span></span>`;
-}
-const CHECKS = [
-  { k: 'cr', ic: 'bill', label: 'Money to pay this year’s bills', say: (v) => `You have ${rs(v)} for every ₹1 you owe this year` },
-  { k: 'de', ic: 'hand-money', label: 'Your loans', say: (v) => (v < 1 ? `For every ₹1 you’ve put in, you’ve borrowed ${paise(v)}` : `You’ve borrowed ${rs(v)} for every ₹1 you’ve put in`) },
-  { k: 'ic', ic: 'banknote-2', label: 'Paying interest', say: (v) => `Your profit pays your interest ${Math.floor(v)} times over` },
-  { k: 'deb', ic: 'clock-circle', label: 'Getting paid', say: (v, P) => `Buyers take ${Math.round(v)} days to pay you${P && Math.round(v) - Math.round(P.r.deb) > 2 ? `, ${Math.round(v) - Math.round(P.r.deb)} days longer than before` : ''}` },
-];
-// Doing well: inside the lender's range and not slipping fast. Keep an eye on: outside it, or close to the mark and worse than last year.
-const checkTone = (k, B, P) => { const R = RATIO[k]; const v = B.r[k]; if (!inRange(k, v)) return 'watch'; if (!P) return 'ok';
-  const worse = (v - P.r[k]) * (R.good === 'up' ? 1 : -1) < 0; const near = Math.abs(v - R.bench.at) / R.bench.at < 0.15; return worse && near ? 'watch' : 'ok'; };
+// Ratios as OPL's original prototype draws them: the two-year key, then each group's ratios with a bar per year
 function ratios(B, P, loading) {
-  if (loading) return `<div class="section">${sk('70%', 24)}<div class="ccard">${sk('40%', 12)}${sk('100%', 24)}${sk('80%', 14)}</div><div class="ccard">${sk('40%', 12)}${sk('100%', 24)}${sk('80%', 14)}</div></div>`;
-  const tones = CHECKS.map((c) => checkTone(c.k, B, P)); const ok = tones.filter((t) => t === 'ok').length; const watch = tones.length - ok;
-  const order = CHECKS.map((c, i) => [c, tones[i]]).sort((x, y) => (x[1] === 'watch') - (y[1] === 'watch')); // going well first, as Credit Karma does
+  if (loading) return `<div class="section"><div class="ccard">${sk('40%', 16)}${sk('100%', 12)}${sk('100%', 12)}${sk('80%', 12)}</div></div>`;
   return `<div class="section biz-rkey" aria-hidden="true">${P ? `<span><i class="is-was"></i>${short(prevOf(S.fy))}</span>` : ''}<span><i></i>${short(S.fy)}</span></div>
-    ${RGROUPS.map((g) => ratioGroup(g, B, P)).join('')}
-    <div class="section">
-      <div class="biz-verdict"><h2 class="biz-verdict__t">What a lender checks</h2><p>${watch ? `${ok} going well, ${watch} to watch` : `All ${ok} going well`}, from your ITR</p></div>
-      <ul class="ccard biz-checks">${order.map(([c, t]) => `<li><button type="button" class="biz-check" data-act="ratio" data-id="${c.k}" aria-label="${c.label}. ${c.say(B.r[c.k], P)}. ${RATIO[c.k].bench.note}. ${t === 'ok' ? 'Doing well' : 'To watch'}. Tap to learn more">
-        <span class="biz-check__i" aria-hidden="true">${icon(c.ic, 20)}</span>
-        <span class="grow biz-check__body" aria-hidden="true"><span class="biz-check__top"><span class="biz-check__l">${c.label}</span>${tag(t === 'ok' ? 'Doing well' : 'To watch', t === 'ok' ? 'success' : 'warning')}</span>
-          <span class="biz-check__say">${c.say(B.r[c.k], P)}</span>${zone(c.k, B.r[c.k])}</span></button></li>`).join('')}</ul>
-      ${ask(watch ? RATIO[order[order.length - 1][0].k].ask || 'What does this mean for a loan?' : 'What does this mean for a loan?')}
-    </div>`;
+    ${RGROUPS.map((g) => ratioGroup(g, B, P)).join('')}`;
 }
 function emptyItr() {
   return `<div class="section biz-empty">
@@ -404,8 +401,365 @@ function itrScreen() {
   </section>`;
 }
 
+/* ---------------- Bank ---------------- */
+// From the team's bank prototype (bank-prototype-sigma, "Approach 3"), in our VD and on our books: the head as ITR's
+// (what it is, the account and the period as blue pickers, the figure, AI Mitra's read in a bubble), then money in and
+// out, balance, cheques and cash, one card each. Figures agree with the home card and Dashboard (₹6.1 Lakh average).
+const BAL = [5.4, 6.0, 5.8, 6.6, 6.9, 5.9]; // month-end balance, Jun to Nov, ₹ Lakh
+const CHQ = { got: [18, 20, 19, 21, 22, 18], bounced: [0, 0, 0, 0, 0, 2] }; // cheques from buyers
+const CASH = { dep: [1.2, 1.4, 1.1, 1.5, 1.6, 1.3], wd: [1.0, 1.1, 1.0, 1.2, 1.4, 1.2] };
+const ACCTS = {
+  all: { name: 'All accounts', sub: 'SBI and Bank of Baroda together', k: 1, chip: 'All accounts' },
+  sbi: { name: 'State Bank of India', sub: 'Current account ••4821', k: 0.7, chip: 'SBI ••4821', logo: 'sbi.png', bounces: true },
+  bob: { name: 'Bank of Baroda', sub: 'Current account ••0937', k: 0.3, chip: 'BoB ••0937', logo: 'bob.png' },
+};
+const PERIODS = { 3: { label: 'Sep to Nov', long: 'Sep to Nov 2026', name: 'Last 3 months' }, 6: { label: 'Jun to Nov', long: 'Jun to Nov 2026', name: 'Last 6 months' } };
+function bankView() {
+  const a = ACCTS[S.acct]; const n = S.per; const cut = (arr) => arr.slice(-n); const k = a.k;
+  const months = cut(BANK.months); const inn = cut(BANK.inn).map((v) => v * k); const out = cut(BANK.out).map((v) => v * k); const bal = cut(BAL).map((v) => v * k);
+  const got = Math.round(sum(cut(CHQ.got)) * k); const bounced = S.acct === 'bob' ? 0 : sum(cut(CHQ.bounced));
+  return { a, months, inn, out, bal, got, bounced, dep: cut(CASH.dep).map((v) => v * k), wd: cut(CASH.wd).map((v) => v * k), In: sum(inn), Out: sum(out) };
+}
+const rows = (list) => `<ul class="biz-rows">${list.map(([l, v, cls = '']) => `<li class="${cls}"><span>${l}</span><b>${v}</b></li>`).join('')}</ul>`;
+function bankScreen() {
+  const loading = S.ui === 'loading'; const V = bankView(); const left = V.In - V.Out; const p = PERIODS[S.per];
+  const read = `${left >= 0 ? `${lakh(left)} more came in than went out.` : `${lakh(-left)} more went out than came in.`}${V.bounced ? ` ${V.bounced} cheques from buyers bounced in November.` : ''}`;
+  const pick = Math.min(S.pick.bank, V.months.length - 1);
+  const balHi = Math.max(...V.bal); const balLo = Math.min(...V.bal);
+  const main = S.ui === 'error' ? errorBlock('your bank statements', 'retry') : `
+      <div class="biz-head">
+        <p class="biz-head__l">Money in</p>
+        <span class="biz-head__picks"><button type="button" class="biz-head__pick" data-act="bank-acct" aria-haspopup="dialog" aria-label="Account: ${V.a.name}. Change"><span>${V.a.chip}</span>${icon('alt-arrow-down', 16)}</button><span class="biz-head__dot" aria-hidden="true"></span><button type="button" class="biz-head__pick" data-act="bank-per" aria-haspopup="dialog" aria-label="Period: ${p.long}. Change"><span>${p.label}</span>${icon('alt-arrow-down', 16)}</button></span>
+        <p class="biz-head__fig">${loading ? sk('200px', 40) : money(V.In)}</p>
+      </div>
+      <div class="section"><div class="biz-bubble">${loading ? sk('100%', 48) : `<p class="biz-insight biz-insight--lg">${read}</p>`}</div>
+        ${S.stale && !loading ? look('refresh', 'Statements last shared 8 months ago', 'bank-update', 'Update') : ''}</div>
+      ${offline()}
+      <div class="biz-panel">${loading ? `<div class="section"><div class="ccard">${sk('60%', 16)}${sk('100%', 120)}</div></div>` : `
+        <div class="section">
+          <h2 class="section__title">Money in and out</h2>
+          <div class="ccard biz-rec">
+            <div class="biz-figs biz-figs--3">${legend('a', 'Money in', money(V.In))}${legend('b', 'Money out', money(V.Out))}${legend('', 'Left over', `${left >= 0 ? '+' : '−'}${lakh(Math.abs(left))}`)}</div>
+            ${areaChart('bank', V.months, V.inn, V.out, pick, ['Money in', 'Money out'], { tip: true, inset: 12 })}
+          </div>
+        </div>
+        <div class="section">
+          <h2 class="section__title">Bank balance</h2>
+          <div class="ccard biz-rec">${kv('Average balance', lakh(sum(V.bal) / V.bal.length))}
+            ${rows([[`Highest, ${V.months[V.bal.indexOf(balHi)]}`, lakh(balHi)], [`Lowest, ${V.months[V.bal.indexOf(balLo)]}`, lakh(balLo)]])}</div>
+        </div>
+        <div class="section" id="bank-chq">
+          <h2 class="section__title">Cheques from buyers</h2>
+          <div class="ccard biz-rec">${kv('Bounced', V.bounced ? `${V.bounced} of ${V.got}` : `None of ${V.got}`)}
+            <span class="biz-split" aria-hidden="true"><i class="is-bad" style="--w:${((V.bounced / V.got) * 100).toFixed(1)}%"></i><i style="--w:${(((V.got - V.bounced) / V.got) * 100).toFixed(1)}%"></i></span>
+            ${rows([...(V.bounced ? [['<i class="biz-dot biz-dot--bad"></i>Bounced, not enough money', V.bounced]] : []), ['<i class="biz-dot biz-dot--ok"></i>Cleared', V.got - V.bounced]])}</div>
+        </div>
+        <div class="section">
+          <h2 class="section__title">Cash</h2>
+          <div class="ccard biz-rec"><div class="biz-kvs">${kv('Deposited', lakh(sum(V.dep)))}${kv('Withdrawn', lakh(sum(V.wd)))}</div>
+            ${btn('See month by month', 'bank-cash', { variant: 'secondary', block: true })}</div>
+        </div>`}</div>`;
+  return `<section class="screen biz biz-bank ${S.back ? 'is-back' : ''}">
+    ${sky()}${status()}
+    <header class="hdr on-sky"><button type="button" class="hdr__back" data-act="back" aria-label="Back">${icon('arrow-left', 24)}</button><div class="grow" style="min-width:0"><h1 class="hdr__title">Bank statements</h1></div>${hbtn('bell', 'Notifications')}${help()}</header>
+    <div class="body on-sky">${main}<div class="spacer-nav"></div></div>
+    <div class="mitra-wrap">${mitra()}</div>
+    ${navbar('biz', 'bank')}
+  </section>`;
+}
+
+// A sheet that lists names with their share, and one that breaks a figure into parts with a bar
+const sheetList = (title, sub, list, tone, what) => `<div class="sheet__grab"></div>
+    <div class="sheet__head sheet__head--stack biz-shead"><h2 class="sheet__title">${title}</h2><p>${sub}</p>${closeX()}</div>
+    <ul class="biz-pick">${list.map(([n, p], k) => `<li><div class="biz-cashm__r"><span class="biz-rank ${k < 5 ? `is-${tone}` : ''}">${k + 1}</span><span class="grow"><b>${n}</b></span><b>${p}%</b></div></li>`).join('')}</ul>
+    <p class="meta biz-sheet__note">Your top 5 ${what} are highlighted. The rest each have under 3%.</p>`;
+const panel = (title, sub, bar, items, top = '') => `<div class="sheet__grab"></div>
+    <div class="sheet__head sheet__head--stack biz-shead"><h2 class="sheet__title">${title}</h2><p>${sub}</p>${closeX()}</div>
+    ${top}<span class="biz-split" aria-hidden="true">${bar.map(([w, t]) => `<i class="is-${t}" style="--w:${w}%"></i>`).join('')}</span>
+    <ul class="biz-pick">${items.map(([t, l, d, v, p]) => (t === '@g' ? `<li class="biz-pick__g">${l}</li>` : `<li><div class="biz-cashm__r"><i class="biz-dot biz-dot--${t}"></i><span class="grow"><b>${l}</b><small>${d}</small></span><span class="biz-vr"><b>${v}</b><small>${p}</small></span></div></li>`)).join('')}</ul>`;
+/* ---------------- GST returns ---------------- */
+// From the team's Know your business prototype (Intelligence Hub frames: GST - Sales, ITC, Compliance), in our VD and on
+// Ratan Fabrics' books, FY 2025-26: sales match the ITR (₹4.18 Crore), the three GSTINs are the ones Subsidies lists.
+const FYM = ['Apr', 'May', 'Jun', 'Jul', 'Aug', 'Sep', 'Oct', 'Nov', 'Dec', 'Jan', 'Feb', 'Mar'];
+// The two filters at the top of GST, a GSTIN and a year, reshape everything under them: money scales by the GSTIN's share
+// of the business and the year's size; filings, differences and the score are the GSTIN's own.
+const GBASE = [33.0, 34.2, 35.6, 36.1, 36.8, 37.5, 38.0, 35.4, 33.2, 36.0, 34.8, 27.4]; // FY 2025-26, all GSTINs, ₹ Lakh
+const GSTINS = [['Gujarat', '24AAB•••1Z5', 'Monthly'], ['Maharashtra', '27AAB•••1Z3', 'Monthly'], ['Rajasthan', '08AAB•••1Z9', 'Quarterly']];
+const GSH = { all: 1, Gujarat: 0.62, Maharashtra: 0.27, Rajasthan: 0.11 };
+const GFYS = {
+  '2025-26': { k: 1, growth: 12, all: 92, scores: { Gujarat: 98, Maharashtra: 90, Rajasthan: 78 }, unclPrev: 1.4,
+    late: { 'Sep:Rajasthan': [6, 300], 'Nov:Maharashtra': [3, 150], 'Dec:Rajasthan': [4, 200] }, diff: { Aug: [30000, 'Gujarat'], Dec: [12000, 'Maharashtra'] } },
+  '2024-25': { k: 373.2 / 418, growth: 9, all: 89, scores: { Gujarat: 96, Maharashtra: 88, Rajasthan: 74 }, unclPrev: null,
+    late: { 'Aug:Gujarat': [1, 50], 'Jun:Rajasthan': [5, 250], 'Dec:Rajasthan': [8, 400], 'Jan:Maharashtra': [2, 100] }, diff: { Mar: [18000, 'Gujarat'] } },
+};
+const GFYKEYS = Object.keys(GFYS);
+const QTR_OF = { Jun: 'Apr–Jun', Sep: 'Jul–Sep', Dec: 'Oct–Dec', Mar: 'Jan–Mar' };
+const nextM = (m) => FYM[(FYM.indexOf(m) + 1) % 12];
+const rupees = (n) => `₹${Math.round(n).toLocaleString('en-IN')}`;
+let GK; let GFIL; let GYR; let GROWTH; let GFY; let GT; let ITC; let FILINGS; let LATE_N; let FEES; let DIFF; let PAY; let SCORE;
+const yrOf = (i) => +GYR.slice(0, 4) + (i < 9 ? 0 : 1); // the calendar year of the i-th month of the FY
+function gstView(g = 'all', fy = YEARS[0]) {
+  const F = GFYS[fy]; GFIL = g; GYR = fy; GK = GSH[g] * F.k; GROWTH = F.growth;
+  const sales = GBASE.map((v) => Math.round(v * GK * 10) / 10);
+  GFY = { sales, buys: sales.map((v) => Math.round(v * 73) / 100), exports: sales.map((v) => Math.round(v * 6) / 100), nil: sales.map((v) => Math.round(v * 0.45) / 100), invoices: sales.map((v) => Math.round(v * 3)) };
+  GT = { sales: sum(GFY.sales), buys: sum(GFY.buys), exports: sum(GFY.exports), nil: sum(GFY.nil), invoices: sum(GFY.invoices) };
+  ITC = { avail: 16.4 * GK, claimed: 15.3 * GK, uncl: 1.1 * GK, rev: 0.6 * GK, q: [[3.6, 0.2], [3.9, 0.3], [3.8, 0.2], [4.0, 0.4]].map(([c, u]) => [c * GK, u * GK]), unclPrev: F.unclPrev && F.unclPrev * GSH[g] };
+  FILINGS = FYM.flatMap((m) => GSTINS.filter(([st, , f]) => (g === 'all' || st === g) && (f === 'Monthly' || QTR_OF[m])).map(([st, , f]) => { const l = F.late[`${m}:${st}`]; const due = f === 'Monthly' ? 20 : 22;
+    return { m, st, period: f === 'Monthly' ? m : QTR_OF[m], due: `${due} ${nextM(m)}`, filed: `${l ? due + l[0] : due - 2} ${nextM(m)}`, late: l ? l[0] : 0, fee: l ? l[1] : 0 }; }));
+  LATE_N = FILINGS.filter((f) => f.late).length; FEES = sum(FILINGS.map((f) => f.fee));
+  DIFF = Object.fromEntries(Object.entries(F.diff).filter(([, [, st]]) => g === 'all' || st === g).map(([m, [v]]) => [m, v]));
+  SCORE = g === 'all' ? F.all : F.scores[g];
+  PAY = { rows: [['Forward charge', 1470000 * GK, 581110 * GK], ['Reverse charge', 0, 38000 * GK], ['Interest', 0, 1240 * GK], ['Late fees', 0, FEES]] };
+  PAY.credit = sum(PAY.rows.map((r) => r[1])); PAY.cash = sum(PAY.rows.map((r) => r[2])); PAY.total = PAY.credit + PAY.cash;
+}
+gstView();
+const METRICS = { total: ['Total sales', () => money(GT.sales)], growth: ['Sales growth', () => `+${GROWTH}%`], avg: ['Avg / month', () => lakh(GT.sales / 12)], exports: ['Exports', () => lakh(GT.exports)], nil: ['Nil-rated sales', () => lakh(GT.nil)], invoices: ['Invoices', () => GT.invoices.toLocaleString('en-IN')] };
+const SERIES = { sales: ['Monthly sales', 'sales', 'Annual total'], exports: ['Monthly exports', 'exports', 'Annual exports'], invoices: ['Monthly invoices', 'invoices', 'Invoices in the year'], nil: ['Monthly nil-rated sales', 'nil', 'Annual nil-rated sales'] };
+const BUYERS = [['Mehta Garments', 21], ['Shree Krishna Apparel', 11], ['Navkar Fashions', 9], ['Patel Creations', 7], ['Jaipur Prints', 6], ['Kapoor Exports', 5], ['Surat Saree House', 4], ['Ambica Textiles', 4], ['Sai Uniforms', 3]];
+const SUPPLIERS = [['Shah Yarns', 24], ['Ganesh Dyeing Works', 12], ['Laxmi Polyfab', 10], ['Jai Ambe Chemicals', 8], ['Om Packaging', 7], ['Bharat Thread Co.', 5], ['Kiran Machinery Spares', 4]];
+const TRADE0 = [['Gujarat', 192.3, 207.4], ['Maharashtra', 129.6, 54.9], ['Rajasthan', 50.2, 27.5], ['Others', 45.9, 15.3]];
+const TRADE = () => TRADE0.map(([st, a, b]) => [st, a * GK, b * GK]);
+const gfyLabel = () => full(GYR);
+const gstinLabel = () => (GFIL === 'all' ? 'All GSTINs' : GFIL);
+
+// Small charts in our tokens: monthly bars, stacked quarterly bars, a donut, and grouped bars by state
+function monthBars(id, vals, fmt) {
+  const hi = Math.max(...vals) * 1.1; const i = S.pick[id] ?? vals.length - 1;
+  return `<div class="biz-mb" data-mb="${id}"><div class="biz-mb__tip" style="--x:${Math.min(Math.max(((i + 0.5) / vals.length) * 100, 14), 86).toFixed(1)}%"><b>${fmt(vals[i])}</b><small>${FYM[i]} ${yrOf(i)}</small></div>
+    <ul role="img" aria-label="${vals.map((v, k) => `${FYM[k]} ${fmt(v)}`).join(', ')}">${vals.map((v, k) => `<li class="${k === i ? 'is-on' : ''}" data-act="mb" data-id="${id}" data-i="${k}"><i style="--h:${((v / hi) * 100).toFixed(1)}%"></i><span>${FYM[k].slice(0, 1)}</span></li>`).join('')}</ul></div>`;
+}
+function donut(parts) { // parts: [[pct, tone]], tones: a b c
+  let at = 0; const r = 26; const c = 2 * Math.PI * r;
+  return `<svg class="biz-donut" viewBox="0 0 72 72" aria-hidden="true">${parts.map(([p, t]) => { const len = (p / 100) * c; const s = `<circle class="biz-donut__${t}" cx="36" cy="36" r="${r}" stroke-dasharray="${Math.max(len - 2, 0.1).toFixed(2)} ${c.toFixed(2)}" stroke-dashoffset="${(-at).toFixed(2)}"/>`; at += len; return s; }).join('')}</svg>`;
+}
+const shareRows = (list) => `<ul class="biz-rows">${list.map(([l, v, t]) => `<li><span><i class="biz-dot biz-dot--${t}"></i>${l}</span><b>${v}%</b></li>`).join('')}</ul>`;
+const gstHead = (label, fig, read, extra = '') => `<div class="biz-head">
+      <p class="biz-head__l">${label}</p>
+      <span class="biz-head__picks"><button type="button" class="biz-head__pick" data-act="gst-sheet" data-id="gstin" aria-haspopup="dialog" aria-label="GSTIN: ${gstinLabel()}. Change"><span>${gstinLabel()}</span>${icon('alt-arrow-down', 16)}</button><span class="biz-head__dot" aria-hidden="true"></span><button type="button" class="biz-head__pick" data-act="gst-sheet" data-id="gfy" aria-haspopup="dialog" aria-label="Year: ${gfyLabel()}. Change"><span>${gfyLabel()}</span>${icon('alt-arrow-down', 16)}</button></span>
+      <p class="biz-head__fig">${fig}</p>
+    </div>
+    <div class="section"><div class="biz-bubble"><p class="biz-insight biz-insight--lg">${read}</p></div>${extra}</div>`;
+function gstSales() {
+  const ser = SERIES[S.series]; const vals = GFY[ser[1]]; const fmt = S.series === 'invoices' ? (v) => `${v}` : (v) => lakh(v);
+  const b2b = GT.sales - GT.exports;
+  return `${gstHead('Total sales', money(GT.sales), `Sales grew ${GROWTH}% on ${full(prevOf(GYR))}. Your top 5 buyers bring in 54% of your sales.`)}
+    <div class="biz-panel">
+      <div class="section">
+        <h2 class="section__title">Sales overview</h2>
+        <div class="ccard biz-rec"><div class="biz-rec__head"><h3 class="biz-rec__t grow">Key metrics</h3><button type="button" class="biz-link" data-act="gst-sheet" data-id="metrics">Edit selection</button></div><hr class="biz-rule">
+          <div class="biz-kvs biz-kvs--n" style="--n:${S.metrics.length}">${S.metrics.map((k) => kv(METRICS[k][0], METRICS[k][1]())).join('')}</div></div>
+        <div class="ccard biz-rec"><div class="biz-rec__head"><button type="button" class="biz-drop" data-act="gst-sheet" data-id="series">${ser[0]}${icon('alt-arrow-down', 16)}</button></div><hr class="biz-rule">
+          ${kv(ser[2], S.series === 'invoices' ? GT.invoices.toLocaleString('en-IN') : S.series === 'sales' ? money(GT.sales) : lakh(GT[ser[1]]), S.series === 'sales' ? trend(GROWTH, short(prevOf(GYR))) : '')}
+          ${monthBars('gm', vals, fmt)}</div>
+      </div>
+      <div class="section">
+        <h2 class="section__title">Sales by type</h2>
+        <div class="ccard biz-rec">${kv('Annual total', money(GT.sales))}
+          <span class="biz-split" aria-hidden="true"><i class="is-a" style="--w:${((b2b / GT.sales) * 100).toFixed(1)}%"></i><i class="is-b" style="--w:${((GT.exports / GT.sales) * 100).toFixed(1)}%"></i></span>
+          ${rows([['<i class="biz-dot biz-dot--a"></i>Business buyers (B2B)', `${money(b2b)} · ${Math.round((b2b / GT.sales) * 100)}%`], ['<i class="biz-dot biz-dot--b"></i>Exports', `${lakh(GT.exports)} · ${Math.round((GT.exports / GT.sales) * 100)}%`]])}</div>
+      </div>
+      <div class="section">
+        <h2 class="section__title">Buyers and suppliers</h2>
+        <div class="ccard biz-rec"><div class="biz-share">${kv('Top 5 buyers', '54% of sales')}${donut([[21, 'a'], [33, 'a2'], [46, 'c']])}</div>
+          ${shareRows([[BUYERS[0][0], 21, 'a'], ['Next 4 buyers', 33, 'a2'], ['Remaining buyers (38)', 46, 'c']])}
+          ${btn('View all buyers', 'gst-sheet', { variant: 'secondary', block: true, attrs: { 'data-id': 'buyers' } })}</div>
+        <div class="ccard biz-rec"><div class="biz-share">${kv('Top 5 suppliers', '61% of purchases')}${donut([[24, 'b'], [37, 'b2'], [39, 'c']])}</div>
+          ${shareRows([[SUPPLIERS[0][0], 24, 'b'], ['Next 4 suppliers', 37, 'b2'], ['Remaining suppliers (14)', 39, 'c']])}
+          ${btn('View all suppliers', 'gst-sheet', { variant: 'secondary', block: true, attrs: { 'data-id': 'suppliers' } })}</div>
+      </div>
+      <div class="section">
+        <h2 class="section__title">Where you trade</h2>
+        <div class="ccard biz-rec"><div class="biz-kvs">${kv('Most sales', 'Gujarat', tag('46% of sales', 'info'))}${kv('Most purchases', 'Gujarat', tag('68% of purchases', 'success'))}</div>
+          <div class="biz-figs biz-figs--key">${legend('a', 'Sales', '')}${legend('b', 'Purchases', '')}</div>
+          <ul class="biz-gb" role="img" aria-label="${TRADE().map(([st, s, p]) => `${st}: sales ${lakh(s)}, purchases ${lakh(p)}`).join('; ')}">${TRADE().map(([st, s, p]) => `<li><span class="biz-gb__bars"><i class="is-a" style="--h:${((s / (210 * GK)) * 100).toFixed(1)}%"></i><i class="is-b" style="--h:${((p / (210 * GK)) * 100).toFixed(1)}%"></i></span><span>${st}</span></li>`).join('')}</ul>
+          ${btn('View breakdown', 'gst-sheet', { variant: 'secondary', block: true, attrs: { 'data-id': 'trade' } })}</div>
+      </div>
+    </div>`;
+}
+function gstItc() {
+  const pc = Math.round((ITC.claimed / ITC.avail) * 100); const hi = 5 * GK;
+  return `${gstHead('Net credit claimed', lakh(ITC.claimed - ITC.rev), `You claimed ${pc}% of the credit available to you. ${rupees(62000 * GK)} is still claimable.`, look('wallet-2', `${rupees(62000 * GK)} of credit is still claimable`, 'gst-sheet-uncl', 'Review'))}
+    <div class="biz-panel">
+      <div class="section">
+        <h2 class="section__title">Input tax credit</h2>
+        <div class="ccard biz-rec">${kv('Available in GSTR-2B', lakh(ITC.avail))}
+          <span class="biz-split" aria-hidden="true"><i class="is-a" style="--w:${((ITC.claimed / ITC.avail) * 100).toFixed(1)}%"></i><i class="is-warn" style="--w:${((ITC.uncl / ITC.avail) * 100).toFixed(1)}%"></i></span>
+          <div class="biz-kvs">${kv('Claimed', lakh(ITC.claimed))}${kv('Unclaimed', lakh(ITC.uncl))}</div>
+          <div class="biz-kvs"><button type="button" class="biz-link" data-act="gst-sheet" data-id="bytype">View by type${icon('alt-arrow-right', 14)}</button><button type="button" class="biz-link" data-act="gst-sheet" data-id="uncl">View details${icon('alt-arrow-right', 14)}</button></div></div>
+      </div>
+      <div class="section">
+        <h2 class="section__title">Quarterly breakdown</h2>
+        <div class="ccard biz-rec">${kv('Unclaimed credit', lakh(ITC.uncl), ITC.unclPrev ? trend(pct(ITC.uncl, ITC.unclPrev), short(prevOf(GYR))).replace('tag--warning', 'tag--success') : '')}
+          <div class="biz-figs biz-figs--key">${legend('a', 'Claimed', '')}${legend('warn', 'Unclaimed', '')}</div>
+          <ul class="biz-qb">${ITC.q.map(([c, u], k) => `<li class="${S.pick.q === k ? 'is-on' : ''}" data-act="qb" data-i="${k}"><span class="biz-qb__col"><i class="is-warn" style="--h:${((u / hi) * 100).toFixed(1)}%"></i><i class="is-a" style="--h:${((c / hi) * 100).toFixed(1)}%"></i></span><span>Q${k + 1}</span>${S.pick.q === k ? `<span class="biz-qb__tip"><b>Q${k + 1}</b><small>Claimed ${lakh(c)}</small><small>Unclaimed ${lakh(u)}</small></span>` : ''}</li>`).join('')}</ul>
+          <p class="biz-hint">Tap a quarter to see its figures</p></div>
+      </div>
+      <div class="section">
+        <h2 class="section__title">Net credit and reversals</h2>
+        <div class="ccard biz-rec"><div class="biz-kvs">${kv('Net credit', lakh(ITC.claimed - ITC.rev))}${kv('Reversed', lakh(ITC.rev))}</div>
+          <span class="biz-split" aria-hidden="true"><i class="is-a" style="--w:${(((ITC.claimed - ITC.rev) / ITC.claimed) * 100).toFixed(1)}%"></i><i class="is-warn" style="--w:${((ITC.rev / ITC.claimed) * 100).toFixed(1)}%"></i></span>
+          <p class="meta">${lakh(ITC.claimed)} claimed in all</p>
+          ${btn('View reversal breakdown', 'gst-sheet', { variant: 'secondary', block: true, attrs: { 'data-id': 'rev' } })}</div>
+      </div>
+    </div>`;
+}
+const dsum = () => sum(Object.values(DIFF));
+function compRead() {
+  const late = {}; FILINGS.forEach((f) => { late[f.st] = late[f.st] || [0, 0]; late[f.st][1] += 1; if (f.late) late[f.st][0] += 1; });
+  const worst = Object.entries(late).sort((a, b) => b[1][0] - a[1][0])[0];
+  const first = !LATE_N ? `${GFIL === 'all' ? 'Every GSTIN' : GFIL} filed every return on time.` : `${worst[0]} filed ${worst[1][0]} of ${worst[1][1]} returns late.`;
+  return `${first} ${dsum() ? `Your two GST returns differ by ${rupees(dsum())} for the year.` : 'Your two GST returns match for the year.'}`;
+}
+function gstComp() {
+  const lateF = FILINGS.filter((f) => f.late);
+  return `${gstHead('Compliance score', `${SCORE} <small>/ 100</small><button type="button" class="biz-info" data-act="gst-sheet" data-id="howscore" aria-label="How the score works">${icon('info-circle', 20)}</button>`, compRead())}
+    <div class="biz-panel">
+      <div class="section">
+        <h2 class="section__title">Filing</h2>
+        <div class="ccard biz-rec"><div class="biz-kvs">${kv('Late returns', `${LATE_N} of ${FILINGS.length}`)}${kv('Late fees', rupees(FEES))}</div>
+          <ul class="biz-marks" aria-label="${FILINGS.length} returns, ${LATE_N} late">${FILINGS.map((f, k) => `<li class="${f.late ? 'is-late' : ''} ${S.pick.mk === k ? 'is-on' : ''}" ${f.late ? `data-act="mk" data-i="${k}"` : ''}></li>`).join('')}</ul>
+          ${S.pick.mk != null ? (() => { const f = FILINGS[S.pick.mk]; return `<p class="biz-marktip">${icon('danger-triangle', 16)}<span><b>${f.st} · ${f.period}</b> · ${f.late} days late · ${rupees(f.fee)} fee</span></p>`; })() : `<p class="biz-hint">Amber marks were late. Tap one to see it.</p>`}
+          ${btn('View filing history', 'gst-sheet', { variant: 'secondary', block: true, attrs: { 'data-id': 'filing' } })}</div>
+      </div>
+      <div class="section">
+        <h2 class="section__title">Score by GSTIN</h2>
+        <div class="ccard biz-rlist"><ul class="biz-rows biz-rows--gstin">${[...GSTINS].sort((a, b) => GFYS[GYR].scores[a[0]] - GFYS[GYR].scores[b[0]]).map(([st, id, f]) => `<li class="${GFIL !== 'all' && GFIL !== st ? 'is-dim' : ''}"><span class="biz-rows__2"><b>${st}</b><small>${id} · ${f}</small></span><b class="${GFYS[GYR].scores[st] < 85 ? 'is-watch' : ''}">${GFYS[GYR].scores[st]}</b></li>`).join('')}</ul></div>
+      </div>
+      <div class="section">
+        <h2 class="section__title">GSTR-1 vs GSTR-3B</h2>
+        <div class="ccard biz-rec">${kv('Net difference', `<span class="${dsum() ? 'is-watch' : 'is-ok'}">${dsum() ? rupees(dsum()) : 'None'}</span>`)}
+          <div class="biz-kvs">${kv('GSTR-1 sales', rupees(GT.sales * 1e5))}${kv('GSTR-3B sales', rupees(GT.sales * 1e5 + dsum()))}</div>
+          <div class="biz-figs biz-figs--key">${legend('c', 'Match', '')}${legend('warn', 'Differ', '')}</div>
+          <ul class="biz-ms">${FYM.map((m, k) => `<li class="${DIFF[m] ? 'is-diff' : ''} ${S.pick.ms === k ? 'is-on' : ''}" data-act="ms" data-i="${k}"><i></i><span>${m}</span></li>`).join('')}</ul>
+          ${S.pick.ms != null ? `<p class="biz-marktip ${DIFF[FYM[S.pick.ms]] ? '' : 'is-ok'}">${icon(DIFF[FYM[S.pick.ms]] ? 'danger-triangle' : 'check-circle', 16)}<span><b>${FYM[S.pick.ms]}</b> · ${DIFF[FYM[S.pick.ms]] ? `${rupees(DIFF[FYM[S.pick.ms]])} higher in GSTR-3B` : 'Both returns match'}</span></p>` : '<p class="biz-hint">Tap a month to see it</p>'}
+          ${btn('View monthly differences', 'gst-sheet', { variant: 'secondary', block: true, attrs: { 'data-id': 'diffs' } })}</div>
+      </div>
+      <div class="section">
+        <h2 class="section__title">GST payments</h2>
+        <div class="ccard biz-rec"><div class="biz-share">${kv('Total GST paid', lakh(PAY.total / 1e5, 2))}${donut([[Math.round((PAY.credit / PAY.total) * 100), 'a'], [100 - Math.round((PAY.credit / PAY.total) * 100), 'b']])}</div>
+          ${rows([['<i class="biz-dot biz-dot--a"></i>From credit', `${lakh(PAY.credit / 1e5, 2)} · ${Math.round((PAY.credit / PAY.total) * 100)}%`], ['<i class="biz-dot biz-dot--b"></i>In cash', `${lakh(PAY.cash / 1e5, 2)} · ${Math.round((PAY.cash / PAY.total) * 100)}%`], [`${icon('info-circle', 16)}Includes interest and late fees`, rupees(PAY.rows[2][2] + FEES), 'is-watch']])}
+          ${btn('View payment breakdown', 'gst-sheet', { variant: 'secondary', block: true, attrs: { 'data-id': 'pay' } })}</div>
+      </div>
+      <div class="section">
+        <h2 class="section__title">Ledger balances</h2>
+        <div class="ccard biz-rec"><div class="biz-kvs">${kv('Credit ledger', lakh(1.2 * GK))}${kv('Cash ledger', rupees(42000 * GK))}</div><p class="meta">Closing balances on 31 Mar ${yrOf(11)}. Credit left over pays future tax before cash.</p></div>
+      </div>
+    </div>`;
+}
+function gstScreen() {
+  const body = S.ui === 'error' ? errorBlock('your GST returns', 'retry') : S.gtab === 'itc' ? gstItc() : S.gtab === 'comp' ? gstComp() : gstSales();
+  return `<section class="screen biz biz-gst ${S.back ? 'is-back' : ''}">
+    ${sky()}${status()}
+    <header class="hdr on-sky"><button type="button" class="hdr__back" data-act="back" aria-label="Back">${icon('arrow-left', 24)}</button><div class="grow" style="min-width:0"><h1 class="hdr__title">GST returns</h1></div>${hbtn('bell', 'Notifications')}${help()}</header>
+    <div class="body on-sky">${body}<div class="spacer-nav"></div></div>
+    <div class="mitra-wrap">${mitra()}</div>
+    ${navbar('gst', `g-${S.gtab}`)}
+  </section>`;
+}
+
+/* ---------------- Analytics ---------------- */
+// "Financial overview" (Intelligence Hub, Analytics): each record's picture in one place, with its chart and one read,
+// on the same figures as the records' own screens
+const GVB = { g: sum(GST.sales.slice(6)), b: sum(BANK.inn) }; // GST sales vs money into the bank, Jun to Nov
+function analyticsScreen() {
+  const V = { inn: BANK.inn.slice(3), out: BANK.out.slice(3), m: BANK.months.slice(3) };
+  const gap = GVB.b - GVB.g;
+  return `<section class="screen biz biz-an ${S.back ? 'is-back' : ''}">
+    ${sky()}${status()}
+    <header class="hdr on-sky"><button type="button" class="hdr__back" data-act="back" aria-label="Back">${icon('arrow-left', 24)}</button><div class="grow" style="min-width:0"><h1 class="hdr__title">Analytics</h1></div>${hbtn('bell', 'Notifications')}${help()}</header>
+    <div class="body on-sky">
+      <div class="biz-pagehead"><h2>Financial overview</h2><p>Synced 2 days ago</p></div>
+      <div class="section biz-recs">
+        <article class="ccard biz-rec">${recHead('GST returns', 'FY 2025-26', 'open-gst')}<hr class="biz-rule">
+          <div class="biz-figs" data-figs="ag">${legend('a', 'Sales', crore(GT.sales))}${legend('b', 'Purchases', crore(GT.buys))}</div>
+          ${areaChart('ag', FYM, GFY.sales, GFY.buys, S.pick.ag, ['Sales', 'Purchases'], { tip: true, inset: 12 })}
+          ${insight('Your top 5 buyers bring in 54% of sales. Most of what you buy comes from Gujarat.')}</article>
+        <article class="ccard biz-rec biz-rec--look">${recHead('Bank statements', 'Sep to Nov', 'open-bank')}<hr class="biz-rule">
+          <div class="biz-figs">${legend('a', 'Money in', crore(sum(V.inn)))}${legend('b', 'Money out', crore(sum(V.out)))}</div>
+          ${areaChart('ab', V.m, V.inn, V.out, S.pick.ab, ['Money in', 'Money out'], { tip: true, inset: 12 })}
+          ${insight(`${lakh(sum(V.inn) - sum(V.out))} more came in than went out.`)}
+          ${look('wallet-2', '2 cheques bounced in Nov', 'look-cheques')}</article>
+        <article class="ccard biz-rec">${recHead('Income tax returns', full(YEARS[0]), 'open-itr')}<hr class="biz-rule">
+          <div class="biz-figs">${legend('a2', 'Sales', crore(NOW.rev))}${legend('b', 'Net profit', lakh(NOW.pat))}</div>
+          <span class="biz-split" aria-hidden="true"><i class="is-a2" style="--w:${(100 - (NOW.pat / NOW.rev) * 100).toFixed(1)}%"></i><i class="is-b" style="--w:${((NOW.pat / NOW.rev) * 100).toFixed(1)}%"></i></span>
+          <p class="biz-splitkey"><span>Sales</span><span>Net profit, ${Math.round((NOW.pat / NOW.rev) * 100)}%</span></p></article>
+        <article class="ccard biz-rec biz-rec--look">${recHead('GST sales vs money in', 'Jun to Nov', 'open-gvb')}<hr class="biz-rule">
+          <div class="biz-figs">${legend('', 'GST sales', crore(GVB.g))}${legend('', 'Bank deposits', crore(GVB.b))}</div>
+          <span class="biz-split" aria-hidden="true"><i class="is-a" style="--w:${((GVB.g / GVB.b) * 100).toFixed(1)}%"></i><i class="is-warn" style="--w:${((gap / GVB.b) * 100).toFixed(1)}%"></i></span>
+          <p class="biz-splitkey"><span>GST sales</span><span class="is-watch">Difference</span></p>
+          ${insight('Lenders compare these two. A gap is fine when you can explain it, like an advance from a buyer.')}
+          ${look('notification-lines-remove', `${lakh(gap)} more in the bank`, 'look-gap', 'Add a reason')}</article>
+      </div>
+      <div class="spacer-nav"></div></div>
+    <div class="mitra-wrap">${mitra()}</div>
+    ${navbar('biz', 'analytics')}
+  </section>`;
+}
+
+/* ---------------- BMR insights ---------------- */
+// What holds the rank where it is, source by source: GST (three reads, one at a time), bank, ITR and credit bureau
+const BMR_GST = [
+  { h: `${rupees(FEES)} in late fees`, tone: 'watch', t: `${LATE_N} of ${FILINGS.length} GST returns were filed after the due date this year.`, go: ['Set a reminder', 'reminder'] },
+  { h: 'Sales up 12% in a year', tone: 'ok', t: 'Steady growth with no sharp jumps. Lenders read that as a business that’s growing well.', go: ['See monthly sales', 'open-gst'] },
+  { h: `${crore(GT.sales)} turnover reported`, tone: 'ok', t: 'It matches your income tax return, which gives lenders a clear picture of your size.', go: ['See sales breakdown', 'open-gst'] },
+];
+const BMR_SRC = [
+  ['bank', 'Bank statements', 'Sep to Nov', 'Balance down 8%', 'watch', 'Your average balance is 8% lower than 6 months ago, because buyers are paying later.', ['See bank statements', 'open-bank']],
+  ['itr', 'Income tax returns', full(YEARS[0]), 'Net profit down 11%', 'watch', 'Sales grew 12%, but materials and interest grew faster, so you kept less.', ['See your ITR', 'open-itr']],
+  ['cb', 'Credit bureau', 'Last 24 months', 'All EMIs paid on time', 'ok', 'No missed payments on any of your loans. This holds your rank up most.', null],
+];
+function bmrScreen() {
+  const r = BMR_GST[S.bread];
+  const card = (id, title, line, body) => `<details class="ccard biz-src" ${S.bopen.has(id) ? 'open' : ''}><summary data-act="bsrc" data-id="${id}"><span class="grow"><small>${title}</small>${line}</span>${icon('alt-arrow-down', 20)}</summary>${body}</details>`;
+  const read = (h, tone, t, go) => `<div class="biz-srcbody">${h ? `<p class="biz-srch is-${tone}">${h}</p>` : ''}<p class="body-m">${t}</p>${go ? `<button type="button" class="biz-link" data-act="${go[1]}">${go[0]}${icon('alt-arrow-right', 14)}</button>` : ''}</div>`;
+  return `<section class="screen biz biz-bmrs ${S.back ? 'is-back' : ''}">
+    ${sky()}${status()}
+    <header class="hdr on-sky"><button type="button" class="hdr__back" data-act="back" aria-label="Back">${icon('arrow-left', 24)}</button><div class="grow" style="min-width:0"><h1 class="hdr__title">BMR insights</h1></div>${hbtn('bell', 'Notifications')}${help()}</header>
+    <div class="body on-sky">
+      <div class="biz-kyb biz-kyb--sm"><p class="biz-kyb__l">Bharat MSME Rank</p><p class="biz-kyb__n">Ratan Fabrics Pvt. Ltd.</p>
+        <span class="biz-rankpill">${bmrBig().replace('biz-kyb__bmr', 'biz-rankpill__b')}<span>Excellent</span></span></div>
+      <div class="section"><div class="biz-bubble"><p class="biz-insight biz-insight--lg">You’re in good shape to borrow. Two things hold your rank back: buyers are paying later, and ${LATE_N} GST returns were filed late.</p></div></div>
+      <div class="section biz-recs">
+        <h2 class="section__title">What affects your rank</h2>
+        ${card('gst', 'GST returns · FY 2025-26', `<b class="biz-srch is-${r.tone}">${r.h}</b>`, `<button type="button" class="biz-reads" data-act="bread" aria-label="${r.h}. ${r.t} Read ${S.bread + 1} of ${BMR_GST.length}. Next">${read('', r.tone, r.t, null)}<span class="biz-pager" aria-hidden="true"><span class="biz-pager__dots">${BMR_GST.map((_, i) => `<i class="${i === S.bread ? 'is-on' : ''}"></i>`).join('')}</span></span></button><button type="button" class="biz-link" data-act="${r.go[1]}">${r.go[0]}${icon('alt-arrow-right', 14)}</button>`)}
+        ${BMR_SRC.map(([id, t, sub, h, tone, d, go]) => card(id, `${t} · ${sub}`, `<b class="biz-srch is-${tone}">${h}</b>`, read('', tone, d, go))).join('')}
+      </div>
+      <div class="spacer-nav"></div></div>
+    <div class="mitra-wrap">${mitra()}</div>
+    ${navbar('biz', '')}
+  </section>`;
+}
+
+/* ---------------- SWOT ---------------- */
+const SWOT = [
+  ['Strengths', 'medal-ribbon-star', 'ok', ['Bharat MSME Rank 2 of 10, in the Excellent band.', 'Every EMI paid on time, across all your loans.', `Sales grew 12% in FY 2025-26, to ${crore(NOW.rev)}.`, 'More money came in than went out, every month for 6 months.', 'Gujarat, your main unit, scores 98 of 100 for GST filing.']],
+  ['Weaknesses', 'shield-minus', 'watch', [`${LATE_N} of ${FILINGS.length} GST returns were filed late, costing ${rupees(FEES)} in fees.`, `Net profit fell 11%, to ${lakh(NOW.pat)}.`, 'Buyers take 57 days to pay you, 9 days longer than last year.', '2 cheques from buyers bounced in November.', 'Rajasthan is your weakest GSTIN at 78, with 2 of 4 returns late.']],
+  ['Opportunities', 'lightbulb', 'info', ['₹62,000 of credit in your GSTR-2B can still be claimed.', '₹1.2 Lakh in your credit ledger can pay future tax instead of cash.', 'Collecting 10 days sooner would free about ₹11 Lakh.', 'Exports are only 6% of sales, so there is room to grow them.', 'A rank of 2 and a clean EMI record open up collateral-free loans.']],
+  ['Threats', 'danger-triangle', 'risk', ['Mehta Garments alone is 21% of your sales.', 'Your top 5 buyers are 54% of sales, so losing one hurts.', 'Shah Yarns supplies 24% of what you buy.', 'Materials and interest grew faster than sales last year.', `Your bank deposits are ${lakh(GVB.b - GVB.g)} above your GST sales in 6 months.`]],
+];
+function swotScreen() {
+  return `<section class="screen biz biz-swot ${S.back ? 'is-back' : ''}">
+    ${sky()}${status()}
+    <header class="hdr on-sky"><button type="button" class="hdr__back" data-act="back" aria-label="Back">${icon('arrow-left', 24)}</button><div class="grow" style="min-width:0"><h1 class="hdr__title">SWOT analysis</h1></div>${hbtn('bell', 'Notifications')}${help()}</header>
+    <div class="body on-sky">
+      <div class="biz-pagehead"><h2>Where you stand</h2><p>From your GST, ITR, bank and credit records</p></div>
+      <div class="section biz-recs">${SWOT.map(([t, ic, tone, pts], k) => { const all = S.swot.has(k);
+        return `<article class="ccard biz-rec biz-swot__c"><div class="biz-swot__h is-${tone}"><span class="biz-swot__i">${icon(ic, 20)}</span><h3 class="biz-rec__t">${t}</h3></div>
+          <ul class="biz-swot__l">${(all ? pts : pts.slice(0, 2)).map((p) => `<li>${p}</li>`).join('')}</ul>
+          <button type="button" class="biz-link" data-act="swot-more" data-i="${k}" aria-expanded="${all}">${all ? 'Show less' : `Show ${pts.length - 2} more`}${icon(all ? 'alt-arrow-up' : 'alt-arrow-down', 14)}</button></article>`; }).join('')}</div>
+      <div class="spacer-nav"></div></div>
+    <div class="mitra-wrap">${mitra()}</div>
+    ${navbar('biz', '')}
+  </section>`;
+}
+
+// The home's GST card: three figures, one at a time, each opening its own GST view
+const HOME_GST = [['Total sales', () => crore(GT.sales), () => trend(12, short(YEARS[1])), 'Your top 5 buyers bring in 54% of your sales.', 'sales'],
+  ['Net credit claimed', () => lakh(ITC.claimed - ITC.rev), () => '', 'You claimed 93% of the credit available to you.', 'itc'],
+  ['Compliance score', () => `${SCORE} / 100`, () => '', 'Rajasthan filed 2 of 4 GST returns late.', 'comp']];
+
 /* ---------------- Sheets ---------------- */
-const READ_STEPS = ['Getting your return', 'Reading profit and loss', 'Reading the balance sheet', 'Working out 18 ratios'];
+const READ_STEPS = ['Getting your return', 'Reading profit and loss', 'Reading the balance sheet', 'Working out 16 ratios'];
 // Is it in the zone lenders want? A range with the lender's mark, the good side tinted, this year and last year on it
 function bullet(k, v, was) {
   const R = RATIO[k]; const b = R.bench; const pos = (n) => `${(Math.min(Math.max(n / b.max, 0), 1) * 100).toFixed(1)}%`; const goodUp = R.good === 'up';
@@ -417,7 +771,75 @@ function bullet(k, v, was) {
   </div>`;
 }
 const closeX = () => `<button type="button" class="biz-x" data-act="close" aria-label="Close">${icon('close', 20)}</button>`;
+const SHEET_T = { gstin: 'Select GSTIN', gfy: 'Select Financial Year', year: 'Select Financial Year', add: 'Add your ITR', acct: 'Select bank account', per: 'Select period', update: 'Update your statements', cash: 'Cash by month', metrics: 'Key metrics', series: 'Show in the chart', buyers: 'Your buyers', suppliers: 'Your suppliers', trade: 'Where you trade', bytype: 'Credit by type', uncl: 'Unclaimed credit', rev: 'Reversals', howscore: 'How the score works', filing: 'Filing history', diffs: 'Monthly differences', pay: 'Payment breakdown' };
 const SHEETS = {
+  gstin: () => `<div class="sheet__grab"></div>
+    <div class="sheet__head sheet__head--stack biz-shead"><h2 class="sheet__title">Select GSTIN</h2>${closeX()}</div>
+    <ul class="biz-pick" role="radiogroup" aria-label="GSTIN">${[['all', 'All GSTINs', `${GSTINS.length} registrations together`], ...GSTINS.map(([st, id, f]) => [st, st, `${id} · ${f}`])].map(([v, l, sub]) => `<li><button type="button" role="radio" aria-checked="${v === S.gstin}" data-act="pick-gstin" data-id="${v}"><span class="itile itile--neutral">${icon(v === 'all' ? 'buildings' : 'map-point', 16)}</span><span class="grow"><b>${l}</b><small>${sub}</small></span><span class="biz-radio" aria-hidden="true"></span></button></li>`).join('')}</ul>`,
+  gfy: () => `<div class="sheet__grab"></div>
+    <div class="sheet__head sheet__head--stack biz-shead"><h2 class="sheet__title">Select Financial Year</h2>${closeX()}</div>
+    <ul class="biz-pick" role="radiogroup" aria-label="Financial year">${GFYKEYS.map((y) => `<li><button type="button" role="radio" aria-checked="${y === S.gfy}" data-act="pick-gfy" data-id="${y}"><span class="itile itile--neutral">${icon('calendar', 16)}</span><span class="grow"><b>${full(y)}</b><small>Apr ${y.slice(0, 4)} to Mar ${+y.slice(0, 4) + 1}</small></span><span class="biz-radio" aria-hidden="true"></span></button></li>`).join('')}</ul>`,
+  metrics: () => `<div class="sheet__grab"></div>
+    <div class="sheet__head sheet__head--stack biz-shead"><h2 class="sheet__title">Key metrics</h2><p>Pick up to 3</p>${closeX()}</div>
+    <ul class="biz-pick">${Object.entries(METRICS).map(([k, [l]]) => { const on = S.mdraft.includes(k); const full = !on && S.mdraft.length >= 3;
+      return `<li><button type="button" role="checkbox" aria-checked="${on}" ${full ? 'aria-disabled="true"' : ''} data-act="metric" data-id="${k}"><span class="grow"><b>${l}</b></span><span class="biz-cb" aria-hidden="true">${on ? icon('unread', 14) : ''}</span></button></li>`; }).join('')}</ul>
+    ${S.mdraft.length >= 3 ? '<p class="meta biz-sheet__note">You can show 3 at a time. Turn one off to add another.</p>' : ''}
+    ${btn('Save', 'metrics-save', { block: true })}`,
+  series: () => `<div class="sheet__grab"></div>
+    <div class="sheet__head sheet__head--stack biz-shead"><h2 class="sheet__title">Show in the chart</h2>${closeX()}</div>
+    <ul class="biz-pick" role="radiogroup" aria-label="Chart">${Object.entries(SERIES).map(([k, [l]]) => `<li><button type="button" role="radio" aria-checked="${k === S.series}" data-act="pick-series" data-id="${k}"><span class="grow"><b>${l}</b></span><span class="biz-radio" aria-hidden="true"></span></button></li>`).join('')}</ul>`,
+  buyers: () => sheetList('Your buyers', `${gfyLabel()} · ${gstinLabel()} · share of sales`, BUYERS, 'a', 'buyers'),
+  suppliers: () => sheetList('Your suppliers', `${gfyLabel()} · ${gstinLabel()} · share of purchases`, SUPPLIERS, 'b', 'suppliers'),
+  trade: () => `<div class="sheet__grab"></div>
+    <div class="sheet__head sheet__head--stack biz-shead"><h2 class="sheet__title">Where you trade</h2><p>${gfyLabel()} · ${gstinLabel()} · by state</p>${closeX()}</div>
+    <ul class="biz-pick">${TRADE().map(([st, s, p]) => `<li><div class="biz-cashm__r"><span class="grow"><b>${st}</b><small>Sales ${lakh(s)} · purchases ${lakh(p)}</small></span><b>${Math.round((s / GT.sales) * 100)}%</b></div></li>`).join('')}</ul>
+    <p class="meta biz-sheet__note">The % is each state's share of your sales.</p>`,
+  bytype: () => panel('Credit by type', `${gfyLabel()} · ${lakh(ITC.claimed)} claimed`, [[96, 'a'], [2.5, 'b'], [1.5, 'warn']],
+    [['a', 'Regular purchases', 'Credit from your normal supplier bills', lakh(14.69 * GK), '96%'], ['b', 'Reverse charge', 'Purchases where you paid the GST, not the supplier', rupees(38000 * GK), '2.5%'], ['warn', 'Imported goods', 'IGST paid on goods brought into India', rupees(23000 * GK), '1.5%'], ['c', 'Imported services', 'Reverse charge on services from outside India', '₹0', '0%'], ['c', 'From head office', 'Credit passed on by an ISD registration', '₹0', '0%']]),
+  uncl: () => panel('Unclaimed credit', `${gfyLabel()} · ${lakh(ITC.uncl)}`, [[56, 'b'], [44, 'warn']],
+    [['@g', 'Can still be claimed'], ['b', 'Available in GSTR-2B', 'Not yet taken. Claim it in any later GSTR-3B.', rupees(62000 * GK), '56%'], ['@g', 'Cannot be claimed'], ['warn', 'Blocked credit', 'Section 17(5): vehicles, food, staff welfare', rupees(30000 * GK), '27%'], ['warn', 'Past the deadline', 'The Section 16(4) cut-off has passed', rupees(18000 * GK), '17%']]),
+  rev: () => panel('Reversals', `${gfyLabel()} · ${lakh(ITC.rev)} reversed`, [[60, 'warn'], [40, 'c']],
+    [['warn', 'Blocked or apportioned', 'Rules 38, 42 and 43, and Section 17(5)', rupees(36000 * GK), '60%'], ['c', 'Other reversals', 'Mostly bills your supplier hasn’t uploaded', rupees(24000 * GK), '40%']],
+    rows([['Claimed', lakh(ITC.claimed)], ['Reversed', `− ${lakh(ITC.rev)}`], ['Net credit', lakh(ITC.claimed - ITC.rev), 'is-total']])),
+  howscore: () => `<div class="sheet__grab"></div>
+    <div class="sheet__head sheet__head--stack biz-shead"><h2 class="sheet__title">How the score works</h2>${closeX()}</div>
+    <p class="biz-big">${SCORE} <small>/ 100</small></p><p class="body-m">A higher score means you file your GST returns on time more consistently.</p>
+    <div class="ccard biz-rec biz-rec--flat"><p class="meta">Filing history · ${gstinLabel()} · ${gfyLabel()}</p>${rows([['<i class="biz-dot biz-dot--b"></i>Filed on time', `${FILINGS.length - LATE_N} returns`], ['<i class="biz-dot biz-dot--warn"></i>Filed late', `${LATE_N} returns`]])}</div>
+    <ol class="biz-steps">${[['How we work it out', 'Each return’s filing date against its due date, for every GSTIN. Recent months count more.'], ['Why it isn’t your on-time rate', `You filed ${Math.round(((FILINGS.length - LATE_N) / FILINGS.length) * 100)}% on time. The score also weighs how late the rest were.`], ['What it affects', 'File late and your buyers can’t claim their credit that month. Lenders use it to set your rate and limit.']].map(([t, d]) => `<li><b>${t}</b><span>${d}</span></li>`).join('')}</ol>`,
+  filing: () => `<div class="sheet__grab"></div>
+    <div class="sheet__head sheet__head--stack biz-shead"><h2 class="sheet__title">Filing history</h2><p>GSTR-3B · ${gstinLabel()} · ${gfyLabel()}</p>${closeX()}</div>
+    <div class="biz-kvs">${kv('Late returns', `${LATE_N} of ${FILINGS.length}`)}${kv('Late fees', rupees(FEES))}</div>
+    <div class="biz-accs">${[...FYM].reverse().map((m) => { const fs = FILINGS.filter((f) => f.m === m); const late = fs.filter((f) => f.late).length;
+      return `<details class="biz-mini" ${late ? 'open' : ''}><summary><b>${m} ${yrOf(FYM.indexOf(m))}</b><span class="${late ? 'is-watch' : 'is-ok'}">${late ? `${late} late` : 'All on time'}</span>${icon('alt-arrow-down', 16)}</summary>
+        <ul class="biz-rows">${fs.map((f) => `<li><span class="biz-rows__2"><b>${f.st}</b><small>${f.period} · due ${f.due} · filed ${f.filed}</small></span><b class="${f.late ? 'is-watch' : 'is-ok'}">${f.late ? `${f.late} days late · ${rupees(f.fee)}` : 'On time'}</b></li>`).join('')}</ul></details>`; }).join('')}</div>`,
+  diffs: () => `<div class="sheet__grab"></div>
+    <div class="sheet__head sheet__head--stack biz-shead"><h2 class="sheet__title">Monthly differences</h2><p>GSTR-1 vs GSTR-3B · ${gstinLabel()} · ${gfyLabel()}</p>${closeX()}</div>
+    <div class="biz-kvs">${kv('Net difference', dsum() ? rupees(dsum()) : 'None')}${kv('Higher in', dsum() ? 'GSTR-3B' : '—')}</div>
+    <div class="biz-accs">${FYM.map((m, k) => { const g1 = GFY.sales[k] * 1e5; const d = DIFF[m] || 0;
+      return `<details class="biz-mini" ${d ? 'open' : ''}><summary><b>${m} ${yrOf(k)}</b><span class="${d ? 'is-watch' : 'is-ok'}">${d ? `${rupees(d)} higher in 3B` : 'Matched'}</span>${icon('alt-arrow-down', 16)}</summary>
+        ${rows([['GSTR-1 sales', rupees(g1)], ['GSTR-3B sales', rupees(g1 + d)], ['Exports', rupees(GFY.exports[k] * 1e5)]])}</details>`; }).join('')}</div>`,
+  pay: () => `<div class="sheet__grab"></div>
+    <div class="sheet__head sheet__head--stack biz-shead"><h2 class="sheet__title">Payment breakdown</h2><p>${gfyLabel()} · ${lakh(PAY.total / 1e5, 2)} paid</p>${closeX()}</div>
+    <div class="biz-kvs">${legend('a', 'From credit', lakh(PAY.credit / 1e5, 2))}${legend('b', 'In cash', lakh(PAY.cash / 1e5, 2))}</div>
+    <table class="biz-tbl"><thead><tr><th>Payment</th><th>Credit</th><th>Cash</th></tr></thead><tbody>${PAY.rows.map(([l, c, k]) => `<tr><td>${l}</td><td>${rupees(c)}</td><td>${rupees(k)}</td></tr>`).join('')}</tbody></table>`,
+  acct: () => `<div class="sheet__grab"></div>
+    <div class="sheet__head sheet__head--stack biz-shead"><h2 class="sheet__title">Select bank account</h2>${closeX()}</div>
+    <ul class="biz-pick" role="radiogroup" aria-label="Bank account">${Object.entries(ACCTS).map(([id, a]) => `<li><button type="button" role="radio" aria-checked="${id === S.acct}" data-act="pick-acct" data-id="${id}">${a.logo ? `<span class="biz-logo"><img src="${FH(a.logo)}" alt=""></span>` : `<span class="itile itile--neutral">${icon('card', 16)}</span>`}<span class="grow"><b>${a.name}</b><small>${a.sub}</small></span><span class="biz-radio" aria-hidden="true"></span></button></li>`).join('')}
+      <li><button type="button" data-act="soon"><span class="itile">${icon('add-circle', 16)}</span><span class="grow"><b>Add bank account</b></span></button></li></ul>`,
+  per: () => `<div class="sheet__grab"></div>
+    <div class="sheet__head sheet__head--stack biz-shead"><h2 class="sheet__title">Select period</h2>${closeX()}</div>
+    <ul class="biz-pick" role="radiogroup" aria-label="Period">${Object.entries(PERIODS).map(([n, p]) => `<li><button type="button" role="radio" aria-checked="${+n === S.per}" data-act="pick-per" data-id="${n}"><span class="itile itile--neutral">${icon('calendar', 16)}</span><span class="grow"><b>${p.name}</b><small>${p.long}</small></span><span class="biz-radio" aria-hidden="true"></span></button></li>`).join('')}</ul>`,
+  update: () => `<div class="sheet__grab"></div>
+    <div class="sheet__head sheet__head--stack biz-shead"><h2 class="sheet__title">Update your statements</h2><p>${S.acct === 'all' ? 'SBI and Bank of Baroda' : ACCTS[S.acct].chip}, up to today. It takes about a minute.</p>${closeX()}</div>
+    <ul class="biz-pick biz-pick--go">
+      <li><button type="button" data-act="bank-go" data-id="aa"><span class="itile">${icon('shield-check', 16)}</span><span class="grow"><b>Share through Account Aggregator</b><small>OneMoney fetches them from your bank, with your consent</small>${tag('Recommended', 'info')}</span>${icon('alt-arrow-right', 16)}</button></li>
+      <li><button type="button" data-act="bank-go" data-id="pdf"><span class="itile itile--neutral">${icon('upload', 16)}</span><span class="grow"><b>Upload a PDF statement</b><small>Download it from net banking first</small></span>${icon('alt-arrow-right', 16)}</button></li>
+    </ul>
+    <p class="meta biz-sheet__note">${icon('lock-keyhole-minimalistic', 16)}We only read your statements. We never move money or share them without asking you.</p>`,
+  cash: () => { const V = bankView();
+    return `<div class="sheet__grab"></div>
+    <div class="sheet__head sheet__head--stack biz-shead"><h2 class="sheet__title">Cash by month</h2><p>${PERIODS[S.per].long}</p>${closeX()}</div>
+    <ul class="biz-pick biz-cashm">${V.months.map((m, i) => { const d = V.dep[i] - V.wd[i]; return `<li><div class="biz-cashm__r"><span class="grow"><b>${m} 2026</b><small>Deposited ${lakh(V.dep[i])} · withdrawn ${lakh(V.wd[i])}</small></span><b class="${d >= 0 ? 'is-up' : 'is-down'}">${d >= 0 ? '+' : '−'}${lakh(Math.abs(d))}</b></div></li>`; }).join('')}</ul>`; },
   year: () => `<div class="sheet__grab"></div>
     <div class="sheet__head sheet__head--stack biz-shead"><h2 class="sheet__title">Select Financial Year</h2>${closeX()}</div>
     <ul class="biz-pick" role="radiogroup" aria-label="Financial year">${YEARS.map((y) => `<li><button type="button" role="radio" aria-checked="${y === S.fy}" data-act="pick-year" data-id="${y}"><span class="itile itile--neutral">${icon('calendar', 16)}</span><span class="grow"><b>${full(y)}</b><small>ITR-6 filed on ${BOOKS[y].filed}</small></span><span class="biz-radio" aria-hidden="true"></span></button></li>`).join('')}</ul>`,
@@ -426,7 +848,7 @@ const SHEETS = {
     const B = book(S.fy); const P = prevOf(S.fy) ? book(prevOf(S.fy)) : null; const d = P ? B.r[k] - P.r[k] : 0;
     const change = !P ? '' : sameR(k, d) ? `The same as in ${short(prevOf(S.fy))}.` : `${d > 0 ? 'Up' : 'Down'} from ${fmtR(k, P.r[k])} in ${short(prevOf(S.fy))}${R.good ? `, which is ${(d > 0) === (R.good === 'up') ? 'better' : 'worse'} for your business` : ''}.`;
     return `<div class="sheet__grab"></div>
-    <div class="sheet__head sheet__head--stack biz-shead"><h2 class="sheet__title">${CHECKS.find((c) => c.k === k)?.label || R.name}</h2><p>${CHECKS.some((c) => c.k === k) ? `${R.name}: ${R.sub.charAt(0).toLowerCase()}${R.sub.slice(1)}` : R.sub}</p>${closeX()}</div>
+    <div class="sheet__head sheet__head--stack biz-shead"><h2 class="sheet__title">${R.name}</h2><p>${R.sub}</p>${closeX()}</div>
     <div class="biz-rbig"><b>${fmtR(k, B.r[k])}</b><span>${full(S.fy)}</span></div>
     <p class="body-m">${change}</p>
     ${R.bench ? bullet(k, B.r[k], P && P.r[k]) : `<p class="lbl">Last 3 years</p>
@@ -444,7 +866,7 @@ const SHEETS = {
     return `<div class="sheet__grab"></div>
       <div class="sheet__head sheet__head--stack biz-shead"><h2 class="sheet__title">How do you want to add it?</h2><p>Your latest return, ${full(YEARS[0])}</p>${closeX()}</div>
       <ul class="biz-pick biz-pick--go">
-        <li><button type="button" data-act="add-go" data-id="portal"><span class="itile">${icon('global', 16)}</span><span class="grow"><b>Fetch from the income tax portal</b><small>Fastest. You sign in on the portal and agree to share it.</small></span>${tag('Recommended', 'info')}</button></li>
+        <li><button type="button" data-act="add-go" data-id="portal"><span class="itile">${icon('global', 16)}</span><span class="grow"><b>Fetch from the income tax portal</b><small>Fastest. You sign in on the portal and agree to share it.</small>${tag('Recommended', 'info')}</span>${icon('alt-arrow-right', 16)}</button></li>
         <li><button type="button" data-act="add-go" data-id="pdf"><span class="itile itile--neutral">${icon('upload', 16)}</span><span class="grow"><b>Upload the ITR PDF</b><small>The full return, or ITR-V with your computation</small></span>${icon('alt-arrow-right', 16)}</button></li>
       </ul>
       <p class="meta biz-sheet__note">${icon('lock-keyhole-minimalistic', 16)}We only read your return. We never file, change or share it without asking you.</p>`;
@@ -456,9 +878,11 @@ let prevSheet = null; let prevRoute = null;
 function render(resetTimers = true) {
   if (resetTimers) clearTimers();
   const body = app.querySelector('.body'); const keep = !resetTimers && prevRoute === S.route; const scroll = keep && body ? body.scrollTop : 0;
-  let html = S.route === 'itr' ? itrScreen() : homeScreen();
+  gstView(S.route === 'gst' ? S.gstin : 'all', S.route === 'gst' ? S.gfy : YEARS[0]);
+  const SCREEN = { itr: itrScreen, bank: bankScreen, gst: gstScreen, analytics: analyticsScreen, bmr: bmrScreen, swot: swotScreen };
+  let html = (SCREEN[S.route] || homeScreen)();
   if (keep) html = html.replace('class="screen', 'class="screen is-still');
-  const sh = S.sheet ? `<div class="sheet-scrim ${prevSheet === S.sheet ? 'is-still' : ''}" data-act="scrim"><div class="sheet biz-sheet" role="dialog" aria-modal="true" aria-label="${S.sheet === 'year' ? 'Select Financial Year' : S.sheet === 'ratio' ? RATIO[S.ratio].name : 'Add your ITR'}">${SHEETS[S.sheet]()}</div></div>` : '';
+  const sh = S.sheet ? `<div class="sheet-scrim ${prevSheet === S.sheet ? 'is-still' : ''}" data-act="scrim"><div class="sheet biz-sheet" role="dialog" aria-modal="true" aria-label="${S.sheet === 'ratio' ? RATIO[S.ratio].name : SHEET_T[S.sheet] || 'Sheet'}">${SHEETS[S.sheet]()}</div></div>` : '';
   app.innerHTML = html + sh;
   const scr = app.querySelector('.screen'); const nv = scr.querySelector('.fnav'); scr.after(...[scr.querySelector('.fnav-fade'), nv].filter(Boolean));
   if (scroll) app.querySelector('.body').scrollTop = scroll;
@@ -514,10 +938,10 @@ function finishReading() { const sc = app.querySelector('.sheet-scrim'); const d
 function openSheet(name) { S.sheet = name; render(false); }
 function closeSheet(then) { const sc = app.querySelector('.sheet-scrim'); const finish = () => { S.sheet = null; S.add = null; S.reading = -1; render(false); then?.(); }; if (!sc || reduced) { finish(); return; } sc.classList.add('is-closing'); setTimeout(finish, 220); }
 function busy(el, ms, then) { if (!el) { then(); return; } el.classList.add('is-busy'); el.setAttribute('aria-busy', 'true'); el.disabled = true; setTimeout(then, reduced ? 0 : ms); }
-function go(route) { S.back = route === 'home'; S.route = route; S.sheet = null; S.ui = S.ui === 'offline' ? 'offline' : 'default'; if (route === 'itr') { S.tab = 'overview'; S.fy = YEARS[0]; S.open = new Set(); } render(); app.querySelector('.body')?.scrollTo({ top: 0 }); }
+function go(route) { S.back = route === 'home'; S.route = route; S.sheet = null; S.ui = S.ui === 'offline' ? 'offline' : 'default'; if (route === 'itr') { S.tab = 'overview'; S.fy = YEARS[0]; S.open = new Set(); } if (route === 'bank') S.pick.bank = S.per - 1; if (route === 'gst') { S.gtab = S.gnext || 'sales'; S.gnext = null; S.pick.q = null; S.pick.mk = null; S.pick.ms = null; } render(); app.querySelector('.body')?.scrollTo({ top: 0 }); }
 
 /* ---------------- Actions ---------------- */
-const SOON = { gst: 'GST', bank: 'Bank' };
+const SOON = {};
 const ACTS = {
   noop: () => {},
   soon: () => toast('Coming in the next version'),
@@ -526,20 +950,46 @@ const ACTS = {
   nav: (el) => {
     const to = el.dataset.to;
     if (to === 'business') return app.querySelector('.body')?.scrollTo({ top: 0, behavior: reduced ? 'auto' : 'smooth' });
-    if (to === 'itr') return app.querySelector('.body')?.scrollTo({ top: 0, behavior: reduced ? 'auto' : 'smooth' });
+    if (to.startsWith('g-')) { const t = to.slice(2); if (S.gtab !== t) { S.gtab = t; S.pick.q = null; S.pick.mk = null; S.pick.ms = null; render(false); } return app.querySelector('.body')?.scrollTo({ top: 0, behavior: reduced ? 'auto' : 'smooth' }); }
+    if (to === 'analytics' || to === 'gst') return S.route === to ? app.querySelector('.body')?.scrollTo({ top: 0, behavior: reduced ? 'auto' : 'smooth' }) : go(to);
+    if (to === 'itr' || to === 'bank') return S.route === to ? app.querySelector('.body')?.scrollTo({ top: 0, behavior: reduced ? 'auto' : 'smooth' }) : go(to);
     if (to.startsWith('t-')) { const t = to.slice(2); if (S.tab !== t) { S.tab = t; render(false); } return app.querySelector('.body')?.scrollTo({ top: 0, behavior: reduced ? 'auto' : 'smooth' }); }
-    if (to === 'analytics') return go('home'); // the section's overview is the Business home
     if (SOON[to]) return toast(`${SOON[to]} is coming next`);
     toast('Coming in the next version');
   },
   back: () => go('home'),
   'open-itr': () => go('itr'),
-  'open-gst': () => toast('GST is coming next'),
-  'open-bank': () => toast('Bank is coming next'),
-  'open-analytics': () => toast('Analytics is coming next'),
-  read: () => { S.read = (S.read + 1) % GST_READS.length; render(false); },
-  'look-cheques': () => toast('Cheque details open in Bank, coming next'),
-  bmr: () => toast('BMR insights is coming next'),
+  'open-gst': (el) => { S.gnext = el.closest('.biz-home') ? HOME_GST[S.read][4] : 'sales'; go('gst'); },
+  'open-swot': () => go('swot'),
+  'open-gvb': () => go('bank'),
+  'gst-sheet': (el) => { if (el.dataset.id === 'metrics') S.mdraft = [...S.metrics]; openSheet(el.dataset.id); },
+  'gst-sheet-uncl': () => openSheet('uncl'),
+  'pick-gstin': (el) => { const v = el.dataset.id; closeSheet(() => { if (v !== S.gstin) { S.gstin = v; S.pick.q = null; S.pick.mk = null; S.pick.ms = null; S.pick.gm = null; S.toast = `Showing ${v === 'all' ? 'all GSTINs' : v}`; render(); } }); },
+  'pick-gfy': (el) => { const v = el.dataset.id; closeSheet(() => { if (v !== S.gfy) { S.gfy = v; S.pick.q = null; S.pick.mk = null; S.pick.ms = null; S.pick.gm = null; S.toast = `Showing ${full(v)}`; render(); } }); },
+  metric: (el) => { const k = el.dataset.id; if (S.mdraft.includes(k)) S.mdraft = S.mdraft.filter((x) => x !== k); else if (S.mdraft.length < 3) S.mdraft = [...S.mdraft, k]; render(false); },
+  'metrics-save': () => { const m = S.mdraft; closeSheet(() => { if (m.length) { S.metrics = m; render(false); } }); },
+  'pick-series': (el) => { const k = el.dataset.id; closeSheet(() => { S.series = k; S.pick.gm = null; render(false); }); },
+  mb: (el) => { S.pick[el.dataset.id] = +el.dataset.i; render(false); },
+  qb: (el) => { const i = +el.dataset.i; S.pick.q = S.pick.q === i ? null : i; render(false); },
+  mk: (el) => { const i = +el.dataset.i; S.pick.mk = S.pick.mk === i ? null : i; render(false); },
+  ms: (el) => { const i = +el.dataset.i; S.pick.ms = S.pick.ms === i ? null : i; render(false); },
+  bsrc: (el, e) => { e.preventDefault(); const id = el.dataset.id; if (S.bopen.has(id)) S.bopen.delete(id); else S.bopen.add(id); el.closest('details').open = S.bopen.has(id); },
+  bread: () => { S.bread = (S.bread + 1) % BMR_GST.length; render(false); },
+  reminder: () => toast('We’ll remind you 3 days before each GST due date'),
+  'swot-more': (el) => { const k = +el.dataset.i; if (S.swot.has(k)) S.swot.delete(k); else S.swot.add(k); render(false); },
+  'look-gap': () => toast('You can add a reason for lenders here, in the next version'),
+  'open-bank': () => go('bank'),
+  'bank-acct': () => openSheet('acct'),
+  'bank-per': () => openSheet('per'),
+  'bank-cash': () => openSheet('cash'),
+  'bank-update': () => openSheet('update'),
+  'pick-acct': (el) => { const a = el.dataset.id; closeSheet(() => { if (a !== S.acct) { S.acct = a; S.toast = `Showing ${ACCTS[a].name}`; render(); } }); },
+  'pick-per': (el) => { const n = +el.dataset.id; closeSheet(() => { if (n !== S.per) { S.per = n; S.pick.bank = n - 1; S.toast = `Showing ${PERIODS[n].long}`; render(); } }); },
+  'bank-go': (el) => busy(el, 900, () => closeSheet(() => { S.stale = false; S.toast = 'Statements updated, up to today'; render(); })),
+  'open-analytics': () => go('analytics'),
+  read: () => { S.read = (S.read + 1) % HOME_GST.length; render(false); },
+  'look-cheques': () => { go('bank'); const c = app.querySelector('#bank-chq'); const b = app.querySelector('.body'); if (c && b) b.scrollTop = c.offsetTop - 24; },
+  bmr: () => go('bmr'),
   retry: (el) => busy(el, 700, () => { S.ui = 'default'; render(false); }),
   scrim: (el, e) => { if (e.target === el && !S.add) closeSheet(); },
   year: () => openSheet('year'),

@@ -7,6 +7,16 @@ const onDash = (doc) => doc.getElementById('dash').classList.contains('on');
 // Its artwork is image slices, and its first screen animates before they have all arrived on a cold load: play that
 // screen again once the frame has loaded (images included), and hold a jump to the reveal until its art is decoded
 let loaded = null;
+// The reveal ends on OUR Dashboard home (Shreya, 18 Dec: "it's taking to some other dashboard and not ours"). The port
+// settles into its own dashboard with a timer it names toDashboard; that timer now opens the kit's Dashboard instead,
+// a beat later so the rank holds on screen, with the Dashboard's own first-visit badge reveal marked as done.
+const REVEAL_HOLD = 1600;
+function goHome() { try { sessionStorage.setItem('opl-bmr-revealed', '1'); } catch (_) { /* private mode */ } openHub('home', 'home'); }
+function ownDashboardOff(w) {
+  if (w.__oplHome) return; w.__oplHome = true;
+  const st = w.setTimeout;
+  w.setTimeout = (fn, ms, ...a) => (typeof fn === 'function' && fn.name === 'toDashboard' ? st.call(w, goHome, (ms || 0) + REVEAL_HOLD) : st.call(w, fn, ms, ...a));
+}
 const replay = (doc) => { const s = doc.querySelector('.slide.on'); if (!s || s.id === 'sl4') return; s.classList.remove('anim'); void s.offsetWidth; s.classList.add('anim'); };
 
 mountPort({
@@ -19,6 +29,7 @@ mountPort({
     .stage { border-radius: 0 !important; box-shadow: none !important; }`,
   watch: (doc) => doc.getElementById('stage'),
   ready: (w, doc) => {
+    ownDashboardOff(w);
     replay(doc);
     // (decode waits for a painted frame: a background tab never paints, so it gives up after 1.5s)
     loaded = Promise.race([Promise.all([...doc.querySelectorAll('#dash img')].map((i) => i.decode().catch(() => {}))), new Promise((r) => setTimeout(r, 1500))]);

@@ -29,11 +29,13 @@ const logo = (id) => `<img class="logo" src="${LA}${L[id].img}" alt="">`;
 // Hero preview tints, as drawn (app.js HCARD_TINT)
 const TINT = { bob: ['#FEEEE7', '#F26522'], hdfc: ['#E3EEFD', '#7FB2F6'], sidbi: ['#E4EEF9', '#7BA7DA'], sbi: ['#E3F0FB', '#5FA8E3'], axis: ['#FBE8EE', '#D9839F'] }; /* lint-ignore */
 
+// Landing: no lender is named outside the shareholders row (16 Dec), so the offer reads as a loan type with a neutral
+// mark. Figures stay Finance Hub's (app.js L.sidbi).
 export function offer() {
   const l = L.sidbi;
   return `<article class="lcard">
-    <div class="lcard__head">${logo('sidbi')}${tag(l.badge)}</div>
-    <div class="lcard__id"><p class="name">${l.name}</p><p class="sub">${l.type}</p></div>
+    <div class="lcard__head"><span class="logo logo--mark">${icon('buildings', 24)}</span>${tag(['Collateral free', 'success'])}</div>
+    <div class="lcard__id"><p class="name">${l.type}</p><p class="sub">From a public sector lender</p></div>
     <div class="lcard__figs"><div><p class="lbl">Loan up to</p><p class="fig">${lakh(l.upto)}</p></div><div><p class="lbl">Interest</p><p class="fig">${l.rate.toFixed(2)}%<small>p.a.</small></p></div></div>
     <div class="lcard__rows">${kv([['Tenure', `${l.tenure / 12} years`], ['Est. EMI', `${inr(emiOf(l.upto, l.rate, l.tenure))}/mo`], ['Processing fee', `${l.fee}%`]])}</div>
     <div class="lcard__acts">${check({ label: 'Compare' })}${button({ label: 'Apply now', variant: 'secondary', size: 'sm', iconRight: 'alt-arrow-right' })}</div>
@@ -49,6 +51,20 @@ export function loanStack() {
     <div class="hstack" data-cycle>${ids.map((id, j) => `<div class="hstack__item" data-pos="${j === 0 ? 'front' : j === 1 ? 'back' : 'queue'}">${card(id)}</div>`).join('')}</div>
     <div class="hslide__cta">${button({ label: 'Explore loans', block: true, iconRight: 'alt-arrow-right' })}</div>
   </div>`;
+}
+
+// BMR section card 3 (18 Dec, Shreya: "an actual loan cards stack, a mix of loans and subsidies"): Finance Hub's home stack
+// (hcard), its lenders and tints, with government schemes from its subsidies data woven in. Cycles while on screen (landing.js).
+const SUB = {
+  lean: { name: 'MSME Competitive Lean', type: 'Subsidy · Central Government', img: 'sub/logo-msme.png' },
+  guj: { name: 'Aatmanirbhar Gujarat', type: 'Subsidy · State Government', img: 'sub/logo-gujarat.png' },
+};
+const SUB_TINT = ['#E6F4EC', '#3F9B6B']; /* lint-ignore */
+export function bmrMix() {
+  const loan = (id) => `<div class="hcard" style="--hc-top:${TINT[id][0]};--hc-edge:${TINT[id][1]}">${logo(id)}<div class="hcard__txt"><b>${L[id].name}</b><span>${L[id].type} · up to ${lakh(L[id].upto)}</span></div></div>`;
+  const sub = (k2) => `<div class="hcard" style="--hc-top:${SUB_TINT[0]};--hc-edge:${SUB_TINT[1]}"><img class="logo" src="${LA}${SUB[k2].img}" alt=""><div class="hcard__txt"><b>${SUB[k2].name}</b><span>${SUB[k2].type}</span></div></div>`;
+  const items = [loan('bob'), sub('lean'), loan('hdfc'), sub('guj'), loan('sidbi')];
+  return `<div class="hstack bmx" data-cycle>${items.map((c, j) => `<div class="hstack__item" data-pos="${j === 0 ? 'front' : j === 1 ? 'back' : 'queue'}">${c}</div>`).join('')}</div>`;
 }
 
 // Benefits card: what the BMR is built from (Proposed 16 Dec; the sources follow the content doc). The badge beside
@@ -277,4 +293,4 @@ export function matchRow() {
   </article>`).join('');
 }
 
-export const CARDS = { offer, loanStack, scheme, todos, subsidies, network, desktopHome, glance, benBmr, consent, offers, askBiz, matches, dashBmr, dashGlance, dashTodos, dashSales, meCard, matchRow };
+export const CARDS = { offer, loanStack, bmrMix, scheme, todos, subsidies, network, desktopHome, glance, benBmr, consent, offers, askBiz, matches, dashBmr, dashGlance, dashTodos, dashSales, meCard, matchRow };
