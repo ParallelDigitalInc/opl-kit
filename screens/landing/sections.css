@@ -146,6 +146,17 @@
 .bmp__dot { width: 6px; height: 6px; border-radius: var(--radius-full); background: var(--colorScheme-primary); }
 .bmp__title { max-width: 18ch; }
 .bmp__lead { max-width: 46ch; }
+/* What is BMR? (18 Dec): her definition, then the product's 1-10 bands as a thin scale */
+.bmd { display: flex; flex-direction: column; gap: var(--spacing-s8); max-width: 46ch; margin-top: var(--spacing-s8); padding: var(--spacing-s20) var(--spacing-s24); border-radius: var(--radius-lg); background: var(--appColors-infoContainer); }
+.bmd__q { font: var(--textTheme-titleMedium); font-weight: 500; color: var(--colorScheme-secondary); }
+.bmd__a { font: var(--textTheme-bodyLarge); font-weight: 400; color: var(--colorScheme-onSurface); text-wrap: pretty; }
+.bmd__scale { display: flex; flex-direction: column; gap: var(--spacing-s6); margin-top: var(--spacing-s8); }
+.bmd__cells { display: grid; grid-template-columns: repeat(10, 1fr); gap: var(--spacing-s4); }
+.bmd__cell { height: 8px; border-radius: var(--radius-full); }
+.bmd__cell--ex { background: var(--appColors-success); }
+.bmd__cell--mod { background: var(--appColors-warning); }
+.bmd__cell--work { background: var(--colorScheme-error); }
+.bmd__ends { display: flex; justify-content: space-between; font: var(--textTheme-labelSmall); font-weight: 500; color: var(--colorScheme-onSurfaceVariant); }
 .bmp__stage { justify-self: center; width: min(100%, 520px); aspect-ratio: 1; }
 .bmp__video { display: block; width: 100%; height: 100%; object-fit: contain; background: var(--colorScheme-surface); }
 .bmp__cards { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: var(--spacing-s24); margin-top: var(--spacing-s40); }
