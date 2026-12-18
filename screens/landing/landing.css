@@ -381,3 +381,8 @@ img[data-cloud]:not(.is-drawn) { opacity: 0; }
   .lp-dock .btn { border-radius: var(--radius-full); }
   .lp-dock.is-on { transform: none; }
 }
+
+/* Link buttons keep their own text colour on hover (Shreya, 18 Dec: the kit's a:hover turned "Get early access" blue,
+   which fails contrast on the dark button). Each variant answers with its own colour, as the button component does. */
+.lp a.btn--primary:hover, .lp a.btn--primary:focus-visible { color: var(--colorScheme-onSecondary); }
+.lp a.btn--secondary:hover, .lp a.btn--outline:hover, .lp a.btn--ghost:hover { color: var(--colorScheme-onSurface); }
