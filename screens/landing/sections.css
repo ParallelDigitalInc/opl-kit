@@ -296,6 +296,8 @@
 /* tinted and white panels alternate (Shreya, 18 Dec: "becoming sadly grey"): Loans blue, Subsidies white, Market green,
    Dashboard white. A white panel has no box; its steps sit on a light fill and its window fades out at the bottom. */
 .fr--market { --fr-tint: var(--appColors-successContainer); }
+/* Buyers and suppliers on the product's sky instead of the flat green (Shreya, 18 Dec), softened by a white veil */
+.fr--market .fr__panel { background: linear-gradient(color-mix(in srgb, var(--colorScheme-surface) 35%, transparent), color-mix(in srgb, var(--colorScheme-surface) 35%, transparent)), var(--gradients-skyHero); }
 .fr--subs, .fr--dash { --fr-tint: var(--colorScheme-surface); }
 .fr--subs .fr__win, .fr--dash .fr__win { -webkit-mask-image: linear-gradient(180deg, black 70%, transparent); mask-image: linear-gradient(180deg, black 70%, transparent); }
 .fr__panel { display: flex; flex-direction: column; gap: var(--spacing-s32); padding: clamp(40px, 4vw, 56px) clamp(24px, 4.4vw, 64px) 0; overflow: hidden; border-radius: var(--radius-xxl);
@@ -387,7 +389,7 @@
 @keyframes fr-pile-lift { to { opacity: 0; transform: translateY(-28px) scale(.96); } }
 /* Subsidies (18 Dec, second pass): the outline a white panel needs; the key schemes as a deck that deals in and fans,
    the picked one lifts and the others fall away; the benefits stack under the scheme; bundles drop on the estimate */
-.fr--subs .fr__panel, .fr--dash .fr__panel { box-shadow: var(--stroke-card); }
+.fr--subs .fr__panel, .fr--dash .fr__panel, .fr--market .fr__panel { box-shadow: var(--stroke-card); }
 .fr__live.fr__deck { display: grid; }
 .fr__shell { transition: width 600ms cubic-bezier(.65, 0, .35, 1), height 600ms cubic-bezier(.65, 0, .35, 1), opacity 300ms var(--lp-ease-out); }
 .fr__cards.is-deck .fr__shell { opacity: 0; } /* the deck's cards carry their own shadows */
