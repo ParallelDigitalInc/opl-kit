@@ -136,6 +136,17 @@ const lag = (el) => Number(el.style.getPropertyValue('--lag') || 0) * 1300;
   }
 }
 
+// ---------- BMR (18 Dec): Shreya's video plays once when half on screen, then rests on the badge ----------
+// It starts loading as it nears the screen (2.5 MB, so not on page load). Reduced motion: the last frame, still.
+{
+  const v = $('[data-bmp-video]');
+  if (v) {
+    const rest = () => { const go = () => { v.currentTime = Math.max(0, v.duration - 0.05); }; if (v.readyState >= 1) go(); else v.addEventListener('loadedmetadata', go, { once: true }); };
+    new IntersectionObserver(([e], io) => { if (!e.isIntersecting) return; io.disconnect(); v.preload = 'auto'; if (reduce) rest(); }, { rootMargin: '800px 0px' }).observe(v);
+    if (!reduce) new IntersectionObserver(([e], io) => { if (!e.isIntersecting) return; io.disconnect(); v.play().catch(rest); }, { threshold: 0.5 }).observe(v);
+  }
+}
+
 // ---------- 2047: the paragraph fills in word by word, driven by scroll (18 Dec, Shreya) ----------
 // Each word waits faded and fills as you scroll through the paragraph, with a soft band about three words wide; scrolling
 // back up empties it again. It starts when the paragraph's top reaches 85% of the screen and is full when its bottom

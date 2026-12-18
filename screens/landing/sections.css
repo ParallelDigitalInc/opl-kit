@@ -137,6 +137,43 @@
 .pc .olist.is-in .olist__foot { opacity: 1; }
 
 /* ---------- 2047: number reel ---------- */
+/* ---------- 3 · BMR, a pillar of the Business Health Infrastructure (18 Dec, rebuilt; ref: Billow) ----------
+   Title and the health check-up line beside her BMR video (plays once), three scannable cards, then the credit-history line
+   with the one CTA. The video's ground is white, so it sits on the section's white with no frame. */
+.bmp__top { display: grid; grid-template-columns: minmax(0, 1.05fr) minmax(0, 1fr); align-items: center; gap: var(--spacing-s48); }
+.bmp__head { display: flex; flex-direction: column; align-items: flex-start; gap: var(--spacing-s20); }
+.bmp__label { display: inline-flex; align-items: center; gap: var(--spacing-s8); padding: var(--spacing-s6) var(--spacing-s12); border-radius: var(--radius-full); background: var(--appColors-infoContainer); color: var(--colorScheme-secondary); font: var(--textTheme-labelLarge); font-weight: 500; }
+.bmp__dot { width: 6px; height: 6px; border-radius: var(--radius-full); background: var(--colorScheme-primary); }
+.bmp__title { max-width: 18ch; }
+.bmp__lead { max-width: 46ch; }
+.bmp__stage { justify-self: center; width: min(100%, 520px); aspect-ratio: 1; }
+.bmp__video { display: block; width: 100%; height: 100%; object-fit: contain; background: var(--colorScheme-surface); }
+.bmp__cards { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: var(--spacing-s24); margin-top: var(--spacing-s40); }
+.bmp__card { display: flex; flex-direction: column; gap: var(--spacing-s8); padding: var(--spacing-s24); border: 1px solid var(--colorScheme-outlineVariant); border-radius: var(--radius-xl); background: var(--colorScheme-surface); box-shadow: var(--elevation-level1); }
+.bmp__ic { display: grid; place-items: center; width: 48px; height: 48px; margin-bottom: var(--spacing-s12); border-radius: var(--radius-md); background: var(--appColors-infoContainer); color: var(--colorScheme-primary); }
+.bmp__t { font: var(--mkt-h3); letter-spacing: -0.01em; color: var(--colorScheme-onSurface); } /* lint-ignore */
+.bmp__p { font: var(--textTheme-bodyLarge); font-weight: 400; color: var(--colorScheme-onSurfaceVariant); }
+.bmp__close { display: flex; align-items: center; justify-content: space-between; gap: var(--spacing-s32); margin-top: var(--spacing-s40); padding-top: var(--spacing-s32); border-top: 1px solid var(--colorScheme-outlineVariant); }
+.bmp__why { max-width: 58ch; font: 300 20px/1.45 var(--font-display); color: var(--colorScheme-onSurface); text-wrap: pretty; } /* lint-ignore */
+.bmp__close .btn { flex: none; }
+@media (max-width: 1080px) {
+  .bmp__top { grid-template-columns: 1fr; gap: var(--spacing-s24); }
+  .bmp__stage { width: min(100%, 440px); }
+}
+@media (max-width: 860px) {
+  .bmp__cards { grid-template-columns: 1fr; gap: var(--spacing-s12); }
+  .bmp__card { display: grid; grid-template-columns: 48px 1fr; column-gap: var(--spacing-s16); row-gap: var(--spacing-s4); align-items: start; padding: var(--spacing-s20); }
+  .bmp__ic { grid-row: span 2; margin-bottom: 0; }
+}
+@media (max-width: 720px) {
+  .bmp__stage { width: min(100%, 320px); }
+  .bmp__t { font-size: 18px; line-height: 24px; } /* lint-ignore */
+  .bmp__p { font: var(--textTheme-bodyMedium); }
+  .bmp__close { flex-direction: column; align-items: stretch; }
+  .bmp__why { font-size: 18px; } /* lint-ignore */
+  .bmp__close .btn { width: 100%; justify-content: center; }
+}
+
 /* ---------- 2 · Viksit Bharat 2047: name, riverfront, paragraph (Shreya's Figma 1548:46579, 18 Dec) ----------
    Type: her frame sets MSME47 at 100 / subtitle and paragraph at 56, Stack Sans; held to Light (the two-weight rule). */
 .v47 { position: relative; padding-top: clamp(96px, 11vw, calc(var(--spacing-s40) * 4)); padding-bottom: var(--spacing-s48); background: var(--colorScheme-surface); overflow-x: clip; }

@@ -18,7 +18,6 @@
 <link rel="stylesheet" href="sections.css">
 <link rel="stylesheet" href="hero.css">
 <link rel="stylesheet" href="benefits-v1.css">
-<link rel="stylesheet" href="bmr-sec.css">
 <script type="importmap">{ "imports": { "three": "./vendor/three/three.module.min.js" } }</script>
 </head>
 <body class="lp">
@@ -326,54 +325,48 @@
   </ul>
 </section>
 
-<!-- ============ 3 · The Bharat MSME Rank: the one BMR section (Proposed motion, 16–17 Dec) ============
-     Storyboard v2: Figma playground 7, 988:5401. Title and subtitle are OPL's own two sentences (Section 2, paragraph 2),
-     promoted so the section opens on what makes BMR different. Opens with a reveal (ref: HiKeys — one object alone on a
-     white stage, its name set large), then: documents stack up → a 3D gauge sweeps to the rank → two swift turns into the
-     BMR badge → a shimmer. Script: bmr-sec.js. Stage labels (document names, status line, sample rank 2) are Proposed. -->
-<section class="bms" id="bmr" aria-labelledby="bms-h" data-bms>
-  <div class="bms__pin">
-    <div class="bms__grid lp-wrap">
-      <div class="bms__copy">
-        <h2 class="lp-h2 bms__title" id="bms-h">The Bharat MSME Rank (BMR) turns business health into a clear, trusted measure.</h2>
-        <p class="lp-lead bms__sub">This helps MSMEs that have never had a formal credit history become visible and bankable, so lenders and policymakers can back them with confidence.</p>
-        <div class="bms__progress" aria-hidden="true"><i data-on="1"></i><i></i><i></i></div>
-        <div class="bms__beats">
-          <div class="bms__beat" data-on="1">
-            <p class="bms__p">Just as individuals get regular health tests and check-ups, MSME47 enables MSMEs to assess their overall business health through a complete check-up.</p>
-          </div>
-          <div class="bms__beat" inert>
-            <h3 class="bms__q">What is BMR?</h3>
-            <p class="bms__p">Bharat MSME Rank scores your business on a scale of 1 to 10 using GST data, ITRs, financial data, etc, with 1 indicating excellent business health and 10 indicating poor business health.</p>
-          </div>
-          <div class="bms__beat" inert>
-            <h3 class="bms__q">Know your business health.</h3>
-            <a class="btn btn--primary lp-btn-xl bms__cta" href="#start"><span>Check your BMR – Ask AI Mitra</span></a>
-          </div>
-        </div>
+<!-- ============ 3 · The Bharat MSME Rank: a pillar of the Business Health Infrastructure (18 Dec, rebuilt) ============
+     Shreya: the pinned three-beat carousel wasn't scannable and didn't tie BMR to the infrastructure. Ref: Billow (pill label,
+     headline, three equal cards each with a small UI picture, a title and one line). Words are OPL's: title and the
+     "formal credit history" line from the revised-structure tab; the health check-up line kept on her call; the three card
+     lines split from the content doc's Section 3 subtitle and "What is BMR?". The label and card titles are Proposed.
+     Her BMR video sits beside the title and plays once. -->
+<section class="lp-sec bmp" id="bmr" aria-labelledby="bmp-h">
+  <div class="lp-wrap">
+    <div class="bmp__top">
+      <div class="bmp__head">
+        <p class="bmp__label"><span class="bmp__dot" aria-hidden="true"></span>At the core of MSME47</p>
+        <h2 class="lp-h2 bmp__title" id="bmp-h">The Bharat MSME Rank (BMR) turns business health into a clear, trusted measure.</h2>
+        <p class="lp-lead bmp__lead">Just as individuals get regular health tests and check-ups, MSME47 enables MSMEs to assess their overall business health through a complete check-up.</p>
       </div>
+      <!-- Shreya's BMR video (18 Dec): documents read, a gauge counts down to 2, the badge. Plays once when in view and rests
+           on the badge. Reduced motion: the last frame, still. -->
+      <div class="bmp__stage">
+        <video class="bmp__video" data-bmp-video src="img/bmr-video.mp4#t=0.01" muted playsinline preload="none" aria-label="Your GST returns, ITR and bank statements are read, a gauge counts down from 10 to 2, and your Bharat MSME Rank badge shows 2, Excellent."></video>
+      </div>
+    </div>
 
-      <div class="bms__stage" role="img" aria-label="Bharat MSME Rank 2 out of 10: Excellent. Read from GST returns, ITR and bank statements.">
-        <canvas class="bms__canvas"></canvas>
-        <img class="bms__poster" src="img/bmr3d/poster.webp" width="840" height="840" alt="">
-        <p class="bms__num" aria-hidden="true">10</p>
-        <p class="bms__band" aria-hidden="true"><i></i><span>Needs work</span></p>
-        <span class="bms__end bms__end--1" aria-hidden="true">1</span>
-        <span class="bms__end bms__end--10" aria-hidden="true">10</span>
-        <div class="bms__docs" aria-hidden="true">
-          <div class="bms__stack">
-            <div class="bms__doc" data-state="up"><span class="bms__tile"><i data-icon="document-text" data-size="24"></i></span><span class="bms__txt"><b>GST returns</b><small class="is-up">Uploading</small><small class="is-ok">Read</small><small class="is-next">Next</small></span><span class="bms__ok"><i data-icon="check-circle-bold" data-size="24"></i></span><span class="bms__bar"></span></div>
-            <div class="bms__doc" data-state="queued"><span class="bms__tile"><i data-icon="bill-list" data-size="24"></i></span><span class="bms__txt"><b>ITR</b><small class="is-up">Uploading</small><small class="is-ok">Read</small><small class="is-next">Next</small></span><span class="bms__ok"><i data-icon="check-circle-bold" data-size="24"></i></span><span class="bms__bar"></span></div>
-            <div class="bms__doc" data-state="queued"><span class="bms__tile"><i data-icon="card" data-size="24"></i></span><span class="bms__txt"><b>Bank statements</b><small class="is-up">Uploading</small><small class="is-ok">Read</small><small class="is-next">Next</small></span><span class="bms__ok"><i data-icon="check-circle-bold" data-size="24"></i></span><span class="bms__bar"></span></div>
-          </div>
-          <p class="bms__status">Reading your business · 0 of 3</p>
-        </div>
-        <p class="bms__name" aria-hidden="true">Bharat MSME Rank</p>
-        <div class="bms__after" data-on="0" aria-hidden="true">
-          <span class="bms__pill"><i data-icon="medal-ribbon-star" data-size="18"></i>Excellent</span>
-          <small>Bharat MSME Rank · 1 is best</small>
-        </div>
-      </div>
+    <ol class="bmp__cards">
+      <li class="bmp__card">
+        <span class="bmp__ic" aria-hidden="true"><i data-icon="document-text" data-size="24"></i></span>
+        <h3 class="bmp__t">Read from your records</h3>
+        <p class="bmp__p">Your GST returns, ITR, bank statements and bureau data.</p>
+      </li>
+      <li class="bmp__card">
+        <span class="bmp__ic" aria-hidden="true"><i data-icon="round-graph" data-size="24"></i></span>
+        <h3 class="bmp__t">One rank, from 1 to 10</h3>
+        <p class="bmp__p">1 indicates excellent business health and 10 indicates poor business health.</p>
+      </li>
+      <li class="bmp__card">
+        <span class="bmp__ic" aria-hidden="true"><i data-icon="banknote-2" data-size="24"></i></span>
+        <h3 class="bmp__t">Better offers, faster</h3>
+        <p class="bmp__p">Better loan offers, faster approvals, and the trust of your industry network.</p>
+      </li>
+    </ol>
+
+    <div class="bmp__close">
+      <p class="bmp__why">This helps MSMEs that have never had a formal credit history become visible and bankable, so lenders and policymakers can back them with confidence.</p>
+      <a class="btn btn--primary lp-btn-xl" href="#start"><span>Check your BMR – Ask AI Mitra</span></a>
     </div>
   </div>
 </section>
@@ -659,6 +652,5 @@
 <script type="module" src="sections.js"></script>
 <script type="module">import { mountRiverfront } from './riverfront.js'; document.querySelectorAll('[data-river]').forEach(mountRiverfront);</script>
 <script type="module" src="benefits-v1.js"></script>
-<script type="module">import { mountBmrSection } from './bmr-sec.js'; document.querySelectorAll('[data-bms]').forEach(mountBmrSection);</script>
 </body>
 </html>
