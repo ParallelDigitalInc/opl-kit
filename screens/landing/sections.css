@@ -150,7 +150,7 @@
 .bmp__video { display: block; width: 100%; height: 100%; object-fit: contain; background: var(--colorScheme-surface); }
 .bmp__cards { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: var(--spacing-s24); margin-top: var(--spacing-s40); }
 /* cards (ref Billow, 18 Dec): one container each; a sky top holding a slice of the live product that fades into the white
-   text below, one navy floating label carrying the point, centred text */
+   text below, centred text */
 .bmp__card { display: flex; flex-direction: column; overflow: hidden; border: 1px solid var(--colorScheme-outlineVariant); border-radius: var(--radius-xl); background: var(--colorScheme-surface); box-shadow: var(--elevation-level1); }
 .bmp__pic { position: relative; height: 272px; overflow: hidden; isolation: isolate;
   background: linear-gradient(180deg, color-mix(in srgb, var(--appColors-infoContainer) 100%, var(--colorScheme-primaryContainer)) 0%, var(--appColors-infoContainer) 45%, var(--colorScheme-surface) 100%); }
@@ -167,24 +167,15 @@
 .bmp__dk--rev .dk-rev__cols { grid-template-columns: repeat(2, 1fr); }
 .bmp__dk--bmr { width: 300px; height: 280px; zoom: .82; } /* lint-ignore */
 .bmp__dk--bmr .dk-bmr { height: 100%; box-shadow: var(--stroke-card), var(--elevation-level2); }
-.bmp__stack { position: absolute; left: 50%; top: var(--spacing-s48); translate: -50% 0; }
+.bmp__stack { position: absolute; left: 50%; top: calc(var(--spacing-s48) * 1.5); translate: -50% 0; }
 .bmp__stack .hstack { width: 289px; margin-top: 0; }
 
-/* the floating label: the kit's primary navy, small, overlapping the slice */
-.bmp__flag { position: absolute; z-index: 3; display: inline-flex; align-items: center; gap: var(--spacing-s6); padding: var(--spacing-s8) var(--spacing-s12); border-radius: var(--radius-md); background: var(--gradients-primaryButton); box-shadow: var(--shadow-primaryButton), var(--elevation-level3); color: var(--colorScheme-onPrimary); font: var(--textTheme-bodySmall); font-weight: 500; white-space: nowrap; }
-.bmp__flag img { border-radius: var(--radius-full); background: var(--colorScheme-surface); }
-.bmp__flag--1 { right: var(--spacing-s32); top: 186px; } /* lint-ignore */
-.bmp__flag--2 { left: 50%; top: 224px; translate: -50% 0; } /* lint-ignore */
-.bmp__flag--3 { left: 50%; top: 188px; translate: -50% 0; } /* lint-ignore */
-
-/* once, as the row arrives: each slice rises in, then its label pops, card after card */
+/* once, as the row arrives: each slice rises in, card after card */
 .bmp__dk, .bmp__stack { opacity: 0; transition: opacity 700ms var(--lp-ease-out), translate 900ms var(--lp-ease-out); transition-delay: calc(var(--c, 0) * 220ms); }
 .bmp__dk, .bmp__stack { translate: -50% var(--spacing-s24); }
-.bmp__flag { opacity: 0; scale: .9; transition: opacity 400ms var(--lp-ease-out), scale 500ms var(--lp-spring); transition-delay: calc(var(--c, 0) * 220ms + 700ms); }
 .bmp__cards.is-in .bmp__dk, .bmp__cards.is-in .bmp__stack { opacity: 1; translate: -50% 0; }
-.bmp__cards.is-in .bmp__flag { opacity: 1; scale: 1; }
 @media (prefers-reduced-motion: reduce) {
-  .bmp__dk, .bmp__stack, .bmp__flag { opacity: 1 !important; scale: 1 !important; transition: none !important; }
+  .bmp__dk, .bmp__stack { opacity: 1 !important; transition: none !important; }
   .bmp__dk, .bmp__stack { translate: -50% 0 !important; }
 }
 
