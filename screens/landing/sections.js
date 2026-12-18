@@ -136,23 +136,20 @@ const lag = (el) => Number(el.style.getPropertyValue('--lag') || 0) * 1300;
   }
 }
 
-// ---------- 2047: the paragraph types itself in, softly (18 Dec, Shreya) ----------
-// Every letter starts faded (onSurface at low opacity) and fills in order, each over 520 ms, so the line reads as
-// typed but never blinks. Runs once, when the paragraph is a third on screen. Screen readers get the plain sentence.
+// ---------- 2047: the paragraph types itself in, softly (18 Dec, Shreya; slowed the same day: "too fast, overwhelming") ----------
+// Word by word, not letter by letter: each word waits faded and fills over 900 ms, one every 170 ms, so the paragraph reads
+// at a calm speaking pace (about 10 s). Runs once, when half the paragraph is on screen. Screen readers get the plain sentence.
 {
   const el = $('[data-type]');
   if (el && !reduce) {
     const text = el.textContent.trim().replace(/\s+/g, ' ');
-    const step = Math.max(8, Math.min(16, 4200 / text.length)); // the whole paragraph in about 4 s
-    let i = 0;
-    const words = text.split(' ').map((w) => `<span class="tw-w">${[...w].map((ch) => `<span class="tw-c" style="--i:${i++}">${ch}</span>`).join('')}</span>`);
+    const words = text.split(' ').map((w, i) => `<span class="tw-w" style="--i:${i}">${w}</span>`);
     el.innerHTML = `<span class="sr-only">${text}</span><span aria-hidden="true">${words.join(' ')}</span>`;
-    el.style.setProperty('--tw-step', `${step}ms`);
     el.classList.add('is-tw');
     new IntersectionObserver(([e], io) => {
       if (!e.isIntersecting) return;
       el.classList.add('is-typed'); io.disconnect();
-    }, { threshold: 0.33 }).observe(el);
+    }, { threshold: 0.5 }).observe(el);
   }
 }
 
