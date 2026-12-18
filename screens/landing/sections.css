@@ -265,6 +265,24 @@
   .bmp__close .btn { width: 100%; justify-content: center; }
 }
 
+/* ---------- 4 · Chapter divider (18 Dec): OPL's "From Business Health to Business Growth" as the hinge into the growth
+   features, on a soft sky band; the first half is where the page has been (muted), the second where it goes next ---------- */
+.lp-chapter { background: linear-gradient(180deg, var(--colorScheme-surface) 0%, var(--appColors-infoContainer) 50%, var(--colorScheme-surface) 100%); }
+.lp-chapter__in { display: flex; flex-direction: column; align-items: center; gap: var(--spacing-s40); text-align: center; }
+.lp-chapter__title { font: 300 clamp(40px, 5.6vw, 84px)/1.04 var(--font-display); letter-spacing: -0.03em; color: var(--colorScheme-onSurface); } /* lint-ignore */
+.lp-chapter__title span { display: block; }
+.lp-chapter__title span:first-child { color: var(--colorScheme-onSurfaceVariant); opacity: .55; }
+.lp-chapter__nav { display: flex; flex-wrap: wrap; justify-content: center; gap: var(--spacing-s12); }
+.lp-chapter__nav a { display: inline-flex; align-items: center; gap: var(--spacing-s8); height: 48px; padding: 0 var(--spacing-s20) 0 var(--spacing-s16); border-radius: var(--radius-full); background: var(--colorScheme-surface); box-shadow: var(--stroke-card), var(--elevation-level1); font: var(--textTheme-bodyLarge); font-weight: 500; color: var(--colorScheme-onSurface); text-decoration: none; transition: transform var(--motion-base) var(--lp-ease-out), box-shadow var(--motion-base) var(--lp-ease-out); }
+.lp-chapter__nav a .icon { color: var(--colorScheme-primary); }
+.lp-chapter__nav a:hover { transform: translateY(-2px); box-shadow: var(--stroke-card), var(--elevation-level3); }
+.lp-chapter__nav a:active { transform: scale(.98); }
+.lp-chapter__nav a:focus-visible { outline: none; box-shadow: var(--focusRing), var(--elevation-level1); }
+@media (max-width: 720px) {
+  .lp-chapter__in { gap: var(--spacing-s24); }
+  .lp-chapter__nav a { height: 44px; padding: 0 var(--spacing-s16) 0 var(--spacing-s12); font: var(--textTheme-bodyMedium); font-weight: 500; }
+}
+
 /* ---------- 2 · Viksit Bharat 2047: name, riverfront, paragraph (Shreya's Figma 1548:46579, 18 Dec) ----------
    Type: her frame sets MSME47 at 100 / subtitle and paragraph at 56, Stack Sans; held to Light (the two-weight rule). */
 .v47 { position: relative; padding-top: clamp(96px, 11vw, calc(var(--spacing-s40) * 4)); padding-bottom: var(--spacing-s48); background: var(--colorScheme-surface); overflow-x: clip; }

@@ -17,7 +17,6 @@
 <link rel="stylesheet" href="bmr.css">
 <link rel="stylesheet" href="sections.css">
 <link rel="stylesheet" href="hero.css">
-<link rel="stylesheet" href="benefits-v1.css">
 <script type="importmap">{ "imports": { "three": "./vendor/three/three.module.min.js" } }</script>
 </head>
 <body class="lp">
@@ -413,59 +412,20 @@
   </div>
 </section>
 
-<!-- ============ 4 · Benefits (OPL Section 3, the benefits table) ============
-     Each card plays a short cause → outcome loop while it is on screen (ref: Understory in-card loops).
-     Loops are unsynced, restart on hover and rest on their last frame under reduced motion. -->
-<section class="lp-sec" id="features">
-  <div class="lp-wrap">
-    <div class="lp-head">
-      <h2 class="lp-h2">From business health to business growth</h2>
-    </div>
-
-    <div class="lp-bento">
-      <article class="lp-ben card" data-loop="health" style="--lag:0">
-        <div class="lp-ben__vis lp-ben__vis--rank">
-          <!-- 3D badge from Shreya's BMR viewer (16 Dec): turns in once the three sources tick, then sways -->
-          <div class="b3d" data-b3d aria-hidden="true">
-            <span class="b3d__stage"><img class="b3d__poster" src="img/bmr3d/poster.webp" width="840" height="840" alt=""><canvas class="b3d__canvas"></canvas></span>
-            <span class="b3d__pill">Excellent</span>
-          </div>
-          <div class="lp-ben__card lp-ben__card--bmr pc pc--flow" data-card="benBmr" aria-hidden="true" inert></div>
-        </div>
-        <h3 class="lp-h3">Check business health</h3>
-        <p class="lp-body">Check your business credit health and find out how to improve it.</p>
-      </article>
-
-      <article class="lp-ben card" data-loop="schemes" style="--lag:1">
-        <div class="lp-ben__vis lp-ben__vis--schemes">
-          <div class="lp-ben__card lp-ben__card--scheme pc pc--flow" data-card="scheme" aria-hidden="true" inert></div>
-        </div>
-        <h3 class="lp-h3">Get government support</h3>
-        <p class="lp-body">Find central government schemes and subsidies meant for your business, and apply in a few simple steps.</p>
-      </article>
-
-      <article class="lp-ben card" data-loop="connect" style="--lag:2">
-        <div class="lp-ben__vis lp-ben__vis--buyer">
-          <div class="lp-ben__card lp-ben__card--net pc pc--flow" data-card="network" aria-hidden="true" inert></div>
-        </div>
-        <h3 class="lp-h3">Find new customers</h3>
-        <p class="lp-body">Meet trusted buyers and suppliers and explore new markets in India.</p>
-      </article>
-
-      <article class="lp-ben card">
-        <div class="lp-ben__vis lp-ben__vis--photo">
-          <img src="img/f-together.jpg" width="1400" height="933" alt="A group of women sitting in a circle in a field, talking together" loading="lazy"><!-- Unsplash stand-in (amol sonar, 1KntWz6Hpgc) until OPL's own shoot -->
-        </div>
-        <h3 class="lp-h3">Grow together</h3>
-        <p class="lp-body">Connect with other business owners and experts, learn from each other and do business together.</p>
-      </article>
-    </div>
+<!-- ============ 4 · Chapter divider: From Business Health to Business Growth (OPL's Section 2 title, 18 Dec) ============
+     Shreya: keep OPL's title as the hinge from the rank to the growth features, without repeating their content. The four
+     benefit cards are gone: health is the BMR section above; government support and new customers are full sections below;
+     "Grow together" now sits in Buyers and suppliers. The links jump to the four feature sections (labels as in the nav). -->
+<section class="lp-sec lp-chapter" id="features" aria-labelledby="chapter-h">
+  <div class="lp-wrap lp-chapter__in">
+    <h2 class="lp-chapter__title" id="chapter-h"><span>From Business Health</span> <span>to Business Growth</span></h2>
+    <nav class="lp-chapter__nav" aria-label="Growth features">
+      <a href="#loans"><i data-icon="banknote-2" data-size="20"></i>Loans</a>
+      <a href="#schemes"><i data-icon="hand-stars" data-size="20"></i>Subsidies</a>
+      <a href="#market"><i data-icon="users-group-rounded" data-size="20"></i>Buyers and suppliers</a>
+      <a href="#dashboard"><i data-icon="widget-6" data-size="20"></i>Dashboard</a>
+    </nav>
   </div>
-</section>
-
-<!-- Benefits · Option 1 "Scroll steps" (Trawelt options, 16 Dec). Hidden unless the presenter toggle is on Option 1. -->
-<section class="bv1" id="features-v1" hidden aria-label="From business health to business growth">
-  <div class="pin" id="bv1-pin"><div class="pin__stage"><div class="bx" id="bv1"></div></div></div>
 </section>
 
 <!-- ============ 5 · Loans (OPL Section 4) ============
@@ -535,7 +495,7 @@
     <div class="lp-head lp-head--row">
       <h2 class="lp-h2">Get discovered by verified buyers and suppliers.</h2>
       <div class="lp-head__end">
-        <p class="lp-lead">Create your business profile and get discovered by verified buyers and suppliers looking for businesses like yours.</p>
+        <p class="lp-lead">Create your business profile and get discovered by verified buyers and suppliers looking for businesses like yours. Connect with other business owners and experts, learn from each other and do business together.</p>
         <div class="lp-actions"><a class="btn btn--primary btn--lg lp-btn-xl" href="#start"><span>Create your profile</span><i data-icon="arrow-right" data-size="20"></i></a></div>
       </div>
     </div>
@@ -680,19 +640,8 @@
   <a class="btn btn--primary btn--lg btn--block lp-btn-xl" href="#start" tabindex="-1"><span>Get early access</span></a>
 </div>
 
-<!-- Presenter (for reviews): switches the benefits section between the current design and Option 1 -->
-<aside class="lp-pres" aria-label="Presenter">
-  <div class="lp-pres__top"><p class="lp-pres__title">Presenter</p><button type="button" class="lp-pres__hide" aria-label="Hide presenter"><i data-icon="close" data-size="16"></i></button></div>
-  <p class="lp-pres__label">Benefits section</p>
-  <div class="lp-pres__seg" role="group" aria-label="Benefits section design">
-    <button type="button" data-benefits="current" aria-pressed="true">Current</button>
-    <button type="button" data-benefits="option-1" aria-pressed="false">Option 1</button>
-  </div>
-</aside>
-<button type="button" class="lp-pres-show" aria-label="Show presenter" hidden><i data-icon="tuning-2" data-size="20"></i></button>
 <script type="module" src="landing.js"></script>
 <script type="module" src="sections.js"></script>
 <script type="module">import { mountRiverfront } from './riverfront.js'; document.querySelectorAll('[data-river]').forEach(mountRiverfront);</script>
-<script type="module" src="benefits-v1.js"></script>
 </body>
 </html>
