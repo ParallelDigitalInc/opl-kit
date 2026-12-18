@@ -231,7 +231,7 @@ let snipsP = null;
 const fitLive = (el) => { const box = el.closest('.fr__cards'); if (!box || !box.clientWidth) return; el.style.setProperty('--fz', '1');
   const k = Math.min(+(el.dataset.grow || 1), (box.clientWidth - 8) / el.scrollWidth, (box.clientHeight - 16) / el.scrollHeight); /* data-grow: a card set a size up where it fits */ el.style.setProperty('--fz', k.toFixed(3)); };
 const fillLive = (sec) => { if (sec.dataset.live) return; sec.dataset.live = '1';
-  (snipsP ||= import('./product-snips.js?v=16')).then(({ SNIPS }) => {
+  (snipsP ||= import('./product-snips.js?v=17')).then(({ SNIPS }) => {
     $$('[data-snip]', sec).forEach((el) => { el.innerHTML = SNIPS[el.dataset.snip] || ''; markUnits(el); });
     $$('.fr__cards', sec).forEach((box) => box.prepend(Object.assign(document.createElement('i'), { className: 'fr__shell' })));
     requestAnimationFrame(() => { $$('[data-snip]', sec).forEach(fitLive); shellSoon(sec); sec.dispatchEvent(new Event('fr:filled')); });
@@ -244,7 +244,8 @@ addEventListener('resize', () => { $$('.fr--live [data-snip]').forEach(fitLive);
 
 // ---- Loans as a flow (Shreya, 18 Dec): "user clicks Apply, changes the amount they need, clicks Continue" ----
 // Each card's parts arrive one after another; then the step acts like a person using it.
-const markUnits = (el) => { const root = $('.fr-snip__part > :not(style)', el); if (!root) return; const H = root.getBoundingClientRect().height || 1;
+const markUnits = (el) => { $$('*', el).forEach((x) => { const t = x.textContent.trim(); if (!x.children.length && t && t.length <= 48) x.style.whiteSpace = 'nowrap'; }); /* short labels stay on one line as in the hub; sentences wrap */
+  const root = $('.fr-snip__part > :not(style)', el); if (!root) return; const H = root.getBoundingClientRect().height || 1;
   let units = [...root.children]; units = units.flatMap((u) => (u.children.length > 1 && u.getBoundingClientRect().height > H * 0.45 ? [...u.children] : [u]));
   units.forEach((u, i) => { u.classList.add('fr-u'); u.style.setProperty('--i', i); }); };
 const leaf = (root, re) => [...root.querySelectorAll('*')].find((n) => !n.children.length && re.test(n.textContent.trim()));

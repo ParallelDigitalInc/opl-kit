@@ -360,7 +360,6 @@
 .fr--live .fr__snip { grid-area: snip; }
 .fr__cards { position: relative; display: grid; grid-template-columns: minmax(0, 1fr); min-width: 0; height: 560px; }
 .fr__cards--d { display: none; }
-.fr__live :is(p, span, b, small, dd, dt, h3, h4) { white-space: nowrap; } /* the snapshots measured these lines in the hub; keep them as they were */
 /* one card shell, anchored at the centre, morphs between the steps' card sizes; the contents cross-fade inside it (Shreya:
    "anchored centrally… better if they morph"). Nothing slides. */
 .fr__shell { position: absolute; left: 50%; top: 50%; width: var(--sw, 0); height: var(--sh, 0); translate: -50% -50%; border-radius: var(--radius-xl); background: var(--colorScheme-surface); box-shadow: var(--elevation-level3);
@@ -393,7 +392,7 @@
 .fr__shell { transition: width 600ms cubic-bezier(.65, 0, .35, 1), height 600ms cubic-bezier(.65, 0, .35, 1), opacity 300ms var(--lp-ease-out); }
 .fr__cards.is-deck .fr__shell { opacity: 0; } /* the deck's cards carry their own shadows */
 .fr__deck > .fr-snip__part { grid-area: 1 / 1; box-shadow: var(--elevation-level3); opacity: 0; transform: translateY(var(--spacing-s48));
-  transition: transform 700ms cubic-bezier(.34, 1.3, .64, 1), opacity 60ms linear; } /* solid almost at once, so nothing shows through */
+  transition: transform 700ms cubic-bezier(.34, 1.3, .64, 1), opacity 1ms linear; } /* solid at once, so nothing shows through */
 /* a stack, not a fan (Shreya, 18 Dec: "weird overlap"): the cards deal in one after another and settle behind the front
    one, a step up and a size down, so only their photos' edges show over it; nothing of their text */
 .fr__deck > .fr-snip__part:nth-child(1) { z-index: 3; transition-delay: 240ms; }
