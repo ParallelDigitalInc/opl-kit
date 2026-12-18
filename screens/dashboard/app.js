@@ -61,7 +61,7 @@ const clearTimers = () => { timers.forEach(clearTimeout); timers = []; };
 const PRESETS = {
   home: () => ({}),
   reveal: () => ({ revealed: false }),
-  tips: () => ({ tipsOpen: true }),
+  tips: () => ({ tipsOpen: true, tipsPinned: true }),
   breakdown: () => ({ sheet: 'breakdown' }),
   todos: () => (DESK ? {} : { sheet: 'todos' }), // desktop lists every to-do on the page
   done: () => ({ sent: new Set(TODOS.map((t) => t.id)) }), // all sent to the CA: the caught-up state
@@ -84,7 +84,7 @@ const bmrBadge = () => `<div class="bmr ${S.revealed || reduced ? '' : 'is-pendi
 /* ---------------- Sections ---------------- */
 const tipsCard = () => `<div class="db-tips ${S.tipsOpen ? 'is-open' : ''}">
     <button type="button" class="db-tips__head" data-act="tips" aria-expanded="${S.tipsOpen}"><span>To maintain your rank</span>${icon('alt-arrow-down', 16)}</button>
-    <ul class="db-tips__list">${(S.tipsOpen ? TIPS : [TIPS[S.tip]]).map(([ic, t], i) => `<li class="${S.tipsOpen ? '' : 'is-rot'}" style="--i:${i}"><span class="db-tips__i">${icon(ic, 16)}</span><span>${t}</span></li>`).join('')}</ul>
+    <ul class="db-tips__list">${TIPS.map(([ic, t], i) => `<li class="${i === S.tip ? 'is-on' : ''}" style="--i:${i}"><span class="db-tips__i">${icon(ic, 16)}</span><span>${t}</span></li>`).join('')}</ul>
   </div>`;
 const hero = () => `<section class="db-hero">
     ${bmrBadge()}
@@ -109,12 +109,14 @@ const todoCard = (t, pos) => `<div class="db-todo ${t.urgent ? 'is-urgent' : ''}
     <div class="db-todo__top"><span class="db-todo__date"><b>${t.day}</b><small>${t.mon}</small></span><span class="db-todo__t"><b>${t.title}</b><small>${t.sub}</small></span></div>
     <div class="db-todo__acts">${btn('Send to CA', 'send-ca', { iconRight: 'alt-arrow-right', attrs: { 'data-id': t.id }, className: 'grow' })}${btn('Later', 'todo-later', { variant: 'outline' })}</div>
   </div>`;
+const deckHtml = () => { const list = open(); const r = list.length ? S.todo % list.length : 0; const deck = [...list.slice(r), ...list.slice(0, r)];
+  return list.length ? `<div class="db-deck ${S.dealt ? (S.dealt > 0 ? 'is-dealt' : 'is-dealt-back') : ''}" data-n="${Math.min(3, deck.length)}">${deck.map((t, i) => todoCard(t, Math.min(i, 2))).join('')}</div>` : ''; };
 const todos = () => {
-  const list = open(); const r = list.length ? S.todo % list.length : 0; const deck = [...list.slice(r), ...list.slice(0, r)];
+  const list = open();
   return `<section class="db-sec db-todos">
     <p class="db-ai">To-dos by AI Mitra</p>
     <h2 class="db-lead">${list.length ? `${list.length === 1 ? '1 deadline is' : `${list.length} deadlines are`} coming up. Missing them adds a fine or interest.` : 'You’re all caught up. Your CA has your deadlines.'}</h2>
-    ${list.length ? `<div class="db-deck" data-n="${Math.min(3, deck.length)}">${deck.map((t, i) => todoCard(t, Math.min(i, 2))).join('')}</div>` : ''}
+    ${deckHtml()}
     <div class="db-viewall">${ui.button({ label: `View all ${TODOS.length}`, variant: 'link', iconRight: 'alt-arrow-right', className: 'btn--link-dark', attrs: { 'data-act': 'todos' } })}</div>
   </section>`;
 };
@@ -126,14 +128,14 @@ const money = () => `<section class="db-money">
       <article class="db-fin">
         <span class="db-kind">${icon('wallet-2', 16)}Subsidies</span>
         <div class="db-fin__amt"><small>Get assistance</small><b>Up to ₹2 Crore</b></div>
-        ${logoStack([FH('sub/logo-msme.png'), asset('img/logo-gsem.png'), FH('sub/logo-msme.png'), asset('img/logo-gsem.png')], 12)}
+        ${logoStack([FH('sub/logo-msme.png'), asset('img/logo-gsem.png'), FH('sub/logo-agujarat.png'), FH('sidbi.png')], 12)}
         <p class="db-fin__proof">800+ businesses found subsidies through OPL</p>
         ${btn('See all subsidies', 'to-finance', { iconRight: 'alt-arrow-right', block: true, attrs: { 'data-id': 'subsidies' } })}
       </article>
       <article class="db-fin">
         <span class="db-kind">${icon('wallet-2', 16)}Loans</span>
         <div class="db-fin__amt"><small>Borrow up to</small><b>Up to ₹50 Lakh</b></div>
-        ${logoStack([FH('citi.png'), FH('bob.png'), FH('citi.png'), FH('bob.png')], 6)}
+        ${logoStack([FH('citi.png'), FH('bob.png'), FH('sbi.png'), FH('hdfc.svg')], 6)}
         <p class="db-fin__proof">1,200+ businesses applied for loans through OPL</p>
         ${btn('See all offers', 'to-finance', { iconRight: 'alt-arrow-right', block: true, attrs: { 'data-id': 'offers' } })}
       </article>
@@ -149,7 +151,7 @@ const netCard = (b) => `<article class="db-net" role="link" tabindex="0" data-ac
 const network = () => `<section class="db-sec">
     <p class="db-kicker">Your network</p>
     <h2 class="db-lead">1,240 textile businesses in Gujarat are on OPL</h2>
-    <div class="db-peers"><span>${['logo-vijay.png', 'logo-cheapjack.png', 'logo-vijay.png', 'logo-cheapjack.png'].map((f) => `<img src="${OG(f)}" alt="">`).join('')}</span><p>14 could be buyers or suppliers for you</p></div>
+    <div class="db-peers"><span>${[OG('logo-vijay.png'), OG('logo-cheapjack.png'), DH(17), DH(11)].map((u) => `<img src="${u}" alt="">`).join('')}</span><p>14 could be buyers or suppliers for you</p></div>
   </section>
   <div class="db-rail db-rail--net">${NET_M.map(netCard).join('')}</div>`;
 
@@ -216,6 +218,28 @@ function renderToast() {
   clearTimeout(renderToast.t); renderToast.t = setTimeout(() => { const el = app.querySelector('.toast-app'); if (!el) return; el.classList.add('is-leaving'); setTimeout(() => { if (S.toast === t) { S.toast = null; el.remove(); } }, 240); }, 2400);
 }
 const toast = (t) => { S.toast = t; renderToast(); };
+let tipTimer = null; let deckTimer = null; let deckHold = false;
+// open or fold the bubble: the list's height eases between the two, so the cards below move with it
+function setTips(open) {
+  S.tipsOpen = open; const box = app.querySelector('.db-tips'); const ul = box?.querySelector('.db-tips__list'); if (!box || !ul) return;
+  const h0 = ul.offsetHeight; box.classList.toggle('is-open', open); box.querySelector('.db-tips__head')?.setAttribute('aria-expanded', String(open));
+  if (reduced) return; const h1 = ul.offsetHeight; ul.style.height = `${h0}px`; void ul.offsetHeight; ul.style.height = `${h1}px`;
+  ul.addEventListener('transitionend', function end(e) { if (e.propertyName !== 'height') return; ul.style.height = ''; ul.removeEventListener('transitionend', end); });
+}
+// the front card leaves to one side with a tilt; the next comes in from the other
+function shuffle(dir) {
+  const deck = app.querySelector('.db-deck'); if (!deck || open().length < 2) return;
+  if (reduced) { S.todo += dir > 0 ? 1 : open().length - 1; render(false); return; }
+  deck.classList.add(dir > 0 ? 'is-shuffling' : 'is-shuffling-back');
+  setTimeout(() => { S.todo += dir > 0 ? 1 : open().length - 1; S.dealt = dir; const d = app.querySelector('.db-deck'); if (!d) return render(false); d.outerHTML = deckHtml(); S.dealt = 0; deckDrag(app.querySelector('.db-deck')); }, 300); // only the deck is drawn again: nothing else on the page moves or replays
+}
+function deckDrag(deck) {
+  if (!deck || deck.dataset.drag) return; deck.dataset.drag = '1'; let sx = null; let card = null;
+  deck.addEventListener('pointerdown', (e) => { if (e.target.closest('button')) return; sx = e.clientX; card = deck.querySelector('[data-pos="0"]'); deckHold = true; deck.setPointerCapture(e.pointerId); });
+  deck.addEventListener('pointermove', (e) => { if (sx == null || !card) return; const dx = e.clientX - sx; card.style.transition = 'none'; card.style.transform = `translateX(${dx}px) rotate(${dx * 0.02}deg)`; });
+  const end = (e) => { if (sx == null) return; const dx = e.clientX - sx; sx = null; deckHold = false; if (card) { card.style.transition = ''; card.style.transform = ''; } if (Math.abs(dx) > 64) shuffle(dx < 0 ? 1 : -1); };
+  deck.addEventListener('pointerup', end); deck.addEventListener('pointercancel', end);
+}
 function after(freshRender) {
   // first view: the badge fills in once it's on screen (the kit's reveal), then stays filled
   const b = app.querySelector('.bmr.is-pending');
@@ -227,7 +251,13 @@ function after(freshRender) {
   const sk = app.querySelector('.skytop'); const body = app.querySelector('.body');
   if (sk && body) { const set = () => sk.style.setProperty('--fade', Math.max(0, 1 - body.scrollTop / 200).toFixed(3)); set(); body.addEventListener('scroll', set, { passive: true }); }
   // "To maintain your rank" walks through its tips while closed
-  if (!S.tipsOpen && !reduced) { const tick = () => { if (S.tipsOpen || S.sheet) return later(tick, 3200); S.tip = (S.tip + 1) % TIPS.length; const ul = app.querySelector('.db-tips__list'); if (ul) { const [ic, t] = TIPS[S.tip]; ul.innerHTML = `<li class="is-rot"><span class="db-tips__i">${icon(ic, 16)}</span><span>${t}</span></li>`; } later(tick, 3200); }; later(tick, 3200); }
+  // "To maintain your rank", as the original: arrives open, folds after 3.3 s, then fades through one tip every 3.2 s
+  if (freshRender && !S.settled) { S.settled = true; if (S.tipsOpen && !S.tipsPinned) later(() => { if (!S.tipsPinned && S.tipsOpen) setTips(false); }, reduced ? 0 : 3300); }
+  if (!reduced && !tipTimer) tipTimer = setInterval(() => { if (S.tipsOpen || S.sheet || DESK) return; S.tip = (S.tip + 1) % TIPS.length; app.querySelectorAll('.db-tips__list li').forEach((li, i) => li.classList.toggle('is-on', i === S.tip)); }, 3200);
+  // To-dos, as the original: the deck moves on every 3 s, and a swipe moves it by hand
+  deckDrag(app.querySelector('.db-deck'));
+  S.dealt = 0; // the card that came in has done so: the next draw is still
+  if (!reduced && !deckTimer) deckTimer = setInterval(() => { if (S.sheet || deckHold || document.hidden) return; shuffle(1); }, 3000);
   app.querySelectorAll('.db-rail').forEach(dragScroll);
   askReveal();
 }
@@ -262,13 +292,13 @@ const ACTS = {
   // the footer: Business, Finance and Discover open their hubs (js/shell.js); Home is here
   nav: (el) => { if (el.dataset.to === 'home') app.querySelector('.body')?.scrollTo({ top: 0, behavior: reduced ? 'auto' : 'smooth' }); else toast('Coming in the next version'); },
   scrim: (el, e) => { if (e.target === el) closeSheet(); },
-  tips: () => { S.tipsOpen = !S.tipsOpen; render(false); },
+  tips: () => { S.tipsPinned = true; setTips(!S.tipsOpen); },
   breakdown: () => openSheet('breakdown'),
   todos: () => openSheet('todos'),
   // Business at a glance opens Know your business (screens/business), in the same link
   glance: () => { if (DESK) toast('Know your business is on mobile in this prototype'); else location.href = hub('business', 'business'); }, // Business analytics is mobile only (js/hubs.js)
   'send-ca': (el) => busy(el, 700, () => { const id = el.dataset.id; S.sent.add(id); const t = TODOS.find((x) => x.id === id); S.todo = 0; S.toast = `${t.title} sent to your CA`; render(false); }),
-  'todo-later': () => { const deck = app.querySelector('.db-deck'); const go = () => { S.todo += 1; render(false); }; if (!deck || reduced) return go(); deck.classList.add('is-shuffling'); setTimeout(go, 260); },
+  'todo-later': () => shuffle(1),
   // Into the other hubs, inside the same link
   'to-finance': (el) => { location.href = hub('loan-application', el.dataset.id); },
   'open-biz': (el) => { location.href = DESK ? discovery(el.dataset.id === 'sundar' ? 'bizSundar' : 'repeat') : hub('discovery-hub', el.dataset.id === 'sundar' ? 'profile' : 'home'); },
