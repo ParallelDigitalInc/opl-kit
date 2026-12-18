@@ -392,19 +392,20 @@
 .fr__live.fr__deck { display: grid; }
 .fr__shell { transition: width 600ms cubic-bezier(.65, 0, .35, 1), height 600ms cubic-bezier(.65, 0, .35, 1), opacity 300ms var(--lp-ease-out); }
 .fr__cards.is-deck .fr__shell { opacity: 0; } /* the deck's cards carry their own shadows */
-.fr__deck > .fr-snip__part { grid-area: 1 / 1; box-shadow: var(--elevation-level3); transition: transform 700ms cubic-bezier(.34, 1.4, .64, 1), opacity 400ms var(--lp-ease-out); }
-.fr__deck > .fr-snip__part:nth-child(1) { z-index: 3; }
-.fr__deck > .fr-snip__part:nth-child(2) { z-index: 2; transform: translateY(var(--spacing-s8)) scale(.96); }
-.fr__deck > .fr-snip__part:nth-child(3) { z-index: 1; transform: translateY(var(--spacing-s16)) scale(.92); }
-.fr__deck.is-fanned > .fr-snip__part:nth-child(2) { transform: translateX(-34%) rotate(-7deg) scale(.9); }
-.fr__deck.is-fanned > .fr-snip__part:nth-child(3) { transform: translateX(34%) rotate(7deg) scale(.9); }
-.fr__deck.is-picked > .fr-snip__part:nth-child(1) { transform: scale(1.05); }
-@media (max-width: 860px) { /* a narrower fan, inside the panel */
-  .fr__deck.is-fanned > .fr-snip__part:nth-child(2) { transform: translateX(-16%) rotate(-5deg) scale(.86); }
-  .fr__deck.is-fanned > .fr-snip__part:nth-child(3) { transform: translateX(16%) rotate(5deg) scale(.86); }
-  .fr__live.fr__deck { zoom: min(var(--fz, 1), .86); } /* lint-ignore */
-}
-.fr__deck.is-picked > .fr-snip__part:nth-child(n + 2) { opacity: 0; transform: translateY(var(--spacing-s48)) scale(.85); }
+.fr__deck > .fr-snip__part { grid-area: 1 / 1; box-shadow: var(--elevation-level3); opacity: 0; transform: translateY(var(--spacing-s48));
+  transition: transform 700ms cubic-bezier(.34, 1.3, .64, 1), opacity 60ms linear; } /* solid almost at once, so nothing shows through */
+/* a stack, not a fan (Shreya, 18 Dec: "weird overlap"): the cards deal in one after another and settle behind the front
+   one, a step up and a size down, so only their photos' edges show over it; nothing of their text */
+.fr__deck > .fr-snip__part:nth-child(1) { z-index: 3; transition-delay: 240ms; }
+.fr__deck > .fr-snip__part:nth-child(2) { z-index: 2; transition-delay: 120ms; }
+.fr__deck > .fr-snip__part:nth-child(3) { z-index: 1; transition-delay: 0ms; }
+.fr__deck.is-fanned > .fr-snip__part { opacity: 1; }
+.fr__deck.is-fanned > .fr-snip__part:nth-child(1) { transform: none; }
+.fr__deck.is-fanned > .fr-snip__part:nth-child(2) { transform: translateY(calc(var(--spacing-s16) * -1)) scale(.94); }
+.fr__deck.is-fanned > .fr-snip__part:nth-child(3) { transform: translateY(calc(var(--spacing-s32) * -1)) scale(.88); }
+.fr__deck.is-picked > .fr-snip__part { transition-delay: 0ms; }
+.fr__deck.is-picked > .fr-snip__part:nth-child(1) { transform: scale(1.04); }
+.fr__deck.is-picked > .fr-snip__part:nth-child(n + 2) { opacity: 0; transform: translateY(var(--spacing-s24)) scale(.85); }
 .fr__stage .fr__deck .fr-u { opacity: 1; translate: none; }
 /* a scheme or the estimate: its hero on the hub's sky, the list below, one card, centred; the podium stays inside */
 .fr__live--col { display: flex; flex-direction: column; align-items: center; overflow: hidden; border-radius: var(--radius-xl); background: var(--colorScheme-surface); }

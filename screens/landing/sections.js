@@ -266,7 +266,7 @@ function liveFlow(sec, stage, i, dur) {
   if (sec.id === 'schemes') { // Shreya, 18 Dec: a stack of schemes, one picked, its benefits, then the delight of the estimate
     if (i === 0) { // the deck deals in and fans; the top scheme is tapped, lifts, the others fall away
       const deck = stage.querySelector('.fr__deck'); deck.classList.remove('is-picked', 'is-fanned');
-      timers.push(setTimeout(() => deck.classList.add('is-fanned'), 700));
+      timers.push(setTimeout(() => deck.classList.add('is-fanned'), 480)); // once the step is fully in, so nothing deals see-through
       tap(leaf(root, /^Gujarat Textile Policy/), dur - 1700, timers);
       timers.push(setTimeout(() => deck.classList.add('is-picked'), dur - 1450));
     } else if (i === 1) { // the scheme: its assistance counts up, benefits arrive, Calculate estimate is tapped
