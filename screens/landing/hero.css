@@ -332,15 +332,17 @@
 
 /* entrance: the window rises, then the cards settle in around it */
 @keyframes hx-in { from { opacity: 0; transform: translateY(48px); } to { opacity: 1; transform: none; } }
-@keyframes hb-in { from { opacity: 0; translate: 0 24px; } to { opacity: 1; translate: none; } }
+@keyframes hb-in { from { opacity: 0; translate: 0 32px; filter: blur(4px); } to { opacity: 1; translate: none; filter: none; } }
 @keyframes hx-fill { 0%, 35% { filter: grayscale(1) brightness(1.25); opacity: .7; } 100% { filter: none; opacity: 1; } }
 @keyframes hx-pop { from { opacity: 0; transform: scale(.6); } to { opacity: 1; transform: none; } }
 [data-enter] .bw { animation: hx-in 1000ms var(--lp-ease-out) 500ms both; }
-[data-enter] .hb { animation: hb-in 900ms var(--lp-ease-out) both; }
-[data-enter] .hb--loan { animation-delay: 1000ms; }
-[data-enter] .hb--sub { animation-delay: 1120ms; }
-[data-enter] .hb--biz { animation-delay: 1240ms; }
-[data-enter] .hb--gst { animation-delay: 1360ms; }
+/* 18 Dec (Shreya: "too fast, all at once"): the cards wait for the window to settle, then drift in one at a time,
+   left and right in turn, each over 1.4 s with a 450 ms gap */
+[data-enter] .hb { animation: hb-in 1400ms var(--lp-ease-out) both; }
+[data-enter] .hb--loan { animation-delay: 1400ms; }
+[data-enter] .hb--sub { animation-delay: 1850ms; }
+[data-enter] .hb--biz { animation-delay: 2300ms; }
+[data-enter] .hb--gst { animation-delay: 2750ms; }
 [data-enter] .hx-dash { animation: hx-in 1000ms var(--lp-ease-out) 500ms both; }
 [data-enter] .hx-badge__art img { animation: hx-fill 1400ms var(--lp-ease-out) 900ms both; }
 [data-enter] .hx-badge__n, [data-enter] .hx-badge__t { animation: hx-pop 600ms var(--lp-spring) 1500ms both; }
