@@ -48,7 +48,8 @@ export const pagesOf = (h) => [h.path, h.dpath, ...(h.also || [])].filter(Boolea
 export function hubUrl(h, root, view = 'mobile', hash = '') {
   if (!h.path) return h.url;
   const u = new URL(view === 'desktop' && h.dpath ? h.dpath : h.path, root);
-  if (h.views.length > 1 && h.views.includes(view) && view === 'desktop') u.searchParams.set('view', 'desktop');
+  // a hub whose desktop is its own page needs no ?view (the page is the view), so every link to it is the same address
+  if (h.views.length > 1 && h.views.includes(view) && view === 'desktop' && !h.dpath) u.searchParams.set('view', 'desktop');
   if (hash) u.hash = hash;
   return u.href;
 }
