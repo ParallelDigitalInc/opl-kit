@@ -233,7 +233,7 @@ $$('[data-fr]').forEach((sec) => {
   const show = (i) => {
     at = i;
     steps.forEach((b, k) => { b.classList.toggle('is-on', k === i); b.setAttribute('aria-current', k === i ? 'step' : 'false'); });
-    stages.forEach((st, k) => st.classList.toggle('is-on', k === i));
+    stages.forEach((st, k) => st.classList.toggle('is-on', k === i)); const ph=$('.fr__phone',sec); if(ph&&!reduce){ph.classList.remove('is-shine'); void ph.offsetWidth; ph.classList.add('is-shine');}
     // restart the bar's fill
     const bar = $('.fr__bar', steps[i]); if (bar) { bar.style.animation = 'none'; void bar.offsetWidth; bar.style.animation = ''; }
   };
