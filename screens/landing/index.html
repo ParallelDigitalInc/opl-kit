@@ -439,6 +439,7 @@
         <h2 class="lp-h2 fr__title">Find the loan your business can get today</h2>
         <div class="fr__intro">
           <p class="lp-lead fr__lead">Discover your borrowing capacity, compare loan rates, and find lenders ready to finance your business.</p>
+          <p class="fr__facts"><span><i data-icon="shield-check" data-size="18"></i>Collateral-free loans up to ₹10 Cr</span><span><i data-icon="radar" data-size="18"></i>Real-time status tracking</span></p>
         </div>
       </div>
       <ol class="fr__steps">
@@ -460,7 +461,7 @@
 </section>
 
 <!-- ============ 6 · Subsidies (OPL Section 5) as a feature panel: answer a few questions, see the matches, apply (snips: the question card, the match count, a scheme card). ============ -->
-<section class="lp-sec fr fr--subs" id="schemes" data-fr>
+<section class="lp-sec fr fr--subs fr--live" id="schemes" data-fr>
   <div class="lp-wrap">
     <div class="fr__panel">
       <div class="fr__head">
@@ -475,20 +476,13 @@
           <li><button type="button" class="fr__step" data-fr-step="1"><span class="fr__n">2</span><span class="fr__st">See the schemes that match your business</span><i class="fr__bar"></i></button></li>
           <li><button type="button" class="fr__step" data-fr-step="2"><span class="fr__n">3</span><span class="fr__st">Apply in a few simple steps</span><i class="fr__bar"></i></button></li>
         </ol>
-      <!-- Real product screens (kit main, 18 Dec): desktop hub in a browser window on desktop, the app in a phone below 1080px -->
-      <div class="fr__snip" aria-hidden="true">
-        <div class="fr__win"><div class="bw__bar"><img src="img/hero2/win-dots.svg" width="35" height="8" alt=""></div>
-          <div class="fr__screen">
-              <div class="fr__stage" data-fr-stage="0"><img class="fr__shot" src="img/snips/fin-sub-refine-sheet-d.webp" width="1800" height="1125" alt="" loading="lazy" decoding="async"></div>
-              <div class="fr__stage" data-fr-stage="1"><img class="fr__shot" src="img/snips/fin-subsidies-d.webp" width="1800" height="1125" alt="" loading="lazy" decoding="async"></div>
-              <div class="fr__stage" data-fr-stage="2"><img class="fr__shot" src="img/snips/fin-sub-detail-d.webp" width="1800" height="1125" alt="" loading="lazy" decoding="async"><img class="fr__shot fr__shot--2" src="img/snips/fin-sub-estimate-d.webp" width="1800" height="1125" alt="" loading="lazy" decoding="async"></div>
-          </div>
+      <!-- The Finance Hub's own subsidy cards (tools/snip-product.mjs, 18 Dec): a quick question, a scheme that matches, the estimate -->
+      <div class="fr__snip" aria-hidden="true" inert>
+        <div class="fr__cards fr__cards--m">
+          <div class="fr__stage" data-fr-stage="0"><div class="fr__live" data-snip="subs-1-m"></div></div>
+          <div class="fr__stage" data-fr-stage="1"><div class="fr__live" data-snip="subs-2-m"></div></div>
+          <div class="fr__stage" data-fr-stage="2"><div class="fr__live" data-snip="subs-3-m"></div></div>
         </div>
-        <div class="fr__phone"><div class="fr__screen">
-              <div class="fr__stage" data-fr-stage="0"><img class="fr__shot" src="img/snips/fin-sub-refine-sheet-m.webp" width="660" height="1428" alt="" loading="lazy" decoding="async"></div>
-              <div class="fr__stage" data-fr-stage="1"><img class="fr__shot" src="img/snips/fin-subsidies-m.webp" width="660" height="1428" alt="" loading="lazy" decoding="async"></div>
-              <div class="fr__stage" data-fr-stage="2"><img class="fr__shot" src="img/snips/fin-sub-detail-m.webp" width="660" height="1428" alt="" loading="lazy" decoding="async"><img class="fr__shot fr__shot--2" src="img/snips/fin-sub-estimate-m.webp" width="660" height="1428" alt="" loading="lazy" decoding="async"></div>
-        </div></div>
       </div>
     </div>
   </div>

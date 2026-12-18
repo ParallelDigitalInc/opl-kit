@@ -353,7 +353,8 @@
 /* Live cards (Loans, 18 Dec): one Finance Hub card a step, the app's own (tools/snip-product.mjs snapshots them with their
    computed styles): loan cards -> apply -> money on its way. Kept simple (Shreya: "really simple like you had previous"):
    copy and steps on the left, the card on the right; the card fades up, its figures count up as in the hub. */
-.fr--live .fr__panel { display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 1fr); grid-template-areas: "head snip" "steps snip"; align-content: center; column-gap: clamp(32px, 5vw, 80px); padding-bottom: clamp(40px, 4vw, 56px); }
+.fr--live .fr__panel { display: grid; grid-template-columns: minmax(0, 1.12fr) minmax(0, 1fr); grid-template-areas: "head snip" "steps snip"; align-content: center; column-gap: clamp(32px, 5vw, 80px); padding-bottom: clamp(40px, 4vw, 56px); }
+.fr--live .fr__title { max-width: none; font-size: clamp(32px, 3.2vw, 46px); text-wrap: balance; } /* lint-ignore */ /* two lines (Shreya, 18 Dec) */
 .fr--live .fr__head { grid-area: head; grid-template-columns: minmax(0, 1fr); align-items: start; align-self: end; }
 .fr--live .fr__steps { grid-area: steps; grid-template-columns: minmax(0, 1fr); align-self: start; max-width: 480px; }
 .fr--live .fr__snip { grid-area: snip; }

@@ -19,6 +19,10 @@ const JOBS = {
   'loans-1-m': [M, '/screens/loan-application/#offers', [['.lcard:has(img[src*="sbi"])', 0]]],
   'loans-2-m': [M, '/screens/loan-application/#offers', [['.sheet--apply', 0]], `document.querySelector('[data-act="apply-one"][data-id="sbi"]').click()`],
   'loans-3-m': [M, '/screens/loan-application/#disbursal', [['section.ccard', 0]]],
+  // Subsidies (18 Dec): a quick question -> a scheme that matches -> what you could get
+  'subs-1-m': [M, '/screens/loan-application/#sub-refine-sheet', [['.sheet', 0]]],
+  'subs-2-m': [M, '/screens/loan-application/#subsidies', [['article.scard', 0]]],
+  'subs-3-m': [M, '/screens/loan-application/#sub-estimate', [['.sdet__hero', 0]]],
 };
 
 // runs in the hub page: returns the inlined HTML of one element
