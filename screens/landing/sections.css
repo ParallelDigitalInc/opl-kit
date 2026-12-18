@@ -145,7 +145,8 @@
 .v47__title { display: flex; flex-direction: column; align-items: center; gap: clamp(24px, 4.4vw, 64px); }
 .v47__name { font: 300 clamp(60px, 7vw, 100px)/0.88 var(--font-display); letter-spacing: -0.03em; color: var(--colorScheme-onSurface); } /* lint-ignore */
 .v47__name span { color: var(--colorScheme-primary); }
-.v47__sub { max-width: 17ch; font: 300 clamp(30px, 3.9vw, 56px)/1.14 var(--font-display); letter-spacing: -0.02em; color: var(--colorScheme-onSurfaceVariant); text-wrap: balance; } /* lint-ignore */
+.v47__l { display: block; white-space: nowrap; }
+.v47__sub { font: 300 clamp(30px, 3.9vw, 56px)/1.14 var(--font-display); letter-spacing: -0.02em; color: var(--colorScheme-onSurfaceVariant); text-wrap: balance; } /* lint-ignore */
 /* the scene rises behind the subtitle: its sky melts into the page above, its fields into the page below */
 .v47__scene { position: relative; z-index: 1; width: 100%; aspect-ratio: 21 / 9; margin-top: -12.5vw; }
 .v47__scene canvas { display: block; width: 100%; height: 100%; opacity: 0; transition: opacity 1200ms var(--lp-ease-out);
@@ -459,7 +460,7 @@
   .v47__toggle { bottom: var(--spacing-s8); }
   .v47__text { text-align: left; font-size: 22px; line-height: 1.3; } /* lint-ignore */
   .v47__name { font-size: 56px; } /* lint-ignore */
-  .v47__sub { font-size: 26px; line-height: 1.2; } /* lint-ignore */
+  .v47__sub { font-size: clamp(20px, 6.2vw, 26px); line-height: 1.2; } /* lint-ignore */
   .v47__title { gap: var(--spacing-s16); }
   .how__card { padding: var(--spacing-s24) var(--spacing-s16); min-height: 0; }
   .how__stage, .how .lp-bmr__stage { min-height: 360px; }

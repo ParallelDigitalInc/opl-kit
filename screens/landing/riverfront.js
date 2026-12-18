@@ -70,7 +70,8 @@ export function mountRiverfront(root) {
     const dx = Math.sin(a) * 0.6, dy = Math.cos(a) * 0.5 * 0.28;
     const stage = (z, fn) => { ctx.save(); ctx.translate(dx * z, dy * z - sy * z * 1.1); fn(); ctx.restore(); };
     const place = (id, x, y, w, h) => ctx.drawImage(assets[id], x, y, w, h);
-    stage(2, () => place('dawn', 0, 0, 1836, 470));
+    // 18 Dec (Shreya): the dawn sky a touch softer, so the page's white holds above it
+    stage(2, () => { ctx.filter = 'saturate(.78) brightness(1.05)'; place('dawn', 0, 0, 1836, 470); ctx.filter = 'none'; });
     stage(6, () => place('harbour', 0, 190, 1836, 410));
     stage(14, () => place('town', 0, 275, 1836, 581));
     stage(14, () => place('masts', 0, 0, 340, 400));
