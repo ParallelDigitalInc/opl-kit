@@ -14,17 +14,15 @@ const ROOT = join(dirname(fileURLToPath(import.meta.url)), '..');
 const D = { w: 1440, h: 900, dpr: 1 }; const M = { w: 390, h: 844, dpr: 1 };
 // key: [viewport, url, [selector, index] list]. Several pieces sit side by side in the order given.
 const JOBS = {
-  // Loans (Shreya, 18 Dec): loan cards -> apply -> money on its way
-  'loans-1-d': [D, '/screens/loan-application/?view=desktop#offers', [['.lcard.dsk-pick', 0], ['.lcard.dsk-pick', 1], ['.lcard.dsk-pick', 2]]],
-  'loans-2-d': [D, '/screens/loan-application/?view=desktop#amount', [['.dsk-modal', 0]]],
-  'loans-3-d': [D, '/screens/loan-application/?view=desktop#disbursal', [['.dsk-stagecard', 0]]],
-  'loans-1-m': [M, '/screens/loan-application/#offers', [['.picks .lcard', 0]]],
-  'loans-2-m': [M, '/screens/loan-application/#amount', [['.sheet--apply', 0]]],
+  // Loans (Shreya, 18 Dec): SBI's offer card -> tap Apply now -> the apply sheet the hub opens for SBI -> money on its way.
+  // A 4th entry is a script run in the hub before the snapshot (a real tap, so the sheet is the product's own).
+  'loans-1-m': [M, '/screens/loan-application/#offers', [['.lcard:has(img[src*="sbi"])', 0]]],
+  'loans-2-m': [M, '/screens/loan-application/#offers', [['.sheet--apply', 0]], `document.querySelector('[data-act="apply-one"][data-id="sbi"]').click()`],
   'loans-3-m': [M, '/screens/loan-application/#disbursal', [['section.ccard', 0]]],
 };
 
 // runs in the hub page: returns the inlined HTML of one element
-const SNAP = String(function snap(sel, idx) {
+const SNAP = String(function snap(sel, idx, pre) {
   const el = document.querySelectorAll(sel)[idx]; if (!el) return null;
   document.getAnimations().forEach((an) => { try { an.finish(); } catch (_) { an.cancel(); } }); // final states, not mid-flip
   const fr = document.createElement('iframe'); fr.style.cssText = 'position:absolute;width:0;height:0;border:0'; document.body.append(fr);
@@ -51,7 +49,7 @@ const SNAP = String(function snap(sel, idx) {
     if (!pcs) st += `margin:0;width:${cs.width};`;
     out.setAttribute('style', st);
     for (const pe of ['::before', '::after']) { const p = getComputedStyle(src, pe); const c = p.getPropertyValue('content');
-      if (!c || c === 'none' || c === 'normal') continue; const k = `ps${n++}`; out.classList.add(k);
+      if (!c || c === 'none' || c === 'normal') continue; const k = `${pre}${n++}`; out.classList.add(k);
       rules.push(`.${k}${pe}{${decl(p, def('span', ''), cs)}content:${c};}`); }
     for (const c of src.childNodes) { const w = walk(c, cs); if (w) out.append(w); }
     return out;
@@ -67,7 +65,7 @@ const chrome = spawn('/Applications/Google Chrome.app/Contents/MacOS/Google Chro
 const sleep = (ms) => new Promise((r) => setTimeout(r, ms));
 for (let i = 0; i < 50; i++) { try { await fetch(`http://127.0.0.1:${PORT}/json/version`); break; } catch { await sleep(200); } }
 const SNIPS = {};
-for (const [key, [vp, path, pieces]] of Object.entries(JOBS)) {
+for (const [key, [vp, path, pieces, pre]] of Object.entries(JOBS)) {
   const t = await (await fetch(`http://127.0.0.1:${PORT}/json/new?about:blank`, { method: 'PUT' })).json();
   const ws = new WebSocket(t.webSocketDebuggerUrl); await new Promise((r) => (ws.onopen = r));
   let id = 0; const pend = new Map(); ws.onmessage = (m) => { const d = JSON.parse(m.data); if (d.id && pend.has(d.id)) { pend.get(d.id)(d.result); pend.delete(d.id); } };
@@ -77,9 +75,10 @@ for (const [key, [vp, path, pieces]] of Object.entries(JOBS)) {
   await send('Page.navigate', { url: BASE + '/' }); await sleep(500);
   await send('Runtime.evaluate', { expression: "sessionStorage.setItem('opl-present','1')" });
   await send('Page.navigate', { url: BASE + path }); await sleep(4500);
+  if (pre) { await send('Runtime.evaluate', { expression: pre }); await sleep(2500); }
   const parts = [];
   for (const [sel, idx] of pieces) {
-    const r = await send('Runtime.evaluate', { expression: `(${SNAP})(${JSON.stringify(sel)}, ${idx})`, returnByValue: true });
+    const r = await send('Runtime.evaluate', { expression: `(${SNAP})(${JSON.stringify(sel)}, ${idx}, ${JSON.stringify(key.replace(/[^a-z0-9]/g, '') + parts.length + 'p')})`, returnByValue: true });
     const v = r.result.value; if (!v) { console.error('missing', key, sel); continue; } parts.push(v);
   }
   SNIPS[key] = parts.map((p) => `<div class="fr-snip__part">${p.css ? `<style>${p.css}</style>` : ''}${p.html}</div>`).join('');

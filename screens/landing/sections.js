@@ -231,8 +231,8 @@ let snipsP = null;
 const fitLive = (el) => { const box = el.closest('.fr__cards'); if (!box || !box.clientWidth) return; el.style.setProperty('--fz', '1');
   const k = Math.min(1, (box.clientWidth - 8) / el.scrollWidth, (box.clientHeight - 16) / el.scrollHeight); el.style.setProperty('--fz', k.toFixed(3)); };
 const fillLive = (sec) => { if (sec.dataset.live) return; sec.dataset.live = '1';
-  (snipsP ||= import('./product-snips.js?v=6')).then(({ SNIPS }) => {
-    $$('[data-snip]', sec).forEach((el) => { el.innerHTML = SNIPS[el.dataset.snip] || ''; });
+  (snipsP ||= import('./product-snips.js?v=7')).then(({ SNIPS }) => {
+    $$('[data-snip]', sec).forEach((el) => { el.innerHTML = SNIPS[el.dataset.snip] || ''; markUnits(el); });
     $$('.fr__cards', sec).forEach((box) => box.prepend(Object.assign(document.createElement('i'), { className: 'fr__shell' })));
     requestAnimationFrame(() => { $$('[data-snip]', sec).forEach(fitLive); shellTo(sec); });
   }); };
@@ -240,8 +240,46 @@ const fillLive = (sec) => { if (sec.dataset.live) return; sec.dataset.live = '1'
 const shellTo = (sec) => $$('.fr__cards', sec).forEach((box) => { const sh = $('.fr__shell', box); const on = $('.fr__stage.is-on .fr__live', box); if (!sh || !on) return;
   const r = on.getBoundingClientRect(); if (!r.width) return; sh.style.setProperty('--sw', `${r.width}px`); sh.style.setProperty('--sh', `${r.height}px`); });
 addEventListener('resize', () => { $$('.fr--live [data-snip]').forEach(fitLive); $$('.fr--live').forEach(shellTo); });
+
+// ---- Loans as a flow (Shreya, 18 Dec): "user clicks Apply, changes the amount they need, clicks Continue" ----
+// Each card's parts arrive one after another; then the step acts like a person using it.
+const markUnits = (el) => { const root = $('.fr-snip__part > :not(style)', el); if (!root) return; const H = root.getBoundingClientRect().height || 1;
+  let units = [...root.children]; units = units.flatMap((u) => (u.children.length > 1 && u.getBoundingClientRect().height > H * 0.45 ? [...u.children] : [u]));
+  units.forEach((u, i) => { u.classList.add('fr-u'); u.style.setProperty('--i', i); }); };
+const leaf = (root, re) => [...root.querySelectorAll('*')].find((n) => !n.children.length && re.test(n.textContent.trim()));
+const btnText = (root, t) => [...root.querySelectorAll('button, a, span')].find((n) => n.textContent.trim() === t && n.getBoundingClientRect().height > 20);
+const lakhs = (n) => `₹${Math.round(n / 1e5)} Lakh`;
+const emiOf = (p, rate, months) => { const r = rate / 1200; const f = (1 + r) ** months; return (p * r * f) / (f - 1); }; // as the Finance Hub
+const tap = (btn, at, timers) => { if (!btn) return; timers.push(setTimeout(() => {
+  const part = btn.closest('.fr-snip__part'); const z = parseFloat(getComputedStyle(btn.closest('.fr__live')).zoom) || 1;
+  const a = btn.getBoundingClientRect(), b = part.getBoundingClientRect();
+  const dot = Object.assign(document.createElement('i'), { className: 'fr-tap' }); dot.style.left = `${(a.left - b.left + a.width / 2) / z}px`; dot.style.top = `${(a.top - b.top + a.height / 2) / z}px`;
+  part.append(dot); btn.classList.add('fr-press'); setTimeout(() => { btn.classList.remove('fr-press'); dot.remove(); }, 650); }, at)); };
+const tween = (ms, f, timers, at = 0) => timers.push(setTimeout(() => { const t0 = performance.now();
+  const step = (t) => { const k = Math.min(1, (t - t0) / ms); f(k < .5 ? 4 * k ** 3 : 1 - (-2 * k + 2) ** 3 / 2); if (k < 1) requestAnimationFrame(step); }; requestAnimationFrame(step); }, at));
+const flows = new WeakMap();
+function liveFlow(sec, stage, i, dur) {
+  (flows.get(sec) || []).forEach(clearTimeout); const timers = []; flows.set(sec, timers);
+  const root = $('.fr-snip__part > :not(style)', stage); if (!root || reduce) return;
+  const n = $$('.fr-u', stage).length; const settle = 450 + n * 70;
+  if (i === 0) { // the SBI offer: figures count up, then Apply now is tapped
+    countUp(stage); tap(btnText(root, 'Apply now'), dur - 1100, timers);
+  } else if (i === 1) { // the apply sheet: the amount slides from SBI's ₹30 Lakh to ₹20 Lakh, EMI follows, then Continue
+    const range = $('input[type="range"]', root), amt = $('input:not([type="range"]):not([type="checkbox"])', root);
+    const lim = leaf(root, /^₹[\d.]+ Lakh$/) && [...root.querySelectorAll('*')].filter((x) => !x.children.length && /^₹[\d.]+ Lakh$/.test(x.textContent.trim())).pop();
+    // the EMI sits with its "/mo" unit in one element: change only the text that holds the figure
+    const emiBox = [...root.querySelectorAll('*')].filter((x) => /^₹[\d,]+\s*\/mo$/.test(x.textContent.trim())).pop();
+    const emi = emiBox && (() => { const w = document.createTreeWalker(emiBox, NodeFilter.SHOW_TEXT); let t; while ((t = w.nextNode())) if (/₹?[\d,]{3,}/.test(t.textContent)) return t; return null; })();
+    const from = 30e5, to = 20e5, min = 1e5;
+    const paint = (v) => { if (range) { range.value = String(v); range.style.setProperty('--p', `${((v - min) / (from - min)) * 100}%`); }
+      if (amt) amt.value = v.toLocaleString('en-IN'); if (lim) lim.textContent = lakhs(v); if (emi) emi.textContent = emi.textContent.replace(/[\d,]{3,}/, Math.round(emiOf(v, 10.1, 36)).toLocaleString('en-IN')); };
+    paint(from);
+    tween(1300, (k) => paint(Math.round((from - (from - to) * k) / 1e5) * 1e5), timers, settle + 200);
+    tap(btnText(root, 'Continue'), dur - 1100, timers);
+  }
+}
 // figures count up the way the hub counts them: the first number in the text runs from 0, prefix and unit stay
-const countUp = (stage) => { if (reduce) return; $$('[data-count]', stage).forEach((el) => {
+const countUp = (stage) => { if (reduce) return; [...$$('[data-count]', stage), ...$$('.fr__live *', stage).filter((x) => !x.children.length && /^₹[\d,.]+( Lakh| Crore)?$|^[\d.]+%$/.test(x.textContent.trim()) && parseFloat(getComputedStyle(x).fontSize) >= 18)].forEach((el) => {
   const txt = el.dataset.txt || (el.dataset.txt = el.textContent); const m = txt.match(/[\d.,]+/); if (!m) return;
   const to = parseFloat(m[0].replace(/,/g, '')); const dec = (m[0].split('.')[1] || '').length; const t0 = performance.now();
   const tick = (t) => { const k = Math.min(1, (t - t0) / 900); const v = to * (1 - (1 - k) ** 3);
@@ -257,7 +295,7 @@ $$('[data-fr]').forEach((sec) => {
     at = i;
     steps.forEach((b, k) => { b.classList.toggle('is-on', k === i); b.setAttribute('aria-current', k === i ? 'step' : 'false'); });
     stages.forEach((st) => st.classList.toggle('is-on', +st.dataset.frStage === i)); // one set in the browser window, one in the phone
-    if (sec.classList.contains('fr--live')) stages.filter((st) => +st.dataset.frStage === i).forEach((st) => { $$('.fr__live--2', st).forEach((el) => { el.style.animation = 'none'; void el.offsetWidth; el.style.animation = ''; }); countUp(st); }); if (sec.classList.contains('fr--live')) shellTo(sec);
+    if (sec.classList.contains('fr--live')) { shellTo(sec); stages.filter((st) => +st.dataset.frStage === i).forEach((st) => liveFlow(sec, st, i, DUR)); }
     const bar = $('.fr__bar', steps[i]); if (bar) { bar.style.animation = 'none'; void bar.offsetWidth; bar.style.animation = ''; }
     $$('.fr__shot--2', sec).forEach((im) => { im.style.animation = 'none'; void im.offsetWidth; im.style.animation = ''; });
     if (snip && !reduce) { snip.classList.remove('is-shine'); void snip.offsetWidth; snip.classList.add('is-shine'); }

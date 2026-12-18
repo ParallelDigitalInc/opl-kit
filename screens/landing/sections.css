@@ -370,15 +370,23 @@
 .fr--live .fr__stage.is-on { transition: opacity 450ms var(--lp-ease-out) 250ms; }
 .fr__live { width: max-content; zoom: var(--fz, 1); } /* lint-ignore */
 .fr__live .fr-snip__part { overflow: hidden; border-radius: var(--radius-xl); }
-.fr__live .fr-snip__part > * { box-shadow: none !important; } /* the shell carries the one shadow */
+.fr__live .fr-snip__part > :not(style) { box-shadow: none !important; } /* the shell carries the one shadow */
 .fr__live input[type="checkbox"] { opacity: 0; }
-.fr__live input[type="range"] { height: 4px; border-radius: var(--radius-full); background: var(--colorScheme-primary); }
+.fr__live input[type="range"] { background: linear-gradient(var(--colorScheme-primary), var(--colorScheme-primary)) 0 50% / var(--p, 100%) 4px no-repeat, linear-gradient(var(--colorScheme-outlineVariant), var(--colorScheme-outlineVariant)) 0 50% / 100% 4px no-repeat !important; }
+.fr__live .fr-snip__part { position: relative; }
+.fr__live [class*="grab"], .fr__live .fr-snip__part > :not(style) > :first-child:empty { visibility: hidden; } /* the sheet's grab handle: this is a card here */
+/* each part of a card arrives in order once its step is on; buttons press when the flow taps them */
+.fr__stage .fr-u { opacity: 0; translate: 0 var(--spacing-s8); transition: opacity 300ms var(--lp-ease-out), translate 400ms var(--lp-ease-out); }
+.fr__stage.is-on .fr-u { opacity: 1; translate: none; transition-delay: calc(350ms + var(--i) * 70ms); }
+.fr-press { scale: .95; transition: scale 160ms var(--lp-ease-out); }
+.fr-tap { position: absolute; z-index: 5; width: 44px; height: 44px; translate: -50% -50%; border-radius: var(--radius-full); background: color-mix(in srgb, var(--colorScheme-onSurface) 18%, transparent); pointer-events: none; animation: fr-tap 600ms var(--lp-ease-out) both; }
+@keyframes fr-tap { from { scale: .4; opacity: 1; } to { scale: 1.3; opacity: 0; } }
 @media (max-width: 1080px) {
   .fr--live .fr__panel { grid-template-columns: minmax(0, 1fr); grid-template-areas: "head" "steps" "snip"; row-gap: var(--spacing-s24); }
   .fr__cards { height: 520px; }
 }
 @media (max-width: 860px) { .fr__cards { height: 460px; } }
-@media (prefers-reduced-motion: reduce) { .fr--live .fr__stage, .fr--live .fr__stage.is-on, .fr__shell { transition: none; } }
+@media (prefers-reduced-motion: reduce) { .fr--live .fr__stage, .fr--live .fr__stage.is-on, .fr__shell, .fr__stage .fr-u { transition: none; } .fr__stage .fr-u { opacity: 1; translate: none; } }
 
 @media (max-width: 1080px) {
   .fr__head { grid-template-columns: minmax(0, 1fr); align-items: start; }
