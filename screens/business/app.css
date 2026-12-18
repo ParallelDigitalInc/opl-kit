@@ -41,23 +41,17 @@
 .biz-rec__head { display: flex; align-items: center; gap: var(--spacing-s12); }
 .biz-rec__t { font: var(--textTheme-titleLarge); font-weight: 300; color: var(--colorScheme-onSurface); }
 .biz-rec__p { display: block; margin-top: var(--spacing-s2); font: var(--textTheme-bodySmall); font-weight: 500; color: var(--colorScheme-onSurfaceVariant); }
-.biz-rec__sync { font: var(--textTheme-bodySmall); font-weight: 400; color: var(--colorScheme-onSurfaceVariant); }
 .biz-rule { height: 1px; margin: 0; border: 0; background: var(--colorScheme-outlineVariant); }
-.biz-rec__body { display: flex; flex-direction: column; gap: var(--spacing-s8); }
+.biz-rec__body { display: flex; flex-direction: column; gap: var(--spacing-s12); }
 .biz-kvs { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: var(--spacing-s12); }
 .biz-kv { display: flex; flex-direction: column; gap: var(--spacing-s4); min-width: 0; }
 .biz-kv__l { font: var(--textTheme-bodySmall); font-weight: 500; color: var(--colorScheme-onSurfaceVariant); }
 .biz-kv__row { display: flex; align-items: center; flex-wrap: wrap; gap: var(--spacing-s4) var(--spacing-s8); }
 .biz-kv__row > b { font: var(--textTheme-headlineMedium); font-weight: 300; color: var(--colorScheme-onSurface); white-space: nowrap; font-variant-numeric: tabular-nums; }
-.biz-trend { display: inline-flex; align-items: center; gap: var(--spacing-s2); font: var(--textTheme-bodySmall); font-weight: 500; white-space: nowrap; }
-.biz-trend > span { margin-left: var(--spacing-s2); color: var(--colorScheme-onSurfaceVariant); }
-.biz-trend.is-up { color: var(--appColors-onSuccessContainer); }
-.biz-trend.is-down { color: var(--appColors-onWarningContainer); }
-.biz-trend .icon { flex: none; }
 /* GST's reads, one at a time: tap to see the next; the pager says where you are */
-.biz-reads { width: 100%; display: flex; flex-direction: column; gap: var(--spacing-s12); text-align: left; }
+.biz-reads { width: 100%; display: flex; flex-direction: column; gap: var(--spacing-s8); text-align: left; }
 .biz-reads:focus-visible { outline: none; border-radius: var(--radius-sm); box-shadow: var(--focusRing); }
-.biz-pager { display: flex; align-items: center; justify-content: space-between; font: var(--textTheme-bodySmall); font-weight: 500; color: var(--colorScheme-onSurfaceSubtle); }
+.biz-pager { display: flex; align-items: center; justify-content: flex-end; font: var(--textTheme-bodySmall); font-weight: 500; color: var(--colorScheme-onSurfaceSubtle); }
 .biz-pager__dots { display: flex; gap: var(--spacing-s4); }
 .biz-pager__dots i { width: 6px; height: 6px; border-radius: var(--radius-full); background: var(--colorScheme-outlineVariant); transition: width var(--motion-base) var(--motion-ease); }
 .biz-pager__dots i.is-on { width: 20px; background: var(--colorScheme-onSurface); }
@@ -302,27 +296,22 @@
 .biz-zone__l span { position: absolute; white-space: nowrap; font: var(--textTheme-bodySmall); font-weight: 500; color: var(--appColors-onSuccessContainer); }
 .biz-ca { margin-top: var(--spacing-s32); }
 
-/* Year on year: icon, name, then this year's amount, a change bar on a track and the % on one line */
-.biz-yoy { --yoy-icon: 20px; --yoy-amt: 104px; --yoy-pct: 40px; padding: var(--spacing-s8) var(--spacing-s20) var(--spacing-s16); gap: 0; }
-.biz-yoy ul { list-style: none; margin: 0; padding: 0; }
-.biz-yoy li { display: flex; align-items: flex-start; gap: var(--spacing-s12); padding: var(--spacing-s12) 0; }
-.biz-yoy li + li { border-top: 1px solid var(--colorScheme-outlineVariant); }
-.biz-yoy__i { flex: none; margin-top: var(--spacing-s2); color: var(--colorScheme-primary); display: grid; }
-.biz-yoy__body { min-width: 0; display: flex; flex-direction: column; gap: var(--spacing-s4); }
-.biz-yoy__l { font: var(--textTheme-bodyMedium); font-weight: 400; color: var(--colorScheme-onSurfaceVariant); }
-/* Amount, change bar and % on one line, columns fixed so the four tracks stack exactly under each other */
-.biz-yoy__line, .biz-yoy__axis { display: flex; align-items: center; gap: var(--spacing-s12); }
-.biz-yoy__line b { flex: none; width: var(--yoy-amt); font: var(--textTheme-titleMedium); font-weight: 500; color: var(--colorScheme-onSurface); white-space: nowrap; font-variant-numeric: tabular-nums; }
-.biz-yoy__bar { position: relative; flex: 1; min-width: 0; height: 8px; border-radius: var(--radius-full); background: var(--colorScheme-surfaceContainer); }
-.biz-yoy__bar::before { content: ""; position: absolute; left: 50%; top: -4px; bottom: -4px; width: 1px; background: var(--colorScheme-outline); }
+/* Year on year: four cards in a 2 by 2 grid. Each: icon tile and the change, the name, this year's figure, and the
+   change bar (centre mark; grew right in green, fell left in amber, one scale for all four) at the foot */
+.biz-yoy { list-style: none; margin: 0; padding: 0; display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: var(--spacing-s12); }
+.biz-yoy__c { padding: var(--spacing-s16); gap: var(--spacing-s6); }
+.biz-yoy__top { display: flex; align-items: center; justify-content: space-between; margin-bottom: var(--spacing-s10); }
+.biz-yoy__i { width: 36px; height: 36px; border-radius: var(--radius-md); display: grid; place-items: center; background: var(--colorScheme-primaryContainer); color: var(--colorScheme-primary); }
+.biz-yoy__d { font: var(--textTheme-bodyMedium); font-weight: 500; font-variant-numeric: tabular-nums; }
+.biz-yoy__d.is-up { color: var(--appColors-onSuccessContainer); }
+.biz-yoy__d.is-down { color: var(--appColors-onWarningContainer); }
+.biz-yoy__l { min-height: calc(2 * 1.43em); font: var(--textTheme-bodyMedium); font-weight: 400; color: var(--colorScheme-onSurfaceVariant); }
+.biz-yoy__v { font: var(--textTheme-headlineMedium); font-weight: 300; color: var(--colorScheme-onSurface); white-space: nowrap; font-variant-numeric: tabular-nums; }
+.biz-yoy__bar { position: relative; height: 6px; margin-top: var(--spacing-s10); border-radius: var(--radius-full); background: var(--colorScheme-surfaceContainer); }
+.biz-yoy__bar::before { content: ""; position: absolute; left: 50%; top: -3px; bottom: -3px; width: 1px; background: var(--colorScheme-outline); }
 .biz-yoy__bar i { position: absolute; top: 0; height: 100%; width: max(var(--w), 3px); }
 .biz-yoy__bar i.is-up { left: 50%; border-radius: 0 var(--radius-full) var(--radius-full) 0; background: var(--appColors-success); }
 .biz-yoy__bar i.is-down { right: 50%; border-radius: var(--radius-full) 0 0 var(--radius-full); background: var(--appColors-warning); }
-.biz-yoy__d { flex: none; width: var(--yoy-pct); text-align: right; font: var(--textTheme-bodyMedium); font-weight: 500; font-variant-numeric: tabular-nums; }
-.biz-yoy__d.is-up { color: var(--appColors-onSuccessContainer); }
-.biz-yoy__d.is-down { color: var(--appColors-onWarningContainer); }
-/* Fell / Grew as the tracks' axis, under the last one: same columns as a row (icon, amount, track, %) */
-.biz-yoy__axis { padding-left: calc(var(--yoy-icon) + var(--yoy-amt) + 2 * var(--spacing-s12)); padding-right: calc(var(--yoy-pct) + var(--spacing-s12)); justify-content: space-between; margin-top: calc(var(--spacing-s8) * -1); font: var(--textTheme-bodySmall); font-weight: 400; color: var(--colorScheme-onSurfaceSubtle); }
 
 /* ITR's own footer has three views, not four: the slots and the selection follow */
 .fnav[data-nav="itr"] .fnav__items { grid-template-columns: repeat(3, 1fr); }
