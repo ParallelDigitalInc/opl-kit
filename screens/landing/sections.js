@@ -153,6 +153,25 @@ const lag = (el) => Number(el.style.getPropertyValue('--lag') || 0) * 1300;
   if (row) once(row, () => row.classList.add('is-in'), 0.35);
 }
 
+// ---------- BMR card 3: loans and subsidies step forward one card at a time while on screen ----------
+{
+  const box = $('[data-bmx]');
+  if (box) {
+    const items = $$('.bmx__it', box);
+    let order = items.map((_, i) => i), timer = 0;
+    const lay = () => order.forEach((ix, p) => { items[ix].dataset.pos = p < 3 ? String(p) : 'queue'; });
+    lay();
+    const step = () => {
+      const gone = items[order[0]];
+      gone.dataset.pos = 'leave';
+      order.push(order.shift());
+      order.forEach((ix, p) => { if (items[ix] !== gone) items[ix].dataset.pos = p < 3 ? String(p) : 'queue'; });
+      setTimeout(() => { gone.classList.add('is-instant'); gone.dataset.pos = 'queue'; void gone.offsetWidth; gone.classList.remove('is-instant'); }, 750);
+    };
+    if (!reduce) new IntersectionObserver(([e]) => { clearInterval(timer); if (e.isIntersecting) timer = setInterval(step, 2600); }, { threshold: 0.4 }).observe(box);
+  }
+}
+
 // ---------- 2047: the paragraph fills in word by word, driven by scroll (18 Dec, Shreya) ----------
 // Each word waits faded and fills as you scroll through the paragraph, with a soft band about three words wide; scrolling
 // back up empties it again. It starts when the paragraph's top reaches 85% of the screen and is full when its bottom

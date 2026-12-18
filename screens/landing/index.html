@@ -346,24 +346,21 @@
       </div>
     </div>
 
-    <!-- 18 Dec (cleaned up, ref Billow): each card is one container; its top is a sky with a slice of the live product fading
-         into the text, and the product's own AI Mitra prompts where the dashboard has them (floating labels removed 18 Dec: "looks off"). Cards 1-2 are panels from Shreya's desktop dashboard
-         (Figma 1548:46579, as built in the hero); card 3 is Finance Hub's lender stack with government schemes woven in
-         (cards.js bmrMix). Titles and lines are OPL's words (content doc: "verified GST
-         filings, ITRs"; Section 2 "find out how to improve it"; "What is BMR?" + Section 6 "Spot your strengths and risk areas
-         early"; Section 3 title "Unlock better Opportunities"). -->
+    <!-- 18 Dec (cleaned up, ref Billow): each card is one container; its top is a sky with a slice of the app fading into the
+         text. Card 1: the app's Know your business entries; card 2: BMR Insights' "What affects your score" rows (Figma
+         1236:52483, nodes 1367:30248 and 1347:29239; no badge, since the video above already shows it); card 3: a stack of
+         Finance Hub lenders (names kept, Shreya 18 Dec) and government schemes that steps forward one card at a time.
+         Titles and lines are OPL's words (content doc: "verified GST filings, ITRs"; Section 2 "find out how to improve it";
+         "What is BMR?" + Section 6 "Spot your strengths and risk areas early"; Section 3 title "Unlock better Opportunities"). -->
     <ol class="bmp__cards" data-bmp-cards>
       <li class="bmp__card" style="--c:0">
         <div class="bmp__pic" aria-hidden="true" inert>
-          <div class="bmp__dk bmp__dk--rev">
-            <section class="dk-rev">
-              <div class="dk-rev__head"><p>Total Revenue</p><p class="dk-rev__fig">₹4.2 Crore <span class="dk-chip dk-chip--up"><img src="img/hero2/delta-up.svg" width="14" height="14" alt="">12%</span></p></div>
-              <div class="dk-rev__card"><div class="dk-rev__cols">
-                <div class="dk-stat"><span class="dk-stat__ic"><i data-icon="hand-money" data-size="24"></i></span><div><p>Money received</p><b>₹42 Lakh</b></div></div>
-                <div class="dk-stat"><span class="dk-stat__ic"><i data-icon="card" data-size="24"></i></span><div><p>Money paid</p><b>₹39 Lakh</b></div></div>
-              </div>
-              <p class="dk-ask"><img src="../../assets/img/ai-mitra.svg" width="16" height="16" alt="">Why is my cash down when sales are up?<i data-icon="alt-arrow-right" data-size="16"></i></p></div>
-            </section>
+          <div class="bmp__mob bmp__mob--kyb">
+            <article class="kyb kyb--back"><div class="kyb__h"><div><b>Income Tax Returns</b><span>FY 2025–26</span></div><span class="kyb__go"><i data-icon="alt-arrow-right" data-size="16"></i></span></div></article>
+            <article class="kyb"><div class="kyb__h"><div><b>Bank Statements</b><span>Latest quarter</span></div><span class="kyb__go"><i data-icon="alt-arrow-right" data-size="16"></i></span></div>
+              <i class="kyb__hr"></i>
+              <div class="kyb__figs"><div><span>Credit</span><b>₹45 Lakhs</b></div><div><span>Debit</span><b>₹38 Lakhs</b></div></div>
+              <p class="kyb__ins">You received ₹7 lakh more than you paid out this quarter.</p></article>
           </div>
         </div>
         <div class="bmp__txt"><h3 class="bmp__t">Built on verified data</h3>
@@ -371,12 +368,11 @@
       </li>
       <li class="bmp__card" style="--c:1">
         <div class="bmp__pic" aria-hidden="true" inert>
-          <div class="bmp__dk bmp__dk--bmr">
-            <section class="dk-bmr">
-              <div class="dk-bmr__head"><p>Your BMR <i data-icon="info-circle" data-size="16"></i></p><span>Updated every month</span></div>
-              <div class="dk-bmr__mid"><span class="dk-badge"><img class="dk-badge__art" src="img/hero2/bmr-badge.png" alt=""><img class="dk-badge__n" src="img/hero2/bmr-2.svg" alt=""><span class="dk-badge__t">BMR</span></span><span class="dk-bmr__pill">Excellent</span></div>
-              <p class="dk-ask"><img src="../../assets/img/ai-mitra.svg" width="16" height="16" alt="">How can I improve my BMR?<i data-icon="alt-arrow-right" data-size="16"></i></p>
-            </section>
+          <div class="bmp__mob bmp__mob--waf">
+            <p class="waf__h">What affects your score</p>
+            <div class="waf__row"><div><span>Bank statements</span><b class="is-warn">Balance fell 88.2%</b></div><i data-icon="alt-arrow-down" data-size="20"></i></div>
+            <div class="waf__row"><div><span>Income Tax Returns</span><b class="is-warn">1.39× asset cover</b></div><i data-icon="alt-arrow-down" data-size="20"></i></div>
+            <div class="waf__row"><div><span>Credit Bureau</span><b class="is-ok">All EMIs paid on time</b></div><i data-icon="alt-arrow-down" data-size="20"></i></div>
           </div>
         </div>
         <div class="bmp__txt"><h3 class="bmp__t">Know your rank, and how to improve it</h3>
@@ -384,7 +380,7 @@
       </li>
       <li class="bmp__card" style="--c:2">
         <div class="bmp__pic" aria-hidden="true" inert>
-          <div class="pc pc--flow bmp__stack" data-card="bmrMix"></div>
+          <div class="bmp__mob bmx" data-bmx><div class="bmx__it"><img class="bmx__logo" src="../loan-application/img/bob.png" alt=""><span class="bmx__t"><b>Bank of Baroda</b><span>Term loan · up to ₹50 Lakh</span></span><span class="bmx__tag ">Loan</span></div><div class="bmx__it"><img class="bmx__logo" src="../loan-application/img/sub/logo-msme.png" alt=""><span class="bmx__t"><b>MSME Competitive Lean</b><span>Central Government · up to ₹2.4 Lakh</span></span><span class="bmx__tag bmx__tag--sub">Subsidy</span></div><div class="bmx__it"><img class="bmx__logo" src="../loan-application/img/hdfc.svg" alt=""><span class="bmx__t"><b>HDFC Bank</b><span>Working capital · up to ₹50 Lakh</span></span><span class="bmx__tag ">Loan</span></div><div class="bmx__it"><img class="bmx__logo" src="../loan-application/img/sub/logo-gujarat.png" alt=""><span class="bmx__t"><b>Aatmanirbhar Gujarat</b><span>State Government</span></span><span class="bmx__tag bmx__tag--sub">Subsidy</span></div><div class="bmx__it"><img class="bmx__logo" src="../loan-application/img/sidbi.png" alt=""><span class="bmx__t"><b>SIDBI</b><span>Term loan · 8.90% p.a.</span></span><span class="bmx__tag ">Loan</span></div></div>
         </div>
         <div class="bmp__txt"><h3 class="bmp__t">Unlock better opportunities</h3>
         <p class="bmp__p">Better loan offers, faster approvals, and the trust of your industry network.</p></div>
