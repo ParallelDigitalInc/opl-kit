@@ -146,7 +146,6 @@
 .bmp__dot { width: 6px; height: 6px; border-radius: var(--radius-full); background: var(--colorScheme-primary); }
 .bmp__title { max-width: 18ch; }
 .bmp__lead { max-width: 46ch; }
-.bmp__lead + .bmp__lead { margin-top: calc(-1 * var(--spacing-s8)); }
 .bmp__stage { justify-self: center; width: min(100%, 520px); aspect-ratio: 1; }
 .bmp__video { display: block; width: 100%; height: 100%; object-fit: contain; background: var(--colorScheme-surface); }
 .bmp__cards { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: var(--spacing-s24); margin-top: var(--spacing-s40); }
