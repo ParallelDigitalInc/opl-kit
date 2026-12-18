@@ -28,7 +28,8 @@ const RECORDS = [
   ['banknote', 'Bank statements', 'Through an Account Aggregator'],
   ['card-search', 'Credit bureau', 'Loans and repayment history'],
 ];
-const DETAILS = [['PAN', 'AABCR••••4F'], ['Constitution', 'Private Limited'], ['Incorporated', '12 Mar 2016'], ['Enterprise type', 'Manufacturing'], ['Owner', 'Ankit Shah']];
+// The PAN in full: it's the one thing this screen asks the owner to check (Shreya, 18 Dec review)
+const DETAILS = [['PAN', 'AABCR1234F'], ['Constitution', 'Private Limited'], ['Incorporated', '12 Mar 2016'], ['Enterprise type', 'Manufacturing'], ['Owner', 'Ankit Shah']];
 const GSTINS = [['24AABCR1234F1Z5', 'Gujarat'], ['27AABCR1234F1Z3', 'Maharashtra'], ['08AABCR1234F1Z9', 'Rajasthan'], ['09AABCR1234F1Z7', 'Uttar Pradesh'], ['33AABCR1234F1Z1', 'Tamil Nadu']];
 // Meeting decision (16 Dec): only SBI and Bank of Baroda logos/labels.
 const ACCOUNTS = [['sbi', 'SBI', '4821', 'Current account'], ['bob', 'Bank of Baroda', '0937', 'Current account'], ['sbi', 'SBI', '1150', 'Cash credit']];
@@ -40,13 +41,14 @@ const ADDR0 = () => [
 const ADDR_FIELDS = ['Building, street', 'Area', 'City', 'State', 'PIN code'];
 
 // Flow order and the step each screen fills on the progress track (8 steps; the track never reads "done" before the rank).
+// The ending (Shreya, 18 Dec): unlock, the rank reveal, what BMR does (the intro slides), then the Dashboard home
 const FLOW = ['mobile', 'otp', 'consent', 'udyam', 'udyam-otp', 'business', 'gstins', 'gst-user', 'gst-otp', 'itr', 'bank', 'accounts', 'address', 'generating', 'bmr'];
 const STEP = { mobile: 1, otp: 1, consent: 2, udyam: 3, 'udyam-otp': 3, business: 4, gstins: 5, 'gst-user': 5, 'gst-otp': 5, itr: 6, bank: 7, accounts: 7, upload: 7, address: 8, 'address-edit': 8 };
 
 /* ---------------- State ---------------- */
 const fresh = () => ({
   route: 'intro', slide: 0, toast: null,
-  phone: '98765 43210', otp: '', udyam: 'UDYAM-GJ-22-0012345', uotp: '', gstUser: 'ratanfabrics_mh', gotp: '',
+  phone: '98765 43210', otp: '', udyam: 'UDYAM-GJ-22-0012345', uotp: '', gstUser: null, gotp: '', gi: 0,
   gst: new Set([0, 1, 2]), itrs: [], bank: 'aa', acc: new Set([0, 1]), upl: 0, addr: 0, addrs: ADDR0(), draft: null,
 });
 let S = fresh();
@@ -126,7 +128,7 @@ const dhCard = () => `<div class="ob-card ob-dh" style="left:82px;top:${240 - 47
   </div></div>`;
 const revCard = () => `<div class="ob-card ob-rev" style="left:42px;top:${237 - 47}px">
     <div class="ob-rev__box"><p class="ob-rev__l">Revenue</p>
-    <p class="ob-rev__v"><span data-rev>₹4.2 crore</span><span class="ob-rev__up">${icon('alt-arrow-up', 16)}12%</span></p>
+    <p class="ob-rev__v"><span data-rev>₹4.2 Crore</span><span class="ob-rev__up">${icon('alt-arrow-up', 16)}12%</span></p>
     <p class="ob-rev__s">Last 12 months · from GST returns</p></div>
     <img class="ob-rev__art" src="${asset('../landing/img/hero/revenue.png')}" alt=""></div>`;
 // Subsidy card at 4/5 (Mallika, 18 Dec): same width as the Discovery Hub card (224) and higher, clear of the welcome text.
@@ -134,7 +136,7 @@ const subCard = () => `<div class="ob-card ob-subc" style="left:83px;top:${176 -
     <div class="ob-subc__photo"><img src="${LA('sub/photo-lean.jpg')}" alt=""><span class="ob-subc__tag">Central Government</span></div>
     <span class="ob-subc__logo"><img src="${LA('sub/logo-msme.png')}" alt=""></span>
     <p class="ob-subc__name">MSME Competitive Lean Scheme</p>
-    <div class="ob-subc__foot"><div><p class="ob-subc__k">Estimated assistance</p><p class="ob-subc__v">Up to ₹2.4 Lakhs</p></div><span class="ob-subc__go">${icon('alt-arrow-right', 16)}</span></div></div></div>`;
+    <div class="ob-subc__foot"><div><p class="ob-subc__k">Estimated assistance</p><p class="ob-subc__v">Up to ₹2.4 Lakh</p></div><span class="ob-subc__go">${icon('alt-arrow-right', 16)}</span></div></div></div>`;
 const SLIDES = [
   () => dhCard() + chip('notebook', 'Request catalogue', 38, 263 - 47, 0) + chip('bill-list', 'Send quotation', 226, 382 - 47, 1),
   () => revCard() + chip('hand-money', 'Loan offers', 262, 305 - 47, 0) + chip('document-text', 'File GST returns', 24, 402 - 47, 1),
@@ -169,7 +171,7 @@ function showSlide(n, dir = 1) {
 // Revenue counts up as its card lands.
 function countRev() {
   const el = app.querySelector('[data-rev]'); if (!el || reduced) return; const t0 = performance.now();
-  const step = (t) => { const k = Math.min(1, (t - t0 - 250) / 800); const e = k < 0 ? 0 : 1 - (1 - k) ** 3; el.textContent = `₹${(4.2 * e).toFixed(1)} crore`; if (k < 1 && el.isConnected) requestAnimationFrame(step); };
+  const step = (t) => { const k = Math.min(1, (t - t0 - 250) / 800); const e = k < 0 ? 0 : 1 - (1 - k) ** 3; el.textContent = `₹${(4.2 * e).toFixed(1)} Crore`; if (k < 1 && el.isConnected) requestAnimationFrame(step); };
   requestAnimationFrame(step);
 }
 function autoSlides() {
@@ -186,7 +188,7 @@ function autoSlides() {
 const mobile = () => screen('ob-form', `${status()}${bar({ skip: false })}<div class="body">
     ${head('Enter your mobile number', 'Use the number linked to your Udyam registration.')}
     <div class="ob-fields">${field({ input: 'phone', pre: '+91', value: S.phone, ph: '98765 43210', mode: 'tel', label: 'Mobile number', cls: 'ob-field--nolabel' })}</div>
-    <p class="ob-fine">By continuing you agree to OPL’s <a href="#mobile" data-act="noop">Terms</a> and <a href="#mobile" data-act="noop">Privacy policy</a>.</p></div>
+    <p class="ob-fine">By continuing you agree to OPL’s <a href="#mobile" data-act="terms">Terms</a> and <a href="#mobile" data-act="terms">Privacy policy</a>.</p></div>
     ${foot(cta('Send OTP', 'send-otp', { busy: 700, disabled: digits(S.phone).length !== 10, attrs: ' data-send' }))}`);
 const otpScreen = () => screen('ob-form', `${status()}${bar({ skip: false })}<div class="body">
     ${head('Enter the 6-digit OTP', `Sent to +91 ${S.phone}`)}
@@ -237,38 +239,45 @@ const udyamOtp = () => screen('ob-form', `${status()}${bar({ skip: false })}<div
 
 /* ---------------- Business found (74) · PAN-correct path only ---------------- */
 const business = () => screen('ob-form', `${status()}${bar()}<div class="body">
-    ${head('Check your business details', 'We fetched these from your Udyam number. Start with your PAN.')}
+    ${head('Check your business details', 'We fetched these from your Udyam registration.')}
     <div class="ob-biz ob-rise"><div class="ob-biz__sky">${clouds()}</div><span class="ob-biz__av">${icon('buildings', 20)}</span>
-      <div class="ob-biz__row"><div><p class="ob-biz__n">Ratan Fabrics Pvt. Ltd.</p><p class="ob-biz__l">Surat, Gujarat</p></div><span class="ob-pill ob-pill--ok">${icon('verified-check-bold', 16)}Udyam verified</span></div></div>
-    <div class="ob-box ob-rise" style="--d:1"><p class="ob-box__h">Auto-fetched details</p>
-      ${DETAILS.map(([k, v], i) => `<div class="ob-kv ${i ? '' : 'ob-kv--key'}" style="--d:${i + 2}"><span>${k}${i ? '' : '<em>Check this</em>'}</span><b>${v}</b></div>`).join('')}</div></div>
-    ${foot(sec('PAN is incorrect', 'pan-wrong', null, 'arrow-right-up') + cta('Yes, details are correct', 'next', { busy: 600 }))}`);
+      <div class="ob-biz__row"><div><p class="ob-biz__n">Ratan Fabrics Pvt. Ltd.</p><p class="ob-biz__l">Surat, Gujarat</p></div><span class="ob-pill ob-pill--ok">${icon('verified-check-bold', 16)}Udyam verified</span></div>
+      <div class="ob-biz__list">
+        <div class="ob-kv ob-kv--pan" style="--d:1"><div class="ob-kv__top"><span>PAN</span><b>${DETAILS[0][1]}</b></div>
+          <p class="ob-kv__why">Your GST and tax records come from this PAN.</p>
+          <button type="button" class="ob-link" data-act="pan-wrong">Not your PAN? Correct it on Udyam${icon('alt-arrow-right', 16)}</button></div>
+        ${DETAILS.slice(1).map(([k, v], i) => `<div class="ob-kv" style="--d:${i + 2}"><span>${k}</span><b>${v}</b></div>`).join('')}</div></div></div>
+    ${foot(cta('Yes, details are correct', 'next', { busy: 600 }))}`);
 
 /* ---------------- GST (76 · 77 · 78) ---------------- */
 const gstins = () => { const all = S.gst.size === GSTINS.length;
   return screen('ob-form', `${status()}${bar()}<div class="body">
     ${head('Select the GSTINs to verify', `We found ${GSTINS.length} on your PAN. Verifying them powers your rank and loan matches.`)}
-    <div class="ob-box"><div class="ob-box__hr"><p class="ob-box__h">Auto-fetched details</p><button type="button" class="ob-link" data-act="gst-all">${all ? 'Clear all' : 'Select all'}</button></div>
+    <div class="ob-box"><div class="ob-box__hr"><p class="ob-box__h">GSTINs on your PAN</p><button type="button" class="ob-link" data-act="gst-all">${all ? 'Clear all' : 'Select all'}</button></div>
       ${GSTINS.map(([g, st], i) => `<button type="button" class="ob-row ob-row--sel" data-act="gst" data-i="${i}" role="checkbox" aria-checked="${S.gst.has(i)}"><span class="ob-row__tx"><b>${g}</b><span>${st}</span></span>${check(S.gst.has(i))}</button>`).join('')}</div>
     <p class="ob-count">${S.gst.size ? `${S.gst.size} of ${GSTINS.length} selected · you verify each with an OTP` : 'Select at least one GSTIN, or skip for now'}</p></div>
     ${foot(cta('Continue', 'next', { disabled: !S.gst.size }))}`); };
-const firstGst = () => GSTINS[[...S.gst].sort((a, b) => a - b)[0] ?? 1][1];
+// The selected GSTINs, in order; each is verified in turn (Shreya, 18 Dec review: the list said "you verify each")
+const picked = () => [...S.gst].sort((a, b) => a - b);
+const curGst = () => GSTINS[picked()[S.gi] ?? picked()[0] ?? 0];
+const GST_USER = { Gujarat: 'ratanfabrics_gj', Maharashtra: 'ratanfabrics_mh', Rajasthan: 'ratanfabrics_rj', 'Uttar Pradesh': 'ratanfabrics_up', 'Tamil Nadu': 'ratanfabrics_tn' };
+const gstUserVal = () => S.gstUser ?? GST_USER[curGst()[1]];
 const gstUser = () => screen('ob-form', `${status()}${bar({ skip: false })}<div class="body">
-    ${head(`Verify your ${firstGst()} GSTIN`, 'Enter your GST portal username. We’ll send an OTP.')}
-    <div class="ob-fields">${field({ input: 'gstUser', label: 'GST portal username', value: S.gstUser, ph: 'Username' })}</div>
+    ${head(`Verify your ${curGst()[1]} GSTIN`, `${picked().length > 1 ? `${S.gi + 1} of ${picked().length} · ` : ''}Enter your GST portal username. We’ll send an OTP.`)}
+    <div class="ob-fields">${field({ input: 'gstUser', label: 'GST portal username', value: gstUserVal(), ph: 'Username', help: `GSTIN ${curGst()[0]}` })}</div>
     <p class="ob-note">${icon('shield-check', 16)}<span>We only read your returns. We can’t file or change anything on the GST portal.</span></p></div>
     ${foot(cta('Send OTP', 'next', { busy: 700 }))}`);
 const gstOtp = () => screen('ob-form', `${status()}${bar({ skip: false })}<div class="body">
-    ${head('Enter the OTP from the GST portal', 'Sent to the mobile number on this GSTIN.')}
+    ${head('Enter the OTP from the GST portal', `Sent to the mobile number on your ${curGst()[1]} GSTIN.`)}
     ${otp('gotp', 6)}</div>
-    ${foot(cta('Verify', 'next', { busy: 900, disabled: S.gotp.length < 6, attrs: ' data-send' }))}`);
+    ${foot(cta('Verify', 'gst-verified', { busy: 900, disabled: S.gotp.length < 6, attrs: ' data-send' }))}`);
 
 /* ---------------- ITR (79) ---------------- */
 // Upload box and file rows as in frame 79 (18 Dec): the box stays on top until the limit; files list under it.
-const dropzone = (kind) => `<div class="ob-drop" data-act="${kind}-up" role="button" tabindex="0"><span class="ob-drop__i">${icon('document-text', 16)}</span><span class="ob-drop__tx"><b>Upload file</b><span>Keep ${kind === 'itr' ? 'JSON' : 'PDF'} files under 25 MB.</span></span><span class="btn btn--outline btn--sm ob-drop__btn">${icon('upload', 16)}<span>Upload files</span></span></div>`;
+const dropzone = (kind) => `<div class="ob-drop" data-act="${kind}-up" role="button" tabindex="0"><span class="ob-drop__i">${icon('document-text', 16)}</span><span class="ob-drop__tx"><b>${kind === 'itr' ? 'JSON from the income tax portal' : 'PDF from net banking'}</b><span>Up to 25 MB each</span></span><span class="btn btn--outline btn--sm ob-drop__btn">${icon('upload', 16)}<span>Choose files</span></span></div>`;
 const fileRow = (ext, t, s, st, act, i = 0) => `<div class="ob-file ${st === 1 ? 'is-up' : ''}"><span class="ob-file__ic">${icon(ext === 'PDF' ? 'document-text' : 'bill-list', 24)}</span><span class="ob-file__tx"><b>${t}</b><span>${st === 1 ? 'Uploading…' : s}</span>${st === 1 ? '<i class="ob-file__bar"><i></i></i>' : ''}</span>${st === 2 ? `<button type="button" class="ob-file__rm" data-act="${act}" data-i="${i}">${icon('trash-bin-minimalistic', 16)}Remove</button>` : ''}</div>`;
 const ITR_MAX = 3;
-const ITR_YEARS = [['AY 2025–26', 'itr_2025.json'], ['AY 2024–25', 'itr_2024.json'], ['AY 2023–24', 'itr_2023.json']];
+const ITR_YEARS = [['FY 2025-26 · AY 2026-27', 'itr_2026-27.json'], ['FY 2024-25 · AY 2025-26', 'itr_2025-26.json'], ['FY 2023-24 · AY 2024-25', 'itr_2024-25.json']];
 const itrReady = () => S.itrs.length > 0 && S.itrs.every((f) => f.st === 2);
 const itr = () => screen('ob-form', `${status()}${bar()}<div class="body ob-col">
     ${head('Upload your income tax returns', 'Add the JSON file from the income tax portal.')}
@@ -297,7 +306,7 @@ const accounts = () => screen('ob-form', `${status()}${bar()}<div class="body ob
 const UPL = [['PDF', 'SBI ••4821', 'Apr–Nov 2026 · statement_sbi.pdf'], ['PDF', 'Bank of Baroda ••0937', 'Apr–Nov 2026 · statement_bob.pdf']];
 const upload = () => screen('ob-form', `${status()}${bar()}<div class="body">
     ${head('Upload bank statements', 'PDFs from net banking, 6–12 months for each account.')}
-    ${S.upl ? `<div class="ob-files">${UPL.map(([e, t, s]) => fileRow(e, t, s, S.upl, 'upl-rm')).join('')}</div><button type="button" class="ob-add" data-act="noop">${icon('add-circle', 16)}Add another account</button>` : dropzone('upl')}
+    ${S.upl ? `<div class="ob-files">${UPL.map(([e, t, s]) => fileRow(e, t, s, S.upl, 'upl-rm')).join('')}</div><button type="button" class="ob-add" data-act="soon">${icon('add-circle', 16)}Add another account</button>` : dropzone('upl')}
     <p class="ob-note">${icon('info-circle', 16)}<span>Don’t upload password-protected PDFs.</span></p></div>
     ${foot(cta('Continue', 'upl-go', { busy: 700, disabled: S.upl !== 2 }))}`);
 
@@ -306,7 +315,7 @@ const address = () => screen('ob-form', `${status()}${bar()}<div class="body">
     ${head('Choose your business address', 'We found these in your Udyam and GST records. Pick the one buyers and lenders will see.')}
     <div class="ob-box"><div class="ob-box__hr"><p class="ob-box__h">Places of business</p><button type="button" class="ob-link" data-act="edit-addr">${icon('pen', 16)}Edit address</button></div>
       ${S.addrs.map((a, i) => `<button type="button" class="ob-row ob-row--addr" data-act="addr" data-i="${i}" role="radio" aria-checked="${S.addr === i}">${radio(S.addr === i)}<span class="ob-row__tx"><b>${esc(a.t)}${a.tag ? ` <span class="ob-tag">${a.tag}</span>` : ''}</b><span>${esc(a.a)}</span></span></button>`).join('')}
-      <button type="button" class="ob-add ob-add--row" data-act="noop">${icon('add', 16)}Add another address</button></div></div>
+      <button type="button" class="ob-add ob-add--row" data-act="soon">${icon('add', 16)}Add another address</button></div></div>
     ${foot(cta('Continue', 'next', { busy: 700 }))}`);
 const addressEdit = () => { const d = S.draft || S.addrs[S.addr].f;
   return screen('ob-form', `${status()}${bar({ skip: false })}<div class="body">
@@ -324,15 +333,18 @@ const generating = (reveal = false) => screen(`ob-gen ${reveal ? 'is-reveal' : '
       <p class="ob-gen__s">This can take 1–2 minutes. You can go to your dashboard and we’ll let you know when it’s ready.</p>
     </div>
     <iframe class="ob-bmr__frame" title="Your Bharat MSME Rank" src="${asset('../../ports/bmr-intro/index.html')}" tabindex="-1"></iframe>`);
-// The bar fills and the lock wiggles twice, then it shakes open at 4.7 s with a soft click and chime. It stays unlocked
-// for 5 s, then the rank reveal fades in over it, straight into the number roll (Mallika, 18 Dec).
+// The bar fills and the lock wiggles twice, then it shakes open at 4.7 s with a soft click and chime (Mallika, 18 Dec).
+// It stays open for 5 s, then the rank reveal (Shreya, 18 Dec: unlock, reveal, what BMR does, then the dashboard).
 function genAfter() {
   const lock = app.querySelector('[data-lock]'); if (!lock) return;
   const ready = portReady();
   if (reduced) lock.classList.add('is-open'); else lock.classList.add('is-run');
   later(() => { lock.classList.add('is-open'); unlockSound(); }, reduced ? 0 : 4700);
-  later(() => ready.then((w) => { if (S.route !== 'generating' || !lock.isConnected) return; stack.push('generating'); S.route = 'bmr'; showReveal(w); syncHash(); }), (reduced ? 0 : 4700) + 5000);
+  later(() => ready.then((w) => { if (S.route !== 'generating' || !lock.isConnected) return; stack.push('generating'); S.route = 'bmr'; S.bmrReveal = true; hookPort(w); showReveal(w, true); syncHash(); }), (reduced ? 0 : 4700) + 5000);
 }
+
+// After the last slide, the real Dashboard home, with the rank already shown (its first-visit reveal is done)
+function toDashboard() { try { sessionStorage.setItem('opl-bmr-revealed', '1'); } catch (_) { /* private mode */ } location.href = `${asset('../dashboard/')}#home`; }
 
 /* ---------------- BMR intro and reveal (ports/bmr-intro) ----------------
    The existing BMR prototype, in a frame over the phone. It loads hidden while the lock runs and fades in on its first
@@ -358,13 +370,29 @@ function portReady() {
   });
 }
 // Start the port on its first intro screen (replaying that screen's entrance), or straight on the reveal.
+// The reveal is the port's own (number roll, confetti, "Great rank"); its last timer, the settle onto the port's dashboard,
+// is cancelled: the reveal holds, then the intro slides follow (Shreya, 18 Dec: unlock, reveal, what BMR does, dashboard).
+const REVEAL_HOLD = 3600;
+function showSlides(w) { const doc = w.document; doc.getElementById('restart')?.click(); const sl = doc.querySelector('.slide.on'); if (sl) { sl.classList.remove('anim'); void sl.offsetWidth; sl.classList.add('anim'); } }
 function showReveal(w, reveal = false) {
-  const scr = app.querySelector('.ob-gen'); const doc = w.document;
-  if (reveal) w.runDash?.();
-  else { doc.getElementById('restart')?.click(); const sl = doc.querySelector('.slide.on'); if (sl) { sl.classList.remove('anim'); void sl.offsetWidth; sl.classList.add('anim'); } }
+  const scr = app.querySelector('.ob-gen');
+  if (reveal && w.runDash) {
+    const ids = []; const st = w.setTimeout;
+    w.setTimeout = (fn, ms) => { const id = st.call(w, fn, ms); ids.push(id); return id; };
+    try { w.runDash(); } finally { w.setTimeout = st; }
+    w.clearTimeout(ids[ids.length - 1]);
+    later(() => { if (S.route !== 'bmr' || !S.bmrReveal) return; S.bmrReveal = false; showSlides(w); syncHash(); }, reduced ? 1200 : REVEAL_HOLD);
+  } else showSlides(w);
   requestAnimationFrame(() => scr?.classList.add('is-reveal'));
 }
-function bmrAfter() { portReady().then((w) => { if (S.route === 'bmr') showReveal(w, S.bmrReveal); }); }
+// The port's intro slides only: its Next on the last slide (and the right arrow there) goes to the Dashboard home
+function hookPort(w) {
+  const doc = w.document; if (doc.documentElement.dataset.obHooked) return; doc.documentElement.dataset.obHooked = '1';
+  const onLast = () => { const sl = [...doc.querySelectorAll('.slide')]; return sl.length && sl[sl.length - 1].classList.contains('on'); };
+  doc.getElementById('next')?.addEventListener('click', (e) => { if (!onLast()) return; e.stopImmediatePropagation(); toDashboard(); }, true);
+  doc.addEventListener('keydown', (e) => { if (e.key === 'ArrowRight' && onLast()) { e.stopImmediatePropagation(); toDashboard(); } }, true);
+}
+function bmrAfter() { portReady().then((w) => { if (S.route !== 'bmr') return; hookPort(w); showReveal(w, S.bmrReveal); }); }
 
 /* ---------------- Routing and render ---------------- */
 const SCREENS = { bmr, intro, mobile, otp: otpScreen, consent, udyam, 'udyam-otp': udyamOtp, business, gstins, 'gst-user': gstUser, 'gst-otp': gstOtp, itr, bank, accounts, upload, address, 'address-edit': addressEdit, generating };
@@ -377,7 +405,7 @@ function move(kind, update) {
   t.finished.finally(() => { if (root.dataset.vt === kind) delete root.dataset.vt; });
 }
 function go(route, { replace = false } = {}) { if (!replace && S.route !== route) stack.push(S.route); S.route = route; S.toast = null; move('push', render); }
-function back() { if (S.route === 'address-edit') S.draft = null; S.route = stack.pop() || 'intro'; S.toast = null; move('back', render); }
+function back() { if (S.route === 'address-edit') S.draft = null; if (S.route === 'gst-user' && S.gi > 0) { S.gi -= 1; S.gstUser = null; } S.route = stack.pop() || 'intro'; S.toast = null; move('back', render); }
 function nextOf(r) { if (r === 'otp') return 'consent'; if (r === 'accounts' || r === 'upload') return 'address'; if (r === 'bank') return S.bank === 'aa' ? 'accounts' : 'upload'; const i = FLOW.indexOf(r); return FLOW[i + 1] || 'generating'; }
 function render(resetTimers = true) {
   if (resetTimers) { clearTimers(); clearInterval(slideTimer); }
@@ -449,6 +477,11 @@ const ACT = {
   'itr-up': () => { if (S.itrs.length >= ITR_MAX) return; const used = new Set(S.itrs.map((f) => f.y)); const y = [0, 1, 2].find((v) => !used.has(v)); S.itrs.push({ y, st: 1 }); render(false); },
   'itr-rm': (el) => { S.itrs.splice(+el.dataset.i, 1); render(false); },
   'pan-wrong': () => toast('Opens the Udyam portal to correct your PAN'),
+  // After each GSTIN's OTP, the next selected GSTIN; after the last, ITR
+  'gst-verified': (el) => busy(el, 900, () => { const n = picked().length; const name = curGst()[1];
+    if (S.gi + 1 < n) { S.gi += 1; S.gstUser = null; S.gotp = ''; go('gst-user', { replace: false }); toast(`${name} GSTIN verified`); } else { S.gi = 0; go('itr'); toast(n > 1 ? `${n} GSTINs verified` : `${name} GSTIN verified`); } }),
+  soon: () => toast('Coming in the next version'),
+  terms: () => toast('Opens OPL’s terms and privacy policy'),
   video: () => toast('The 40-second how-to plays here'),
   bank: (el) => { S.bank = el.dataset.v; render(false); },
   'bank-go': () => go(S.bank === 'aa' ? 'accounts' : 'upload'),
@@ -488,7 +521,7 @@ const PRESETS = {
   gstins: () => ({ route: 'gstins' }), 'gst-user': () => ({ route: 'gst-user' }), 'gst-otp': () => ({ route: 'gst-otp' }),
   itr: () => ({ route: 'itr' }), 'itr-done': () => ({ route: 'itr', itrs: [{ y: 0, st: 2 }] }),
   bank: () => ({ route: 'bank' }), accounts: () => ({ route: 'accounts' }), upload: () => ({ route: 'upload', bank: 'pdf' }),
-  address: () => ({ route: 'address' }), 'address-edit': () => ({ route: 'address-edit' }), generating: () => ({ route: 'generating' }), bmr: () => ({ route: 'bmr' }), 'bmr-reveal': () => ({ route: 'bmr', bmrReveal: true }),
+  address: () => ({ route: 'address' }), 'address-edit': () => ({ route: 'address-edit' }), generating: () => ({ route: 'generating' }), reveal: () => ({ route: 'bmr', bmrReveal: true }), bmr: () => ({ route: 'bmr' }), 'bmr-reveal': () => ({ route: 'bmr', bmrReveal: true }),
 };
 function fromHash() {
   const id = location.hash.slice(1) || 'intro'; const p = PRESETS[id]; if (!p) return;
@@ -502,7 +535,7 @@ function fromHash() {
 function currentJump() {
   if (S.route === 'intro') return ['intro', 'intro-2', 'intro-3'][S.slide];
   if (S.route === 'itr' && S.itrs.length) return 'itr-done';
-  if (S.route === 'bmr' && S.bmrReveal) return 'bmr-reveal';
+  if (S.route === 'bmr' && S.bmrReveal) return 'reveal';
   return S.route;
 }
 function markJump(cur) { document.querySelectorAll('[data-jump]').forEach((a) => { if (a.dataset.jump === cur) a.setAttribute('aria-current', 'step'); else a.removeAttribute('aria-current'); }); document.querySelector('.pres')?.sync?.(); }

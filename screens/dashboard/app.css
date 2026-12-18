@@ -201,7 +201,8 @@
 .db-home .db-tips { --_mint: color-mix(in srgb, var(--colorScheme-tertiaryContainer) 60%, var(--colorScheme-surface)); --_edge: color-mix(in srgb, var(--colorScheme-tertiaryContainer) 90%, var(--colorScheme-tertiary)); margin-top: var(--spacing-s20); border-radius: 15px; background: linear-gradient(180deg, var(--_mint), var(--colorScheme-surface) 150%); box-shadow: none; } /* lint-ignore */ /* Figma radius 14.8 */
 .db-home .db-tips::before { display: none; }
 .db-home .db-tips::after { content: ''; position: absolute; inset: 0; border-radius: inherit; padding: 1px; background: linear-gradient(180deg, var(--_edge), transparent 150%); -webkit-mask: linear-gradient(var(--colorScheme-surface) 0 0) content-box, linear-gradient(var(--colorScheme-surface) 0 0); -webkit-mask-composite: xor; mask-composite: exclude; pointer-events: none; }
-.db-tips__notch { position: absolute; left: 50%; top: -11px; width: 36px; height: 12px; translate: -50% 0; overflow: visible; }
+/* the notch sits over the card's edge and its fill runs 1px into the card, so the edge line stops at the flares instead of running under the notch (Shreya, 18 Dec: "the shape is off") */
+.db-tips__notch { position: absolute; z-index: 1; left: 50%; top: -11px; width: 36px; height: 12px; translate: -50% 0; overflow: visible; }
 .db-tips__notch-fill { fill: var(--_mint); }
 .db-tips__notch-line { stroke: var(--_edge); stroke-width: 1; }
 .db-home .db-tips__head { padding: 18px 14px 0; font: var(--textTheme-bodySmall); font-weight: 500; color: var(--colorScheme-onSurfaceVariant); } /* lint-ignore */ /* Figma: 18 from the panel top, 14 in */

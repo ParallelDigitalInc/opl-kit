@@ -86,7 +86,7 @@ const bmrBadge = () => `<div class="bmr ${S.revealed || reduced ? '' : 'is-pendi
 /* ---------------- Sections ---------------- */
 const WALLET = () => `<img src="${OG('wallet-money.svg')}" alt="" width="16" height="16">`; // the Figma's own icon (Hand-Offs 16:1870)
 const tipsCard = () => `<div class="db-tips ${S.tipsOpen ? 'is-open' : ''}">
-    <svg class="db-tips__notch" width="36" height="12" viewBox="0 -.5 35.102 11.6" aria-hidden="true"><path class="db-tips__notch-fill" d="M0 11.043C4.104 11.043 8.024 9.34 10.825 6.341L16.198.588C16.93-.196 18.172-.196 18.904.588L24.277 6.341C27.078 9.34 30.998 11.043 35.102 11.043Z"/><path class="db-tips__notch-line" d="M0 11.043C4.104 11.043 8.024 9.34 10.825 6.341L16.198.588C16.93-.196 18.172-.196 18.904.588L24.277 6.341C27.078 9.34 30.998 11.043 35.102 11.043" fill="none"/></svg>
+    <svg class="db-tips__notch" width="36" height="12" viewBox="0 -.5 35.102 11.6" aria-hidden="true"><path class="db-tips__notch-fill" d="M0 11.043C4.104 11.043 8.024 9.34 10.825 6.341L16.198.588C16.93-.196 18.172-.196 18.904.588L24.277 6.341C27.078 9.34 30.998 11.043 35.102 11.043V12.6H0Z"/><path class="db-tips__notch-line" d="M0 11.043C4.104 11.043 8.024 9.34 10.825 6.341L16.198.588C16.93-.196 18.172-.196 18.904.588L24.277 6.341C27.078 9.34 30.998 11.043 35.102 11.043" fill="none"/></svg>
     <button type="button" class="db-tips__head" data-act="tips" aria-expanded="${S.tipsOpen}"><span>To maintain your rank</span>${icon('alt-arrow-down', 16)}</button>
     <ul class="db-tips__list">${TIPS.map(([ic, t], i) => `<li class="${i === S.tip ? 'is-on' : ''}" style="--i:${i}"><span class="db-tips__i">${DESK ? icon(ic, 16) : WALLET()}</span><span>${t}</span></li>`).join('')}</ul>
   </div>`;
