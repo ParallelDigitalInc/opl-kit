@@ -29,7 +29,21 @@
     if (e.viewTransition) e.viewTransition.ready.catch(function () { d.dataset.arrival = 'transition skipped'; });
     if (e.viewTransition || readied) {
       d.dataset.hubswitch = '';
-      var done = function () { setTimeout(function () { delete d.dataset.hubswitch; }, 400); };
+      // Lift the skip only once the hub has ended its entrance (no .is-entering left). Lifting it while the
+      // hub still marks itself as entering switched those animations back on and they started again from nothing: the
+      // page looked like it loaded a second time (18 Dec, "it refreshes itself once again").
+      var done = function () {
+        var t0 = Date.now();
+        (function check() {
+          if (!document.querySelector('.is-entering') || Date.now() - t0 > 4000) {
+            // the footer keeps .is-arriving for good: take it off first, so lifting the skip can't fade it in again
+            Array.prototype.forEach.call(document.querySelectorAll('.is-arriving'), function (n) { n.classList.remove('is-arriving'); });
+            document.querySelectorAll('.is-entering').forEach(function (n) { n.classList.remove('is-entering'); });
+            delete d.dataset.hubswitch; return;
+          }
+          setTimeout(check, 100);
+        })();
+      };
       if (e.viewTransition) e.viewTransition.finished.then(done, done); else done();
     }
   });

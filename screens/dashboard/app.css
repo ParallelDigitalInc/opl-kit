@@ -193,3 +193,29 @@
 .db-home .db-money { overflow-x: clip; background: linear-gradient(180deg, var(--appColors-successContainer), var(--colorScheme-surface)) 0 100px / 100% 354px no-repeat; } /* lint-ignore */ /* the mint panel under the hill, 354px to white (Figma moneyPanel) */
 .db-home .db-money::before { left: calc(50% - 519px); right: auto; width: 1038px; top: 58px; height: 42px; border-radius: 0; clip-path: circle(519px at 50% 519px); background: linear-gradient(180deg, color-mix(in srgb, var(--appColors-success) 8%, var(--appColors-successContainer)), var(--appColors-successContainer)); } /* lint-ignore */ /* the hill, measured off the original export: an arc of a 519px circle, 42px high at the centre, 4px at the screen edges */
 @media (prefers-reduced-motion: reduce) { .db-home .db-tips__list, .db-home .db-tips__list li, .db-deck .db-todo { transition: none !important; animation: none !important; } }
+
+/* ---------- The bubble, to the Figma (Hand-Offs 16:1865) ----------
+   Panel 324 wide with 15px corners, mint fading to white; a 1px border that fades out downward (so it vanishes under
+   the button); the 35 × 11 notch drawn from the Figma path; header 18 below the panel top and 14 in; the tip row 11
+   below it: a 32 white circle with the Figma's wallet icon, then 14px text. The button covers the bottom 20. */
+.db-home .db-tips { --_mint: color-mix(in srgb, var(--colorScheme-tertiaryContainer) 60%, var(--colorScheme-surface)); --_edge: color-mix(in srgb, var(--colorScheme-tertiaryContainer) 90%, var(--colorScheme-tertiary)); margin-top: var(--spacing-s20); border-radius: 15px; background: linear-gradient(180deg, var(--_mint), var(--colorScheme-surface) 150%); box-shadow: none; } /* lint-ignore */ /* Figma radius 14.8 */
+.db-home .db-tips::before { display: none; }
+.db-home .db-tips::after { content: ''; position: absolute; inset: 0; border-radius: inherit; padding: 1px; background: linear-gradient(180deg, var(--_edge), transparent 150%); -webkit-mask: linear-gradient(var(--colorScheme-surface) 0 0) content-box, linear-gradient(var(--colorScheme-surface) 0 0); -webkit-mask-composite: xor; mask-composite: exclude; pointer-events: none; }
+.db-tips__notch { position: absolute; left: 50%; top: -11px; width: 36px; height: 12px; translate: -50% 0; overflow: visible; }
+.db-tips__notch-fill { fill: var(--_mint); }
+.db-tips__notch-line { stroke: var(--_edge); stroke-width: 1; }
+.db-home .db-tips__head { padding: 18px 14px 0; font: var(--textTheme-bodySmall); font-weight: 500; color: var(--colorScheme-onSurfaceVariant); } /* lint-ignore */ /* Figma: 18 from the panel top, 14 in */
+.db-home .db-tips__head .icon { width: 16px; height: 16px; color: var(--colorScheme-onSurfaceVariant); }
+.db-home .db-tips__list { gap: var(--spacing-s8); padding: 11px 13px 31px; } /* lint-ignore */ /* Figma: tip row 11 below the header; 11 visible below it, then the button covers 20 */
+.db-home .db-tips__list li { gap: var(--spacing-s8); font: var(--textTheme-bodyMedium); font-weight: 500; color: var(--colorScheme-onSurface); }
+.db-home .db-tips__i { width: 32px; height: 32px; background: var(--colorScheme-surface); }
+.db-home .db-tips__i img { display: block; width: 16px; height: 16px; }
+
+/* ---------- To-dos, the original deck: cards stacked in place over two plain card edges ---------- */
+.db-home .db-deck { display: grid; isolation: isolate; padding-bottom: var(--spacing-s20); }
+.db-home .db-deck > .db-todo { grid-area: 1 / 1; opacity: 0; pointer-events: none; transform: none; z-index: 1; animation: none; }
+.db-home .db-deck > .db-todo.is-front { opacity: 1; pointer-events: auto; z-index: 3; }
+.db-home .db-deck > .db-todo.is-coming { z-index: 2; }
+.db-deck__under { grid-area: 1 / 1; align-self: stretch; z-index: 0; border-radius: var(--radius-card); background: var(--colorScheme-surface); box-shadow: var(--stroke-card), var(--elevation-level1); pointer-events: none; }
+.db-deck__under--1 { margin: 0 var(--spacing-s10); transform: translateY(var(--spacing-s8)); }
+.db-deck__under--2 { margin: 0 var(--spacing-s20); transform: translateY(var(--spacing-s16)); opacity: .7; }
