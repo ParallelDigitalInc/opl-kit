@@ -263,7 +263,7 @@ const curGst = () => GSTINS[picked()[S.gi] ?? picked()[0] ?? 0];
 const GST_USER = { Gujarat: 'ratanfabrics_gj', Maharashtra: 'ratanfabrics_mh', Rajasthan: 'ratanfabrics_rj', 'Uttar Pradesh': 'ratanfabrics_up', 'Tamil Nadu': 'ratanfabrics_tn' };
 const gstUserVal = () => S.gstUser ?? GST_USER[curGst()[1]];
 const gstUser = () => screen('ob-form', `${status()}${bar({ skip: false })}<div class="body">
-    ${head(`Verify your ${curGst()[1]} GSTIN`, `${picked().length > 1 ? `${S.gi + 1} of ${picked().length} · ` : ''}Enter your GST portal username. We’ll send an OTP.`)}
+    ${head(`Verify your ${curGst()[1]} GSTIN`, 'Enter your GST portal username. We’ll send an OTP.')}
     <div class="ob-fields">${field({ input: 'gstUser', label: 'GST portal username', value: gstUserVal(), ph: 'Username', help: `GSTIN ${curGst()[0]}` })}</div>
     <p class="ob-note">${icon('shield-check', 16)}<span>We only read your returns. We can’t file or change anything on the GST portal.</span></p></div>
     ${foot(cta('Send OTP', 'next', { busy: 700 }))}`);
