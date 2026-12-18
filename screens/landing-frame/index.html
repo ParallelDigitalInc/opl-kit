@@ -1,0 +1,50 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+  <title>Landing page · OPL prototype</title>
+  <link rel="preload" href="../../assets/fonts/manrope-latin.woff2" as="font" type="font/woff2" crossorigin>
+  <link rel="preload" href="../../assets/fonts/stack-sans-text-latin.woff2" as="font" type="font/woff2" crossorigin>
+  <link rel="stylesheet" href="../../css/tokens.css">
+  <link rel="stylesheet" href="../../css/base.css">
+  <link rel="stylesheet" href="../../css/components.css">
+  <!-- The MSME47 landing page (screens/landing, responsive) in the kit frame and panel (js/port.js), in both views like
+       every hub: the phone shows its mobile layout (the site runs 390 wide), the desktop canvas its desktop layout (1440). -->
+  <link rel="stylesheet" href="../loan-application/app.css">
+  <link rel="stylesheet" href="../../css/port.css">
+  <link rel="stylesheet" href="../../css/shell.css">
+  <script src="../../js/boot.js"></script>
+  <script type="module" src="app.js" blocking="render"></script>
+  <script type="module" src="../../js/shell.js" blocking="render"></script>
+</head>
+<body>
+  <div class="stage">
+    <aside class="pres" aria-label="Presenter panel">
+      <div class="pres__head">
+        <h1 class="pres__title">Landing page</h1>
+      </div>
+      <nav class="pres__group" aria-label="The page">
+        <p class="pres__label">The page</p>
+        <a class="pres__link" href="#top" data-jump="top">Hero</a>
+        <a class="pres__link" href="#vision" data-jump="vision">Vision</a>
+        <a class="pres__link" href="#bmr" data-jump="bmr">BMR</a>
+        <a class="pres__link" href="#features" data-jump="features">Features</a>
+        <a class="pres__link" href="#loans" data-jump="loans">Loans</a>
+        <a class="pres__link" href="#schemes" data-jump="schemes">Schemes</a>
+        <a class="pres__link" href="#market" data-jump="market">Buyers and suppliers</a>
+        <a class="pres__link" href="#dashboard" data-jump="dashboard">Dashboard</a>
+        <a class="pres__link" href="#trust" data-jump="trust">Trust</a>
+        <a class="pres__link" href="#faq" data-jump="faq">FAQ</a>
+        <a class="pres__link" href="#start" data-jump="start">Get early access</a>
+      </nav>
+      <nav class="pres__group" aria-label="Then">
+        <p class="pres__label">Then</p>
+        <a class="pres__link" href="../onboarding/">Onboarding</a>
+      </nav>
+      <button type="button" class="pres__reset" data-reset>Reset prototype</button>
+    </aside>
+    <main class="device device--port" id="app" aria-live="polite"></main>
+  </div>
+</body>
+</html>
