@@ -147,10 +147,10 @@
 .bmp__title { max-width: 18ch; }
 .bmp__lead { max-width: 46ch; }
 /* What is BMR? (18 Dec): her definition, then the product's 1-10 bands as a thin scale */
-.bmd { display: flex; flex-direction: column; gap: var(--spacing-s8); max-width: 46ch; margin-top: var(--spacing-s8); padding: var(--spacing-s20) var(--spacing-s24); border-radius: var(--radius-lg); background: var(--appColors-infoContainer); }
-.bmd__q { font: var(--textTheme-titleMedium); font-weight: 500; color: var(--colorScheme-secondary); }
-.bmd__a { font: var(--textTheme-bodyLarge); font-weight: 400; color: var(--colorScheme-onSurface); text-wrap: pretty; }
-.bmd__scale { display: flex; flex-direction: column; gap: var(--spacing-s6); margin-top: var(--spacing-s8); }
+.bmd { display: grid; grid-template-columns: minmax(0, 200px) minmax(0, 1fr) minmax(0, 260px); align-items: center; gap: var(--spacing-s32); margin-top: var(--spacing-s40); padding: var(--spacing-s24) var(--spacing-s32); border-radius: var(--radius-xl); background: var(--appColors-infoContainer); }
+.bmd__q { font: var(--mkt-h3); letter-spacing: -0.01em; color: var(--colorScheme-secondary); } /* lint-ignore */
+.bmd__a { max-width: 62ch; font: var(--textTheme-bodyLarge); font-weight: 400; color: var(--colorScheme-onSurface); text-wrap: pretty; }
+.bmd__scale { display: flex; flex-direction: column; gap: var(--spacing-s8); }
 .bmd__cells { display: grid; grid-template-columns: repeat(10, 1fr); gap: var(--spacing-s4); }
 .bmd__cell { height: 8px; border-radius: var(--radius-full); }
 .bmd__cell--ex { background: var(--appColors-success); }
@@ -260,8 +260,14 @@
 @media (max-width: 1080px) {
   .bmp__top { grid-template-columns: 1fr; gap: var(--spacing-s24); }
   .bmp__stage { width: min(100%, 440px); }
+  .bmp__mob--vcs { zoom: .8; } /* lint-ignore */
+  .bfan { zoom: .56; } /* lint-ignore */
 }
 @media (max-width: 860px) {
+  .bmd { grid-template-columns: 1fr; gap: var(--spacing-s12); padding: var(--spacing-s20); }
+  .bmp__mob--vcs { zoom: 1; }
+  .bfan { zoom: .66; } /* lint-ignore */
+  .bmd__scale { margin-top: var(--spacing-s4); }
   .bmp__cards { grid-template-columns: 1fr; gap: var(--spacing-s12); }
   }
 @media (max-width: 720px) {
