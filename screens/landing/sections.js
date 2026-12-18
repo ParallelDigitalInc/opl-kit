@@ -231,7 +231,7 @@ let snipsP = null;
 const fitLive = (el) => { const box = el.closest('.fr__cards'); if (!box || !box.clientWidth) return; el.style.setProperty('--fz', '1');
   const k = Math.min(1, (box.clientWidth - 8) / el.scrollWidth, (box.clientHeight - 16) / el.scrollHeight); el.style.setProperty('--fz', k.toFixed(3)); };
 const fillLive = (sec) => { if (sec.dataset.live) return; sec.dataset.live = '1';
-  (snipsP ||= import('./product-snips.js?v=10')).then(({ SNIPS }) => {
+  (snipsP ||= import('./product-snips.js?v=11')).then(({ SNIPS }) => {
     $$('[data-snip]', sec).forEach((el) => { el.innerHTML = SNIPS[el.dataset.snip] || ''; markUnits(el); });
     $$('.fr__cards', sec).forEach((box) => box.prepend(Object.assign(document.createElement('i'), { className: 'fr__shell' })));
     requestAnimationFrame(() => { $$('[data-snip]', sec).forEach(fitLive); shellSoon(sec); sec.dispatchEvent(new Event('fr:filled')); });
@@ -271,15 +271,18 @@ function liveFlow(sec, stage, i, dur) {
       timers.push(setTimeout(() => deck.classList.add('is-picked'), dur - 1450));
     } else if (i === 1) { // the scheme: its assistance counts up, benefits arrive, Calculate estimate is tapped
       countUp(stage); tap(btnText(stage, 'Calculate estimate'), dur - 1100, timers);
-    } else { // the estimate: a bundle drops onto the podium per benefit and the total counts up by it (as the hub)
+    } else { // the estimate on the sky: each breakdown row arrives with its bundle, and the total counts up by it (as the hub)
       const pod = $('img[src*="podium"]', root); const pile = pod && pod.parentElement;
       const bs = pile ? [...pile.children].filter((c) => c !== pod && c.querySelector('img')) : [];
+      const brk = $$('.fr-snip__part > :not(style)', stage)[1]; const rows = brk ? [...brk.children] : [];
       const fig = leaf(root, /^₹[\d.]+ (Crore|Lakh)$/);
       const parts = [60, 40, 12]; let sum = 0; // the hub's breakdown for Gujarat Textile Policy 2024, in lakh
       const fmt = (l) => (l < 100 ? `₹${Math.round(l)} Lakh` : `₹${(l / 100).toFixed(2).replace(/\.?0+$/, '')} Crore`);
-      bs.forEach((b) => { b.classList.remove('fr-drop'); b.style.opacity = '0'; }); if (fig) fig.textContent = fmt(0);
-      bs.forEach((b, k) => timers.push(setTimeout(() => { b.classList.add('fr-drop'); const from = sum; sum += parts[k] || 0; const to = sum;
-        tween(520, (e) => { if (fig) fig.textContent = fmt(from + (to - from) * e); }, timers, 180); }, 650 + k * 750)));
+      bs.forEach((b) => { b.classList.remove('fr-drop'); b.style.opacity = '0'; }); rows.forEach((r) => r.classList.add('fr-row')); rows.forEach((r) => r.classList.remove('is-in'));
+      if (fig) fig.textContent = fmt(0);
+      parts.forEach((p, k) => timers.push(setTimeout(() => { if (bs[k]) bs[k].classList.add('fr-drop'); if (rows[k]) rows[k].classList.add('is-in');
+        const from = sum; sum += p; const to = sum; tween(520, (e) => { if (fig) fig.textContent = fmt(from + (to - from) * e); }, timers, 160); }, 600 + k * 700)));
+      timers.push(setTimeout(() => rows.slice(parts.length).forEach((r) => r.classList.add('is-in')), 600 + parts.length * 700));
     }
     return;
   }

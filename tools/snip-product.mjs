@@ -22,7 +22,7 @@ const JOBS = {
   // Subsidies (18 Dec, second pass): the key schemes as a deck -> the picked scheme and its benefits -> the estimate
   'subs-1-m': [M, '/screens/loan-application/#subsidies', [['article.scard', 0], ['article.scard', 1], ['article.scard', 2]]],
   'subs-2-m': [M, '/screens/loan-application/#sub-detail', [['.sdet__hero', 0], ['.bgrid', 0]]],
-  'subs-3-m': [M, '/screens/loan-application/#sub-estimate', [['.sdet__hero', 0]]],
+  'subs-3-m': [M, '/screens/loan-application/#sub-estimate', [['.sdet__hero', 0], ['.ebrk', 0]]],
 };
 
 // runs in the hub page: returns the inlined HTML of one element
