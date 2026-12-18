@@ -1,6 +1,10 @@
 /* Onboarding · mobile prototype. Sizes from the Figma frames in "onboarding // 17 dec" (1264:12954); the shell
    (device, presenter, .screen/.body, .skytop + .cloud, .toast-app, transitions) comes from ../loan-application/app.css. */
 
+/* The phone is the real 390 × 844 (as in the frames), zoomed to fit the window, like the ported prototypes. This keeps
+   every screen at Figma size and lets the BMR intro and reveal (a 390 × 844 prototype in a frame) fill it exactly. */
+html:not([data-present]) .device#app { height: 844px; zoom: var(--ob-z, 1); }
+@media (max-width: 640px) { html:not([data-present]) .device#app { width: 390px; height: 844px; margin: 0 auto; zoom: var(--ob-z, 1); } }
 #app .status { height: 47px; padding: 0 var(--spacing-s20); font: var(--textTheme-titleMedium); }
 .ob-status { width: 68px; height: 22px; }
 .ob-sr { position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%); }
@@ -267,7 +271,7 @@
 .ob-grow { flex: 1 0 auto; min-height: 32px; }
 
 /* ---------- BMR reveal: the bmr-intro prototype in a frame over the generating screen, zoomed to the phone's height ---------- */
-.ob-bmr__frame { position: absolute; left: 0; right: 0; top: 0; z-index: 6; width: 390px; height: 844px; margin: 0 auto; border: 0; zoom: var(--bz, 1); background: var(--colorScheme-surface); opacity: 0; visibility: hidden; pointer-events: none; transition: opacity 420ms var(--motion-ease), visibility 0s 420ms; }
+.ob-bmr__frame { position: absolute; inset: 0; z-index: 6; width: 100%; height: 100%; border: 0; background: var(--colorScheme-surface); opacity: 0; visibility: hidden; pointer-events: none; transition: opacity 420ms var(--motion-ease), visibility 0s 420ms; }
 .ob-gen.is-reveal .ob-bmr__frame { opacity: 1; visibility: visible; pointer-events: auto; transition: opacity 420ms var(--motion-ease); }
 
 /* ---------- Generating your BMR (119 → 120): the lock unlocks over ~5 s ---------- */

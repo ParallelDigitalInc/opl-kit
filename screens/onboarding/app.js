@@ -9,6 +9,9 @@ import { init } from '../../js/core.js';
 
 init();
 const app = document.getElementById('app');
+// Zoom the 390 × 844 phone to fit the window (see app.css), so nothing is cropped or squeezed on shorter screens.
+const fitPhone = () => { const small = matchMedia('(max-width: 640px)').matches; const z = small ? Math.min(innerWidth / 390, innerHeight / 844) : Math.min(1, (innerHeight - 48) / 844); document.documentElement.style.setProperty('--ob-z', z.toFixed(4)); };
+fitPhone(); addEventListener('resize', fitPhone);
 const reduced = matchMedia('(prefers-reduced-motion: reduce)').matches;
 const esc = ui.esc;
 const asset = (p) => new URL(p, import.meta.url).href;
@@ -341,8 +344,6 @@ const bmr = () => generating(true);
 function syncPortMute(f) { const doc = f?.contentDocument; const b = doc?.getElementById('mute'); if (!b) return; const on = b.textContent === 'Sound on'; if (on === muted) b.click(); }
 function portReady() {
   const f = app.querySelector('.ob-bmr__frame'); if (!f) return new Promise(() => {});
-  const fit = () => f.style.setProperty('--bz', String(Math.min(1, app.clientHeight / 844)));
-  fit(); addEventListener('resize', fit);
   return new Promise((resolve) => {
     const init = () => {
       const w = f.contentWindow; const doc = f.contentDocument; if (!doc?.getElementById('dash')) return false;
