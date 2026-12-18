@@ -259,10 +259,6 @@
 
 /* Money left over each month: one solid bar a month, its value on top */
 
-/* What lenders check: one verdict line, then four rows judged against the lender's mark */
-.biz-lender { padding-top: var(--spacing-s16); }
-.biz-lender__v { padding: 0 var(--spacing-s4) var(--spacing-s4); font: var(--textTheme-bodyMedium); font-weight: 400; color: var(--colorScheme-onSurfaceVariant); }
-.biz-lender__v b { font: var(--textTheme-headlineMedium); font-weight: 300; color: var(--colorScheme-onSurface); margin-right: var(--spacing-s4); }
 
 /* Sheets close with a visible ✕, not only the scrim */
 .biz-shead { position: relative; padding-right: var(--spacing-s48); }
@@ -273,27 +269,6 @@
 
 /* Ratios as plain-sentence checks (refs: Credit Karma "Things you're doing well", Cleo "Helping / Hurting"):
    the check's name small, one sentence about your own money large, the lender's mark under it */
-.biz-verdict { padding: var(--spacing-s8) 0 var(--spacing-s4); }
-.biz-verdict__t { font: var(--textTheme-headlineSmall); font-weight: 300; color: var(--colorScheme-onSurface); }
-.biz-verdict p { margin-top: var(--spacing-s4); font: var(--textTheme-bodyMedium); font-weight: 400; color: var(--colorScheme-onSurfaceVariant); }
-/* The four lender checks: one card, a row each (icon, name and verdict, the sentence, a zone bar), as Year on year */
-.biz-checks { list-style: none; margin: 0; padding: var(--spacing-s4) var(--spacing-s20); gap: 0; }
-.biz-checks li + li { border-top: 1px solid var(--colorScheme-outlineVariant); }
-.biz-check { width: 100%; display: flex; align-items: flex-start; gap: var(--spacing-s12); padding: var(--spacing-s16) 0 var(--spacing-s12); text-align: left; transition: transform var(--motion-fast) var(--motion-ease); }
-.biz-check:active { transform: scale(.98); }
-.biz-check:focus-visible { outline: none; border-radius: var(--radius-md); box-shadow: var(--focusRing); }
-.biz-check__i { flex: none; margin-top: var(--spacing-s2); color: var(--colorScheme-primary); display: grid; }
-.biz-check__body { min-width: 0; display: flex; flex-direction: column; gap: var(--spacing-s6); }
-.biz-check__top { display: flex; align-items: center; justify-content: space-between; gap: var(--spacing-s12); }
-.biz-check__l { font: var(--textTheme-bodyMedium); font-weight: 400; color: var(--colorScheme-onSurfaceVariant); }
-.biz-check__say { font: var(--textTheme-titleMedium); font-weight: 500; color: var(--colorScheme-onSurface); }
-.biz-zone { display: flex; flex-direction: column; gap: var(--spacing-s4); margin-top: var(--spacing-s6); }
-.biz-zone__track { position: relative; height: 8px; border-radius: var(--radius-full); background: var(--colorScheme-surfaceContainer); }
-.biz-zone__good { position: absolute; top: 0; bottom: 0; border-radius: var(--radius-full); background: color-mix(in srgb, var(--appColors-success) 28%, var(--colorScheme-surface)); }
-.biz-zone__mark { position: absolute; top: calc(var(--spacing-s4) * -1); bottom: calc(var(--spacing-s4) * -1); width: 2px; translate: -1px 0; border-radius: var(--radius-full); background: var(--appColors-success); }
-.biz-zone__dot { position: absolute; top: 50%; width: 14px; height: 14px; translate: -50% -50%; border-radius: var(--radius-full); background: var(--colorScheme-primary); box-shadow: 0 0 0 2px var(--colorScheme-surface); }
-.biz-zone__l { position: relative; height: 16px; }
-.biz-zone__l span { position: absolute; white-space: nowrap; font: var(--textTheme-bodySmall); font-weight: 500; color: var(--appColors-onSuccessContainer); }
 .biz-ca { margin-top: var(--spacing-s32); }
 
 /* Year on year: four cards in a 2 by 2 grid. Each: icon tile and the change, the name, this year's figure, and the

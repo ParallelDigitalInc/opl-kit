@@ -52,13 +52,12 @@ const moneyShort = (n) => (n >= 100 ? `₹${(n / 100).toFixed(2)} Cr` : `₹${n.
 const pct = (a, b) => ((a - b) / Math.abs(b)) * 100;
 
 /* Ratios: what each one means in plain words, which way is better, and what a lender reads in it */
-// OPL's ITR Ratios, in their groups and order (Shreya, 18 Dec: "closer to OPL's"): profit and returns, holding days,
-// liquidity. Loans (debt to equity, interest cover) isn't in OPL's list; it stays because two lender checks read it.
+// OPL's ITR Ratios, in their groups and order (Shreya, 18 Dec: "closer to OPL's", then "stick to original proto"):
+// profit and returns, holding days, liquidity. Nothing beyond OPL's 16.
 const RGROUPS = [
   { id: 'profit', title: 'Profit and returns', unit: '%', ic: 'graph-up', keys: ['nm', 'gm', 'om', 'roe', 'roa', 'roce'] },
   { id: 'hold', title: 'Holding days', unit: 'days', ic: 'clock-circle', keys: ['inv', 'deb', 'cre', 'ccc', 'fat', 'tat', 'eqd'] },
   { id: 'liq', title: 'Liquidity', unit: 'times', ic: 'wallet-money', keys: ['cr', 'qr', 'cash'] },
-  { id: 'loan', title: 'Loans', unit: 'times', ic: 'hand-money', keys: ['de', 'ic'] },
 ];
 const RATIO = {
   gm: { name: 'Gross margin', sub: 'Left from sales after materials and making costs', good: 'up', lender: 'Shows how well your prices cover what goods cost you to make.' },
@@ -77,8 +76,6 @@ const RATIO = {
   cr: { name: 'Current ratio', sub: 'What you can turn into cash within a year, for every ₹1 due', good: 'up', lender: 'Lenders check it before a working capital loan.' , bench: { at: 1.33, max: 2.5, note: 'Lenders look for 1.33 or more' } },
   qr: { name: 'Quick ratio', sub: 'The same, without counting stock', good: 'up', lender: 'A stricter check: can you pay what’s due without selling stock?' },
   cash: { name: 'Cash ratio', sub: 'Cash in hand and bank, for every ₹1 due within a year', good: 'up', lender: 'Small for most manufacturers. Lenders read it with your bank statements.' },
-  de: { name: 'Debt to equity', sub: 'Loans for every ₹1 the owners have put in', good: 'down', lender: 'Yours leaves room to borrow more.' , bench: { at: 1, max: 2, note: 'Under 1 is comfortable' } },
-  ic: { name: 'Interest cover', sub: 'How many times your profit before interest and tax covers the interest', good: 'up', lender: 'It fell this year because your loans, and so your interest, grew.', ask: 'Why did my interest cover fall?' , bench: { at: 2, max: 8, note: 'Lenders want at least 2 times' } },
 };
 const unitOf = (k) => RGROUPS.find((g) => g.keys.includes(k)).unit;
 const fmtR = (k, v) => { const u = unitOf(k); return u === '%' ? `${v.toFixed(1)}%` : u === 'days' ? `${Math.round(v)} days` : `${v.toFixed(v < 1 ? 2 : 1)} times`; };
@@ -340,43 +337,11 @@ const ratioRow = (k, B, P, max) => { const R = RATIO[k]; const v = B.r[k]; const
 const ratioGroup = (g, B, P) => { const max = Math.max(...g.keys.flatMap((k) => [B.r[k], P ? P.r[k] : 0])) || 1;
   return `<div class="section biz-rgroup"><div class="biz-h"><h2 class="section__title biz-rgroup__t"><span class="biz-rgroup__i" aria-hidden="true">${icon(g.ic, 20)}</span>${g.title}</h2><span class="meta">${g.unit}</span></div>
     <ul class="ccard biz-rlist">${g.keys.map((k) => ratioRow(k, B, P, max)).join('')}</ul></div>`; };
-const inRange = (k, v) => { const R = RATIO[k]; return R.good === 'up' ? v >= R.bench.at : v <= R.bench.at; };
-// Ratios, read the way people read a credit score (Credit Karma's "Things you're doing well", Cleo's "Helping / Hurting",
-// Lloyds' "your next best action"): never the metric first. Each check is one sentence about the owner's own money, in
-// rupees and days, the ratio's name small above it, and a "Doing well" or "To watch" tag. Since 18 Dec they sit under
-// OPL's full ratio list, as "What a lender checks".
-const rs = (n) => `₹${n.toFixed(2)}`;
-const paise = (n) => `${Math.round(n * 100)} paise`;
-// Where you sit against the lender's mark, small enough for a row: the good side tinted, the mark, your dot, the mark's note
-// under it (the check's longer note lives in its sheet, with the bigger chart and last year)
-function zone(k, v) {
-  const b = RATIO[k].bench; const at = b.at / b.max; const pos = (n) => `${(Math.min(Math.max(n / b.max, 0), 1) * 100).toFixed(1)}%`; const goodUp = RATIO[k].good === 'up';
-  return `<span class="biz-zone"><span class="biz-zone__track"><i class="biz-zone__good" style="${goodUp ? `left:${pos(b.at)};right:0` : `left:0;right:calc(100% - ${pos(b.at)})`}"></i><i class="biz-zone__mark" style="left:${pos(b.at)}"></i><i class="biz-zone__dot" style="left:${pos(v)}"></i></span>
-    <span class="biz-zone__l"><span style="left:${pos(b.at)};translate:${at < 0.35 ? '-8px' : at > 0.65 ? 'calc(-100% + 8px)' : '-50%'} 0">${b.note}</span></span></span>`;
-}
-const CHECKS = [
-  { k: 'cr', ic: 'bill', label: 'Money to pay this year’s bills', say: (v) => `You have ${rs(v)} for every ₹1 you owe this year` },
-  { k: 'de', ic: 'hand-money', label: 'Your loans', say: (v) => (v < 1 ? `For every ₹1 you’ve put in, you’ve borrowed ${paise(v)}` : `You’ve borrowed ${rs(v)} for every ₹1 you’ve put in`) },
-  { k: 'ic', ic: 'banknote-2', label: 'Paying interest', say: (v) => `Your profit pays your interest ${Math.floor(v)} times over` },
-  { k: 'deb', ic: 'clock-circle', label: 'Getting paid', say: (v, P) => `Buyers take ${Math.round(v)} days to pay you${P && Math.round(v) - Math.round(P.r.deb) > 2 ? `, ${Math.round(v) - Math.round(P.r.deb)} days longer than before` : ''}` },
-];
-// Doing well: inside the lender's range and not slipping fast. Keep an eye on: outside it, or close to the mark and worse than last year.
-const checkTone = (k, B, P) => { const R = RATIO[k]; const v = B.r[k]; if (!inRange(k, v)) return 'watch'; if (!P) return 'ok';
-  const worse = (v - P.r[k]) * (R.good === 'up' ? 1 : -1) < 0; const near = Math.abs(v - R.bench.at) / R.bench.at < 0.15; return worse && near ? 'watch' : 'ok'; };
+// Ratios as OPL's original prototype draws them: the two-year key, then each group's ratios with a bar per year
 function ratios(B, P, loading) {
-  if (loading) return `<div class="section">${sk('70%', 24)}<div class="ccard">${sk('40%', 12)}${sk('100%', 24)}${sk('80%', 14)}</div><div class="ccard">${sk('40%', 12)}${sk('100%', 24)}${sk('80%', 14)}</div></div>`;
-  const tones = CHECKS.map((c) => checkTone(c.k, B, P)); const ok = tones.filter((t) => t === 'ok').length; const watch = tones.length - ok;
-  const order = CHECKS.map((c, i) => [c, tones[i]]).sort((x, y) => (x[1] === 'watch') - (y[1] === 'watch')); // going well first, as Credit Karma does
+  if (loading) return `<div class="section"><div class="ccard">${sk('40%', 16)}${sk('100%', 12)}${sk('100%', 12)}${sk('80%', 12)}</div></div>`;
   return `<div class="section biz-rkey" aria-hidden="true">${P ? `<span><i class="is-was"></i>${short(prevOf(S.fy))}</span>` : ''}<span><i></i>${short(S.fy)}</span></div>
-    ${RGROUPS.map((g) => ratioGroup(g, B, P)).join('')}
-    <div class="section">
-      <div class="biz-verdict"><h2 class="biz-verdict__t">What a lender checks</h2><p>${watch ? `${ok} going well, ${watch} to watch` : `All ${ok} going well`}, from your ITR</p></div>
-      <ul class="ccard biz-checks">${order.map(([c, t]) => `<li><button type="button" class="biz-check" data-act="ratio" data-id="${c.k}" aria-label="${c.label}. ${c.say(B.r[c.k], P)}. ${RATIO[c.k].bench.note}. ${t === 'ok' ? 'Doing well' : 'To watch'}. Tap to learn more">
-        <span class="biz-check__i" aria-hidden="true">${icon(c.ic, 20)}</span>
-        <span class="grow biz-check__body" aria-hidden="true"><span class="biz-check__top"><span class="biz-check__l">${c.label}</span>${tag(t === 'ok' ? 'Doing well' : 'To watch', t === 'ok' ? 'success' : 'warning')}</span>
-          <span class="biz-check__say">${c.say(B.r[c.k], P)}</span>${zone(c.k, B.r[c.k])}</span></button></li>`).join('')}</ul>
-      ${ask(watch ? RATIO[order[order.length - 1][0].k].ask || 'What does this mean for a loan?' : 'What does this mean for a loan?')}
-    </div>`;
+    ${RGROUPS.map((g) => ratioGroup(g, B, P)).join('')}`;
 }
 function emptyItr() {
   return `<div class="section biz-empty">
@@ -405,7 +370,7 @@ function itrScreen() {
 }
 
 /* ---------------- Sheets ---------------- */
-const READ_STEPS = ['Getting your return', 'Reading profit and loss', 'Reading the balance sheet', 'Working out 18 ratios'];
+const READ_STEPS = ['Getting your return', 'Reading profit and loss', 'Reading the balance sheet', 'Working out 16 ratios'];
 // Is it in the zone lenders want? A range with the lender's mark, the good side tinted, this year and last year on it
 function bullet(k, v, was) {
   const R = RATIO[k]; const b = R.bench; const pos = (n) => `${(Math.min(Math.max(n / b.max, 0), 1) * 100).toFixed(1)}%`; const goodUp = R.good === 'up';
@@ -426,7 +391,7 @@ const SHEETS = {
     const B = book(S.fy); const P = prevOf(S.fy) ? book(prevOf(S.fy)) : null; const d = P ? B.r[k] - P.r[k] : 0;
     const change = !P ? '' : sameR(k, d) ? `The same as in ${short(prevOf(S.fy))}.` : `${d > 0 ? 'Up' : 'Down'} from ${fmtR(k, P.r[k])} in ${short(prevOf(S.fy))}${R.good ? `, which is ${(d > 0) === (R.good === 'up') ? 'better' : 'worse'} for your business` : ''}.`;
     return `<div class="sheet__grab"></div>
-    <div class="sheet__head sheet__head--stack biz-shead"><h2 class="sheet__title">${CHECKS.find((c) => c.k === k)?.label || R.name}</h2><p>${CHECKS.some((c) => c.k === k) ? `${R.name}: ${R.sub.charAt(0).toLowerCase()}${R.sub.slice(1)}` : R.sub}</p>${closeX()}</div>
+    <div class="sheet__head sheet__head--stack biz-shead"><h2 class="sheet__title">${R.name}</h2><p>${R.sub}</p>${closeX()}</div>
     <div class="biz-rbig"><b>${fmtR(k, B.r[k])}</b><span>${full(S.fy)}</span></div>
     <p class="body-m">${change}</p>
     ${R.bench ? bullet(k, B.r[k], P && P.r[k]) : `<p class="lbl">Last 3 years</p>
