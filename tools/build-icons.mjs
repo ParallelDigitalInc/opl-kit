@@ -10,7 +10,8 @@ const root = join(dirname(fileURLToPath(import.meta.url)), '..');
 const set = JSON.parse(readFileSync(join(root, 'node_modules/@iconify-json/solar/icons.json'), 'utf8'));
 
 // Names as they appear in the OPL Figma files (Solar library, Style=Linear).
-const LINEAR = `
+const LINEAR = `double-alt-arrow-up double-alt-arrow-down
+
 home-angle round-graph bill buildings banknote-2 banknote hand-stars pie-chart shield-star shop-2 feed
 headphones-round-sound headphones-round settings bell chat-round-dots magnifer bookmark menu-dots
 alt-arrow-down alt-arrow-right alt-arrow-left arrow-left arrow-right users-group-two-rounded user-plus-rounded
@@ -32,7 +33,7 @@ shield-keyhole-minimalistic stars camera routing-2 delivery diploma-verified mag
 
 // On-state variants (saved bookmark, active nav). Proposed: pending Shreya's ruling on Bold for on-states.
 // Active nav tabs use the filled (Bold) style (Shreya, 11 Dec: "footer needs to be fill icon").
-const BOLD = ['bookmark', 'menu-dots', 'home-angle', 'star', 'verified-check', 'check-circle', 'danger-triangle', 'info-circle', 'close-circle', 'widget', 'hand-money', 'clipboard-list', 'wallet-money', 'banknote-2', 'shop', 'course-up', 'case-round', 'chart-square', 'bill-list', 'clipboard-check', 'card', 'users-group-rounded', 'global'];
+const BOLD = ['bookmark', 'menu-dots', 'home-angle', 'star', 'verified-check', 'check-circle', 'danger-triangle', 'info-circle', 'close-circle', 'widget', 'hand-money', 'clipboard-list', 'wallet-money', 'banknote-2', 'shop', 'course-up', 'case-round', 'chart-square', 'bill-list', 'clipboard-check', 'card', 'users-group-rounded', 'global', 'chart-2', 'document-text'];
 
 // Figma name -> Solar package name, where the package spells it differently.
 const ALIAS = { magnifer: 'magnifier', 'sidebar-minimalistic': 'panel-left' };
