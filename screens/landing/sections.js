@@ -56,8 +56,8 @@ const once = (el, fn, threshold = 0.3) => {
   new IntersectionObserver(([e], io) => { if (e.isIntersecting) { fn(); io.disconnect(); } }, { threshold }).observe(el);
 };
 
-// ---------- Who it's for: chips rise one by one as the row arrives ----------
-$$('[data-faces] .fchip').forEach((c, i) => c.style.setProperty('--i', i));
+// ---------- Who it's for: the photos fill to colour one by one as the row arrives ----------
+$$('[data-faces] .face').forEach((c, i) => c.style.setProperty('--i', i));
 once($('[data-faces]'), () => $('[data-faces]').classList.add('is-in'), 0.25);
 
 // ---------- Benefits: in-card loops ----------
@@ -136,6 +136,53 @@ const lag = (el) => Number(el.style.getPropertyValue('--lag') || 0) * 1300;
   }
 }
 
+// ---------- BMR (18 Dec): Shreya's video plays once when half on screen, then rests on the badge ----------
+// It starts loading as it nears the screen (2.5 MB, so not on page load). Reduced motion: the last frame, still.
+{
+  const v = $('[data-bmp-video]');
+  if (v) {
+    const rest = () => { const go = () => { v.currentTime = Math.max(0, v.duration - 0.05); }; if (v.readyState >= 1) go(); else v.addEventListener('loadedmetadata', go, { once: true }); };
+    new IntersectionObserver(([e], io) => { if (!e.isIntersecting) return; io.disconnect(); v.preload = 'auto'; if (reduce) rest(); }, { rootMargin: '800px 0px' }).observe(v);
+    if (!reduce) new IntersectionObserver(([e], io) => { if (!e.isIntersecting) return; io.disconnect(); v.play().catch(rest); }, { threshold: 0.5 }).observe(v);
+  }
+}
+
+// ---------- BMR cards: each product card rises into its panel once as the row arrives, one after another ----------
+{
+  const row = $('[data-bmp-cards]');
+  if (row) once(row, () => row.classList.add('is-in'), 0.35);
+}
+
+// ---------- 2047: the paragraph fills in word by word, driven by scroll (18 Dec, Shreya) ----------
+// Each word waits faded and fills as you scroll through the paragraph, with a soft band about three words wide; scrolling
+// back up empties it again. It starts when the paragraph's top reaches 85% of the screen and is full when its bottom
+// reaches 55%. Screen readers get the plain sentence. Reduced motion: the paragraph as text, fully shown.
+{
+  const el = $('[data-type]');
+  if (el && !reduce) {
+    const text = el.textContent.trim().replace(/\s+/g, ' ');
+    el.innerHTML = `<span class="sr-only">${text}</span><span aria-hidden="true">${text.split(' ').map((w) => `<span class="tw-w">${w}</span>`).join(' ')}</span>`;
+    el.classList.add('is-tw');
+    const words = $$('.tw-w', el);
+    const N = words.length, BAND = 3, FLOOR = 0.16;
+    let raf = 0, last = -1;
+    const paint = () => {
+      raf = 0;
+      const b = el.getBoundingClientRect(), vh = innerHeight;
+      const start = vh * 0.85, end = vh * 0.55;
+      const p = clamp((start - b.top) / Math.max(1, (start - end) + b.height));
+      const head = p * (N + BAND);
+      if (Math.abs(head - last) < 0.01) return;
+      last = head;
+      words.forEach((w, i) => { w.style.opacity = (FLOOR + (1 - FLOOR) * clamp((head - i) / BAND)).toFixed(3); });
+    };
+    const kick = () => { if (!raf) raf = requestAnimationFrame(paint); };
+    addEventListener('scroll', kick, { passive: true });
+    addEventListener('resize', kick);
+    paint();
+  }
+}
+
 // ---------- 2047: the number reel follows the scroll ----------
 {
   const reel = $('[data-reel]');
@@ -175,6 +222,31 @@ const lag = (el) => Number(el.style.getPropertyValue('--lag') || 0) * 1300;
     });
   }
 }
+
+// ---------- Feature panels (18 Dec, ref Teamway): each panel plays its three steps in turn while on screen ----------
+// The active step's bar fills over --fr-dur, then the next step and its product snip come up; after the third it starts
+// again. A click on a step shows it and restarts the timing. Off screen it stops. Reduced motion: no autoplay, steps by click.
+$$('[data-fr]').forEach((sec) => {
+  const steps = $$('[data-fr-step]', sec), stages = $$('[data-fr-stage]', sec), snip = $('.fr__snip', sec);
+  const DUR = 4800;
+  let at = 0, timer = 0, visible = false;
+  const show = (i) => {
+    at = i;
+    steps.forEach((b, k) => { b.classList.toggle('is-on', k === i); b.setAttribute('aria-current', k === i ? 'step' : 'false'); });
+    stages.forEach((st) => st.classList.toggle('is-on', +st.dataset.frStage === i)); // one set in the browser window, one in the phone
+    const bar = $('.fr__bar', steps[i]); if (bar) { bar.style.animation = 'none'; void bar.offsetWidth; bar.style.animation = ''; }
+    $$('.fr__shot--2', sec).forEach((im) => { im.style.animation = 'none'; void im.offsetWidth; im.style.animation = ''; });
+    if (snip && !reduce) { snip.classList.remove('is-shine'); void snip.offsetWidth; snip.classList.add('is-shine'); }
+  };
+  const play = () => { clearInterval(timer); if (reduce || !visible) return; sec.classList.add('is-playing'); timer = setInterval(() => show((at + 1) % steps.length), DUR); };
+  steps.forEach((b, i) => b.addEventListener('click', () => { show(i); play(); }));
+  show(0);
+  new IntersectionObserver(([e]) => {
+    visible = e.isIntersecting;
+    if (visible) { sec.classList.add('is-in'); show(at); play(); } else { clearInterval(timer); sec.classList.remove('is-playing'); }
+  }, { threshold: 0.35 }).observe(sec);
+});
+
 
 // ---------- Loans: one offer settles into a row of three ----------
 {
@@ -366,5 +438,142 @@ const lag = (el) => Number(el.style.getPropertyValue('--lag') || 0) * 1300;
     };
     lay();
     if (!reduce) new IntersectionObserver(([e]) => { clearInterval(every); if (e.isIntersecting) every = setInterval(step, 2200); }, { threshold: 0.3 }).observe(orb);
+  }
+}
+
+// ---------- Hero (18 Dec, Shreya's frame 1548:46579): one white pill keeps switching between three promises ----------
+// Ref: Notion's word pill (2.5 s a line; the label's width morphs over 300ms on cubic-bezier(.86,0,.07,1)). Lines and icons
+// are hers (the pill plus the two she set beside the frame); each links to its section. Reduced motion: loans, still.
+{
+  const pill = $('[data-pill]');
+  const w = $('[data-pill-w]');
+  const m = $('[data-pill-m]');
+  const ic = $('[data-pill-ic]');
+  if (pill && w && m && ic) {
+    const STEPS = [
+      ['Explore Loans from Public & Private Banks', 'banknote', '#loans'],
+      ['Discover Government Subsidies', 'hand-stars', '#schemes'],
+      ['Connect with Buyers & Suppliers', 'global', '#market'],
+    ];
+    const esc = (t) => t.replace(/&/g, '&amp;');
+    const words = (t, cls = '') => t.split(' ').map((x, i, a) => `<span class="${cls}" style="--i:${i}">${esc(x)}${i < a.length - 1 ? ' ' : ''}</span>`).join('');
+    // phones: the longest line needs two lines, so the pill wraps and the width morph is off
+    const narrow = matchMedia('(max-width: 720px)');
+    const fit = (t) => { if (narrow.matches) { w.style.width = ''; return; } m.textContent = t; w.style.width = `${m.offsetWidth}px`; };
+    let cur = 0;
+    const show = (i) => {
+      if (i === cur) return;
+      cur = i;
+      const [label, name, href] = STEPS[i];
+      const old = $$('span', w);
+      old.forEach((x) => x.classList.add('is-out'));
+      ic.classList.add('is-out');
+      pill.href = href;
+      fit(label);
+      setTimeout(() => {
+        w.innerHTML = words(label, 'is-pre');
+        ic.innerHTML = icon(name, 24);
+        void w.offsetWidth;
+        $$('span', w).forEach((x) => x.classList.remove('is-pre'));
+        ic.classList.remove('is-out');
+      }, 200 + old.length * 12);
+    };
+    w.innerHTML = words(STEPS[0][0]);
+    const settle = () => fit(STEPS[cur][0]);
+    if (document.fonts) document.fonts.ready.then(settle); else settle();
+    addEventListener('resize', settle);
+    if (!reduce) {
+      // keeps switching, as in Notion (2.5 s a line), but only while the hero is on screen
+      const HOLD = 2500;
+      let timer = 0;
+      const start = () => { clearInterval(timer); timer = setInterval(() => show((cur + 1) % STEPS.length), HOLD); };
+      new IntersectionObserver(([e]) => { if (e.isIntersecting) start(); else clearInterval(timer); }, { threshold: 0.2 }).observe($('.lp-hero'));
+      document.addEventListener('visibilitychange', () => { if (document.hidden) clearInterval(timer); else start(); });
+    }
+  }
+}
+
+// ---------- Hero stage: her frame's 1440 design space, zoomed to the viewport (window and cards keep their places) ----------
+{
+  const stage = $('[data-stage]');
+  if (stage) {
+    const fitStage = () => {
+      const vw = document.documentElement.clientWidth;
+      const full = vw > 1080; // tablets show the window alone
+      const z = full ? Math.min(1, vw / 1440) : Math.min(1, (vw - 48) / 980);
+      stage.style.setProperty('--hz', z.toFixed(4));
+    };
+    fitStage();
+    addEventListener('resize', fitStage);
+  }
+}
+
+// ---------- Hero screen: sunk in the landscape and tilted back; scrolling lifts it to face front (Shreya, 18 Dec) ----------
+// Ref: Fora (product set into a landscape, near ground in front). --lp eases toward the scroll target, so the lift feels
+// soft rather than glued to the wheel. Reduced motion: CSS holds it at the front-facing pose.
+{
+  const lift = $('[data-lift]');
+  const hero = $('.lp-hero');
+  if (lift && hero && !reduce) {
+    let now = 0, goal = 0, raf = 0;
+    const target = () => easeOut(clamp(scrollY / (innerHeight * 0.5)));
+    const tick = () => {
+      now += (goal - now) * 0.12;
+      if (Math.abs(goal - now) < 0.001) now = goal;
+      hero.style.setProperty('--lp', now.toFixed(4));
+      raf = now === goal ? 0 : requestAnimationFrame(tick);
+    };
+    const kick = () => { goal = target(); if (!raf) raf = requestAnimationFrame(tick); };
+    addEventListener('scroll', kick, { passive: true });
+    addEventListener('resize', kick);
+    kick();
+  }
+}
+
+// ---------- Trust (17 Dec): the figure under the pointer comes forward (ref: Stripe stat row) ----------
+{
+  const row = $('[data-tstat]');
+  if (row) {
+    const items = $$('li', row);
+    items.forEach((li, k) => {
+      li.style.setProperty('--k', k);
+      li.addEventListener('pointerenter', () => { row.classList.add('is-hover'); items.forEach((x) => x.classList.toggle('is-on', x === li)); row.style.setProperty('--at', k); });
+    });
+    row.addEventListener('pointerleave', () => { row.classList.remove('is-hover'); items.forEach((x) => x.classList.remove('is-on')); row.style.setProperty('--at', 0); });
+    once(row, () => row.classList.add('is-in'), 0.35);
+  }
+}
+
+// ---------- Close (17 Dec): product cards fan out from behind the statement as you arrive (ref: INK Games) ----------
+{
+  const fan = $('[data-fan]');
+  if (fan) {
+    const cards = $$('.cfan__card', fan);
+    const v = (el, n) => parseFloat(getComputedStyle(el).getPropertyValue(n)) || 0;
+    const spec = cards.map((c) => ({ fx: v(c, '--fx'), fy: v(c, '--fy'), fr: v(c, '--fr') }));
+    let px = 0, py = 0, cx = 0, cy = 0, ticking = false;
+    const lay = () => {
+      ticking = false;
+      const r = fan.getBoundingClientRect();
+      const e = reduce ? 1 : easeOut(clamp((innerHeight - r.top) / (innerHeight * 0.85)));
+      const phone = innerWidth <= 820;
+      const dx = phone ? Math.min(56, innerWidth * 0.13) : Math.min(480, innerWidth * 0.34);
+      const dy = phone ? 0 : Math.min(190, innerHeight * 0.22);
+      cx += (px - cx) * 0.12; cy += (py - cy) * 0.12;
+      cards.forEach((c, i) => {
+        const s = spec[i], depth = 10 + 6 * (i % 2);
+        c.style.transform = `translate(${(s.fx * dx * e + cx * depth).toFixed(1)}px, ${(s.fy * dy * e + cy * depth).toFixed(1)}px) rotate(${(s.fr * e).toFixed(2)}deg) scale(${(0.7 + 0.22 * e).toFixed(3)})`;
+        c.style.opacity = clamp(e * 1.6).toFixed(3);
+      });
+      if (Math.abs(px - cx) > 0.002 || Math.abs(py - cy) > 0.002) kick();
+    };
+    const kick = () => { if (!ticking) { ticking = true; requestAnimationFrame(lay); } };
+    addEventListener('scroll', kick, { passive: true });
+    addEventListener('resize', kick);
+    if (!reduce) {
+      fan.addEventListener('pointermove', (ev) => { const r = fan.getBoundingClientRect(); px = (ev.clientX - r.left) / r.width - 0.5; py = (ev.clientY - r.top) / r.height - 0.5; kick(); });
+      fan.addEventListener('pointerleave', () => { px = 0; py = 0; kick(); });
+    }
+    lay();
   }
 }

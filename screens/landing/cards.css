@@ -20,6 +20,7 @@
 .pc .name { font: var(--textTheme-titleLarge); font-weight: 300; color: var(--colorScheme-onSurface); }
 .pc .sub { font: var(--textTheme-bodyMedium); font-weight: 500; color: var(--colorScheme-onSurfaceVariant); }
 .pc .logo { flex: none; width: 48px; height: 48px; border-radius: var(--radius-full); object-fit: cover; }
+.pc .logo--mark { display: grid; place-items: center; background: var(--colorScheme-surfaceContainer); color: var(--colorScheme-secondary); }
 .pc .kv { display: flex; justify-content: space-between; gap: var(--spacing-s12); font: var(--textTheme-bodyMedium); font-weight: 400; color: var(--colorScheme-onSurfaceVariant); }
 .pc .kv b { font-weight: 500; color: var(--colorScheme-onSurface); text-align: right; }
 .pc .kv > span:first-child { white-space: nowrap; }

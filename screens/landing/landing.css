@@ -187,7 +187,7 @@ img[data-cloud]:not(.is-drawn) { opacity: 0; }
 .faces { display: grid; grid-template-columns: repeat(6, 1fr); gap: var(--spacing-s16); margin-top: var(--spacing-s48); }
 .face { position: relative; aspect-ratio: 3 / 4; border-radius: var(--radius-xl); overflow: hidden; background: var(--colorScheme-surfaceContainer); box-shadow: var(--shadow-card); }
 .face img { width: 100%; height: 100%; object-fit: cover; transition: transform 900ms var(--lp-ease-out); }
-.face:hover img { transform: scale(1.03); }
+.face:hover img { scale: 1.03; }
 
 /* ---------- 2047 ---------- */
 
@@ -277,11 +277,12 @@ img[data-cloud]:not(.is-drawn) { opacity: 0; }
 .lp-num .sfx { font: var(--mkt-h3l); letter-spacing: -0.01em; margin-left: var(--spacing-s4); color: var(--colorScheme-onSurfaceVariant); } /* lint-ignore */
 
 /* ---------- 6 · Trust (the page's one contrasting ground) ---------- */
-.lp-trust { padding-block: clamp(80px, 9vw, 120px); background: var(--colorScheme-secondary); color: var(--colorScheme-onSecondary); }
+.lp-trust { padding-block: clamp(80px, 9vw, 120px); background: var(--colorScheme-tertiary); color: var(--colorScheme-onTertiary); } /* teal for the trust markers (Shreya, 18 Dec) */
 
 /* ---------- 8 · FAQ ---------- */
 .lp-faq__grid { display: grid; grid-template-columns: 1fr 1.4fr; gap: var(--spacing-s48); align-items: start; }
 .lp-faq__side { position: sticky; top: 120px; display: flex; flex-direction: column; gap: var(--spacing-s16); align-items: flex-start; }
+.lp-faq__side .lp-h2 { font-size: clamp(30px, 2.8vw, 40px); max-width: 16ch; } /* lint-ignore */ /* the title is OPL's subtitle line, longer than a label */
 .lp-mitra-btn { display: inline-flex; align-items: center; gap: var(--spacing-s12); margin-top: var(--spacing-s8); padding: var(--spacing-s4) var(--spacing-s24) var(--spacing-s4) var(--spacing-s4); border-radius: var(--radius-full); background: var(--colorScheme-surface); box-shadow: var(--stroke-card), var(--elevation-level2); font: var(--textTheme-bodyLarge); transition: transform var(--motion-base) var(--motion-ease), box-shadow var(--motion-base) var(--motion-ease); }
 .lp-mitra-btn:hover { transform: translateY(-1px); box-shadow: var(--stroke-card), var(--elevation-level3); }
 .lp-mitra-btn .ai-mitra { width: 48px; height: 48px; }
@@ -357,15 +358,25 @@ img[data-cloud]:not(.is-drawn) { opacity: 0; }
 
   .lp-who__line { font: var(--textTheme-displaySmall); font-weight: 300; }
   .lp-tag { padding: var(--spacing-s2) var(--spacing-s12) var(--spacing-s2) var(--spacing-s8); gap: var(--spacing-s6); }
+  /* 18 Dec (Shreya: "looks odd"): on phones the sentence becomes "For", a centred cluster of the five audiences, then the
+     closing clause. Commas and "and" are hidden visually but still read aloud, so the sentence stays whole. */
+  .lp-who__line { display: flex; flex-wrap: wrap; justify-content: center; align-items: center; gap: var(--spacing-s8); max-width: none; }
+  .lp-who__for, .lp-who__end { flex-basis: 100%; text-align: center; }
+  .lp-who__for { margin-bottom: var(--spacing-s4); }
+  .lp-who__end { margin-top: var(--spacing-s4); }
+  .lp-who__line .lp-tag { margin-block: 0; font-size: 20px; line-height: 28px; } /* lint-ignore */
+  .lp-who__sep { position: absolute; width: 1px; height: 1px; overflow: hidden; clip: rect(0 0 0 0); white-space: nowrap; }
   .lp-ben, .lp-ben:nth-child(n) { grid-column: span 12; padding: var(--spacing-s16) var(--spacing-s16) var(--spacing-s24); }
   .lp-ben__vis { height: 230px; }
   .lp-stats .lp-num { font: var(--mkt-h3l); } /* lint-ignore */
   .lp-faq__list summary { font: var(--textTheme-titleLarge); font-weight: 300; min-height: 64px; }
   .lp-foot { padding-bottom: 120px; }
+  /* 18 Dec (Shreya): a sticky white footer bar, full width, rather than a floating glass pill */
   .lp-dock {
-    display: block; position: fixed; z-index: 25; left: var(--spacing-s12); right: var(--spacing-s12); bottom: var(--spacing-s12);
-    padding: var(--spacing-s8); border-radius: var(--radius-full);
-    transform: translateY(140%); transition: transform 480ms var(--lp-ease-out);
+    display: block; position: fixed; z-index: 25; left: 0; right: 0; bottom: 0;
+    padding: var(--spacing-s12) var(--lp-gutter) calc(var(--spacing-s12) + env(safe-area-inset-bottom));
+    border-top: 1px solid var(--colorScheme-outlineVariant); background: var(--colorScheme-surface); box-shadow: var(--elevation-level3);
+    transform: translateY(100%); transition: transform 480ms var(--lp-ease-out);
   }
   .lp-dock .btn { border-radius: var(--radius-full); }
   .lp-dock.is-on { transform: none; }

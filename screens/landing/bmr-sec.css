@@ -1,10 +1,11 @@
 /* MSME47 landing · "Know your business health." (Proposed motion, 16 Dec). Script: bmr-sec.js.
    A white ground so the score is the only colour on screen (Shreya, 16 Dec). The stage is square; the copy beats
    share one grid cell and cross-fade as the scroll moves through them. */
-.bms { position: relative; height: 460vh; background: var(--colorScheme-surface); }
+.bms { position: relative; height: 500vh; background: var(--colorScheme-surface); }
 .bms__pin { position: sticky; top: 0; height: 100vh; height: 100svh; display: grid; align-items: center; overflow: hidden; }
 .bms__grid { display: grid; grid-template-columns: minmax(0, 5fr) minmax(0, 6fr); gap: calc(var(--spacing-s32) * 2); align-items: center; padding-top: var(--spacing-s48); }
-.bms__title { max-width: 12ch; }
+.bms__title { max-width: 18ch; font-size: clamp(32px, 3.4vw, 48px); } /* lint-ignore */
+.bms__sub { margin-top: var(--spacing-s16); max-width: 44ch; }
 .bms__progress { display: flex; gap: var(--spacing-s8); margin: var(--spacing-s24) 0; }
 .bms__progress i { position: relative; width: 48px; height: 4px; border-radius: var(--radius-full); background: var(--colorScheme-surfaceContainer); overflow: hidden; }
 .bms__progress i::after { content: ""; position: absolute; inset: 0; background: var(--colorScheme-secondary); transform: scaleX(0); transform-origin: left; transition: transform var(--motion-slow, 500ms) var(--motion-ease); }
@@ -25,6 +26,10 @@
 .bms__band { position: absolute; left: 50%; top: 61%; transform: translateX(-50%); margin: 0; display: inline-flex; align-items: center; gap: var(--spacing-s8); font: var(--textTheme-bodyLarge); color: var(--colorScheme-onSurfaceVariant); white-space: nowrap; opacity: 0; pointer-events: none; }
 .bms__band i { width: 10px; height: 10px; border-radius: 50%; }
 .bms__end { position: absolute; left: 0; top: 0; font: var(--textTheme-bodyMedium); color: var(--appColors-onSurfaceSubtle); opacity: 0; pointer-events: none; }
+
+/* the reveal: the name, set large and light beneath the badge (ref: HiKeys) */
+.bms__name { position: absolute; left: 0; right: 0; bottom: 6%; margin: 0; text-align: center; font: 300 clamp(32px, 4vw, 56px)/1.1 var(--font-display); letter-spacing: -0.03em; color: var(--colorScheme-onSurface); opacity: 0; pointer-events: none; } /* lint-ignore */
+.bms__docs { opacity: 0; }
 
 /* documents */
 .bms__docs { position: absolute; inset: 0; display: grid; place-items: center; align-content: center; pointer-events: none; transform-origin: 50% 55%; }
@@ -60,11 +65,13 @@
 
 /* phones: heading, the stage, then the copy, all inside the pinned screen */
 @media (max-width: 820px) {
-  .bms { height: 420vh; }
+  .bms { height: 460vh; }
   .bms__pin { align-items: start; }
   .bms__grid { grid-template-columns: 1fr; gap: 0; padding-top: calc(var(--spacing-s48) * 2 + var(--spacing-s20)); } /* clears the nav and the presenter toggle */
   .bms__copy { display: contents; }
-  .bms__title { order: 1; max-width: none; font-size: 32px; } /* lint-ignore */
+  .bms__title { order: 1; max-width: none; font-size: 26px; } /* lint-ignore */
+  .bms__sub { order: 1; margin-top: var(--spacing-s8); font-size: 15px; } /* lint-ignore */
+  .bms__name { font-size: 26px; bottom: 2%; } /* lint-ignore */
   .bms__stage { order: 2; width: min(100%, 36svh); margin: var(--spacing-s4) auto 0; }
   .bms__progress { order: 3; margin: var(--spacing-s8) 0 var(--spacing-s12); }
   .bms__beats { order: 4; }
@@ -84,6 +91,6 @@
   .bms__pin { position: relative; height: auto; padding-block: calc(var(--spacing-s48) * 2); }
   .bms__beats { gap: var(--spacing-s24); }
   .bms__beat { grid-area: auto; opacity: 1; transform: none; }
-  .bms__docs { display: none; }
+  .bms__docs, .bms__name { display: none; }
   .bms *, .bms *::after { transition: none !important; }
 }
