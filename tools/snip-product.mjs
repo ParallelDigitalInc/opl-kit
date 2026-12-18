@@ -46,7 +46,7 @@ const SNAP = String(function snap(sel, idx, pre) {
     if (tag === 'img' && src.currentSrc) out.setAttribute('src', new URL(src.currentSrc, location.href).pathname);
     if (tag === 'img') out.removeAttribute('srcset');
     let st = decl(cs, def(tag, ns), pcs);
-    if (!pcs) st += `margin:0;width:${cs.width};`;
+    if (!pcs) st += `margin:0;width:${cs.width};height:auto;min-height:0;`; // the card hugs its content (no row-stretched height)
     out.setAttribute('style', st);
     for (const pe of ['::before', '::after']) { const p = getComputedStyle(src, pe); const c = p.getPropertyValue('content');
       if (!c || c === 'none' || c === 'normal') continue; const k = `${pre}${n++}`; out.classList.add(k);

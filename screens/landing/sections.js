@@ -231,7 +231,7 @@ let snipsP = null;
 const fitLive = (el) => { const box = el.closest('.fr__cards'); if (!box || !box.clientWidth) return; el.style.setProperty('--fz', '1');
   const k = Math.min(1, (box.clientWidth - 8) / el.scrollWidth, (box.clientHeight - 16) / el.scrollHeight); el.style.setProperty('--fz', k.toFixed(3)); };
 const fillLive = (sec) => { if (sec.dataset.live) return; sec.dataset.live = '1';
-  (snipsP ||= import('./product-snips.js?v=7')).then(({ SNIPS }) => {
+  (snipsP ||= import('./product-snips.js?v=8')).then(({ SNIPS }) => {
     $$('[data-snip]', sec).forEach((el) => { el.innerHTML = SNIPS[el.dataset.snip] || ''; markUnits(el); });
     $$('.fr__cards', sec).forEach((box) => box.prepend(Object.assign(document.createElement('i'), { className: 'fr__shell' })));
     requestAnimationFrame(() => { $$('[data-snip]', sec).forEach(fitLive); shellTo(sec); });
@@ -271,8 +271,17 @@ function liveFlow(sec, stage, i, dur) {
     const emiBox = [...root.querySelectorAll('*')].filter((x) => /^₹[\d,]+\s*\/mo$/.test(x.textContent.trim())).pop();
     const emi = emiBox && (() => { const w = document.createTreeWalker(emiBox, NodeFilter.SHOW_TEXT); let t; while ((t = w.nextNode())) if (/₹?[\d,]{3,}/.test(t.textContent)) return t; return null; })();
     const from = 30e5, to = 20e5, min = 1e5;
+    // the money pile, as the hub draws it: a bundle on the podium for every ₹10 Lakh asked (1 to 8), centred; going down
+    // lifts the top bundle off (screens/loan-application: pileCount, .amt-pile, pile-lift)
+    const pod = $('img[src*="podium"]', root), pile = pod && pod.parentElement, bsrc = pile && $('img[src*="bundle"]', pile)?.getAttribute('src');
+    const DX = [0, -7, 6, -4]; const pileCount = (v) => Math.min(8, Math.max(1, Math.ceil(v / 10e5)));
+    const setPile = (k, anim) => { if (!pile || !bsrc) return; const bs = $$('.fr-pile__b:not(.is-leaving)', pile);
+      while (bs.length < k) { const b = document.createElement('span'); const j = bs.length; b.className = `fr-pile__b${anim ? ' is-drop' : ''}`;
+        b.style.cssText = `left:calc(50% - 40px + ${DX[j % 4]}px);bottom:${30 + j * 12}px`; b.innerHTML = `<img src="${bsrc}" alt="">`; pile.append(b); bs.push(b); }
+      while (bs.length > k) { const b = bs.pop(); if (anim) { b.classList.add('is-leaving'); setTimeout(() => b.remove(), 300); } else b.remove(); } };
+    if (pile) { pile.classList.add('fr-pile'); [...pile.children].forEach((c) => { if (c !== pod) c.remove(); }); pod.classList.add('fr-pile__pod'); setPile(pileCount(from), false); }
     const paint = (v) => { if (range) { range.value = String(v); range.style.setProperty('--p', `${((v - min) / (from - min)) * 100}%`); }
-      if (amt) amt.value = v.toLocaleString('en-IN'); if (lim) lim.textContent = lakhs(v); if (emi) emi.textContent = emi.textContent.replace(/[\d,]{3,}/, Math.round(emiOf(v, 10.1, 36)).toLocaleString('en-IN')); };
+      if (amt) amt.value = v.toLocaleString('en-IN'); setPile(pileCount(v), true); if (lim) lim.textContent = lakhs(v); if (emi) emi.textContent = emi.textContent.replace(/[\d,]{3,}/, Math.round(emiOf(v, 10.1, 36)).toLocaleString('en-IN')); };
     paint(from);
     tween(1300, (k) => paint(Math.round((from - (from - to) * k) / 1e5) * 1e5), timers, settle + 200);
     tap(btnText(root, 'Continue'), dur - 1100, timers);
