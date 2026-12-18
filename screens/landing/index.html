@@ -348,8 +348,8 @@
 
     <!-- 18 Dec (cleaned up, ref Billow): each card is one container; its top is a sky with a slice of the app fading into the
          text. Card 1: the app's Bank Statements analytics card with its money in / out lines (Figma 1236:52483, 1236:52693);
-         card 2: BMR Insights' "What affects your score" as three vertical cards (1347:29239; no badge, since the video above already shows it); card 3: a stack of
-         Finance Hub lenders (names kept, Shreya 18 Dec) and government schemes that steps forward one card at a time.
+         card 2: BMR Insights' "What affects your score" as three vertical cards (1347:29239; no badge, since the video above already shows it); card 3: the product's own
+         vertical loan and subsidy cards (as in the hero; Finance Hub lenders, names kept on Shreya's call) fanning out once.
          Titles and lines are OPL's words (content doc: "verified GST filings, ITRs"; Section 2 "find out how to improve it";
          "What is BMR?" + Section 6 "Spot your strengths and risk areas early"; Section 3 title "Unlock better Opportunities"). -->
     <ol class="bmp__cards" data-bmp-cards>
@@ -385,7 +385,21 @@
       </li>
       <li class="bmp__card" style="--c:2">
         <div class="bmp__pic" aria-hidden="true" inert>
-          <div class="bmp__mob bmx" data-bmx><div class="bmx__it"><img class="bmx__logo" src="../loan-application/img/bob.png" alt=""><span class="bmx__t"><b>Bank of Baroda</b><span>Term loan · up to ₹50 Lakh</span></span><span class="bmx__tag ">Loan</span></div><div class="bmx__it"><img class="bmx__logo" src="../loan-application/img/sub/logo-msme.png" alt=""><span class="bmx__t"><b>MSME Competitive Lean</b><span>Central Government · up to ₹2.4 Lakh</span></span><span class="bmx__tag bmx__tag--sub">Subsidy</span></div><div class="bmx__it"><img class="bmx__logo" src="../loan-application/img/hdfc.svg" alt=""><span class="bmx__t"><b>HDFC Bank</b><span>Working capital · up to ₹50 Lakh</span></span><span class="bmx__tag ">Loan</span></div><div class="bmx__it"><img class="bmx__logo" src="../loan-application/img/sub/logo-gujarat.png" alt=""><span class="bmx__t"><b>Aatmanirbhar Gujarat</b><span>State Government</span></span><span class="bmx__tag bmx__tag--sub">Subsidy</span></div><div class="bmx__it"><img class="bmx__logo" src="../loan-application/img/sidbi.png" alt=""><span class="bmx__t"><b>SIDBI</b><span>Term loan · 8.90% p.a.</span></span><span class="bmx__tag ">Loan</span></div></div>
+          <div class="bmp__mob bfan">
+            <article class="hx-loan bfan__c bfan__c--l">
+              <div class="hx-loan__top"><div class="hx-loan__row"><span class="hx-logo"><img src="img/hero2/logo-bob.png" alt=""></span><span class="hx-tag">Collateral Free</span></div><div class="hx-loan__name"><p>Bank of Baroda</p><p>Term loan</p></div></div>
+              <div class="hx-loan__figs"><div><p class="hx-k">Loan up to</p><p class="hx-v">₹50 Lakh</p></div><div><p class="hx-k">Interest</p><p class="hx-v">9.80%<small>p.a.</small></p></div></div>
+            </article>
+            <article class="hx-loan bfan__c bfan__c--r">
+              <div class="hx-loan__top"><div class="hx-loan__row"><span class="hx-logo"><img src="../loan-application/img/sidbi.png" alt=""></span><span class="hx-tag">Lowest interest</span></div><div class="hx-loan__name"><p>SIDBI</p><p>Working capital term loan</p></div></div>
+              <div class="hx-loan__figs"><div><p class="hx-k">Loan up to</p><p class="hx-v">₹48 Lakh</p></div><div><p class="hx-k">Interest</p><p class="hx-v">8.90%<small>p.a.</small></p></div></div>
+            </article>
+            <article class="hx-sub bfan__c bfan__c--m">
+              <div class="hx-sub__photo"><img src="img/hero2/sub-photo.jpg" alt=""></div>
+              <div class="hx-sub__body"><span class="hx-sub__logo"><img class="hx-sub__logo-bg" src="img/hero2/sub-logo-bg.png" alt=""><img class="hx-sub__logo-m" src="img/hero2/sub-logo.png" alt=""></span><p class="hx-sub__name">MSME Competitive Lean Scheme</p></div>
+              <div class="hx-sub__foot"><div><p class="hx-sub__k">Estimated assistance</p><p class="hx-sub__v">Up to ₹2.4 Lakhs</p></div><span class="hx-sub__go"><i data-icon="alt-arrow-right" data-size="18"></i></span></div>
+            </article>
+          </div>
         </div>
         <div class="bmp__txt"><h3 class="bmp__t">Unlock better opportunities</h3>
         <p class="bmp__p">Better loan offers, faster approvals, and the trust of your industry network.</p></div>
