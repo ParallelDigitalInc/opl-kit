@@ -39,14 +39,23 @@ export function mountRiverfront(root) {
       const im = new Image();
       im.src = new URL(n + (n === 'masts' || n === 'rotor' ? '.svg' : '.webp'), base).href;
       await im.decode(); assets[n] = im;
-    })).then(() => { ready = true; });
+    })).then(() => {
+      // 18 Dec (Shreya): the dawn sky a touch softer. Filtered once into its own canvas, never per frame (that cost 15+ ms a frame)
+      const d = assets.dawn, c = document.createElement('canvas');
+      c.width = d.naturalWidth; c.height = d.naturalHeight;
+      const x = c.getContext('2d');
+      x.filter = 'saturate(.78) brightness(1.05)'; x.drawImage(d, 0, 0);
+      if (x.filter === 'none' || x.filter === undefined) x.drawImage(d, 0, 0); // no canvas filter support: plain dawn
+      assets.dawnSoft = c;
+      ready = true;
+    });
     return loaded;
   }
 
   function resize() {
     const b = canvas.getBoundingClientRect();
-    const dpr = Math.min(devicePixelRatio || 1, 2);
-    const w = Math.min(2880, Math.round(b.width * dpr)), h = Math.round((b.height * w) / Math.max(1, b.width));
+    const dpr = Math.min(devicePixelRatio || 1, 1.5); // the scene is soft art; 1.5x is sharp enough and far cheaper than 2x
+    const w = Math.min(2160, Math.round(b.width * dpr)), h = Math.round((b.height * w) / Math.max(1, b.width));
     if (canvas.width !== w || canvas.height !== h) { canvas.width = w; canvas.height = h; }
   }
 
@@ -61,7 +70,7 @@ export function mountRiverfront(root) {
     const s = Math.max(width / GATE_W, height / GATE_H);
     ctx.setTransform(1, 0, 0, 1, 0, 0);
     ctx.clearRect(0, 0, width, height);
-    ctx.imageSmoothingEnabled = true; ctx.imageSmoothingQuality = 'high';
+    ctx.imageSmoothingEnabled = true; ctx.imageSmoothingQuality = 'medium';
     ctx.translate((width - GATE_W * s) * focusX(), (height - GATE_H * s) / 2);
     ctx.scale(s, s);
     ctx.translate(-36, -27);
@@ -71,7 +80,7 @@ export function mountRiverfront(root) {
     const stage = (z, fn) => { ctx.save(); ctx.translate(dx * z, dy * z - sy * z * 1.1); fn(); ctx.restore(); };
     const place = (id, x, y, w, h) => ctx.drawImage(assets[id], x, y, w, h);
     // 18 Dec (Shreya): the dawn sky a touch softer, so the page's white holds above it
-    stage(2, () => { ctx.filter = 'saturate(.78) brightness(1.05)'; place('dawn', 0, 0, 1836, 470); ctx.filter = 'none'; });
+    stage(2, () => place('dawnSoft', 0, 0, 1836, 470));
     stage(6, () => place('harbour', 0, 190, 1836, 410));
     stage(14, () => place('town', 0, 275, 1836, 581));
     stage(14, () => place('masts', 0, 0, 340, 400));

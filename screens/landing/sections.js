@@ -136,20 +136,33 @@ const lag = (el) => Number(el.style.getPropertyValue('--lag') || 0) * 1300;
   }
 }
 
-// ---------- 2047: the paragraph types itself in, softly (18 Dec, Shreya; slowed the same day: "too fast, overwhelming") ----------
-// Word by word, not letter by letter: each word waits faded and fills over 900 ms, one every 170 ms, so the paragraph reads
-// at a calm speaking pace (about 10 s). Runs once, when half the paragraph is on screen. Screen readers get the plain sentence.
+// ---------- 2047: the paragraph fills in word by word, driven by scroll (18 Dec, Shreya) ----------
+// Each word waits faded and fills as you scroll through the paragraph, with a soft band about three words wide; scrolling
+// back up empties it again. It starts when the paragraph's top reaches 85% of the screen and is full when its bottom
+// reaches 55%. Screen readers get the plain sentence. Reduced motion: the paragraph as text, fully shown.
 {
   const el = $('[data-type]');
   if (el && !reduce) {
     const text = el.textContent.trim().replace(/\s+/g, ' ');
-    const words = text.split(' ').map((w, i) => `<span class="tw-w" style="--i:${i}">${w}</span>`);
-    el.innerHTML = `<span class="sr-only">${text}</span><span aria-hidden="true">${words.join(' ')}</span>`;
+    el.innerHTML = `<span class="sr-only">${text}</span><span aria-hidden="true">${text.split(' ').map((w) => `<span class="tw-w">${w}</span>`).join(' ')}</span>`;
     el.classList.add('is-tw');
-    new IntersectionObserver(([e], io) => {
-      if (!e.isIntersecting) return;
-      el.classList.add('is-typed'); io.disconnect();
-    }, { threshold: 0.5 }).observe(el);
+    const words = $$('.tw-w', el);
+    const N = words.length, BAND = 3, FLOOR = 0.16;
+    let raf = 0, last = -1;
+    const paint = () => {
+      raf = 0;
+      const b = el.getBoundingClientRect(), vh = innerHeight;
+      const start = vh * 0.85, end = vh * 0.55;
+      const p = clamp((start - b.top) / Math.max(1, (start - end) + b.height));
+      const head = p * (N + BAND);
+      if (Math.abs(head - last) < 0.01) return;
+      last = head;
+      words.forEach((w, i) => { w.style.opacity = (FLOOR + (1 - FLOOR) * clamp((head - i) / BAND)).toFixed(3); });
+    };
+    const kick = () => { if (!raf) raf = requestAnimationFrame(paint); };
+    addEventListener('scroll', kick, { passive: true });
+    addEventListener('resize', kick);
+    paint();
   }
 }
 

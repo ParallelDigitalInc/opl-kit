@@ -15,14 +15,13 @@
   content: ""; position: absolute; inset: 0; pointer-events: none; translate: -120% 0;
   background: linear-gradient(105deg, transparent 35%, color-mix(in srgb, var(--colorScheme-surface) 45%, transparent) 50%, transparent 65%);
 }
-.faces .face img {
-  filter: grayscale(1) brightness(1.08); opacity: .55;
-  transition: filter 1400ms var(--lp-ease-out), opacity 1400ms var(--lp-ease-out), scale 900ms var(--lp-ease-out);
-  transition-delay: calc(var(--i, 0) * 160ms), calc(var(--i, 0) * 160ms), 0ms;
-}
-.faces.is-in .face img { filter: none; opacity: 1; animation: face-drift 14s ease-in-out calc(1600ms + var(--i, 0) * 160ms) infinite alternate both; }
+/* the mono state is a second, static black-and-white copy that fades out (opacity only, so the browser never repaints
+   the photo per frame); the colour photo underneath does the slow drift */
+.face .face__mono { position: absolute; inset: 0; filter: grayscale(1) brightness(1.08); opacity: 1; transition: opacity 1400ms var(--lp-ease-out); transition-delay: calc(var(--i, 0) * 160ms); }
+.faces .face > img:first-child { opacity: .55; transition: opacity 1400ms var(--lp-ease-out), scale 900ms var(--lp-ease-out); transition-delay: calc(var(--i, 0) * 160ms), 0ms; }
+.faces.is-in .face .face__mono { opacity: 0; }
+.faces.is-in .face > img:first-child { opacity: 1; animation: face-drift 14s ease-in-out calc(1600ms + var(--i, 0) * 160ms) infinite alternate both; }
 .faces.is-in .face::after { animation: face-shine 1200ms var(--lp-ease-out) calc(500ms + var(--i, 0) * 160ms) both; }
-
 .face:nth-child(even) { --dx: 1.5%; }
 @keyframes face-shine { from { translate: -120% 0; } to { translate: 120% 0; } }
 @keyframes face-drift { from { transform: scale(1.02); } to { transform: scale(1.08) translate(var(--dx, -1.5%), -1%); } }
@@ -161,9 +160,8 @@
 .v47__toggle:active { transform: scale(.96); }
 .v47__toggle .icon + .icon, .v47.is-paused .v47__toggle .icon:first-child, .v47__scene.is-paused .v47__toggle .icon:first-child { display: none; }
 .v47__scene.is-paused .v47__toggle .icon + .icon { display: block; }
-/* soft typewriter: words wait faded, then fill in order (sections.js) */
-.v47__text.is-tw .tw-w { opacity: .16; transition: opacity 900ms var(--lp-ease-out); }
-.v47__text.is-typed .tw-w { opacity: 1; transition-delay: calc(var(--i) * 170ms); }
+/* scroll-driven fill: sections.js sets each word's opacity from the scroll position */
+.v47__text.is-tw .tw-w { opacity: .16; transition: opacity 160ms linear; }
 .v47__text { position: relative; z-index: 2; max-width: calc(1280px + 2 * var(--lp-gutter)); margin-top: clamp(40px, 6.4vw, 96px); font: 300 clamp(24px, 3.9vw, 56px)/1.14 var(--font-display); letter-spacing: -0.02em; color: var(--colorScheme-onSurface); text-align: center; text-wrap: pretty; } /* lint-ignore */
 
 .p47 { position: relative; padding: 0; background: var(--colorScheme-surface); }
@@ -415,7 +413,8 @@
 /* ---------- Reduced motion: final states, nothing hidden ---------- */
 @media (prefers-reduced-motion: reduce) {
   .face::after { display: none; }
-  .faces .face img { filter: none !important; opacity: 1 !important; animation: none !important; }
+  .face .face__mono { display: none; }
+  .faces .face > img:first-child { opacity: 1 !important; animation: none !important; }
   .mk__me, .mcard, .lrow__side, .pc .orow, .pc .mcount li, .pc .olist__foot { opacity: 1 !important; transform: none !important; transition: none !important; }
   .lrow__mid::before { left: 0; right: 0; transition: none; }
   .lrow__offer { transform: none; }

@@ -298,6 +298,9 @@ export function mountBmrSection(sec) {
   const kick = () => { if (!raf && inView) raf = requestAnimationFrame(tick); };
 
   new IntersectionObserver(([e]) => { inView = e.isIntersecting; if (inView) { load(); kick(); } }, { rootMargin: '300px' }).observe(sec);
+  // 18 Dec (lag): build the 3D stage while the browser is idle after load, so the ~300 ms of setup never lands mid-scroll
+  const idle = (fn) => (window.requestIdleCallback ? requestIdleCallback(fn, { timeout: 6000 }) : setTimeout(fn, 2500));
+  if (document.readyState === 'complete') idle(load); else addEventListener('load', () => idle(load), { once: true });
   new ResizeObserver(fit).observe(canvas);
   canvas.addEventListener('webglcontextlost', (e) => { e.preventDefault(); gl = null; sec.classList.remove('is-3d'); sec.classList.add('is-static'); });
   stage.addEventListener('pointermove', (e) => { const r = stage.getBoundingClientRect(); S.px = ((e.clientX - r.left) / r.width) * 2 - 1; S.py = ((e.clientY - r.top) / r.height) * 2 - 1; });
