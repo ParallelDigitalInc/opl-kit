@@ -308,7 +308,8 @@ const ACTS = {
   breakdown: () => openSheet('breakdown'),
   todos: () => openSheet('todos'),
   // Business at a glance opens Know your business (screens/business), in the same link
-  glance: () => { if (DESK) toast('Know your business is on mobile in this prototype'); else location.href = hub('business', 'business'); }, // Business analytics is mobile only (js/hubs.js)
+  // Each glance card opens its own record in Business analytics: sales in GST, the bank ones in Bank (mobile only, js/hubs.js)
+  glance: (el) => { if (DESK) toast('Know your business is on mobile in this prototype'); else location.href = hub('business', el.dataset.id === 'Revenue' ? 'gst' : 'bank'); },
   'send-ca': (el) => busy(el, 700, () => { const id = el.dataset.id; S.sent.add(id); const t = TODOS.find((x) => x.id === id); S.todo = 0; S.toast = `${t.title} sent to your CA`; render(false); }),
   'todo-later': () => shuffle(1),
   // Into the other hubs, inside the same link
