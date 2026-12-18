@@ -51,10 +51,10 @@
 /* GST's reads, one at a time: tap to see the next; the pager says where you are */
 .biz-reads { width: 100%; display: flex; flex-direction: column; gap: var(--spacing-s8); text-align: left; }
 .biz-reads:focus-visible { outline: none; border-radius: var(--radius-sm); box-shadow: var(--focusRing); }
-.biz-pager { display: flex; align-items: center; justify-content: flex-end; font: var(--textTheme-bodySmall); font-weight: 500; color: var(--colorScheme-onSurfaceSubtle); }
+.biz-pager { display: flex; align-items: center; justify-content: space-between; gap: var(--spacing-s8); font: var(--textTheme-bodySmall); font-weight: 500; color: var(--colorScheme-onSurfaceSubtle); }
 .biz-pager__dots { display: flex; gap: var(--spacing-s4); }
-.biz-pager__dots i { width: 6px; height: 6px; border-radius: var(--radius-full); background: var(--colorScheme-outlineVariant); transition: width var(--motion-base) var(--motion-ease); }
-.biz-pager__dots i.is-on { width: 20px; background: var(--colorScheme-onSurface); }
+.biz-pager__dots button { position: relative; width: 6px; height: 6px; border-radius: var(--radius-full); background: var(--colorScheme-outlineVariant); transition: width var(--motion-base) var(--motion-ease); }
+.biz-pager__dots button.is-on { width: 20px; background: var(--colorScheme-onSurface); }
 .biz-go { position: relative; flex: none; width: 32px; height: 32px; border-radius: var(--radius-full); display: grid; place-items: center; background: var(--colorScheme-surfaceContainer); color: var(--colorScheme-onSurface); transition: transform var(--motion-fast) var(--motion-ease); }
 .biz-go::after { content: ''; position: absolute; inset: calc(var(--spacing-s6) * -1); } /* 44px tap target */
 .biz-go:active { transform: scale(.92); }
@@ -473,14 +473,25 @@
 .biz-srch.is-watch { color: var(--appColors-onWarningContainer); }
 .biz-srch.is-ok { color: var(--appColors-onSuccessContainer); }
 /* SWOT: one card per quadrant, its icon tile and title in the quadrant's tone */
-.biz-swot__h { display: flex; align-items: center; gap: var(--spacing-s12); }
-.biz-swot__i { width: 36px; height: 36px; border-radius: var(--radius-md); display: grid; place-items: center; }
-.biz-swot__h.is-ok .biz-swot__i { background: var(--appColors-successContainer); color: var(--appColors-onSuccessContainer); }
-.biz-swot__h.is-watch .biz-swot__i { background: var(--appColors-warningContainer); color: var(--appColors-onWarningContainer); }
-.biz-swot__h.is-info .biz-swot__i { background: var(--colorScheme-primaryContainer); color: var(--colorScheme-onPrimaryContainer); }
-.biz-swot__h.is-risk .biz-swot__i { background: var(--colorScheme-errorContainer); color: var(--colorScheme-error); }
-.biz-swot__l { margin: 0; padding: 0 0 0 var(--spacing-s20); display: flex; flex-direction: column; gap: var(--spacing-s8); font: var(--textTheme-bodyMedium); font-weight: 400; color: var(--colorScheme-onSurface); }
+.biz-swot__h { display: flex; align-items: center; gap: var(--spacing-s8); }
+.biz-swot__t { font: var(--textTheme-titleMedium); font-weight: 500; color: inherit; }
+.biz-swot__h.is-ok { color: var(--appColors-onSuccessContainer); }
+.biz-swot__h.is-watch { color: var(--appColors-onWarningContainer); }
+.biz-swot__h.is-info { color: var(--colorScheme-onPrimaryContainer); }
+.biz-swot__h.is-risk { color: var(--colorScheme-error); }
+.biz-swot__l { margin: 0; padding: 0 0 0 var(--spacing-s20); display: flex; flex-direction: column; gap: var(--spacing-s12); list-style: decimal; font: var(--textTheme-bodyMedium); font-weight: 400; color: var(--colorScheme-onSurfaceVariant); }
+.biz-swot__l li::marker { color: var(--colorScheme-onSurfaceVariant); }
 
 .biz-rows b.is-watch, .biz-rows--gstin > li > b.is-watch { color: var(--appColors-onWarningContainer); }
 .biz-rows b.is-ok { color: var(--appColors-onSuccessContainer); }
 .biz-rows li.is-dim { opacity: .45; }
+
+/* Swipe carousels (Sanchari, 18 Dec: "not even scrolling"): the home's GST reads and BMR insights' GST reads */
+.biz-swipe { display: flex; flex-direction: column; gap: var(--spacing-s12); min-width: 0; }
+.biz-swipe__track { display: flex; overflow-x: auto; scroll-snap-type: x mandatory; overscroll-behavior-x: contain; scrollbar-width: none; cursor: grab; touch-action: pan-x pan-y; }
+.biz-swipe__track::-webkit-scrollbar { display: none; }
+.biz-swipe__track.is-drag { cursor: grabbing; scroll-snap-type: none; user-select: none; }
+.biz-swipe__slide { flex: 0 0 100%; min-width: 0; scroll-snap-align: start; display: flex; flex-direction: column; gap: var(--spacing-s12); }
+.biz-pager__dots button::after { content: ''; position: absolute; inset: calc(var(--spacing-s12) * -1) calc(var(--spacing-s4) * -1); } /* a bigger tap target than the dot */
+.biz-rec__m { display: block; margin-top: var(--spacing-s4); font: var(--textTheme-bodySmall); font-weight: 400; color: var(--colorScheme-onSurfaceSubtle); }
+.biz-srcwrap { padding-top: var(--spacing-s16); } /* the card already insets its body 20px */

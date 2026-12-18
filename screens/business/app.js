@@ -224,29 +224,31 @@ function areaChart(id, labels, a, b, pick, names, o = {}) {
 }
 const legend = (tone, label, fig) => `<div class="biz-fig"><span class="biz-fig__l">${tone ? `<i class="biz-dot biz-dot--${tone}"></i>` : ''}${label}</span><b>${fig}</b></div>`;
 const look = (ic, text, act, label = 'Review') => `<div class="biz-look">${icon(ic, 16)}<span class="grow">${text}</span><button type="button" class="biz-look__btn" data-act="${act}">${label}</button></div>`;
-const recHead = (title, sub, act) => `<div class="biz-rec__head"><span class="grow"><h3 class="biz-rec__t">${title}</h3><span class="biz-rec__p">${sub}</span></span><button type="button" class="biz-go" data-act="${act}" aria-label="Open ${title}">${icon('alt-arrow-right', 16)}</button></div>`;
+const recHead = (title, sub, act, meta = '') => `<div class="biz-rec__head"><span class="grow"><h3 class="biz-rec__t">${title}</h3><span class="biz-rec__p">${sub}</span>${meta ? `<span class="biz-rec__m">${meta}</span>` : ''}</span><button type="button" class="biz-go" data-act="${act}" aria-label="Open ${title}">${icon('alt-arrow-right', 16)}</button></div>`;
 // A figure with its change on last year, as the KYB home draws it: a double arrow, the %, "from FY 24-25"
 // The change on last year, as one small pill: arrow and whole % (Shreya, 18 Dec, option A: "heavy subtext and labels")
 const trend = (d, vs) => `<span class="tag ${d >= 0 ? 'tag--success' : 'tag--warning'} biz-tag" aria-label="${d >= 0 ? 'Up' : 'Down'} ${Math.round(Math.abs(d))}% from ${vs}">${icon('arrow-up', 12).replace('class="icon"', `class="icon ${d >= 0 ? '' : 'is-down'}"`)}${Math.round(Math.abs(d))}%</span>`;
 const kv = (label, fig, extra = '') => `<div class="biz-kv">${label ? `<span class="biz-kv__l">${label}</span>` : ''}<span class="biz-kv__row"><b>${fig}</b>${extra}</span></div>`;
 // AI Mitra's read keeps its weight: the card's one sentence, full size, in the teal-to-blue sheen
 const insight = (t) => `<p class="biz-insight">${t}</p>`;
-// GST's three reads, one at a time; the dots say where you are
+// A row of slides that swipes (Sanchari, 18 Dec: "not even scrolling"): drag or swipe, or tap a dot; "1 of 3" and the
+// dots under them say where you are. key names the state field that remembers the slide (S.read, S.bread).
+const swipe = (key, slides, label) => `<div class="biz-swipe" data-swipe="${key}" role="group" aria-roledescription="carousel" aria-label="${label}">
+    <div class="biz-swipe__track">${slides.map((sl, i) => `<div class="biz-swipe__slide" role="group" aria-roledescription="slide" aria-label="${i + 1} of ${slides.length}">${sl}</div>`).join('')}</div>
+    <div class="biz-pager"><span class="biz-pager__n" aria-hidden="true">${S[key] + 1} of ${slides.length}</span><span class="biz-pager__dots">${slides.map((_, i) => `<button type="button" class="${i === S[key] ? 'is-on' : ''}" data-act="swipe-to" data-i="${i}" aria-label="Show ${i + 1} of ${slides.length}"></button>`).join('')}</span></div></div>`;
+// GST's three reads, side by side; the dots say where you are
 const QTR = { inn: sum(BANK.inn.slice(3)), out: sum(BANK.out.slice(3)) }; // Sep to Nov
 const RECS = {
-  analytics: () => `<article class="ccard biz-rec biz-rec--entry" style="--i:0">${recHead('Analytics', 'Sales, profit and cash flow · synced 2 days ago', 'open-analytics')}</article>`,
-  gst: (L) => { const g = HOME_GST[S.read];
-    return `<article class="ccard biz-rec" style="--i:1">${recHead('GST returns', 'FY 2025-26', 'open-gst')}
-      <div class="biz-rec__body">${kv(g[0], L ? sk('120px', 28) : g[1](), L ? '' : g[2]())}
-      ${L ? sk('100%', 44) : `<button type="button" class="biz-reads" data-act="read" aria-label="${g[0]}, ${g[1]()}. ${g[3]} ${S.read + 1} of ${HOME_GST.length}. Next">${insight(g[3])}
-        <span class="biz-pager" aria-hidden="true"><span class="biz-pager__dots">${HOME_GST.map((_, i) => `<i class="${i === S.read ? 'is-on' : ''}"></i>`).join('')}</span></span></button>`}</div></article>`; },
-  itr: (L) => { const d = pct(NOW.rev, PREV.rev); const less = PREV.pat - NOW.pat;
-    return `<article class="ccard biz-rec" style="--i:2">${recHead('Income tax returns', full(YEARS[0]), 'open-itr')}
-      <div class="biz-rec__body">${kv('Sales', L ? sk('120px', 28) : crore(NOW.rev), L ? '' : trend(d, short(YEARS[1])))}
-      ${L ? sk('100%', 44) : insight(`You kept ${lakh(NOW.pat)} after tax, ${lakh(less, 0)} less than in ${short(YEARS[1])}.`)}</div></article>`; },
-  bank: (L) => `<article class="ccard biz-rec biz-rec--look" style="--i:3">${recHead('Bank statements', 'Sep to Nov', 'open-bank')}
-      <div class="biz-rec__body"><div class="biz-kvs">${kv('Money in', L ? sk('96px', 28) : crore(QTR.inn))}${kv('Money out', L ? sk('96px', 28) : crore(QTR.out))}</div>
-      ${L ? sk('100%', 44) : insight(`${lakh(QTR.inn - QTR.out)} more came in than went out.`)}</div>
+  analytics: () => `<article class="ccard biz-rec biz-rec--entry" style="--i:0">${recHead('Analytics', 'See sales, profit, and cash flow', 'open-analytics', 'Synced 2 days ago')}</article>`,
+  gst: (L) => `<article class="ccard biz-rec" style="--i:1">${recHead('GST returns', 'FY 2025-26', 'open-gst')}<hr class="biz-rule">
+      <div class="biz-rec__body">${L ? `${kv('Total sales', sk('120px', 28))}${sk('100%', 44)}` : swipe('read', HOME_GST.map(([l, fig, tr, t]) => `${kv(l, fig(), tr())}${insight(t())}`), 'GST returns')}</div></article>`,
+  itr: (L) => { const d = pct(NOW.rev, PREV.rev);
+    return `<article class="ccard biz-rec" style="--i:2">${recHead('Income Tax Returns', full(YEARS[0]), 'open-itr')}<hr class="biz-rule">
+      <div class="biz-rec__body">${kv('Revenue', L ? sk('120px', 28) : crore(NOW.rev), L ? '' : trend(d, short(YEARS[1])))}
+      ${L ? sk('100%', 44) : insight(`You kept ₹${(NOW.pat / NOW.rev * 100).toFixed(2)} in profit after tax for every ₹100 of revenue.`)}</div></article>`; },
+  bank: (L) => `<article class="ccard biz-rec biz-rec--look" style="--i:3">${recHead('Bank Statements', 'Latest quarter', 'open-bank')}<hr class="biz-rule">
+      <div class="biz-rec__body"><div class="biz-kvs">${kv('Credit', L ? sk('96px', 28) : crore(QTR.inn))}${kv('Debit', L ? sk('96px', 28) : crore(QTR.out))}</div>
+      ${L ? sk('100%', 44) : insight(`You received ${lakh(QTR.inn - QTR.out)} more than you paid out this quarter.`)}</div>
       ${L ? '' : look('wallet-2', '2 cheques bounced in Nov', 'look-cheques')}</article>`,
 };
 // KYB home (Shreya's Figma, playground 7, Intelligence Hub 1367:30141): the rank leads, then one card per record with
@@ -710,6 +712,7 @@ const BMR_SRC = [
 ];
 function bmrScreen() {
   const r = BMR_GST[S.bread];
+  const gslides = BMR_GST.map((x) => `<div class="biz-srcbody" data-h="${x.h}" data-tone="${x.tone}"><p class="body-m">${x.t}</p><button type="button" class="biz-link" data-act="${x.go[1]}">${x.go[0]}${icon('alt-arrow-right', 14)}</button></div>`);
   const card = (id, title, line, body) => `<details class="ccard biz-src" ${S.bopen.has(id) ? 'open' : ''}><summary data-act="bsrc" data-id="${id}"><span class="grow"><small>${title}</small>${line}</span>${icon('alt-arrow-down', 20)}</summary>${body}</details>`;
   const read = (h, tone, t, go) => `<div class="biz-srcbody">${h ? `<p class="biz-srch is-${tone}">${h}</p>` : ''}<p class="body-m">${t}</p>${go ? `<button type="button" class="biz-link" data-act="${go[1]}">${go[0]}${icon('alt-arrow-right', 14)}</button>` : ''}</div>`;
   return `<section class="screen biz biz-bmrs ${S.back ? 'is-back' : ''}">
@@ -721,7 +724,7 @@ function bmrScreen() {
       <div class="section"><div class="biz-bubble"><p class="biz-insight biz-insight--lg">You’re in good shape to borrow. Two things hold your rank back: buyers are paying later, and ${LATE_N} GST returns were filed late.</p></div></div>
       <div class="section biz-recs">
         <h2 class="section__title">What affects your rank</h2>
-        ${card('gst', 'GST returns · FY 2025-26', `<b class="biz-srch is-${r.tone}">${r.h}</b>`, `<button type="button" class="biz-reads" data-act="bread" aria-label="${r.h}. ${r.t} Read ${S.bread + 1} of ${BMR_GST.length}. Next">${read('', r.tone, r.t, null)}<span class="biz-pager" aria-hidden="true"><span class="biz-pager__dots">${BMR_GST.map((_, i) => `<i class="${i === S.bread ? 'is-on' : ''}"></i>`).join('')}</span></span></button><button type="button" class="biz-link" data-act="${r.go[1]}">${r.go[0]}${icon('alt-arrow-right', 14)}</button>`)}
+        ${card('gst', 'GST returns · FY 2025-26', `<b class="biz-srch is-${r.tone}" data-swipe-h="bread">${r.h}</b>`, `<div class="biz-srcwrap">${swipe('bread', gslides, 'GST returns')}</div>`)}
         ${BMR_SRC.map(([id, t, sub, h, tone, d, go]) => card(id, `${t} · ${sub}`, `<b class="biz-srch is-${tone}">${h}</b>`, read('', tone, d, go))).join('')}
       </div>
       <div class="spacer-nav"></div></div>
@@ -744,9 +747,11 @@ function swotScreen() {
     <div class="body on-sky">
       <div class="biz-pagehead"><h2>Where you stand</h2><p>From your GST, ITR, bank and credit records</p></div>
       <div class="section biz-recs">${SWOT.map(([t, ic, tone, pts], k) => { const all = S.swot.has(k);
-        return `<article class="ccard biz-rec biz-swot__c"><div class="biz-swot__h is-${tone}"><span class="biz-swot__i">${icon(ic, 20)}</span><h3 class="biz-rec__t">${t}</h3></div>
-          <ul class="biz-swot__l">${(all ? pts : pts.slice(0, 2)).map((p) => `<li>${p}</li>`).join('')}</ul>
-          <button type="button" class="biz-link" data-act="swot-more" data-i="${k}" aria-expanded="${all}">${all ? 'Show less' : `Show ${pts.length - 2} more`}${icon(all ? 'alt-arrow-up' : 'alt-arrow-down', 14)}</button></article>`; }).join('')}</div>
+        // Sanchari's SWOT card (18 Dec, "look at this"): the bold icon and the title in the quadrant's colour, a hairline,
+        // then the points numbered; "Show N more" opens the rest
+        return `<article class="ccard biz-rec biz-swot__c"><div class="biz-swot__h is-${tone}">${icon(`${ic}-bold`, 24)}<h3 class="biz-swot__t">${t}</h3></div><hr class="biz-rule">
+          <ol class="biz-swot__l">${(all ? pts : pts.slice(0, 2)).map((p) => `<li>${p}</li>`).join('')}</ol>
+          <button type="button" class="biz-link" data-act="swot-more" data-i="${k}" aria-expanded="${all}">${all ? 'Show less' : `Show ${pts.length - 2} more`}</button></article>`; }).join('')}</div>
       <div class="spacer-nav"></div></div>
     <div class="mitra-wrap">${mitra()}</div>
     ${navbar('biz', '')}
@@ -754,9 +759,13 @@ function swotScreen() {
 }
 
 // The home's GST card: three figures, one at a time, each opening its own GST view
-const HOME_GST = [['Total sales', () => crore(GT.sales), () => trend(12, short(YEARS[1])), 'Your top 5 buyers bring in 54% of your sales.', 'sales'],
-  ['Net credit claimed', () => lakh(ITC.claimed - ITC.rev), () => '', 'You claimed 93% of the credit available to you.', 'itc'],
-  ['Compliance score', () => `${SCORE} / 100`, () => '', 'Rajasthan filed 2 of 4 GST returns late.', 'comp']];
+// Each read says what happened, then why it matters (Sanchari's two-part reads), from the same books as the GST screens
+const peakM = () => FYM[GFY.sales.indexOf(Math.max(...GFY.sales))];
+const FULLM = { Apr: 'April', May: 'May', Jun: 'June', Jul: 'July', Aug: 'August', Sep: 'September', Oct: 'October', Nov: 'November', Dec: 'December', Jan: 'January', Feb: 'February', Mar: 'March' };
+const unclQ = () => ITC.q.map(([, u], i) => [u, i + 1]).sort((a, b) => b[0] - a[0]).slice(0, 2).map(([, q]) => q).sort().map((q) => `Q${q}`).join(' and ');
+const HOME_GST = [['Total sales', () => crore(GT.sales), () => trend(GROWTH, short(YEARS[1])), () => `Sales peaked in ${FULLM[peakM()]}. Your top 5 buyers bring in 54% of your sales.`, 'sales'],
+  ['Net credit claimed', () => lakh(ITC.claimed - ITC.rev), () => '', () => `You claimed ${Math.round(ITC.claimed / ITC.avail * 100)}% of your credit. Most unclaimed sits in ${unclQ()}.`, 'itc'],
+  ['Compliance score', () => `${SCORE} / 100`, () => '', () => { const n = Object.keys(DIFF).length; return `${compRead().split('.')[0]}.${n ? ` Totals differ in ${n} month${n > 1 ? 's' : ''}.` : ''}`; }, 'comp']];
 
 /* ---------------- Sheets ---------------- */
 const READ_STEPS = ['Getting your return', 'Reading profit and loss', 'Reading the balance sheet', 'Working out 16 ratios'];
@@ -899,7 +908,29 @@ function renderToast() {
   clearTimeout(renderToast.t); renderToast.t = setTimeout(() => { const el = app.querySelector('.toast-app'); if (!el) return; el.classList.add('is-leaving'); setTimeout(() => { if (S.toast === t) { S.toast = null; el.remove(); } }, 240); }, 2400);
 }
 const toast = (t) => { S.toast = t; renderToast(); };
+function wireSwipes() {
+  app.querySelectorAll('[data-swipe]').forEach((w) => {
+    const key = w.dataset.swipe; const tr = w.querySelector('.biz-swipe__track'); const n = tr.children.length;
+    tr.scrollLeft = S[key] * tr.clientWidth;
+    const sync = () => {
+      const i = Math.max(0, Math.min(n - 1, Math.round(tr.scrollLeft / tr.clientWidth))); if (i === S[key]) return; S[key] = i;
+      w.querySelector('.biz-pager__n').textContent = `${i + 1} of ${n}`;
+      w.querySelectorAll('.biz-pager__dots button').forEach((d, k) => d.classList.toggle('is-on', k === i));
+      const h = app.querySelector(`[data-swipe-h="${key}"]`); const sl = tr.children[i].querySelector('[data-h]');
+      if (h && sl) { h.textContent = sl.dataset.h; h.className = `biz-srch is-${sl.dataset.tone}`; }
+    };
+    tr.addEventListener('scroll', sync, { passive: true });
+    // a mouse drags it too (the presenter's laptop); a touch swipes natively
+    let x0 = null; let s0 = 0; let moved = false;
+    tr.addEventListener('pointerdown', (e) => { if (e.pointerType === 'touch') return; x0 = e.clientX; s0 = tr.scrollLeft; moved = false; tr.classList.add('is-drag'); });
+    tr.addEventListener('pointermove', (e) => { if (x0 == null) return; const dx = e.clientX - x0; if (Math.abs(dx) > 4) moved = true; tr.scrollLeft = s0 - dx; });
+    const up = () => { if (x0 == null) return; x0 = null; tr.classList.remove('is-drag'); tr.scrollTo({ left: Math.round(tr.scrollLeft / tr.clientWidth) * tr.clientWidth, behavior: reduced ? 'auto' : 'smooth' }); };
+    tr.addEventListener('pointerup', up); tr.addEventListener('pointerleave', up);
+    tr.addEventListener('click', (e) => { if (moved) { e.preventDefault(); e.stopPropagation(); moved = false; } }, true);
+  });
+}
 function after(freshRender) {
+  wireSwipes();
   // the sky fades as the page scrolls, as in the other hubs
   const skyEl = app.querySelector('.skytop'); const body = app.querySelector('.body');
   if (skyEl && body) { const set = () => skyEl.style.setProperty('--fade', Math.max(0, 1 - body.scrollTop / 200).toFixed(3)); set(); body.addEventListener('scroll', set, { passive: true }); }
@@ -974,7 +1005,6 @@ const ACTS = {
   mk: (el) => { const i = +el.dataset.i; S.pick.mk = S.pick.mk === i ? null : i; render(false); },
   ms: (el) => { const i = +el.dataset.i; S.pick.ms = S.pick.ms === i ? null : i; render(false); },
   bsrc: (el, e) => { e.preventDefault(); const id = el.dataset.id; if (S.bopen.has(id)) S.bopen.delete(id); else S.bopen.add(id); el.closest('details').open = S.bopen.has(id); },
-  bread: () => { S.bread = (S.bread + 1) % BMR_GST.length; render(false); },
   reminder: () => toast('We’ll remind you 3 days before each GST due date'),
   'swot-more': (el) => { const k = +el.dataset.i; if (S.swot.has(k)) S.swot.delete(k); else S.swot.add(k); render(false); },
   'look-gap': () => toast('You can add a reason for lenders here, in the next version'),
@@ -987,7 +1017,7 @@ const ACTS = {
   'pick-per': (el) => { const n = +el.dataset.id; closeSheet(() => { if (n !== S.per) { S.per = n; S.pick.bank = n - 1; S.toast = `Showing ${PERIODS[n].long}`; render(); } }); },
   'bank-go': (el) => busy(el, 900, () => closeSheet(() => { S.stale = false; S.toast = 'Statements updated, up to today'; render(); })),
   'open-analytics': () => go('analytics'),
-  read: () => { S.read = (S.read + 1) % HOME_GST.length; render(false); },
+  'swipe-to': (el) => { const w = el.closest('[data-swipe]'); const tr = w?.querySelector('.biz-swipe__track'); if (tr) tr.scrollTo({ left: +el.dataset.i * tr.clientWidth, behavior: reduced ? 'auto' : 'smooth' }); },
   'look-cheques': () => { go('bank'); const c = app.querySelector('#bank-chq'); const b = app.querySelector('.body'); if (c && b) b.scrollTop = c.offsetTop - 24; },
   bmr: () => go('bmr'),
   retry: (el) => busy(el, 700, () => { S.ui = 'default'; render(false); }),
