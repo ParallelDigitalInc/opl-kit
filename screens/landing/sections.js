@@ -56,8 +56,8 @@ const once = (el, fn, threshold = 0.3) => {
   new IntersectionObserver(([e], io) => { if (e.isIntersecting) { fn(); io.disconnect(); } }, { threshold }).observe(el);
 };
 
-// ---------- Who it's for: chips rise one by one as the row arrives ----------
-$$('[data-faces] .fchip').forEach((c, i) => c.style.setProperty('--i', i));
+// ---------- Who it's for: the photos fill to colour one by one as the row arrives ----------
+$$('[data-faces] .face').forEach((c, i) => c.style.setProperty('--i', i));
 once($('[data-faces]'), () => $('[data-faces]').classList.add('is-in'), 0.25);
 
 // ---------- Benefits: in-card loops ----------
