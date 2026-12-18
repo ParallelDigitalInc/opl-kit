@@ -2357,6 +2357,7 @@ textarea,input{caret-color:var(--pri)}
 .cn-dlg .cpk .chip.sm{height:32px;padding:0 12px;font-size:13px}
 /* profile header: actions sit on the top line, not centred (15 Dec) */
 .bp-ctas{align-self:flex-start}
+.moqf{display:flex;gap:8px}.moqf .in:first-child{flex:1 1 auto;min-width:0}.moqf .in:first-child{max-width:200px}.moqf select.in{flex:none;width:140px}
 </style></head><body>
 <svg width="0" height="0" style="position:absolute" aria-hidden="true"><defs><linearGradient id="aiT1" x1="8.58" y1="0" x2="8.58" y2="8.44" gradientUnits="userSpaceOnUse"><stop stop-color="#2DD0BB"/><stop offset="1" stop-color="#077160"/></linearGradient><linearGradient id="aiB1" x1="2.67" y1="0" x2="8.44" y2="4.22" gradientUnits="userSpaceOnUse"><stop stop-color="#2F7FE0"/><stop offset="1" stop-color="#3858E5"/></linearGradient><linearGradient id="aiB2" x1="10.13" y1="12.8" x2="4.36" y2="8.58" gradientUnits="userSpaceOnUse"><stop stop-color="#2F7FE0"/><stop offset="1" stop-color="#3858E5"/></linearGradient><linearGradient id="aiT2" x1="4.22" y1="12.8" x2="4.22" y2="4.35" gradientUnits="userSpaceOnUse"><stop stop-color="#2DD0BB"/><stop offset="1" stop-color="#077160"/></linearGradient></defs></svg><div id="bar"><div class="brand">OPL · Take your business live <span>· v2</span></div>
 <select class="sel" id="jump" aria-label="Jump to screen">
@@ -2616,9 +2617,9 @@ function hubPage(first){
   {i:'MS',bg:'#EBFAF0',fg:'#1A7340',n:'Megha Spinners',loc:'Coimbatore, Tamil Nadu',b:'weak',plain:1,saved:1,priv:1,cov:['hMeg1','hMeg2','jLoom'],f:['11 years','Small','Cotton and blended yarn'],foot:sent},
   {i:'VH',bg:'#F7EDFF',fg:'#663399',n:'Vrundavan Handlooms',loc:'Varanasi, Uttar Pradesh',b:'ex',plain:1,cov:['hVr1','hVr2','hAmb1'],f:['08 years','Micro','Silk weaving and fabric'],foot:`<span class="dh-bm"${act}>Message</span>`}];
  const near=[
-  {i:'SP',bg:'#FFEDED',fg:'#992626',n:'Sachin Packaging Works',loc:'Sachin, Surat',svw:1,f:['04 years','Small','Corrugated boxes'],ph:['hSa2','hMeg1','hMeg2','hSa1'],foot:`<span class="dh-bp"${act}><img src="${IMG.hUserW}" alt="">Connect</span>`},
-  {i:'LD',bg:'#EDF2FF',fg:'#334D99',n:'Laxmi Dye House',loc:'Pandesara, Surat',b:'mod',f:['12 years','Small','Dyeing and printing'],ph:['jTeal','hVr1','hVr2','hAmb1'],lock:'Private account',foot:`<span class="dh-bp"${act}><img src="${IMG.hUserW}" alt="">Connect</span>`},
-  {i:'NT',bg:'#FFF2E5',fg:'#99591A',n:'Navkar Trims',loc:'Udhna, Surat',b:'mod',f:['02 years','Micro','Buttons and labels'],ph:'none',foot:sent}];
+  {i:'SP',bg:'#FFEDED',fg:'#992626',n:'Sachin Packaging Works',loc:'Surat, Gujarat',svw:1,f:['04 years','Small','Corrugated boxes'],ph:['hSa2','hMeg1','hMeg2','hSa1'],foot:`<span class="dh-bp"${act}><img src="${IMG.hUserW}" alt="">Connect</span>`},
+  {i:'LD',bg:'#EDF2FF',fg:'#334D99',n:'Laxmi Dye House',loc:'Surat, Gujarat',b:'mod',f:['12 years','Small','Dyeing and printing'],ph:['jTeal','hVr1','hVr2','hAmb1'],lock:'Private account',foot:`<span class="dh-bp"${act}><img src="${IMG.hUserW}" alt="">Connect</span>`},
+  {i:'NT',bg:'#FFF2E5',fg:'#99591A',n:'Navkar Trims',loc:'Surat, Gujarat',b:'mod',f:['02 years','Micro','Buttons and labels'],ph:'none',foot:sent}];
  const yarn=[
   {i:'AS',bg:'#EBFAF0',fg:'#1A7340',n:'Aarti Spinners',loc:'Rajkot, Gujarat',b:'ex',f:['15 years','Medium','Cotton yarn'],ph:['hMeg1','hMeg2','jLoom','jSpool'],foot:`<span class="dh-bs"${act}>Ignore</span><span class="dh-bp"${act}>Accept</span>`},
   {i:'SC',bg:'#F7EDFF',fg:'#663399',n:'Sangam Cotspin',loc:'Ahmedabad, Gujarat',f:['07 years','Small','Blended yarn'],ph:['hVr2','hAmb1','hAmb2','hAmb3'],lock:'Catalogue on request',foot:`<span class="dh-bp"${act}><img src="${IMG.hUserW}" alt="">Connect</span>`},
@@ -2634,7 +2635,7 @@ function hubPage(first){
     <div class="dh-rw">${qField('hbQ','Search for businesses or a product…')}<div class="dh-bt">${first?`<span class="dh-ob"${act}><img src="${IMG.hFilt}" alt="">Filters</span><span class="dh-ob"${act}><img src="${IMG.hSort}" alt="">Sort</span>`:hbButtons()}</div></div></div></div>
   <div class="dh-sugg${fade}">${hbActive(F,shown)}
    ${sg.length?`<section class="dh-sec"><div class="dh-g2">${sg.map(big).join('')}</div><div class="dh-more-row"><span class="dh-link">See more suggestions<img src="${IMG.hChevB}" alt=""></span></div></section>`:''}
-   ${nr.length?`<section class="dh-sec dh-secc">${head('hPin','Near your unit','Suppliers within 25 km of Surat')}<div class="dh-g3">${nr.map(small).join('')}</div></section>`:''}
+   ${nr.length?`<section class="dh-sec dh-secc">${head('hPin','In your city','Suppliers in Surat')}<div class="dh-g3">${nr.map(small).join('')}</div></section>`:''}
    ${yn.length?`<section class="dh-sec dh-secc">${head('hCart','Because you buy cotton yarn','Yarn suppliers that weavers like you connect with')}<div class="dh-g3">${yn.map(small).join('')}</div></section>`:''}
    ${shown?'':`<div class="hb-empty"><b>No businesses match these filters</b><span>Try removing a filter or two.</span><span class="dh-ob" role="button" data-act="hbClear" style="cursor:pointer">Clear filters</span></div>`}
   </div></div></main></div>${first?'':hbPopover()}`;}
@@ -2894,7 +2895,7 @@ function catList(){const n=S.cat.length,show=S.cat.slice(-5).reverse();
 
 /* review what AI Mitra found */
 const upStats=()=>{const look=S.up.filter(r=>r.issue&&!r.ok),ready=S.up.filter(r=>!r.merged&&(!r.issue||r.ok)),merged=S.up.filter(r=>r.merged);return{look,ready,merged};};
-function reviewSub(){const{look}=upStats();return S.upAdded?`${look.length} products from ${esc(S.file)} still need a look.`:`AI Mitra found ${S.up.filter(r=>!r.merged).length} products${(S.upSvc||[]).length?` and ${S.upSvc.length} service${S.upSvc.length===1?'':'s'}`:''} in ${esc(S.file)}. Check them before adding.`;}
+function reviewSub(){const{look}=upStats();return S.upAdded?`${look.length} products from ${esc(S.file)} still to review.`:`AI Mitra found ${S.up.filter(r=>!r.merged).length} products${(S.upSvc||[]).length?` and ${S.upSvc.length} service${S.upSvc.length===1?'':'s'}`:''} in ${esc(S.file)}. Check them before adding.`;}
 function s3Review(){const{look,merged}=upStats(),f=S.rf,cand=S.up.filter(r=>!r.merged),pickable=cand.filter(r=>!(r.issue&&!r.ok)),sel=pickable.filter(r=>r.sel);
  const allOn=pickable.length&&pickable.every(r=>r.sel);
  const row=r=>{const open=r.issue&&!r.ok,on=!!r.sel&&!open;return`<div class="tr ${on?'selr':''}"><div><button class="cb ${on?'on':''}" data-act="upSel" data-v="${r.id}" ${open?'disabled':''} aria-label="${open?'Sort this out before adding':on?'Leave out':'Include'} ${esc(r.n)}">${on?I('check',11):''}</button></div>
@@ -2905,10 +2906,10 @@ function s3Review(){const{look,merged}=upStats(),f=S.rf,cand=S.up.filter(r=>!r.m
  const grp=(key,label,rs)=>{if(!rs.length)return'';const pk=rs.filter(r=>!(r.issue&&!r.ok)),gOn=pk.length&&pk.every(r=>r.sel);
   return`<div class="tr gp"><div>${pk.length&&key!=='look'?`<button class="cb ${gOn?'on':''}" data-act="upSelG" data-v="${key}" aria-label="${gOn?'Leave out':'Include'} all in ${label}">${gOn?I('check',11):''}</button>`:''}</div><div style="font-weight:500">${label} <span class="muted" style="font-weight:500">${rs.length}</span></div><div></div><div></div><div></div><div></div></div>${rs.map(row).join('')}`;};
  const flagged=cand.filter(r=>r.issue);
- const body=f==='look'?grp('look','Needs a look',look):grp('look',look.length?'Needs a look':'Checked by you',flagged)+Object.keys(GROUPS).map(g=>grp(g,GROUPS[g],cand.filter(r=>!r.issue&&r.g===g))).join('');
+ const body=f==='look'?grp('look','To review',look):grp('look',look.length?'To review':'Checked by you',flagged)+Object.keys(GROUPS).map(g=>grp(g,GROUPS[g],cand.filter(r=>!r.issue&&r.g===g))).join('');
  const sv=S.upSvc||[],rt=sv.length?(S.rtab||'products'):'products';
  const tabs=sv.length?`<div class="tabs rvtabs" role="tablist">${[['products','Products',cand.length],['services','Services',sv.length]].map(([k,l,n])=>`<button role="tab" aria-selected="${rt===k}" class="${rt===k?'on':''}" data-act="rtab" data-v="${k}">${l} <span class="tagg">${n}</span></button>`).join('')}</div>`:'';
- const banner=`<div class="banner"><span class="okt">${I('check',16)}</span><div><b>${S.upAdded?`${cand.length} left from ${esc(S.file)}`:`${cand.length} products${sv.length?` and ${sv.length} service${sv.length===1?'':'s'}`:''} found in ${esc(S.file)}`}</b><small>Untick anything you don't want on your listing.${look.length?` ${look.length} need a look before they can be added.`:''}${merged.length?` ${merged.length} were already in your list, so we merged them.`:''}</small></div></div>`;
+ const banner=`<div class="banner"><span class="okt">${I('check',16)}</span><div><b>${S.upAdded?`${cand.length} left from ${esc(S.file)}`:`${cand.length} products${sv.length?` and ${sv.length} service${sv.length===1?'':'s'}`:''} found in ${esc(S.file)}`}</b><small>Untick anything you don't want on your listing.${look.length?` Review ${look.length} before they can be added.`:''}${merged.length?` ${merged.length} were already in your list, so we merged them.`:''}</small></div></div>`;
  if(rt==='services'){const svOn=sv.length&&sv.every(s=>s.sel);
   return banner+`<div class="tools">${tabs}<span class="sp"></span><button class="ghost sm" data-act="toEntry">${I('chevL',14)}Back to adding products</button></div>
   <div class="tbl rvt rvs"><div class="tr th"><div><button class="cb ${svOn?'on':''}" data-act="upSvcAll" aria-label="${svOn?'Leave out all':'Include all'}">${svOn?I('check',11):''}</button></div><div>Service</div><div>How you charge</div><div>Rate</div><div>Status</div></div>
@@ -2916,11 +2917,11 @@ function s3Review(){const{look,merged}=upStats(),f=S.rf,cand=S.up.filter(r=>!r.m
    <div class="pn"><span class="thumb no">${I('tag',15)}</span><span><b>${esc(s.n)}</b><small>Page ${s.pg}, SAC ${s.sac}</small></span></div>
    <div>${esc(s.how)}</div><div>${s.p?esc(s.p):'<span class="muted">Price on request</span>'}</div><div>${s.sel?'<span class="st ok">Adding</span>':'<span class="tagg">Left out</span>'}</div></div>`).join('')}</div>`;}
  return banner+`
-  ${(()=>{const chips=`<div class="fchips">${[['all','All',cand.length],['look','Needs a look',look.length]].map(([k,l,n])=>`<button class="fchip ${f===k?'on':''}" data-act="rf" data-v="${k}">${l} <i>${n}</i></button>`).join('')}</div>`,back=`<button class="ghost sm" data-act="toEntry">${I('chevL',14)}Back to adding products</button>`;
+  ${(()=>{const chips=`<div class="fchips">${[['all','All',cand.length],['look','To review',look.length]].map(([k,l,n])=>`<button class="fchip ${f===k?'on':''}" data-act="rf" data-v="${k}">${l} <i>${n}</i></button>`).join('')}</div>`,back=`<button class="ghost sm" data-act="toEntry">${I('chevL',14)}Back to adding products</button>`;
    return tabs?`<div class="tools">${tabs}<span class="sp"></span>${back}</div><div class="rvf">${chips}</div>`:`<div class="tools">${chips}<span class="sp"></span>${back}</div>`;})()}
   <div class="tbl rvt"><div class="tr th"><div>${pickable.length?`<button class="cb ${allOn?'on':''}" data-act="upSelAll" aria-label="${allOn?'Leave out all':'Include all'}">${allOn?I('check',11):''}</button>`:''}</div><div>Product</div><div>Minimum order</div><div>Description</div><div>Status</div><div></div></div>
   ${body}
-  ${!cand.length||(f==='look'&&!look.length)?`<div class="c hint2" style="padding:32px">${f==='look'?'Nothing needs a look. Every product can be added.':'Nothing here.'}</div>`:''}</div>`;}
+  ${!cand.length||(f==='look'&&!look.length)?`<div class="c hint2" style="padding:32px">${f==='look'?'Nothing to review. Every product can be added.':'Nothing here.'}</div>`:''}</div>`;}
 
 
 /* the catalogue as a table, for hundreds of products */
@@ -2932,7 +2933,7 @@ const SRC={gst:'From GST',file:'From your file',you:'Added by you'};
 function s3Table(){const c=counts(),rows=rowsFiltered(),pend=S.up.filter(r=>r.issue&&!r.ok).length,all=c.photo===0;
  const tools=`<div class="tools mt32"><div class="tabs" role="tablist">${[['products','Products',c.all],['services','Services',S.svc.filter(s=>s.on).length]].map(([k,l,n])=>`<button role="tab" aria-selected="${S.tab===k}" class="${S.tab===k?'on':''}" data-act="tab" data-v="${k}">${l} <span class="tagg">${n}</span></button>`).join('')}</div><span class="sp"></span><div class="vsw"><button class="${S.view==='list'?'on':''}" data-act="view" data-v="list" aria-label="List view">${I('list',15)}</button><button class="${S.view==='grid'?'on':''}" data-act="view" data-v="grid" aria-label="Tile view">${I('grid',15)}</button></div><button class="btnO sm" data-act="pickFile">${I('upload',16)}Upload file</button><button class="aiw tonal big" data-act="addAI">${AIG}Add with AI Mitra</button><input type="file" id="upl" multiple accept="image/*,.pdf,.xls,.xlsx,.csv" hidden></div>`;
  if(S.tab==='services')return tools+`<div class="mt16">${svcTable()}</div>`;
- const strip=pend?`<div class="strip3"><span>${pend} products from your catalogue still need a look</span><span class="sp"></span><button class="lnk" data-act="toReview">Review them</button></div>`:'';
+ const strip=pend?`<div class="strip3"><span>${pend} products from your catalogue still to review</span><span class="sp"></span><button class="lnk" data-act="toReview">Review them</button></div>`:'';
  const fl=all?'':[['all','All',c.all],['ready','Ready',c.ready],['photo','Needs photo',c.photo]].map(([k,l,n])=>`<button class="fchip ${S.filter===k?'on':''}" data-act="filter" data-v="${k}">${l} <i>${n}</i></button>`).join('');
  const bar='';
  const MORE=[3,0,2,0,4,0];
@@ -2940,7 +2941,7 @@ function s3Table(){const c=counts(),rows=rowsFiltered(),pend=S.up.filter(r=>r.is
    <div class="pi"><div class="ctx"><b>${esc(r.n)}</b><small>HSN ${r.hsn||'not set'} · Minimum order ${esc(r.moq)||'not set'}</small></div><div class="pmw"><button class="pmore ${S.menu==='d'+r.id?'on':''}" data-act="dMenu" data-v="${r.id}" aria-label="More for ${esc(r.n)}">${I('dots',18)}</button>${S.menu==='d'+r.id?`<div class="pop cmenu"><button class="crw" data-act="edit" data-v="${r.id}">${I('edit',16)}Edit</button><button class="crw del" data-act="dRemove" data-v="${r.id}">${I('trash',16)}Delete</button></div>`:''}</div></div></div>`).join('')}<button class="ptile add" data-act="addM"><span class="pa">${I('plus',20)}</span>Add more products</button></div><div class="catvis2">${radios('catalogue')}</div>`;
  const vis=rows.filter(r=>!S.coll[r.g]).map(r=>r.id),selN=S.sel.size,allSel=vis.length&&vis.every(id=>S.sel.has(id));
  const head=selN?`<div class="bulk"><div><button class="cb ${allSel?'on':'mid'}" data-act="selAll" aria-label="Select all">${allSel?I('check',11):''}</button></div><span>${selN} selected</span>${[['setMoq','Set minimum order'],['bulkPhoto','Add photos'],['moveGrp','Move to group']].map(([a,l])=>`<button data-act="${a}">${l}</button>`).join('')}<button data-act="bulkRemove" style="color:var(--ink2)">Remove</button>
-   ${S.pop==='setPrice'||S.pop==='setMoq'?`<div class="pop" style="left:120px;top:44px"><b style="font-size:14px">${S.pop==='setPrice'?'Set price for '+selN+' products':'Set minimum order for '+selN+' products'}</b><div style="display:flex;gap:8px;margin-top:12px">${S.pop==='setPrice'?'<input class="in" id="bulkV" placeholder="₹ 0" inputmode="numeric" aria-label="Price"><select class="in" id="bulkU" style="width:110px" aria-label="Unit"><option value="m">per m</option><option value="kg">per kg</option></select>':'<input class="in" id="bulkV" placeholder="e.g. 300 m" aria-label="Minimum order">'}</div><div style="display:flex;justify-content:flex-end;gap:8px;margin-top:12px"><button class="btnS sm" data-act="popX">Cancel</button><button class="btnP sm" data-act="${S.pop}Apply">Apply</button></div></div>`:''}</div>`
+   ${S.pop==='setPrice'||S.pop==='setMoq'?`<div class="pop" style="left:120px;top:44px"><b style="font-size:14px">${S.pop==='setPrice'?'Set price for '+selN+' products':'Set minimum order for '+selN+' products'}</b><div style="display:flex;gap:8px;margin-top:12px">${S.pop==='setPrice'?'<input class="in" id="bulkV" placeholder="₹ 0" inputmode="numeric" aria-label="Price"><select class="in" id="bulkU" style="width:110px" aria-label="Unit"><option value="m">per m</option><option value="kg">per kg</option></select>':moqField('','m','id="bulkV"','id="bulkMU"')}</div><div style="display:flex;justify-content:flex-end;gap:8px;margin-top:12px"><button class="btnS sm" data-act="popX">Cancel</button><button class="btnP sm" data-act="${S.pop}Apply">Apply</button></div></div>`:''}</div>`
   :`<div class="tr th"><div><button class="cb" data-act="selAll" aria-label="Select all"></button></div><div>Product</div><div>Minimum order</div><div>Description</div><div>Status</div><div></div></div>`;
  let body='';for(const g of Object.keys(GROUPS)){const total=S.cat.filter(r=>r.g===g).length;if(!total)continue;const gr=rows.filter(r=>r.g===g);if(!gr.length)continue;const col=S.coll[g];
   body+=`<div class="tr gp"><div></div><div><button data-act="coll" data-v="${g}" aria-expanded="${!col}" style="display:flex;gap:6px;align-items:center;font-weight:500">${I(col?'chevR':'chevD',14)}${GROUPS[g]} <span class="muted" style="font-weight:500">${total}</span></button></div><div></div><div></div><div></div><div></div></div>`;
@@ -2961,6 +2962,11 @@ function svcTable(){return`<div class="tbl"><div class="tr th" style="grid-templ
  ${S.svc.map((s,i)=>`<div class="tr" style="grid-template-columns:1fr 200px 140px 60px;padding-left:16px"><div class="pn" style="display:flex;place-items:unset"><span class="thumb no">${I('tag',15)}</span><span><b>${s.n}</b><small>SAC ${s.sac}</small></span></div><div>${s.how}</div><div>${s.on?'<span class="st ok">Listed</span>':'<span class="tagg">Not listed</span>'}</div><div><button class="tog ${s.on?'on':''}" role="switch" aria-checked="${s.on}" aria-label="List ${s.n}" data-act="svcT" data-v="${i}"></button></div></div>`).join('')}
  <div style="padding:12px 16px;border-top:1px solid var(--line)">${srch('qs','Search by keyword, service or SAC code',SERV_POOL,S.svc,'svcPick','SAC',['weaving','dyeing','testing'])}</div></div>`;}
 
+/* Minimum order = quantity + unit (Dishika, 17 Dec: "still there is no option of unit") */
+const MOQ_U=[['m','metres'],['kg','kg'],['pcs','pieces'],['yards','yards'],['rolls','rolls'],['tonnes','tonnes']];
+function moqSplit(v){const m=String(v||'').match(/^([\d,.]+)\s*(.*)$/);return m?[m[1],m[2]||'m']:['','m'];}
+function moqField(n,u,aN,aU){return`<span class="moqf"><input class="in" ${aN} value="${esc(n)}" inputmode="numeric" placeholder="e.g. 300" aria-label="Minimum order quantity"><select class="in" ${aU} aria-label="Unit">${MOQ_U.map(([v,l])=>`<option value="${v}"${v===u?' selected':''}>${l}</option>`).join('')}</select></span>`;}
+function moqSync(){const d=S.sheet&&S.sheet.d;if(!d||(d.moqN==null&&d.moqU==null))return;const[n0,u0]=moqSplit(d.moq),n=String(d.moqN??n0).trim(),u=d.moqU??u0;d.moq=n?`${n} ${u}`:'';}
 /* add, review and edit a product */
 function sheet(){const sh=S.sheet;if(!sh)return'';const d=sh.d,rv=sh.mode==='review',ed=sh.mode==='edit'||sh.mode==='upedit',inc=!d.ph;
  const title=rv?(inc?'Add details':'Review product'):ed?'Edit product':'Add a product';
@@ -2970,8 +2976,8 @@ function sheet(){const sh=S.sheet;if(!sh)return'';const d=sh.d,rv=sh.mode==='rev
  <div class="shb">
   <div class="fl"><span>Photo</span><div class="phs">${d.ph?`<span class="photo phx" style="background-image:${im(d.ph)};background-position:${d.pos||'center'}"><button class="ibtn" data-act="shPhotoRm" aria-label="Remove photo">${I('x',12)}</button></span>`:`<button class="add" data-act="shPhoto">${I('camera',18)}</button>`}</div><small>${d.ph?'Buyers see this photo first.':'Buyers ask about products with photos first. In the prototype this adds a sample photo.'}</small></div>
   <label class="fl">Product name<input class="in ${sh.err?'bad':''}" data-sh="n" value="${esc(d.n)}" placeholder="e.g. Cotton poplin 40s, white">${sh.err?'<small class="err">Add a product name</small>':''}</label>
-  <div class="g2"><label class="fl">Minimum order<input class="in" data-sh="moq" value="${esc(d.moq)}" placeholder="e.g. 300 m"></label>
-   <label class="fl">Description<input class="in" data-sh="d" value="${esc(d.d)}" placeholder="e.g. 100% cotton, 120 GSM, 58&quot;"></label></div>
+  <div class="fl"><span>Minimum order</span>${moqField(...moqSplit(d.moq),'data-sh="moqN"','data-sh="moqU"')}</div>
+   <label class="fl">Description<input class="in" data-sh="d" value="${esc(d.d)}" placeholder="e.g. 100% cotton, 120 GSM, 58&quot;"></label>
   <label class="fl">HSN code${rv?`<input class="in ro" value="${esc(d.hsn)}" readonly><small style="display:flex;gap:5px;align-items:center">${I('lock',12)}From your GST returns</small>`:`<input class="in" data-sh="hsn" value="${esc(d.hsn)}" inputmode="numeric" placeholder="e.g. 5208">`}</label>
  </div>
  <div class="shf">${rv?`<button class="btnS" data-act="sheetLater">Save for later</button><span class="sp"></span>`:`<span class="sp"></span><button class="btnS" data-act="sheetClose">Cancel</button>`}<button class="btnP" data-act="sheetSave">${ed?'Save changes':'Add to catalogue'}</button></div></aside>`;}
@@ -3257,11 +3263,11 @@ const SR_PROD=[
  ['pfP2','Combed cotton yarn, 30s','HSN 5205 · Minimum order 200 kg',0,'KS','Kaveri Spinners','Coimbatore'],
  ['pfP3','Cotton cambric, dyed','HSN 5208 · Minimum order 1,000 m',0,'MW','Meher Weaves','Bhiwandi'],
  ['srTwill','Organic cotton twill','HSN 5209 · Minimum order 300 m','Sample available','AF','Anand Fabrics','Ahmedabad'],
- ['srChecks','Cotton shirting, checks','HSN 5208 · Minimum order 500 m',0,'RM','Rathi Mills','Surat · 8 km'],
+ ['srChecks','Cotton shirting, checks','HSN 5208 · Minimum order 500 m',0,'RM','Rathi Mills','Surat'],
  ['srHandloom','Handloom cotton, unbleached','HSN 5208 · Minimum order 300 m',0,'VK','Vasant Khadi Udyog','Erode']];
-const SR_FB=[['Looking for','chk',[['Sellers',236],['Buyers',128],['Service providers',42]]],['Business activity','chk',[['Manufacturing',164],['Trading',112],['Services',42]]],['Location','states'],['Distance from your unit','one',['Within 25 km','Within 100 km','Anywhere']],['Enterprise type','chip',['Micro','Small','Medium']],['BMR','chip',['Excellent','Moderate','Weak']],['Years in business','one',['1+','5+','10+']],['More','tog',['Has a catalogue','GST verified','Hide connected']]];
-const SR_FP=[['Category','chk',[['Fabric',112],['Yarn',46],['Garments',28]]],['Business activity','chk',[['Manufacturing',164],['Trading',112],['Services',42]]],['Location','states'],['Distance from your unit','one',['Within 25 km','Within 100 km','Anywhere']],['Enterprise type','chip',['Micro','Small','Medium']],['BMR','chip',['Excellent','Moderate','Weak']],['Minimum order','one',['Any','≤ 500 m','≤ 1,000 m']],['More','tog',['GST verified','Sample available']]];
-const SR_F0={'Sellers':1,'Manufacturing':1,'Fabric':1,'Within 100 km':1,'Small':1,'5+':1,'≤ 500 m':1};
+const SR_FB=[['Looking for','chk',[['Sellers',236],['Buyers',128],['Service providers',42]]],['Business activity','chk',[['Manufacturing',164],['Trading',112],['Services',42]]],['Location','states'],['Enterprise type','chip',['Micro','Small','Medium']],['BMR','chip',['Excellent','Moderate','Weak']],['Years in business','one',['1+','5+','10+']],['More','tog',['Has a catalogue','GST verified','Hide connected']]];
+const SR_FP=[['Category','chk',[['Fabric',112],['Yarn',46],['Garments',28]]],['Business activity','chk',[['Manufacturing',164],['Trading',112],['Services',42]]],['Location','states'],['Enterprise type','chip',['Micro','Small','Medium']],['BMR','chip',['Excellent','Moderate','Weak']],['Minimum order','one',['Any','≤ 500 m','≤ 1,000 m']],['More','tog',['GST verified','Sample available']]];
+const SR_F0={'Sellers':1,'Manufacturing':1,'Fabric':1,'Small':1,'5+':1,'≤ 500 m':1};
 function srTier(k){const t={ex:['Excellent','#065F46',`<span class="dh-tgl" style="width:16.86px;height:19.5px"><img src="${IMG.jTier}" style="width:182.22%;height:172.4%;left:-40.88%;top:-36.93%" alt=""><img src="${IMG.jTier2}" style="left:6.1px;top:6.37px;width:4.76px;height:6.37px" alt=""></span>`],
  mod:['Moderate','#92400E',`<span class="dh-tgl" style="width:16.83px;height:20px"><img src="${IMG.hBmrMod}" style="width:102.88%;height:100%;left:-1.16%;top:0" alt=""><img src="${IMG.hD4}" style="left:6px;top:6.82px;width:4.74px;height:6.15px" alt=""></span>`]}[k];
  return`<span class="dh-bdg" style="color:${t[1]}">${t[2]}${t[0]}</span>`;}
@@ -3791,7 +3797,7 @@ const A={
  selAll(){const vis=rowsFiltered().filter(r=>!S.coll[r.g]).map(r=>r.id),all=vis.length&&vis.every(id=>S.sel.has(id));if(all||S.sel.size)S.sel.clear();else vis.forEach(id=>S.sel.add(id));S.pop=null;render();},
  setPrice(){S.pop=S.pop==='setPrice'?null:'setPrice';render();},setMoq(){S.pop=S.pop==='setMoq'?null:'setMoq';render();},popX(){S.pop=null;render();},
  setPriceApply(){const v=parseInt(document.getElementById('bulkV').value.replace(/\D/g,''),10),u=document.getElementById('bulkU').value;if(!v)return;const n=S.sel.size;S.cat.forEach(r=>{if(S.sel.has(r.id)){r.p=v;r.u=u;}});S.pop=null;S.sel.clear();toast(`${I('check',14,'color:#047857')}Price set for ${n} products`);render();},
- setMoqApply(){const v=document.getElementById('bulkV').value.trim();if(!v)return;const n=S.sel.size;S.cat.forEach(r=>{if(S.sel.has(r.id))r.moq=v;});S.pop=null;S.sel.clear();toast(`${I('check',14,'color:#047857')}Minimum order set for ${n} products`);render();},
+ setMoqApply(){const q=document.getElementById('bulkV').value.trim(),v=q?q+' '+document.getElementById('bulkMU').value:'';if(!v)return;const n=S.sel.size;S.cat.forEach(r=>{if(S.sel.has(r.id))r.moq=v;});S.pop=null;S.sel.clear();toast(`${I('check',14,'color:#047857')}Minimum order set for ${n} products`);render();},
  bulkPhoto(){const n=S.sel.size;S.cat.forEach(r=>{if(S.sel.has(r.id)&&!r.ph){r.ph='f1';r.pos='center';}});S.sel.clear();toast(`${I('check',14,'color:#047857')}Photos added to ${n} products`);render();},
  moveGrp(){S.menu=null;toast('Moving products between groups comes next');render();},
  bulkRemove(){const snap=JSON.parse(JSON.stringify(S.cat)),n=S.sel.size;S.cat=S.cat.filter(r=>!S.sel.has(r.id));S.sel.clear();toast(`Removed ${n} products`,()=>{S.cat=snap;});render();},
@@ -3963,12 +3969,12 @@ document.addEventListener('keydown',e=>{const pk=e.target.dataset&&e.target.data
  if((pk==='qb'||pk==='qn')&&e.key==='Enter'){const f=document.querySelector('.pk-dd .sdr');if(f){e.preventDefault();f.click();}return;}
  if(e.key!=='Escape')return;if(S.pkOpen){S.pkOpen=null;render();return;}if(S.visOpen){S.visOpen=false;render();return;}if(S.sheet){S.sheet=null;render();}else if(S.skipAsk){S.skipAsk=false;render();}else if(S.logoFlow){A.logoClose();}else if(S.menu||S.pop){S.menu=null;S.pop=null;render();}});
 document.addEventListener('input',e=>{const t=e.target;
- if(t.dataset.sh&&S.sheet){S.sheet.d[t.dataset.sh]=t.value;if(t.dataset.sh==='n'&&S.sheet.err&&t.value.trim()){S.sheet.err=false;t.classList.remove('bad');const er=t.parentNode.querySelector('.err');if(er)er.remove();}return;}
+ if(t.dataset.sh&&S.sheet){S.sheet.d[t.dataset.sh]=t.value;moqSync();if(t.dataset.sh==='n'&&S.sheet.err&&t.value.trim()){S.sheet.err=false;t.classList.remove('bad');const er=t.parentNode.querySelector('.err');if(er)er.remove();}return;}
  const k=t.dataset.in;if(!k)return;
  if(k==='about'){S.about=t.value;syncAbout();syncRing();}
  if(['qb','qn','qs','stQ'].includes(k)){S[k]=t.value;if(k==='qb'||k==='qn')S.pkOpen=k;const pos=t.selectionStart;render();const n=document.getElementById(k);if(n){n.focus();n.setSelectionRange(pos,pos);}return;}
  if(k==='q'){S.q=t.value;const pos=t.selectionStart;render();const n=document.getElementById('q');n.focus();n.setSelectionRange(pos,pos);}});
-document.addEventListener('change',e=>{const t=e.target;if(t.dataset.vis){S.vis[t.dataset.vis]=t.value;render();const n=document.querySelector(`[data-vis="${t.dataset.vis}"]`);if(n)n.focus();return;}if(t.dataset.sh&&S.sheet)S.sheet.d[t.dataset.sh]=t.value;});
+document.addEventListener('change',e=>{const t=e.target;if(t.dataset.vis){S.vis[t.dataset.vis]=t.value;render();const n=document.querySelector(`[data-vis="${t.dataset.vis}"]`);if(n)n.focus();return;}if(t.dataset.sh&&S.sheet){S.sheet.d[t.dataset.sh]=t.value;moqSync();}});
 function flash(){const s=+document.getElementById('stage').dataset.s||1,ar=app.getBoundingClientRect();let h=document.querySelector('.hint');if(h)h.remove();h=document.createElement('div');h.className='hint';
  app.querySelectorAll('[data-act]').forEach(el=>{const r=el.getBoundingClientRect();if(!r.width)return;const i=document.createElement('i');i.style.cssText=`left:${(r.left-ar.left)/s-3}px;top:${(r.top-ar.top)/s-3}px;width:${r.width/s+6}px;height:${r.height/s+6}px`;h.appendChild(i);});
  app.appendChild(h);setTimeout(()=>h.remove(),950);}
