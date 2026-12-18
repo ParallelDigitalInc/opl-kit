@@ -352,6 +352,34 @@
 .fr__snip.is-shine .fr__screen::after { animation: fr-shine 1200ms 600ms cubic-bezier(.4, 0, .2, 1) both; }
 @keyframes fr-shine { to { translate: 110% 0; } }
 
+/* Live cards (Loans, 18 Dec): one Finance Hub card a step, the app's own (tools/snip-product.mjs snapshots them with their
+   computed styles): loan cards -> apply -> money on its way. Kept simple (Shreya: "really simple like you had previous"):
+   copy and steps on the left, the card on the right; the card fades up, its figures count up as in the hub. */
+.fr--live .fr__panel { display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 1fr); grid-template-areas: "head snip" "steps snip"; align-content: center; column-gap: clamp(32px, 5vw, 80px); padding-bottom: clamp(40px, 4vw, 56px); }
+.fr--live .fr__head { grid-area: head; grid-template-columns: minmax(0, 1fr); align-items: start; align-self: end; }
+.fr--live .fr__steps { grid-area: steps; grid-template-columns: minmax(0, 1fr); gap: var(--spacing-s4); align-self: start; max-width: 480px; }
+.fr--live .fr__snip { grid-area: snip; }
+.fr__cards { position: relative; display: grid; grid-template-columns: minmax(0, 1fr); min-width: 0; height: 560px; }
+.fr__cards--d { display: none; }
+.fr__live :is(p, span, b, small, dd, dt, h3, h4) { white-space: nowrap; } /* the snapshots measured these lines in the hub; keep them as they were */
+/* one card shell, anchored at the centre, morphs between the steps' card sizes; the contents cross-fade inside it (Shreya:
+   "anchored centrally… better if they morph"). Nothing slides. */
+.fr__shell { position: absolute; left: 50%; top: 50%; width: var(--sw, 0); height: var(--sh, 0); translate: -50% -50%; border-radius: var(--radius-xl); background: var(--colorScheme-surface); box-shadow: var(--elevation-level3);
+  transition: width 600ms cubic-bezier(.65, 0, .35, 1), height 600ms cubic-bezier(.65, 0, .35, 1); }
+.fr--live .fr__stage { position: relative; z-index: 1; display: grid; place-items: center; min-width: 0; filter: none; transition: opacity 200ms var(--lp-ease-out); }
+.fr--live .fr__stage.is-on { transition: opacity 450ms var(--lp-ease-out) 250ms; }
+.fr__live { width: max-content; zoom: var(--fz, 1); } /* lint-ignore */
+.fr__live .fr-snip__part { overflow: hidden; border-radius: var(--radius-xl); }
+.fr__live .fr-snip__part > * { box-shadow: none !important; } /* the shell carries the one shadow */
+.fr__live input[type="checkbox"] { opacity: 0; }
+.fr__live input[type="range"] { height: 4px; border-radius: var(--radius-full); background: var(--colorScheme-primary); }
+@media (max-width: 1080px) {
+  .fr--live .fr__panel { grid-template-columns: minmax(0, 1fr); grid-template-areas: "head" "steps" "snip"; row-gap: var(--spacing-s24); }
+  .fr__cards { height: 520px; }
+}
+@media (max-width: 860px) { .fr__cards { height: 460px; } }
+@media (prefers-reduced-motion: reduce) { .fr--live .fr__stage, .fr--live .fr__stage.is-on, .fr__shell { transition: none; } }
+
 @media (max-width: 1080px) {
   .fr__head { grid-template-columns: minmax(0, 1fr); align-items: start; }
   .fr__title { max-width: 18ch; }

@@ -432,7 +432,7 @@
 </section>
 
 <!-- ============ 5 · Loans (OPL Section 4) as a feature panel with the product at work (ref Teamway, 18 Dec). Steps from OPL's lead and bullets; snips: Finance Hub's home stack, the offers list matched to the rank (lenders named, as in the product), and an application tracker (Proposed). ============ -->
-<section class="lp-sec fr fr--loans" id="loans" data-fr>
+<section class="lp-sec fr fr--loans fr--live" id="loans" data-fr>
   <div class="lp-wrap">
     <div class="fr__panel">
       <div class="fr__head">
@@ -443,24 +443,23 @@
         </div>
       </div>
       <ol class="fr__steps">
-          <li><button type="button" class="fr__step" data-fr-step="0"><span class="fr__n">1</span><span class="fr__st">Find out your borrowing capacity</span><i class="fr__bar"></i></button></li>
-          <li><button type="button" class="fr__step" data-fr-step="1"><span class="fr__n">2</span><span class="fr__st">Compare loan rates from public &amp; private lenders</span><i class="fr__bar"></i></button></li>
-          <li><button type="button" class="fr__step" data-fr-step="2"><span class="fr__n">3</span><span class="fr__st">Get digital approval within 30 minutes</span><i class="fr__bar"></i></button></li>
+          <li><button type="button" class="fr__step" data-fr-step="0"><span class="fr__n">1</span><span class="fr__st">Compare loan rates from public &amp; private lenders</span><i class="fr__bar"></i></button></li>
+          <li><button type="button" class="fr__step" data-fr-step="1"><span class="fr__n">2</span><span class="fr__st">Apply and get digital approval within 30 minutes</span><i class="fr__bar"></i></button></li>
+          <li><button type="button" class="fr__step" data-fr-step="2"><span class="fr__n">3</span><span class="fr__st">Get the money in your account</span><i class="fr__bar"></i></button></li>
         </ol>
-      <!-- Real product screens (kit main, 18 Dec): desktop hub in a browser window on desktop, the app in a phone below 1080px -->
-      <div class="fr__snip" aria-hidden="true">
-        <div class="fr__win"><div class="bw__bar"><img src="img/hero2/win-dots.svg" width="35" height="8" alt=""></div>
-          <div class="fr__screen">
-              <div class="fr__stage" data-fr-stage="0"><img class="fr__shot" src="img/snips/fin-loans-d.webp" width="1800" height="1125" alt="" loading="lazy" decoding="async"></div>
-              <div class="fr__stage" data-fr-stage="1"><img class="fr__shot" src="img/snips/fin-offers-d.webp" width="1800" height="1125" alt="" loading="lazy" decoding="async"></div>
-              <div class="fr__stage" data-fr-stage="2"><img class="fr__shot" src="img/snips/fin-track-d.webp" width="1800" height="1125" alt="" loading="lazy" decoding="async"><img class="fr__shot fr__shot--2" src="img/snips/fin-sanctioned-d.webp" width="1800" height="1125" alt="" loading="lazy" decoding="async"></div>
-          </div>
+      <!-- The Finance Hub's own cards (tools/snip-product.mjs snapshots them with their computed styles; 18 Dec): desktop hub cards
+           on desktop, the app's cards below 860px. Loan cards, then applying, then the money on its way (Shreya, 18 Dec). -->
+      <div class="fr__snip" aria-hidden="true" inert>
+        <div class="fr__cards fr__cards--d">
+          <div class="fr__stage" data-fr-stage="0"><div class="fr__live" data-snip="loans-1-d"></div></div>
+          <div class="fr__stage" data-fr-stage="1"><div class="fr__live" data-snip="loans-2-d"></div></div>
+          <div class="fr__stage" data-fr-stage="2"><div class="fr__live" data-snip="loans-3-d"></div></div>
         </div>
-        <div class="fr__phone"><div class="fr__screen">
-              <div class="fr__stage" data-fr-stage="0"><img class="fr__shot" src="img/snips/fin-loans-m.webp" width="660" height="1428" alt="" loading="lazy" decoding="async"></div>
-              <div class="fr__stage" data-fr-stage="1"><img class="fr__shot" src="img/snips/fin-offers-m.webp" width="660" height="1428" alt="" loading="lazy" decoding="async"></div>
-              <div class="fr__stage" data-fr-stage="2"><img class="fr__shot" src="img/snips/fin-track-m.webp" width="660" height="1428" alt="" loading="lazy" decoding="async"><img class="fr__shot fr__shot--2" src="img/snips/fin-sanctioned-m.webp" width="660" height="1428" alt="" loading="lazy" decoding="async"></div>
-        </div></div>
+        <div class="fr__cards fr__cards--m">
+          <div class="fr__stage" data-fr-stage="0"><div class="fr__live" data-snip="loans-1-m"></div></div>
+          <div class="fr__stage" data-fr-stage="1"><div class="fr__live" data-snip="loans-2-m"></div></div>
+          <div class="fr__stage" data-fr-stage="2"><div class="fr__live" data-snip="loans-3-m"></div></div>
+        </div>
       </div>
     </div>
   </div>

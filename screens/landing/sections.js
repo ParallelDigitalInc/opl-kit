@@ -226,6 +226,29 @@ const lag = (el) => Number(el.style.getPropertyValue('--lag') || 0) * 1300;
 // ---------- Feature panels (18 Dec, ref Teamway): each panel plays its three steps in turn while on screen ----------
 // The active step's bar fills over --fr-dur, then the next step and its product snip come up; after the third it starts
 // again. A click on a step shows it and restarts the timing. Off screen it stops. Reduced motion: no autoplay, steps by click.
+// Live product cards (tools/snip-product.mjs): loaded once a live panel is near, each sized to fit its panel
+let snipsP = null;
+const fitLive = (el) => { const box = el.closest('.fr__cards'); if (!box || !box.clientWidth) return; el.style.setProperty('--fz', '1');
+  const k = Math.min(1, (box.clientWidth - 8) / el.scrollWidth, (box.clientHeight - 16) / el.scrollHeight); el.style.setProperty('--fz', k.toFixed(3)); };
+const fillLive = (sec) => { if (sec.dataset.live) return; sec.dataset.live = '1';
+  (snipsP ||= import('./product-snips.js?v=6')).then(({ SNIPS }) => {
+    $$('[data-snip]', sec).forEach((el) => { el.innerHTML = SNIPS[el.dataset.snip] || ''; });
+    $$('.fr__cards', sec).forEach((box) => box.prepend(Object.assign(document.createElement('i'), { className: 'fr__shell' })));
+    requestAnimationFrame(() => { $$('[data-snip]', sec).forEach(fitLive); shellTo(sec); });
+  }); };
+// the shell takes the size of the card on show, in each view's box
+const shellTo = (sec) => $$('.fr__cards', sec).forEach((box) => { const sh = $('.fr__shell', box); const on = $('.fr__stage.is-on .fr__live', box); if (!sh || !on) return;
+  const r = on.getBoundingClientRect(); if (!r.width) return; sh.style.setProperty('--sw', `${r.width}px`); sh.style.setProperty('--sh', `${r.height}px`); });
+addEventListener('resize', () => { $$('.fr--live [data-snip]').forEach(fitLive); $$('.fr--live').forEach(shellTo); });
+// figures count up the way the hub counts them: the first number in the text runs from 0, prefix and unit stay
+const countUp = (stage) => { if (reduce) return; $$('[data-count]', stage).forEach((el) => {
+  const txt = el.dataset.txt || (el.dataset.txt = el.textContent); const m = txt.match(/[\d.,]+/); if (!m) return;
+  const to = parseFloat(m[0].replace(/,/g, '')); const dec = (m[0].split('.')[1] || '').length; const t0 = performance.now();
+  const tick = (t) => { const k = Math.min(1, (t - t0) / 900); const v = to * (1 - (1 - k) ** 3);
+    el.textContent = txt.replace(m[0], v.toLocaleString('en-IN', { minimumFractionDigits: dec, maximumFractionDigits: dec })); if (k < 1) requestAnimationFrame(tick); };
+  requestAnimationFrame(tick); }); };
+$$('.fr--live').forEach((sec) => new IntersectionObserver(([e], o) => { if (e.isIntersecting) { fillLive(sec); o.disconnect(); } }, { rootMargin: '800px 0px' }).observe(sec));
+
 $$('[data-fr]').forEach((sec) => {
   const steps = $$('[data-fr-step]', sec), stages = $$('[data-fr-stage]', sec), snip = $('.fr__snip', sec);
   const DUR = 4800;
@@ -234,6 +257,7 @@ $$('[data-fr]').forEach((sec) => {
     at = i;
     steps.forEach((b, k) => { b.classList.toggle('is-on', k === i); b.setAttribute('aria-current', k === i ? 'step' : 'false'); });
     stages.forEach((st) => st.classList.toggle('is-on', +st.dataset.frStage === i)); // one set in the browser window, one in the phone
+    if (sec.classList.contains('fr--live')) stages.filter((st) => +st.dataset.frStage === i).forEach((st) => { $$('.fr__live--2', st).forEach((el) => { el.style.animation = 'none'; void el.offsetWidth; el.style.animation = ''; }); countUp(st); }); if (sec.classList.contains('fr--live')) shellTo(sec);
     const bar = $('.fr__bar', steps[i]); if (bar) { bar.style.animation = 'none'; void bar.offsetWidth; bar.style.animation = ''; }
     $$('.fr__shot--2', sec).forEach((im) => { im.style.animation = 'none'; void im.offsetWidth; im.style.animation = ''; });
     if (snip && !reduce) { snip.classList.remove('is-shine'); void snip.offsetWidth; snip.classList.add('is-shine'); }
