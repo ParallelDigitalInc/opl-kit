@@ -693,7 +693,7 @@ SCREENS['ob-catalogue'] = () => { const svc = S.ob.catTab === 'services'; const 
       ${4 - S.ob.fixed.size > 0 ? `<div class="dh-warnbar"><span>${icon('document-text', 16)}${4 - S.ob.fixed.size} products to review</span>${ui.button({ label: 'Review', variant: 'link', attrs: { 'data-act': 'ob-to-review' } })}</div>` : ''}
       <div class="dh-rowhead">${searchField({ input: 'cat-ob', value: S.ob.catQ, ph: `Search ${total} products`, cls: 'grow' })}${btn('Most sold', 'noop', { size: 'sm', variant: 'outline', iconLeft: 'sort' })}</div>
       <div class="dh-list dh-plist" data-catlist>${catGroups()}</div>
-      <p class="dh-hint dh-hint--c">${total} products, grouped by HSN</p>`}
+      <p class="dh-hint dh-hint--c">${total} of ${total} products · grouped by HSN</p>`}
     </div>`, `${btn('Skip for now', 'ob-skip', { variant: 'secondary' })}${btn('Continue', 'ob-next', { iconRight: 'alt-arrow-right' })}`, { two: true }); };
 // 9/10 · What you buy
 function buyResults() {
