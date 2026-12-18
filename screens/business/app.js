@@ -228,6 +228,9 @@ const recHead = (title, sub, act, meta = '') => `<div class="biz-rec__head"><spa
 // A figure with its change on last year, as the KYB home draws it: a double arrow, the %, "from FY 24-25"
 // The change on last year, as one small pill: arrow and whole % (Shreya, 18 Dec, option A: "heavy subtext and labels")
 const trend = (d, vs) => `<span class="tag ${d >= 0 ? 'tag--success' : 'tag--warning'} biz-tag" aria-label="${d >= 0 ? 'Up' : 'Down'} ${Math.round(Math.abs(d))}% from ${vs}">${icon('arrow-up', 12).replace('class="icon"', `class="icon ${d >= 0 ? '' : 'is-down'}"`)}${Math.round(Math.abs(d))}%</span>`;
+// The change on last year as the KYB home frame draws it (Shreya, 18 Dec, 1367:30141): double arrow and % in green
+// (or amber when it fell), then "from FY 24-25" in grey
+const vsLast = (d, vs) => { const v = Math.abs(d).toFixed(1).replace(/\.0$/, ''); return `<span class="biz-vs ${d >= 0 ? 'is-up' : 'is-down'}" aria-label="${d >= 0 ? 'Up' : 'Down'} ${v}% from ${vs}">${icon(d >= 0 ? 'double-alt-arrow-up' : 'double-alt-arrow-down', 14)}<b>${v}%</b><span>from ${vs}</span></span>`; };
 const kv = (label, fig, extra = '') => `<div class="biz-kv">${label ? `<span class="biz-kv__l">${label}</span>` : ''}<span class="biz-kv__row"><b>${fig}</b>${extra}</span></div>`;
 // AI Mitra's read keeps its weight: the card's one sentence, full size, in the teal-to-blue sheen
 const insight = (t) => `<p class="biz-insight">${t}</p>`;
@@ -239,17 +242,18 @@ const swipe = (key, slides, label) => `<div class="biz-swipe" data-swipe="${key}
 // GST's three reads, side by side; the dots say where you are
 const QTR = { inn: sum(BANK.inn.slice(3)), out: sum(BANK.out.slice(3)) }; // Sep to Nov
 const RECS = {
-  analytics: () => `<article class="ccard biz-rec biz-rec--entry" style="--i:0">${recHead('Analytics', 'See sales, profit, and cash flow', 'open-analytics', 'Synced 2 days ago')}</article>`,
+  analytics: () => `<article class="ccard biz-rec biz-rec--entry" style="--i:0">${recHead('Analytics', 'See sales, profit, and cash flow', 'open-analytics')}<p class="biz-rec__m">Synced 2 days ago</p></article>`,
   gst: (L) => `<article class="ccard biz-rec" style="--i:1">${recHead('GST returns', 'FY 2025-26', 'open-gst')}<hr class="biz-rule">
-      <div class="biz-rec__body">${L ? `${kv('Total sales', sk('120px', 28))}${sk('100%', 44)}` : swipe('read', HOME_GST.map(([l, fig, tr, t]) => `${kv(l, fig(), tr())}${insight(t())}`), 'GST returns')}</div></article>`,
+      <div class="biz-rec__body">${L ? `${kv('Total sales', sk('120px', 28))}${sk('100%', 44)}` : swipe('read', HOME_GST.map(([l, fig, tr, t]) => `${kv(l, fig(), tr())}${insight(t())}`), 'GST returns')}</div>
+      ${L || !LATE_N ? '' : look('alarm', `${LATE_N} returns filed late`, 'look-late')}</article>`,
   itr: (L) => { const d = pct(NOW.rev, PREV.rev);
     return `<article class="ccard biz-rec" style="--i:2">${recHead('Income Tax Returns', full(YEARS[0]), 'open-itr')}<hr class="biz-rule">
-      <div class="biz-rec__body">${kv('Revenue', L ? sk('120px', 28) : crore(NOW.rev), L ? '' : trend(d, short(YEARS[1])))}
+      <div class="biz-rec__body">${kv('Revenue', L ? sk('120px', 28) : crore(NOW.rev), L ? '' : vsLast(d, short(YEARS[1])))}
       ${L ? sk('100%', 44) : insight(`You kept ₹${(NOW.pat / NOW.rev * 100).toFixed(2)} in profit after tax for every ₹100 of revenue.`)}</div></article>`; },
   bank: (L) => `<article class="ccard biz-rec biz-rec--look" style="--i:3">${recHead('Bank Statements', 'Latest quarter', 'open-bank')}<hr class="biz-rule">
       <div class="biz-rec__body"><div class="biz-kvs">${kv('Credit', L ? sk('96px', 28) : crore(QTR.inn))}${kv('Debit', L ? sk('96px', 28) : crore(QTR.out))}</div>
       ${L ? sk('100%', 44) : insight(`You received ${lakh(QTR.inn - QTR.out)} more than you paid out this quarter.`)}</div>
-      ${L ? '' : look('wallet-2', '2 cheques bounced in Nov', 'look-cheques')}</article>`,
+</article>`,
 };
 // KYB home (Shreya's Figma, playground 7, Intelligence Hub 1367:30141): the rank leads, then one card per record with
 // its figure, its change and AI Mitra's one read. Charts live a tap away, in the records' own screens.
@@ -720,7 +724,7 @@ function bmrScreen() {
     <header class="hdr on-sky"><button type="button" class="hdr__back" data-act="back" aria-label="Back">${icon('arrow-left', 24)}</button><div class="grow" style="min-width:0"><h1 class="hdr__title">BMR insights</h1></div>${hbtn('bell', 'Notifications')}${help()}</header>
     <div class="body on-sky">
       <div class="biz-kyb biz-kyb--sm"><p class="biz-kyb__l">Bharat MSME Rank</p><p class="biz-kyb__n">Ratan Fabrics Pvt. Ltd.</p>
-        <span class="biz-rankpill">${bmrBig().replace('biz-kyb__bmr', 'biz-rankpill__b')}<span>Excellent</span></span></div>
+        <span class="biz-rankpill" role="img" aria-label="BMR 2, excellent"><span class="biz-minibmr" aria-hidden="true"><span class="biz-minibmr__hex"><img src="${FH('bmr/hex.webp')}" alt=""></span><img class="biz-minibmr__n" src="${FH('bmr/2.svg')}" alt=""></span><span aria-hidden="true">Excellent</span></span></div>
       <div class="section"><div class="biz-bubble"><p class="biz-insight biz-insight--lg">You’re in good shape to borrow. Two things hold your rank back: buyers are paying later, and ${LATE_N} GST returns were filed late.</p></div></div>
       <div class="section biz-recs">
         <h2 class="section__title">What affects your rank</h2>
@@ -763,7 +767,7 @@ function swotScreen() {
 const peakM = () => FYM[GFY.sales.indexOf(Math.max(...GFY.sales))];
 const FULLM = { Apr: 'April', May: 'May', Jun: 'June', Jul: 'July', Aug: 'August', Sep: 'September', Oct: 'October', Nov: 'November', Dec: 'December', Jan: 'January', Feb: 'February', Mar: 'March' };
 const unclQ = () => ITC.q.map(([, u], i) => [u, i + 1]).sort((a, b) => b[0] - a[0]).slice(0, 2).map(([, q]) => q).sort().map((q) => `Q${q}`).join(' and ');
-const HOME_GST = [['Total sales', () => crore(GT.sales), () => trend(GROWTH, short(YEARS[1])), () => `Sales peaked in ${FULLM[peakM()]}. Your top 5 buyers bring in 54% of your sales.`, 'sales'],
+const HOME_GST = [['Total sales', () => crore(GT.sales), () => vsLast(GROWTH, short(YEARS[1])), () => `Sales peaked in ${FULLM[peakM()]}. Your top 5 buyers bring in 54% of your sales.`, 'sales'],
   ['Net credit claimed', () => lakh(ITC.claimed - ITC.rev), () => '', () => `You claimed ${Math.round(ITC.claimed / ITC.avail * 100)}% of your credit. Most unclaimed sits in ${unclQ()}.`, 'itc'],
   ['Compliance score', () => `${SCORE} / 100`, () => '', () => { const n = Object.keys(DIFF).length; return `${compRead().split('.')[0]}.${n ? ` Totals differ in ${n} month${n > 1 ? 's' : ''}.` : ''}`; }, 'comp']];
 
@@ -1018,6 +1022,7 @@ const ACTS = {
   'bank-go': (el) => busy(el, 900, () => closeSheet(() => { S.stale = false; S.toast = 'Statements updated, up to today'; render(); })),
   'open-analytics': () => go('analytics'),
   'swipe-to': (el) => { const w = el.closest('[data-swipe]'); const tr = w?.querySelector('.biz-swipe__track'); if (tr) tr.scrollTo({ left: +el.dataset.i * tr.clientWidth, behavior: reduced ? 'auto' : 'smooth' }); },
+  'look-late': () => { S.gnext = 'comp'; go('gst'); },
   'look-cheques': () => { go('bank'); const c = app.querySelector('#bank-chq'); const b = app.querySelector('.body'); if (c && b) b.scrollTop = c.offsetTop - 24; },
   bmr: () => go('bmr'),
   retry: (el) => busy(el, 700, () => { S.ui = 'default'; render(false); }),

@@ -454,9 +454,12 @@
 .biz-swotentry + .section.biz-recs { margin-top: var(--spacing-s32); }
 /* BMR insights: a small rank pill, then the sources as folding cards */
 .biz-kyb--sm { padding-bottom: var(--spacing-s16); }
-.biz-rankpill { display: inline-flex; align-items: center; gap: var(--spacing-s8); margin-top: var(--spacing-s16); padding: var(--spacing-s4) var(--spacing-s16) var(--spacing-s4) var(--spacing-s4); border-radius: var(--radius-full); background: var(--bmr-pill); color: var(--bmr-on-pill); font: var(--textTheme-bodyMedium); font-weight: 500; }
-.biz-rankpill__b { zoom: .3; }
-.biz-rankpill__b .bmr__pill { display: none; }
+/* The rank pill (Shreya's BMR insights frame, 1347:29195): mint into grey, a small hex with the number only, "Excellent" in green */
+.biz-rankpill { display: inline-flex; align-items: center; gap: var(--spacing-s8); margin-top: var(--spacing-s16); padding: var(--spacing-s6) var(--spacing-s12) var(--spacing-s6) var(--spacing-s10); border-radius: var(--radius-full); background: linear-gradient(90deg, var(--appColors-successContainer), var(--colorScheme-surfaceContainer)); color: var(--appColors-onSuccessContainer); font: var(--textTheme-bodyMedium); font-weight: 500; }
+.biz-minibmr { position: relative; flex: none; width: 24px; height: 28px; }
+.biz-minibmr__hex { position: absolute; inset: 0; overflow: hidden; }
+.biz-minibmr__hex img { position: absolute; left: -40.88%; top: -36.93%; width: 182.22%; height: 172.4%; max-width: none; }
+.biz-minibmr__n { position: absolute; left: 36.2%; top: 30%; width: 27.4%; height: 31.8%; }
 .biz-src { padding: 0; gap: 0; }
 .biz-src summary { list-style: none; display: flex; align-items: center; gap: var(--spacing-s12); padding: var(--spacing-s20); cursor: pointer; }
 .biz-src summary::-webkit-details-marker { display: none; }
@@ -493,5 +496,12 @@
 .biz-swipe__track.is-drag { cursor: grabbing; scroll-snap-type: none; user-select: none; }
 .biz-swipe__slide { flex: 0 0 100%; min-width: 0; scroll-snap-align: start; display: flex; flex-direction: column; gap: var(--spacing-s12); }
 .biz-pager__dots button::after { content: ''; position: absolute; inset: calc(var(--spacing-s12) * -1) calc(var(--spacing-s4) * -1); } /* a bigger tap target than the dot */
-.biz-rec__m { display: block; margin-top: var(--spacing-s4); font: var(--textTheme-bodySmall); font-weight: 400; color: var(--colorScheme-onSurfaceSubtle); }
+.biz-rec__m { display: block; font: var(--textTheme-bodySmall); font-weight: 400; color: var(--colorScheme-onSurfaceSubtle); }
 .biz-srcwrap { padding-top: var(--spacing-s16); } /* the card already insets its body 20px */
+
+/* The change on last year, as text (KYB frame): arrow and % in colour, "from FY 24-25" in grey */
+.biz-vs { display: inline-flex; align-items: center; gap: var(--spacing-s4); font: var(--textTheme-bodySmall); font-weight: 500; color: var(--colorScheme-onSurfaceVariant); white-space: nowrap; }
+.biz-vs b { display: inline-flex; align-items: center; gap: var(--spacing-s2); font: inherit; font-weight: 500; }
+.biz-vs .icon { margin-right: calc(var(--spacing-s2) * -1); }
+.biz-vs.is-up .icon, .biz-vs.is-up b { color: var(--colorScheme-tertiary); }
+.biz-vs.is-down .icon, .biz-vs.is-down b { color: var(--appColors-onWarningContainer); }
