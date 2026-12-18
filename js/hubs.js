@@ -16,17 +16,19 @@
 //   dpath    the desktop page, when it isn't the mobile page with ?view=desktop (a ported prototype)
 //   also     other pages that belong to the hub (the presenter menu marks the hub on them)
 //   nav      the mobile platform-nav key that opens it (Home / Business / Finance / Discover footer: data-to)
-//   side     the desktop sidebar row that opens it (Finance desktop .dsk-nav__item title)
+//   side     the desktop sidebar row that opens it (Finance desktop .dsk-nav__item data-side)
 //   panel    false for pages with no presenter panel (the landing page)
 //   start    the hub /app/ opens on (in the desktop view, the first hub built for desktop when the start hub isn't)
 export const HUBS = [
   { id: 'landing', label: 'Landing page', icon: 'global', path: 'screens/landing/', views: ['desktop'], panel: false },
   // Not in the link yet (Shreya, 16 Dec): the new onboarding goes here when it lands.
   { id: 'onboarding', label: 'Onboarding', icon: 'user-plus-rounded', path: null, views: ['mobile'] },
-  // Mobile Home, built in the kit (16 Dec). Desktop joins when Shreya's desktop dashboard is in.
+  // Home, built in the kit: mobile 16 Dec, desktop 17 Dec (?view=desktop, screens/dashboard/desktop.js).
   // The BMR intro and first rank reveal (v3, 15 Dec, ported: ports/bmr-intro) is the dashboard's first visit.
-  { id: 'home', label: 'Dashboard', icon: 'widget', path: 'screens/dashboard/', also: ['screens/bmr-intro/'], views: ['mobile'], nav: 'home', side: 'Dashboard', start: true },
-  { id: 'intelligence', label: 'Intelligence Hub', icon: 'round-graph', path: null, views: ['mobile'], nav: 'business', side: 'BMR insights' },
+  { id: 'home', label: 'Dashboard', icon: 'widget', path: 'screens/dashboard/', also: ['screens/bmr-intro/'], views: ['mobile', 'desktop'], nav: 'home', side: 'Dashboard', start: true },
+  // Business analytics (Know your business), built in the kit 17 Dec from OPL's Business Analytics module: Business home
+  // and Income tax returns (Overview, Ratios). GST, Bank, Analytics and BMR insights follow. Mobile only for now.
+  { id: 'intelligence', label: 'Business analytics', icon: 'chart-2', path: 'screens/business/', views: ['mobile'], nav: 'business', side: 'BMR insights' },
   { id: 'finance', label: 'Finance Hub', icon: 'banknote-2', path: 'screens/loan-application/', views: ['mobile', 'desktop'], nav: 'finance' },
   // Desktop: the go-live v2 prototype (15 Dec), with My network, Messages and My business (ported: ports/discovery-desktop)
   { id: 'discovery', label: 'Discovery Hub', icon: 'users-group-rounded', path: 'screens/discovery-hub/', dpath: 'screens/discovery-desktop/', views: ['mobile', 'desktop'], nav: 'grow', side: 'Discovery Hub' },

@@ -1,0 +1,54 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+  <title>Know your business · OPL prototype</title>
+  <link rel="stylesheet" href="../../css/tokens.css">
+  <link rel="stylesheet" href="../../css/base.css">
+  <link rel="stylesheet" href="../../css/components.css">
+  <!-- The shell (stage, device, presenter, header, sky, sheets, nav, toast, BMR badge, AI Mitra rows) is Finance Hub's,
+       as Dashboard and Discovery Hub use it, so the hubs read as one app. This hub's own parts live in app.css. -->
+  <link rel="stylesheet" href="../loan-application/app.css">
+  <link rel="stylesheet" href="app.css">
+  <link rel="stylesheet" href="../../css/shell.css">
+  <!-- OPL shell boot: Present mode, the panel and the view before the first paint; marks hub-to-hub arrivals (js/boot.js) -->
+  <script src="../../js/boot.js"></script>
+  <script type="module" src="app.js" blocking="render"></script>
+  <script type="module" src="../../js/shell.js" blocking="render"></script>
+</head>
+<body>
+  <div class="stage">
+    <aside class="pres" aria-label="Presenter panel">
+      <div class="pres__head">
+        <h1 class="pres__title">Business analytics</h1>
+      </div>
+      <nav class="pres__group" aria-label="Know your business">
+        <p class="pres__label">Know your business</p>
+        <a class="pres__link" href="#business" data-jump="business">Business home</a>
+        <a class="pres__link pres__link--sub" href="#biz-loading" data-jump="biz-loading">Loading</a>
+      </nav>
+      <nav class="pres__group" aria-label="Income tax returns">
+        <p class="pres__label">Income tax returns</p>
+        <a class="pres__link" href="#itr" data-jump="itr">ITR · Overview</a>
+        <a class="pres__link pres__link--sub" href="#itr-statements" data-jump="itr-statements">Profit and loss, balance sheet</a>
+        <a class="pres__link" href="#itr-ratios" data-jump="itr-ratios">ITR · Ratios</a>
+        <a class="pres__link pres__link--sub" href="#itr-ratio" data-jump="itr-ratio">A ratio explained <span class="proposed">Proposed</span></a>
+        <a class="pres__link pres__link--sub" href="#itr-year" data-jump="itr-year">Choose a year</a>
+        <a class="pres__link pres__link--sub" href="#itr-first" data-jump="itr-first">Oldest year, nothing to compare</a>
+      </nav>
+      <nav class="pres__group" aria-label="ITR states">
+        <p class="pres__label">ITR states</p>
+        <a class="pres__link" href="#itr-none" data-jump="itr-none">Not added yet <span class="proposed">Proposed</span></a>
+        <a class="pres__link pres__link--sub" href="#itr-add" data-jump="itr-add">Add your ITR <span class="proposed">Proposed</span></a>
+        <a class="pres__link pres__link--sub" href="#itr-reading" data-jump="itr-reading">Reading your return <span class="proposed">Proposed</span></a>
+        <a class="pres__link" href="#itr-loading" data-jump="itr-loading">Loading</a>
+        <a class="pres__link" href="#itr-error" data-jump="itr-error">Couldn’t load</a>
+        <a class="pres__link" href="#itr-offline" data-jump="itr-offline">Offline</a>
+      </nav>
+      <button type="button" class="pres__reset" data-reset>Reset prototype</button>
+    </aside>
+    <main class="device" id="app" aria-live="polite"></main>
+  </div>
+</body>
+</html>

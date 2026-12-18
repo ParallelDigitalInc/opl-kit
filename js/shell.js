@@ -42,9 +42,9 @@ const go = (h, hash) => { location.href = hubUrl(h, ROOT, view, hash); };
 /* ---------- Platform nav: other hubs open from the footer and the sidebar ---------- */
 // Capture phase, so it answers before the hub's own handler (which would toast "outside this prototype").
 window.addEventListener('click', (e) => {
-  const el = e.target.closest?.('nav[data-nav="main"] [data-to], .dsk-nav__item[title]');
+  const el = e.target.closest?.('nav[data-nav="main"] [data-to], .dsk-nav__item[data-side]');
   if (!el) return;
-  const h = el.dataset.to ? HUBS.find((x) => x.nav === el.dataset.to) : HUBS.find((x) => x.side === el.title);
+  const h = el.dataset.to ? HUBS.find((x) => x.nav === el.dataset.to) : HUBS.find((x) => x.side === el.dataset.side);
   if (!h || !ready(h) || h === cur || (h.path && !h.views.includes(view))) return; // a hub outside the kit opens as it is
   e.preventDefault(); e.stopImmediatePropagation();
   go(h);

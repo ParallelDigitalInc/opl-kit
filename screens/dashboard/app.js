@@ -17,7 +17,12 @@ const esc = ui.esc;
 const asset = (p) => new URL(p, import.meta.url).href;
 const FH = (p) => asset(`../loan-application/img/${p}`);
 const DH = (n) => asset(`../discovery-hub/img/p/${String(n).padStart(2, '0')}.jpg`);
-const hub = (h, hash) => `${asset(`../${h}/`)}#${hash}`;
+// Desktop (?view=desktop, 17 Dec): the same state, data and actions, drawn by desktop.js (Finance Hub's pattern)
+const DESK = document.documentElement.dataset.view === 'desktop';
+let desk = null; // the desktop renderer, mounted at the end of this file
+// Other hubs in the same link, in the view on screen (Finance Hub has both views; Discovery's desktop is its own page)
+const hub = (h, hash) => `${asset(`../${h}/`)}${DESK && h === 'loan-application' ? '?view=desktop' : ''}#${hash}`;
+const discovery = (hash) => (DESK ? asset(`../discovery-desktop/#${hash}`) : hub('discovery-hub', hash));
 
 /* ---------------- Data ---------------- */
 const BIZ = 'Ratan Fabrics';
@@ -51,9 +56,11 @@ const PRESETS = {
   reveal: () => ({ revealed: false }),
   tips: () => ({ tipsOpen: true }),
   breakdown: () => ({ sheet: 'breakdown' }),
-  todos: () => ({ sheet: 'todos' }),
+  todos: () => (DESK ? {} : { sheet: 'todos' }), // desktop lists every to-do on the page
+  done: () => ({ sent: new Set(TODOS.map((t) => t.id)) }), // all sent to the CA: the caught-up state
 };
-const currentJump = () => (S.sheet === 'breakdown' ? 'breakdown' : S.sheet === 'todos' ? 'todos' : S.tipsOpen ? 'tips' : 'home');
+if (DESK) PRESETS.tips = () => ({}); // desktop shows the tips open, in the hero
+const currentJump = () => (S.sheet === 'breakdown' ? 'breakdown' : S.sheet === 'todos' ? 'todos' : S.tipsOpen ? 'tips' : S.sent.size === TODOS.length ? 'done' : 'home');
 
 /* ---------------- Atoms (Finance Hub's shell) ---------------- */
 const status = () => '<div class="status" aria-hidden="true"><span>9:41</span><span class="status__icons"><i></i><i></i><i></i></span></div>';
@@ -111,7 +118,7 @@ const money = () => `<section class="db-money">
     <div class="db-rail">
       <article class="db-fin">
         <span class="db-kind">${icon('hand-stars', 16)}Subsidies</span>
-        <div class="db-fin__amt"><small>Get assistance</small><b>Up to ₹1.27 Crore</b></div>
+        <div class="db-fin__amt"><small>Get assistance</small><b>Up to ₹2 Crore</b></div>
         ${logoStack([FH('sub/logo-gujarat.png'), FH('sub/logo-msme.png')], 7)}
         <p class="db-fin__proof">800+ businesses found subsidies through OPL</p>
         ${btn('See all subsidies', 'to-finance', { iconRight: 'alt-arrow-right', block: true, attrs: { 'data-id': 'subsidies' } })}
@@ -182,9 +189,9 @@ function render(resetTimers = true) {
   if (resetTimers) clearTimers();
   const body = app.querySelector('.body'); const scroll = !resetTimers && body ? body.scrollTop : 0;
   const rails = [...app.querySelectorAll('.db-rail')].map((r) => r.scrollLeft);
-  let html = SCREENS[S.route]();
+  let html = desk ? desk.screen() : SCREENS[S.route]();
   if (!resetTimers) html = html.replace('class="screen', 'class="screen is-still');
-  const sh = S.sheet ? `<div class="sheet-scrim ${prevSheet === S.sheet ? 'is-still' : ''}" data-act="scrim"><div class="sheet db-sheet" role="dialog" aria-modal="true">${SHEETS[S.sheet]()}</div></div>` : '';
+  const sh = S.sheet && desk ? desk.overlay(S.sheet) : S.sheet ? `<div class="sheet-scrim ${prevSheet === S.sheet ? 'is-still' : ''}" data-act="scrim"><div class="sheet db-sheet" role="dialog" aria-modal="true">${SHEETS[S.sheet]()}</div></div>` : '';
   app.innerHTML = html + sh;
   const scr = app.querySelector('.screen'); const nv = scr.querySelector('.fnav'); scr.after(...[scr.querySelector('.fnav-fade'), nv].filter(Boolean));
   if (scroll) app.querySelector('.body').scrollTop = scroll;
@@ -206,6 +213,8 @@ function after(freshRender) {
   // first view: the badge fills in once it's on screen (the kit's reveal), then stays filled
   const b = app.querySelector('.bmr.is-pending');
   if (b) { const io = new IntersectionObserver(([e]) => { if (!e.isIntersecting) return; io.disconnect(); S.revealed = true; b.classList.replace('is-pending', 'is-reveal'); }, { threshold: 0.6 }); io.observe(b); }
+  desk?.after();
+  if (desk) return; // the rest is the phone's: its entrance, sky, rotating tips and swipe rails
   if (freshRender && !S.entered) later(() => { S.entered = true; app.querySelector('.db-home')?.classList.remove('is-entering'); }, 1600);
   // the sky fades as the page scrolls, as in the other hubs
   const sk = app.querySelector('.skytop'); const body = app.querySelector('.body');
@@ -229,20 +238,34 @@ function busy(el, ms, then) { if (!el) { then(); return; } el.classList.add('is-
 /* ---------------- Actions ---------------- */
 const ACTS = {
   noop: () => {},
-  soon: () => toast('Coming in the next version'),
-  // the footer: Finance and Discover open their hubs (js/shell.js); Home is here; Business waits for the Intelligence Hub
-  nav: (el) => { if (el.dataset.to === 'home') app.querySelector('.body')?.scrollTo({ top: 0, behavior: reduced ? 'auto' : 'smooth' }); else toast('The Intelligence Hub is coming next'); },
+  soon: () => toast(DESK ? 'Outside this prototype' : 'Coming in the next version'),
+  // AI Mitra: js/shell.js opens it on mobile; desktop answers as Finance Hub's desktop does until it has a design
+  mitra: () => toast('AI Mitra is outside this prototype'),
+  help: () => toast('Calling an OPL expert is outside this prototype'),
+  'close-sheet': () => closeSheet(),
+  // Desktop sidebar: Dashboard is here; Loans and Subsidies open Finance Hub; Discovery Hub opens through js/shell.js
+  side: (el) => {
+    const to = el.dataset.to;
+    if (to === 'home') app.querySelector('.body')?.scrollTo({ top: 0, behavior: reduced ? 'auto' : 'smooth' });
+    else if (to === 'loans' || to === 'subsidies') location.href = hub('loan-application', to);
+    else if (to === 'discovery') location.href = discovery('repeat');
+    else toast('Outside this prototype');
+  },
+  'to-discovery': () => { location.href = discovery('repeat'); },
+  // the footer: Business, Finance and Discover open their hubs (js/shell.js); Home is here
+  nav: (el) => { if (el.dataset.to === 'home') app.querySelector('.body')?.scrollTo({ top: 0, behavior: reduced ? 'auto' : 'smooth' }); else toast('Coming in the next version'); },
   scrim: (el, e) => { if (e.target === el) closeSheet(); },
   tips: () => { S.tipsOpen = !S.tipsOpen; render(false); },
   breakdown: () => openSheet('breakdown'),
   todos: () => openSheet('todos'),
-  glance: () => toast('Your business numbers open in the Intelligence Hub, coming next'),
+  // Business at a glance opens Know your business (screens/business), in the same link
+  glance: () => { if (DESK) toast('Know your business is on mobile in this prototype'); else location.href = hub('business', 'business'); }, // Business analytics is mobile only (js/hubs.js)
   'send-ca': (el) => busy(el, 700, () => { const id = el.dataset.id; S.sent.add(id); const t = TODOS.find((x) => x.id === id); S.todo = 0; S.toast = `${t.title} sent to your CA`; render(false); }),
   'todo-later': () => { const deck = app.querySelector('.db-deck'); const go = () => { S.todo += 1; render(false); }; if (!deck || reduced) return go(); deck.classList.add('is-shuffling'); setTimeout(go, 260); },
   // Into the other hubs, inside the same link
   'to-finance': (el) => { location.href = hub('loan-application', el.dataset.id); },
-  'open-biz': (el) => { location.href = hub('discovery-hub', el.dataset.id === 'sundar' ? 'profile' : 'home'); },
-  connect: (el) => busy(el, 600, () => { S.asked.add(el.dataset.id); S.toast = `Request sent to ${NET.find((b) => b.id === el.dataset.id).name}`; render(false); }),
+  'open-biz': (el) => { location.href = DESK ? discovery(el.dataset.id === 'sundar' ? 'bizSundar' : 'repeat') : hub('discovery-hub', el.dataset.id === 'sundar' ? 'profile' : 'home'); },
+  connect: (el) => busy(el, 600, () => { S.asked.add(el.dataset.id); S.toast = `Request sent to ${NET.find((b) => b.id === el.dataset.id)?.name || el.dataset.name}`; render(false); }),
 };
 app.addEventListener('click', (e) => {
   const el = e.target.closest('[data-act]'); if (!el || !app.contains(el)) return;
@@ -252,7 +275,8 @@ app.addEventListener('keydown', (e) => { if ((e.key === 'Enter' || e.key === ' '
 
 function fromHash() {
   const h = location.hash.slice(1) || 'home'; const p = PRESETS[h] || PRESETS.home;
-  const keep = { sent: S.sent, asked: S.asked, entered: S.entered, revealed: S.revealed };
+  const keep = { sent: S.sent, asked: S.asked, entered: S.entered, revealed: S.revealed, dskNav: S.dskNav };
+  if (h === 'home' && S.sent.size === TODOS.length) keep.sent = new Set(); // back from the caught-up step: the deadlines return
   S = { ...fresh(), ...keep, ...p() };
   if (h === 'reveal') { S.revealed = false; app.querySelector('.body')?.scrollTo({ top: 0 }); }
   render();
@@ -290,4 +314,11 @@ document.querySelector('[data-reset]')?.addEventListener('click', () => { locati
   document.addEventListener('keydown', (e) => { if (e.shiftKey && e.key === 'P' && !e.target.closest?.('input, textarea, [contenteditable]')) set(!document.documentElement.hasAttribute('data-pres-hidden')); });
 })();
 
+if (DESK) {
+  desk = (await import('./desktop.js')).mount({
+    app, icon, ui, esc, asset, FH, DH, hub, discovery, reduced, BIZ, TIPS, TODOS, GLANCE, NET, SHEETS,
+    bmrBadge, btn, glanceCard, logoStack, netCard, render, toast, openSheet,
+    get S() { return S; },
+  });
+}
 fromHash();
