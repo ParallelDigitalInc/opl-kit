@@ -217,7 +217,7 @@ setDock();
 const heroActs = $('.hx-actions');
 if (heroActs) new IntersectionObserver(([e]) => { heroShown = e.isIntersecting || e.boundingClientRect.top > 0; setDock(); }).observe(heroActs);
 else heroShown = false;
-new IntersectionObserver(([e]) => { closeShown = e.isIntersecting; setDock(); }, { threshold: 0.2 }).observe(close);
+if (close) new IntersectionObserver(([e]) => { closeShown = e.isIntersecting; setDock(); }, { threshold: 0.2 }).observe(close); // the About page has no closing section
 new IntersectionObserver(([e]) => { footShown = e.isIntersecting; setDock(); }).observe($('.lp-foot'));
 // the pinned BMR section carries its own CTA at the bottom of the screen, so the dock steps aside there
 const bms = $('[data-bms]');

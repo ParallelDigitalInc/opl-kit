@@ -1,0 +1,36 @@
+/* About page (18 Dec): OPL's About Us copy as its own page. Same nav, footer, type and tokens as the landing.
+   Rhythm: sky hero, white, teal (the landing's trust section, teal for the trust markers), white with the shareholders. */
+.ab-hero { padding: calc(var(--spacing-s48) * 3) 0 calc(var(--spacing-s48) * 2);
+  background: linear-gradient(180deg, var(--appColors-infoContainer) 0%, var(--colorScheme-surface) 100%); }
+.ab-hero__in { display: grid; gap: var(--spacing-s24); }
+.ab-hero__label { font: var(--textTheme-bodyMedium); font-weight: 500; color: var(--colorScheme-onSurfaceVariant); }
+.ab-hero__h { max-width: 18ch; }
+.ab-hero__copy { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: var(--spacing-s24) var(--spacing-s48); max-width: 1040px; margin-top: var(--spacing-s16); }
+
+.ab-sec { padding-block: clamp(64px, 8vw, 112px); } /* lint-ignore */
+.ab-split { display: grid; grid-template-columns: minmax(0, 5fr) minmax(0, 7fr); gap: var(--spacing-s32) clamp(40px, 6vw, 96px); align-items: start; }
+.ab-split .lp-h2 { max-width: 16ch; }
+.ab-copy { display: grid; gap: var(--spacing-s20); max-width: 62ch; }
+.ab-copy .lp-body { color: var(--colorScheme-onSurfaceVariant); }
+
+/* what the name means: two solid tiles, the part of the name set large */
+.ab-name__intro { margin-top: clamp(48px, 6vw, 80px); color: var(--colorScheme-onSurfaceVariant); }
+.ab-name { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: var(--spacing-s16); margin-top: var(--spacing-s20); }
+.ab-name__part { display: grid; align-content: space-between; gap: var(--spacing-s40); min-height: 280px; padding: var(--spacing-s32); border-radius: var(--radius-xxl); background: var(--appColors-infoContainer); }
+.ab-name__part + .ab-name__part { background: var(--colorScheme-tertiaryContainer); }
+.ab-name__part b { font: 300 clamp(64px, 8vw, 112px)/1 var(--font-display); letter-spacing: -0.03em; color: var(--colorScheme-onSurface); } /* lint-ignore */
+.ab-name__part p { max-width: 40ch; color: var(--colorScheme-onSurface); }
+.ab-name__close { max-width: 56ch; margin-top: clamp(32px, 4vw, 48px); }
+
+/* OPL, on the landing's teal trust band */
+.ab-opl .lp-h2 { color: var(--colorScheme-onTertiary); }
+.ab-opl .lp-lead, .ab-opl .lp-body { color: color-mix(in srgb, var(--colorScheme-onTertiary) 82%, transparent); }
+
+.ab-sec .shw { margin-top: clamp(40px, 5vw, 64px); box-shadow: var(--stroke-card); }
+.ab-cta { display: flex; justify-content: center; margin-top: clamp(40px, 5vw, 64px); }
+
+@media (max-width: 860px) {
+  .ab-hero { padding: calc(var(--spacing-s48) * 2 + var(--spacing-s16)) 0 var(--spacing-s48); }
+  .ab-hero__copy, .ab-split, .ab-name { grid-template-columns: minmax(0, 1fr); }
+  .ab-name__part { min-height: 0; gap: var(--spacing-s24); padding: var(--spacing-s24); }
+}
