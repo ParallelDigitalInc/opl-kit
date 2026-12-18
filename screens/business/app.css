@@ -291,3 +291,35 @@
 /* ITR's own footer has three views, not four: the slots and the selection follow */
 .fnav[data-nav="itr"] .fnav__items { grid-template-columns: repeat(3, 1fr); }
 .fnav[data-nav="itr"] .fnav__blob { width: calc((100% - 2 * var(--spacing-s6)) / 3); }
+
+/* Bank (from the team's bank prototype, in our VD). The head carries two pickers, account and period, as ITR's year */
+.biz-head__picks { display: inline-flex; align-items: center; gap: var(--spacing-s10); margin-top: var(--spacing-s6); }
+.biz-head__picks .biz-head__pick { margin-top: 0; }
+.biz-head__dot { width: 3px; height: 3px; border-radius: var(--radius-full); background: var(--colorScheme-onSurfaceSubtle); }
+.biz-bubble + .biz-look { margin-top: var(--spacing-s12); }
+.biz-figs--3 { grid-template-columns: repeat(3, minmax(0, 1fr)); }
+.biz-figs--3 .biz-fig b { font: var(--textTheme-titleLarge); font-weight: 300; }
+.biz-figs--3 .biz-fig__l { font: var(--textTheme-bodySmall); font-weight: 500; }
+/* Label and value rows under a card's figure, as the prototype's Highest / Lowest */
+.biz-rows { list-style: none; margin: 0; padding: 0; display: flex; flex-direction: column; gap: var(--spacing-s10); }
+.biz-rows li { display: flex; align-items: center; justify-content: space-between; gap: var(--spacing-s12); font: var(--textTheme-bodyMedium); font-weight: 400; color: var(--colorScheme-onSurfaceVariant); }
+.biz-rows li > span { display: inline-flex; align-items: center; gap: var(--spacing-s8); }
+.biz-rows b { font-weight: 500; color: var(--colorScheme-onSurface); font-variant-numeric: tabular-nums; white-space: nowrap; }
+/* Cheques: one bar split bounced and cleared, a 2px gap between */
+.biz-split { display: flex; gap: var(--spacing-s2); height: 8px; }
+.biz-split i { width: var(--w); min-width: 4px; border-radius: var(--radius-full); background: var(--colorScheme-surfaceContainer); }
+.biz-split i.is-bad { background: var(--appColors-warning); }
+.biz-split i[style*="--w:0.0%"] { display: none; }
+.biz-dot--bad { background: var(--appColors-warning); }
+.biz-dot--ok { background: var(--colorScheme-outlineVariant); }
+/* Bank logos in the account sheet: the kit's lender logos in a round white tile */
+.biz-logo { flex: none; width: 40px; height: 40px; border-radius: var(--radius-full); display: grid; place-items: center; background: var(--colorScheme-surface); box-shadow: inset 0 0 0 1px var(--colorScheme-outlineVariant); overflow: hidden; }
+.biz-logo img { width: 24px; height: 24px; object-fit: contain; }
+/* Cash by month: plain rows, the month's net on the right */
+.biz-cashm__r { display: flex; align-items: center; gap: var(--spacing-s12); min-height: 64px; padding: var(--spacing-s12) 0; }
+.biz-cashm__r > b { font: var(--textTheme-bodyLarge); font-weight: 500; font-variant-numeric: tabular-nums; }
+.biz-cashm__r > b.is-up { color: var(--appColors-onSuccessContainer); }
+.biz-cashm__r > b.is-down { color: var(--appColors-onWarningContainer); }
+
+/* A recommended option: the tag sits under its line of text, so the row keeps one column of words and a chevron */
+.biz-pick--go .grow .biz-tag { margin-top: var(--spacing-s6); }

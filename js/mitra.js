@@ -278,7 +278,7 @@ const STEP = {
   subsidies: 'sub:subsidies', 'sub-units': 'sub:subsidies', 'sub-single': 'sub:subsidies', 'sub-refine-sheet': 'sub:subsidies',
   'sub-list': 'sub:sub-list', 'sub-list-new': 'sub:sub-list', 'sub-explore-sheet': 'sub:sub-list',
   'sub-detail': 'sub:sub-detail', 'sub-detail-est': 'sub:sub-detail', 'sub-detail-other': 'sub:sub-detail', 'sub-detail-ag': 'sub:sub-detail', 'sub-benefit-sheet': 'sub:sub-detail', 'sub-ben-all': 'sub:sub-detail', 'sub-ben-ag': 'sub:sub-detail',
-  business: 'biz:home', 'biz-loading': 'biz:home', itr: 'biz:itr', 'itr-statements': 'biz:itr', 'itr-ratios': 'biz:itr', 'itr-ratio': 'biz:itr', 'itr-year': 'biz:itr', 'itr-first': 'biz:itr', 'itr-offline': 'biz:itr',
+  business: 'biz:home', 'biz-loading': 'biz:home', bank: 'biz:home', 'bank-acct': 'biz:home', 'bank-per': 'biz:home', 'bank-cash': 'biz:home', 'bank-stale': 'biz:home', 'bank-update': 'biz:home', 'bank-loading': 'biz:home', itr: 'biz:itr', 'itr-statements': 'biz:itr', 'itr-ratios': 'biz:itr', 'itr-ratio': 'biz:itr', 'itr-year': 'biz:itr', 'itr-first': 'biz:itr', 'itr-offline': 'biz:itr',
   'sub-est-sheet': 'sub:est', 'sub-est-details': 'sub:est', 'sub-est-ag': 'sub:est', 'sub-estimate': 'sub:sub-estimate', 'sub-estimate-ag': 'sub:sub-estimate',
 };
 const currentStep = () => document.querySelector('.pres [aria-current="step"]')?.dataset.jump || location.hash.slice(1) || 'home';

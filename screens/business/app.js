@@ -83,7 +83,7 @@ const fmtDelta = (k, d) => { const u = unitOf(k); const a = Math.abs(d); return 
 const sameR = (k, d) => (unitOf(k) === 'days' ? Math.round(Math.abs(d)) === 0 : unitOf(k) === '%' ? Math.abs(d) < 0.05 : Math.abs(d) < 0.005);
 
 /* ---------------- State and routing ---------------- */
-const fresh = () => ({ route: 'home', tab: 'overview', fy: YEARS[0], sheet: null, ratio: 'deb', ui: 'default', has: true, add: null, reading: -1, open: new Set(), back: false, toast: null, pick: { gst: 11, bank: 5, itr: null }, read: 0 });
+const fresh = () => ({ route: 'home', tab: 'overview', fy: YEARS[0], sheet: null, ratio: 'deb', ui: 'default', has: true, add: null, reading: -1, open: new Set(), back: false, toast: null, pick: { gst: 11, bank: 2, itr: null }, read: 0, acct: 'all', per: 3, stale: false });
 let S = fresh();
 let timers = [];
 const later = (fn, ms) => timers.push(setTimeout(fn, ms));
@@ -103,9 +103,17 @@ const PRESETS = {
   'itr-loading': () => ({ route: 'itr', ui: 'loading' }),
   'itr-error': () => ({ route: 'itr', ui: 'error' }),
   'itr-offline': () => ({ route: 'itr', ui: 'offline' }),
+  bank: () => ({ route: 'bank' }),
+  'bank-acct': () => ({ route: 'bank', sheet: 'acct' }),
+  'bank-per': () => ({ route: 'bank', sheet: 'per' }),
+  'bank-cash': () => ({ route: 'bank', sheet: 'cash' }),
+  'bank-stale': () => ({ route: 'bank', stale: true }),
+  'bank-update': () => ({ route: 'bank', stale: true, sheet: 'update' }),
+  'bank-loading': () => ({ route: 'bank', ui: 'loading' }),
 };
 const currentJump = () => {
   if (S.route === 'home') return S.ui === 'loading' ? 'biz-loading' : 'business';
+  if (S.route === 'bank') return S.ui === 'loading' ? 'bank-loading' : S.sheet ? `bank-${S.sheet}` : S.stale ? 'bank-stale' : 'bank';
   if (!S.has) return S.sheet === 'add' ? (S.add ? 'itr-reading' : 'itr-add') : 'itr-none';
   if (S.ui !== 'default') return `itr-${S.ui}`;
   if (S.sheet === 'year') return 'itr-year';
@@ -369,6 +377,73 @@ function itrScreen() {
   </section>`;
 }
 
+/* ---------------- Bank ---------------- */
+// From the team's bank prototype (bank-prototype-sigma, "Approach 3"), in our VD and on our books: the head as ITR's
+// (what it is, the account and the period as blue pickers, the figure, AI Mitra's read in a bubble), then money in and
+// out, balance, cheques and cash, one card each. Figures agree with the home card and Dashboard (₹6.1 Lakh average).
+const BAL = [5.4, 6.0, 5.8, 6.6, 6.9, 5.9]; // month-end balance, Jun to Nov, ₹ Lakh
+const CHQ = { got: [18, 20, 19, 21, 22, 18], bounced: [0, 0, 0, 0, 0, 2] }; // cheques from buyers
+const CASH = { dep: [1.2, 1.4, 1.1, 1.5, 1.6, 1.3], wd: [1.0, 1.1, 1.0, 1.2, 1.4, 1.2] };
+const ACCTS = {
+  all: { name: 'All accounts', sub: 'HDFC and SBI together', k: 1, chip: 'All accounts' },
+  hdfc: { name: 'HDFC Bank', sub: 'Current account ••6897', k: 0.7, chip: 'HDFC ••6897', logo: 'hdfc.svg', bounces: true },
+  sbi: { name: 'State Bank of India', sub: 'Current account ••2035', k: 0.3, chip: 'SBI ••2035', logo: 'sbi.png' },
+};
+const PERIODS = { 3: { label: 'Sep to Nov', long: 'Sep to Nov 2026', name: 'Last 3 months' }, 6: { label: 'Jun to Nov', long: 'Jun to Nov 2026', name: 'Last 6 months' } };
+function bankView() {
+  const a = ACCTS[S.acct]; const n = S.per; const cut = (arr) => arr.slice(-n); const k = a.k;
+  const months = cut(BANK.months); const inn = cut(BANK.inn).map((v) => v * k); const out = cut(BANK.out).map((v) => v * k); const bal = cut(BAL).map((v) => v * k);
+  const got = Math.round(sum(cut(CHQ.got)) * k); const bounced = S.acct === 'sbi' ? 0 : sum(cut(CHQ.bounced));
+  return { a, months, inn, out, bal, got, bounced, dep: cut(CASH.dep).map((v) => v * k), wd: cut(CASH.wd).map((v) => v * k), In: sum(inn), Out: sum(out) };
+}
+const rows = (list) => `<ul class="biz-rows">${list.map(([l, v, cls = '']) => `<li class="${cls}"><span>${l}</span><b>${v}</b></li>`).join('')}</ul>`;
+function bankScreen() {
+  const loading = S.ui === 'loading'; const V = bankView(); const left = V.In - V.Out; const p = PERIODS[S.per];
+  const read = `${left >= 0 ? `${lakh(left)} more came in than went out.` : `${lakh(-left)} more went out than came in.`}${V.bounced ? ` ${V.bounced} cheques from buyers bounced in November.` : ''}`;
+  const pick = Math.min(S.pick.bank, V.months.length - 1);
+  const balHi = Math.max(...V.bal); const balLo = Math.min(...V.bal);
+  const main = S.ui === 'error' ? errorBlock('your bank statements', 'retry') : `
+      <div class="biz-head">
+        <p class="biz-head__l">Money in</p>
+        <span class="biz-head__picks"><button type="button" class="biz-head__pick" data-act="bank-acct" aria-haspopup="dialog" aria-label="Account: ${V.a.name}. Change"><span>${V.a.chip}</span>${icon('alt-arrow-down', 16)}</button><span class="biz-head__dot" aria-hidden="true"></span><button type="button" class="biz-head__pick" data-act="bank-per" aria-haspopup="dialog" aria-label="Period: ${p.long}. Change"><span>${p.label}</span>${icon('alt-arrow-down', 16)}</button></span>
+        <p class="biz-head__fig">${loading ? sk('200px', 40) : money(V.In)}</p>
+      </div>
+      <div class="section"><div class="biz-bubble">${loading ? sk('100%', 48) : `<p class="biz-insight biz-insight--lg">${read}</p>`}</div>
+        ${S.stale && !loading ? look('refresh', 'Statements last shared 8 months ago', 'bank-update', 'Update') : ''}</div>
+      ${offline()}
+      <div class="biz-panel">${loading ? `<div class="section"><div class="ccard">${sk('60%', 16)}${sk('100%', 120)}</div></div>` : `
+        <div class="section">
+          <h2 class="section__title">Money in and out</h2>
+          <div class="ccard biz-rec">
+            <div class="biz-figs biz-figs--3">${legend('a', 'Money in', money(V.In))}${legend('b', 'Money out', money(V.Out))}${legend('', 'Left over', `${left >= 0 ? '+' : '−'}${lakh(Math.abs(left))}`)}</div>
+            ${areaChart('bank', V.months, V.inn, V.out, pick, ['Money in', 'Money out'], { tip: true, inset: 12 })}
+          </div>
+        </div>
+        <div class="section">
+          <h2 class="section__title">Bank balance</h2>
+          <div class="ccard biz-rec">${kv('Average balance', lakh(sum(V.bal) / V.bal.length))}
+            ${rows([[`Highest, ${V.months[V.bal.indexOf(balHi)]}`, lakh(balHi)], [`Lowest, ${V.months[V.bal.indexOf(balLo)]}`, lakh(balLo)]])}</div>
+        </div>
+        <div class="section" id="bank-chq">
+          <h2 class="section__title">Cheques from buyers</h2>
+          <div class="ccard biz-rec">${kv('Bounced', V.bounced ? `${V.bounced} of ${V.got}` : `None of ${V.got}`)}
+            <span class="biz-split" aria-hidden="true"><i class="is-bad" style="--w:${((V.bounced / V.got) * 100).toFixed(1)}%"></i><i style="--w:${(((V.got - V.bounced) / V.got) * 100).toFixed(1)}%"></i></span>
+            ${rows([...(V.bounced ? [['<i class="biz-dot biz-dot--bad"></i>Bounced, not enough money', V.bounced]] : []), ['<i class="biz-dot biz-dot--ok"></i>Cleared', V.got - V.bounced]])}</div>
+        </div>
+        <div class="section">
+          <h2 class="section__title">Cash</h2>
+          <div class="ccard biz-rec"><div class="biz-kvs">${kv('Deposited', lakh(sum(V.dep)))}${kv('Withdrawn', lakh(sum(V.wd)))}</div>
+            ${btn('See month by month', 'bank-cash', { variant: 'secondary', block: true })}</div>
+        </div>`}</div>`;
+  return `<section class="screen biz biz-bank ${S.back ? 'is-back' : ''}">
+    ${sky()}${status()}
+    <header class="hdr on-sky"><button type="button" class="hdr__back" data-act="back" aria-label="Back">${icon('arrow-left', 24)}</button><div class="grow" style="min-width:0"><h1 class="hdr__title">Bank statements</h1></div>${hbtn('bell', 'Notifications')}${help()}</header>
+    <div class="body on-sky">${main}<div class="spacer-nav"></div></div>
+    <div class="mitra-wrap">${mitra()}</div>
+    ${navbar('biz', 'bank')}
+  </section>`;
+}
+
 /* ---------------- Sheets ---------------- */
 const READ_STEPS = ['Getting your return', 'Reading profit and loss', 'Reading the balance sheet', 'Working out 16 ratios'];
 // Is it in the zone lenders want? A range with the lender's mark, the good side tinted, this year and last year on it
@@ -383,6 +458,24 @@ function bullet(k, v, was) {
 }
 const closeX = () => `<button type="button" class="biz-x" data-act="close" aria-label="Close">${icon('close', 20)}</button>`;
 const SHEETS = {
+  acct: () => `<div class="sheet__grab"></div>
+    <div class="sheet__head sheet__head--stack biz-shead"><h2 class="sheet__title">Select bank account</h2>${closeX()}</div>
+    <ul class="biz-pick" role="radiogroup" aria-label="Bank account">${Object.entries(ACCTS).map(([id, a]) => `<li><button type="button" role="radio" aria-checked="${id === S.acct}" data-act="pick-acct" data-id="${id}">${a.logo ? `<span class="biz-logo"><img src="${FH(a.logo)}" alt=""></span>` : `<span class="itile itile--neutral">${icon('card', 16)}</span>`}<span class="grow"><b>${a.name}</b><small>${a.sub}</small></span><span class="biz-radio" aria-hidden="true"></span></button></li>`).join('')}
+      <li><button type="button" data-act="soon"><span class="itile">${icon('add-circle', 16)}</span><span class="grow"><b>Add bank account</b></span></button></li></ul>`,
+  per: () => `<div class="sheet__grab"></div>
+    <div class="sheet__head sheet__head--stack biz-shead"><h2 class="sheet__title">Select period</h2>${closeX()}</div>
+    <ul class="biz-pick" role="radiogroup" aria-label="Period">${Object.entries(PERIODS).map(([n, p]) => `<li><button type="button" role="radio" aria-checked="${+n === S.per}" data-act="pick-per" data-id="${n}"><span class="itile itile--neutral">${icon('calendar', 16)}</span><span class="grow"><b>${p.name}</b><small>${p.long}</small></span><span class="biz-radio" aria-hidden="true"></span></button></li>`).join('')}</ul>`,
+  update: () => `<div class="sheet__grab"></div>
+    <div class="sheet__head sheet__head--stack biz-shead"><h2 class="sheet__title">Update your statements</h2><p>${S.acct === 'all' ? 'HDFC and SBI' : ACCTS[S.acct].chip}, up to today. It takes about a minute.</p>${closeX()}</div>
+    <ul class="biz-pick biz-pick--go">
+      <li><button type="button" data-act="bank-go" data-id="aa"><span class="itile">${icon('shield-check', 16)}</span><span class="grow"><b>Share through Account Aggregator</b><small>OneMoney fetches them from your bank, with your consent</small>${tag('Recommended', 'info')}</span>${icon('alt-arrow-right', 16)}</button></li>
+      <li><button type="button" data-act="bank-go" data-id="pdf"><span class="itile itile--neutral">${icon('upload', 16)}</span><span class="grow"><b>Upload a PDF statement</b><small>Download it from net banking first</small></span>${icon('alt-arrow-right', 16)}</button></li>
+    </ul>
+    <p class="meta biz-sheet__note">${icon('lock-keyhole-minimalistic', 16)}We only read your statements. We never move money or share them without asking you.</p>`,
+  cash: () => { const V = bankView();
+    return `<div class="sheet__grab"></div>
+    <div class="sheet__head sheet__head--stack biz-shead"><h2 class="sheet__title">Cash by month</h2><p>${PERIODS[S.per].long}</p>${closeX()}</div>
+    <ul class="biz-pick biz-cashm">${V.months.map((m, i) => { const d = V.dep[i] - V.wd[i]; return `<li><div class="biz-cashm__r"><span class="grow"><b>${m} 2026</b><small>Deposited ${lakh(V.dep[i])} · withdrawn ${lakh(V.wd[i])}</small></span><b class="${d >= 0 ? 'is-up' : 'is-down'}">${d >= 0 ? '+' : '−'}${lakh(Math.abs(d))}</b></div></li>`; }).join('')}</ul>`; },
   year: () => `<div class="sheet__grab"></div>
     <div class="sheet__head sheet__head--stack biz-shead"><h2 class="sheet__title">Select Financial Year</h2>${closeX()}</div>
     <ul class="biz-pick" role="radiogroup" aria-label="Financial year">${YEARS.map((y) => `<li><button type="button" role="radio" aria-checked="${y === S.fy}" data-act="pick-year" data-id="${y}"><span class="itile itile--neutral">${icon('calendar', 16)}</span><span class="grow"><b>${full(y)}</b><small>ITR-6 filed on ${BOOKS[y].filed}</small></span><span class="biz-radio" aria-hidden="true"></span></button></li>`).join('')}</ul>`,
@@ -409,7 +502,7 @@ const SHEETS = {
     return `<div class="sheet__grab"></div>
       <div class="sheet__head sheet__head--stack biz-shead"><h2 class="sheet__title">How do you want to add it?</h2><p>Your latest return, ${full(YEARS[0])}</p>${closeX()}</div>
       <ul class="biz-pick biz-pick--go">
-        <li><button type="button" data-act="add-go" data-id="portal"><span class="itile">${icon('global', 16)}</span><span class="grow"><b>Fetch from the income tax portal</b><small>Fastest. You sign in on the portal and agree to share it.</small></span>${tag('Recommended', 'info')}</button></li>
+        <li><button type="button" data-act="add-go" data-id="portal"><span class="itile">${icon('global', 16)}</span><span class="grow"><b>Fetch from the income tax portal</b><small>Fastest. You sign in on the portal and agree to share it.</small>${tag('Recommended', 'info')}</span>${icon('alt-arrow-right', 16)}</button></li>
         <li><button type="button" data-act="add-go" data-id="pdf"><span class="itile itile--neutral">${icon('upload', 16)}</span><span class="grow"><b>Upload the ITR PDF</b><small>The full return, or ITR-V with your computation</small></span>${icon('alt-arrow-right', 16)}</button></li>
       </ul>
       <p class="meta biz-sheet__note">${icon('lock-keyhole-minimalistic', 16)}We only read your return. We never file, change or share it without asking you.</p>`;
@@ -421,9 +514,9 @@ let prevSheet = null; let prevRoute = null;
 function render(resetTimers = true) {
   if (resetTimers) clearTimers();
   const body = app.querySelector('.body'); const keep = !resetTimers && prevRoute === S.route; const scroll = keep && body ? body.scrollTop : 0;
-  let html = S.route === 'itr' ? itrScreen() : homeScreen();
+  let html = S.route === 'itr' ? itrScreen() : S.route === 'bank' ? bankScreen() : homeScreen();
   if (keep) html = html.replace('class="screen', 'class="screen is-still');
-  const sh = S.sheet ? `<div class="sheet-scrim ${prevSheet === S.sheet ? 'is-still' : ''}" data-act="scrim"><div class="sheet biz-sheet" role="dialog" aria-modal="true" aria-label="${S.sheet === 'year' ? 'Select Financial Year' : S.sheet === 'ratio' ? RATIO[S.ratio].name : 'Add your ITR'}">${SHEETS[S.sheet]()}</div></div>` : '';
+  const sh = S.sheet ? `<div class="sheet-scrim ${prevSheet === S.sheet ? 'is-still' : ''}" data-act="scrim"><div class="sheet biz-sheet" role="dialog" aria-modal="true" aria-label="${S.sheet === 'year' ? 'Select Financial Year' : S.sheet === 'acct' ? 'Select bank account' : S.sheet === 'per' ? 'Select period' : S.sheet === 'update' ? 'Update your statements' : S.sheet === 'cash' ? 'Cash by month' : S.sheet === 'ratio' ? RATIO[S.ratio].name : 'Add your ITR'}">${SHEETS[S.sheet]()}</div></div>` : '';
   app.innerHTML = html + sh;
   const scr = app.querySelector('.screen'); const nv = scr.querySelector('.fnav'); scr.after(...[scr.querySelector('.fnav-fade'), nv].filter(Boolean));
   if (scroll) app.querySelector('.body').scrollTop = scroll;
@@ -479,10 +572,10 @@ function finishReading() { const sc = app.querySelector('.sheet-scrim'); const d
 function openSheet(name) { S.sheet = name; render(false); }
 function closeSheet(then) { const sc = app.querySelector('.sheet-scrim'); const finish = () => { S.sheet = null; S.add = null; S.reading = -1; render(false); then?.(); }; if (!sc || reduced) { finish(); return; } sc.classList.add('is-closing'); setTimeout(finish, 220); }
 function busy(el, ms, then) { if (!el) { then(); return; } el.classList.add('is-busy'); el.setAttribute('aria-busy', 'true'); el.disabled = true; setTimeout(then, reduced ? 0 : ms); }
-function go(route) { S.back = route === 'home'; S.route = route; S.sheet = null; S.ui = S.ui === 'offline' ? 'offline' : 'default'; if (route === 'itr') { S.tab = 'overview'; S.fy = YEARS[0]; S.open = new Set(); } render(); app.querySelector('.body')?.scrollTo({ top: 0 }); }
+function go(route) { S.back = route === 'home'; S.route = route; S.sheet = null; S.ui = S.ui === 'offline' ? 'offline' : 'default'; if (route === 'itr') { S.tab = 'overview'; S.fy = YEARS[0]; S.open = new Set(); } if (route === 'bank') S.pick.bank = S.per - 1; render(); app.querySelector('.body')?.scrollTo({ top: 0 }); }
 
 /* ---------------- Actions ---------------- */
-const SOON = { gst: 'GST', bank: 'Bank' };
+const SOON = { gst: 'GST' };
 const ACTS = {
   noop: () => {},
   soon: () => toast('Coming in the next version'),
@@ -491,7 +584,7 @@ const ACTS = {
   nav: (el) => {
     const to = el.dataset.to;
     if (to === 'business') return app.querySelector('.body')?.scrollTo({ top: 0, behavior: reduced ? 'auto' : 'smooth' });
-    if (to === 'itr') return app.querySelector('.body')?.scrollTo({ top: 0, behavior: reduced ? 'auto' : 'smooth' });
+    if (to === 'itr' || to === 'bank') return S.route === to ? app.querySelector('.body')?.scrollTo({ top: 0, behavior: reduced ? 'auto' : 'smooth' }) : go(to);
     if (to.startsWith('t-')) { const t = to.slice(2); if (S.tab !== t) { S.tab = t; render(false); } return app.querySelector('.body')?.scrollTo({ top: 0, behavior: reduced ? 'auto' : 'smooth' }); }
     if (to === 'analytics') return go('home'); // the section's overview is the Business home
     if (SOON[to]) return toast(`${SOON[to]} is coming next`);
@@ -500,10 +593,17 @@ const ACTS = {
   back: () => go('home'),
   'open-itr': () => go('itr'),
   'open-gst': () => toast('GST is coming next'),
-  'open-bank': () => toast('Bank is coming next'),
+  'open-bank': () => go('bank'),
+  'bank-acct': () => openSheet('acct'),
+  'bank-per': () => openSheet('per'),
+  'bank-cash': () => openSheet('cash'),
+  'bank-update': () => openSheet('update'),
+  'pick-acct': (el) => { const a = el.dataset.id; closeSheet(() => { if (a !== S.acct) { S.acct = a; S.toast = `Showing ${ACCTS[a].name}`; render(); } }); },
+  'pick-per': (el) => { const n = +el.dataset.id; closeSheet(() => { if (n !== S.per) { S.per = n; S.pick.bank = n - 1; S.toast = `Showing ${PERIODS[n].long}`; render(); } }); },
+  'bank-go': (el) => busy(el, 900, () => closeSheet(() => { S.stale = false; S.toast = 'Statements updated, up to today'; render(); })),
   'open-analytics': () => toast('Analytics is coming next'),
   read: () => { S.read = (S.read + 1) % GST_READS.length; render(false); },
-  'look-cheques': () => toast('Cheque details open in Bank, coming next'),
+  'look-cheques': () => { go('bank'); const c = app.querySelector('#bank-chq'); const b = app.querySelector('.body'); if (c && b) b.scrollTop = c.offsetTop - 24; },
   bmr: () => toast('BMR insights is coming next'),
   retry: (el) => busy(el, 700, () => { S.ui = 'default'; render(false); }),
   scrim: (el, e) => { if (e.target === el && !S.add) closeSheet(); },
