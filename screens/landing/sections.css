@@ -386,6 +386,29 @@
 .fr-pile__b.is-leaving { animation: fr-pile-lift 260ms var(--lp-ease-out) both; }
 @keyframes fr-pile-drop { 0% { opacity: 0; transform: translateY(-36px); } 60% { opacity: 1; transform: scale(1.04, .92); } 100% { opacity: 1; transform: none; } }
 @keyframes fr-pile-lift { to { opacity: 0; transform: translateY(-28px) scale(.96); } }
+/* Subsidies (18 Dec, second pass): the outline a white panel needs; the key schemes as a deck that deals in and fans,
+   the picked one lifts and the others fall away; the benefits stack under the scheme; bundles drop on the estimate */
+.fr--subs .fr__panel, .fr--dash .fr__panel { box-shadow: var(--stroke-card); }
+.fr__live.fr__deck { display: grid; }
+.fr__shell { transition: width 600ms cubic-bezier(.65, 0, .35, 1), height 600ms cubic-bezier(.65, 0, .35, 1), opacity 300ms var(--lp-ease-out); }
+.fr__cards.is-deck .fr__shell { opacity: 0; } /* the deck's cards carry their own shadows */
+.fr__deck > .fr-snip__part { grid-area: 1 / 1; box-shadow: var(--elevation-level3); transition: transform 700ms cubic-bezier(.34, 1.4, .64, 1), opacity 400ms var(--lp-ease-out); }
+.fr__deck > .fr-snip__part:nth-child(1) { z-index: 3; }
+.fr__deck > .fr-snip__part:nth-child(2) { z-index: 2; transform: translateY(var(--spacing-s8)) scale(.96); }
+.fr__deck > .fr-snip__part:nth-child(3) { z-index: 1; transform: translateY(var(--spacing-s16)) scale(.92); }
+.fr__deck.is-fanned > .fr-snip__part:nth-child(2) { transform: translateX(-34%) rotate(-7deg) scale(.9); }
+.fr__deck.is-fanned > .fr-snip__part:nth-child(3) { transform: translateX(34%) rotate(7deg) scale(.9); }
+.fr__deck.is-picked > .fr-snip__part:nth-child(1) { transform: scale(1.05); }
+@media (max-width: 860px) { /* a narrower fan, inside the panel */
+  .fr__deck.is-fanned > .fr-snip__part:nth-child(2) { transform: translateX(-16%) rotate(-5deg) scale(.86); }
+  .fr__deck.is-fanned > .fr-snip__part:nth-child(3) { transform: translateX(16%) rotate(5deg) scale(.86); }
+  .fr__live.fr__deck { zoom: min(var(--fz, 1), .86); } /* lint-ignore */
+}
+.fr__deck.is-picked > .fr-snip__part:nth-child(n + 2) { opacity: 0; transform: translateY(var(--spacing-s48)) scale(.85); }
+.fr__stage .fr__deck .fr-u { opacity: 1; translate: none; }
+.fr__live--col { display: flex; flex-direction: column; }
+.fr__live--col > .fr-snip__part + .fr-snip__part { margin-top: calc(var(--spacing-s16) * -1); border-radius: 0 0 var(--radius-xl) var(--radius-xl); }
+.fr__stage.is-on .fr-drop { animation: fr-pile-drop 420ms both; }
 /* lender logos a size up (Shreya, 18 Dec: "the SBI logo can be bigger") */
 .fr__live img[src*="/img/sbi"] { scale: 1.4; }
 .fr-press { scale: .95; transition: scale 160ms var(--lp-ease-out); }

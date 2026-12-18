@@ -231,13 +231,13 @@ let snipsP = null;
 const fitLive = (el) => { const box = el.closest('.fr__cards'); if (!box || !box.clientWidth) return; el.style.setProperty('--fz', '1');
   const k = Math.min(1, (box.clientWidth - 8) / el.scrollWidth, (box.clientHeight - 16) / el.scrollHeight); el.style.setProperty('--fz', k.toFixed(3)); };
 const fillLive = (sec) => { if (sec.dataset.live) return; sec.dataset.live = '1';
-  (snipsP ||= import('./product-snips.js?v=9')).then(({ SNIPS }) => {
+  (snipsP ||= import('./product-snips.js?v=10')).then(({ SNIPS }) => {
     $$('[data-snip]', sec).forEach((el) => { el.innerHTML = SNIPS[el.dataset.snip] || ''; markUnits(el); });
     $$('.fr__cards', sec).forEach((box) => box.prepend(Object.assign(document.createElement('i'), { className: 'fr__shell' })));
-    requestAnimationFrame(() => { $$('[data-snip]', sec).forEach(fitLive); shellSoon(sec); });
+    requestAnimationFrame(() => { $$('[data-snip]', sec).forEach(fitLive); shellSoon(sec); sec.dispatchEvent(new Event('fr:filled')); });
   }); };
 // the shell takes the size of the card on show, in each view's box
-const shellTo = (sec) => $$('.fr__cards', sec).forEach((box) => { const sh = $('.fr__shell', box); const on = $('.fr__stage.is-on .fr-snip__part', box); if (!sh || !on) return;
+const shellTo = (sec) => $$('.fr__cards', sec).forEach((box) => { const sh = $('.fr__shell', box); box.classList.toggle('is-deck', !!$('.fr__stage.is-on .fr__deck', box)); const on = $('.fr__stage.is-on .fr__live--col', box) || $('.fr__stage.is-on .fr-snip__part', box); if (!sh || !on) return;
   const r = on.getBoundingClientRect(); if (!r.width) return; sh.style.setProperty('--sw', `${r.width}px`); sh.style.setProperty('--sh', `${r.height}px`); });
 const shellSoon = (sec) => { shellTo(sec); setTimeout(() => shellTo(sec), 500); setTimeout(() => shellTo(sec), 1200); }; // again once photos and fonts settle
 addEventListener('resize', () => { $$('.fr--live [data-snip]').forEach(fitLive); $$('.fr--live').forEach(shellTo); });
@@ -263,10 +263,24 @@ function liveFlow(sec, stage, i, dur) {
   (flows.get(sec) || []).forEach(clearTimeout); const timers = []; flows.set(sec, timers);
   const root = $('.fr-snip__part > :not(style)', stage); if (!root || reduce) return;
   const n = $$('.fr-u', stage).length; const settle = 450 + n * 70;
-  if (sec.id === 'schemes') { // a quick question answered, a matching scheme opened, the estimate counted
-    countUp(stage);
-    if (i === 0) tap(btnText(root, 'Yes'), dur - 1300, timers);
-    if (i === 1) tap(leaf(root, /^Gujarat Textile Policy/), dur - 1300, timers);
+  if (sec.id === 'schemes') { // Shreya, 18 Dec: a stack of schemes, one picked, its benefits, then the delight of the estimate
+    if (i === 0) { // the deck deals in and fans; the top scheme is tapped, lifts, the others fall away
+      const deck = stage.querySelector('.fr__deck'); deck.classList.remove('is-picked', 'is-fanned');
+      timers.push(setTimeout(() => deck.classList.add('is-fanned'), 700));
+      tap(leaf(root, /^Gujarat Textile Policy/), dur - 1700, timers);
+      timers.push(setTimeout(() => deck.classList.add('is-picked'), dur - 1450));
+    } else if (i === 1) { // the scheme: its assistance counts up, benefits arrive, Calculate estimate is tapped
+      countUp(stage); tap(btnText(stage, 'Calculate estimate'), dur - 1100, timers);
+    } else { // the estimate: a bundle drops onto the podium per benefit and the total counts up by it (as the hub)
+      const pod = $('img[src*="podium"]', root); const pile = pod && pod.parentElement;
+      const bs = pile ? [...pile.children].filter((c) => c !== pod && c.querySelector('img')) : [];
+      const fig = leaf(root, /^₹[\d.]+ (Crore|Lakh)$/);
+      const parts = [60, 40, 12]; let sum = 0; // the hub's breakdown for Gujarat Textile Policy 2024, in lakh
+      const fmt = (l) => (l < 100 ? `₹${Math.round(l)} Lakh` : `₹${(l / 100).toFixed(2).replace(/\.?0+$/, '')} Crore`);
+      bs.forEach((b) => { b.classList.remove('fr-drop'); b.style.opacity = '0'; }); if (fig) fig.textContent = fmt(0);
+      bs.forEach((b, k) => timers.push(setTimeout(() => { b.classList.add('fr-drop'); const from = sum; sum += parts[k] || 0; const to = sum;
+        tween(520, (e) => { if (fig) fig.textContent = fmt(from + (to - from) * e); }, timers, 180); }, 650 + k * 750)));
+    }
     return;
   }
   if (i === 0) { // the SBI offer: figures count up, then Apply now is tapped
@@ -306,6 +320,7 @@ $$('.fr--live').forEach((sec) => new IntersectionObserver(([e], o) => { if (e.is
 $$('[data-fr]').forEach((sec) => {
   const steps = $$('[data-fr-step]', sec), stages = $$('[data-fr-stage]', sec), snip = $('.fr__snip', sec);
   const DUR = 4800;
+  const N = steps.length || new Set(stages.map((st) => st.dataset.frStage)).size; // a panel with no steps still plays its stages
   let at = 0, timer = 0, visible = false;
   const show = (i) => {
     at = i;
@@ -316,8 +331,9 @@ $$('[data-fr]').forEach((sec) => {
     $$('.fr__shot--2', sec).forEach((im) => { im.style.animation = 'none'; void im.offsetWidth; im.style.animation = ''; });
     if (snip && !reduce) { snip.classList.remove('is-shine'); void snip.offsetWidth; snip.classList.add('is-shine'); }
   };
-  const play = () => { clearInterval(timer); if (reduce || !visible) return; sec.classList.add('is-playing'); timer = setInterval(() => show((at + 1) % steps.length), DUR); };
+  const play = () => { clearInterval(timer); if (reduce || !visible) return; sec.classList.add('is-playing'); timer = setInterval(() => show((at + 1) % N), DUR); };
   steps.forEach((b, i) => b.addEventListener('click', () => { show(i); play(); }));
+  sec.addEventListener('fr:filled', () => show(at)); // the cards arrived: run the step on show again with them
   show(0);
   new IntersectionObserver(([e]) => {
     visible = e.isIntersecting;
