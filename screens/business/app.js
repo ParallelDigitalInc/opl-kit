@@ -294,7 +294,7 @@ function homeScreen() {
 // The headline, as the GST screen draws it (1236:52954): what it is, the year to change, the figure, then one read in a
 // bubble that points up at it
 function heroRead(B, P) {
-  if (!P) return 'This is your oldest return on OPL, so there’s no earlier year to compare with.';
+  if (!P) return 'This is your oldest return on MSME47, so there’s no earlier year to compare with.';
   if (S.fy === YEARS[0]) return 'Sales grew 12%, but you kept less of them. Materials and interest grew faster than sales.';
   const d = pct(B.rev, P.rev); const kept = B.pat >= P.pat;
   return `Sales ${d >= 0 ? 'grew' : 'fell'} ${Math.abs(d).toFixed(0)}% on ${short(prevOf(S.fy))}, ${kept ? 'and you kept more of them.' : 'but you kept less of them.'}`;

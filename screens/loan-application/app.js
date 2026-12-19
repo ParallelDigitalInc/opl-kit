@@ -1534,10 +1534,10 @@ const LENDERS = ['State Bank of India', 'HDFC Bank', 'SIDBI', 'Bank of Baroda', 
 // The lender list behind the smart dropdown (Shreya, 16 Dec: "A user can type, but if it matches a lender from database, they
 // can select that directly with logo"). [name, kind, logo file, short names people type]. Banks without a logo file show initials.
 // OPL's shareholder lenders only (Shreya, 20 Dec: "We can only use banks from that list"); MUDRA and BOB Capital Markets
-// don't lend to a business directly, so they stay out. Logos for PNB, Indian Bank, HSBC, NABARD and SBI Card come from Shreya.
+// don't lend to a business directly, so they stay out. Logos for Indian Bank, NABARD and SBI Card come from Shreya.
 const LENDER_DB = [['State Bank of India', 'Public sector bank', 'sbi.png', 'sbi'], ['HDFC Bank', 'Private bank', 'hdfc.svg', ''],
   ['SIDBI', 'Development bank', 'sidbi.png', 'small industries'], ['Bank of Baroda', 'Public sector bank', 'bob.png', 'bob'],
-  ['Punjab National Bank', 'Public sector bank', '', 'pnb'], ['Indian Bank', 'Public sector bank', '', ''], ['HSBC', 'Private bank', '', 'hongkong'],
+  ['Punjab National Bank', 'Public sector bank', 'pnb.png', 'pnb'], ['Indian Bank', 'Public sector bank', '', ''], ['HSBC', 'Private bank', 'hsbc.png', 'hongkong'],
   ['NABARD', 'Development bank', '', 'national bank for agriculture'], ['SBI Card', 'Credit card company', '', 'sbi card']];
 const ACCT_BANK = { SBI: 'State Bank of India', HDFC: 'HDFC Bank' }; // Paid from: the bank behind each account, for its logo (Shreya, 16 Dec: "Here also have lender logo")
 const acctMark = (a) => { const bank = ACCT_BANK[a.split(' ')[0]]; return bank ? lenderMark(bank) : `<span class="dp-acct__cash">${icon('wallet-money', 16)}</span>`; };
@@ -1611,7 +1611,7 @@ SHEETS.bureau = () => { const b = S.bureau || { step: 'idle', consent: false };
   return `<div class="sheet__grab"></div>
     <div class="sheet__head sheet__head--stack"><h2 class="sheet__title">Refresh bureau report</h2><p>You can refresh once every calendar month.</p></div>
     <div class="note">${itile('shield-check', 'ok')}<span><b>Soft pull.</b> Your bureau rank doesn’t change, no enquiry is added and lenders can’t see it.</span></div>
-    <div class="sheet__consent">${ui.check({ label: 'I allow OPL to fetch my business’s bureau report.', checked: b.consent, attrs: { 'data-act': 'bureau-consent' } })}</div>
+    <div class="sheet__consent">${ui.check({ label: 'I allow MSME47 to fetch my business’s bureau report.', checked: b.consent, attrs: { 'data-act': 'bureau-consent' } })}</div>
     <div class="sheet__actions">${ui.button({ label: 'Refresh now', variant: 'primary', size: 'lg', block: true, disabled: !b.consent, attrs: { 'data-act': 'bureau-go' } })}${ui.button({ label: 'Cancel', variant: 'ghost', size: 'md', attrs: { 'data-act': 'close-sheet' } })}</div>`; };
 
 // BMR as the mobile handoff draws it (OPL Hand-Offs 46:339, badge 46:620); replaces the CMR here (15 Dec)
@@ -2596,7 +2596,7 @@ app.addEventListener('click', (e) => {
     case 'copy': toast(`${el.dataset.what} copied`); break;
     case 'withdraw': S.withdrawWho = id; openSheet('withdraw'); break;
     case 'confirm-withdraw': closeSheet(() => toast('Withdraw isn’t part of this demo, so nothing changed')); break;
-    case 'help': toast('Calling an OPL expert is outside this prototype'); break;
+    case 'help': toast('Calling an MSME47 expert is outside this prototype'); break;
     case 'home-loans': if (!S.trackReady) PRESETS.track(); go('loans'); break; // the overview shows applications in progress (as home's Track loans assumes)
     case 'lov-track': go('track'); break;
     case 'home-subsidies': S.subCounted = false; S.subSeen = new Set(); go('subsidies'); break;

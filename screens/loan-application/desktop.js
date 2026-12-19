@@ -57,7 +57,7 @@ function searchIndex() {
       .map(([t, icon, to]) => ({ g: 'Pages', t, icon, to })),
     ...ALL.map((id) => ({ g: 'Lenders', t: L[id].name, sub: `${L[id].type} · from ${L[id].rate.toFixed(2)}%`, img: `img/${L[id].img}`, to: 'offers' })),
     ...schemes.map((x) => ({ g: 'Schemes', t: x.name, sub: x.gov, icon: 'hand-stars', to: 'subsidies' })),
-    ...[['Talk to an OPL expert', 'headphones-round', 'help'], ['How loan offers are matched', 'question-circle', 'help']].map(([t, icon, act]) => ({ g: 'Help', t, icon, act })),
+    ...[['Talk to an MSME47 expert', 'headphones-round', 'help'], ['How loan offers are matched', 'question-circle', 'help']].map(([t, icon, act]) => ({ g: 'Help', t, icon, act })),
   ];
 }
 const RECENT = ['SIDBI', 'Gujarat Textile Policy 2024', 'Loan offers'];
@@ -88,7 +88,7 @@ function palOpen() { pal = { q: '', i: 0 }; ctx.S.dskPal = true; ctx.render(fals
 function palClose() { ctx.S.dskPal = false; ctx.render(false); }
 function palGo(k) {
   const x = palResults()[k]; if (!x) return; ctx.S.dskPal = false;
-  if (x.act === 'help') { ctx.render(false); ctx.toast('Calling an OPL expert is outside this prototype'); return; }
+  if (x.act === 'help') { ctx.render(false); ctx.toast('Calling an MSME47 expert is outside this prototype'); return; }
   if (x.to === 'compare') ctx.S.picked = new Set(ctx.S.compare);
   if (ctx.S.route === x.to) ctx.render(false); else ctx.go(x.to);
 }
@@ -137,7 +137,11 @@ function matches() {
 }
 
 // Hero copy and icons as Shreya fixed them in Figma 321:23726 (12 Dec); sentence case per the copy rules.
-const HERO = { amount: 'Up to ₹50 Lakh', facts: [['banknote', 'Processing fee', 'Less than 1%'], ['sale', 'Lowest interest', 'From 9.45%'], ['bolt', 'Fastest money', 'In ~2 days']] };
+// The figures come from the offers themselves, so they stay true when a lender changes (20 Dec: they still said 9.45% and
+// "less than 1%" after SIDBI at 8.90% and fees up to 2% came in).
+const HERO = { get amount() { return `Up to ${ctx.lakh(Math.max(...ctx.ALL.map((id) => ctx.L[id].upto)))}`; },
+  get facts() { const v = ctx.ALL.map((id) => ctx.L[id]); const days = v.map((l) => l.days).sort((x, y) => parseInt(x, 10) - parseInt(y, 10))[0];
+    return [['banknote', 'Processing fee', `From ${Math.min(...v.map((l) => l.fee))}%`], ['sale', 'Lowest interest', `From ${Math.min(...v.map((l) => l.rate)).toFixed(2)}%`], ['bolt', 'Fastest money', `In ${days.replace('–', ' to ')}`]]; } };
 const card = (id) => ctx.offerCard(id);
 // Top picks on Loan offers (Shreya, 13 Dec, Figma 349:29628: "such a treatment to build continuity with the pattern on the
 // overview page… the same gradient from there"). The shared card, its lender head set on the Overview hero's sky (same
@@ -475,7 +479,7 @@ D.compare = () => {
         ${ids.length ? cmpFoot() : ''}
       </div>
       ${ids.length > 1 ? mitraBar('Which of these costs me least over the full tenure?') : ''}
-      <p class="dsk-cmp__legal">OPL is a loan marketplace, not a lender. Rates are floating and can change; the lender confirms final terms in the KFS.</p>
+      <p class="dsk-cmp__legal">MSME47 is a loan marketplace, not a lender. Rates are floating and can change; the lender confirms final terms in the KFS.</p>
     </section>`;
   return page('compare', body);
 };

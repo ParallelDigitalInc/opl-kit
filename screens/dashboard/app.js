@@ -134,16 +134,16 @@ const money = () => `<section class="db-money">
     <div class="db-rail">
       <article class="db-fin">
         <span class="db-kind">${icon('wallet-2', 16)}Subsidies</span>
-        <div class="db-fin__amt"><small>Get assistance</small><b>Up to ₹2 Crore</b></div>
-        ${logoStack([FH('sub/logo-msme.png'), asset('img/logo-gsem.png'), FH('sub/logo-agujarat.png'), FH('sidbi.png')], 12)}
-        <p class="db-fin__proof">800+ businesses found subsidies through OPL</p>
+        <div class="db-fin__amt"><small>Get assistance up to</small><b>₹2 Crore</b></div>
+        ${logoStack([FH('sub/logo-msme.png'), asset('img/logo-gsem.png'), FH('sub/logo-agujarat.png'), FH('sidbi.png')], 6)}
+        <p class="db-fin__proof">800+ businesses found subsidies through MSME47</p>
         ${btn('See all subsidies', 'to-finance', { iconRight: 'alt-arrow-right', block: true, attrs: { 'data-id': 'subsidies' } })}
       </article>
       <article class="db-fin">
         <span class="db-kind">${icon('wallet-2', 16)}Loans</span>
-        <div class="db-fin__amt"><small>Borrow up to</small><b>Up to ₹50 Lakh</b></div>
+        <div class="db-fin__amt"><small>Borrow up to</small><b>₹50 Lakh</b></div>
         ${logoStack([FH('sidbi.png'), FH('hdfc.svg'), FH('bob.png'), FH('sbi.png')], 1)}
-        <p class="db-fin__proof">1,200+ businesses applied for loans through OPL</p>
+        <p class="db-fin__proof">1,200+ businesses applied for loans through MSME47</p>
         ${btn('See all offers', 'to-finance', { iconRight: 'alt-arrow-right', block: true, attrs: { 'data-id': 'offers' } })}
       </article>
     </div>
@@ -157,7 +157,7 @@ const netCard = (b) => `<article class="db-net" role="link" tabindex="0" data-ac
   </article>`;
 const network = () => `<section class="db-sec">
     <p class="db-kicker">Your network</p>
-    <h2 class="db-lead">1,240 textile businesses in Gujarat are on OPL</h2>
+    <h2 class="db-lead">1,240 textile businesses in Gujarat are on MSME47</h2>
     <div class="db-peers"><span>${[OG('logo-vijay.png'), OG('logo-cheapjack.png'), DH(17), DH(11)].map((u) => `<img src="${u}" alt="">`).join('')}</span><p>14 could be buyers or suppliers for you</p></div>
   </section>
   <div class="db-rail db-rail--net">${NET_M.map(netCard).join('')}</div>`;
@@ -291,7 +291,7 @@ const ACTS = {
   soon: () => toast(DESK ? 'Outside this prototype' : 'Coming in the next version'),
   // AI Mitra: js/shell.js opens it on mobile; desktop answers as Finance Hub's desktop does until it has a design
   mitra: () => toast('AI Mitra is outside this prototype'),
-  help: () => toast('Calling an OPL expert is outside this prototype'),
+  help: () => toast('Calling an MSME47 expert is outside this prototype'),
   'close-sheet': () => closeSheet(),
   // Desktop sidebar: Dashboard is here; Loans and Subsidies open Finance Hub; Discovery Hub opens through js/shell.js
   side: (el) => {
