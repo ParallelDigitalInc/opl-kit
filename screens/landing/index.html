@@ -553,26 +553,25 @@
 <!-- 7 · Buyers and suppliers: heading from her frame (20 Dec); the Discovery Hub's own cards play on their own. -->
 <section class="lp-sec fr fr--market fr--check" id="market">
   <div class="lp-wrap">
-    <div class="fr__panel">
+    <!-- 21 Dec (Shreya: "discover a new profile when we randomize… switch between state / industry"; then "orient the section
+         better"): the heading and, under it, By state / By industry and the chips it fills; on the right the Discovery Hub's own
+         business card with a stack behind it and Show another to deal a new one. Connect gives the hub's "Request sent" with its
+         toast. Replaced the self-playing hub cards, then the business wall and the globe (same day). -->
+    <div class="fr__panel" data-bchk>
       <div class="fr__head">
         <h2 class="lp-h2 fr__title">Connect with <span class="fr__key">Buyers and Suppliers</span> near you</h2>
         <div class="fr__intro">
           <p class="lp-lead fr__lead">Create your profile and get discovered by verified buyers and suppliers looking for business like yours.</p>
         </div>
       </div>
-      <!-- Proposed (21 Dec, Shreya: "make this section interestingly interactive… better than a map"): "Who's looking for you".
-           Pick what you need (the hub's own suggestion words) and the Discovery Hub's own business card for it lifts out of the
-           wall of its businesses (tools/snip-product.mjs, keys biz-*); Connect on the top card turns to the hub's "Request sent" with its
-           toast, and the next card comes forward. Removed: the three hub cards that played on their own. -->
+      <div class="bchk__ctrl">
+        <div class="lchk__seg bchk__mode" role="radiogroup" aria-label="Discover by" data-mode>
+          <button type="button" role="radio" aria-checked="true" class="is-on" data-v="state">By state</button><button type="button" role="radio" aria-checked="false" data-v="ind">By industry</button>
+        </div>
+        <div class="bchk__chips" role="radiogroup" aria-label="Filter" data-chips></div>
+      </div>
       <div class="fr__check">
-        <div class="bchk" data-bchk>
-          <!-- 21 Dec (Shreya: "discover a new profile when we randomize… switch between state / industry"): the Discovery
-               Hub's own business card, a stack behind it, and Show another to deal a new one; State / Industry switches what the
-               chips filter by. Replaces the globe (same day). -->
-          <div class="lchk__seg bchk__mode" role="radiogroup" aria-label="Discover by" data-mode>
-            <button type="button" role="radio" aria-checked="true" class="is-on" data-v="state">By state</button><button type="button" role="radio" aria-checked="false" data-v="ind">By industry</button>
-          </div>
-          <div class="bchk__chips" role="radiogroup" aria-label="Filter" data-chips></div>
+        <div class="bchk">
           <div class="bchk__stage" data-stage>
             <div class="bchk__deck" data-deck aria-live="polite"></div>
           </div>
@@ -581,7 +580,6 @@
           </div>
           <div class="bchk__foot"><div class="bchk__toast" data-toast role="status" aria-live="polite"></div></div>
         </div>
-      </div>
       </div>
     </div>
   </div>

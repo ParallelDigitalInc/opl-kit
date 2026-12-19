@@ -203,7 +203,7 @@ const countTo = (el, from, to, fmt, ms = 450) => { // on the way it moves in who
       const btn = [...el.querySelectorAll('button, span')].find((n) => n.textContent.trim() === 'Connect'); const host = btn?.closest('button') || btn;
       if (host) { host.dataset.connect = ''; host.tabIndex = 0; host.setAttribute('aria-label', `Connect with ${b[1]}`); if (sent.has(b[0])) markSent(host); }
       deck.append(el); requestAnimationFrame(() => fit(el));
-      next.disabled = pool().length < 2;
+      next.hidden = pool().length < 2; // one business only: nothing to deal, so no button rather than a greyed one
     };
     // a new one at random, never the one on show, and every one before any repeats
     const deal = () => { const p = pool(); let left = p.filter((b) => !seen.includes(b[0])); if (!left.length) { seen = cur ? [cur[0]] : []; left = p.filter((b) => !seen.includes(b[0])); }

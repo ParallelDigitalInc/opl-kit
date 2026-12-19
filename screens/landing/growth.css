@@ -29,7 +29,7 @@
 .fr--live .fr__panel { padding-block: 0; } /* the product cards' stage is the card's full height, as in her frame */
 .fr--live .fr__cards { height: 560px; }
 .fr .fr__head { grid-area: head; display: flex; flex-direction: column; gap: var(--spacing-s16); align-self: end; }
-.fr--market .fr__head { align-self: center; }
+.fr--market .fr__head { align-self: end; }
 .fr .fr__title { max-width: none; margin: 0; font: 300 clamp(30px, 3.2vw, 46px)/1.087 var(--font-display); letter-spacing: -0.009em; color: var(--colorScheme-onSurface); text-wrap: balance; } /* lint-ignore */
 .fr__key { color: var(--fr-key); }
 .fr .fr__lead { max-width: 46ch; margin: 0; }
@@ -160,11 +160,14 @@
    stacked behind it, and Show another to deal a new one */
 .fr--market .fr__check { padding-block: var(--spacing-s24); }
 .bchk { position: relative; display: flex; flex-direction: column; align-items: center; width: min(100%, 400px); }
-.bchk__mode { width: min(100%, 300px); margin-bottom: var(--spacing-s12); }
-.bchk__chips { display: flex; flex-wrap: wrap; justify-content: center; gap: var(--spacing-s8); min-height: 40px; margin-bottom: var(--spacing-s16); }
+/* 21 Dec ("orient the section better"): the switch and chips sit on the left under the heading; the card has the right */
+.fr--market .fr__panel { grid-template-areas: "head snip" "steps snip"; }
+.bchk__ctrl { grid-area: steps; align-self: start; display: flex; flex-direction: column; align-items: flex-start; gap: var(--spacing-s16); }
+.bchk__mode { width: min(100%, 300px); }
+.bchk__chips { display: flex; flex-wrap: wrap; gap: var(--spacing-s8); max-width: 480px; min-height: 40px; }
 .bchk__chips .chip { background: var(--colorScheme-surface); }
 .bchk__chips .chip[aria-checked="true"] { background: var(--colorScheme-primaryContainer); box-shadow: inset 0 0 0 1.5px var(--colorScheme-primary); }
-.bchk__stage { position: relative; width: 100%; height: 420px; }
+.bchk__stage { position: relative; width: 100%; height: 440px; }
 .bchk__deck { position: absolute; inset: 0; display: grid; place-items: start center; padding-top: var(--spacing-s24); }
 /* two cards peek behind the one on show: the hub has more where this came from */
 .bchk__deck::before, .bchk__deck::after { content: ""; position: absolute; top: var(--spacing-s12); left: 50%; width: calc(var(--cw, 320px) * .9); height: 40px; translate: -50% 0; border-radius: var(--radius-xl);
@@ -182,7 +185,8 @@
 .bchk__next { flex: none; }
 .bchk__next .icon { transition: rotate 420ms var(--lp-ease-out); }
 .bchk__next:hover .icon { rotate: 90deg; }
-.bchk__next[disabled] { opacity: .4; }
+.bchk__next[hidden] { display: none; }
+.bchk__bar { min-height: 36px; }
 /* the hub's toast: dark pill, white text, in the slot under the bar */
 .bchk__foot { display: grid; place-items: center; width: 100%; min-height: 40px; margin-top: var(--spacing-s8); }
 .bchk__toast { max-width: 100%; padding: var(--spacing-s8) var(--spacing-s16); border-radius: var(--radius-full); background: var(--colorScheme-inverseSurface); color: var(--colorScheme-onInverseSurface);
@@ -202,7 +206,7 @@
 /* ---------- tablet and phone: one column, the card under the words ---------- */
 @media (max-width: 1080px) {
   .fr .fr__panel, .fr--market .fr__panel, .fr--subs .fr__panel, .fr--dash .fr__panel { grid-template-columns: minmax(0, 1fr); grid-template-areas: "head" "steps" "snip"; row-gap: var(--spacing-s32); min-height: 0; padding: var(--spacing-s40) clamp(16px, 4vw, 40px); }
-  .fr--market .fr__panel { grid-template-areas: "head" "snip"; }
+  .fr--market .fr__panel { grid-template-areas: "head" "steps" "snip"; }
   .fr--live .fr__panel { padding-bottom: 0; }
   .fr--live .fr__cards { height: 500px; }
   .fr__check { padding-right: 0; }
