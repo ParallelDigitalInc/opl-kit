@@ -110,12 +110,12 @@
 .lchk__more { display: grid; place-items: center; background: var(--colorScheme-surfaceContainer); font: var(--textTheme-bodySmall); color: var(--colorScheme-onSurface); }
 
 
-/* subsidies (21 Dec): the hub's unit art on the sky, its figure, the match count and tiny scheme photos, then the four answers
+/* subsidies (21 Dec): her money bag on the sky, its figure, the match count and tiny scheme photos, then the four answers
    in the loan card's rhythm (question grey, answer ink, 14; the same 40px choices; selects as the hub's pill fields) */
 .schk { position: relative; display: flex; flex-direction: column; overflow: hidden; isolation: isolate; }
 .schk__sky { position: absolute; left: 0; right: 0; top: 0; height: 120px; z-index: -1; pointer-events: none;
   background: linear-gradient(color-mix(in srgb, var(--colorScheme-surface) 35%, transparent), color-mix(in srgb, var(--colorScheme-surface) 35%, transparent)), var(--gradients-skyHero) top / 100% 70% no-repeat, var(--colorScheme-surface); }
-.schk__art { display: block; width: 168px; height: 88px; margin: calc(-1 * var(--spacing-s20)) auto var(--spacing-s4); object-fit: cover; object-position: 50% 62%; } /* the unit and its pins, without the art's empty sky */
+.schk__art { display: block; width: 136px; height: auto; margin: calc(-1 * var(--spacing-s4)) auto var(--spacing-s8); } /* her money bag (21 Dec), about the loan card's pile in size */
 .schk__head { display: flex; flex-direction: column; align-items: center; gap: var(--spacing-s2); margin: 0 0 var(--spacing-s16); text-align: center; }
 .schk__head.is-none .schk__t { display: none; } /* no figure, so no "Assistance up to" over the message */
 .schk__t { margin: 0; font: var(--textTheme-bodyMedium); color: var(--colorScheme-onSurfaceVariant); }
