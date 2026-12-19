@@ -220,5 +220,8 @@ else heroShown = false;
 if (close) new IntersectionObserver(([e]) => { closeShown = e.isIntersecting; setDock(); }, { threshold: 0.2 }).observe(close); // the About page has no closing section
 new IntersectionObserver(([e]) => { footShown = e.isIntersecting; setDock(); }).observe($('.lp-foot'));
 // the pinned BMR section carries its own CTA at the bottom of the screen, so the dock steps aside there
+// the BMR section's own button (20 Dec): the dock steps aside so two dark buttons never stack
+const bmpClose = $('.bmp__close');
+if (bmpClose) new IntersectionObserver(([e]) => { bmrShown = e.isIntersecting; setDock(); }).observe(bmpClose);
 const bms = $('[data-bms]');
 if (bms) new IntersectionObserver(([e]) => { bmrShown = e.isIntersecting && e.intersectionRect.height > innerHeight * 0.6; setDock(); }, { threshold: [0, 0.05, 0.1, 0.2, 0.4, 0.6, 0.8, 1] }).observe(bms);

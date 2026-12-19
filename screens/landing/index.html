@@ -16,6 +16,7 @@
 <link rel="stylesheet" href="cards.css">
 <link rel="stylesheet" href="bmr.css">
 <link rel="stylesheet" href="sections.css">
+<link rel="stylesheet" href="growth.css">
 <link rel="stylesheet" href="hero.css">
 <script type="importmap">{ "imports": { "three": "./vendor/three/three.module.min.js" } }</script>
 </head>
@@ -292,8 +293,12 @@
      nine depth layers drawn on a canvas, a 12 s seamless loop (train, turbines), depth parallax on scroll (riverfront.js).
      Clouds drawn in code (sky.js). The pause control is Proposed. -->
 <section class="v47" id="vision" aria-labelledby="v47-h">
+  <!-- 20 Dec (Shreya's Figma 73:12234): name and subtitle smaller and on one line each, a short blue rule, the paragraph,
+       then the riverfront at the foot, its sky fading into the section's blue. The paragraph still fills word by word. -->
   <div class="lp-wrap v47__head">
-    <h2 class="v47__title" id="v47-h"><span class="v47__name">MSME<span>47</span></span><span class="sr-only">: </span><span class="v47__sub"><span class="v47__l">A Cornerstone of Bharat’s</span> <span class="v47__l">100-Year Journey</span></span></h2>
+    <h2 class="v47__title" id="v47-h"><span class="v47__name">MSME<span>47</span></span><span class="sr-only">: </span><span class="v47__sub">A Cornerstone of Bharat’s 100 year journey</span></h2>
+    <i class="v47__rule" aria-hidden="true"></i>
+    <p class="v47__text" data-type>When India celebrates 100 years of independence in 2047, the strength of its MSMEs will be one of the clearest measures of a Viksit Bharat. MSME47 aims to be a cornerstone of that journey. It gives every enterprise, from a village workshop to a growing manufacturer, the same access to credit, capital, government support, and trusted networks.</p>
   </div>
   <div class="v47__scene" data-river>
     <canvas role="img" aria-label="A passenger train crosses a green Indian riverfront at sunrise: a port, a bridge, a growing city, wind turbines and fields."></canvas>
@@ -301,7 +306,6 @@
     <img class="hs-cloud v47__cloud v47__cloud--r" data-cloud="puff-wide" data-seed="23" data-later src="data:image/gif;base64,R0lGODlhAQABAAAAACH5BAEKAAEALAAAAAABAAEAAAICTAEAOw==" alt="">
     <button type="button" class="v47__toggle" data-river-toggle aria-pressed="false" aria-label="Pause the riverfront animation"><i data-icon="pause" data-size="16"></i><i data-icon="play" data-size="16"></i></button>
   </div>
-  <p class="lp-wrap v47__text" data-type>When India celebrates 100 years of independence in 2047, the strength of its MSMEs will be one of the clearest measures of a Viksit Bharat. MSME47 aims to be a cornerstone of that journey. It gives every enterprise, from a village workshop to a growing manufacturer, the same access to credit, capital, government support, and trusted networks.</p>
 </section>
 
 <!-- ============ 2b · 2047 in figures ============
@@ -338,13 +342,14 @@
     <div class="bmp__top">
       <div class="bmp__head">
         <p class="bmp__label"><span class="bmp__dot" aria-hidden="true"></span>At the core of MSME47</p>
-        <h2 class="lp-h2 bmp__title" id="bmp-h">The Bharat MSME Rank (BMR) turns business health into a clear, trusted measure.</h2>
+        <h2 class="lp-h2 bmp__title" id="bmp-h"><span class="bmp__name">Bharat MSME Rank (BMR)</span> turns business health into a clear, trusted measure.</h2>
         <!-- 18 Dec (Shreya: "shorten, but retain OPL's copy"): OPL's health check-up line and BMR definition, trimmed of
              repetition and kept in their words as far as possible. Edited copy, to confirm with OPL. -->
-        <p class="lp-lead bmp__lead">Just as individuals get regular health check-ups, MSMEs can now get a complete check-up of their business health. Bharat MSME Rank scores your business on a scale of 1 to 10 using GST data, ITRs and financial data, with 1 indicating excellent health and 10 poor.</p>
+        <p class="lp-lead bmp__lead">Just as individuals get regular health check-ups, <strong>MSMEs can now get a complete check-up of their business health.</strong> Bharat MSME Rank scores your business on a scale of 1 to 10 using GST data, ITRs and financial data, with 1 indicating excellent health and 10 poor.</p>
       </div>
       <!-- Shreya's BMR video (18 Dec): documents read, a gauge counts down to 2, the badge. Plays once when in view and rests
            on the badge. Reduced motion: the last frame, still. -->
+      <!-- 20 Dec (Shreya's Figma 73:13152): the video sits in a white card with a hairline, as its own object -->
       <div class="bmp__stage">
         <video class="bmp__video" data-bmp-video src="img/bmr-video.mp4#t=0.01" muted playsinline preload="none" aria-label="Your GST returns, ITR and bank statements are read, a gauge counts down from 10 to 2, and your Bharat MSME Rank badge shows 2, Excellent."></video>
       </div>
@@ -376,43 +381,29 @@
         <div class="bmp__txt"><h3 class="bmp__t">Built on verified data</h3>
         <p class="bmp__p">Your GST returns, ITR, bank statements and bureau data.</p></div>
       </li>
+      <!-- 20 Dec (Shreya's Figma 82:13364, 73:13196): card 2 is now "Unlock better opportunities" with the Subsidies hub's
+           Gujarat Textile Policy card; card 3 "Know how to improve rank" with the bureau rank sheet's "What affects your
+           rank" (both snapshotted from the hub by tools/snip-product.mjs, keys bmr-sub and bmr-rank). Removed here: the
+           three small Bank / ITR / Bureau cards and the loan-and-subsidy fan; both are still in the hub. -->
       <li class="bmp__card" style="--c:1">
         <div class="bmp__pic" aria-hidden="true" inert>
-          <div class="bmp__mob bmp__mob--vcs">
-            <div class="vc vc--warn" style="--v:0"><span class="vc__ic"><i data-icon="buildings" data-size="18"></i></span><span class="vc__src">Bank</span><b class="vc__v">88.2%</b><span class="vc__l">Balance fell</span></div>
-            <div class="vc vc--warn" style="--v:1"><span class="vc__ic"><i data-icon="bill" data-size="18"></i></span><span class="vc__src">ITR</span><b class="vc__v">1.39×</b><span class="vc__l">Asset cover</span></div>
-            <div class="vc vc--ok" style="--v:2"><span class="vc__ic"><i data-icon="shield-check" data-size="18"></i></span><span class="vc__src">Bureau</span><b class="vc__v">On time</b><span class="vc__l">All EMIs paid</span></div>
-          </div>
-        </div>
-        <div class="bmp__txt"><h3 class="bmp__t">How to improve your rank</h3>
-        <p class="bmp__p">Spot your strengths and risk areas early, and find out how to improve it.</p></div>
-      </li>
-      <li class="bmp__card" style="--c:2">
-        <div class="bmp__pic" aria-hidden="true" inert>
-          <div class="bmp__mob bfan">
-            <article class="hx-loan bfan__c bfan__c--l">
-              <div class="hx-loan__top"><div class="hx-loan__row"><span class="hx-logo"><img src="img/hero2/logo-bob.png" alt=""></span><span class="hx-tag">Collateral Free</span></div><div class="hx-loan__name"><p>Bank of Baroda</p><p>Term loan</p></div></div>
-              <div class="hx-loan__figs"><div><p class="hx-k">Loan up to</p><p class="hx-v">₹50 Lakh</p></div><div><p class="hx-k">Interest</p><p class="hx-v">9.80%<small>p.a.</small></p></div></div>
-            </article>
-            <article class="hx-loan bfan__c bfan__c--r">
-              <div class="hx-loan__top"><div class="hx-loan__row"><span class="hx-logo"><img src="../loan-application/img/sidbi.png" alt=""></span><span class="hx-tag">Lowest interest</span></div><div class="hx-loan__name"><p>SIDBI</p><p>Working capital term loan</p></div></div>
-              <div class="hx-loan__figs"><div><p class="hx-k">Loan up to</p><p class="hx-v">₹48 Lakh</p></div><div><p class="hx-k">Interest</p><p class="hx-v">8.90%<small>p.a.</small></p></div></div>
-            </article>
-            <article class="hx-sub bfan__c bfan__c--m">
-              <div class="hx-sub__photo"><img src="img/hero2/sub-photo.jpg" alt=""></div>
-              <div class="hx-sub__body"><span class="hx-sub__logo"><img class="hx-sub__logo-bg" src="img/hero2/sub-logo-bg.png" alt=""><img class="hx-sub__logo-m" src="img/hero2/sub-logo.png" alt=""></span><p class="hx-sub__name">MSME Competitive Lean Scheme</p></div>
-              <div class="hx-sub__foot"><div><p class="hx-sub__k">Estimated assistance</p><p class="hx-sub__v">Up to ₹2.4 Lakhs</p></div><span class="hx-sub__go"><i data-icon="alt-arrow-right" data-size="18"></i></span></div>
-            </article>
-          </div>
+          <div class="bmp__snip bmp__snip--sub" data-bmp-snip="bmr-sub"></div>
         </div>
         <div class="bmp__txt"><h3 class="bmp__t">Unlock better opportunities</h3>
         <p class="bmp__p">Better loan offers, faster approvals, and the trust of your industry network.</p></div>
       </li>
+      <li class="bmp__card" style="--c:2">
+        <div class="bmp__pic" aria-hidden="true" inert>
+          <div class="bmp__snip bmp__snip--rank" data-bmp-snip="bmr-rank"></div>
+        </div>
+        <div class="bmp__txt"><h3 class="bmp__t">Know how to improve rank</h3>
+        <p class="bmp__p">Spot your strengths and risk areas early, and find out how to improve it.</p></div>
+      </li>
     </ol>
 
     <div class="bmp__close">
-      <p class="bmp__why">This helps MSMEs that have never had a formal credit history become visible and bankable, so lenders and policymakers can back them with confidence.</p>
-      <a class="btn btn--primary lp-btn-xl" href="../onboarding/"><span>Check your BMR</span></a>
+      <p class="bmp__why">BMR helps MSMEs that have never had a formal credit history become visible and bankable, so lenders and policymakers can back them with confidence.</p>
+      <a class="btn btn--primary lp-btn-xl" href="../onboarding/"><span>Check your BMR on AI Mitra</span></a>
     </div>
   </div>
 </section>
@@ -433,71 +424,98 @@
   </div>
 </section>
 
-<!-- ============ 5 · Loans (OPL Section 4) as a feature panel with the product at work (ref Teamway, 18 Dec). Steps from OPL's lead and bullets; snips: Finance Hub's home stack, the offers list matched to the rank (lenders named, as in the product), and an application tracker (Proposed). ============ -->
-<section class="lp-sec fr fr--loans fr--live" id="loans" data-fr>
+<!-- ============ 5–8 · The four growth features (Shreya's Figma 82:13398, 20 Dec) ============
+     Each is one tinted card (Loans teal, Subsidies blue, Buyers and suppliers violet, Dashboard grey), the heading's key word in
+     the card's colour, the words on the left and the product on the right. Loans and Subsidies now check eligibility in
+     place (checkers.js), in the hubs' own parts: the loan amount slider and "Safe borrowing limit"; the Subsidies hub's
+     one-question-at-a-time sheet, its "Assistance up to" figure and Capital / Interest / Other benefits counts. -->
+
+<!-- 5 · Loans: the three lines take turns; the card on the right checks how much the business can borrow.
+     Removed here (her frame, 20 Dec): the two facts under the lead (Collateral-free loans up to ₹10 Cr, which is also the third
+     line; Real-time status tracking) and the three Finance Hub cards that played beside the lines. -->
+<section class="lp-sec fr fr--loans fr--check" id="loans" data-fr>
   <div class="lp-wrap">
     <div class="fr__panel">
       <div class="fr__head">
-        <h2 class="lp-h2 fr__title">Find the loan your business can get today</h2>
+        <h2 class="lp-h2 fr__title">Find the <span class="fr__key">loan</span> your business can get today</h2>
         <div class="fr__intro">
           <p class="lp-lead fr__lead">Discover your borrowing capacity, compare loan rates, and find lenders ready to finance your business.</p>
-          <p class="fr__facts"><span><i data-icon="shield-check" data-size="18"></i>Collateral-free loans up to ₹10 Cr</span><span><i data-icon="radar" data-size="18"></i>Real-time status tracking</span></p>
         </div>
       </div>
       <ol class="fr__steps">
-          <li><button type="button" class="fr__step" data-fr-step="0"><span class="fr__n">1</span><span class="fr__st">Loan offers from top public &amp; private lenders on a single platform</span><i class="fr__bar"></i></button></li>
+          <li><button type="button" class="fr__step" data-fr-step="0"><span class="fr__n">1</span><span class="fr__st">Offers from top public &amp; private lenders on a single platform</span><i class="fr__bar"></i></button></li>
           <li><button type="button" class="fr__step" data-fr-step="1"><span class="fr__n">2</span><span class="fr__st">Digital approval within 30 minutes</span><i class="fr__bar"></i></button></li>
           <li><button type="button" class="fr__step" data-fr-step="2"><span class="fr__n">3</span><span class="fr__st">Collateral-free loans up to ₹10 Cr</span><i class="fr__bar"></i></button></li>
         </ol>
-      <!-- The Finance Hub's own cards (tools/snip-product.mjs snapshots them with their computed styles; 18 Dec): desktop hub cards
-           on desktop, the app's cards below 860px. Loan cards, then applying, then the money on its way (Shreya, 18 Dec). -->
-      <div class="fr__snip" aria-hidden="true" inert>
-        <div class="fr__cards fr__cards--m">
-          <div class="fr__stage" data-fr-stage="0"><div class="fr__live" data-snip="loans-1-m"></div></div>
-          <div class="fr__stage" data-fr-stage="1"><div class="fr__live" data-snip="loans-2-m"></div></div>
-          <div class="fr__stage" data-fr-stage="2"><div class="fr__live" data-snip="loans-3-m"></div></div>
-        </div>
+      <!-- Proposed (20 Dec): loan eligibility, from OPL's old prototype (turnover, years in business, EMIs you pay now →
+           an amount and a rate band), drawn with the Finance Hub's slider and its "Safe borrowing limit" figure. Indicative. -->
+      <div class="fr__check">
+        <form class="chk lchk" data-lchk aria-labelledby="lchk-h" novalidate>
+          <h3 class="chk__t" id="lchk-h">Check your loan eligibility</h3>
+          <div class="lchk__f">
+            <div class="lchk__row"><label for="lchk-turn">Annual turnover</label><output for="lchk-turn" data-o="turn">₹3 Crore</output></div>
+            <input type="range" id="lchk-turn" class="range" min="0" max="100" step="1" value="55" data-in="turn">
+            <div class="range__ends"><span>₹10 Lakh</span><span>₹50 Crore</span></div>
+          </div>
+          <fieldset class="lchk__f">
+            <legend>Years in business</legend>
+            <div class="lchk__seg" role="radiogroup" aria-label="Years in business" data-in="yrs">
+              <button type="button" role="radio" aria-checked="false" data-v="0">Under 1 year</button><button type="button" role="radio" aria-checked="false" data-v="1">1 to 3 years</button><button type="button" role="radio" aria-checked="true" class="is-on" data-v="2">Over 3 years</button>
+            </div>
+          </fieldset>
+          <div class="lchk__f">
+            <div class="lchk__row"><label for="lchk-emi">EMIs you pay now, a month</label><output for="lchk-emi" data-o="emi">None</output></div>
+            <input type="range" id="lchk-emi" class="range" min="0" max="40" step="1" value="0" data-in="emi">
+          </div>
+          <div class="lchk__res" aria-live="polite" aria-atomic="true">
+            <p class="chk__lbl">Safe borrowing limit</p>
+            <p class="chk__fig" data-o="amt">Up to ₹61 Lakh</p>
+            <p class="lchk__rate" data-o="rate">Interest 9.5–11.5% p.a.</p>
+          </div>
+          <a class="btn btn--primary btn--md btn--block" href="../onboarding/"><span>See your loan offers</span><i data-icon="alt-arrow-right" data-size="20"></i></a>
+          <p class="chk__foot">Indicative only. Checking does not affect your credit score.</p>
+        </form>
       </div>
     </div>
   </div>
 </section>
 
-<!-- ============ 6 · Subsidies (OPL Section 5) as a feature panel: answer a few questions, see the matches, apply (snips: the question card, the match count, a scheme card). ============ -->
-<section class="lp-sec fr fr--subs fr--live" id="schemes" data-fr>
+<!-- 6 · Subsidies: the card on the right asks four questions, one at a time, and shows how many schemes match. -->
+<section class="lp-sec fr fr--subs fr--check" id="schemes" data-fr>
   <div class="lp-wrap">
     <div class="fr__panel">
       <div class="fr__head">
-        <h2 class="lp-h2 fr__title">Find every subsidy your business qualifies for</h2>
+        <h2 class="lp-h2 fr__title">Find every <span class="fr__key">subsidy</span> your business qualifies for</h2>
         <div class="fr__intro">
           <p class="lp-lead fr__lead">Discover government schemes tailored to your business. Answer a few quick questions, and we’ll identify the government schemes that match your needs.</p>
-          <dl class="fr__stats"><div><dt>140+</dt><dd>government schemes tracked</dd></div><div><dt>110+</dt><dd>ministries and departments</dd></div><div><dt>80+</dt><dd>industries covered</dd></div><div><dt>36</dt><dd>states and UTs</dd></div></dl>
         </div>
       </div>
-      <!-- The Finance Hub's own subsidy cards (tools/snip-product.mjs, 18 Dec): the key schemes as a deck, one picked, its benefits, then what you could get -->
-      <div class="fr__snip" aria-hidden="true" inert>
-        <div class="fr__cards fr__cards--m">
-          <div class="fr__stage" data-fr-stage="0"><div class="fr__live fr__deck" data-snip="subs-1-m" data-grow="1.12"></div></div>
-          <div class="fr__stage" data-fr-stage="1"><div class="fr__live fr__live--col fr__sky" data-snip="subs-2-m"></div></div>
-          <div class="fr__stage" data-fr-stage="2"><div class="fr__live fr__live--col fr__sky" data-snip="subs-3-m"></div></div>
+      <dl class="fr__stats"><div><dt>140+</dt><dd>government schemes tracked</dd></div><div><dt>110+</dt><dd>ministries and departments</dd></div><div><dt>80+</dt><dd>industries covered</dd></div><div><dt>36</dt><dd>states and UTs</dd></div></dl>
+      <!-- Proposed (20 Dec): the Subsidies hub's matching (its four questions, its schemes and its stand-in rules, until OPL
+           shares the eligibility data), one question at a time as in its Refine sheet. Removed here: the three hub cards that
+           played beside the lead (key schemes, one scheme's benefits, the estimate); all are in the hub. -->
+      <div class="fr__check">
+        <div class="chk schk" data-schk aria-labelledby="schk-h">
+          <h3 class="sr-only" id="schk-h">Check which subsidies your business qualifies for</h3>
+          <div class="schk__body" data-schk-body></div>
         </div>
       </div>
     </div>
   </div>
 </section>
 
-<!-- ============ 7 · Buyers and suppliers (OPL Section 7) as a feature panel: your profile, your matches, connect (snips from the Discovery Hub prototype). "Grow together" (OPL) closes the lead. ============ -->
+<!-- 7 · Buyers and suppliers: heading from her frame (20 Dec); the Discovery Hub's own cards play on their own. -->
 <section class="lp-sec fr fr--market fr--live" id="market" data-fr>
   <div class="lp-wrap">
     <div class="fr__panel">
       <div class="fr__head">
-        <h2 class="lp-h2 fr__title">Buyers &amp; Suppliers Matched</h2>
+        <h2 class="lp-h2 fr__title">Connect with <span class="fr__key">Buyers and Suppliers</span> near you</h2>
         <div class="fr__intro">
           <p class="lp-lead fr__lead">Create your profile and get discovered by verified buyers and suppliers looking for business like yours.</p>
         </div>
       </div>
-      <!-- The Discovery Hub's own cards (tools/snip-product.mjs, keys mkt-*; first found by a subagent, 18 Dec): the businesses
-           suggested for you as a stack, Sundar Textiles picked -> its profile, Connect tapped, request sent -> an enquiry, sent.
-           OPL gives no bullets here, so no steps: the cards play on their own. -->
+      <!-- The Discovery Hub's own cards (tools/snip-product.mjs, keys mkt-*): the businesses suggested for you as a stack,
+           Sundar Textiles picked -> its profile, Connect tapped, request sent -> an enquiry, sent. -->
       <div class="fr__snip" aria-hidden="true" inert>
         <div class="fr__cards fr__cards--m">
           <div class="fr__stage" data-fr-stage="0"><div class="fr__live fr__deck" data-snip="mkt-1-m" data-grow="1.12"></div></div>
@@ -509,23 +527,28 @@
   </div>
 </section>
 
-<!-- ============ 8 · Dashboard (OPL Section 6) as a feature panel: finances in one place, strengths and risks, alerts before deadlines (snips from the BMR home prototype). The BMR state is gone: the BMR section above covers it. ============ -->
+<!-- 8 · Dashboard: heading, lead and the three lines from her frame (20 Dec); the lines now take turns like Loans', each with
+     its product card: GST returns, bank statements, and BMR insights' GST card with the late returns (dash-3-m).
+     Removed from the lead: "– refreshed automatically as your GST and ITR filings update". -->
 <section class="lp-sec fr fr--dash fr--live" id="dashboard" data-fr>
   <div class="lp-wrap">
     <div class="fr__panel">
       <div class="fr__head">
-        <h2 class="lp-h2 fr__title">Act on what matters, before it becomes a problem.</h2>
+        <h2 class="lp-h2 fr__title fr__title--nb">Act on what matters<br> before it becomes a&nbsp;problem</h2>
         <div class="fr__intro">
-          <p class="lp-lead fr__lead">Track your finances, operations and market standing in one view – refreshed automatically as your GST and ITR filings update.</p>
-          <ul class="fr__list"><li>Instantly check your business health</li><li>Spot your strengths and risk areas early</li><li>Get alerts before compliance deadlines pass</li></ul>
-          
+          <p class="lp-lead fr__lead">Track your finances, operations and market standing in one view</p>
         </div>
       </div>
-      <!-- The Business analytics hub's own charts (tools/snip-product.mjs, dash-*): GST returns, then bank statements; lines draw in -->
+      <ol class="fr__steps">
+          <li><button type="button" class="fr__step" data-fr-step="0"><span class="fr__n">1</span><span class="fr__st">Instantly check your business health</span><i class="fr__bar"></i></button></li>
+          <li><button type="button" class="fr__step" data-fr-step="1"><span class="fr__n">2</span><span class="fr__st">Spot your strengths and risk areas early</span><i class="fr__bar"></i></button></li>
+          <li><button type="button" class="fr__step" data-fr-step="2"><span class="fr__n">3</span><span class="fr__st">Get alerts before compliance deadlines pass</span><i class="fr__bar"></i></button></li>
+        </ol>
       <div class="fr__snip" aria-hidden="true" inert>
         <div class="fr__cards fr__cards--m">
           <div class="fr__stage" data-fr-stage="0"><div class="fr__live" data-snip="dash-1-m"></div></div>
           <div class="fr__stage" data-fr-stage="1"><div class="fr__live" data-snip="dash-2-m"></div></div>
+          <div class="fr__stage" data-fr-stage="2"><div class="fr__live" data-snip="dash-3-m"></div></div>
         </div>
       </div>
     </div>
@@ -652,6 +675,7 @@
 
 <script type="module" src="landing.js"></script>
 <script type="module" src="sections.js"></script>
+<script type="module" src="checkers.js"></script>
 <script type="module">import { mountRiverfront } from './riverfront.js'; document.querySelectorAll('[data-river]').forEach(mountRiverfront);</script>
 </body>
 </html>

@@ -187,6 +187,21 @@ const lag = (el) => Number(el.style.getPropertyValue('--lag') || 0) * 1300;
 {
   const row = $('[data-bmp-cards]');
   if (row) once(row, () => row.classList.add('is-in'), 0.35);
+  // cards 2 and 3 are the hub's own (tools/snip-product.mjs: bmr-sub, bmr-rank), loaded once the section is near
+  const holes = $$('[data-bmp-snip]');
+  if (holes.length) new IntersectionObserver(([e], o) => { if (!e.isIntersecting) return; o.disconnect();
+    import('./product-snips.js?v=20').then(({ SNIPS }) => { holes.forEach((h) => { h.innerHTML = SNIPS[h.dataset.bmpSnip] || '';
+      $$('*', h).forEach((x) => { const t = x.textContent.trim(); if (!x.children.length && t && t.length <= 48) x.style.whiteSpace = 'nowrap'; }); }); /* short labels on one line, as in the hub */
+      requestAnimationFrame(fitBmp); });
+  }, { rootMargin: '800px 0px' }).observe(holes[0]);
+  // each card takes the share of its well's width it has in her frame (subsidy card 341 of 368, rank card 299 of 368)
+  // the subsidy card also keeps its figure inside the well (its photo runs taller than in the frame)
+  const fitBmp = () => holes.forEach((h) => { const well = h.parentElement; if (!well.clientWidth) return; h.style.setProperty('--bz', '1');
+    const r = h.getBoundingClientRect(); const sub = h.dataset.bmpSnip === 'bmr-sub';
+    let k = ((sub ? 341 : 299) / 368) * well.clientWidth / (r.width || 1);
+    if (sub) k = Math.min(k, (well.clientHeight - 32) / (r.height || 1));
+    h.style.setProperty('--bz', k.toFixed(3)); });
+  addEventListener('resize', fitBmp);
 }
 
 // ---------- 2047: the paragraph fills in word by word, driven by scroll (18 Dec, Shreya) ----------
@@ -200,7 +215,7 @@ const lag = (el) => Number(el.style.getPropertyValue('--lag') || 0) * 1300;
     el.innerHTML = `<span class="sr-only">${text}</span><span aria-hidden="true">${text.split(' ').map((w) => `<span class="tw-w">${w}</span>`).join(' ')}</span>`;
     el.classList.add('is-tw');
     const words = $$('.tw-w', el);
-    const N = words.length, BAND = 3, FLOOR = 0.16;
+    const N = words.length, BAND = 3, FLOOR = 0.5; // unread words wait in grey (Shreya's Figma, 20 Dec)
     let raf = 0, last = -1;
     const paint = () => {
       raf = 0;
@@ -267,7 +282,7 @@ let snipsP = null;
 const fitLive = (el) => { const box = el.closest('.fr__cards'); if (!box || !box.clientWidth) return; el.style.setProperty('--fz', '1');
   const k = Math.min(+(el.dataset.grow || 1), (box.clientWidth - 8) / el.scrollWidth, (box.clientHeight - 16) / el.scrollHeight); /* data-grow: a card set a size up where it fits */ el.style.setProperty('--fz', k.toFixed(3)); };
 const fillLive = (sec) => { if (sec.dataset.live) return; sec.dataset.live = '1';
-  (snipsP ||= import('./product-snips.js?v=18')).then(({ SNIPS }) => {
+  (snipsP ||= import('./product-snips.js?v=20')).then(({ SNIPS }) => {
     $$('[data-snip]', sec).forEach((el) => { el.innerHTML = SNIPS[el.dataset.snip] || ''; markUnits(el); });
     $$('.fr__cards', sec).forEach((box) => box.prepend(Object.assign(document.createElement('i'), { className: 'fr__shell' })));
     requestAnimationFrame(() => { $$('[data-snip]', sec).forEach(fitLive); shellSoon(sec); sec.dispatchEvent(new Event('fr:filled')); });
