@@ -101,14 +101,14 @@
 .lchk__seg button:focus-visible { outline: none; box-shadow: var(--focusRing); }
 .lchk .btn { margin-top: var(--spacing-s8); }
 @media (prefers-reduced-motion: reduce) { .amt-pile__b { animation: none !important; } }
+/* the lender chips: the hub's .logo-pair at 28, each ring white so they overlap cleanly, then a +6 in the same circle */
+.lchk__lenders { margin: var(--spacing-s8) 0 0; }
+.lchk__logos { display: inline-flex; align-items: center; }
+.lchk__logos > * { width: 28px; height: 28px; border-radius: var(--radius-full); box-shadow: 0 0 0 2px var(--colorScheme-surface); }
+.lchk__logos > * + * { margin-left: calc(-1 * var(--spacing-s8)); }
+.lchk__logos img { object-fit: cover; background: var(--colorScheme-surface); outline: 1px solid var(--colorScheme-outlineVariant); outline-offset: -1px; }
+.lchk__more { display: grid; place-items: center; background: var(--colorScheme-surfaceContainer); font: var(--textTheme-bodySmall); color: var(--colorScheme-onSurface); }
 
-/* the shareholder banks under the loans card, logos only, in their own colours */
-.fr--loans .fr__panel { grid-template-areas: "head snip" "steps snip" "banks banks"; padding-bottom: var(--spacing-s24); }
-.fr__banks { grid-area: banks; display: flex; align-items: center; gap: var(--spacing-s24); margin-right: clamp(24px, 4.4vw, 64px); padding-top: var(--spacing-s20); border-top: 1px solid color-mix(in srgb, var(--colorScheme-onSurface) 8%, transparent); }
-.fr__banks-h { flex: none; margin: 0; font: var(--textTheme-bodySmall); color: var(--colorScheme-onSurfaceVariant); }
-.fr__banks-row { display: flex; flex: 1 1 auto; align-items: center; justify-content: space-between; gap: var(--spacing-s16); margin: 0; padding: 0; list-style: none; }
-.fr__banks-row li { display: grid; place-items: center; height: 32px; }
-.fr__banks-row img { width: auto; height: 28px; max-width: 96px; object-fit: contain; }
 
 /* subsidies: the hub's Refine sheet in a card */
 .schk { min-height: 440px; }
@@ -178,9 +178,6 @@
 @media (max-width: 1080px) {
   .fr .fr__panel, .fr--market .fr__panel, .fr--subs .fr__panel, .fr--dash .fr__panel { grid-template-columns: minmax(0, 1fr); grid-template-areas: "head" "steps" "snip"; row-gap: var(--spacing-s32); min-height: 0; padding: var(--spacing-s40) clamp(16px, 4vw, 40px); }
   .fr--market .fr__panel { grid-template-areas: "head" "snip"; }
-  .fr--loans .fr__panel { grid-template-areas: "head" "steps" "snip" "banks"; }
-  .fr__banks { flex-direction: column; align-items: stretch; gap: var(--spacing-s12); margin-right: 0; text-align: center; }
-  .fr__banks-row { flex-wrap: wrap; justify-content: center; gap: var(--spacing-s12) var(--spacing-s20); }
   .fr--live .fr__panel { padding-bottom: 0; }
   .fr--live .fr__cards { height: 500px; }
   .fr__check { padding-right: 0; }
@@ -194,6 +191,5 @@
   .fr .fr__stats { grid-template-columns: repeat(2, auto); gap: var(--spacing-s16) var(--spacing-s32); }
   .chk { padding: var(--spacing-s20) var(--spacing-s16); }
   .lchk__seg button { font: var(--textTheme-bodySmall); }
-  .fr__banks-row img { height: 24px; }
 }
 .fr .fr__title--nb { text-wrap: wrap; }
