@@ -22,6 +22,8 @@
 .biz-head__l { font: var(--textTheme-bodyLarge); font-weight: 500; color: var(--colorScheme-onSurface); }
 .biz-head__pick { position: relative; display: inline-flex; align-items: center; gap: var(--spacing-s4); margin-top: var(--spacing-s6); font: var(--textTheme-bodyMedium); font-weight: 500; color: var(--colorScheme-onPrimaryContainer); }
 .biz-head__pick::after { content: ''; position: absolute; inset: calc(var(--spacing-s12) * -1) calc(var(--spacing-s8) * -1); } /* 44px tap target */
+.biz-head__pick--fixed { color: var(--colorScheme-onSurfaceVariant); }
+.biz-head__pick--fixed::after { content: none; }
 .biz-head__pick:focus-visible { outline: none; border-radius: var(--radius-sm); box-shadow: var(--focusRing); }
 .biz-head__fig { margin-top: var(--spacing-s12); font: var(--textTheme-displayMedium); font-weight: 300; letter-spacing: -0.03em; color: var(--colorScheme-onSurface); font-variant-numeric: tabular-nums; }
 .biz-head + .section { margin-top: var(--spacing-s16); }

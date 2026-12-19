@@ -1,3 +1,6 @@
 node_modules/
 .DS_Store
 *.log
+
+# the offline single-file copy (tools/build-offline.mjs): shared by hand, not committed
+offline/

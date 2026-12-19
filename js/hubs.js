@@ -17,10 +17,12 @@
 //   also     other pages that belong to the hub (the presenter menu marks the hub on them)
 //   nav      the mobile platform-nav key that opens it (Home / Business / Finance / Discover footer: data-to)
 //   side     the desktop sidebar row that opens it (Finance desktop .dsk-nav__item data-side)
-//   panel    false for pages with no presenter panel (the landing page)
+//   panel    false for pages with no presenter panel
+//   ahead    false: not built ahead in the background from the other hubs (the landing page: 15 MB of imagery and 3D,
+//            opened only from the hub menu)
 //   start    the hub /app/ opens on (in the desktop view, the first hub built for desktop when the start hub isn't)
 export const HUBS = [
-  { id: 'landing', label: 'Landing page', icon: 'global', path: 'screens/landing/', views: ['desktop'], panel: false },
+  { id: 'landing', label: 'Landing page', icon: 'global', path: 'screens/landing-frame/', also: ['screens/landing/'], views: ['mobile', 'desktop'], ahead: false },
   // Onboarding (17 Dec): mobile prototype built from the "onboarding // 17 dec" frames.
   { id: 'onboarding', label: 'Onboarding', icon: 'user-plus-rounded', path: 'screens/onboarding/', views: ['mobile'] },
   // Home, built in the kit: mobile 16 Dec, desktop 17 Dec (?view=desktop, screens/dashboard/desktop.js).
@@ -39,7 +41,7 @@ export const ready = (h) => !!(h.path || h.url);
 /** Pages that run a ported prototype (js/port.js). Since 18 Dec their images are files, not text inside the page
  *  (desktop Discovery went from 2.6 MB to 425 KB), so they're built in the background like the other hubs; the shell
  *  opens them at the screen you left them on. */
-export const PORTS = ['screens/bmr-intro/', 'screens/discovery-desktop/'];
+export const PORTS = ['screens/bmr-intro/', 'screens/discovery-desktop/', 'screens/landing-frame/'];
 
 /** Every page of a hub, from the kit root. */
 export const pagesOf = (h) => [h.path, h.dpath, ...(h.also || [])].filter(Boolean);

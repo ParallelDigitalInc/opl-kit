@@ -40,7 +40,7 @@ const askedDesktop = new URLSearchParams(location.search).get('view') === 'deskt
 // A hub whose desktop is its own page: the page decides the view (an old ?view=desktop link to the mobile page moves on)
 if (cur?.dpath && askedDesktop && !under(cur.dpath)) location.replace(hubUrl(cur, ROOT, 'desktop'));
 const urlView = (cur?.dpath ? under(cur.dpath) : askedDesktop) ? 'desktop' : 'mobile';
-// The view on screen. Pages without a panel (the landing page) carry the presenter's last view through.
+// The view on screen. Pages without a panel carry the presenter's last view through.
 const view = !cur || cur.panel === false ? (tab.get('opl-view') || 'mobile') : cur.views.length > 1 ? urlView : cur.views[0];
 if (cur && cur.views.length > 1) tab.set('opl-view', view);
 
@@ -205,7 +205,7 @@ const idle = window.requestIdleCallback || ((f) => setTimeout(f, 1200));
 if (!document.prerendering) idle(() => {
   if (document.querySelector('#app [data-act="mitra"]')) mitra(); // ready before the first tap
   const isPort = isPortUrl;
-  const next = HUBS.filter((h) => h.path && h !== cur && h.panel !== false).map((h) => hubUrl(h, ROOT, view));
+  const next = HUBS.filter((h) => h.path && h !== cur && h.panel !== false && h.ahead !== false).map((h) => hubUrl(h, ROOT, view));
   if (HTMLScriptElement.supports?.('speculationrules')) {
     const r = document.createElement('script'); r.type = 'speculationrules';
     // a ported prototype is built at the screen you'd come back to (go() opens it there), so the two addresses match
