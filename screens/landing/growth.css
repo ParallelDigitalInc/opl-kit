@@ -229,3 +229,14 @@
 [data-dsec-snip="dash-swot-d"] button > span:first-child { white-space: normal !important; }
 [data-dsec-snip="dash-swot-d"] .fr-snip__part > div > span { left: 50% !important; right: auto !important; translate: none !important; transform: translateX(-50%) !important; }
 [data-dsec-snip="dash-swot-d"] .fr-snip__part > div > div:last-child { width: auto !important; left: 50% !important; top: 50% !important; right: auto !important; bottom: auto !important; translate: none !important; transform: translate(-50%, -50%) !important; }
+
+/* Subsidies, locked state (21 Dec, OPL's old prototype): under the strongest match, the next two as the same scheme card,
+   their photo blurred and their words as soft bars, the second fainter; the lock line sits under them */
+.speek__locked { display: grid; gap: var(--spacing-s6); margin-top: var(--spacing-s6); }
+.speek__card--lock { padding-block: var(--spacing-s6); background: var(--colorScheme-surface); box-shadow: inset 0 0 0 1px var(--colorScheme-outlineVariant); }
+.speek__card--lock + .speek__card--lock { opacity: .55; }
+.speek__card--lock .speek__ph { width: 32px; height: 32px; filter: blur(3px) saturate(.6); }
+.speek__card--lock .speek__t { gap: var(--spacing-s6); }
+.speek__card--lock .speek__t i { display: block; height: 8px; width: 70%; border-radius: var(--radius-full); background: var(--colorScheme-surfaceContainerHigh); }
+.speek__card--lock .speek__t i + i { width: 42%; }
+.speek__locked .speek__lock { margin: var(--spacing-s4) 0 0; color: var(--colorScheme-onSurfaceVariant); }

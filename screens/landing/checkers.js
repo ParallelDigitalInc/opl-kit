@@ -135,14 +135,17 @@ const countTo = (el, from, to, fmt, ms = 450) => { // on the way it moves in who
       const fig = out('total');
       fig.classList.toggle('is-none', !n); fig.parentElement.classList.toggle('is-none', !n);
       if (n) { countTo(fig, shown ?? m.total, m.total, money, 500); shown = m.total; } else { cancelAnimationFrame(tweens.get(fig)); fig.textContent = 'No schemes match yet'; shown = 0; }
-      out('count').textContent = n ? `${n} ${n === 1 ? 'subsidy matches' : 'subsidies match'} your unit${n > 1 ? ` · ${n - 1} unlock after sign-up` : ''}` : (f.sector === 'Trading' ? 'Most schemes are for units that make goods or offer services.' : 'Change an answer to see more schemes.');
-      // the peek (21 Dec): the strongest match as the hub's scheme card, two stacked behind, the rest locked
-      const top = [...m.all].sort((x, y) => y.upto - x.upto); const lead = top[0];
-      out('peek').innerHTML = n ? `<div class="speek__deck ${n === 1 ? 'is-one' : ''}"><article class="speek__card">
+      out('count').textContent = n ? `${n} ${n === 1 ? 'subsidy matches' : 'subsidies match'} your unit` : (f.sector === 'Trading' ? 'Most schemes are for units that make goods or offer services.' : 'Change an answer to see more schemes.');
+      // the peek (21 Dec): the strongest match as the hub's scheme card. Locked state (Shreya, 21 Dec: "they're showing locked
+      // state of subsidies at the end", OPL's old prototype): the next two matches sit under it as the same card, blurred, with
+      // a lock line, and the button asks to sign up, in the old prototype's words
+      const top = [...m.all].sort((x, y) => y.upto - x.upto); const lead = top[0]; const rest = top.slice(1, 3);
+      const row = (x) => `<div class="speek__card speek__card--lock" aria-hidden="true"><img class="speek__ph" src="${IMG}${x.photo}" alt=""><span class="speek__t"><i></i><i></i></span></div>`;
+      out('peek').innerHTML = n ? `<article class="speek__card">
           <img class="speek__ph" src="${IMG}${lead.photo}" alt=""><span class="speek__t"><span class="speek__gov">${lead.gov}</span><span class="speek__name">${lead.name}</span>
-          <span class="speek__fig"><span>Assistance up to </span>${lead.pct ? `${lead.pct} ${lead.pctOf}` : money(lead.upto)}</span></span></article></div>
-` : '';
-      const go = out('go'); $('span', go).textContent = n ? `See all ${n} ${n === 1 ? 'subsidy' : 'subsidies'}` : 'See all subsidies';
+          <span class="speek__fig"><span>Assistance up to </span>${lead.pct ? `${lead.pct} ${lead.pctOf}` : money(lead.upto)}</span></span></article>
+        ${n > 1 ? `<div class="speek__locked">${rest.map(row).join('')}<p class="speek__lock">${icon('lock-keyhole-minimalistic', 16)}${n - 1} more ${n - 1 === 1 ? 'subsidy unlocks' : 'subsidies unlock'} after sign-up</p></div>` : ''}` : '';
+      const go = out('go'); $('span', go).textContent = n > 1 ? `Sign up to see all ${n} subsidies` : 'Sign up to see your subsidies';
     };
     const seg = (key) => { const g = $(`[data-in="${key}"]`, form); const bs = $$('button', g);
       const pick = (b) => { f[key] = b.dataset.v; bs.forEach((x) => { const on = x === b; x.classList.toggle('is-on', on); x.setAttribute('aria-checked', String(on)); x.tabIndex = on ? 0 : -1; }); paint(); };
