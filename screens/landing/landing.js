@@ -157,3 +157,9 @@ const bmpClose = $('.bmp__close');
 if (bmpClose) new IntersectionObserver(([e]) => { bmrShown = e.isIntersecting; setDock(); }).observe(bmpClose);
 const bms = $('[data-bms]');
 if (bms) new IntersectionObserver(([e]) => { bmrShown = e.isIntersecting && e.intersectionRect.height > innerHeight * 0.6; setDock(); }, { threshold: [0, 0.05, 0.1, 0.2, 0.4, 0.6, 0.8, 1] }).observe(bms);
+
+// ---------- Onboarding opens in its desktop view (Shreya, 21 Dec: "make the default … desktop view, onboarding from landing
+// page"); on a phone-sized screen the links open the mobile onboarding instead, since the desktop canvas does not fit a phone ----------
+if (matchMedia('(max-width: 720px)').matches) {
+  document.querySelectorAll('a[href*="onboarding/?view=desktop"]').forEach((a) => { a.href = a.getAttribute('href').replace('?view=desktop#signin', '#mobile').replace('?view=desktop', ''); });
+}
