@@ -360,7 +360,7 @@ function gstComp() {
       ${G.GFIL !== 'all' ? gBtn('Show all GSTINs', 'pick-gstin', { 'data-id': 'all' }) : ''}`, 'bizd-g--list');
   const d = ctx.dsum(); const DIFF = G.DIFF;
   const diffs = gCard(`${gKv('Net difference', `<span class="${d ? 'is-watch' : ''}">${d ? rupees(d) : 'None'}</span>`, '', 'is-lg')}
-      <div class="bizd-g__kvs" style="--n:2">${gKv('GSTR-1 sales', ctx.moneyShort(G.GT.sales))}${gKv('GSTR-3B sales', ctx.moneyShort(G.GT.sales + d / 1e5))}</div>
+      <div class="bizd-g__kvs" style="--n:2">${gKv('GSTR-1 sales', ctx.money(G.GT.sales))}${gKv('GSTR-3B sales', ctx.money(G.GT.sales + d / 1e5))}</div>
       <p class="bizd-vz__k"><span><i></i>Match</span><span><i class="is-late"></i>Mismatch</span></p>
       <ul class="bizd-mm">${ctx.FYM.map((m, k) => `<li tabindex="0" class="${DIFF[m] ? 'is-diff' : ''}"><i></i><span>${m}</span>${tipHtml(`${m} ${ctx.yrOf(k)}`, [['', DIFF[m] ? `${rupees(DIFF[m])} higher in GSTR-3B` : 'Both returns match', '']])}</li>`).join('')}</ul>
       ${gBtn('View monthly differences', 'gst-sheet', { 'data-id': 'diffs' })}`);

@@ -1997,7 +1997,8 @@ img.logo { background: var(--colorScheme-surface); outline: 1px solid var(--colo
 .dp-cb__list small { font: var(--textTheme-bodySmall); font-weight: 400; color: var(--appColors-onSurfaceSubtle); }
 .dp-cb__list li > .icon { flex: none; color: var(--colorScheme-primary); }
 .dp-cb__list .logo--sm, .dp-cb__list .avatar--sm { flex: none; width: 32px; height: 32px; box-shadow: 0 0 0 1px var(--colorScheme-outlineVariant); }
-.dp-cb__plus { flex: none; display: grid; place-items: center; width: 32px; height: 32px; border-radius: var(--radius-full); background: var(--colorScheme-surfaceContainer); color: var(--colorScheme-onSurfaceVariant); }
+.dp-cb__list .dp-cb__none { min-height: 0; padding: var(--spacing-s8) var(--spacing-s10) var(--spacing-s4); cursor: default; font: var(--textTheme-bodySmall); color: var(--appColors-onSurfaceSubtle); }
+.dp-cb__list .dp-cb__none:hover { background: none; }
 .ml-warn { font-weight: 500; color: var(--appColors-onWarningContainer); }
 
 /* ---- My loans entry point on Overview: total, a ring by loan, the urgent item, a button (16 Dec) ---- */
