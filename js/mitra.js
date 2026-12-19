@@ -11,6 +11,8 @@
    - Answers: plain text first, then a card (lender cards, scheme cards, compare table, BMR badge, Gujarat Textile Policy
      figures), feedback row, follow-up chips. Cards lead into the live flows.
    - + adds a photo (it stays on this device, nothing is uploaded); the clock opens chat history.
+   - Desktop (20 Dec): the same sheet as a floating panel at the bottom right of the canvas, opened by the glassy button
+     js/shell.js puts there or by any "Ask AI Mitra: …" row; no scrim, no drag, the page stays usable beside it.
    Copy and numbers are Tarun's 15–17 Dec copy, with figures matched to the live screens on 16 Dec (KFS ₹45 Lakh,
    SIDBI offer ₹40 Lakh, My loans). Mounted by js/shell.js; styles in css/mitra.css. Kit tokens and Solar icons;
    the four-petal mark is the Figma export (1770:29033), drawn inline so it can move. */
@@ -22,6 +24,8 @@ const cssReady = new Promise((res) => {
   const l = document.createElement('link'); l.rel = 'stylesheet'; l.href = new URL('css/mitra.css', KIT).href;
   l.onload = res; l.onerror = res; document.head.append(l);
 });
+// Desktop: a floating panel at the bottom right of the canvas, the page usable beside it (Shreya, 20 Dec; css/mitra.css .mi--desk)
+const DESK = document.documentElement.dataset.view === 'desktop';
 const reduced = () => matchMedia('(prefers-reduced-motion: reduce)').matches;
 const esc = (t) => String(t).replace(/[&<>"']/g, (c) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
 const ic = (n, s = 20) => icon(n, s);
@@ -154,6 +158,27 @@ GTPQ.forEach(([l, t, b], i) => {
   CHIP[l] = `gtp${i}`;
 });
 CHIP['Tell me about Gujarat Textile Policy'] = 'gtp0';
+
+// The kit's own "Ask AI Mitra: …" rows, answered as asked (20 Dec, desktop: several fell to the "I can help with…" reply or
+// matched a nearby question). Figures are the screens' own: Dashboard, Know your business books, My loans, the schemes.
+const PAYQ = 'Buyers now take <b>57 days</b> to pay you, 9 days longer than last year. That ties up about <b>₹10 Lakh</b>. Three things help:<ul><li>Offer 1 to 2% off for payment within 15 days</li><li>Send reminders a week before each due date</li><li>Ask your slowest buyers for part payment up front</li></ul>';
+const CASHQ = 'Sales are up <b>12%</b> to ₹4.2 Crore, but buyers now take <b>57 days</b> to pay you, 9 days longer than last year. That ties up about <b>₹10 Lakh</b>, so your average balance fell <b>8%</b> to ₹6.1 Lakh.';
+const ASKED = [
+  ['Why is my cash down when sales are up?', { done: 'Read your bank and GST records', txt: CASHQ, fu: ['How can I get buyers to pay faster?', 'How is my business doing?'] }],
+  ['Why is my balance down?', { done: 'Read your bank statements', txt: CASHQ, fu: ['How can I get buyers to pay faster?'] }],
+  ['How can I get buyers to pay faster?', { done: 'Read your income tax return', txt: PAYQ, fu: ['Why is my cash down when sales are up?'] }],
+  ['How can I improve my BMR?', F.improve],
+  ['How do working capital loans work?', { done: 'Checked 5 lenders', txt: 'A working capital loan pays for day-to-day costs, like stock, raw material and wages, while you wait for buyers to pay. You either repay it in monthly EMIs over 1 to 3 years, or draw what you need from a cash credit limit and pay interest only on what you use.<br><br>At <b>BMR 2</b>, you can borrow up to <b>₹50 Lakh</b> without collateral.', fu: ['Which loans can I get?'] }],
+  ['Not sure where to start? AI Mitra can pick offers for your business', F.loan],
+  ['How is my total outstanding worked out?', { done: 'Checked 4 active loans', txt: 'It’s what your bureau report shows as still unpaid on each loan, added up: <b>₹64.92 Lakh</b>.<ul><li>Term loan: ₹36.50 Lakh</li><li>Working capital term loan: ₹13.72 Lakh</li><li>Cash credit: ₹13.50 Lakh</li><li>Business credit card: ₹1.20 Lakh</li></ul>The ₹15.30 Lakh you can still draw on your cash credit and card isn’t counted.', fu: ['Can I lower my EMI?'] }],
+  ['Which subsidy fits my unit best?', { done: 'Checked 40+ government schemes', txt: 'The <b>Gujarat Textile Policy 2024</b>, up to <b>₹1.2 Crore</b> for a textile unit like yours. Open it to work out your own amount.', fu: ['Tell me about Gujarat Textile Policy', 'Which subsidies can I get?'] }],
+  ['What does this policy offer a unit like mine?', { done: 'Checked the scheme rules', txt: () => `The department hasn’t published the benefit details of <b>${SUBX.scheme || 'this policy'}</b> yet. Your Udyam and GST details match it${SUBX.upto ? `, and it gives up to <b>${SUBX.upto}</b>` : ''}. Talk to an expert to confirm what applies to your unit before you apply.`, fu: ['Which subsidies can I get?'] }],
+  ['Which of these 17 benefits fit my unit?', { done: 'Checked the scheme rules', txt: 'For a medium textile unit buying machines with a loan, these usually apply:<ul><li><b>Capital subsidy</b> on your machines</li><li><b>Interest subsidy</b> on your term loan</li><li>Help with <b>power costs</b> and <b>quality certification</b></li></ul>Tap <b>Calculate estimate</b>, pick them, and I’ll add them up.', fu: ['Which subsidies can I get?'] }],
+  ['Why do late GST returns pull my rank down?', { done: 'Read your GST returns', txt: '3 of your GST returns this year were filed after the due date, with <b>₹650</b> in late fees. Your BMR reads your filing record as a sign of how well your books are kept, so each late return pulls it down a little.<br><br>You’re still at <b>BMR 2, Excellent</b>. File every return by its due date and it stays there.', fu: ['How can I improve my BMR?'] }],
+  ['How do I keep more of each sale?', { done: 'Read your income tax return', txt: 'You kept <b>₹16.7 Lakh</b> of ₹4.18 Crore in sales, about ₹4 in every ₹100. Two costs grew faster than sales: materials and making costs, up 15%, and interest, up from ₹4.8 Lakh to ₹9.4 Lakh. Three things help:<ul><li>Agree prices with your main suppliers for the year</li><li>Bring cash credit use under 30% to cut interest</li><li>Review prices on your lowest-margin orders</li></ul>', fu: ['Why did my profit fall?'] }],
+  ['Which buyer’s cheques bounced?', { done: 'Read your bank statements', txt: '2 cheques from buyers bounced in November, both paid into your <b>SBI account ••4821</b>, for not enough money. Ask the buyers who paid you by cheque that week for a bank transfer instead.', fu: ['Why is my balance down?'] }],
+];
+ASKED.forEach(([l, a], i) => { F[`asked${i}`] = a; CHIP[l] = `asked${i}`; });
 
 function route(t) {
   t = t.toLowerCase();
@@ -293,8 +318,8 @@ function readScreen(app) {
     if (on.length >= 2) CMP = on.slice(0, 2);
   }
   if (KS.cur?.startsWith('sub:')) {
-    const name = app.querySelector('.sdet__name, .hdr__title')?.textContent.trim();
-    if (name && !/subsid|estimate|scheme/i.test(name)) SUBX.scheme = name;
+    const name = app.querySelector('.sdet__name, .hdr__title, .dsk-dtitle')?.textContent.trim();
+    if (name && !/subsidies|estimate/i.test(name)) SUBX.scheme = name; // a page title, not a scheme (Aatmanirbhar Gujarat Scheme, ZED Certification Scheme are schemes)
     const up = text.match(/up to (₹[\d.,]+ (?:Lakh|Crore))/i); if (up) SUBX.upto = up[1];
     // Your estimate counts up from ₹0: read where it lands, not what's showing
     const fig = app.querySelector('[data-est-steps]'); const ctx = app.querySelector('.est__ctx')?.textContent.match(/From (\d+) benefits? of (.+)/i);
@@ -317,9 +342,9 @@ const iconBtn = (name, label, attrs = '') => `<button type="button" class="iconb
 
 function build(appEl) {
   app = appEl;
-  host = el('div', 'mi');
+  host = el('div', DESK ? 'mi mi--desk' : 'mi');
   host.innerHTML = `<div class="mi-scrim" data-mi="close"></div>
-  <section class="mi-sheet is-start" tabindex="-1" role="dialog" aria-modal="true" aria-label="AI Mitra">
+  <section class="mi-sheet is-start" tabindex="-1" role="dialog" aria-modal="${!DESK}" aria-label="AI Mitra">
     <div class="mi-status" aria-hidden="true"></div>
     <div class="mi-grab" aria-hidden="true"></div>
     <header class="mi-hd"><span class="mi-hd__mark">${mark(24)}</span><b>AI Mitra</b>${iconBtn('history', 'Chat history', 'data-mi="hist"')}${iconBtn('close', 'Close', 'data-mi="close"')}</header>
@@ -369,7 +394,7 @@ function build(appEl) {
     const f = e.target.files && e.target.files[0]; e.target.value = ''; if (!f) return;
     attURL = URL.createObjectURL(f); $('.mi-att img').src = attURL; $('.mi-att').classList.add('is-on'); setGo(); q.focus();
   }));
-  drag();
+  if (!DESK) drag(); // the panel on desktop doesn't drag
   new ResizeObserver(() => { if (run?.turn?.isConnected) { fitSpacer(run.turn); thread.scrollTo({ top: scrollPos(run.turn) }); } }).observe(thread);
 }
 
@@ -404,7 +429,7 @@ const dragged = (e) => Math.abs(e.clientX - downX) > 8;
 // Into a Finance Hub flow: here, by its route; from another hub, by opening Finance Hub there.
 function toFlow(route, thenClick) {
   close();
-  if (!location.pathname.includes('/screens/loan-application/')) { try { if (thenClick) sessionStorage.setItem('opl-mitra-then', thenClick); } catch (_) { /* private mode */ } location.href = `${FH}#${route}`; return; }
+  if (!location.pathname.includes('/screens/loan-application/')) { try { if (thenClick) sessionStorage.setItem('opl-mitra-then', thenClick); } catch (_) { /* private mode */ } location.href = `${FH}${DESK ? '?view=desktop' : ''}#${route}`; return; }
   if (location.hash.slice(1) === route) window.dispatchEvent(new HashChangeEvent('hashchange')); else location.hash = route;
   if (thenClick) setTimeout(() => app.querySelector(thenClick)?.click(), 450);
 }
@@ -526,7 +551,7 @@ function matchQ(qs, t) { // a word in the row's question counts 2, one only in i
   qs.forEach(([qq, a], i) => { const Q = qq.toLowerCase(); const A = String(a).toLowerCase(); const n = w.reduce((m, x) => m + (Q.includes(x) ? 2 : A.includes(x) ? 1 : 0), 0); if (n > sc) { sc = n; best = i; } });
   return sc >= 2 ? best : -1;
 }
-function sayTyped(t) { if (MCTX) { const j = matchQ(MCTX.qs, t); if (j >= 0) return askM(j, t); } const k = route(t); if (k !== 'other' || !MCTX) return ask(k, t); return askM(-1, t); }
+function sayTyped(t) { if (/^asked\d/.test(CHIP[t] || '')) return ask(CHIP[t], t); if (MCTX) { const j = matchQ(MCTX.qs, t); if (j >= 0) return askM(j, t); } const k = route(t); if (k !== 'other' || !MCTX) return ask(k, t); return askM(-1, t); }
 function send() {
   const t = q.value.trim(); if (run?.busy) return;
   if (attURL) { const u = attURL; attURL = null; $('.mi-att').classList.remove('is-on'); ask('photo', t || 'What does this photo show?', u); } else if (t) sayTyped(t);

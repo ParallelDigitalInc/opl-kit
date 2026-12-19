@@ -241,3 +241,26 @@
   .mi-sheet, .mi-scrim, .mi-hist { transition: none; }
   .mi *, .mi *::before { animation: none !important; }
 }
+
+/* ---------- Desktop: a floating panel at the bottom right of the canvas (Shreya, 20 Dec) ----------
+   Refs Monarch, HoneyBook, Asana, Linear: the glassy button floats at the corner; AI Mitra opens as a panel above it, the
+   page stays usable beside it (no scrim). Same thread, cards, follow-ups and history as the phone sheet. */
+.device--desktop > .mi-launch { position: absolute; right: var(--spacing-s24); bottom: var(--spacing-s24); z-index: 79; cursor: pointer; border: 0; transition: transform var(--motion-base) var(--motion-ease), opacity var(--motion-base) var(--motion-ease); }
+.device--desktop > .mi-launch:hover { transform: scale(1.05); }
+.device--desktop.mi-on > .mi-launch { opacity: 0; transform: scale(.85); pointer-events: none; }
+.mi--desk, .mi--desk.is-open { pointer-events: none; }
+.mi--desk .mi-scrim, .mi--desk .mi-grab, .mi--desk .mi-status { display: none; }
+.mi--desk .mi-sheet, .mi--desk .mi-sheet.is-full {
+  left: auto; right: var(--spacing-s24); bottom: var(--spacing-s24); width: 400px; height: min(720px, calc(100% - 2 * var(--spacing-s24)));
+  border-radius: var(--radius-xxl); box-shadow: var(--elevation-level4), 0 0 0 1px var(--colorScheme-outlineVariant); overflow: hidden;
+  transform: translateY(var(--spacing-s16)) scale(.97); transform-origin: bottom right; opacity: 0; pointer-events: none;
+  transition: transform 320ms cubic-bezier(.3,.7,.2,1), opacity 220ms var(--motion-ease);
+}
+.mi--desk.is-open .mi-sheet { transform: none; opacity: 1; pointer-events: auto; }
+.mi--desk .mi-hd, .mi--desk .mi-sheet.is-full .mi-hd { padding-top: var(--spacing-s12); touch-action: auto; }
+.mi--desk .mi-sheet.is-full .mi-hello { padding-top: var(--spacing-s24); }
+@media (prefers-reduced-motion: reduce) { .mi--desk .mi-sheet, .device--desktop > .mi-launch { transition: none; } }
+/* Desktop Discovery Hub (the port) keeps its Messages dock in that corner (68px collapsed): AI Mitra sits 24px above it */
+.device--desktop.device--port { --mi-lift: 92px; }
+.device--desktop > .mi-launch, .mi--desk .mi-sheet, .mi--desk .mi-sheet.is-full { bottom: var(--mi-lift, var(--spacing-s24)); }
+.mi--desk .mi-sheet, .mi--desk .mi-sheet.is-full { height: min(720px, calc(100% - var(--mi-lift, var(--spacing-s24)) - var(--spacing-s24))); }
