@@ -192,8 +192,11 @@ img[data-cloud]:not(.is-drawn) { opacity: 0; }
 
 /* ---------- Who it's for: one photo frame, five stacked, the active chip's photo showing ---------- */
 .who-ph { position: relative; aspect-ratio: 4 / 3; border-radius: var(--radius-xl); overflow: hidden; background: var(--colorScheme-surfaceContainer); box-shadow: var(--shadow-card); }
-.who-ph img { position: absolute; inset: 0; width: 100%; height: 100%; object-fit: cover; opacity: 0; scale: 1.04; transition: opacity 900ms var(--lp-ease-out), scale 1600ms var(--lp-ease-out); }
-.who-ph img.is-on { opacity: 1; scale: 1; }
+/* the next photo wipes in left to right over the last one (which holds underneath until covered) and settles from a
+   slight zoom; no shine, no fade (Shreya, 20 Dec) */
+.who-ph img { position: absolute; inset: 0; z-index: 0; width: 100%; height: 100%; object-fit: cover; opacity: 0; clip-path: inset(0 100% 0 0); scale: 1.08; transition: clip-path 900ms var(--lp-ease-out), scale 1600ms var(--lp-ease-out); }
+.who-ph img.is-prev { z-index: 1; opacity: 1; clip-path: inset(0); scale: 1; transition: none; }
+.who-ph img.is-on { z-index: 2; opacity: 1; clip-path: inset(0); scale: 1; }
 .who-ph:hover img.is-on { scale: 1.03; }
 
 /* ---------- 2047 ---------- */

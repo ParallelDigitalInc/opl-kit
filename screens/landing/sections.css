@@ -8,17 +8,9 @@
 .lp-head__end { display: flex; flex-direction: column; gap: var(--spacing-s24); align-items: flex-start; justify-self: end; }
 
 /* ---------- Who it's for: the strip's photo (20 Dec) ----------
-   As the strip arrives the photo fills from faded mono to full colour with one soft white shine across it (her reveal
-   language: mono to colour, never a coloured glow). Then the highlight steps through the chips once, about 3 s each, and
-   the photo cross-fades to match; hovering a chip shows its photo. Reduced motion: colour, first photo, still. */
-.who-ph::after {
-  content: ""; position: absolute; inset: 0; pointer-events: none; translate: -120% 0;
-  background: linear-gradient(105deg, transparent 35%, color-mix(in srgb, var(--colorScheme-surface) 45%, transparent) 50%, transparent 65%);
-}
-.who-ph img { filter: grayscale(1) brightness(1.08); transition: opacity 900ms var(--lp-ease-out), scale 1600ms var(--lp-ease-out), filter 1400ms var(--lp-ease-out); }
-.who-ph.is-in img { filter: none; }
-.who-ph.is-in::after { animation: face-shine 1200ms var(--lp-ease-out) 400ms both; }
-@keyframes face-shine { from { translate: -120% 0; } to { translate: 120% 0; } }
+   As the strip arrives the first photo wipes in; then the highlight steps through the chips once, about 3 s each, and
+   each chip's photo wipes in over the last (landing.css). Hovering a chip shows its photo. Reduced motion: first photo,
+   still. */
 
 /* ---------- Benefits: in-card loops ---------- */
 /* one product object per card, centred and large enough to read */
@@ -744,8 +736,7 @@
 
 /* ---------- Reduced motion: final states, nothing hidden ---------- */
 @media (prefers-reduced-motion: reduce) {
-  .who-ph::after { display: none; }
-  .who-ph img { filter: none; transition: none; }
+  .who-ph img { transition: none; }
   .mk__me, .mcard, .lrow__side, .pc .orow, .pc .mcount li, .pc .olist__foot { opacity: 1 !important; transform: none !important; transition: none !important; }
   .lrow__mid::before { left: 0; right: 0; transition: none; }
   .lrow__offer { transform: none; }

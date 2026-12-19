@@ -64,7 +64,15 @@ const once = (el, fn, threshold = 0.3) => {
   if (root && ph) {
     const imgs = $$('img', ph), chips = $$('[data-who-i]', root);
     let cur = 0, timer = 0, held = false;
-    const show = (i) => { cur = i; imgs.forEach((im, k) => im.classList.toggle('is-on', k === i)); chips.forEach((c, k) => c.classList.toggle('is-on', k === i)); };
+    // the photo on screen becomes the one underneath; the new one wipes in over it
+    const show = (i) => {
+      if (i === cur && imgs[i].classList.contains('is-on')) return;
+      const prev = imgs.find((im) => im.classList.contains('is-on'));
+      imgs.forEach((im) => im.classList.remove('is-prev', 'is-on'));
+      if (prev) prev.classList.add('is-prev');
+      imgs[i].classList.add('is-on'); cur = i;
+      chips.forEach((c, k) => c.classList.toggle('is-on', k === i));
+    };
     const stop = () => { clearTimeout(timer); timer = 0; };
     const step = (left) => {
       timer = setTimeout(() => {
@@ -73,11 +81,12 @@ const once = (el, fn, threshold = 0.3) => {
         show((cur + 1) % imgs.length); step(left - 1);
       }, 3000);
     };
-    show(0);
-    if (reduce) ph.classList.add('is-in');
+    if (reduce) show(0);
     else {
+      // empty frame until the strip arrives, then the first photo wipes in
+      imgs.forEach((im) => im.classList.remove('is-on'));
       new IntersectionObserver(([e]) => {
-        if (e.isIntersecting) { ph.classList.add('is-in'); if (!timer) { show(0); step(imgs.length - 1); } }
+        if (e.isIntersecting) { if (!timer) { show(0); step(imgs.length - 1); } }
         else stop();
       }, { threshold: 0.35 }).observe(root);
       chips.forEach((c, k) => c.addEventListener('mouseenter', () => { stop(); show(k); }));
