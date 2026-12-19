@@ -1,7 +1,8 @@
 // MSME47 landing · the two checkers in the growth section (Shreya, 20 Dec: "make the Loans and Subsidies part interactive
 // to check eligibility… map ours with the product's design language and elements").
 //   Loans: OPL's old prototype's eligibility (turnover, years in business, EMIs paid now → an amount and a rate band), drawn
-//   with the Finance Hub's slider and its "Safe borrowing limit" figure. Indicative, Proposed.
+//   with the Finance Hub's amount sheet (21 Dec): its podium and money bundles (one per ₹10 Lakh, eight at most, dropping in
+//   and lifting off as the amount moves), the figure on its hairline and the line under it. Indicative, Proposed.
 //   Subsidies: the Subsidies hub's own matching (its four questions, schemes and stand-in rules, screens/loan-application/
 //   app.js: CRIT, CENTRAL, STATES, fits, keyOrder, SCHEME_TYPES), asked one question at a time as in its Refine sheet;
 //   the answer is its "Assistance up to" figure, the Capital / Interest / Other benefits counts and the lead scheme.
@@ -36,7 +37,14 @@ const countTo = (el, from, to, fmt, ms = 450) => { // on the way it moves in who
     const turnover = () => Math.round(10 * 500 ** (turnIn.value / 100)) * 1e5;
     const emi = () => +emiIn.value * 25000; // ₹25,000 steps up to ₹10 Lakh a month
     const fill = (r) => r.style.setProperty('--p', `${((r.value - r.min) / (r.max - r.min)) * 100}%`);
-    const amtText = (v) => (v < 1e5 ? 'Under ₹1 Lakh' : `Up to ${money(v >= 1e7 ? v : Math.round(v / 1e5) * 1e5)}`);
+    const amtText = (v) => (v < 1e5 ? 'Under ₹1 Lakh' : money(v >= 1e7 ? v : Math.round(v / 1e5) * 1e5));
+    // the hub's money pile (screens/loan-application/app.js: pileCount, pileB, paintPile)
+    const pile = $('[data-pile]', form); const DX = [0, -7, 6, -4]; let pileTimer = 0, seen = false;
+    const pileB = (i, cls = '') => `<span class="amt-pile__b ${cls}" style="--i:${i};--dx:${DX[i % 4]}px"><img src="../loan-application/img/money/bundle.png" alt=""></span>`;
+    const paintPile = (v) => { const k = Math.min(8, Math.max(v < 1e5 ? 0 : 1, Math.ceil(v / 10e5)));
+      let have = $$('.amt-pile__b:not(.is-leaving)', pile);
+      while (have.length < k) { pile.insertAdjacentHTML('beforeend', pileB(have.length, reduce ? '' : 'is-drop')); have = $$('.amt-pile__b:not(.is-leaving)', pile); }
+      while (have.length > k) { const b = have.pop(); if (reduce) { b.remove(); continue; } b.classList.add('is-leaving'); setTimeout(() => b.remove(), 300); } };
     const paint = () => {
       const t = turnover(), e = emi();
       const amt = Math.max(0, t * 0.2 * VF[yrs] - e * 6);
@@ -47,6 +55,7 @@ const countTo = (el, from, to, fmt, ms = 450) => { // on the way it moves in who
       fill(turnIn); fill(emiIn);
       countTo(out('amt'), shown ?? amt, amt, amtText);
       shown = amt;
+      if (seen) { clearTimeout(pileTimer); pileTimer = setTimeout(() => paintPile(amt), 60); } // bundles follow once the hand pauses, not every pixel
       out('rate').textContent = `Interest ${RATE[yrs]}`;
     };
     [turnIn, emiIn].forEach((r) => r.addEventListener('input', paint));
@@ -58,6 +67,11 @@ const countTo = (el, from, to, fmt, ms = 450) => { // on the way it moves in who
     form.addEventListener('submit', (ev) => ev.preventDefault());
     $$('button', seg).forEach((x) => { x.tabIndex = x.classList.contains('is-on') ? 0 : -1; });
     paint();
+    // the bundles drop onto the podium the first time the card comes into view, one after another, as in the hub's sheet
+    new IntersectionObserver(([e], o) => { if (!e.isIntersecting) return; o.disconnect(); seen = true;
+      const k = Math.min(8, Math.max(1, Math.ceil(shown / 10e5)));
+      for (let i = 0; i < k; i++) setTimeout(() => paintPile(Math.min(shown, (i + 1) * 10e5)), reduce ? 0 : 200 + i * 90);
+    }, { threshold: 0.5 }).observe(pile);
   }
 }
 

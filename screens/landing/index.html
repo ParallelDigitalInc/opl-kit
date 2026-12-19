@@ -453,11 +453,19 @@
           <li><button type="button" class="fr__step" data-fr-step="1"><span class="fr__n">2</span><span class="fr__st">Digital approval within 30 minutes</span><i class="fr__bar"></i></button></li>
           <li><button type="button" class="fr__step" data-fr-step="2"><span class="fr__n">3</span><span class="fr__st">Collateral-free loans up to ₹10 Cr</span><i class="fr__bar"></i></button></li>
         </ol>
-      <!-- Proposed (20 Dec): loan eligibility, from OPL's old prototype (turnover, years in business, EMIs you pay now →
-           an amount and a rate band), drawn with the Finance Hub's slider and its "Safe borrowing limit" figure. Indicative. -->
+      <!-- Proposed (21 Dec, Shreya: "use the how much do you need's elements and repurpose them to follow the math of the old
+           proto"): the Finance Hub's amount sheet, its sky, podium and money bundles, the big figure on its hairline, the slider
+           with its ends and the small line under it, now answering "how much can you borrow" from OPL's old prototype's
+           maths (turnover, years in business, EMIs paid now). One bundle per ₹10 Lakh, eight at most, as in the hub. -->
       <div class="fr__check">
         <form class="chk lchk" data-lchk aria-labelledby="lchk-h" novalidate>
-          <h3 class="chk__t" id="lchk-h">Check your loan eligibility</h3>
+          <div class="lchk__sky" aria-hidden="true"></div>
+          <div class="amt-pile" data-pile aria-hidden="true"><img class="amt-pile__pod" src="../loan-application/img/money/podium.webp" alt=""></div>
+          <div class="lchk__head">
+            <h3 class="lchk__t" id="lchk-h">Safe borrowing limit</h3>
+            <p class="amt__fig" aria-live="polite" aria-atomic="true"><span data-o="amt">₹61 Lakh</span></p>
+            <p class="amt__elig" data-o="rate">Interest 9.5–11.5% p.a.</p>
+          </div>
           <div class="lchk__f">
             <div class="lchk__row"><label for="lchk-turn">Annual turnover</label><output for="lchk-turn" data-o="turn">₹3 Crore</output></div>
             <input type="range" id="lchk-turn" class="range" min="0" max="100" step="1" value="55" data-in="turn">
@@ -473,14 +481,27 @@
             <div class="lchk__row"><label for="lchk-emi">EMIs you pay now, a month</label><output for="lchk-emi" data-o="emi">None</output></div>
             <input type="range" id="lchk-emi" class="range" min="0" max="40" step="1" value="0" data-in="emi">
           </div>
-          <div class="lchk__res" aria-live="polite" aria-atomic="true">
-            <p class="chk__lbl">Safe borrowing limit</p>
-            <p class="chk__fig" data-o="amt">Up to ₹61 Lakh</p>
-            <p class="lchk__rate" data-o="rate">Interest 9.5–11.5% p.a.</p>
-          </div>
           <a class="btn btn--primary btn--md btn--block" href="../onboarding/"><span>See your loan offers</span><i data-icon="alt-arrow-right" data-size="20"></i></a>
           <p class="chk__foot">Indicative only. Checking does not affect your credit score.</p>
         </form>
+      </div>
+      <!-- 21 Dec (Shreya): OPL's shareholder banks under the loans card as a trust mark, logos only: public (SBI, Bank of Baroda,
+           PNB, Indian Bank), private (HDFC Bank, HSBC), development and NBFC (SIDBI, MUDRA, SBI Card). The full list, with
+           the non-lenders, stays in the Trust section. -->
+      <div class="fr__banks">
+        <p class="fr__banks-h">Shareholders</p>
+        <ul class="fr__banks-row">
+          <li><img src="img/sh/sbi.svg" width="659" height="252" alt="State Bank of India"></li>
+          <li><img src="img/sh/bob.svg" width="721" height="252" alt="Bank of Baroda"></li>
+          <li><img src="img/sh/pnb.svg" width="659" height="252" alt="Punjab National Bank"></li>
+          <li><img src="img/sh/indianbank.svg" width="464" height="252" alt="Indian Bank"></li>
+          <li><img src="img/sh/hdfc.svg" width="1000" height="252" alt="HDFC Bank"></li>
+          <li><img src="img/sh/hsbc.svg" width="655" height="252" alt="HSBC"></li>
+          <li><img src="img/sh/sidbi.svg" width="666" height="252" alt="SIDBI"></li>
+          <li><img src="img/sh/mudra.svg" width="827" height="252" alt="MUDRA"></li>
+          <li><img src="img/sh/sbicard.svg" width="579" height="252" alt="SBI Card"></li>
+        </ul>
+      </div>
       </div>
     </div>
   </div>

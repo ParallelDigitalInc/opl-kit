@@ -62,8 +62,28 @@
 .chk .range:focus-visible::-moz-range-thumb { box-shadow: var(--focusRing), var(--elevation-level2); }
 .range__ends { display: flex; justify-content: space-between; font: var(--textTheme-bodySmall); font-weight: 400; color: var(--colorScheme-onSurfaceVariant); }
 
-/* loans */
-.lchk { display: flex; flex-direction: column; }
+/* loans (21 Dec): the Finance Hub's amount sheet repurposed (screens/loan-application/app.css: .sheet__sky, .amt-pile, .amt__fig,
+   .amt__elig, .range__ends): a sky at the top, the podium with one money bundle per ₹10 Lakh, the figure on its hairline,
+   the rate under it, then the three answers */
+.lchk { position: relative; display: flex; flex-direction: column; overflow: hidden; isolation: isolate; }
+.lchk__sky { position: absolute; left: 0; right: 0; top: 0; height: 170px; z-index: -1; pointer-events: none;
+  background: linear-gradient(color-mix(in srgb, var(--colorScheme-surface) 35%, transparent), color-mix(in srgb, var(--colorScheme-surface) 35%, transparent)), var(--gradients-skyHero) top / 100% 70% no-repeat, var(--colorScheme-surface); }
+.amt-pile { position: relative; width: 150px; height: 150px; margin: 0 auto; flex: none; } /* tall enough for eight bundles, so the card never jumps */
+.amt-pile img { display: block; width: 100%; height: auto; pointer-events: none; user-select: none; -webkit-user-drag: none; }
+.amt-pile__pod { position: absolute; left: calc(50% - 75px); bottom: 0; width: 150px !important; }
+.amt-pile__b { position: absolute; left: calc(50% - 40px + var(--dx)); bottom: calc(30px + var(--i) * 12px); width: 80px; transform-origin: 50% 100%; }
+.amt-pile__b.is-drop { animation: lchk-drop 380ms both; }
+.amt-pile__b.is-leaving { animation: lchk-lift 260ms var(--lp-ease-out) both; }
+@keyframes lchk-drop {
+  0% { opacity: 0; transform: translateY(-36px); animation-timing-function: cubic-bezier(.55, 0, 1, .45); }
+  60% { opacity: 1; transform: translateY(0) scale(1.04, .92); animation-timing-function: cubic-bezier(0, 0, .2, 1); }
+  100% { opacity: 1; transform: none; } }
+@keyframes lchk-lift { to { opacity: 0; transform: translateY(-28px) scale(.96); } }
+.lchk__head { display: flex; flex-direction: column; align-items: center; gap: var(--spacing-s2); margin: var(--spacing-s8) 0 var(--spacing-s20); text-align: center; }
+.lchk__t { margin: 0; font: var(--textTheme-bodyMedium); color: var(--colorScheme-onSurfaceVariant); }
+.amt__fig { margin: 0; padding: 0 var(--spacing-s4) var(--spacing-s6); box-shadow: inset 0 -1px 0 var(--colorScheme-outlineVariant);
+  font: var(--textTheme-displayLarge); font-weight: 300; color: var(--colorScheme-onSurface); font-variant-numeric: tabular-nums; white-space: nowrap; }
+.amt__elig { margin: var(--spacing-s8) 0 0; font: var(--textTheme-bodySmall); font-weight: 400; color: var(--colorScheme-onSurfaceVariant); }
 .lchk__f { margin: 0 0 var(--spacing-s16); padding: 0; border: 0; min-width: 0; }
 .lchk__row, .lchk legend { display: flex; justify-content: space-between; align-items: baseline; gap: var(--spacing-s12); margin-bottom: var(--spacing-s6); padding: 0; font: var(--textTheme-bodyMedium); color: var(--colorScheme-onSurfaceVariant); }
 .lchk__row output { font: var(--textTheme-bodyLarge); color: var(--colorScheme-onSurface); font-variant-numeric: tabular-nums; }
@@ -75,8 +95,16 @@
 .lchk__seg button:active { transform: scale(.97); }
 .lchk__seg button.is-on { background: var(--colorScheme-primaryContainer); box-shadow: inset 0 0 0 1.5px var(--colorScheme-primary); }
 .lchk__seg button:focus-visible { outline: none; box-shadow: var(--focusRing); }
-.lchk__res { margin: var(--spacing-s4) 0 var(--spacing-s16); padding: var(--spacing-s16); border-radius: var(--radius-lg); background: var(--colorScheme-surfaceContainerLow); text-align: center; } /* a tonal field, not a card in the card */
-.lchk__rate { margin: var(--spacing-s4) 0 0; font: var(--textTheme-bodyMedium); color: var(--colorScheme-onSurface); }
+.lchk .btn { margin-top: var(--spacing-s4); }
+@media (prefers-reduced-motion: reduce) { .amt-pile__b { animation: none !important; } }
+
+/* the shareholder banks under the loans card, logos only, in their own colours */
+.fr--loans .fr__panel { grid-template-areas: "head snip" "steps snip" "banks banks"; padding-bottom: var(--spacing-s24); }
+.fr__banks { grid-area: banks; display: flex; align-items: center; gap: var(--spacing-s24); margin-right: clamp(24px, 4.4vw, 64px); padding-top: var(--spacing-s20); border-top: 1px solid color-mix(in srgb, var(--colorScheme-onSurface) 8%, transparent); }
+.fr__banks-h { flex: none; margin: 0; font: var(--textTheme-bodySmall); color: var(--colorScheme-onSurfaceVariant); }
+.fr__banks-row { display: flex; flex: 1 1 auto; align-items: center; justify-content: space-between; gap: var(--spacing-s16); margin: 0; padding: 0; list-style: none; }
+.fr__banks-row li { display: grid; place-items: center; height: 32px; }
+.fr__banks-row img { width: auto; height: 28px; max-width: 96px; object-fit: contain; }
 
 /* subsidies: the hub's Refine sheet in a card */
 .schk { min-height: 440px; }
@@ -146,6 +174,9 @@
 @media (max-width: 1080px) {
   .fr .fr__panel, .fr--market .fr__panel, .fr--subs .fr__panel, .fr--dash .fr__panel { grid-template-columns: minmax(0, 1fr); grid-template-areas: "head" "steps" "snip"; row-gap: var(--spacing-s32); min-height: 0; padding: var(--spacing-s40) clamp(16px, 4vw, 40px); }
   .fr--market .fr__panel { grid-template-areas: "head" "snip"; }
+  .fr--loans .fr__panel { grid-template-areas: "head" "steps" "snip" "banks"; }
+  .fr__banks { flex-direction: column; align-items: stretch; gap: var(--spacing-s12); margin-right: 0; text-align: center; }
+  .fr__banks-row { flex-wrap: wrap; justify-content: center; gap: var(--spacing-s12) var(--spacing-s20); }
   .fr--live .fr__panel { padding-bottom: 0; }
   .fr--live .fr__cards { height: 500px; }
   .fr__check { padding-right: 0; }
@@ -159,5 +190,6 @@
   .fr .fr__stats { grid-template-columns: repeat(2, auto); gap: var(--spacing-s16) var(--spacing-s32); }
   .chk { padding: var(--spacing-s20) var(--spacing-s16); }
   .lchk__seg button { font: var(--textTheme-bodySmall); }
+  .fr__banks-row img { height: 24px; }
 }
 .fr .fr__title--nb { text-wrap: wrap; }
