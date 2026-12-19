@@ -296,10 +296,9 @@
 /* tinted and white panels alternate (Shreya, 18 Dec: "becoming sadly grey"): Loans blue, Subsidies white, Market green,
    Dashboard white. A white panel has no box; its steps sit on a light fill and its window fades out at the bottom. */
 .fr--market { --fr-tint: var(--appColors-successContainer); }
+/* Buyers and suppliers on the product's sky instead of the flat green (Shreya, 18 Dec), softened by a white veil */
+.fr--market .fr__panel { background: linear-gradient(color-mix(in srgb, var(--colorScheme-surface) 35%, transparent), color-mix(in srgb, var(--colorScheme-surface) 35%, transparent)), var(--gradients-skyHero); }
 .fr--subs, .fr--dash { --fr-tint: var(--colorScheme-surface); }
-.fr--subs .fr__step:not(.is-on), .fr--dash .fr__step:not(.is-on) { background: var(--colorScheme-surfaceContainerLow); }
-.fr--subs .fr__step.is-on, .fr--dash .fr__step.is-on { box-shadow: var(--stroke-card), var(--elevation-level1); }
-.fr--subs .fr__n, .fr--dash .fr__n { background: var(--colorScheme-surfaceContainer); }
 .fr--subs .fr__win, .fr--dash .fr__win { -webkit-mask-image: linear-gradient(180deg, black 70%, transparent); mask-image: linear-gradient(180deg, black 70%, transparent); }
 .fr__panel { display: flex; flex-direction: column; gap: var(--spacing-s32); padding: clamp(40px, 4vw, 56px) clamp(24px, 4.4vw, 64px) 0; overflow: hidden; border-radius: var(--radius-xxl);
   background: linear-gradient(170deg, var(--fr-tint) 0%, color-mix(in srgb, var(--fr-tint) 40%, var(--colorScheme-surface)) 100%); }
@@ -314,20 +313,21 @@
 .fr__stats dt { font: 300 28px/1.1 var(--font-display); letter-spacing: -0.02em; color: var(--colorScheme-onSurface); } /* lint-ignore */
 .fr__stats dd { margin: var(--spacing-s4) 0 0; font: var(--textTheme-bodySmall); color: var(--colorScheme-onSurfaceVariant); }
 
-/* steps: three equal tabs; the one on show is solid white, and a soft tonal fill runs across it while it plays */
-.fr__steps { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: var(--spacing-s8); margin: 0; padding: 0; list-style: none; }
-.fr__step { position: relative; isolation: isolate; display: flex; align-items: center; gap: var(--spacing-s12); width: 100%; height: 100%; padding: var(--spacing-s16) var(--spacing-s20); overflow: hidden; border: 0; border-radius: var(--radius-lg);
-  background: color-mix(in srgb, var(--colorScheme-surface) 45%, transparent); color: var(--colorScheme-onSurfaceVariant); text-align: left; cursor: pointer; transition: background-color 300ms var(--lp-ease-out), color 300ms var(--lp-ease-out), box-shadow 300ms var(--lp-ease-out); }
+/* steps (18 Dec, second pass: "this treatment is bothering me"): a plain list on one thin rail; the step on show is in
+   full ink and its stretch of the rail fills in navy while it plays; the others are quiet. No pills, discs or shadows. */
+.fr__steps { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 0; margin: 0; padding: 0; list-style: none; }
+.fr__step { position: relative; display: block; width: 100%; height: 100%; padding: var(--spacing-s12) var(--spacing-s20); border: 0; border-radius: 0; background: none;
+  box-shadow: inset 2px 0 0 color-mix(in srgb, var(--colorScheme-onSurface) 12%, transparent); color: var(--colorScheme-onSurfaceVariant); text-align: left; cursor: pointer; transition: color 300ms var(--lp-ease-out); }
 .fr__step:hover { color: var(--colorScheme-onSurface); }
-.fr__step:focus-visible { outline: none; box-shadow: var(--focusRing); }
-.fr__n { flex: none; display: grid; place-items: center; width: 28px; height: 28px; border-radius: var(--radius-full); background: var(--colorScheme-surface); font: var(--textTheme-bodySmall); font-weight: 500; color: var(--colorScheme-onSurface); transition: background-color 300ms, color 300ms; }
-.fr__st { font: var(--textTheme-bodyLarge); font-weight: 500; }
-.fr__bar { position: absolute; inset: 0; z-index: -1; transform-origin: 0 50%; transform: scaleX(0); opacity: 0;
-  background: linear-gradient(90deg, var(--colorScheme-primaryContainer) 80%, color-mix(in srgb, var(--colorScheme-primaryContainer) 0%, transparent)); }
-.fr__step.is-on { background: var(--colorScheme-surface); color: var(--colorScheme-onSurface); box-shadow: var(--elevation-level1); }
-.fr__step.is-on .fr__n { background: var(--colorScheme-secondary); color: var(--colorScheme-onPrimary); }
-.fr.is-playing .fr__step.is-on .fr__bar { opacity: .6; animation: fr-bar var(--fr-dur) linear both; }
-@keyframes fr-bar { to { transform: scaleX(1); } }
+.fr__step:focus-visible { outline: none; box-shadow: inset 2px 0 0 color-mix(in srgb, var(--colorScheme-onSurface) 12%, transparent), var(--focusRing); }
+.fr__n { display: none; }
+.fr__st { font: var(--textTheme-bodyLarge); font-weight: 400; }
+.fr__step.is-on { color: var(--colorScheme-onSurface); }
+.fr__step.is-on .fr__st { font-weight: 500; }
+.fr__bar { position: absolute; left: 0; top: 0; bottom: 0; width: 2px; background: var(--colorScheme-secondary); transform-origin: 50% 0; transform: scaleY(0); }
+.fr__step.is-on .fr__bar { transform: none; }
+.fr.is-playing .fr__step.is-on .fr__bar { animation: fr-bar var(--fr-dur) linear both; }
+@keyframes fr-bar { from { transform: scaleY(0); } to { transform: scaleY(1); } }
 
 /* the product: browser window on desktop (the hero's window), phone below 860px */
 .fr__snip { display: grid; }
@@ -352,14 +352,117 @@
 .fr__snip.is-shine .fr__screen::after { animation: fr-shine 1200ms 600ms cubic-bezier(.4, 0, .2, 1) both; }
 @keyframes fr-shine { to { translate: 110% 0; } }
 
+/* Live cards (Loans, 18 Dec): one Finance Hub card a step, the app's own (tools/snip-product.mjs snapshots them with their
+   computed styles): loan cards -> apply -> money on its way. Kept simple (Shreya: "really simple like you had previous"):
+   copy and steps on the left, the card on the right; the card fades up, its figures count up as in the hub. */
+.fr--live .fr__panel { display: grid; grid-template-columns: minmax(0, 1.12fr) minmax(0, 1fr); grid-template-areas: "head snip" "steps snip"; align-content: center; column-gap: clamp(32px, 5vw, 80px); padding-bottom: clamp(40px, 4vw, 56px); }
+.fr--live .fr__title { max-width: none; font-size: clamp(32px, 3.2vw, 46px); text-wrap: balance; } /* lint-ignore */ /* two lines (Shreya, 18 Dec) */
+.fr--live .fr__head { grid-area: head; grid-template-columns: minmax(0, 1fr); align-items: start; align-self: end; }
+.fr--live .fr__steps { grid-area: steps; grid-template-columns: minmax(0, 1fr); align-self: start; max-width: 480px; }
+.fr--live .fr__snip { grid-area: snip; }
+.fr__cards { position: relative; display: grid; grid-template-columns: minmax(0, 1fr); min-width: 0; height: 560px; }
+.fr__cards--d { display: none; }
+/* one card shell, anchored at the centre, morphs between the steps' card sizes; the contents cross-fade inside it (Shreya:
+   "anchored centrally… better if they morph"). Nothing slides. */
+.fr__shell { position: absolute; left: 50%; top: 50%; width: var(--sw, 0); height: var(--sh, 0); translate: -50% -50%; border-radius: var(--radius-xl); background: var(--colorScheme-surface); box-shadow: var(--elevation-level3);
+  transition: width 600ms cubic-bezier(.65, 0, .35, 1), height 600ms cubic-bezier(.65, 0, .35, 1); }
+.fr--live .fr__stage { position: relative; z-index: 1; display: grid; place-items: center; place-content: center; min-width: 0; filter: none; transition: opacity 200ms var(--lp-ease-out); }
+.fr--live .fr__stage.is-on { transition: opacity 400ms var(--lp-ease-out) 60ms; }
+.fr__live { width: max-content; zoom: var(--fz, 1); } /* lint-ignore */
+.fr__live .fr-snip__part { overflow: hidden; border-radius: var(--radius-xl); }
+.fr__live .fr-snip__part > :not(style) { box-shadow: none !important; } /* the shell carries the one shadow */
+.fr__live input[type="checkbox"] { opacity: 0; }
+.fr__live input[type="range"] { background: linear-gradient(var(--colorScheme-primary), var(--colorScheme-primary)) 0 50% / var(--p, 100%) 4px no-repeat, linear-gradient(var(--colorScheme-outlineVariant), var(--colorScheme-outlineVariant)) 0 50% / 100% 4px no-repeat !important; }
+.fr__live .fr-snip__part { position: relative; }
+.fr__live [class*="grab"], .fr__live .fr-snip__part > :not(style) > :first-child:empty { visibility: hidden; } /* the sheet's grab handle: this is a card here */
+/* each part of a card arrives in order once its step is on; buttons press when the flow taps them */
+.fr__stage .fr-u { opacity: 0; translate: 0 var(--spacing-s8); transition: opacity 300ms var(--lp-ease-out), translate 400ms var(--lp-ease-out); }
+.fr__stage.is-on .fr-u { opacity: 1; translate: none; transition-delay: calc(120ms + var(--i) * 60ms); }
+/* the hub's money pile, rebuilt live (its rules from screens/loan-application/app.css, .amt-pile) */
+.fr__live .fr-pile { position: relative; left: auto; width: 150px; margin-inline: auto; }
+.fr__live .fr-pile__pod { position: absolute; left: 0; bottom: 0; width: 150px; }
+.fr-pile__b { position: absolute; width: 80px; transform-origin: 50% 100%; }
+.fr-pile__b img { display: block; width: 100%; height: auto; }
+.fr-pile__b.is-drop { animation: fr-pile-drop 380ms both; }
+.fr-pile__b.is-leaving { animation: fr-pile-lift 260ms var(--lp-ease-out) both; }
+@keyframes fr-pile-drop { 0% { opacity: 0; transform: translateY(-36px); } 60% { opacity: 1; transform: scale(1.04, .92); } 100% { opacity: 1; transform: none; } }
+@keyframes fr-pile-lift { to { opacity: 0; transform: translateY(-28px) scale(.96); } }
+/* Subsidies (18 Dec, second pass): the outline a white panel needs; the key schemes as a deck that deals in and fans,
+   the picked one lifts and the others fall away; the benefits stack under the scheme; bundles drop on the estimate */
+.fr--subs .fr__panel, .fr--dash .fr__panel, .fr--market .fr__panel { box-shadow: var(--stroke-card); }
+.fr__live.fr__deck { display: grid; }
+.fr__shell { transition: width 600ms cubic-bezier(.65, 0, .35, 1), height 600ms cubic-bezier(.65, 0, .35, 1), opacity 300ms var(--lp-ease-out); }
+.fr__cards.is-deck .fr__shell { opacity: 0; } /* the deck's cards carry their own shadows */
+.fr__deck > .fr-snip__part { grid-area: 1 / 1; box-shadow: var(--elevation-level3); opacity: 0; transform: translateY(var(--spacing-s48));
+  transition: transform 700ms cubic-bezier(.34, 1.3, .64, 1), opacity 1ms linear; } /* solid at once, so nothing shows through */
+/* a stack, not a fan (Shreya, 18 Dec: "weird overlap"): the cards deal in one after another and settle behind the front
+   one, a step up and a size down, so only their photos' edges show over it; nothing of their text */
+.fr__deck > .fr-snip__part:nth-child(1) { z-index: 3; transition-delay: 240ms; }
+.fr__deck > .fr-snip__part:nth-child(2) { z-index: 2; transition-delay: 120ms; }
+.fr__deck > .fr-snip__part:nth-child(3) { z-index: 1; transition-delay: 0ms; }
+.fr__deck.is-fanned > .fr-snip__part { opacity: 1; }
+.fr__deck.is-fanned > .fr-snip__part:nth-child(1) { transform: none; }
+.fr__deck.is-fanned > .fr-snip__part:nth-child(2) { transform: translateY(calc(var(--spacing-s16) * -1)) scale(.94); }
+.fr__deck.is-fanned > .fr-snip__part:nth-child(3) { transform: translateY(calc(var(--spacing-s32) * -1)) scale(.88); }
+.fr__deck.is-picked > .fr-snip__part { transition-delay: 0ms; }
+.fr__deck.is-picked > .fr-snip__part:nth-child(1) { transform: scale(1.04); }
+.fr__deck.is-picked > .fr-snip__part:nth-child(n + 2) { opacity: 0; transform: translateY(var(--spacing-s24)) scale(.85); }
+.fr__stage .fr__deck .fr-u { opacity: 1; translate: none; }
+/* a scheme or the estimate: its hero on the hub's sky, the list below, one card, centred; the podium stays inside */
+.fr__live--col { display: flex; flex-direction: column; align-items: center; overflow: hidden; border-radius: var(--radius-xl); background: var(--colorScheme-surface); }
+.fr__live--col > .fr-snip__part { overflow: visible; border-radius: 0; }
+.fr__live--col > .fr-snip__part + .fr-snip__part { padding: 0 var(--spacing-s20) var(--spacing-s20); }
+.fr__sky { background: linear-gradient(180deg, transparent 0, transparent 170px, var(--colorScheme-surface) 320px), var(--gradients-skyHero) 0 0 / 100% 320px no-repeat, var(--colorScheme-surface); }
+.fr__sky > .fr-snip__part:first-child { padding-top: var(--spacing-s24); }
+.fr-row { opacity: 0; translate: 0 var(--spacing-s8); transition: opacity 350ms var(--lp-ease-out), translate 450ms var(--lp-ease-out); }
+.fr-row.is-in { opacity: 1; translate: none; }
+.fr__stage.is-on .fr-drop { animation: fr-pile-drop 420ms both; }
+/* Buyers and suppliers (18 Dec): the profile's Connect button swaps to "Request sent" in place; the hub's toasts arrive under
+   the card they belong to */
+.fr__mkt-pro > .fr-snip__part:nth-child(n + 2), .fr__mkt-enq > .fr-snip__part:nth-child(2) { padding: 0 var(--spacing-s16) var(--spacing-s16); }
+.fr__mkt-pro > .fr-snip__part:nth-child(3) { display: none; }
+.fr__mkt-pro > .fr-snip__part:nth-child(2).is-out { display: none; }
+.fr__mkt-pro > .fr-snip__part:nth-child(2).is-out + .fr-snip__part { display: block; animation: fr-in 300ms var(--lp-ease-out) both; }
+.fr__mkt-pro > .fr-snip__part:nth-child(4), .fr__mkt-enq > .fr-snip__part:nth-child(2) { opacity: 0; translate: 0 var(--spacing-s12); transition: opacity 300ms var(--lp-ease-out), translate 400ms var(--lp-ease-out); }
+.fr__mkt-pro > .fr-snip__part.is-in, .fr__mkt-enq > .fr-snip__part.is-in { opacity: 1; translate: none; }
+@keyframes fr-in { from { opacity: 0; transform: scale(.96); } to { opacity: 1; transform: none; } }
+/* the hub pins its toast to the screen; here it sits in the card's flow, under the card it belongs to */
+.fr__mkt-pro > .fr-snip__part:nth-child(4) > :not(style), .fr__mkt-enq > .fr-snip__part:nth-child(2) > :not(style) { position: relative !important; inset: auto !important; transform: none !important; width: auto !important; max-width: 100%; }
+.fr__mkt-pro > .fr-snip__part:nth-child(n + 2) { align-self: stretch; }
+.fr-nopseudo::before, .fr-nopseudo::after { display: none !important; }
+.fr__mkt-pro > .fr-snip__part:nth-child(n + 2) > :not(style) { width: 100% !important; }
+/* the profile's own sky band sat inset like a card in a card: the whole card carries the sky instead */
+.fr__mkt-pro > .fr-snip__part:first-child > :not(style), .fr__mkt-pro > .fr-snip__part:first-child > :not(style) > :first-child { background: none !important; border: 0 !important; box-shadow: none !important; }
+/* Dashboard (18 Dec): OPL's three lines as a plain list; the analytics records stacked, each its own card */
+.fr__list { display: grid; gap: var(--spacing-s8); margin: 0; padding: 0; list-style: none; font: var(--textTheme-bodyLarge); color: var(--colorScheme-onSurface); }
+.fr__list li { display: flex; gap: var(--spacing-s12); align-items: baseline; }
+.fr__list li::before { content: ""; flex: none; width: 6px; height: 6px; border-radius: var(--radius-full); background: var(--colorScheme-secondary); translate: 0 -2px; }
+.fr__live--stack { display: flex; flex-direction: column; gap: var(--spacing-s12); }
+.fr__live--stack > .fr-snip__part { box-shadow: var(--elevation-level2); }
+.fr__live--stack > .fr-snip__part { opacity: 0; translate: 0 var(--spacing-s16); transition: opacity 400ms var(--lp-ease-out), translate 500ms var(--lp-ease-out); }
+.fr__stage.is-on .fr__live--stack > .fr-snip__part { opacity: 1; translate: none; }
+.fr__stage.is-on .fr__live--stack > .fr-snip__part:nth-child(2) { transition-delay: 150ms; }
+.fr__stage.is-on .fr__live--stack > .fr-snip__part:nth-child(3) { transition-delay: 300ms; }
+/* lender logos a size up (Shreya, 18 Dec: "the SBI logo can be bigger") */
+.fr__live img[src*="/img/sbi"] { scale: 1.4; }
+.fr-press { scale: .95; transition: scale 160ms var(--lp-ease-out); }
+.fr-tap { position: absolute; z-index: 5; width: 44px; height: 44px; translate: -50% -50%; border-radius: var(--radius-full); background: color-mix(in srgb, var(--colorScheme-onSurface) 18%, transparent); pointer-events: none; animation: fr-tap 600ms var(--lp-ease-out) both; }
+@keyframes fr-tap { from { scale: .4; opacity: 1; } to { scale: 1.3; opacity: 0; } }
+@media (max-width: 1080px) {
+  .fr--live .fr__panel { grid-template-columns: minmax(0, 1fr); grid-template-areas: "head" "steps" "snip"; row-gap: var(--spacing-s24); }
+  .fr__cards { height: 520px; }
+}
+@media (max-width: 860px) { .fr__cards { height: 460px; } }
+@media (prefers-reduced-motion: reduce) { .fr--live .fr__stage, .fr--live .fr__stage.is-on, .fr__shell, .fr__stage .fr-u { transition: none; } .fr__stage .fr-u { opacity: 1; translate: none; } }
+
 @media (max-width: 1080px) {
   .fr__head { grid-template-columns: minmax(0, 1fr); align-items: start; }
   .fr__title { max-width: 18ch; }
-  .fr__st { font: var(--textTheme-bodyMedium); font-weight: 500; }
+  .fr__st { font: var(--textTheme-bodyMedium); font-weight: 400; }
 }
 @media (max-width: 860px) {
   .fr__panel { gap: var(--spacing-s24); padding: var(--spacing-s32) var(--spacing-s16); }
-  .fr__steps { grid-template-columns: minmax(0, 1fr); gap: var(--spacing-s4); }
+  .fr__steps { grid-template-columns: minmax(0, 1fr); gap: 0; }
   .fr__step { padding: var(--spacing-s12) var(--spacing-s16); }
   .fr__stats { grid-template-columns: repeat(2, auto); gap: var(--spacing-s16) var(--spacing-s32); }
   .fr__win { display: none; }
@@ -617,7 +720,7 @@
 .shw__h { margin-bottom: var(--spacing-s24); text-align: center; font: var(--textTheme-bodyMedium); font-weight: 500; color: var(--colorScheme-onSurfaceVariant); }
 .shw__logos { display: grid; grid-template-columns: repeat(7, minmax(0, 1fr)); gap: var(--spacing-s20) var(--spacing-s24); align-items: center; }
 .shw__logos li { display: grid; place-items: center; height: 56px; }
-.shw__logos img { width: auto; height: 52px; max-width: 100%; object-fit: contain; filter: grayscale(1); opacity: .5;
+.shw__logos img { width: auto; height: 52px; max-width: 100%; object-fit: contain; /* in their own colours (Shreya, 18 Dec) */
   transition: filter 800ms var(--lp-ease-out), opacity 800ms var(--lp-ease-out); transition-delay: calc(var(--i, 0) * 70ms); }
 .shw__logos.is-in img { filter: none; opacity: 1; }
 
@@ -760,6 +863,9 @@
 .tcons__ic { flex: none; display: grid; place-items: center; width: 48px; height: 48px; border-radius: var(--radius-full); background: color-mix(in srgb, var(--colorScheme-onSecondary) 12%, transparent); }
 .tcons__h { font: var(--textTheme-titleLarge); font-weight: 400; }
 .tcons__p { margin-top: var(--spacing-s4); font: var(--textTheme-bodyLarge); font-weight: 400; color: color-mix(in srgb, var(--colorScheme-onSecondary) 74%, transparent); max-width: 70ch; }
+/* compliance (Shreya, 18 Dec: ISO 27001 and DPDP): two quiet pills under the consent line */
+.tcons__certs { display: flex; flex-wrap: wrap; gap: var(--spacing-s8); margin: var(--spacing-s16) 0 0; padding: 0; list-style: none; }
+.tcons__certs li { display: inline-flex; align-items: center; gap: var(--spacing-s8); padding: var(--spacing-s8) var(--spacing-s16); border-radius: var(--radius-full); background: color-mix(in srgb, var(--colorScheme-onTertiary) 12%, transparent); font: var(--textTheme-bodyMedium); font-weight: 500; color: var(--colorScheme-onTertiary); }
 
 /* ---------- Close (17 Dec): product cards fan out around one statement (ref: INK Games card ring, flat) ---------- */
 .cfan { position: relative; z-index: 3; display: grid; place-items: center; min-height: clamp(560px, 72vh, 760px); }

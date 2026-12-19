@@ -226,20 +226,152 @@ const lag = (el) => Number(el.style.getPropertyValue('--lag') || 0) * 1300;
 // ---------- Feature panels (18 Dec, ref Teamway): each panel plays its three steps in turn while on screen ----------
 // The active step's bar fills over --fr-dur, then the next step and its product snip come up; after the third it starts
 // again. A click on a step shows it and restarts the timing. Off screen it stops. Reduced motion: no autoplay, steps by click.
+// Live product cards (tools/snip-product.mjs): loaded once a live panel is near, each sized to fit its panel
+let snipsP = null;
+const fitLive = (el) => { const box = el.closest('.fr__cards'); if (!box || !box.clientWidth) return; el.style.setProperty('--fz', '1');
+  const k = Math.min(+(el.dataset.grow || 1), (box.clientWidth - 8) / el.scrollWidth, (box.clientHeight - 16) / el.scrollHeight); /* data-grow: a card set a size up where it fits */ el.style.setProperty('--fz', k.toFixed(3)); };
+const fillLive = (sec) => { if (sec.dataset.live) return; sec.dataset.live = '1';
+  (snipsP ||= import('./product-snips.js?v=18')).then(({ SNIPS }) => {
+    $$('[data-snip]', sec).forEach((el) => { el.innerHTML = SNIPS[el.dataset.snip] || ''; markUnits(el); });
+    $$('.fr__cards', sec).forEach((box) => box.prepend(Object.assign(document.createElement('i'), { className: 'fr__shell' })));
+    requestAnimationFrame(() => { $$('[data-snip]', sec).forEach(fitLive); shellSoon(sec); sec.dispatchEvent(new Event('fr:filled')); });
+  }); };
+// the shell takes the size of the card on show, in each view's box
+const shellTo = (sec) => $$('.fr__cards', sec).forEach((box) => { const sh = $('.fr__shell', box); box.classList.toggle('is-deck', !!$('.fr__stage.is-on :is(.fr__deck, .fr__live--stack)', box)); const on = $('.fr__stage.is-on .fr__live--col', box) || $('.fr__stage.is-on .fr-snip__part', box); if (!sh || !on) return;
+  const r = on.getBoundingClientRect(); if (!r.width) return; sh.style.setProperty('--sw', `${r.width}px`); sh.style.setProperty('--sh', `${r.height}px`); });
+const shellSoon = (sec) => { shellTo(sec); setTimeout(() => shellTo(sec), 500); setTimeout(() => shellTo(sec), 1200); }; // again once photos and fonts settle
+addEventListener('resize', () => { $$('.fr--live [data-snip]').forEach(fitLive); $$('.fr--live').forEach(shellTo); });
+
+// ---- Loans as a flow (Shreya, 18 Dec): "user clicks Apply, changes the amount they need, clicks Continue" ----
+// Each card's parts arrive one after another; then the step acts like a person using it.
+const markUnits = (el) => { $$('*', el).forEach((x) => { const t = x.textContent.trim(); if (!x.children.length && t && t.length <= 48) x.style.whiteSpace = 'nowrap'; }); /* short labels stay on one line as in the hub; sentences wrap */
+  const root = $('.fr-snip__part > :not(style)', el); if (!root) return; const H = root.getBoundingClientRect().height || 1;
+  let units = [...root.children]; units = units.flatMap((u) => (u.children.length > 1 && u.getBoundingClientRect().height > H * 0.45 ? [...u.children] : [u]));
+  units.forEach((u, i) => { u.classList.add('fr-u'); u.style.setProperty('--i', i); }); };
+const leaf = (root, re) => [...root.querySelectorAll('*')].find((n) => !n.children.length && re.test(n.textContent.trim()));
+const btnText = (root, t) => [...root.querySelectorAll('button, a, span')].find((n) => n.textContent.trim() === t && n.getBoundingClientRect().height > 20);
+const lakhs = (n) => `₹${Math.round(n / 1e5)} Lakh`;
+const emiOf = (p, rate, months) => { const r = rate / 1200; const f = (1 + r) ** months; return (p * r * f) / (f - 1); }; // as the Finance Hub
+const tap = (btn, at, timers) => { if (!btn) return; timers.push(setTimeout(() => {
+  const part = btn.closest('.fr-snip__part'); const z = parseFloat(getComputedStyle(btn.closest('.fr__live')).zoom) || 1;
+  const a = btn.getBoundingClientRect(), b = part.getBoundingClientRect();
+  const dot = Object.assign(document.createElement('i'), { className: 'fr-tap' }); dot.style.left = `${(a.left - b.left + a.width / 2) / z}px`; dot.style.top = `${(a.top - b.top + a.height / 2) / z}px`;
+  part.append(dot); btn.classList.add('fr-press'); setTimeout(() => { btn.classList.remove('fr-press'); dot.remove(); }, 650); }, at)); };
+const tween = (ms, f, timers, at = 0) => timers.push(setTimeout(() => { const t0 = performance.now();
+  const step = (t) => { const k = Math.min(1, (t - t0) / ms); f(k < .5 ? 4 * k ** 3 : 1 - (-2 * k + 2) ** 3 / 2); if (k < 1) requestAnimationFrame(step); }; requestAnimationFrame(step); }, at));
+const flows = new WeakMap();
+function liveFlow(sec, stage, i, dur) {
+  (flows.get(sec) || []).forEach(clearTimeout); const timers = []; flows.set(sec, timers);
+  const root = $('.fr-snip__part > :not(style)', stage); if (!root || reduce) return;
+  const n = $$('.fr-u', stage).length; const settle = 450 + n * 70;
+  if (sec.id === 'dashboard') { // the charts: figures count up, the lines draw in, the areas fill after them
+    countUp(stage);
+    $$('svg path, svg polyline', stage).forEach((p) => { const cs = getComputedStyle(p);
+      if (cs.stroke !== 'none' && (cs.fill === 'none' || cs.fill === 'rgba(0, 0, 0, 0)') && p.getTotalLength) { const L = p.getTotalLength();
+        p.style.strokeDasharray = `${L}`; p.style.strokeDashoffset = `${L}`; p.style.transition = 'none'; void p.getBoundingClientRect();
+        p.style.transition = 'stroke-dashoffset 1400ms cubic-bezier(.65, 0, .35, 1) 300ms'; p.style.strokeDashoffset = '0'; }
+      else { p.style.opacity = '0'; p.style.transition = 'none'; void p.getBoundingClientRect(); p.style.transition = 'opacity 700ms ease 1100ms'; p.style.opacity = ''; } });
+    return;
+  }
+  if (sec.id === 'market') { // the businesses suggested for you -> Sundar Textiles picked -> Connect -> an enquiry, sent
+    const parts = $$('.fr-snip__part', stage);
+    if (i === 0) {
+      const deck = stage.querySelector('.fr__deck'); deck.classList.remove('is-picked', 'is-fanned');
+      timers.push(setTimeout(() => deck.classList.add('is-fanned'), 480));
+      tap(leaf(root, /^Sundar Textiles/), dur - 1700, timers);
+      timers.push(setTimeout(() => deck.classList.add('is-picked'), dur - 1450));
+    } else if (i === 1) { // the profile; Connect is tapped, becomes "Request sent", and the hub's toast arrives
+      // the hub's cloud layer belongs to its screen-wide sky; inside this card it reads as a clipped box: the card's sky stays
+      $$('*', parts[0] || stage).forEach((el) => { if (/url\(/.test(getComputedStyle(el).backgroundImage)) el.style.backgroundImage = 'none';
+        ['::before', '::after'].forEach((pe) => { if (/url\(/.test(getComputedStyle(el, pe).backgroundImage)) el.classList.add('fr-nopseudo'); }); });
+      $$('img[src*="cloud"], img[src*="sky"]', parts[0] || stage).forEach((im) => { im.style.display = 'none'; });
+      const [, btn, sent, toast] = parts; [sent, toast].forEach((p) => p && p.classList.remove('is-in')); if (btn) btn.classList.remove('is-out');
+      tap(btn && btn.querySelector(':scope > :not(style)'), 1500, timers);
+      timers.push(setTimeout(() => { if (btn) btn.classList.add('is-out'); if (sent) sent.classList.add('is-in'); }, 1700));
+      timers.push(setTimeout(() => toast && toast.classList.add('is-in'), 2100));
+    } else { // the enquiry: Send enquiry is tapped and the hub's toast confirms it
+      const [sheet, toast] = parts; if (toast) toast.classList.remove('is-in');
+      tap(sheet && btnText(sheet, 'Send enquiry'), 1600, timers);
+      timers.push(setTimeout(() => toast && toast.classList.add('is-in'), 1900));
+    }
+    return;
+  }
+  if (sec.id === 'schemes') { // Shreya, 18 Dec: a stack of schemes, one picked, its benefits, then the delight of the estimate
+    if (i === 0) { // the deck deals in and fans; the top scheme is tapped, lifts, the others fall away
+      const deck = stage.querySelector('.fr__deck'); deck.classList.remove('is-picked', 'is-fanned');
+      timers.push(setTimeout(() => deck.classList.add('is-fanned'), 480)); // once the step is fully in, so nothing deals see-through
+      tap(leaf(root, /^Gujarat Textile Policy/), dur - 1700, timers);
+      timers.push(setTimeout(() => deck.classList.add('is-picked'), dur - 1450));
+    } else if (i === 1) { // the scheme: its assistance counts up, benefits arrive, Calculate estimate is tapped
+      countUp(stage); tap(btnText(stage, 'Calculate estimate'), dur - 1100, timers);
+    } else { // the estimate on the sky: each breakdown row arrives with its bundle, and the total counts up by it (as the hub)
+      const pod = $('img[src*="podium"]', root); const pile = pod && pod.parentElement;
+      const bs = pile ? [...pile.children].filter((c) => c !== pod && c.querySelector('img')) : [];
+      const brk = $$('.fr-snip__part > :not(style)', stage)[1]; const rows = brk ? [...brk.children] : [];
+      // less data (Shreya, 18 Dec): each row is the benefit and its amount; the working lines under the names go
+      rows.forEach((r) => [...r.querySelectorAll('*')].filter((x) => !x.children.length && !/^₹[\d.,]+ (Lakh|Crore)$/.test(x.textContent.trim()) && /\d/.test(x.textContent)).forEach((x) => { x.style.display = 'none'; }));
+      const fig = leaf(root, /^₹[\d.]+ (Crore|Lakh)$/);
+      const parts = [60, 40, 12]; let sum = 0; // the hub's breakdown for Gujarat Textile Policy 2024, in lakh
+      const fmt = (l) => (l < 100 ? `₹${Math.round(l)} Lakh` : `₹${(l / 100).toFixed(2).replace(/\.?0+$/, '')} Crore`);
+      bs.forEach((b) => { b.classList.remove('fr-drop'); b.style.opacity = '0'; }); rows.forEach((r) => r.classList.add('fr-row')); rows.forEach((r) => r.classList.remove('is-in'));
+      if (fig) fig.textContent = fmt(0);
+      parts.forEach((p, k) => timers.push(setTimeout(() => { if (bs[k]) bs[k].classList.add('fr-drop'); if (rows[k]) rows[k].classList.add('is-in');
+        const from = sum; sum += p; const to = sum; tween(520, (e) => { if (fig) fig.textContent = fmt(from + (to - from) * e); }, timers, 160); }, 600 + k * 700)));
+      timers.push(setTimeout(() => rows.slice(parts.length).forEach((r) => r.classList.add('is-in')), 600 + parts.length * 700));
+    }
+    return;
+  }
+  if (i === 0) { // the SBI offer: figures count up, then Apply now is tapped
+    countUp(stage); tap(btnText(root, 'Apply now'), dur - 1100, timers);
+  } else if (i === 1) { // the apply sheet: the amount slides from SBI's ₹30 Lakh to ₹20 Lakh, EMI follows, then Continue
+    const range = $('input[type="range"]', root), amt = $('input:not([type="range"]):not([type="checkbox"])', root);
+    const lim = leaf(root, /^₹[\d.]+ Lakh$/) && [...root.querySelectorAll('*')].filter((x) => !x.children.length && /^₹[\d.]+ Lakh$/.test(x.textContent.trim())).pop();
+    // the EMI sits with its "/mo" unit in one element: change only the text that holds the figure
+    const emiBox = [...root.querySelectorAll('*')].filter((x) => /^₹[\d,]+\s*\/mo$/.test(x.textContent.trim())).pop();
+    const emi = emiBox && (() => { const w = document.createTreeWalker(emiBox, NodeFilter.SHOW_TEXT); let t; while ((t = w.nextNode())) if (/₹?[\d,]{3,}/.test(t.textContent)) return t; return null; })();
+    const from = 30e5, to = 20e5, min = 1e5;
+    // the money pile, as the hub draws it: a bundle on the podium for every ₹10 Lakh asked (1 to 8), centred; going down
+    // lifts the top bundle off (screens/loan-application: pileCount, .amt-pile, pile-lift)
+    const pod = $('img[src*="podium"]', root), pile = pod && pod.parentElement, bsrc = pile && $('img[src*="bundle"]', pile)?.getAttribute('src');
+    const DX = [0, -7, 6, -4]; const pileCount = (v) => Math.min(8, Math.max(1, Math.ceil(v / 10e5)));
+    const setPile = (k, anim) => { if (!pile || !bsrc) return; const bs = $$('.fr-pile__b:not(.is-leaving)', pile);
+      while (bs.length < k) { const b = document.createElement('span'); const j = bs.length; b.className = `fr-pile__b${anim ? ' is-drop' : ''}`;
+        b.style.cssText = `left:calc(50% - 40px + ${DX[j % 4]}px);bottom:${30 + j * 12}px`; b.innerHTML = `<img src="${bsrc}" alt="">`; pile.append(b); bs.push(b); }
+      while (bs.length > k) { const b = bs.pop(); if (anim) { b.classList.add('is-leaving'); setTimeout(() => b.remove(), 300); } else b.remove(); } };
+    if (pile) { pile.classList.add('fr-pile'); [...pile.children].forEach((c) => { if (c !== pod) c.remove(); }); pod.classList.add('fr-pile__pod'); setPile(pileCount(from), false); }
+    const paint = (v) => { if (range) { range.value = String(v); range.style.setProperty('--p', `${((v - min) / (from - min)) * 100}%`); }
+      if (amt) amt.value = v.toLocaleString('en-IN'); setPile(pileCount(v), true); if (lim) lim.textContent = lakhs(v); if (emi) emi.textContent = emi.textContent.replace(/[\d,]{3,}/, Math.round(emiOf(v, 10.1, 36)).toLocaleString('en-IN')); };
+    paint(from);
+    tween(1300, (k) => paint(Math.round((from - (from - to) * k) / 1e5) * 1e5), timers, settle + 200);
+    tap(btnText(root, 'Continue'), dur - 1100, timers);
+  }
+}
+// figures count up the way the hub counts them: the first number in the text runs from 0, prefix and unit stay
+const countUp = (stage) => { if (reduce) return; [...$$('[data-count]', stage), ...$$('.fr__live *', stage).filter((x) => !x.children.length && /^₹[\d,.]+( Lakh| Crore)?$|^[\d.]+%$/.test(x.textContent.trim()) && parseFloat(getComputedStyle(x).fontSize) >= 18)].forEach((el) => {
+  const txt = el.dataset.txt || (el.dataset.txt = el.textContent); const m = txt.match(/[\d.,]+/); if (!m) return;
+  const to = parseFloat(m[0].replace(/,/g, '')); const dec = (m[0].split('.')[1] || '').length; const t0 = performance.now();
+  const tick = (t) => { const k = Math.min(1, (t - t0) / 900); const v = to * (1 - (1 - k) ** 3);
+    el.textContent = txt.replace(m[0], v.toLocaleString('en-IN', { minimumFractionDigits: dec, maximumFractionDigits: dec })); if (k < 1) requestAnimationFrame(tick); };
+  requestAnimationFrame(tick); }); };
+$$('.fr--live').forEach((sec) => new IntersectionObserver(([e], o) => { if (e.isIntersecting) { fillLive(sec); o.disconnect(); } }, { rootMargin: '800px 0px' }).observe(sec));
+
 $$('[data-fr]').forEach((sec) => {
   const steps = $$('[data-fr-step]', sec), stages = $$('[data-fr-stage]', sec), snip = $('.fr__snip', sec);
   const DUR = 4800;
+  const N = steps.length || new Set(stages.map((st) => st.dataset.frStage)).size; // a panel with no steps still plays its stages
   let at = 0, timer = 0, visible = false;
   const show = (i) => {
     at = i;
     steps.forEach((b, k) => { b.classList.toggle('is-on', k === i); b.setAttribute('aria-current', k === i ? 'step' : 'false'); });
     stages.forEach((st) => st.classList.toggle('is-on', +st.dataset.frStage === i)); // one set in the browser window, one in the phone
+    if (sec.classList.contains('fr--live')) { shellSoon(sec); stages.filter((st) => +st.dataset.frStage === i).forEach((st) => liveFlow(sec, st, i, DUR)); }
     const bar = $('.fr__bar', steps[i]); if (bar) { bar.style.animation = 'none'; void bar.offsetWidth; bar.style.animation = ''; }
     $$('.fr__shot--2', sec).forEach((im) => { im.style.animation = 'none'; void im.offsetWidth; im.style.animation = ''; });
     if (snip && !reduce) { snip.classList.remove('is-shine'); void snip.offsetWidth; snip.classList.add('is-shine'); }
   };
-  const play = () => { clearInterval(timer); if (reduce || !visible) return; sec.classList.add('is-playing'); timer = setInterval(() => show((at + 1) % steps.length), DUR); };
+  const play = () => { clearInterval(timer); if (reduce || !visible || N < 2) return; /* one card: nothing to cycle */ sec.classList.add('is-playing'); timer = setInterval(() => show((at + 1) % N), DUR); };
   steps.forEach((b, i) => b.addEventListener('click', () => { show(i); play(); }));
+  sec.addEventListener('fr:filled', () => show(at)); // the cards arrived: run the step on show again with them
   show(0);
   new IntersectionObserver(([e]) => {
     visible = e.isIntersecting;

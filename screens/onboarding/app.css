@@ -82,10 +82,14 @@ html:not([data-present]) .device#app { height: 844px; zoom: var(--ob-z, 1); }
 .ob-kv span { font: var(--textTheme-bodySmall); font-weight: 400; color: var(--appColors-onSurfaceSubtle); }
 .ob-kv b { font: var(--textTheme-bodyMedium); color: var(--colorScheme-onSurface); }
 /* PAN first: the row they're asked to check is marked (review, 18 Dec) */
-.ob-kv--key { margin: 0 calc(-1 * var(--spacing-s16)); padding: var(--spacing-s12) var(--spacing-s16); background: var(--appColors-warningContainer); box-shadow: 0 -1px 0 var(--appColors-outlineSubtle); }
-.ob-kv--key span { display: inline-flex; align-items: center; gap: var(--spacing-s8); color: var(--colorScheme-onSurface); }
-.ob-kv--key em { padding: 0 var(--spacing-s6); border-radius: var(--radius-xs); background: var(--colorScheme-surface); color: var(--appColors-onWarningContainer); font: var(--textTheme-labelSmall); font-style: normal; font-weight: 500; }
-.ob-kv--key b { font-weight: 600; letter-spacing: 0.02em; }
+/* Business details as one card (Shreya, 18 Dec: "a bit messed up UX wise"): the PAN leads, in full, with why it matters
+   and how to correct it on its own row; no warning tint, since nothing is wrong */
+.ob-biz__list { margin-top: var(--spacing-s16); padding: 0 var(--spacing-s12); }
+.ob-kv--pan { flex-direction: column; gap: var(--spacing-s4); }
+.ob-kv__top { display: flex; justify-content: space-between; gap: var(--spacing-s12); }
+.ob-kv--pan .ob-kv__top b { letter-spacing: 0.04em; }
+.ob-kv__why { font: var(--textTheme-bodySmall); font-weight: 400; color: var(--colorScheme-onSurfaceVariant); }
+.ob-kv--pan .ob-link { align-self: flex-start; margin-top: var(--spacing-s4); }
 .ob-rise { animation: ob-rise 420ms var(--motion-ease) both; animation-delay: calc(var(--d, 0) * 70ms); }
 .is-still .ob-rise, .is-still .ob-kv { animation: none; }
 @keyframes ob-rise { from { opacity: 0; transform: translateY(10px); } }
