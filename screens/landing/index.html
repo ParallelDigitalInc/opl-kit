@@ -564,19 +564,25 @@
         </div>
       </div>
       <!-- Proposed (21 Dec, Shreya: "make this section interestingly interactive… better than a map"): "Who's looking for you".
-           Pick what you need (the hub's own suggestion words) and the Discovery Hub's own business cards for it deal in as a
-           stack (tools/snip-product.mjs, keys biz-*); Connect on the top card turns to the hub's "Request sent" with its
+           Pick what you need (the hub's own suggestion words) and the Discovery Hub's own business card for it lifts out of the
+           wall of its businesses (tools/snip-product.mjs, keys biz-*); Connect on the top card turns to the hub's "Request sent" with its
            toast, and the next card comes forward. Removed: the three hub cards that played on their own. -->
       <div class="fr__check">
         <div class="bchk" data-bchk>
           <p class="bchk__q" id="bchk-q">What are you looking for?</p>
-          <div class="bchk__chips" role="radiogroup" aria-labelledby="bchk-q">
-            <button type="button" class="chip is-selected" role="radio" aria-checked="true" data-k="yarn">Cotton yarn</button>
-            <button type="button" class="chip" role="radio" aria-checked="false" data-k="pack">Packaging</button>
-            <button type="button" class="chip" role="radio" aria-checked="false" data-k="dye">Dyeing</button>
-            <button type="button" class="chip" role="radio" aria-checked="false" data-k="move">Transport</button>
+          <div class="bchk__chips" role="group" aria-labelledby="bchk-q">
+            <button type="button" class="chip" aria-pressed="false" data-k="yarn">Cotton yarn</button>
+            <button type="button" class="chip" aria-pressed="false" data-k="pack">Packaging</button>
+            <button type="button" class="chip" aria-pressed="false" data-k="dye">Dyeing</button>
+            <button type="button" class="chip" aria-pressed="false" data-k="move">Transport</button>
           </div>
-          <div class="bchk__deck" data-deck aria-live="polite"></div>
+          <!-- 21 Dec (ref V7 Labs' field of dots with one lit; Shreya: "communicate the vastness of the Discovery Hub"): the hub's
+               businesses drift past in two columns as its own avatar, name, city and BMR pill; a chip lights the ones that match,
+               dims the rest, and lifts the top match out as the hub's full card. -->
+          <div class="bchk__stage" data-stage>
+            <div class="bwall" data-wall aria-hidden="true"><div class="bwall__col"></div><div class="bwall__col bwall__col--b"></div></div>
+            <div class="bchk__deck" data-deck aria-live="polite"></div>
+          </div>
           <div class="bchk__foot"><p class="bchk__n" data-n></p><div class="bchk__toast" data-toast role="status" aria-live="polite"></div></div>
         </div>
       </div>
