@@ -56,9 +56,36 @@ const once = (el, fn, threshold = 0.3) => {
   new IntersectionObserver(([e], io) => { if (e.isIntersecting) { fn(); io.disconnect(); } }, { threshold }).observe(el);
 };
 
-// ---------- Who it's for: the photos fill to colour one by one as the row arrives ----------
-$$('[data-faces] .face').forEach((c, i) => c.style.setProperty('--i', i));
-once($('[data-faces]'), () => $('[data-faces]').classList.add('is-in'), 0.25);
+// ---------- Who it's for: the photo fills to colour, then follows the highlight through the chips ----------
+// One pass per arrival (5 chips x 3 s), then it rests on the first; hovering a chip shows its photo; the pointer over
+// the photo holds the current one.
+{
+  const root = $('[data-who]'), ph = $('[data-who-ph]');
+  if (root && ph) {
+    const imgs = $$('img', ph), chips = $$('[data-who-i]', root);
+    let cur = 0, timer = 0, held = false;
+    const show = (i) => { cur = i; imgs.forEach((im, k) => im.classList.toggle('is-on', k === i)); chips.forEach((c, k) => c.classList.toggle('is-on', k === i)); };
+    const stop = () => { clearTimeout(timer); timer = 0; };
+    const step = (left) => {
+      timer = setTimeout(() => {
+        if (held) return step(left);
+        if (left === 0) { show(0); timer = 0; return; }
+        show((cur + 1) % imgs.length); step(left - 1);
+      }, 3000);
+    };
+    show(0);
+    if (reduce) ph.classList.add('is-in');
+    else {
+      new IntersectionObserver(([e]) => {
+        if (e.isIntersecting) { ph.classList.add('is-in'); if (!timer) { show(0); step(imgs.length - 1); } }
+        else stop();
+      }, { threshold: 0.35 }).observe(root);
+      chips.forEach((c, k) => c.addEventListener('mouseenter', () => { stop(); show(k); }));
+      ph.addEventListener('mouseenter', () => { held = true; });
+      ph.addEventListener('mouseleave', () => { held = false; });
+    }
+  }
+}
 
 // ---------- Benefits: in-card loops ----------
 const lag = (el) => Number(el.style.getPropertyValue('--lag') || 0) * 1300;

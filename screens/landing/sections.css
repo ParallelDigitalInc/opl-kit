@@ -7,24 +7,18 @@
 .lp-head--row .lp-lead { justify-self: end; }
 .lp-head__end { display: flex; flex-direction: column; gap: var(--spacing-s24); align-items: flex-start; justify-self: end; }
 
-/* ---------- Who it's for: the photographs (18 Dec, chips off) ----------
-   As the row arrives, each photo fills from faded mono to full colour, left to right, with one soft white shine across it
-   (her reveal language: mono to colour, never a coloured glow). Then each drifts very slowly, alternating direction, so the
-   row stays alive without moving anything else. Hover: a 1.03 zoom. Reduced motion: colour, still. */
-.face::after {
+/* ---------- Who it's for: the strip's photo (20 Dec) ----------
+   As the strip arrives the photo fills from faded mono to full colour with one soft white shine across it (her reveal
+   language: mono to colour, never a coloured glow). Then the highlight steps through the chips once, about 3 s each, and
+   the photo cross-fades to match; hovering a chip shows its photo. Reduced motion: colour, first photo, still. */
+.who-ph::after {
   content: ""; position: absolute; inset: 0; pointer-events: none; translate: -120% 0;
   background: linear-gradient(105deg, transparent 35%, color-mix(in srgb, var(--colorScheme-surface) 45%, transparent) 50%, transparent 65%);
 }
-/* the mono state is a second, static black-and-white copy that fades out (opacity only, so the browser never repaints
-   the photo per frame); the colour photo underneath does the slow drift */
-.face .face__mono { position: absolute; inset: 0; filter: grayscale(1) brightness(1.08); opacity: 1; transition: opacity 1400ms var(--lp-ease-out); transition-delay: calc(var(--i, 0) * 160ms); }
-.faces .face > img:first-child { opacity: .55; transition: opacity 1400ms var(--lp-ease-out), scale 900ms var(--lp-ease-out); transition-delay: calc(var(--i, 0) * 160ms), 0ms; }
-.faces.is-in .face .face__mono { opacity: 0; }
-.faces.is-in .face > img:first-child { opacity: 1; animation: face-drift 14s ease-in-out calc(1600ms + var(--i, 0) * 160ms) infinite alternate both; }
-.faces.is-in .face::after { animation: face-shine 1200ms var(--lp-ease-out) calc(500ms + var(--i, 0) * 160ms) both; }
-.face:nth-child(even) { --dx: 1.5%; }
+.who-ph img { filter: grayscale(1) brightness(1.08); transition: opacity 900ms var(--lp-ease-out), scale 1600ms var(--lp-ease-out), filter 1400ms var(--lp-ease-out); }
+.who-ph.is-in img { filter: none; }
+.who-ph.is-in::after { animation: face-shine 1200ms var(--lp-ease-out) 400ms both; }
 @keyframes face-shine { from { translate: -120% 0; } to { translate: 120% 0; } }
-@keyframes face-drift { from { transform: scale(1.02); } to { transform: scale(1.08) translate(var(--dx, -1.5%), -1%); } }
 
 /* ---------- Benefits: in-card loops ---------- */
 /* one product object per card, centred and large enough to read */
@@ -750,9 +744,8 @@
 
 /* ---------- Reduced motion: final states, nothing hidden ---------- */
 @media (prefers-reduced-motion: reduce) {
-  .face::after { display: none; }
-  .face .face__mono { display: none; }
-  .faces .face > img:first-child { opacity: 1 !important; animation: none !important; }
+  .who-ph::after { display: none; }
+  .who-ph img { filter: none; transition: none; }
   .mk__me, .mcard, .lrow__side, .pc .orow, .pc .mcount li, .pc .olist__foot { opacity: 1 !important; transform: none !important; transition: none !important; }
   .lrow__mid::before { left: 0; right: 0; transition: none; }
   .lrow__offer { transform: none; }
