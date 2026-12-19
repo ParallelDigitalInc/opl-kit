@@ -861,3 +861,17 @@
 @media (prefers-reduced-motion: reduce) {
   .tstat li { opacity: 1; transform: none; }
 }
+
+/* ---------- About page: the shareholder wall (about.html). Its styles came back on 21 Dec after the landing's own
+   Shareholders block was removed; logos in their own colours, shown at once (the landing's fade-in script is gone) ---------- */
+.shw { margin-top: var(--spacing-s20); padding: var(--spacing-s32) var(--spacing-s40); border-radius: var(--radius-card); background: var(--colorScheme-surface); color: var(--colorScheme-onSurface); }
+.shw__h { margin-bottom: var(--spacing-s24); text-align: center; font: var(--textTheme-bodyMedium); font-weight: 500; color: var(--colorScheme-onSurfaceVariant); }
+.shw__logos { display: grid; grid-template-columns: repeat(7, minmax(0, 1fr)); gap: var(--spacing-s20) var(--spacing-s24); align-items: center; margin: 0; padding: 0; list-style: none; }
+.shw__logos li { display: grid; place-items: center; height: 56px; }
+.shw__logos img { width: auto; height: 52px; max-width: 100%; object-fit: contain; }
+@media (max-width: 1080px) { .shw__logos { grid-template-columns: repeat(5, minmax(0, 1fr)); } }
+@media (max-width: 720px) {
+  .shw { padding: var(--spacing-s24) var(--spacing-s16); }
+  .shw__logos { grid-template-columns: repeat(3, minmax(0, 1fr)); gap: var(--spacing-s16); }
+  .shw__logos img { height: 40px; }
+}

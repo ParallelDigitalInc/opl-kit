@@ -414,3 +414,6 @@ img[data-cloud]:not(.is-drawn) { opacity: 0; }
 .lp-mitra-fab:hover { transform: translateY(-2px); }
 .lp-mitra-fab:focus-visible { outline: none; box-shadow: inset 0 0 0 1px var(--colorScheme-surface), var(--elevation-level3), var(--focusRing); }
 @media (max-width: 860px) { .lp-mitra-fab { right: var(--spacing-s16); bottom: calc(var(--spacing-s48) * 2); } } /* above the sticky early-access bar */
+/* About page footer: ISO 27001 and DPDP (the landing's own footer dropped them on 21 Dec) */
+.lp-foot__certs { display: inline-flex; flex-wrap: wrap; gap: var(--spacing-s8) var(--spacing-s16); }
+.lp-foot__certs span { display: inline-flex; align-items: center; gap: var(--spacing-s6); color: var(--colorScheme-onSurface); }
