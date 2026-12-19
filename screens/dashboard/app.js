@@ -142,7 +142,7 @@ const money = () => `<section class="db-money">
       <article class="db-fin">
         <span class="db-kind">${icon('wallet-2', 16)}Loans</span>
         <div class="db-fin__amt"><small>Borrow up to</small><b>Up to ₹50 Lakh</b></div>
-        ${logoStack([FH('citi.png'), FH('bob.png'), FH('sbi.png'), FH('hdfc.svg')], 6)}
+        ${logoStack([FH('sidbi.png'), FH('hdfc.svg'), FH('bob.png'), FH('sbi.png')], 1)}
         <p class="db-fin__proof">1,200+ businesses applied for loans through OPL</p>
         ${btn('See all offers', 'to-finance', { iconRight: 'alt-arrow-right', block: true, attrs: { 'data-id': 'offers' } })}
       </article>

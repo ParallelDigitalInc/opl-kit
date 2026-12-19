@@ -36,11 +36,11 @@ const L = {
   citi: { name: 'HDFC Bank', type: 'Working capital loan', img: 'hdfc.svg', upto: 50e5, rate: 9.45, apr: 10.54, fee: 1.5, tenure: 36, collateral: 'Not needed', cover: 'CGTMSE cover', days: '3–4 days', badge: ['Collateral-free', 'success'] },
   bob: { name: 'Bank of Baroda', type: 'Term loan', img: 'bob.png', upto: 50e5, rate: 9.8, apr: 10.45, fee: 1, tenure: 36, collateral: 'Needed', cover: 'Property or FD', days: '7–10 days', badge: ['Needs collateral', 'warning'] },
   sbi: { name: 'State Bank of India', type: 'Working capital loan', img: 'sbi.png', upto: 30e5, rate: 10.1, apr: 10.8, fee: 1, tenure: 36, collateral: 'Not needed', cover: 'CGTMSE cover', days: '5–7 days' },
-  axis: { name: 'Axis Bank', type: 'Business loan', img: 'axis.png', upto: 20e5, rate: 11.25, apr: 12.6, fee: 2, tenure: 36, collateral: 'Not needed', cover: 'Unsecured', days: '2–3 days' },
+  hsbc: { name: 'HSBC', type: 'Business loan', img: 'hsbc.png', upto: 20e5, rate: 11.25, apr: 12.6, fee: 2, tenure: 36, collateral: 'Not needed', cover: 'Unsecured', days: '2–3 days' },
 };
 for (const l of Object.values(L)) l.emi = emiOf(l.upto, l.rate, l.tenure);
 const PICKS = ['sidbi', 'citi', 'bob'];
-const ALL = ['sidbi', 'citi', 'bob', 'sbi', 'axis'];
+const ALL = ['sidbi', 'citi', 'bob', 'sbi', 'hsbc'];
 
 // Loan amount (Nehal, 11 Dec review): after Apply now the user picks how much to ask for, up to the offer limit
 // ("approved for ₹10 Lakh but needs ₹5 Lakh"). S.amount is the draft on the amount page; S.asked is what was sent.
@@ -1397,11 +1397,11 @@ const HOME_QUICK = [['round-graph', 'Bureau rank', 'home-cmr'], ['banknote', 'Tr
 const HOME_LOANS = ['citi', 'sidbi', 'bob'];
 // Hero preview cards take a light tint and a fading edge from each logo, as drawn (BoB orange, HDFC blue)
 const tint = (top, edge) => `--hc-top:${top};--hc-edge:${edge}`;
-const HCARD_TINT = { bob: tint('#FEEEE7', '#F26522'), citi: tint('#E3EEFD', '#7FB2F6'), sidbi: tint('#E4EEF9', '#7BA7DA'), sbi: tint('#E3F0FB', '#5FA8E3'), axis: tint('#FBE8EE', '#D9839F'),
+const HCARD_TINT = { bob: tint('#FEEEE7', '#F26522'), citi: tint('#E3EEFD', '#7FB2F6'), sidbi: tint('#E4EEF9', '#7BA7DA'), sbi: tint('#E3F0FB', '#5FA8E3'), hsbc: tint('#FDECEC', '#E58A8C'),
   textile: tint('#EDF2F6', '#9DB0C4'), lean: tint('#FFF1E5', '#F0A35E'), zed: tint('#EAF4EE', '#7FBF98') };
 const homeSlides = () => [
   { key: 'loans', lbl: 'Get a loan up to', amt: Math.max(...ALL.map((i) => L[i].upto)), cta: 'Explore loans', act: 'home-loans',
-    cards: ['bob', 'citi', 'sidbi', 'sbi', 'axis'].map((id) => `<div class="hcard" style="${HCARD_TINT[id]}">${logo(id)}<div class="hcard__txt"><b>${L[id].name}</b><span>${L[id].type}</span></div></div>`) },
+    cards: ['bob', 'citi', 'sidbi', 'sbi', 'hsbc'].map((id) => `<div class="hcard" style="${HCARD_TINT[id]}">${logo(id)}<div class="hcard__txt"><b>${L[id].name}</b><span>${L[id].type}</span></div></div>`) },
   { key: 'subsidies', lbl: 'Get assistance up to', amt: subTotal(), cta: 'Explore subsidies', act: 'home-subsidies',
     cards: [SUB.schemes[1], SUB.schemes[0], SUB.schemes[2]].filter(Boolean).map((x) => `<div class="hcard" style="${HCARD_TINT[x.id] || HCARD_TINT.textile}">${schemeLogo(x, 'logo')}<div class="hcard__txt"><b>${x.name}</b><span>${x.gov}</span></div></div>`) },
 ];
@@ -1455,7 +1455,7 @@ SCREENS.home = () => {
    the Loans nav with Overview selected. The borrowing figures add up (the frame's didn't): 32.40 + 18.12 + 9.70 + 4.70. */
 // Debt profile, as in the earlier Finance Hub design Shreya preferred (12 Dec): what is drawn, plus the credit limit not
 // yet drawn as the pale fourth segment. Free limit is not debt, so it stays out of "Total outstanding" and its share.
-const lakhL = (n) => `₹${(n / 1e5).toFixed(2)} L`; // compact Lakh where the card is crammed (Shreya, 12 Dec: "we can use L")
+const lakhL = (n) => `₹${(n / 1e5).toFixed(2)} Lakh`; // Lakh in full (Shreya, 20 Dec: L and Cr only where a whole word has no room; it fits everywhere on My loans)
 /* My loans portfolio (Shreya, 14 Dec): one set of figures behind every loan screen, so the Debt profile card, the
    desktop debt tiles, the repayment trend, the Term loans card and My loans all agree (the old figures didn't:
    PLAN-desktop #6). The loans as in OPL Reviews 1296:35640, re-dated to the prototype's today (12 Dec 2026).
@@ -1530,14 +1530,15 @@ const ccUse = () => { const c = PORT.LOANS.find((l) => l.id === 'cc'); return Ma
    decides, since the bureau only reflects it the month after. */
 const BUREAU = { rank: 2, age: '9 months old', asOn: '25 Mar 2026', dpdOld: 'Feb 2026', fresh: '12 Dec 2026', dpdNew: 'Nov 2026', next: '1 Jan 2027' };
 const ACCTS = ['SBI ••4521', 'HDFC ••0098', 'Other account or cash'];
-const LENDERS = ['State Bank of India', 'HDFC Bank', 'ICICI Bank', 'SIDBI', 'Axis Bank'];
+const LENDERS = ['State Bank of India', 'HDFC Bank', 'SIDBI', 'Bank of Baroda', 'HSBC'];
 // The lender list behind the smart dropdown (Shreya, 16 Dec: "A user can type, but if it matches a lender from database, they
 // can select that directly with logo"). [name, kind, logo file, short names people type]. Banks without a logo file show initials.
-const LENDER_DB = [['State Bank of India', 'Public sector bank', 'sbi.png', 'sbi'], ['HDFC Bank', 'Private bank', 'hdfc.svg', ''], ['ICICI Bank', 'Private bank', '', ''],
-  ['SIDBI', 'Development bank', 'sidbi.png', 'small industries'], ['Axis Bank', 'Private bank', 'axis.png', ''], ['Bank of Baroda', 'Public sector bank', 'bob.png', 'bob'],
-  ['Punjab National Bank', 'Public sector bank', '', 'pnb'], ['Canara Bank', 'Public sector bank', '', ''], ['Union Bank of India', 'Public sector bank', '', 'ubi'],
-  ['Kotak Mahindra Bank', 'Private bank', '', 'kotak'], ['IDFC FIRST Bank', 'Private bank', '', 'idfc'], ['IndusInd Bank', 'Private bank', '', ''], ['Yes Bank', 'Private bank', '', ''],
-  ['Bajaj Finance', 'NBFC', '', 'bajaj'], ['Tata Capital', 'NBFC', '', 'tata'], ['Aditya Birla Finance', 'NBFC', '', 'abfl'], ['Lendingkart', 'NBFC', '', '']];
+// OPL's shareholder lenders only (Shreya, 20 Dec: "We can only use banks from that list"); MUDRA and BOB Capital Markets
+// don't lend to a business directly, so they stay out. Logos for PNB, Indian Bank, HSBC, NABARD and SBI Card come from Shreya.
+const LENDER_DB = [['State Bank of India', 'Public sector bank', 'sbi.png', 'sbi'], ['HDFC Bank', 'Private bank', 'hdfc.svg', ''],
+  ['SIDBI', 'Development bank', 'sidbi.png', 'small industries'], ['Bank of Baroda', 'Public sector bank', 'bob.png', 'bob'],
+  ['Punjab National Bank', 'Public sector bank', '', 'pnb'], ['Indian Bank', 'Public sector bank', '', ''], ['HSBC', 'Private bank', '', 'hongkong'],
+  ['NABARD', 'Development bank', '', 'national bank for agriculture'], ['SBI Card', 'Credit card company', '', 'sbi card']];
 const ACCT_BANK = { SBI: 'State Bank of India', HDFC: 'HDFC Bank' }; // Paid from: the bank behind each account, for its logo (Shreya, 16 Dec: "Here also have lender logo")
 const acctMark = (a) => { const bank = ACCT_BANK[a.split(' ')[0]]; return bank ? lenderMark(bank) : `<span class="dp-acct__cash">${icon('wallet-money', 16)}</span>`; };
 const lenderOf = (name) => LENDER_DB.find(([n]) => n.toLowerCase() === String(name || '').trim().toLowerCase());
@@ -1986,7 +1987,7 @@ const CMR_CARD = {
 // main the same figures stand in, so the sheet reads the same either way.
 const CMR_CC = (typeof LOANS !== 'undefined' && LOANS.find((l) => l.id === 'cc')) || { owed: 13.5e5, limit: 25e5 };
 const CMR_LIFT = (() => { const from = Math.round((CMR_CC.owed / CMR_CC.limit) * 100); const to = 30; const pay = CMR_CC.owed - (to / 100) * CMR_CC.limit;
-  return { title: `Bring cash credit use under ${to}%`, short: `Pay ${lakhL(pay)} of the ${lakhL(CMR_CC.owed)} drawn on your ${lakhL(CMR_CC.limit).replace('.00 L', ' L')} limit.`, body: `Pay ${lakhL(pay)} of the ${lakhL(CMR_CC.owed)} you’ve drawn. Use falls from ${from}% to ${to}% of your ${lakhL(CMR_CC.limit).replace('.00 L', ' L')} limit.`, from, to }; })();
+  return { title: `Bring cash credit use under ${to}%`, short: `Pay ${lakhL(pay)} of the ${lakhL(CMR_CC.owed)} drawn on your ${lakhL(CMR_CC.limit).replace('.00 Lakh', ' Lakh')} limit.`, body: `Pay ${lakhL(pay)} of the ${lakhL(CMR_CC.owed)} you’ve drawn. Use falls from ${from}% to ${to}% of your ${lakhL(CMR_CC.limit).replace('.00 Lakh', ' Lakh')} limit.`, from, to }; })();
 const cmrCard = ([l, v, t, n], i) => { const c = CMR_CARD[l] || {}; const [w, tone] = CMR_TONE[t]; const m = /^(\d+)(.*)$/.exec(v); const mt = c.meter && c.meter();
   return `<li class="cfc cfc--${tone}" style="--i:${i}"><button type="button" class="cfc__tile" data-act="cmr-flip" aria-pressed="false" aria-label="${l}: ${v}, ${w}, ${c.impact}. Flip to see why">
     <span class="cfc__card">
@@ -2073,7 +2074,7 @@ SCREENS.loans = () => {
    parts of one total; every card keeps its own Review button beside the banner's. Masked account numbers and the
    statement-matched lender are shown (15 Dec); no application numbers. */
 const LENDER_IMG = Object.fromEntries(LENDER_DB.filter((x) => x[2]).map(([n, , f]) => [n, f]));
-const mlSplit = () => { const parts = [['EMI loans', PORT.termOwed, 'emi'], ['Credit lines', PORT.lineOwed, 'line']]; const L2 = (n) => `₹${+(n / 1e5).toFixed(2)} L`;
+const mlSplit = () => { const parts = [['EMI loans', PORT.termOwed, 'emi'], ['Credit lines', PORT.lineOwed, 'line']]; const L2 = (n) => `₹${+(n / 1e5).toFixed(2)} Lakh`;
   return `<div class="dp-split ml-split"><div class="dp-split__bar" role="img" aria-label="Outstanding by type: ${parts.map(([n, v]) => `${n} ${L2(v)}`).join(', ')}">${parts.map(([, v, id]) => `<i class="ml-sw--${id}" style="flex:${Math.round(v / 1e3)}"></i>`).join('')}</div>
     <ul class="dp-split__key">${parts.map(([n, v, id]) => `<li><i class="dp-sw ml-sw--${id}"></i>${n} <b>${L2(v)}</b></li>`).join('')}</ul></div>`; };
 const mlSource = () => { const f = S.bureauFresh;
@@ -2087,7 +2088,7 @@ const mlReview = () => { const u = untracked().length;
 // One card a loan. Until the owner confirms it, the lender mark and the EMI carry a small "?": amber where the bank
 // statement matched (to confirm), grey where it found nothing. The due tag shows only where the day is known and says
 // what is due on a credit line (interest, bill). `wide` is desktop's card: the same parts in two rows (desktop.js).
-const lakS = (n) => `₹${+(n / 1e5).toFixed(2)} L`; // cards say L, not Lakh (Shreya, 16 Dec: "Writing Lakh is taking up visual space"); the hero keeps Lakh
+const lakS = (n) => `₹${+(n / 1e5).toFixed(2)} Lakh`; // Lakh in full on the cards too (Shreya, 20 Dec, replacing 16 Dec's L: L and Cr only where a whole word has no room)
 const mlParts = (l) => { // one loan's content, said once: the card (mobile, desktop) and desktop's table both read it
   // No lender name or logo until the owner confirms it (Nehal, 16 Dec, after DP and legal): the card shows the loan type and
   // account only; the statement match is shown inside Review lender, where they confirm it.
@@ -2125,7 +2126,7 @@ const mlCard = (l, wide = false) => { const { t, T, who, nm, mark, tone, sub, du
 };
 // The breakdown, under the loans (Shreya, 16 Dec, asked three times: "make a widget below your loans for breakdown",
 // "Yes, mobile too"). What makes up Total outstanding, loan by loan; the four figures add up to the hero's.
-const mlBreakdown = () => { const L2 = (n) => `₹${+(n / 1e5).toFixed(2)} L`; // as the Overview card: the ring, then each loan (Shreya, 16 Dec: "Ring, as Overview card")
+const mlBreakdown = () => { const L2 = (n) => `₹${+(n / 1e5).toFixed(2)} Lakh`; // as the Overview card: the ring, then each loan (Shreya, 16 Dec: "Ring, as Overview card")
   // Shreya, 17 Dec: "slightly cramped in mobile with redundant repeating copy": the title and the label both said Total
   // outstanding, and the hero above already shows the figure. Now the title and the ring share the top row, and the loans run
   // the full width below with each one's share, so names stay whole on a phone.
@@ -2145,7 +2146,7 @@ const mlRing = () => { const tot = PORT.owed; const gap = 1.6; const MIN = 4.5; 
   return `<span class="ml-ring" aria-hidden="true"><svg viewBox="0 0 100 100"><g transform="rotate(-90 50 50)">${segs}</g></svg><span class="ml-ring__c"><b>${PORT.LOANS.length}</b><small>loans</small></span></span>`; };
 const mlEntry = (wide = false) => { const n = PORT.next(); const today = n && PORT.untilDue(n) === 0; const u = untracked().length;
   // a preview of My loans: the total, the split by loan as a ring, each loan's amount, the one thing that needs her now, and a button in
-  const L2 = (v) => `₹${+(v / 1e5).toFixed(2)} L`;
+  const L2 = (v) => `₹${+(v / 1e5).toFixed(2)} Lakh`;
   const status = today ? `<span class="ml-entry__st is-warn">EMI ${inr(PORT.emiOf(n))} due today</span>` : u ? `<span class="ml-entry__st is-warn">${u} ${u > 1 ? 'loans need' : 'loan needs'} a lender</span>` : '<span class="ml-entry__st">All loans tracked</span>';
   const key = `<ul class="ml-entry__key" aria-label="Outstanding by loan">${PORT.LOANS.map((l) => `<li><i class="dp-sw dp-sw--${l.id}"></i><span class="ml-entry__kn">${PORT.name(l)}</span><b>${L2(l.owed)}</b></li>`).join('')}</ul>`;
   const cta = ui.button({ label: 'View my loans', variant: 'secondary', size: wide ? 'md' : 'sm', block: !wide, iconRight: 'alt-arrow-right', attrs: { 'data-act': 'to-mine' } });

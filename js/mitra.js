@@ -44,7 +44,7 @@ const LND = {
   sidbi: { name: 'SIDBI', sub: 'Working capital term loan', rate: 8.9, n: 36, fee: 0.5, coll: 'No collateral', upto: 48e5, apr: 9.24, days: '5–7 days', badge: ['Lowest interest', 'ok'], img: 'sidbi.png' },
   bob: { name: 'Bank of Baroda', sub: 'Term loan', rate: 9.8, n: 36, fee: 1, coll: 'Needs collateral', upto: 50e5, apr: 10.45, days: '7–10 days', badge: ['Needs collateral', 'wn'], img: 'bob.png' },
   sbi: { name: 'State Bank of India', sub: 'Working capital loan', rate: 10.1, n: 36, fee: 1, coll: 'No collateral', upto: 30e5, apr: 10.8, days: '5–7 days', badge: ['Collateral-free', 'ok'], img: 'sbi.png' },
-  axis: { name: 'Axis Bank', sub: 'Business loan', rate: 11.25, n: 36, fee: 2, coll: 'No collateral', upto: 20e5, apr: 12.6, days: '2–3 days', badge: ['Fastest payout', 'ok'], img: 'axis.png' },
+  hsbc: { name: 'HSBC', sub: 'Business loan', rate: 11.25, n: 36, fee: 2, coll: 'No collateral', upto: 20e5, apr: 12.6, days: '2–3 days', badge: ['Fastest payout', 'ok'], img: 'hsbc.png' },
 };
 const LOGO = (id) => `${FH}img/${LND[id].img}`;
 const SUBIMG = `${FH}img/sub/`;
@@ -69,10 +69,10 @@ function ktable(head, rows, foot = '') {
   const c = (x, cls = '') => `<div class="mi-kt__c ${cls}">${x}</div>`;
   return `<div class="mi-card mi-kt"><div class="mi-kt__g">${c(head.label, 'l hd')}${head.cells.map((x) => c(x, 'hd')).join('')}${rows.map(([lb, sub, v, b]) => c(lb + (sub ? `<small>${sub}</small>` : ''), 'l') + v.map((x, k) => c(x, b && b[k] ? 'b' : '')).join('')).join('')}</div>${foot ? `<div class="mi-kt__ft">${foot}</div>` : ''}</div>`;
 }
-const COVER = { citi: 'CGTMSE cover', sidbi: 'CGTMSE cover', bob: 'Property or FD', sbi: 'CGTMSE cover', axis: 'Unsecured' };
+const COVER = { citi: 'CGTMSE cover', sidbi: 'CGTMSE cover', bob: 'Property or FD', sbi: 'CGTMSE cover', hsbc: 'Unsecured' };
 const primary = (label, attrs) => `<button type="button" class="btn btn--primary btn--md mi-wide" ${attrs}><span>${label}</span>${ic('alt-arrow-right', 16)}</button>`;
 let CMP = ['citi', 'sidbi'];
-const LNAME = { citi: /hdfc|citi/, sidbi: /sidbi/, bob: /baroda|\bbob\b/, sbi: /\bsbi\b|state bank/, axis: /axis/ };
+const LNAME = { citi: /hdfc|citi/, sidbi: /sidbi/, bob: /baroda|\bbob\b/, sbi: /\bsbi\b|state bank/, hsbc: /hsbc/ };
 function cmpPair(t) {
   t = t.toLowerCase(); const f = Object.keys(LNAME).map((id) => [id, t.search(LNAME[id])]).filter((x) => x[1] >= 0).sort((a, b) => a[1] - b[1]).map((x) => x[0]);
   if (f.length >= 2) return f.slice(0, 2); if (f.length === 1) return [f[0], f[0] === 'sidbi' ? 'citi' : 'sidbi']; return ['citi', 'sidbi'];
@@ -121,12 +121,12 @@ const F = {
   // EMIs and lowering them: the My loans figures (his copy had sample EMIs that no longer match the prototype)
   emi: { done: 'Checked 4 active loans', txt: 'Your EMIs come to <b>₹1,15,014</b> a month across your loans. The next one, <b>₹65,171</b> on your term loan, is due today. You owe <b>₹64.92 Lakh</b> in all.', fu: ['Can I lower my EMI?', 'Which loans can I get?'] },
   lower: { txt: 'Two ways that usually work:<ol><li>Move your term loan to a longer tenure, so each EMI is smaller.</li><li>Pay off your costliest loan early, starting with the one with the highest interest.</li></ol>', fu: ['Which loans can I get?'] },
-  all5: { done: 'Checked 5 lenders', txt: 'All <b>5 lenders</b> that match your <b>BMR 2</b>, cheapest first. <b>SIDBI</b> has the lowest interest, <b>HDFC Bank</b> and Bank of Baroda lend the most, and <b>Axis Bank</b> pays out fastest, in 2 to 3 days.', body: () => loanCards(['sidbi', 'citi', 'bob', 'sbi', 'axis']), fu: ['Why are SBI and Axis Bank lower?', 'Compare HDFC Bank and SIDBI'] },
-  low5: { done: 'Compared 5 lenders', txt: 'They cost more. <b>SBI</b> charges <b>10.10%</b> and lends up to ₹30 Lakh. <b>Axis Bank</b> charges <b>11.25%</b> with a 2% fee and lends up to ₹20 Lakh, but pays out in 2 to 3 days.', fu: ['Compare SBI and Axis Bank', 'Compare HDFC Bank and SIDBI'] },
+  all5: { done: 'Checked 5 lenders', txt: 'All <b>5 lenders</b> that match your <b>BMR 2</b>, cheapest first. <b>SIDBI</b> has the lowest interest, <b>HDFC Bank</b> and Bank of Baroda lend the most, and <b>HSBC</b> pays out fastest, in 2 to 3 days.', body: () => loanCards(['sidbi', 'citi', 'bob', 'sbi', 'hsbc']), fu: ['Why are SBI and HSBC lower?', 'Compare HDFC Bank and SIDBI'] },
+  low5: { done: 'Compared 5 lenders', txt: 'They cost more. <b>SBI</b> charges <b>10.10%</b> and lends up to ₹30 Lakh. <b>HSBC</b> charges <b>11.25%</b> with a 2% fee and lends up to ₹20 Lakh, but pays out in 2 to 3 days.', fu: ['Compare SBI and HSBC', 'Compare HDFC Bank and SIDBI'] },
   cmp2: { done: 'Compared 2 loans', txt: () => cmpText(), body: () => cmpCard(), fu: () => cmpFu() },
   other: { txt: 'I can help with loans, your BMR and government subsidies. Try one of these:', fu: ['Which loans can I get?', 'Which subsidies can I get?', 'What does my BMR mean?'] },
 };
-const CHIP = { 'View all 5 offers': 'all5', 'Why are SBI and Axis Bank lower?': 'low5', 'What affects my rank?': 'affects', 'Can I lower my EMI?': 'lower', 'Which loans can I get?': 'loan', 'How do I apply?': 'apply', 'Which subsidies can I get?': 'sub', 'What does my BMR mean?': 'cmr', 'How can I improve my BMR?': 'improve', 'What documents do I need?': 'docs' };
+const CHIP = { 'View all 5 offers': 'all5', 'Why are SBI and HSBC lower?': 'low5', 'What affects my rank?': 'affects', 'Can I lower my EMI?': 'lower', 'Which loans can I get?': 'loan', 'How do I apply?': 'apply', 'Which subsidies can I get?': 'sub', 'What does my BMR mean?': 'cmr', 'How can I improve my BMR?': 'improve', 'What documents do I need?': 'docs' };
 
 /* Gujarat Textile Policy 2024, from the policy document. The unit = the prototype's estimate defaults: garments
    (Activity 1), Category 2 taluka, ₹2 Crore eFCI, ₹1.5 Crore term loan, 2,40,000 units of power a year -> ₹1.12 Crore */

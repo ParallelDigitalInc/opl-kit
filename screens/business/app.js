@@ -52,7 +52,7 @@ function book(fy) {
 const lakh = (n, d = 1) => `₹${n.toFixed(d)} Lakh`;
 const crore = (n) => `₹${(n / 100).toFixed(2)} Crore`;
 const money = (n) => (n >= 100 ? crore(n) : lakh(n));
-const moneyShort = (n) => (n >= 100 ? `₹${(n / 100).toFixed(2)} Cr` : `₹${n.toFixed(1)} L`);
+const moneyShort = (n) => (n >= 100 ? `₹${(n / 100).toFixed(2)} Cr` : `₹${n.toFixed(1)} L`); // chart labels only: L and Cr where a whole word has no room (Shreya, 20 Dec)
 const pct = (a, b) => ((a - b) / Math.abs(b)) * 100;
 
 /* Ratios: what each one means in plain words, which way is better, and what a lender reads in it */

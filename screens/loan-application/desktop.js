@@ -137,7 +137,7 @@ function matches() {
 }
 
 // Hero copy and icons as Shreya fixed them in Figma 321:23726 (12 Dec); sentence case per the copy rules.
-const HERO = { amount: 'Up to ₹50 Lakhs', facts: [['banknote', 'Processing fee', 'Less than 1%'], ['sale', 'Lowest interest', 'From 9.45%'], ['bolt', 'Fastest money', 'In ~2 days']] };
+const HERO = { amount: 'Up to ₹50 Lakh', facts: [['banknote', 'Processing fee', 'Less than 1%'], ['sale', 'Lowest interest', 'From 9.45%'], ['bolt', 'Fastest money', 'In ~2 days']] };
 const card = (id) => ctx.offerCard(id);
 // Top picks on Loan offers (Shreya, 13 Dec, Figma 349:29628: "such a treatment to build continuity with the pattern on the
 // overview page… the same gradient from there"). The shared card, its lender head set on the Overview hero's sky (same
@@ -352,7 +352,7 @@ const viewSwitch = () => `<div class="dp-seg dsk-vsw" role="radiogroup" aria-lab
 // 60px rows with hairlines, the logo with title and subtext, the figure with a small unit, a status pill with a dot, the
 // row's overflow, and a summary footer in place of the pager. One table for all four loans (no "EMIs" / "Credit lines"
 // labels): each column holds both kinds, the small unit says which. SemiBold in the Figma is Medium here (two weights).
-const mineTable = () => { const P = ctx.PORT; const lak = (n) => `₹${+(n / 1e5).toFixed(2)} L`;
+const mineTable = () => { const P = ctx.PORT; const lak = (n) => `₹${+(n / 1e5).toFixed(2)} Lakh`;
   // Final clean-up (Shreya, 16 Dec): outstanding and the sanctioned amount in their own columns; no interest figure, no
   // "Renew soon"; the payment dots under the count, quiet; "Confirm lender"; "–" where a value isn't known.
   const status = (x) => x.t ? ['Tracked', 'ok'] : ['Confirm lender', 'warn']; // no hint of a statement match until the owner opens the loan
@@ -383,7 +383,7 @@ const mineLoans = () => { const P = ctx.PORT; const cards = loanView() === 'card
 // metrics. If needed, make a widget below your loans for breakdown. Remove money repayment thing"). The hero keeps Monthly
 // EMIs and Available credit limit only; here, what makes up the total outstanding, loan by loan, adding up to the hero's
 // figure. The repayment trend left the page.
-const mineBreakdown = () => { const P = ctx.PORT; const lak = (n) => `₹${+(n / 1e5).toFixed(2)} L`;
+const mineBreakdown = () => { const P = ctx.PORT; const lak = (n) => `₹${+(n / 1e5).toFixed(2)} Lakh`;
   // the ring, as on the Overview card (Shreya, 16 Dec: "Ring, as Overview card"); desktop has room for each loan's account and share.
   // No total here: the hero shows it, and the title and a label both said Total outstanding (Shreya, 17 Dec: "redundant repeating copy").
   return `<section class="dsk-card dsk-bd" aria-labelledby="dsk-bd-t">

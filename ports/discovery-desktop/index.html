@@ -3231,7 +3231,7 @@ function stPanel(t){
   <div class="pf-about"><label for="pfAbout">About</label><textarea id="pfAbout" maxlength="305" rows="2" oninput="pfAboutInput(this)">${pfEsc(about)}</textarea><span id="pfCount">${pfCount(about)} / 300</span></div>
   ${stIn('Website','web','www.ratanfabrics.in')}</section>
  <section class="pf-grp"><div class="pf-gh2"><h3>Business details</h3>${stSrc('From Udyam and GST')}</div>
-  ${stKV([['Organisation type','Private Limited'],['Incorporated','2017'],['Employees','50–100'],['Annual turnover','₹5–10 Cr'],['Exports goods','Yes'],['Location','Surat, Gujarat']])}</section>
+  ${stKV([['Organisation type','Private Limited'],['Incorporated','2017'],['Employees','50–100'],['Annual turnover','₹5–10 Crore'],['Exports goods','Yes'],['Location','Surat, Gujarat']])}</section>
  <section class="pf-grp"><div class="pf-gh2"><h3>Business address</h3>${stSrc('From Udyam and GST')}</div>
   <div class="st-addr">${[['As per Udyam','Plot 14, GIDC Sachin','Surat, Gujarat 394230'],['As per GSTIN','Unit 3, Ring Road Textile Market','Surat, Gujarat 395002']].map(([k,a,c])=>`<div class="st-card st-ad"><span>${k}</span><b>${a}</b><i>${c}</i></div>`).join('')}</div></section>
  <section class="pf-grp"><div class="pf-gh3"><h3>Contact details</h3>${stAdd('Add another contact')}</div>
