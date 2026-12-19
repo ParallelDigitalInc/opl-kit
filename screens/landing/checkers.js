@@ -131,7 +131,6 @@ const countTo = (el, from, to, fmt, ms = 450) => { // on the way it moves in who
     let shown = null;
     const paint = () => {
       const m = match({ ...f, activity: f.sector === 'Manufacturing' ? f.activity : undefined }); const n = m.all.length;
-      $('[data-only="Manufacturing"]', form).hidden = f.sector !== 'Manufacturing';
       const fig = out('total');
       fig.classList.toggle('is-none', !n); fig.parentElement.classList.toggle('is-none', !n);
       if (n) { countTo(fig, shown ?? m.total, m.total, money, 500); shown = m.total; } else { cancelAnimationFrame(tweens.get(fig)); fig.textContent = 'No schemes match yet'; shown = 0; }
@@ -149,14 +148,27 @@ const countTo = (el, from, to, fmt, ms = 450) => { // on the way it moves in who
     };
     const seg = (key) => { const g = $(`[data-in="${key}"]`, form); const bs = $$('button', g);
       const pick = (b) => { f[key] = b.dataset.v; bs.forEach((x) => { const on = x === b; x.classList.toggle('is-on', on); x.setAttribute('aria-checked', String(on)); x.tabIndex = on ? 0 : -1; }); paint(); };
+      bs.forEach((b) => b.addEventListener('click', () => setTimeout(next, reduce ? 0 : 260)));
       bs.forEach((b) => { b.tabIndex = b.classList.contains('is-on') ? 0 : -1; b.addEventListener('click', () => pick(b)); });
       g.addEventListener('keydown', (ev) => { const d = { ArrowRight: 1, ArrowDown: 1, ArrowLeft: -1, ArrowUp: -1 }[ev.key]; if (!d) return;
         ev.preventDefault(); const i = bs.findIndex((x) => x.classList.contains('is-on')); const b = bs[(i + d + bs.length) % bs.length]; pick(b); b.focus(); }); };
+    // one question at a time (21 Dec): the questions in order (what it makes only for manufacturing), then the matches
+    const steps = $$('.schk__f', form); const bar = $('[data-bar]', form); const back = $('[data-back]', form); const nextB = $('[data-next]', form);
+    const peek = out('peek'); const goB = out('go'); let at = 0;
+    const live = () => steps.filter((x) => x.dataset.only !== 'Manufacturing' || f.sector === 'Manufacturing');
+    const show = (focus) => { const L = live(); at = Math.min(at, L.length); const done = at === L.length;
+      steps.forEach((x) => { x.hidden = x !== L[at]; });
+      peek.hidden = !done; goB.hidden = !done; nextB.hidden = done; back.classList.toggle('is-off', at === 0); back.disabled = at === 0;
+      bar.innerHTML = L.map((_, k) => `<i class="${k < at || done ? 'is-on' : k === at ? 'is-at' : ''}"></i>`).join('');
+      if (focus) { const t = done ? goB : (L[at].querySelector('.is-on, select, button')); t?.focus({ preventScroll: true }); } };
+    function next() { if (at < live().length) { at += 1; show(true); } }
+    nextB.addEventListener('click', next);
+    back.addEventListener('click', () => { if (at > 0) { at -= 1; show(true); } });
     seg('sector'); seg('size');
     stateIn.addEventListener('change', () => { f.state = stateIn.value; paint(); });
     actIn.addEventListener('change', () => { f.activity = actIn.value; paint(); });
     form.addEventListener('submit', (ev) => ev.preventDefault());
-    paint();
+    paint(); show(false);
   }
 }
 

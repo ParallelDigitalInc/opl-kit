@@ -525,6 +525,9 @@
             <p class="schk__fig" data-o="total">₹2.25 Crore</p>
             <p class="schk__n" data-o="count">8 subsidies match your unit</p>
           </div>
+          <!-- 21 Dec (Shreya: "one question at a time, it's looking too overwhelming"): Back and a progress bar, then one question;
+               a choice moves on by itself, Continue moves on from a list; the matches and Sign up come after the last question -->
+          <div class="schk__prog"><button type="button" class="schk__back" data-back aria-label="Back to the last question"><i data-icon="arrow-left" data-size="20"></i></button><span class="schk__bar" data-bar aria-hidden="true"></span></div>
           <div class="schk__f">
             <label class="schk__l" for="schk-state">Where is the unit?</label>
             <div class="schk__sel"><select id="schk-state" data-in="state"></select><i data-icon="alt-arrow-down" data-size="20"></i></div>
@@ -549,6 +552,7 @@
                visual; the money bag is removed (img/subsidy-bag.webp stays in the folder). Later on 21 Dec ("move it above button"):
                the peek and its locked matches come at the end, after the questions, as in OPL's old prototype. -->
           <div class="speek" data-o="peek"></div>
+          <button type="button" class="btn btn--primary btn--md btn--block" data-next><span>Continue</span><i data-icon="alt-arrow-right" data-size="20"></i></button>
           <a class="btn btn--primary btn--md btn--block" href="../onboarding/" data-o="go"><span>Sign up to see all 8 subsidies</span><i data-icon="alt-arrow-right" data-size="20"></i></a>
         </form>
       </div>

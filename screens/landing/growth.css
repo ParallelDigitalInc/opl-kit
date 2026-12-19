@@ -240,3 +240,19 @@
 .speek__card--lock .speek__t i { display: block; height: 8px; width: 70%; border-radius: var(--radius-full); background: var(--colorScheme-surfaceContainerHigh); }
 .speek__card--lock .speek__t i + i { width: 42%; }
 .speek__locked .speek__lock { margin: var(--spacing-s4) 0 0; color: var(--colorScheme-onSurfaceVariant); }
+
+/* Subsidies, one question at a time (21 Dec): Back and a segmented progress bar; the question reads as the step's title */
+.schk__prog { display: flex; align-items: center; gap: var(--spacing-s8); min-height: 40px; margin: 0 0 var(--spacing-s12); }
+.schk__back { flex: none; display: grid; place-items: center; width: 40px; height: 40px; margin-left: calc(-1 * var(--spacing-s8)); border: 0; border-radius: var(--radius-full); background: transparent; color: var(--colorScheme-onSurface); cursor: pointer; transition: background-color var(--motion-fast) var(--motion-ease); }
+.schk__back:hover { background: var(--colorScheme-surfaceContainer); }
+.schk__back:focus-visible { outline: none; box-shadow: var(--focusRing); }
+.schk__back.is-off { visibility: hidden; } /* keeps its space, so the bar never shifts */
+.schk__bar { flex: 1; display: flex; gap: var(--spacing-s4); }
+.schk__bar i { flex: 1; height: 4px; border-radius: var(--radius-full); background: var(--colorScheme-surfaceContainerHigh); transition: background-color 300ms var(--motion-ease); }
+.schk__bar i.is-on { background: var(--colorScheme-primary); }
+.schk__bar i.is-at { background: color-mix(in srgb, var(--colorScheme-primary) 35%, var(--colorScheme-surfaceContainerHigh)); }
+.schk .schk__f > .schk__l { margin-bottom: var(--spacing-s12); font: 300 20px/28px var(--font-display); color: var(--colorScheme-onSurface); } /* lint-ignore */
+.schk .schk__f:not([hidden]) { animation: schk-in 240ms var(--motion-ease) both; }
+@keyframes schk-in { from { opacity: 0; transform: translateY(6px); } }
+.schk [data-next][hidden], .schk [data-o="go"][hidden], .schk .speek[hidden] { display: none; }
+@media (prefers-reduced-motion: reduce) { .schk .schk__f:not([hidden]) { animation: none; } .schk__bar i, .schk__back { transition: none; } }
