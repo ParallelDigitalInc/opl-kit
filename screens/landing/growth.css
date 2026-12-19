@@ -92,8 +92,8 @@
 .lchk__row, .lchk legend { display: flex; justify-content: space-between; align-items: baseline; gap: var(--spacing-s12); width: 100%; margin-bottom: var(--spacing-s4); padding: 0; font: var(--textTheme-bodyMedium); font-weight: 400; color: var(--colorScheme-onSurfaceVariant); }
 .lchk__row output { font: var(--textTheme-bodyMedium); color: var(--colorScheme-onSurface); font-variant-numeric: tabular-nums; }
 .lchk legend { margin-bottom: var(--spacing-s8); }
-.lchk__seg { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: var(--spacing-s8); }
-.lchk__seg button { min-height: 40px; padding: 0 var(--spacing-s8); border: 0; border-radius: var(--radius-full); background: var(--colorScheme-surface); box-shadow: inset 0 0 0 1px var(--colorScheme-outlineVariant);
+.lchk__seg { display: flex; gap: var(--spacing-s8); } /* each pill sizes to its words, then the row shares what is left (21 Dec) */
+.lchk__seg button { flex: 1 1 auto; min-height: 40px; padding: 0 var(--spacing-s16); white-space: nowrap; border: 0; border-radius: var(--radius-full); background: var(--colorScheme-surface); box-shadow: inset 0 0 0 1px var(--colorScheme-outlineVariant);
   font: var(--textTheme-bodyMedium); font-weight: 400; color: var(--colorScheme-onSurface); cursor: pointer; transition: background var(--motion-fast) var(--motion-ease), box-shadow var(--motion-fast) var(--motion-ease), transform var(--motion-fast) var(--motion-ease); }
 .lchk__seg button:hover { box-shadow: inset 0 0 0 1px var(--colorScheme-outline); }
 .lchk__seg button:active { transform: scale(.97); }
@@ -122,13 +122,29 @@
 .schk__fig { margin: 0; font: var(--textTheme-displayLarge); font-weight: 300; color: var(--colorScheme-onSurface); font-variant-numeric: tabular-nums; white-space: nowrap; }
 .schk__fig.is-none { font: 300 24px/32px var(--font-display); } /* lint-ignore */
 .schk__n { margin: var(--spacing-s2) 0 0; font: var(--textTheme-bodySmall); font-weight: 400; color: var(--colorScheme-onSurfaceVariant); }
-.schk__chips { display: inline-flex; align-items: center; min-height: 28px; margin: var(--spacing-s8) 0 0; }
-.schk__chips:empty { display: none; }
-.schk__logos { display: inline-flex; align-items: center; }
-.schk__logos > * { width: 28px; height: 28px; border-radius: var(--radius-full); box-shadow: 0 0 0 2px var(--colorScheme-surface); }
-.schk__logos > * + * { margin-left: calc(-1 * var(--spacing-s8)); }
-.schk__logos img { object-fit: cover; background: var(--colorScheme-surface); }
-.schk__logos .lchk__more { display: grid; place-items: center; background: var(--colorScheme-surfaceContainer); font: var(--textTheme-bodySmall); color: var(--colorScheme-onSurface); }
+/* the peek: the strongest match as the hub's scheme card in a row (scard: photo, the government tag, name in the display face,
+   "Assistance up to" and its figure), two more stacked behind, then the rest locked */
+.schk__head { margin-bottom: var(--spacing-s12); }
+.speek { margin: 0 0 var(--spacing-s20); }
+.speek:empty { display: none; }
+.speek__deck { position: relative; padding-bottom: var(--spacing-s12); }
+.speek__deck::before, .speek__deck::after { content: ""; position: absolute; left: var(--spacing-s12); right: var(--spacing-s12); bottom: var(--spacing-s6); height: 24px; border-radius: var(--radius-lg); background: var(--colorScheme-surface); box-shadow: inset 0 0 0 1px var(--colorScheme-outlineVariant); z-index: -1; }
+.speek__deck::after { left: var(--spacing-s24); right: var(--spacing-s24); bottom: 0; opacity: .7; }
+.speek__deck.is-one { padding-bottom: 0; }
+.speek__deck.is-one::before, .speek__deck.is-one::after { display: none; }
+.speek__deck { isolation: isolate; }
+.speek__card { position: relative; display: flex; align-items: center; gap: var(--spacing-s12); padding: var(--spacing-s8) var(--spacing-s12) var(--spacing-s8) var(--spacing-s8); border-radius: var(--radius-lg); background: var(--colorScheme-surface);
+  box-shadow: inset 0 0 0 1px var(--colorScheme-outlineVariant), var(--shadow-card); text-align: left; animation: speek-in 360ms var(--lp-ease-out) both; }
+.speek__ph { flex: none; width: 56px; height: 56px; border-radius: var(--radius-md); object-fit: cover; }
+.speek__t { display: flex; flex-direction: column; gap: var(--spacing-s2); flex: 1 1 auto; min-width: 0; }
+.speek__gov { font: var(--textTheme-bodySmall); font-weight: 400; color: var(--colorScheme-onSurfaceVariant); }
+.speek__name { overflow: hidden; font: 300 15px/20px var(--font-display); color: var(--colorScheme-onSurface); text-overflow: ellipsis; white-space: nowrap; } /* lint-ignore */
+.speek__fig { font: var(--textTheme-bodyMedium); color: var(--colorScheme-onSurface); white-space: nowrap; }
+.speek__fig span { font-weight: 400; color: var(--colorScheme-onSurfaceVariant); }
+.speek__lock { display: flex; align-items: center; justify-content: center; gap: var(--spacing-s6); margin: var(--spacing-s8) 0 0; font: var(--textTheme-bodySmall); font-weight: 400; color: var(--colorScheme-onSurfaceVariant); }
+.speek__lock .icon { color: var(--colorScheme-onSurfaceVariant); }
+@keyframes speek-in { from { opacity: 0; translate: 0 var(--spacing-s6); } }
+@media (prefers-reduced-motion: reduce) { .speek__card { animation: none; } }
 .schk__f { margin: 0 0 var(--spacing-s12); padding: 0; border: 0; min-width: 0; }
 .schk__f[hidden] { display: none; }
 .schk__l { display: block; margin: 0 0 var(--spacing-s6); padding: 0; font: var(--textTheme-bodyMedium); font-weight: 400; color: var(--colorScheme-onSurfaceVariant); }
@@ -157,7 +173,7 @@
   .fr .fr__title { font-size: 30px; line-height: 36px; } /* lint-ignore */
   .fr .fr__stats { grid-template-columns: repeat(2, auto); gap: var(--spacing-s16) var(--spacing-s32); }
   .chk { padding: var(--spacing-s20) var(--spacing-s16); }
-  .lchk__seg button { padding: 0 var(--spacing-s4); }
+  .lchk__seg button { padding: 0 var(--spacing-s10); }
   .lchk__seg button { font: var(--textTheme-bodySmall); }
 }
 .fr .fr__title--nb { text-wrap: wrap; }

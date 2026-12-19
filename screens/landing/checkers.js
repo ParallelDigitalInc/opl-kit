@@ -5,7 +5,7 @@
 //   and lifting off as the amount moves), the figure on its hairline and the line under it. Indicative, Proposed.
 //   Subsidies: the Subsidies hub's own matching (its four questions, schemes and stand-in rules, screens/loan-application/
 //   app.js: CRIT, CENTRAL, STATES, fits, SCHEME_TYPES), answered in place and live (21 Dec, same pattern as Loans): its
-//   "Assistance up to" figure, how many match, and the matched schemes' own photos as tiny chips.
+//   "Assistance up to" figure, how many match, and a peek: the strongest match as its scheme card, the rest locked.
 // Keep the scheme data in step with the hub until OPL shares the eligibility data.
 import { icon } from '../../js/icons.js';
 
@@ -136,9 +136,12 @@ const countTo = (el, from, to, fmt, ms = 450) => { // on the way it moves in who
       fig.classList.toggle('is-none', !n); fig.parentElement.classList.toggle('is-none', !n);
       if (n) { countTo(fig, shown ?? m.total, m.total, money, 500); shown = m.total; } else { cancelAnimationFrame(tweens.get(fig)); fig.textContent = 'No schemes match yet'; shown = 0; }
       out('count').textContent = n ? `${n} ${n === 1 ? 'subsidy matches' : 'subsidies match'} your unit` : (f.sector === 'Trading' ? 'Most schemes are for units that make goods or offer services.' : 'Change an answer to see more schemes.');
-      // the matched schemes' own photos, strongest first: three, then how many more
-      const top = [...m.all].sort((x, y) => y.upto - x.upto);
-      out('chips').innerHTML = n ? `<span class="schk__logos" aria-hidden="true">${top.slice(0, 3).map((x) => `<img src="${IMG}${x.photo}" alt="">`).join('')}${n > 3 ? `<span class="lchk__more">+${n - 3}</span>` : ''}</span><span class="sr-only">${top.slice(0, 3).map((x) => x.name).join(', ')}${n > 3 ? ` and ${n - 3} more` : ''}</span>` : '';
+      // the peek (21 Dec): the strongest match as the hub's scheme card, two stacked behind, the rest locked
+      const top = [...m.all].sort((x, y) => y.upto - x.upto); const lead = top[0];
+      out('peek').innerHTML = n ? `<div class="speek__deck ${n === 1 ? 'is-one' : ''}"><article class="speek__card">
+          <img class="speek__ph" src="${IMG}${lead.photo}" alt=""><span class="speek__t"><span class="speek__gov">${lead.gov}</span><span class="speek__name">${lead.name}</span>
+          <span class="speek__fig"><span>Assistance up to </span>${lead.pct ? `${lead.pct} ${lead.pctOf}` : money(lead.upto)}</span></span></article></div>
+        ${n > 1 ? `<p class="speek__lock">${icon('lock-keyhole-minimalistic', 16)}<span>${n - 1} more unlock after sign-up</span></p>` : ''}` : '';
       const go = out('go'); $('span', go).textContent = n ? `See all ${n} ${n === 1 ? 'subsidy' : 'subsidies'}` : 'See all subsidies';
     };
     const seg = (key) => { const g = $(`[data-in="${key}"]`, form); const bs = $$('button', g);
