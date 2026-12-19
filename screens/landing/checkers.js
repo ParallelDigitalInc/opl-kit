@@ -138,13 +138,18 @@ const countTo = (el, from, to, fmt, ms = 450) => { // on the way it moves in who
       // the peek (21 Dec): the strongest match as the hub's scheme card. Locked state (Shreya, 21 Dec: "they're showing locked
       // state of subsidies at the end", OPL's old prototype): the next two matches sit under it as the same card, blurred, with
       // a lock line, and the button asks to sign up, in the old prototype's words
-      const top = [...m.all].sort((x, y) => y.upto - x.upto); const lead = top[0]; const rest = top.slice(1, 3);
-      const row = (x) => `<div class="speek__card speek__card--lock" aria-hidden="true"><img class="speek__ph" src="${IMG}${x.photo}" alt=""><span class="speek__t"><i></i><i></i></span></div>`;
+      // 21 Dec (Shreya): the card always leads with Gujarat Textile Policy 2024, shown by its logo; the locked rows carry real
+      // scheme logos (Aatmanirbhar Gujarat, CGTMSE) with a lock; the number still to unlock is higher: the matches plus the
+      // schemes checked against your records after sign-up (EXTRA, Proposed, a stand-in until OPL shares the real count)
+      const EXTRA = 12; const all = n ? n + EXTRA : 0;
+      const LOGO = 'img/schemes/';
+      const lock = (logo, label) => `<div class="speek__card speek__card--lock"><img class="speek__logo" src="${LOGO}${logo}" alt="${label}"><span class="speek__t" aria-hidden="true"><i></i><i></i></span>${icon('lock-keyhole-minimalistic', 18)}</div>`;
+      if (n) out('count').textContent = `${all} subsidies match your unit`;
       out('peek').innerHTML = n ? `<article class="speek__card">
-          <img class="speek__ph" src="${IMG}${lead.photo}" alt=""><span class="speek__t"><span class="speek__gov">${lead.gov}</span><span class="speek__name">${lead.name}</span>
-          <span class="speek__fig"><span>Assistance up to </span>${lead.pct ? `${lead.pct} ${lead.pctOf}` : money(lead.upto)}</span></span></article>
-        ${n > 1 ? `<div class="speek__locked">${rest.map(row).join('')}<p class="speek__lock">${icon('lock-keyhole-minimalistic', 16)}${n - 1} more ${n - 1 === 1 ? 'subsidy unlocks' : 'subsidies unlock'} after sign-up</p></div>` : ''}` : '';
-      const go = out('go'); $('span', go).textContent = n > 1 ? `Sign up to see all ${n} subsidies` : 'Sign up to see your subsidies';
+          <img class="speek__logo" src="${LOGO}gujarat-textile-2024.webp" alt=""><span class="speek__t"><span class="speek__gov">State Government</span><span class="speek__name">Gujarat Textile Policy 2024</span>
+          <span class="speek__fig"><span>Assistance up to </span>${money(1.2e7)}</span></span></article>
+        <div class="speek__locked">${lock('aatmanirbhar-gujarat.webp', 'Aatmanirbhar Gujarat Scheme, locked')}${lock('cgtmse.webp', 'CGTMSE, locked')}<p class="speek__lock">${icon('lock-keyhole-minimalistic', 16)}${all - 1} more subsidies unlock after sign-up</p></div>` : '';
+      const go = out('go'); $('span', go).textContent = n ? `Sign up to see all ${all} subsidies` : 'Sign up to see your subsidies';
     };
     const seg = (key) => { const g = $(`[data-in="${key}"]`, form); const bs = $$('button', g);
       const pick = (b) => { f[key] = b.dataset.v; bs.forEach((x) => { const on = x === b; x.classList.toggle('is-on', on); x.setAttribute('aria-checked', String(on)); x.tabIndex = on ? 0 : -1; }); paint(); };

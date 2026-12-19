@@ -256,3 +256,10 @@
 @keyframes schk-in { from { opacity: 0; transform: translateY(6px); } }
 .schk [data-next][hidden], .schk [data-o="go"][hidden], .schk .speek[hidden] { display: none; }
 @media (prefers-reduced-motion: reduce) { .schk .schk__f:not([hidden]) { animation: none; } .schk__bar i, .schk__back { transition: none; } }
+
+/* 21 Dec: scheme logos in the peek. Round logos, as OPL draws them; the locked rows keep the logo clear, the words as bars,
+   and a lock at the end */
+.speek__logo { flex: none; width: 56px; height: 56px; border-radius: var(--radius-full); object-fit: cover; box-shadow: inset 0 0 0 1px var(--colorScheme-outlineVariant); }
+.speek__card--lock .speek__logo { width: 36px; height: 36px; }
+.speek__card--lock + .speek__card--lock { opacity: .7; }
+.speek__card--lock > .icon { flex: none; color: var(--colorScheme-onSurfaceVariant); }
