@@ -9,8 +9,9 @@
 .lp-chapter { padding-bottom: var(--spacing-s32); }
 .lp-chapter__title { font-size: clamp(40px, 5.6vw, 80px); line-height: 1.04; letter-spacing: -0.024em; } /* lint-ignore */
 .lp-chapter__title span:first-child { color: var(--colorScheme-onSurfaceVariant); opacity: 1; }
-.lp-chapter__nav a { background: var(--colorScheme-surfaceContainer); color: var(--colorScheme-onSurface); box-shadow: inset 0 0 0 1px var(--colorScheme-outlineVariant), var(--elevation-level1); }
-.lp-chapter__nav a:hover { background: var(--colorScheme-surface); }
+/* chapter pills (Shreya, 21 Dec): white, with a soft primary overlay and a primaryContainer ring instead of grey */
+.lp-chapter__nav a { background: linear-gradient(180deg, color-mix(in srgb, var(--colorScheme-primaryContainer) 55%, transparent), color-mix(in srgb, var(--colorScheme-primaryContainer) 20%, transparent)), var(--colorScheme-surface); color: var(--colorScheme-onSurface); box-shadow: inset 0 0 0 1px var(--colorScheme-primaryContainer), var(--elevation-level1); }
+.lp-chapter__nav a:hover { background: var(--colorScheme-surface); box-shadow: inset 0 0 0 1px var(--colorScheme-primaryContainer), var(--elevation-level3); }
 
 /* ---------- the four cards ---------- */
 .fr { padding-block: var(--spacing-s32); }
@@ -184,6 +185,9 @@
 .mask.is-in .mask__mark { filter: none; opacity: 1; }
 .mask__q { min-width: 0; }
 .mask > .icon { flex: none; color: var(--colorScheme-onPrimaryContainer); transition: transform var(--motion-fast) var(--motion-ease); }
+/* on the tinted product cards (Loans, Subsidies, Buyers and suppliers) the row stays plain white: no glow (Shreya, 21 Dec) */
+.fr .mask::before, .fr .mask.is-in::before { display: none; }
+.fr .mask { background: var(--colorScheme-surface); backdrop-filter: none; -webkit-backdrop-filter: none; }
 @media (hover: hover) { .mask:hover > .icon { transform: translateX(2px); } }
 @media (prefers-reduced-motion: reduce) { .mask, .mask::before, .mask__mark, .mask > .icon { transition: none; } }
 
@@ -207,3 +211,11 @@
   .lchk__seg button { font: var(--textTheme-bodySmall); }
 }
 .fr .fr__title--nb { text-wrap: wrap; }
+/* SWOT card (Dashboard step 2): the snapshot keeps each point's measured box, which can cut a line at the card's edge in the
+   landing's font metrics; let the points wrap and show their numbers as the hub does */
+[data-dsec-snip="dash-swot-m"] ol { list-style: decimal outside !important; padding-left: var(--spacing-s20) !important; }
+[data-dsec-snip="dash-swot-m"] li { display: list-item !important; width: auto !important; height: auto !important; min-width: 0 !important; }
+[data-dsec-snip="dash-swot-m"] li::marker { color: var(--colorScheme-onSurfaceVariant); }
+[data-dsec-snip="dash-swot-m"] ol { width: auto !important; max-width: 100%; }
+[data-dsec-snip="dash-swot-m"] li { white-space: normal !important; overflow-wrap: anywhere; }
+[data-dsec-snip="dash-swot-m"] article { height: auto !important; }

@@ -690,7 +690,7 @@
 
 
 /* ---------- Closing: lender orbit around the BMR badge ---------- */
-.lp-close { position: relative; overflow: clip; isolation: isolate; background: linear-gradient(180deg, var(--colorScheme-surface) 0%, transparent 18%), var(--gradients-skyHero); padding-block: clamp(96px, 12vw, 120px) clamp(calc(var(--spacing-s40) * 5), 20vw, calc(var(--spacing-s40) * 7)); }
+.lp-close { position: relative; overflow: clip; isolation: isolate; background: linear-gradient(180deg, var(--colorScheme-surface) 0%, transparent 18%, transparent 62%, var(--colorScheme-surface) 100%), var(--gradients-skyHero); /* melts into the white footer (21 Dec) */ padding-block: clamp(96px, 12vw, 120px) clamp(calc(var(--spacing-s40) * 5), 20vw, calc(var(--spacing-s40) * 7)); }
 .lp-close__grid { position: relative; z-index: 3; display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 1fr); gap: var(--spacing-s48); align-items: center; }
 .lp-close__copy { display: flex; flex-direction: column; align-items: flex-start; gap: var(--spacing-s20); }
 .lp-close__copy .lp-h2 { max-width: 16ch; }
@@ -819,7 +819,7 @@
 /* 21 Dec (Shreya: "give better treatment"): no more muddy see-through card on the teal. A white card: the consent promise on
    the left (a teal shield tile, the line in the display face, the explanation under it); on the right the two compliance
    marks as tiles of their own, each with its icon, the standard's name and what it means */
-.tcons { display: grid; grid-template-columns: minmax(0, 1fr) auto; align-items: center; gap: var(--spacing-s32); margin-top: var(--spacing-s8);
+.tcons { display: grid; grid-template-columns: minmax(0, 1fr); align-items: center; gap: var(--spacing-s32); margin-top: var(--spacing-s8);
   padding: var(--spacing-s32) var(--spacing-s40); border-radius: var(--radius-xxl); background: var(--colorScheme-surface); color: var(--colorScheme-onSurface); box-shadow: var(--elevation-level2); }
 .tcons__main { display: flex; align-items: flex-start; gap: var(--spacing-s20); }
 .tcons__ic { flex: none; display: grid; place-items: center; width: 56px; height: 56px; border-radius: var(--radius-lg); background: var(--colorScheme-tertiaryContainer); color: var(--colorScheme-tertiary); }
@@ -840,7 +840,7 @@
 }
 
 /* ---------- Close (17 Dec): product cards fan out around one statement (ref: INK Games card ring, flat) ---------- */
-.cfan { position: relative; z-index: 3; display: grid; place-items: center; min-height: clamp(560px, 72vh, 760px); }
+.cfan { position: relative; z-index: 3; display: grid; place-items: center; } /* no cards to make room for (21 Dec) */
 .cfan__copy { position: relative; z-index: 2; display: flex; flex-direction: column; align-items: center; gap: var(--spacing-s20); max-width: 600px; text-align: center; }
 .cfan__copy .lp-h2 { max-width: 14ch; }
 .cfan__copy .lp-lead { max-width: 44ch; }

@@ -33,6 +33,9 @@ const JOBS = {
   'dash-2-m': [M, '/screens/business/#analytics', [['article.ccard.biz-rec', 1]]],
   // Dashboard step 3, "Get alerts before compliance deadlines pass" (20 Dec): BMR insights' GST card, late fees and the late returns
   'dash-3-m': [M, '/screens/business/#bmr', [['.biz-srcstack', 0]]],
+  // Dashboard step 2, "Spot your strengths and risk areas early" (Shreya, 21 Dec: "use my SWOT analysis idea"): the business hub's
+  // SWOT screen, its Strengths and Weaknesses cards
+  'dash-swot-m': [M, '/screens/business/#swot', [['article.biz-swot__c', 0], ['article.biz-swot__c', 1]]],
   // BMR section cards (Shreya's Figma 73:12962, 20 Dec): the Subsidies hub's Gujarat Textile Policy card, and the bureau rank
   // sheet's "What affects your rank" with its four factor cards (final values: the snapshot runs with reduced motion)
   'bmr-sub': [M, '/screens/loan-application/#subsidies', [['article.scard', 0]]],
