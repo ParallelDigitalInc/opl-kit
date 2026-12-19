@@ -157,75 +157,15 @@ const countTo = (el, from, to, fmt, ms = 450) => { // on the way it moves in who
   }
 }
 
-/* ---------------- Buyers and suppliers: discover a profile (21 Dec) ----------------
-   The Discovery Hub's own business card (its snapshot where the hub shows the business on its home, else its card filled with
-   that business's details, photos and logo), with Show another to deal a new one at random. "By state" / "By industry"
-   switches what the chips filter by. Connect turns to the hub's "Request sent" with its
-   toast. The hub's businesses with catalogue photos only, so every card has its pictures. */
+/* ---------------- Buyers and suppliers: the desktop hub's go-live animation (21 Dec) ----------------
+   Its markup (journey.js) goes in when the section is near; it plays on its own (CSS, journey.css). Fitted to the column. */
 {
-  const root = $('[data-bchk]');
-  if (root) {
-    const PIC = (n) => `../../screens/discovery-hub/img/p/${String(n).padStart(2, '0')}.jpg`;
-    // the hub's businesses (screens/discovery-hub/app.js, B): id, name, city, enterprise type, sector, BMR tier, catalogue photos, logo, industry
-    // left out: Cotton King Mills, Shree Hari Cotton and Om Cotsyn, whose hub photos are placeholders that don't fit them (pens, packaging, bags)
-    const BIZ = [["sundar", "Sundar Textiles Co.", "Mumbai, Maharashtra", "Micro", "Silk weaving", "Excellent", [49, 36, 52], 17, "fabric"], ["ambica", "Shree Ambica Packaging", "Vapi, Gujarat", "Small", "Packaging", "Moderate", [31, 33, 37], 18, "pack"], ["patel", "Patel Roadlines", "Surat, Gujarat", "Small", "Logistics", "Excellent", [36, 44, 50], null, "move"], ["kaveri", "Kaveri Yarn Mills", "Coimbatore, Tamil Nadu", "Small", "Cotton yarn", "Excellent", [46, 52, 14], 18, "yarn"], ["sachin", "Sachin Packaging Works", "Surat, Gujarat", "Micro", "Packaging", "Excellent", [32, 53, 54], 19, "pack"], ["ambicadye", "Ambica Dyeing Works", "Surat, Gujarat", "Small", "Dyeing", "Moderate", [33, 38, 39], 20, "dye"], ["aarti", "Aarti Spinners", "Rajkot, Gujarat", "Medium", "Cotton yarn", "Excellent", [34, 55, 56], 21, "yarn"], ["sangam", "Sangam Cotspin", "Ahmedabad, Gujarat", "Small", "Cotton yarn", "Moderate", [35, 38, 39], 22, "yarn"], ["gujcotfab", "Gujarat Cotfab", "Ahmedabad, Gujarat", "Small", "Cotton fabric", "Excellent", [12, 13, 14], 15, "fabric"], ["aarav", "Aarav Ethnic Wear", "Jaipur, Rajasthan", "Small", "Ethnic wear", "Excellent", [37, 38, 39], 25, "wear"]];
-    const STATES = ['Gujarat', 'Maharashtra', 'Tamil Nadu', 'Rajasthan'];
-    const INDS = [['yarn', 'Yarn'], ['fabric', 'Fabric'], ['pack', 'Packaging'], ['dye', 'Dyeing'], ['move', 'Transport'], ['wear', 'Garments']];
-    const stateOf = (b) => b[2].split(', ')[1];
-    const deck = $('[data-deck]', root), chipsEl = $('[data-chips]', root), toast = $('[data-toast]', root), next = $('[data-next]', root);
-    next.insertAdjacentHTML('afterbegin', icon('refresh', 16));
-    let SNIPS = null, mode = 'state', val = 'Gujarat', cur = null, seen = [], sent = new Set(), toastT = 0;
-    const CLOCK = icon('clock-circle', 16);
-    const pool = () => BIZ.filter((b) => (mode === 'state' ? stateOf(b) === val : b[8] === val));
-    const markSent = (btn) => { btn.innerHTML = `${CLOCK}<span>Request sent</span>`; btn.style.background = 'var(--colorScheme-surfaceContainer)'; btn.style.color = 'var(--colorScheme-onSurface)'; btn.style.webkitTextFillColor = 'currentColor'; btn.style.boxShadow = 'none'; btn.setAttribute('aria-disabled', 'true'); /* the hub's secondary button; the snapshot carried the primary's white text fill */ };
-    const say = (t) => { clearTimeout(toastT); toast.textContent = t; toast.classList.add('is-on'); toastT = setTimeout(() => toast.classList.remove('is-on'), 2200); };
-    // the hub's card for one business: its own snapshot, or the snapshot of a card with the same BMR tier, filled in
-    const cardHTML = (b) => {
-      const [id, name, loc, ent, sector, tier, covers, logo] = b;
-      if (SNIPS[`biz-${id}`]) return SNIPS[`biz-${id}`];
-      const tpl = SNIPS[tier === 'Moderate' ? 'biz-sangam' : 'biz-kaveri']; const t = document.createElement('div'); t.innerHTML = tpl;
-      const art = $('article', t); art.dataset.id = id; art.setAttribute('aria-label', `${name}, ${loc}`);
-      const imgs = $$('img', art).filter((im) => /\/img\/p\//.test(im.getAttribute('src')));
-      imgs.slice(0, 3).forEach((im, i) => im.setAttribute('src', PIC(covers[i])));
-      if (imgs[3]) imgs[3].setAttribute('src', PIC(logo));
-      const set = (sel, v) => { const el = $(sel, art); if (el) el.textContent = v; };
-      set('h3', name); set('h3 + p', loc); const bs = $$('b', art); if (bs[0]) bs[0].textContent = ent; if (bs[1]) bs[1].textContent = sector;
-      $$('[aria-label]', art).forEach((x) => { const l = x.getAttribute('aria-label'); if (/Kaveri Yarn Mills|Sangam Cotspin/.test(l)) x.setAttribute('aria-label', l.replace(/Kaveri Yarn Mills|Sangam Cotspin/, name)); });
-      return t.innerHTML;
-    };
-    const fit = (el) => { el.style.setProperty('--bz', '1'); const r = el.getBoundingClientRect(); const k = Math.min(1.05, (deck.clientWidth - 16) / (r.width || 1), (deck.clientHeight - 32) / (r.height || 1)); el.style.setProperty('--bz', k.toFixed(3)); deck.style.setProperty('--cw', `${r.width * k}px`); };
-    const show = (b) => {
-      cur = b; const old = $('.bchk__card:not(.is-out)', deck);
-      if (old) { old.classList.remove('is-in'); old.classList.add('is-out'); setTimeout(() => old.remove(), 260); }
-      const el = document.createElement('div'); el.className = 'bchk__card is-in'; el.dataset.id = b[0]; el.dataset.name = b[1];
-      el.innerHTML = cardHTML(b);
-      $$('*', el).forEach((x) => { const t = x.textContent.trim(); if (!x.children.length && t && t.length <= 48) x.style.whiteSpace = 'nowrap'; });
-      const btn = [...el.querySelectorAll('button, span')].find((n) => n.textContent.trim() === 'Connect'); const host = btn?.closest('button') || btn;
-      if (host) { host.dataset.connect = ''; host.tabIndex = 0; host.setAttribute('aria-label', `Connect with ${b[1]}`); if (sent.has(b[0])) markSent(host); }
-      deck.append(el); requestAnimationFrame(() => fit(el));
-      next.hidden = pool().length < 2; // one business only: nothing to deal, so no button rather than a greyed one
-    };
-    // a new one at random, never the one on show, and every one before any repeats
-    const deal = () => { const p = pool(); let left = p.filter((b) => !seen.includes(b[0])); if (!left.length) { seen = cur ? [cur[0]] : []; left = p.filter((b) => !seen.includes(b[0])); }
-      const pick = left[Math.floor(Math.random() * left.length)] || p[0]; seen.push(pick[0]); show(pick); };
-    const chips = () => {
-      const opts = mode === 'state' ? STATES.map((x) => [x, x]) : INDS;
-      chipsEl.innerHTML = opts.map(([k, label]) => {
-        return `<button type="button" class="chip" role="radio" aria-checked="${k === val}" data-k="${k}">${label}</button>`; }).join('');
-    };
-    const setVal = (k) => { val = k; seen = []; chips(); if (SNIPS) deal(); };
-    $$('[data-mode] button', root).forEach((m) => m.addEventListener('click', () => {
-      $$('[data-mode] button', root).forEach((x) => { const on = x === m; x.classList.toggle('is-on', on); x.setAttribute('aria-checked', String(on)); });
-      mode = m.dataset.v; setVal(mode === 'state' ? 'Gujarat' : 'yarn');
-    }));
-    chipsEl.addEventListener('click', (ev) => { const c = ev.target.closest('.chip'); if (c && c.dataset.k !== val) setVal(c.dataset.k); });
-    next.addEventListener('click', deal);
-    deck.addEventListener('click', (ev) => { const h = ev.target.closest('[data-connect]'); if (!h || !cur || sent.has(cur[0])) return; sent.add(cur[0]); markSent(h); say(`Request sent to ${cur[1]}`); });
-    deck.addEventListener('keydown', (ev) => { const h = ev.target.closest('[data-connect]'); if (h && (ev.key === 'Enter' || ev.key === ' ')) { ev.preventDefault(); h.click(); } });
-    addEventListener('resize', () => { const el = $('.bchk__card:not(.is-out)', deck); if (el) fit(el); });
-    chips();
+  const host = $('[data-journey]');
+  if (host) {
+    const fit = () => { const col = host.parentElement.clientWidth; host.style.setProperty('--jz', Math.min(1.12, (col - 8) / 452).toFixed(3)); };
     new IntersectionObserver(([e], o) => { if (!e.isIntersecting) return; o.disconnect();
-      import('./product-snips.js?v=21').then((m) => { SNIPS = m.SNIPS; deal(); });
-    }, { rootMargin: '600px 0px' }).observe(root);
+      import('./journey.js').then(({ JOURNEY }) => { host.innerHTML = `<div class="bjy">${JOURNEY}</div>`; fit(); });
+    }, { rootMargin: '600px 0px' }).observe(host);
+    addEventListener('resize', fit);
   }
 }
