@@ -15,18 +15,22 @@ const NAV = [
 ];
 const navItem = ([icn, label]) => `<button type="button" class="dsk-nav__item" data-side="${label}" ${label === 'Discovery Hub' ? 'aria-current="page"' : ''}>${icon(icn, 18)}<span class="dsk-nav__txt">${label}</span></button>`;
 const SIDEBAR = `<aside class="dh-side dsk-nav" aria-label="Main">
-    <div class="dsk-nav__head"><button type="button" class="dsk-biz" aria-label="Switch business. Ratan Fabrics Pvt. Ltd.">${ui.avatar({ name: 'Ratan Fabrics', size: 'sm', src: '../../assets/img/ratan-fabrics.svg' })}<span class="dsk-biz__name">Ratan Fabrics</span>${icon('alt-arrow-down', 16)}</button></div>
+    <div class="dsk-nav__head"><span class="dsk-brand" role="img" aria-label="MSME47"><span class="dsk-brand__mark" aria-hidden="true">47</span><span class="dsk-brand__name" aria-hidden="true">MSME47</span></span></div>
     ${NAV.map(([label, items]) => `<nav class="dsk-nav__group" aria-label="${label}"><p class="dsk-nav__label">${label}</p>${items.map(navItem).join('')}</nav>`).join('')}
     <div class="dsk-nav__foot">${navItem(['headphones-round', 'Help & Support'])}${navItem(['settings', 'Settings'])}</div>
   </aside>`;
+// the owner's business sits at the right end of the prototype's top bar, as in the other desktop hubs (20 Dec)
+const ACCT = `<button type="button" class="dsk-acct" aria-label="Switch business. Ratan Fabrics Pvt. Ltd.">${ui.avatar({ name: 'Ratan Fabrics', size: 'sm', src: '../../assets/img/ratan-fabrics.svg' })}<span class="dsk-acct__name">Ratan Fabrics</span>${icon('alt-arrow-down', 16)}</button>`;
 const KIT = new URL('../../', import.meta.url);
 // the kit's sidebar rules, read from Finance Hub's desktop.css and the kit components (avatar, icons), as they are
 async function sidebarCss() {
   const [dsk, comp] = await Promise.all([fetch(new URL('screens/loan-application/desktop.css', KIT)).then((r) => r.text()), fetch(new URL('css/components.css', KIT)).then((r) => r.text())]);
-  const pick = (css, re) => (css.match(/[^{}]+\{[^{}]*\}/g) || []).filter((r) => re.test(r.split('{')[0])).join('\n');
-  return `${pick(dsk, /\.dsk-(nav|biz)/)}\n${pick(comp, /^\s*\.(avatar|icon)\b/)}
+  // comments out first: a comment above a rule would hide it from the selector test (the avatar's base rule was lost)
+  const pick = (css, re) => (css.replace(/\/\*[\s\S]*?\*\//g, '').match(/[^{}]+\{[^{}]*\}/g) || []).filter((r) => re.test(r.split('{')[0])).join('\n');
+  return `${pick(dsk, /\.dsk-(nav|brand|acct)/)}\n${pick(comp, /^\s*\.(avatar|icon)\b/)}
     .dh-side.dsk-nav { width: 229px; flex: none; background: var(--colorScheme-surfaceContainerLow); font-family: var(--ui); }
     .dsk-nav button { font-family: inherit; cursor: pointer; border: 0; background: none; }
+    .dsk-acct { font-family: inherit; cursor: pointer; border: 0; }
     .dsk-nav__item[aria-current="page"] { background: var(--colorScheme-primaryContainer); }`;
 }
 
@@ -48,7 +52,8 @@ mountPort({
     const st = doc.createElement('style'); st.textContent = await sidebarCss(); doc.head.append(st);
     // the prototype redraws its screens often: swap its old sidebar for the kit's whenever one appears
     const swap = () => doc.querySelectorAll('aside.dh-side:not(.dsk-nav)').forEach((a) => { a.outerHTML = SIDEBAR; });
-    swap(); new w.MutationObserver(swap).observe(doc.getElementById('app'), { childList: true, subtree: true });
+    const acct = () => doc.querySelectorAll('.dh-top .dh-acts:not(:has(.dsk-acct))').forEach((a) => a.insertAdjacentHTML('beforeend', ACCT));
+    swap(); acct(); new w.MutationObserver(() => { swap(); acct(); }).observe(doc.getElementById('app'), { childList: true, subtree: true });
   },
   // go live is four steps (Shreya, 17 Dec): who sees what is set in each section; the prototype's step-5 variant stays out of the panel
   current: (w, doc) => sel(doc).value || null,
