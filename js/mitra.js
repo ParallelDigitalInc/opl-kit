@@ -263,7 +263,7 @@ function mctx() {
   if (c.startsWith('ln:')) return { icon: 'banknote', t: { 'ln:mine': 'My loans', 'ln:compare': 'Compare loans', 'ln:track': 'Track applications' }[c] || 'Loan offers', sub: { 'ln:mine': 'your loans and EMIs', 'ln:compare': `${LND[CMP[0]].name} and ${LND[CMP[1]].name}`, 'ln:track': 'your HDFC Bank and SIDBI applications' }[c] || 'your loan offers', done: 'Read your loan offers' };
   if (c.startsWith('sub:')) {
     const nm = SUBX.scheme || 'Gujarat Textile Policy 2024'; const list = c === 'sub:subsidies' || c === 'sub:sub-list'; const est = /est/.test(c);
-    return { img: SUBIMG + (list ? 'logo-msme.png' : /gujarat|textile/i.test(nm) ? 'logo-gujarat.png' : /lean/i.test(nm) ? 'logo-mcls.png' : 'logo-msme.png'), t: list ? 'Schemes for your unit' : nm, sub: list ? 'these schemes' : est ? 'your estimate' : `the ${nm.replace(/ \d{4}$/, '')}`, done: 'Checked the scheme rules' };
+    return { img: SUBIMG + (list ? 'logo-msme.png' : /gujarat|textile/i.test(nm) ? 'logo-gujarat.png' : /lean/i.test(nm) ? 'logo-mcls.png' : /zed/i.test(nm) ? 'logo-zed.png' : /ramp/i.test(nm) ? 'logo-ramp.png' : /pmegp|employment generation/i.test(nm) ? 'logo-pmegp.png' : /credit linked|clcss/i.test(nm) ? 'logo-clcss.png' : 'logo-msme.png'), t: list ? 'Schemes for your unit' : nm, sub: list ? 'these schemes' : est ? 'your estimate' : `the ${nm.replace(/ \d{4}$/, '')}`, done: 'Checked the scheme rules' };
   }
   const v = kvals();
   return { img: LOGO(KS.id), t: v.NAME, sub: { sending: `your ${v.NAME} application`, kfs: `your ${v.NAME} KFS`, kfsdoc: `your ${v.NAME} KFS`, verifying: `your ${v.NAME} verification` }[c] || `your ${v.NAME} loan`, k: LSCR[c], done: `Read your ${v.NAME} offer` };
