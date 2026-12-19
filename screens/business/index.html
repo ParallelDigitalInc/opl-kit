@@ -14,6 +14,9 @@
        as Dashboard and Discovery Hub use it, so the hubs read as one app. This hub's own parts live in app.css. -->
   <link rel="stylesheet" href="../loan-application/app.css">
   <link rel="stylesheet" href="app.css">
+  <!-- Desktop (?view=desktop): Finance Hub's desktop shell and parts, then this hub's own placement -->
+  <link rel="stylesheet" href="../loan-application/desktop.css">
+  <link rel="stylesheet" href="desktop.css">
   <link rel="stylesheet" href="../../css/shell.css">
   <!-- OPL shell boot: Present mode, the panel and the view before the first paint; marks hub-to-hub arrivals (js/boot.js) -->
   <script src="../../js/boot.js"></script>
@@ -28,11 +31,12 @@
       </div>
       <nav class="pres__group" aria-label="Know your business">
         <p class="pres__label">Know your business</p>
-        <a class="pres__link" href="#business" data-jump="business">Business home</a>
-        <a class="pres__link pres__link--sub" href="#biz-loading" data-jump="biz-loading">Loading</a>
+        <a class="pres__link" href="#business" data-jump="business" data-mobonly>Business home</a>
+        <a class="pres__link pres__link--sub" href="#biz-loading" data-jump="biz-loading" data-mobonly>Loading</a>
         <a class="pres__link" href="#bmr" data-jump="bmr">BMR insights</a>
-        <a class="pres__link" href="#swot" data-jump="swot">SWOT analysis</a>
-        <a class="pres__link" href="#analytics" data-jump="analytics">Analytics</a>
+        <a class="pres__link pres__link--sub" href="#bmr-stale" data-jump="bmr-stale" data-deskonly>A record out of date</a>
+        <a class="pres__link" href="#swot" data-jump="swot"><span data-mobonly>SWOT analysis</span><span data-deskonly>Where you stand</span></a>
+        <a class="pres__link" href="#analytics" data-jump="analytics"><span data-mobonly>Analytics</span><span data-deskonly>Analytics Insights</span></a>
       </nav>
       <nav class="pres__group" aria-label="GST returns">
         <p class="pres__label">GST returns</p>
@@ -61,7 +65,8 @@
         <a class="pres__link pres__link--sub" href="#itr-first" data-jump="itr-first">Oldest year, nothing to compare</a>
         <a class="pres__link" href="#itr-ratios" data-jump="itr-ratios">ITR · Ratios</a>
         <a class="pres__link pres__link--sub" href="#itr-ratio" data-jump="itr-ratio">A ratio explained <span class="proposed">Proposed</span></a>
-        <a class="pres__link" href="#itr-statements" data-jump="itr-statements">ITR · Statements</a>
+        <a class="pres__link" href="#itr-statements" data-jump="itr-statements" data-mobonly>ITR · Statements</a>
+        <a class="pres__link" href="#itr-download" data-jump="itr-download" data-deskonly>ITR · Download statements</a>
       </nav>
       <nav class="pres__group" aria-label="Bank statements">
         <p class="pres__label">Bank statements</p>

@@ -16,6 +16,10 @@ init();
 const app = document.getElementById('app');
 const reduced = matchMedia('(prefers-reduced-motion: reduce)').matches;
 const STILL = /[?&]h=full/.test(location.search); // review shots: settled, no first-view motion
+// Desktop (?view=desktop, 20 Dec): the same state, books, sheets and actions, drawn by desktop.js (Dashboard's and Finance
+// Hub's pattern), so the two views tell one story and can't fork
+const DESK = document.documentElement.dataset.view === 'desktop';
+let desk = null; // the desktop renderer, mounted at the end of this file
 const asset = (p) => new URL(p, import.meta.url).href;
 const FH = (p) => asset(`../loan-application/img/${p}`);
 const DB = (p) => asset(`../dashboard/img/${p}`);
@@ -93,6 +97,7 @@ const PRESETS = {
   'biz-loading': () => ({ ui: 'loading' }),
   itr: () => ({ route: 'itr' }),
   'itr-statements': () => ({ route: 'itr', tab: 'statements', open: new Set(['pnl']) }),
+  'itr-download': () => ({ route: 'itr', sheet: 'dl' }),
   'itr-ratios': () => ({ route: 'itr', tab: 'ratios' }),
   'itr-ratio': () => ({ route: 'itr', tab: 'ratios', sheet: 'ratio', ratio: 'deb' }),
   'itr-year': () => ({ route: 'itr', sheet: 'year' }),
@@ -105,6 +110,7 @@ const PRESETS = {
   'itr-offline': () => ({ route: 'itr', ui: 'offline' }),
   analytics: () => ({ route: 'analytics' }),
   bmr: () => ({ route: 'bmr' }),
+  'bmr-stale': () => ({ route: 'bmr', stale: true }), // desktop: a record out of date shows on its tile
   swot: () => ({ route: 'swot' }),
   gst: () => ({ route: 'gst' }),
   'gst-gstin': () => ({ route: 'gst', sheet: 'gstin' }),
@@ -131,8 +137,11 @@ const PRESETS = {
   'bank-update': () => ({ route: 'bank', stale: true, sheet: 'update' }),
   'bank-loading': () => ({ route: 'bank', ui: 'loading' }),
 };
-const currentJump = () => {
+// a desktop picker is a popover, not a sheet: the step it stands for is still marked
+const currentJump = () => { if (!S.dpop) return jump0(); const t = S.sheet; S.sheet = S.dpop; const r = jump0(); S.sheet = t; return r; };
+const jump0 = () => {
   if (S.route === 'home') return S.ui === 'loading' ? 'biz-loading' : 'business';
+  if (S.route === 'bmr' && S.stale) return 'bmr-stale';
   if (['analytics', 'bmr', 'swot'].includes(S.route)) return S.route;
   if (S.route === 'gst') return S.sheet ? `gst-${S.sheet}` : S.gtab === 'sales' ? 'gst' : `gst-${S.gtab}`;
   if (S.route === 'bank') return S.ui === 'loading' ? 'bank-loading' : S.sheet ? `bank-${S.sheet}` : S.stale ? 'bank-stale' : 'bank';
@@ -201,8 +210,8 @@ function smooth(pts) { // monotone cubic (Fritsch-Carlson): passes through every
   return d;
 }
 function areaChart(id, labels, a, b, pick, names, o = {}) {
-  CHARTS[id] = { labels, a, b, names, tip: !!o.tip, inset: o.inset || 0, figs: o.figs || null };
-  const W = 350; const H = o.tip ? 184 : 140; const top = o.tip ? 72 : 20; const bot = 32; const ins = o.inset || 0;
+  CHARTS[id] = { labels, a, b, names, tip: !!o.tip, inset: o.inset || 0, figs: o.figs || null, w: o.w || 350, h: o.h || 0 };
+  const W = o.w || 350; const H = o.h || (o.tip ? 184 : 140); const top = o.tip ? 72 : 20; const bot = 32; const ins = o.inset || 0;
   const hi = Math.max(...a, ...b) * 1.06; const lo = Math.min(...a, ...b) - (hi - Math.min(...a, ...b)) * 0.35; // lines needn't start at ₹0; this shows the real shape
   const x = (i) => ins + (i * (W - 2 * ins)) / (labels.length - 1); const y = (v) => top + (1 - (v - lo) / (hi - lo)) * (H - top - bot);
   const P = (s2) => s2.map((v, i) => [x(i), y(v)]);
@@ -493,7 +502,7 @@ const GBASE = [33.0, 34.2, 35.6, 36.1, 36.8, 37.5, 38.0, 35.4, 33.2, 36.0, 34.8,
 const GSTINS = [['Gujarat', '24AAB•••1Z5', 'Monthly'], ['Maharashtra', '27AAB•••1Z3', 'Monthly'], ['Rajasthan', '08AAB•••1Z9', 'Quarterly']];
 const GSH = { all: 1, Gujarat: 0.62, Maharashtra: 0.27, Rajasthan: 0.11 };
 const GFYS = {
-  '2025-26': { k: 1, growth: 12, all: 92, scores: { Gujarat: 98, Maharashtra: 90, Rajasthan: 78 }, unclPrev: 1.4,
+  '2025-26': { k: 1, growth: 12, all: 92, scores: { Gujarat: 98, Maharashtra: 90, Rajasthan: 78 }, unclPrev: 5.1,
     late: { 'Sep:Rajasthan': [6, 300], 'Nov:Maharashtra': [3, 150], 'Dec:Rajasthan': [4, 200] }, diff: { Aug: [30000, 'Gujarat'], Dec: [12000, 'Maharashtra'] } },
   '2024-25': { k: 373.2 / 418, growth: 9, all: 89, scores: { Gujarat: 96, Maharashtra: 88, Rajasthan: 74 }, unclPrev: null,
     late: { 'Aug:Gujarat': [1, 50], 'Jun:Rajasthan': [5, 250], 'Dec:Rajasthan': [8, 400], 'Jan:Maharashtra': [2, 100] }, diff: { Mar: [18000, 'Gujarat'] } },
@@ -509,7 +518,9 @@ function gstView(g = 'all', fy = YEARS[0]) {
   const sales = GBASE.map((v) => Math.round(v * GK * 10) / 10);
   GFY = { sales, buys: sales.map((v) => Math.round(v * 73) / 100), exports: sales.map((v) => Math.round(v * 6) / 100), nil: sales.map((v) => Math.round(v * 0.45) / 100), invoices: sales.map((v) => Math.round(v * 3)) };
   GT = { sales: sum(GFY.sales), buys: sum(GFY.buys), exports: sum(GFY.exports), nil: sum(GFY.nil), invoices: sum(GFY.invoices) };
-  ITC = { avail: 16.4 * GK, claimed: 15.3 * GK, uncl: 1.1 * GK, rev: 0.6 * GK, q: [[3.6, 0.2], [3.9, 0.3], [3.8, 0.2], [4.0, 0.4]].map(([c, u]) => [c * GK, u * GK]), unclPrev: F.unclPrev && F.unclPrev * GSH[g] };
+  // ITC, FY 2025-26 (20 Dec, to Sanchari's ITC frame's proportions on our books): ₹18.5 L available, 83% claimed, ₹3.2 L
+  // unclaimed (most in Q2 and Q4), ₹1.8 L reversed; unclaimed was ₹5.1 L the year before
+  ITC = { avail: 18.5 * GK, claimed: 15.3 * GK, uncl: 3.2 * GK, rev: 1.8 * GK, q: [[3.4, 0.6], [3.9, 1.0], [3.6, 0.5], [4.4, 1.1]].map(([c, u]) => [c * GK, u * GK]), unclPrev: F.unclPrev && F.unclPrev * GSH[g] };
   FILINGS = FYM.flatMap((m) => GSTINS.filter(([st, , f]) => (g === 'all' || st === g) && (f === 'Monthly' || QTR_OF[m])).map(([st, , f]) => { const l = F.late[`${m}:${st}`]; const due = f === 'Monthly' ? 20 : 22;
     return { m, st, period: f === 'Monthly' ? m : QTR_OF[m], due: `${due} ${nextM(m)}`, filed: `${l ? due + l[0] : due - 2} ${nextM(m)}`, late: l ? l[0] : 0, fee: l ? l[1] : 0 }; }));
   LATE_N = FILINGS.filter((f) => f.late).length; FEES = sum(FILINGS.map((f) => f.fee));
@@ -583,8 +594,8 @@ function gstSales() {
     </div>`;
 }
 function gstItc() {
-  const pc = Math.round((ITC.claimed / ITC.avail) * 100); const hi = 5 * GK;
-  return `${gstHead('Net credit claimed', lakh(ITC.claimed - ITC.rev), `You claimed ${pc}% of the credit available to you. ${rupees(62000 * GK)} is still claimable.`, look('wallet-2', `${rupees(62000 * GK)} of credit is still claimable`, 'gst-sheet-uncl', 'Review'))}
+  const pc = Math.round((ITC.claimed / ITC.avail) * 100); const hi = 6 * GK; // the tallest quarter (Q4, ₹5.5 L) fits
+  return `${gstHead('Net credit claimed', lakh(ITC.claimed - ITC.rev), `You claimed ${pc}% of the credit available to you. ${lakh(1.6 * GK)} is still claimable.`, look('wallet-2', `${lakh(1.6 * GK)} of credit is still claimable`, 'gst-sheet-uncl', 'Review'))}
     <div class="biz-panel">
       <div class="section">
         <h2 class="section__title">Input tax credit</h2>
@@ -716,9 +727,11 @@ const BMR_GST = [
   { h: 'Sales up 12% in a year', tone: 'ok', t: 'Steady growth with no sharp jumps. Lenders read that as a business that’s growing well.', go: ['See monthly sales', 'open-gst'] },
   { h: `${crore(GT.sales)} turnover reported`, tone: 'ok', t: 'It matches your income tax return, which gives lenders a clear picture of your size.', go: ['See sales breakdown', 'open-gst'] },
 ];
+// One source needs a look (Shreya, 20 Dec): GST. Bank and ITR lead with what's going well; their weaker numbers stay on
+// their own screens and in the SWOT, which reads the whole business, not only the rank.
 const BMR_SRC = [
-  ['bank', 'Bank statements', 'Sep to Nov', 'Balance down 8%', 'watch', 'Your average balance is 8% lower than 6 months ago, because buyers are paying later.', ['See bank statements', 'open-bank']],
-  ['itr', 'Income Tax Returns', full(YEARS[0]), 'Net profit down 11%', 'watch', 'Sales grew 12%, but materials and interest grew faster, so you kept less.', ['See your ITR', 'open-itr']],
+  ['bank', 'Bank statements', 'Jun to Nov', 'More in than out, 6 months running', 'ok', 'More money came into your bank than went out, every month from June to November.', ['See bank statements', 'open-bank']],
+  ['itr', 'Income Tax Returns', full(YEARS[0]), `Operating profit up ${pct(NOW.ebitda, PREV.ebitda).toFixed(0)}%`, 'ok', `Running the business earned ${lakh(NOW.ebitda)} before interest and tax, up from ${lakh(PREV.ebitda)}.`, ['See your ITR', 'open-itr']],
   ['cb', 'Credit Bureau', 'Last 24 months', 'All EMIs paid on time', 'ok', 'No missed payments on any of your loans. This holds your rank up most.', null],
 ];
 function bmrScreen() {
@@ -735,7 +748,7 @@ function bmrScreen() {
     <div class="body on-sky">
       <div class="biz-kyb biz-kyb--sm"><p class="biz-kyb__l">Bharat MSME Rank</p><p class="biz-kyb__n">Ratan Fabrics Pvt. Ltd.</p>
         <span class="biz-rankpill" role="img" aria-label="BMR 2, excellent"><span class="biz-minibmr" aria-hidden="true"><span class="biz-minibmr__hex"><img src="${FH('bmr/hex.webp')}" alt=""></span><img class="biz-minibmr__n" src="${FH('bmr/2.svg')}" alt=""></span><span aria-hidden="true">Excellent</span></span></div>
-      <div class="section"><div class="biz-bubble"><p class="biz-insight biz-insight--lg">You’re in good shape to borrow. Two things hold your rank back: buyers are paying later, and ${LATE_N} GST returns were filed late.</p></div></div>
+      <div class="section"><div class="biz-bubble"><p class="biz-insight biz-insight--lg">You’re in good shape to borrow. One thing holds your rank back: ${LATE_N} GST returns were filed late.</p></div></div>
       <div class="section biz-recs">
         <h2 class="section__title">What affects your rank</h2>
         <div class="biz-srcstack">${card('gst', 'GST returns', 'FY 2025-26', r.h, r.tone, `<div class="biz-srcwrap">${swipe('bread', gslides, 'GST returns')}</div>`)}
@@ -752,7 +765,7 @@ function bmrScreen() {
 const SWOT = [
   ['Strengths', 'medal-ribbon-star', 'ok', ['Bharat MSME Rank 2 of 10, in the Excellent band.', 'Every EMI paid on time, across all your loans.', `Sales grew 12% in FY 2025-26, to ${crore(NOW.rev)}.`, 'More money came in than went out, every month for 6 months.', 'Gujarat, your main unit, scores 98 of 100 for GST filing.']],
   ['Weaknesses', 'shield-minus', 'watch', [`${LATE_N} of ${FILINGS.length} GST returns were filed late, costing ${rupees(FEES)} in fees.`, `Net profit fell 11%, to ${lakh(NOW.pat)}.`, 'Buyers take 57 days to pay you, 9 days longer than last year.', '2 cheques from buyers bounced in November.', 'Rajasthan is your weakest GSTIN at 78, with 2 of 4 returns late.']],
-  ['Opportunities', 'lightbulb', 'info', ['₹62,000 of credit in your GSTR-2B can still be claimed.', '₹1.2 Lakh in your credit ledger can pay future tax instead of cash.', 'Collecting 10 days sooner would free about ₹11 Lakh.', 'Exports are only 6% of sales, so there is room to grow them.', 'A rank of 2 and a clean EMI record open up collateral-free loans.']],
+  ['Opportunities', 'lightbulb', 'info', ['₹1.6 Lakh of credit in your GSTR-2B can still be claimed.', '₹1.2 Lakh in your credit ledger can pay future tax instead of cash.', 'Collecting 10 days sooner would free about ₹11 Lakh.', 'Exports are only 6% of sales, so there is room to grow them.', 'A rank of 2 and a clean EMI record open up collateral-free loans.']],
   ['Threats', 'danger-triangle', 'risk', ['Mehta Garments alone is 21% of your sales.', 'Your top 5 buyers are 54% of sales, so losing one hurts.', 'Shah Yarns supplies 24% of what you buy.', 'Materials and interest grew faster than sales last year.', `Your bank deposits are ${lakh(GVB.b - GVB.g)} above your GST sales in 6 months.`]],
 ];
 function swotScreen() {
@@ -820,15 +833,15 @@ const SHEETS = {
     <p class="meta biz-sheet__note">The % is each state's share of your sales.</p>`,
   bytype: () => panel('Credit by type', `${gfyLabel()} · ${lakh(ITC.claimed)} claimed`, [[96, 'a'], [2.5, 'b'], [1.5, 'warn']],
     [['a', 'Regular purchases', 'Credit from your normal supplier bills', lakh(14.69 * GK), '96%'], ['b', 'Reverse charge', 'Purchases where you paid the GST, not the supplier', rupees(38000 * GK), '2.5%'], ['warn', 'Imported goods', 'IGST paid on goods brought into India', rupees(23000 * GK), '1.5%'], ['c', 'Imported services', 'Reverse charge on services from outside India', '₹0', '0%'], ['c', 'From head office', 'Credit passed on by an ISD registration', '₹0', '0%']]),
-  uncl: () => panel('Unclaimed credit', `${gfyLabel()} · ${lakh(ITC.uncl)}`, [[56, 'b'], [44, 'warn']],
-    [['@g', 'Can still be claimed'], ['b', 'Available in GSTR-2B', 'Not yet taken. Claim it in any later GSTR-3B.', rupees(62000 * GK), '56%'], ['@g', 'Cannot be claimed'], ['warn', 'Blocked credit', 'Section 17(5): vehicles, food, staff welfare', rupees(30000 * GK), '27%'], ['warn', 'Past the deadline', 'The Section 16(4) cut-off has passed', rupees(18000 * GK), '17%']]),
+  uncl: () => panel('Unclaimed credit', `${gfyLabel()} · ${lakh(ITC.uncl)}`, [[50, 'b'], [50, 'warn']],
+    [['@g', 'Can still be claimed'], ['b', 'Available in GSTR-2B', 'Not yet taken. Claim it in any later GSTR-3B.', lakh(1.6 * GK), '50%'], ['@g', 'Cannot be claimed'], ['warn', 'Blocked credit', 'Section 17(5): vehicles, food, staff welfare', lakh(0.9 * GK), '28%'], ['warn', 'Past the deadline', 'The Section 16(4) cut-off has passed', lakh(0.7 * GK), '22%']]),
   rev: () => panel('Reversals', `${gfyLabel()} · ${lakh(ITC.rev)} reversed`, [[60, 'warn'], [40, 'c']],
-    [['warn', 'Blocked or apportioned', 'Rules 38, 42 and 43, and Section 17(5)', rupees(36000 * GK), '60%'], ['c', 'Other reversals', 'Mostly bills your supplier hasn’t uploaded', rupees(24000 * GK), '40%']],
+    [['warn', 'Blocked or apportioned', 'Rules 38, 42 and 43, and Section 17(5)', lakh(1.08 * GK), '60%'], ['c', 'Other reversals', 'Mostly bills your supplier hasn’t uploaded', lakh(0.72 * GK), '40%']],
     rows([['Claimed', lakh(ITC.claimed)], ['Reversed', `− ${lakh(ITC.rev)}`], ['Net credit', lakh(ITC.claimed - ITC.rev), 'is-total']])),
   howscore: () => `<div class="sheet__grab"></div>
     <div class="sheet__head sheet__head--stack biz-shead"><h2 class="sheet__title">How the score works</h2>${closeX()}</div>
     <p class="biz-big">${SCORE} <small>/ 100</small></p><p class="body-m">A higher score means you file your GST returns on time more consistently.</p>
-    <div class="ccard biz-rec biz-rec--flat"><p class="meta">Filing history · ${gstinLabel()} · ${gfyLabel()}</p>${rows([['<i class="biz-dot biz-dot--b"></i>Filed on time', `${FILINGS.length - LATE_N} returns`], ['<i class="biz-dot biz-dot--warn"></i>Filed late', `${LATE_N} returns`]])}</div>
+    <div class="ccard biz-rec biz-rec--flat"><p class="meta">Filing history · ${gstinLabel()} · ${gfyLabel()}</p>${rows([['<i class="biz-dot biz-dot--b"></i>Filed on time', `${FILINGS.length - LATE_N} ${FILINGS.length - LATE_N === 1 ? 'return' : 'returns'}`], ['<i class="biz-dot biz-dot--warn"></i>Filed late', `${LATE_N} ${LATE_N === 1 ? 'return' : 'returns'}`]])}</div>
     <ol class="biz-steps">${[['How we work it out', 'Each return’s filing date against its due date, for every GSTIN. Recent months count more.'], ['Why it isn’t your on-time rate', `You filed ${Math.round(((FILINGS.length - LATE_N) / FILINGS.length) * 100)}% on time. The score also weighs how late the rest were.`], ['What it affects', 'File late and your buyers can’t claim their credit that month. Lenders use it to set your rate and limit.']].map(([t, d]) => `<li><b>${t}</b><span>${d}</span></li>`).join('')}</ol>`,
   filing: () => `<div class="sheet__grab"></div>
     <div class="sheet__head sheet__head--stack biz-shead"><h2 class="sheet__title">Filing history</h2><p>GSTR-3B · ${gstinLabel()} · ${gfyLabel()}</p>${closeX()}</div>
@@ -906,9 +919,9 @@ function render(resetTimers = true) {
   // score history reads like a bureau rank). Late fees keep their history, by year, on that tab.
   gstView(S.route === 'gst' ? S.gstin : 'all', S.route === 'gst' && S.gtab !== 'comp' ? S.gfy : GFYKEYS[0]);
   const SCREEN = { itr: itrScreen, bank: bankScreen, gst: gstScreen, analytics: analyticsScreen, bmr: bmrScreen, swot: swotScreen };
-  let html = (SCREEN[S.route] || homeScreen)();
+  let html = desk ? desk.screen() : (SCREEN[S.route] || homeScreen)();
   if (keep) html = html.replace('class="screen', 'class="screen is-still');
-  const sh = S.sheet ? `<div class="sheet-scrim ${prevSheet === S.sheet ? 'is-still' : ''}" data-act="scrim"><div class="sheet biz-sheet" role="dialog" aria-modal="true" aria-label="${S.sheet === 'ratio' ? RATIO[S.ratio].name : SHEET_T[S.sheet] || 'Sheet'}">${SHEETS[S.sheet]()}</div></div>` : '';
+  const sh = desk ? (S.sheet ? desk.overlay(S.sheet) : '') : S.sheet ? `<div class="sheet-scrim ${prevSheet === S.sheet ? 'is-still' : ''}" data-act="scrim"><div class="sheet biz-sheet" role="dialog" aria-modal="true" aria-label="${S.sheet === 'ratio' ? RATIO[S.ratio].name : SHEET_T[S.sheet] || 'Sheet'}">${SHEETS[S.sheet]()}</div></div>` : '';
   app.innerHTML = html + sh;
   const scr = app.querySelector('.screen'); const nv = scr.querySelector('.fnav'); scr.after(...[scr.querySelector('.fnav-fade'), nv].filter(Boolean));
   if (scroll) app.querySelector('.body').scrollTop = scroll;
@@ -947,6 +960,7 @@ function wireSwipes() {
   });
 }
 function after(freshRender) {
+  desk?.after(freshRender);
   wireSwipes();
   // the sky fades as the page scrolls, as in the other hubs
   const skyEl = app.querySelector('.skytop'); const body = app.querySelector('.body');
@@ -970,15 +984,19 @@ function after(freshRender) {
 function bindCharts() {
   app.querySelectorAll('.biz-ac:not([data-bound])').forEach((c) => {
     c.dataset.bound = '1'; const id = c.dataset.chart;
-    const pickAt = (e) => { const C = CHARTS[id]; if (!C) return; const r = c.getBoundingClientRect(); const n = +c.dataset.n; const ins = (C.inset / 350) * r.width;
-      const i = Math.round(Math.min(Math.max((e.clientX - r.left - ins) / (r.width - 2 * ins), 0), 1) * (n - 1));
-      if (S.pick[id] === i) return; S.pick[id] = i;
+    const pickAt = (e) => { const C = CHARTS[id]; if (!C) return; const r = c.getBoundingClientRect(); const n = +c.dataset.n; const ins = (C.inset / C.w) * r.width;
+      pickI(Math.round(Math.min(Math.max((e.clientX - r.left - ins) / (r.width - 2 * ins), 0), 1) * (n - 1))); };
+    const pickI = (i) => { const C = CHARTS[id]; if (!C || S.pick[id] === i) return; S.pick[id] = i;
       const box = document.createElement('div'); box.innerHTML = areaChart(id, C.labels, C.a, C.b, i, C.names, C) + (C.figs ? C.figs(i) : '');
       const nc = box.querySelector('.biz-ac'); c.querySelector('svg').replaceWith(nc.querySelector('svg'));
       const tip = nc.querySelector('.biz-ac__tip'); if (tip) c.querySelector('.biz-ac__tip')?.replaceWith(tip);
       if (C.figs) app.querySelector(`[data-figs="${id}"]`)?.replaceWith(box.querySelector('[data-figs]')); };
     c.addEventListener('pointerdown', pickAt);
-    c.addEventListener('pointermove', (e) => { if (e.buttons) pickAt(e); });
+    // a mouse picks by pointing (desktop); touch still taps or drags. Arrow keys step through the years or months.
+    c.addEventListener('pointermove', (e) => { if (e.buttons || e.pointerType === 'mouse') pickAt(e); });
+    c.tabIndex = 0;
+    c.addEventListener('keydown', (e) => { const n = +c.dataset.n; const cur = S.pick[id] ?? n - 1;
+      const to = { ArrowLeft: cur - 1, ArrowRight: cur + 1, Home: 0, End: n - 1 }[e.key]; if (to === undefined) return; e.preventDefault(); pickI(Math.min(Math.max(to, 0), n - 1)); });
   });
 }
 const counted = new Set(); const seen = new Set();
@@ -986,14 +1004,16 @@ function finishReading() { const sc = app.querySelector('.sheet-scrim'); const d
 function openSheet(name) { S.sheet = name; render(false); }
 function closeSheet(then) { const sc = app.querySelector('.sheet-scrim'); const finish = () => { S.sheet = null; S.add = null; S.reading = -1; render(false); then?.(); }; if (!sc || reduced) { finish(); return; } sc.classList.add('is-closing'); setTimeout(finish, 220); }
 function busy(el, ms, then) { if (!el) { then(); return; } el.classList.add('is-busy'); el.setAttribute('aria-busy', 'true'); el.disabled = true; setTimeout(then, reduced ? 0 : ms); }
-function go(route) { S.back = route === 'home'; S.route = route; S.sheet = null; S.ui = S.ui === 'offline' ? 'offline' : 'default'; if (route === 'itr') { S.tab = 'overview'; S.fy = YEARS[0]; S.open = new Set(); } if (route === 'bank') S.pick.bank = S.per - 1; if (route === 'gst') { S.gtab = S.gnext || 'sales'; S.gnext = null; S.pick.q = null; S.pick.mk = null; S.pick.ms = null; } render(); app.querySelector('.body')?.scrollTo({ top: 0 }); }
+function go(route) { if (DESK && route === 'home') route = 'bmr'; S.back = route === 'home'; S.route = route; S.sheet = null; S.ui = S.ui === 'offline' ? 'offline' : 'default'; if (route === 'itr') { S.tab = 'overview'; S.fy = YEARS[0]; S.open = new Set(); } if (route === 'bank') S.pick.bank = S.per - 1; if (route === 'gst') { S.gtab = S.gnext || 'sales'; S.gnext = null; S.pick.q = null; S.pick.mk = null; S.pick.ms = null; } render(); app.querySelector('.body')?.scrollTo({ top: 0 }); }
 
 /* ---------------- Actions ---------------- */
 const SOON = {};
 const ACTS = {
   noop: () => {},
-  soon: () => toast('Coming in the next version'),
+  soon: () => toast(DESK ? 'Outside this prototype' : 'Coming in the next version'),
   help: () => toast('An expert will call you within 2 hours'),
+  // AI Mitra: js/shell.js opens it on mobile; desktop answers as the other hubs' desktops do until it has a design
+  mitra: () => toast('AI Mitra is outside this prototype'),
   // Footer: at the platform level Business is here and js/shell.js opens the other hubs; inside, the section's own tabs
   nav: (el) => {
     const to = el.dataset.to;
@@ -1026,6 +1046,12 @@ const ACTS = {
   'swot-more': (el) => { const k = +el.dataset.i; if (S.swot.has(k)) S.swot.delete(k); else S.swot.add(k); render(false); },
   'look-gap': () => toast('You can add a reason for lenders here, in the next version'),
   'open-bank': () => go('bank'),
+  // Credit bureau → Finance Hub's My loans, in the view on screen
+  // BMR insights' factor tiles (desktop), Finance Hub's flip: in place, no re-render
+  'cmr-flip': (el) => { const li = el.closest('.cfc'); const on = li.classList.toggle('is-flipped'); const fr = li.querySelector('.cfc__front'); li.querySelector('.bizd-cfc__hit')?.setAttribute('aria-pressed', String(on)); fr.inert = on; li.querySelector('.cfc__back').inert = !on; (on ? li.querySelector('.bizd-cfc__flip') : li.querySelector('.bizd-cfc__hit'))?.focus({ preventScroll: true }); },
+  'itr-tab': (el) => { go('itr'); S.tab = el.dataset.id; render(false); },
+  'to-offers': () => { location.href = `${asset('../loan-application/')}${DESK ? '?view=desktop' : ''}#offers`; },
+  'to-loans': () => { location.href = `${asset('../loan-application/')}${DESK ? '?view=desktop' : ''}#mine`; },
   'bank-acct': () => openSheet('acct'),
   'bank-per': () => openSheet('per'),
   'bank-cash': () => openSheet('cash'),
@@ -1044,6 +1070,8 @@ const ACTS = {
   'pick-year': (el) => { const y = el.dataset.id; closeSheet(() => { if (y !== S.fy) { S.fy = y; S.pick.itr = null; S.toast = `Showing ${full(y)}`; render(); } }); },
   ratio: (el) => { S.ratio = el.dataset.id; openSheet('ratio'); },
   acc: (el, e) => { e.preventDefault(); const id = el.dataset.id; const d = el.closest('details'); if (S.open.has(id)) S.open.delete(id); else S.open.add(id); d.open = S.open.has(id); const cur = currentJump(); history.replaceState(null, '', `${location.search}#${cur}`); document.querySelectorAll('[data-jump]').forEach((a) => (a.dataset.jump === cur ? a.setAttribute('aria-current', 'step') : a.removeAttribute('aria-current'))); },
+  // desktop's Download menu: one file of the return, saved as a PDF
+  dl: (el) => { const n = { itr: 'Your ITR-6', pnl: 'Profit and loss', bs: 'Balance sheet' }[el.dataset.id] || 'Your return'; S.dpop = null; render(false); toast(`${n}, ${full(S.fy)}, saved as PDF`); },
   download: (el) => busy(el, 600, () => { el.classList.remove('is-busy'); el.disabled = false; el.removeAttribute('aria-busy'); toast(`${full(S.fy)} summary saved as PDF`); }),
   'add-open': () => openSheet('add'),
   close: () => closeSheet(),
@@ -1064,6 +1092,7 @@ function fromHash() {
   const was = S.route;
   S = { ...fresh(), ...keep, ...p };
   S.back = was === 'itr' && S.route === 'home';
+  if (DESK && S.route === 'home') S.route = 'bmr'; // desktop has no Business home: BMR Analytics leads Intelligence
   render();
 }
 window.addEventListener('hashchange', fromHash);
@@ -1099,4 +1128,17 @@ document.querySelector('[data-reset]')?.addEventListener('click', () => { locati
   document.addEventListener('keydown', (e) => { if (e.shiftKey && e.key === 'P' && !e.target.closest?.('input, textarea, [contenteditable]')) set(!document.documentElement.hasAttribute('data-pres-hidden')); });
 })();
 
+if (DESK) {
+  desk = (await import('./desktop.js')).mount({
+    app, icon, ui, asset, FH, DB, reduced, STILL, render, toast, openSheet, closeSheet, go, busy,
+    book, YEARS, prevOf, short, full, lakh, crore, money, moneyShort, pct, rupees, sum,
+    RATIO, RGROUPS, fmtR, sameR, PNL, BS, stmList, NOW, PREV, GST, BANK, MONTHS, QTR, GVB, BAL, CHQ, CASH, ACCTS, PERIODS, bankView,
+    FYM, GSTINS, GFYS, GFYKEYS, METRICS, SERIES, BUYERS, SUPPLIERS, TRADE, gfyLabel, gstinLabel, lateOf, compRead, dsum, yrOf, peakM, FULLM, unclQ,
+    BMR_GST, BMR_SRC, SWOT, SHEETS, SHEET_T, RECS, heroRead,
+    areaChart, monthBars, donut, kv, legend, insight, look, vsLast, trend, rows, shareRows, tag, btn, sk, bmrBig, bullet,
+    get S() { return S; },
+    // GST figures for the GSTIN and year on screen (gstView recomputes them on every render)
+    get G() { return { GK, GFIL, GYR, GROWTH, GFY, GT, ITC, FILINGS, LATE_N, FEES, DIFF, PAY, SCORE }; },
+  });
+}
 fromHash();

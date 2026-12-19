@@ -24,12 +24,13 @@
    the switcher a plain row on the icon column with the hide button beside it, no rule above the footer. */
 .dsk-nav { display: flex; flex-direction: column; gap: var(--spacing-s20); padding: var(--spacing-s20) var(--spacing-s16); min-height: 0; overflow-y: auto; scrollbar-width: none; }
 .dsk-nav__head { display: flex; align-items: center; gap: var(--spacing-s4); }
-.dsk-biz { flex: 1 1 auto; min-width: 0; height: 40px; display: flex; align-items: center; gap: var(--spacing-s8); padding: 0 var(--spacing-s8); border-radius: var(--radius-sm); color: var(--colorScheme-onSurface); text-align: left; transition: background-color var(--motion-fast) var(--motion-ease); }
-.dsk-biz:hover { background: var(--colorScheme-surfaceContainer); }
-.dsk-biz .avatar { --_s: 22px; flex: none; font: var(--textTheme-labelSmall); font-weight: 500; }
-.dsk-biz__name { min-width: 0; font: var(--textTheme-bodyMedium); font-weight: 500; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
-.dsk-biz .icon { flex: none; margin-left: calc(-1 * var(--spacing-s4)); color: var(--appColors-onSurfaceSubtle); }
 .dsk-nav__head > .iconbtn { flex: none; }
+/* MSME47 on top of the sidebar (Shreya, 20 Dec, option A; refs Contra, Wise, Revolut Business).
+   The mark is the landing page's placeholder ("47" tile + wordmark) until OPL sends the logo. The tile lines up with
+   the switcher's avatar; folded, only the tile stays. */
+.dsk-brand { flex: 1 1 auto; min-width: 0; height: 40px; display: flex; align-items: center; gap: var(--spacing-s8); padding-left: var(--spacing-s8); color: var(--colorScheme-onSurface); }
+.dsk-brand__mark { flex: none; display: grid; place-items: center; width: 24px; height: 24px; border-radius: var(--radius-sm); background: var(--gradients-primaryButton); color: var(--colorScheme-onSecondary); font: var(--textTheme-labelSmall); font-weight: 500; }
+.dsk-brand__name { min-width: 0; font: var(--textTheme-headlineSmall); letter-spacing: var(--textTheme-headlineSmall-tracking); white-space: nowrap; }
 /* The hide / show button is a quiet tool (Shreya, 17 Dec: "can be subtle and spaced a bit better"): small, in the
    subtle grey of the rail icons and the search pill, darker on hover. In the top bar (folded) its icon sits on the
    page's content edge, under "Loans", with 12 before the search pill. */
@@ -44,7 +45,7 @@
 .dsk-nav__item:hover .icon { color: var(--colorScheme-onSurfaceVariant); }
 .dsk-nav__item[aria-current="page"] { background: var(--colorScheme-primaryContainer); color: var(--colorScheme-secondary); font-weight: 500; }
 .dsk-nav__item[aria-current="page"] .icon { color: currentColor; }
-.dsk-nav__item:focus-visible, .dsk-biz:focus-visible { box-shadow: var(--focusRing); }
+.dsk-nav__item:focus-visible, .dsk-acct:focus-visible { box-shadow: var(--focusRing); }
 .dsk-nav__foot { margin-top: auto; display: flex; flex-direction: column; gap: var(--spacing-s2); }
 /* Folded rail (17 Dec, refs Quicken, Linear): 40px square targets centred in the 72 rail, 20px icons, the active page
    a tinted square, groups apart by space alone. Labels become a small white tip beside the icon on hover or focus
@@ -52,13 +53,13 @@
 .dsk.is-collapsed .dsk-nav { position: relative; z-index: 3; padding-inline: var(--spacing-s16); align-items: center; gap: var(--spacing-s16); overflow: visible; }
 .dsk.is-collapsed .dsk-nav__head, .dsk.is-collapsed .dsk-nav__group, .dsk.is-collapsed .dsk-nav__foot { gap: var(--spacing-s4); align-items: center; }
 .dsk.is-collapsed .dsk-nav__label { display: none; }
-.dsk.is-collapsed .dsk-nav__item, .dsk.is-collapsed .dsk-biz { position: relative; flex: none; width: 40px; height: 40px; justify-content: center; padding: 0; }
+.dsk.is-collapsed .dsk-brand { flex: none; width: 40px; justify-content: center; padding: 0; }
+.dsk.is-collapsed .dsk-brand__name { display: none; }
+.dsk.is-collapsed .dsk-nav__item { position: relative; flex: none; width: 40px; height: 40px; justify-content: center; padding: 0; }
 .dsk.is-collapsed .dsk-nav__item .icon { width: 20px; height: 20px; }
-.dsk.is-collapsed .dsk-biz .avatar { --_s: 24px; }
-.dsk.is-collapsed .dsk-biz > .icon { display: none; }
-.dsk.is-collapsed .dsk-nav__txt, .dsk.is-collapsed .dsk-biz__name { position: absolute; left: calc(100% + var(--spacing-s12)); top: 50%; z-index: 4; padding: var(--spacing-s6) var(--spacing-s10); border-radius: var(--radius-sm); background: var(--colorScheme-surface); box-shadow: var(--stroke-card), var(--elevation-level2); font: var(--textTheme-bodySmall); font-weight: 500; color: var(--colorScheme-onSurface); white-space: nowrap; overflow: visible; pointer-events: none; opacity: 0; visibility: hidden; transform: translate(-4px, -50%); transition: opacity var(--motion-fast) var(--motion-ease), transform var(--motion-fast) var(--motion-ease), visibility 0s linear var(--motion-fast); }
-.dsk.is-collapsed :is(.dsk-nav__item, .dsk-biz):is(:hover, :focus-visible) :is(.dsk-nav__txt, .dsk-biz__name) { opacity: 1; visibility: visible; transform: translate(0, -50%); transition-delay: 0s; }
-@media (prefers-reduced-motion: reduce) { .dsk.is-collapsed :is(.dsk-nav__txt, .dsk-biz__name) { transition: none; transform: translate(0, -50%); } }
+.dsk.is-collapsed .dsk-nav__txt { position: absolute; left: calc(100% + var(--spacing-s12)); top: 50%; z-index: 4; padding: var(--spacing-s6) var(--spacing-s10); border-radius: var(--radius-sm); background: var(--colorScheme-surface); box-shadow: var(--stroke-card), var(--elevation-level2); font: var(--textTheme-bodySmall); font-weight: 500; color: var(--colorScheme-onSurface); white-space: nowrap; overflow: visible; pointer-events: none; opacity: 0; visibility: hidden; transform: translate(-4px, -50%); transition: opacity var(--motion-fast) var(--motion-ease), transform var(--motion-fast) var(--motion-ease), visibility 0s linear var(--motion-fast); }
+.dsk.is-collapsed .dsk-nav__item:is(:hover, :focus-visible) .dsk-nav__txt { opacity: 1; visibility: visible; transform: translate(0, -50%); transition-delay: 0s; }
+@media (prefers-reduced-motion: reduce) { .dsk.is-collapsed .dsk-nav__txt { transition: none; transform: translate(0, -50%); } }
 
 /* Main panel: white, inset 8 from the top, lifted by level1, no stroke against the sidebar (Shreya, 12 Dec) */
 .dsk-main { margin-top: var(--spacing-s8); background: var(--colorScheme-surface); border-top-left-radius: var(--radius-lg); box-shadow: var(--elevation-level1); scrollbar-width: thin; scrollbar-color: var(--colorScheme-outlineVariant) transparent; }
@@ -107,6 +108,14 @@
 .dsk-lang button { width: 40px; height: 32px; border-radius: var(--radius-full); font: var(--textTheme-bodySmall); font-weight: 500; color: var(--colorScheme-onSurfaceVariant); }
 .dsk-lang button[aria-pressed="true"] { background: var(--colorScheme-surface); color: var(--colorScheme-onSurface); box-shadow: var(--elevation-level1); }
 .dsk-lang button[lang="hi"] { font-family: var(--font-devanagari, var(--font-ui)); }
+/* The owner's business, at the right end of the top bar (Shreya, 20 Dec; refs Revolut Business, Airwallex, Whop):
+   a pill in the language switch's fill, avatar + short name + arrow. Its menu (switch business, profile, settings)
+   lives behind it, as the avatar does on mobile. */
+.dsk-acct { height: 40px; display: flex; align-items: center; gap: var(--spacing-s8); margin-left: var(--spacing-s8); padding: 0 var(--spacing-s12) 0 var(--spacing-s4); border-radius: var(--radius-full); background: var(--colorScheme-surfaceContainer); color: var(--colorScheme-onSurface); white-space: nowrap; transition: background-color var(--motion-fast) var(--motion-ease); }
+.dsk-acct:hover { background: var(--colorScheme-surfaceContainerHigh); }
+.dsk-acct .avatar { --_s: 32px; flex: none; font: var(--textTheme-labelSmall); font-weight: 500; }
+.dsk-acct__name { font: var(--textTheme-bodyMedium); font-weight: 500; }
+.dsk-acct .icon { flex: none; margin-left: calc(-1 * var(--spacing-s4)); color: var(--appColors-onSurfaceSubtle); }
 
 /* Page header (240:207846): pt 24, H1 30 Light, tabs 44 high; page content crossfades, the shell never moves */
 .dsk-page { padding: 0 var(--spacing-s32) var(--spacing-s48); display: flex; flex-direction: column; gap: var(--spacing-s40); animation: fade-in var(--motion-base) var(--motion-ease); }
