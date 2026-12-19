@@ -15,7 +15,8 @@ const NAV = [
 ];
 const navItem = ([icn, label]) => `<button type="button" class="dsk-nav__item" data-side="${label}" ${label === 'Discovery Hub' ? 'aria-current="page"' : ''}>${icon(icn, 18)}<span class="dsk-nav__txt">${label}</span></button>`;
 const SIDEBAR = `<aside class="dh-side dsk-nav" aria-label="Main">
-    <div class="dsk-nav__head"><button type="button" class="dsk-biz" aria-label="Switch business. Ratan Fabrics Pvt. Ltd.">${ui.avatar({ name: 'Ratan Fabrics', size: 'sm', accent: 'teal' })}<span class="dsk-biz__name">Ratan Fabrics</span>${icon('alt-arrow-down', 16)}</button></div>
+    <div class="dsk-nav__head"><span class="dsk-brand" role="img" aria-label="MSME47"><span class="dsk-brand__mark" aria-hidden="true">47</span><span class="dsk-brand__name" aria-hidden="true">MSME47</span></span></div>
+    <div class="dsk-nav__biz"><button type="button" class="dsk-biz" aria-label="Switch business. Ratan Fabrics Pvt. Ltd.">${ui.avatar({ name: 'Ratan Fabrics', size: 'sm', accent: 'teal' })}<span class="dsk-biz__name">Ratan Fabrics</span>${icon('alt-arrow-down', 16)}</button></div>
     ${NAV.map(([label, items]) => `<nav class="dsk-nav__group" aria-label="${label}"><p class="dsk-nav__label">${label}</p>${items.map(navItem).join('')}</nav>`).join('')}
     <div class="dsk-nav__foot">${navItem(['headphones-round', 'Help & Support'])}${navItem(['settings', 'Settings'])}</div>
   </aside>`;
@@ -24,7 +25,7 @@ const KIT = new URL('../../', import.meta.url);
 async function sidebarCss() {
   const [dsk, comp] = await Promise.all([fetch(new URL('screens/loan-application/desktop.css', KIT)).then((r) => r.text()), fetch(new URL('css/components.css', KIT)).then((r) => r.text())]);
   const pick = (css, re) => (css.match(/[^{}]+\{[^{}]*\}/g) || []).filter((r) => re.test(r.split('{')[0])).join('\n');
-  return `${pick(dsk, /\.dsk-(nav|biz)/)}\n${pick(comp, /^\s*\.(avatar|icon)\b/)}
+  return `${pick(dsk, /\.dsk-(nav|biz|brand)/)}\n${pick(comp, /^\s*\.(avatar|icon)\b/)}
     .dh-side.dsk-nav { width: 229px; flex: none; background: var(--colorScheme-surfaceContainerLow); font-family: var(--ui); }
     .dsk-nav button { font-family: inherit; cursor: pointer; border: 0; background: none; }
     .dsk-nav__item[aria-current="page"] { background: var(--colorScheme-primaryContainer); }`;

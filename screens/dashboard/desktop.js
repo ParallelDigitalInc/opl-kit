@@ -29,10 +29,11 @@ const NAV = [
 const navItem = ([icn, label, key]) => `<button type="button" class="dsk-nav__item" data-act="side" data-to="${key || ''}" data-side="${label}" ${key === 'home' ? 'aria-current="page"' : ''}>${ic(icn, 18)}<span class="dsk-nav__txt">${label}</span></button>`;
 const navToggle = () => ctx.ui.iconButton({ name: 'sidebar-minimalistic', size: 'sm', className: 'dsk-navtog', label: ctx.S.dskNav ? 'Show sidebar' : 'Hide sidebar', attrs: { 'data-dact': 'nav-toggle' } });
 const sidebar = () => `<aside class="dsk-nav" aria-label="Main">
-    <div class="dsk-nav__head">
+    <div class="dsk-nav__head"><span class="dsk-brand" role="img" aria-label="MSME47"><span class="dsk-brand__mark" aria-hidden="true">47</span><span class="dsk-brand__name" aria-hidden="true">MSME47</span></span>${ctx.S.dskNav ? '' : navToggle()}</div>
+    <div class="dsk-nav__biz">
       <button type="button" class="dsk-biz" data-act="soon" aria-label="Switch business. Ratan Fabrics Pvt. Ltd.">
         ${ctx.ui.avatar({ name: 'Ratan Fabrics', size: 'sm', accent: 'teal' })}<span class="dsk-biz__name">Ratan Fabrics</span>${ic('alt-arrow-down')}
-      </button>${ctx.S.dskNav ? '' : navToggle()}
+      </button>
     </div>
     ${NAV.map(([label, items]) => `<nav class="dsk-nav__group" aria-label="${label}"><p class="dsk-nav__label">${label}</p>${items.map(navItem).join('')}</nav>`).join('')}
     <div class="dsk-nav__foot">${navItem(['headphones-round', 'Help & Support'])}${navItem(['settings', 'Settings'])}</div>

@@ -30,6 +30,13 @@
 .dsk-biz__name { min-width: 0; font: var(--textTheme-bodyMedium); font-weight: 500; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
 .dsk-biz .icon { flex: none; margin-left: calc(-1 * var(--spacing-s4)); color: var(--appColors-onSurfaceSubtle); }
 .dsk-nav__head > .iconbtn { flex: none; }
+/* MSME47 on top, the owner's business one row down (Shreya, 20 Dec, option A; refs Contra, Wise, Revolut Business).
+   The mark is the landing page's placeholder ("47" tile + wordmark) until OPL sends the logo. The tile lines up with
+   the switcher's avatar; folded, only the tile stays. */
+.dsk-brand { flex: 1 1 auto; min-width: 0; height: 40px; display: flex; align-items: center; gap: var(--spacing-s8); padding-left: var(--spacing-s8); color: var(--colorScheme-onSurface); }
+.dsk-brand__mark { flex: none; display: grid; place-items: center; width: 24px; height: 24px; border-radius: var(--radius-sm); background: var(--gradients-primaryButton); color: var(--colorScheme-onSecondary); font: var(--textTheme-labelSmall); font-weight: 500; }
+.dsk-brand__name { min-width: 0; font: var(--textTheme-headlineSmall); letter-spacing: var(--textTheme-headlineSmall-tracking); white-space: nowrap; }
+.dsk-nav__biz { display: flex; margin-top: calc(-1 * var(--spacing-s8)); }
 /* The hide / show button is a quiet tool (Shreya, 17 Dec: "can be subtle and spaced a bit better"): small, in the
    subtle grey of the rail icons and the search pill, darker on hover. In the top bar (folded) its icon sits on the
    page's content edge, under "Loans", with 12 before the search pill. */
@@ -52,6 +59,9 @@
 .dsk.is-collapsed .dsk-nav { position: relative; z-index: 3; padding-inline: var(--spacing-s16); align-items: center; gap: var(--spacing-s16); overflow: visible; }
 .dsk.is-collapsed .dsk-nav__head, .dsk.is-collapsed .dsk-nav__group, .dsk.is-collapsed .dsk-nav__foot { gap: var(--spacing-s4); align-items: center; }
 .dsk.is-collapsed .dsk-nav__label { display: none; }
+.dsk.is-collapsed .dsk-brand { flex: none; width: 40px; justify-content: center; padding: 0; }
+.dsk.is-collapsed .dsk-brand__name { display: none; }
+.dsk.is-collapsed .dsk-nav__biz { margin-top: 0; }
 .dsk.is-collapsed .dsk-nav__item, .dsk.is-collapsed .dsk-biz { position: relative; flex: none; width: 40px; height: 40px; justify-content: center; padding: 0; }
 .dsk.is-collapsed .dsk-nav__item .icon { width: 20px; height: 20px; }
 .dsk.is-collapsed .dsk-biz .avatar { --_s: 24px; }
