@@ -577,7 +577,6 @@
             <div class="bchk__deck" data-deck aria-live="polite"></div>
           </div>
           <div class="bchk__bar">
-            <p class="bchk__n" data-n></p>
             <button type="button" class="btn btn--secondary btn--sm bchk__next" data-next><span>Show another</span></button>
           </div>
           <div class="bchk__foot"><div class="bchk__toast" data-toast role="status" aria-live="polite"></div></div>
@@ -588,30 +587,28 @@
   </div>
 </section>
 
-<!-- 8 · Dashboard: heading, lead and the three lines from her frame (20 Dec); the lines now take turns like Loans', each with
-     its product card: GST returns, bank statements, and BMR insights' GST card with the late returns (dash-3-m).
-     Removed from the lead: "– refreshed automatically as your GST and ITR filings update". -->
-<section class="lp-sec fr fr--dash fr--live" id="dashboard" data-fr>
+<!-- ============ 8 · Dashboard, its own section (Shreya, 21 Dec: "we're missing a whole section for this") ============
+     OPL's words from its old site: the title, the lead and its four lines. The first three caption the Business analytics
+     hub's own cards (tools/snip-product.mjs: dash-1-m GST returns, dash-2-m bank statements, dash-3-m BMR insights' late
+     GST returns), laid out as the BMR section's cards; the fourth closes the section with its button. Replaces the Dashboard
+     card in the growth group (her Figma title "Act on what matters before it becomes a problem" is now OPL's fourth line). -->
+<section class="lp-sec dsec" id="dashboard" aria-labelledby="dsec-h">
   <div class="lp-wrap">
-    <div class="fr__panel">
-      <div class="fr__head">
-        <h2 class="lp-h2 fr__title fr__title--nb">Act on what matters<br> before it becomes a&nbsp;problem</h2>
-        <div class="fr__intro">
-          <p class="lp-lead fr__lead">Track your finances, operations and market standing in one view</p>
-        </div>
-      </div>
-      <ol class="fr__steps">
-          <li><button type="button" class="fr__step" data-fr-step="0"><span class="fr__n">1</span><span class="fr__st">Instantly check your business health</span><i class="fr__bar"></i></button></li>
-          <li><button type="button" class="fr__step" data-fr-step="1"><span class="fr__n">2</span><span class="fr__st">Spot your strengths and risk areas early</span><i class="fr__bar"></i></button></li>
-          <li><button type="button" class="fr__step" data-fr-step="2"><span class="fr__n">3</span><span class="fr__st">Get alerts before compliance deadlines pass</span><i class="fr__bar"></i></button></li>
-        </ol>
-      <div class="fr__snip" aria-hidden="true" inert>
-        <div class="fr__cards fr__cards--m">
-          <div class="fr__stage" data-fr-stage="0"><div class="fr__live" data-snip="dash-1-m"></div></div>
-          <div class="fr__stage" data-fr-stage="1"><div class="fr__live" data-snip="dash-2-m"></div></div>
-          <div class="fr__stage" data-fr-stage="2"><div class="fr__live" data-snip="dash-3-m"></div></div>
-        </div>
-      </div>
+    <div class="dsec__head">
+      <h2 class="lp-h2 dsec__title" id="dsec-h">Your complete business Dashboard</h2>
+      <p class="lp-lead dsec__lead">Track your finances, operations and market standing in one view – refreshed automatically as your GST and ITR filings update.</p>
+    </div>
+    <ol class="bmp__cards dsec__cards" data-dsec-cards>
+      <li class="bmp__card" style="--c:0"><div class="bmp__pic" aria-hidden="true" inert><div class="bmp__snip dsec__snip" data-dsec-snip="dash-1-m"></div></div>
+        <div class="bmp__txt"><h3 class="bmp__t dsec__t">Instantly check your business health</h3></div></li>
+      <li class="bmp__card" style="--c:1"><div class="bmp__pic" aria-hidden="true" inert><div class="bmp__snip dsec__snip" data-dsec-snip="dash-2-m"></div></div>
+        <div class="bmp__txt"><h3 class="bmp__t dsec__t">Spot your strengths and risk areas early</h3></div></li>
+      <li class="bmp__card" style="--c:2"><div class="bmp__pic" aria-hidden="true" inert><div class="bmp__snip dsec__snip" data-dsec-snip="dash-3-m"></div></div>
+        <div class="bmp__txt"><h3 class="bmp__t dsec__t">Get alerts before compliance deadlines pass</h3></div></li>
+    </ol>
+    <div class="bmp__close">
+      <p class="bmp__why">Act on what matters, before it becomes a problem.</p>
+      <a class="btn btn--primary lp-btn-xl" href="../onboarding/"><span>Get early access</span></a>
     </div>
   </div>
 </section>

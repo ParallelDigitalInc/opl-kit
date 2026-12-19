@@ -204,6 +204,23 @@ const lag = (el) => Number(el.style.getPropertyValue('--lag') || 0) * 1300;
   addEventListener('resize', fitBmp);
 }
 
+// ---------- Dashboard section (21 Dec): its three cards hold the Business analytics hub's own cards, fitted to each well ----------
+{
+  const row = $('[data-dsec-cards]');
+  if (row) {
+    once(row, () => row.classList.add('is-in'), 0.35);
+    const holes = $$('[data-dsec-snip]', row);
+    const fit = () => holes.forEach((h) => { const well = h.parentElement; if (!well.clientWidth) return; h.style.setProperty('--bz', '1');
+      const r = h.getBoundingClientRect(); const k = Math.min((0.86 * well.clientWidth) / (r.width || 1), 1.1); h.style.setProperty('--bz', k.toFixed(3)); });
+    new IntersectionObserver(([e], o) => { if (!e.isIntersecting) return; o.disconnect();
+      import('./product-snips.js?v=21').then(({ SNIPS }) => { holes.forEach((h) => { h.innerHTML = SNIPS[h.dataset.dsecSnip] || '';
+        $$('*', h).forEach((x) => { const t = x.textContent.trim(); if (!x.children.length && t && t.length <= 48) x.style.whiteSpace = 'nowrap'; }); });
+        requestAnimationFrame(fit); });
+    }, { rootMargin: '800px 0px' }).observe(row);
+    addEventListener('resize', fit);
+  }
+}
+
 // ---------- 2047: the paragraph reads itself (21 Dec, ref Integrated Biosciences, Shreya's pick) ----------
 // The paragraph pins mid-screen for a short scroll (0.8 of a screen; 0.6 on phones) and the letters light up in
 // reading order: lit letters are full ink, unread ones wait faint, with a soft edge four letters wide. It finishes at 70% of

@@ -160,7 +160,7 @@ const countTo = (el, from, to, fmt, ms = 450) => { // on the way it moves in who
 /* ---------------- Buyers and suppliers: discover a profile (21 Dec) ----------------
    The Discovery Hub's own business card (its snapshot where the hub shows the business on its home, else its card filled with
    that business's details, photos and logo), with Show another to deal a new one at random. "By state" / "By industry"
-   switches what the chips filter by; each chip shows how many the hub has. Connect turns to the hub's "Request sent" with its
+   switches what the chips filter by. Connect turns to the hub's "Request sent" with its
    toast. The hub's businesses with catalogue photos only, so every card has its pictures. */
 {
   const root = $('[data-bchk]');
@@ -172,7 +172,7 @@ const countTo = (el, from, to, fmt, ms = 450) => { // on the way it moves in who
     const STATES = ['Gujarat', 'Maharashtra', 'Tamil Nadu', 'Rajasthan'];
     const INDS = [['yarn', 'Yarn'], ['fabric', 'Fabric'], ['pack', 'Packaging'], ['dye', 'Dyeing'], ['move', 'Transport'], ['wear', 'Garments']];
     const stateOf = (b) => b[2].split(', ')[1];
-    const deck = $('[data-deck]', root), chipsEl = $('[data-chips]', root), countEl = $('[data-n]', root), toast = $('[data-toast]', root), next = $('[data-next]', root);
+    const deck = $('[data-deck]', root), chipsEl = $('[data-chips]', root), toast = $('[data-toast]', root), next = $('[data-next]', root);
     next.insertAdjacentHTML('afterbegin', icon('refresh', 16));
     let SNIPS = null, mode = 'state', val = 'Gujarat', cur = null, seen = [], sent = new Set(), toastT = 0;
     const CLOCK = icon('clock-circle', 16);
@@ -203,17 +203,15 @@ const countTo = (el, from, to, fmt, ms = 450) => { // on the way it moves in who
       const btn = [...el.querySelectorAll('button, span')].find((n) => n.textContent.trim() === 'Connect'); const host = btn?.closest('button') || btn;
       if (host) { host.dataset.connect = ''; host.tabIndex = 0; host.setAttribute('aria-label', `Connect with ${b[1]}`); if (sent.has(b[0])) markSent(host); }
       deck.append(el); requestAnimationFrame(() => fit(el));
-      const n = pool().length; const where = mode === 'state' ? `in ${val}` : `in ${INDS.find(([k]) => k === val)[1].toLowerCase()}`;
-      countEl.textContent = `${seen.length} of ${n} ${where} on MSME47`;
-      next.disabled = n < 2;
+      next.disabled = pool().length < 2;
     };
     // a new one at random, never the one on show, and every one before any repeats
     const deal = () => { const p = pool(); let left = p.filter((b) => !seen.includes(b[0])); if (!left.length) { seen = cur ? [cur[0]] : []; left = p.filter((b) => !seen.includes(b[0])); }
       const pick = left[Math.floor(Math.random() * left.length)] || p[0]; seen.push(pick[0]); show(pick); };
     const chips = () => {
       const opts = mode === 'state' ? STATES.map((x) => [x, x]) : INDS;
-      chipsEl.innerHTML = opts.map(([k, label]) => { const n = BIZ.filter((b) => (mode === 'state' ? stateOf(b) === k : b[8] === k)).length;
-        return `<button type="button" class="chip" role="radio" aria-checked="${k === val}" data-k="${k}">${label}<span>${n}</span></button>`; }).join('');
+      chipsEl.innerHTML = opts.map(([k, label]) => {
+        return `<button type="button" class="chip" role="radio" aria-checked="${k === val}" data-k="${k}">${label}</button>`; }).join('');
     };
     const setVal = (k) => { val = k; seen = []; chips(); if (SNIPS) deal(); };
     $$('[data-mode] button', root).forEach((m) => m.addEventListener('click', () => {
