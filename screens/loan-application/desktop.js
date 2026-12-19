@@ -36,16 +36,11 @@ function navItem([icn, label, key], cur) {
   const act = key === 'loans' ? 'data-act="nav" data-to="loans"' : key === 'subsidies' ? 'data-act="home-subsidies"' : 'data-act="home-soon"';
   return `<button type="button" class="dsk-nav__item" ${act} ${key && key === cur ? 'aria-current="page"' : ''} data-side="${label}">${ic(icn, 18)}<span class="dsk-nav__txt">${label}</span></button>`;
 }
-// Sidebar finesse (17 Dec, refs Mercury, Attio, Linear): the switcher is a plain row on the icon column, short name
-// (the legal name lives in its menu). MSME47 sits above it with the hide button beside it (20 Dec). Folded, the button moves to the top bar.
+// Sidebar (17 Dec, refs Mercury, Attio, Linear; 20 Dec): MSME47 on top with the hide button beside it; the owner's
+// business moved to the right end of the top bar (short name; the legal name lives in its menu). Folded, the button moves to the top bar.
 const navToggle = () => ctx.ui.iconButton({ name: 'sidebar-minimalistic', size: 'sm', className: 'dsk-navtog', label: ctx.S.dskNav ? 'Show sidebar' : 'Hide sidebar', attrs: { 'data-dact': 'nav-toggle' } });
 const sidebar = (route) => `<aside class="dsk-nav" aria-label="Main">
     <div class="dsk-nav__head"><span class="dsk-brand" role="img" aria-label="MSME47"><span class="dsk-brand__mark" aria-hidden="true">47</span><span class="dsk-brand__name" aria-hidden="true">MSME47</span></span>${ctx.S.dskNav ? '' : navToggle()}</div>
-    <div class="dsk-nav__biz">
-      <button type="button" class="dsk-biz" data-act="home-soon" aria-label="Switch business. Ratan Fabrics Pvt. Ltd.">
-        ${ctx.ui.avatar({ name: 'Ratan Fabrics', size: 'sm', accent: 'teal' })}<span class="dsk-biz__name">Ratan Fabrics</span>${ic('alt-arrow-down')}
-      </button>
-    </div>
     ${NAV.map(([label, items]) => `<nav class="dsk-nav__group" aria-label="${label}"><p class="dsk-nav__label">${label}</p>${items.map((it) => navItem(it, section(route))).join('')}</nav>`).join('')}
     <div class="dsk-nav__foot">${navItem(['headphones-round', 'Help & Support'])}${navItem(['settings', 'Settings'])}</div>
   </aside>`;
@@ -106,6 +101,7 @@ const topbar = () => `<header class="dsk-top">
       ${ctx.ui.iconButton({ name: 'bell', label: 'Notifications', dot: true, attrs: { 'data-act': 'home-soon' } })}
       ${ctx.ui.iconButton({ name: 'chat-round-dots', label: 'Messages', dot: true, attrs: { 'data-act': 'home-soon' } })}
       <div class="dsk-lang" role="group" aria-label="Language"><button type="button" aria-pressed="true">EN</button><button type="button" aria-pressed="false" lang="hi" data-act="home-soon">हिं</button></div>
+      <button type="button" class="dsk-acct" data-act="home-soon" aria-label="Switch business. Ratan Fabrics Pvt. Ltd.">${ctx.ui.avatar({ name: 'Ratan Fabrics', size: 'sm', accent: 'teal' })}<span class="dsk-acct__name">Ratan Fabrics</span>${ic('alt-arrow-down')}</button>
     </div>
   </header>`;
 const TABS = [['overview', 'Overview', 'widget'], ['offers', 'Loan offers', 'banknote-2'], ['compare', 'Compare', 'sidebar-minimalistic'], ['track', 'Applications', 'clipboard-list'], ['loans', 'My loans', 'wallet-money']];
