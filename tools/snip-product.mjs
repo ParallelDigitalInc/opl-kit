@@ -36,6 +36,9 @@ const JOBS = {
   // Dashboard step 2, "Spot your strengths and risk areas early" (Shreya, 21 Dec: "use my SWOT analysis idea"): the business hub's
   // SWOT screen, its Strengths and Weaknesses cards
   'dash-swot-m': [M, '/screens/business/#swot', [['article.biz-swot__c', 0], ['article.biz-swot__c', 1]]],
+  // Shreya, 21 Dec ("had this for swot"): her sticky-note SWOT board from BMR insights on desktop (Intelligence desktop
+  // build, opl-kit-intelligence-desktop, port 4206 while it is unmerged): run with that server as the base for this key
+  'dash-swot-d': [D, '/screens/business/?view=desktop#bmr', [['.bizd-board', 0]]],
   // BMR section cards (Shreya's Figma 73:12962, 20 Dec): the Subsidies hub's Gujarat Textile Policy card, and the bureau rank
   // sheet's "What affects your rank" with its four factor cards (final values: the snapshot runs with reduced motion)
   'bmr-sub': [M, '/screens/loan-application/#subsidies', [['article.scard', 0]]],
