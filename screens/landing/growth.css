@@ -66,12 +66,12 @@
    .amt__elig, .range__ends): a sky at the top, the podium with one money bundle per ₹10 Lakh, the figure on its hairline,
    the rate under it, then the three answers */
 .lchk { position: relative; display: flex; flex-direction: column; overflow: hidden; isolation: isolate; }
-.lchk__sky { position: absolute; left: 0; right: 0; top: 0; height: 170px; z-index: -1; pointer-events: none;
+.lchk__sky { position: absolute; left: 0; right: 0; top: 0; height: 140px; z-index: -1; pointer-events: none;
   background: linear-gradient(color-mix(in srgb, var(--colorScheme-surface) 35%, transparent), color-mix(in srgb, var(--colorScheme-surface) 35%, transparent)), var(--gradients-skyHero) top / 100% 70% no-repeat, var(--colorScheme-surface); }
-.amt-pile { position: relative; width: 150px; height: 150px; margin: 0 auto; flex: none; } /* tall enough for eight bundles, so the card never jumps */
+.amt-pile { position: relative; width: 120px; height: 104px; margin: 0 auto; flex: none; } /* 21 Dec: a smaller pile, five bundles at most (Shreya: "reduce a few bundles"); tall enough for five, so the card never jumps */
 .amt-pile img { display: block; width: 100%; height: auto; pointer-events: none; user-select: none; -webkit-user-drag: none; }
-.amt-pile__pod { position: absolute; left: calc(50% - 75px); bottom: 0; width: 150px !important; }
-.amt-pile__b { position: absolute; left: calc(50% - 40px + var(--dx)); bottom: calc(30px + var(--i) * 12px); width: 80px; transform-origin: 50% 100%; }
+.amt-pile__pod { position: absolute; left: calc(50% - 60px); bottom: 0; width: 120px !important; }
+.amt-pile__b { position: absolute; left: calc(50% - 32px + var(--dx)); bottom: calc(24px + var(--i) * 10px); width: 64px; transform-origin: 50% 100%; }
 .amt-pile__b.is-drop { animation: lchk-drop 380ms both; }
 .amt-pile__b.is-leaving { animation: lchk-lift 260ms var(--lp-ease-out) both; }
 @keyframes lchk-drop {
@@ -79,20 +79,19 @@
   60% { opacity: 1; transform: translateY(0) scale(1.04, .92); animation-timing-function: cubic-bezier(0, 0, .2, 1); }
   100% { opacity: 1; transform: none; } }
 @keyframes lchk-lift { to { opacity: 0; transform: translateY(-28px) scale(.96); } }
-.lchk__head { display: flex; flex-direction: column; align-items: center; gap: var(--spacing-s2); margin: var(--spacing-s8) 0 var(--spacing-s24); text-align: center; }
+.lchk__head { display: flex; flex-direction: column; align-items: center; gap: var(--spacing-s2); margin: var(--spacing-s4) 0 var(--spacing-s20); text-align: center; }
 .lchk__t { margin: 0; font: var(--textTheme-bodyMedium); color: var(--colorScheme-onSurfaceVariant); }
-.amt__fig { margin: 0; padding: 0 var(--spacing-s4) var(--spacing-s6); box-shadow: inset 0 -1px 0 var(--colorScheme-outlineVariant);
+.amt__fig { margin: 0;
   font: var(--textTheme-displayLarge); font-weight: 300; color: var(--colorScheme-onSurface); font-variant-numeric: tabular-nums; white-space: nowrap; }
-.amt__elig { margin: var(--spacing-s8) 0 0; font: var(--textTheme-bodySmall); font-weight: 400; color: var(--colorScheme-onSurfaceVariant); }
-/* 21 Dec (Shreya: "improve hierarchy here"): the figure leads; the three answers are one quiet group under a hairline.
-   Each field: the question in grey and its answer in ink, both 14; the slider ends smaller and lighter; the year choices a
-   size down (40 tall, Regular, Medium when picked); one 20px rhythm between fields and more room before the button. */
-.lchk__form { padding-top: var(--spacing-s20); border-top: 1px solid var(--appColors-outlineSubtle); }
-.lchk__f { margin: 0 0 var(--spacing-s20); padding: 0; border: 0; min-width: 0; }
+.amt__elig { margin: var(--spacing-s2) 0 0; font: var(--textTheme-bodySmall); font-weight: 400; color: var(--colorScheme-onSurfaceVariant); }
+/* 21 Dec (Shreya: "improve hierarchy", then "getting messier"): the figure leads; no lines and no slider end labels, only
+   space. Each field: the question in grey and its answer in ink, both 14; the year choices 40 tall, Regular, Medium when
+   picked; 16 between fields. */
+
+.lchk__f { margin: 0 0 var(--spacing-s16); padding: 0; border: 0; min-width: 0; }
 .lchk__row, .lchk legend { display: flex; justify-content: space-between; align-items: baseline; gap: var(--spacing-s12); width: 100%; margin-bottom: var(--spacing-s4); padding: 0; font: var(--textTheme-bodyMedium); font-weight: 400; color: var(--colorScheme-onSurfaceVariant); }
 .lchk__row output { font: var(--textTheme-bodyMedium); color: var(--colorScheme-onSurface); font-variant-numeric: tabular-nums; }
 .lchk legend { margin-bottom: var(--spacing-s8); }
-.lchk .range__ends { margin-top: calc(-1 * var(--spacing-s2)); font-size: 12px; color: var(--appColors-onSurfaceSubtle); } /* lint-ignore */
 .lchk__seg { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: var(--spacing-s8); }
 .lchk__seg button { min-height: 40px; padding: 0 var(--spacing-s8); border: 0; border-radius: var(--radius-full); background: var(--colorScheme-surface); box-shadow: inset 0 0 0 1px var(--colorScheme-outlineVariant);
   font: var(--textTheme-bodyMedium); font-weight: 400; color: var(--colorScheme-onSurface); cursor: pointer; transition: background var(--motion-fast) var(--motion-ease), box-shadow var(--motion-fast) var(--motion-ease), transform var(--motion-fast) var(--motion-ease); }

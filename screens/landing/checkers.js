@@ -1,7 +1,7 @@
 // MSME47 landing · the two checkers in the growth section (Shreya, 20 Dec: "make the Loans and Subsidies part interactive
 // to check eligibility… map ours with the product's design language and elements").
 //   Loans: OPL's old prototype's eligibility (turnover, years in business, EMIs paid now → an amount and a rate band), drawn
-//   with the Finance Hub's amount sheet (21 Dec): its podium and money bundles (one per ₹10 Lakh, eight at most, dropping in
+//   with the Finance Hub's amount sheet (21 Dec): its podium and money bundles (one per ₹10 Lakh, five at most, dropping in
 //   and lifting off as the amount moves), the figure on its hairline and the line under it. Indicative, Proposed.
 //   Subsidies: the Subsidies hub's own matching (its four questions, schemes and stand-in rules, screens/loan-application/
 //   app.js: CRIT, CENTRAL, STATES, fits, keyOrder, SCHEME_TYPES), asked one question at a time as in its Refine sheet;
@@ -41,7 +41,7 @@ const countTo = (el, from, to, fmt, ms = 450) => { // on the way it moves in who
     // the hub's money pile (screens/loan-application/app.js: pileCount, pileB, paintPile)
     const pile = $('[data-pile]', form); const DX = [0, -7, 6, -4]; let pileTimer = 0, seen = false;
     const pileB = (i, cls = '') => `<span class="amt-pile__b ${cls}" style="--i:${i};--dx:${DX[i % 4]}px"><img src="../loan-application/img/money/bundle.png" alt=""></span>`;
-    const paintPile = (v) => { const k = Math.min(8, Math.max(v < 1e5 ? 0 : 1, Math.ceil(v / 10e5)));
+    const paintPile = (v) => { const k = Math.min(5, Math.max(v < 1e5 ? 0 : 1, Math.ceil(v / 10e5)));
       let have = $$('.amt-pile__b:not(.is-leaving)', pile);
       while (have.length < k) { pile.insertAdjacentHTML('beforeend', pileB(have.length, reduce ? '' : 'is-drop')); have = $$('.amt-pile__b:not(.is-leaving)', pile); }
       while (have.length > k) { const b = have.pop(); if (reduce) { b.remove(); continue; } b.classList.add('is-leaving'); setTimeout(() => b.remove(), 300); } };
@@ -69,7 +69,7 @@ const countTo = (el, from, to, fmt, ms = 450) => { // on the way it moves in who
     paint();
     // the bundles drop onto the podium the first time the card comes into view, one after another, as in the hub's sheet
     new IntersectionObserver(([e], o) => { if (!e.isIntersecting) return; o.disconnect(); seen = true;
-      const k = Math.min(8, Math.max(1, Math.ceil(shown / 10e5)));
+      const k = Math.min(5, Math.max(1, Math.ceil(shown / 10e5)));
       for (let i = 0; i < k; i++) setTimeout(() => paintPile(Math.min(shown, (i + 1) * 10e5)), reduce ? 0 : 200 + i * 90);
     }, { threshold: 0.5 }).observe(pile);
   }
