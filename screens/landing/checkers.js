@@ -169,3 +169,7 @@ const countTo = (el, from, to, fmt, ms = 450) => { // on the way it moves in who
     addEventListener('resize', fit);
   }
 }
+
+// AI Mitra rows (21 Dec): the mark fills with colour once its row is on screen, as Finance Hub's Ask AI Mitra card does
+{ const io = new IntersectionObserver((es) => es.forEach((e) => { if (e.isIntersecting) { e.target.classList.add('is-in'); io.unobserve(e.target); } }), { threshold: 0.8 });
+  document.querySelectorAll('.mask').forEach((r) => io.observe(r)); }

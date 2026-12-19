@@ -15,3 +15,13 @@
 .bjy button { font: inherit; color: inherit; background: none; border: 0; padding: 0; }
 .bjy svg.i { width: 16px; height: 16px; flex: none; stroke: currentColor; fill: none; stroke-width: 1.7; stroke-linecap: round; stroke-linejoin: round; }
 .bjy p, .bjy h1, .bjy h2, .bjy h3 { margin: 0; }
+/* two fixes on the copied animation (Shreya, 21 Dec: "Request sent and Message is off"; both are off in the prototype too):
+   the Connect → Request sent button sits on the card's "Sells in" row, inside the card, where the product's button is
+   (the prototype hangs it over the card's bottom edge); the catalogue grid may shrink, so its Message button stays in view */
+.bjy .jy-pop { right: 58px; } /* lint-ignore */
+.bjy .jy-grid { min-height: 0; overflow: hidden; }
+/* the drop shadow belongs to the navy Connect only; once it turns to Request sent the button sits flat on the card, as the
+   product's secondary button does */
+.bjy .jy-pop { box-shadow: none; }
+.bjy .jy-pop .bg.n { box-shadow: inset 0 1px 0 rgba(255, 255, 255, .1), 0 8px 18px -6px rgba(14, 21, 37, .28); } /* lint-ignore */
+.bjy .jy-pop .bg.g { background: var(--colorScheme-surfaceContainer); border-color: transparent; }

@@ -611,9 +611,6 @@ $$('[data-fr]').forEach((sec) => {
     });
     btn.setAttribute('aria-label', `Revoke ${doc}`);
   });
-  const shw = $('[data-shw]');
-  $$('li img', shw).forEach((img, i) => img.style.setProperty('--i', i));
-  once(shw, () => shw.classList.add('is-in'), 0.35);
 }
 
 // ---------- Closing: lender discs orbit the BMR badge; the pill names who has which document ----------
