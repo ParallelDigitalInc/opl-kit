@@ -79,23 +79,28 @@
   60% { opacity: 1; transform: translateY(0) scale(1.04, .92); animation-timing-function: cubic-bezier(0, 0, .2, 1); }
   100% { opacity: 1; transform: none; } }
 @keyframes lchk-lift { to { opacity: 0; transform: translateY(-28px) scale(.96); } }
-.lchk__head { display: flex; flex-direction: column; align-items: center; gap: var(--spacing-s2); margin: var(--spacing-s8) 0 var(--spacing-s20); text-align: center; }
+.lchk__head { display: flex; flex-direction: column; align-items: center; gap: var(--spacing-s2); margin: var(--spacing-s8) 0 var(--spacing-s24); text-align: center; }
 .lchk__t { margin: 0; font: var(--textTheme-bodyMedium); color: var(--colorScheme-onSurfaceVariant); }
 .amt__fig { margin: 0; padding: 0 var(--spacing-s4) var(--spacing-s6); box-shadow: inset 0 -1px 0 var(--colorScheme-outlineVariant);
   font: var(--textTheme-displayLarge); font-weight: 300; color: var(--colorScheme-onSurface); font-variant-numeric: tabular-nums; white-space: nowrap; }
 .amt__elig { margin: var(--spacing-s8) 0 0; font: var(--textTheme-bodySmall); font-weight: 400; color: var(--colorScheme-onSurfaceVariant); }
-.lchk__f { margin: 0 0 var(--spacing-s16); padding: 0; border: 0; min-width: 0; }
-.lchk__row, .lchk legend { display: flex; justify-content: space-between; align-items: baseline; gap: var(--spacing-s12); margin-bottom: var(--spacing-s6); padding: 0; font: var(--textTheme-bodyMedium); color: var(--colorScheme-onSurfaceVariant); }
-.lchk__row output { font: var(--textTheme-bodyLarge); color: var(--colorScheme-onSurface); font-variant-numeric: tabular-nums; }
+/* 21 Dec (Shreya: "improve hierarchy here"): the figure leads; the three answers are one quiet group under a hairline.
+   Each field: the question in grey and its answer in ink, both 14; the slider ends smaller and lighter; the year choices a
+   size down (40 tall, Regular, Medium when picked); one 20px rhythm between fields and more room before the button. */
+.lchk__form { padding-top: var(--spacing-s20); border-top: 1px solid var(--appColors-outlineSubtle); }
+.lchk__f { margin: 0 0 var(--spacing-s20); padding: 0; border: 0; min-width: 0; }
+.lchk__row, .lchk legend { display: flex; justify-content: space-between; align-items: baseline; gap: var(--spacing-s12); width: 100%; margin-bottom: var(--spacing-s4); padding: 0; font: var(--textTheme-bodyMedium); font-weight: 400; color: var(--colorScheme-onSurfaceVariant); }
+.lchk__row output { font: var(--textTheme-bodyMedium); color: var(--colorScheme-onSurface); font-variant-numeric: tabular-nums; }
 .lchk legend { margin-bottom: var(--spacing-s8); }
+.lchk .range__ends { margin-top: calc(-1 * var(--spacing-s2)); font-size: 12px; color: var(--appColors-onSurfaceSubtle); } /* lint-ignore */
 .lchk__seg { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: var(--spacing-s8); }
-.lchk__seg button { min-height: 44px; padding: 0 var(--spacing-s8); border: 0; border-radius: var(--radius-full); background: var(--colorScheme-surface); box-shadow: inset 0 0 0 1px var(--colorScheme-outlineVariant);
-  font: var(--textTheme-bodyMedium); color: var(--colorScheme-onSurface); cursor: pointer; transition: background var(--motion-fast) var(--motion-ease), box-shadow var(--motion-fast) var(--motion-ease), transform var(--motion-fast) var(--motion-ease); }
+.lchk__seg button { min-height: 40px; padding: 0 var(--spacing-s8); border: 0; border-radius: var(--radius-full); background: var(--colorScheme-surface); box-shadow: inset 0 0 0 1px var(--colorScheme-outlineVariant);
+  font: var(--textTheme-bodyMedium); font-weight: 400; color: var(--colorScheme-onSurface); cursor: pointer; transition: background var(--motion-fast) var(--motion-ease), box-shadow var(--motion-fast) var(--motion-ease), transform var(--motion-fast) var(--motion-ease); }
 .lchk__seg button:hover { box-shadow: inset 0 0 0 1px var(--colorScheme-outline); }
 .lchk__seg button:active { transform: scale(.97); }
-.lchk__seg button.is-on { background: var(--colorScheme-primaryContainer); box-shadow: inset 0 0 0 1.5px var(--colorScheme-primary); }
+.lchk__seg button.is-on { background: var(--colorScheme-primaryContainer); box-shadow: inset 0 0 0 1.5px var(--colorScheme-primary); font-weight: 500; }
 .lchk__seg button:focus-visible { outline: none; box-shadow: var(--focusRing); }
-.lchk .btn { margin-top: var(--spacing-s4); }
+.lchk .btn { margin-top: var(--spacing-s8); }
 @media (prefers-reduced-motion: reduce) { .amt-pile__b { animation: none !important; } }
 
 /* the shareholder banks under the loans card, logos only, in their own colours */
