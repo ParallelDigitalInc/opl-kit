@@ -204,33 +204,43 @@ const lag = (el) => Number(el.style.getPropertyValue('--lag') || 0) * 1300;
   addEventListener('resize', fitBmp);
 }
 
-// ---------- 2047: the paragraph fills in word by word, driven by scroll (18 Dec, Shreya) ----------
-// Each word waits faded and fills as you scroll through the paragraph, with a soft band about three words wide; scrolling
-// back up empties it again. It starts when the paragraph's top reaches 85% of the screen and is full when its bottom
-// reaches 55%. Screen readers get the plain sentence. Reduced motion: the paragraph as text, fully shown.
+// ---------- 2047: the paragraph reads itself (21 Dec, ref Integrated Biosciences, Shreya's pick) ----------
+// The rule and paragraph pin mid-screen for a short scroll (0.8 of a screen; 0.6 on phones) and the letters light up in
+// reading order: lit letters are full ink, unread ones wait faint, with a soft edge four letters wide. It finishes at 70% of
+// the pin, so the full paragraph rests on screen before it moves on; scrolling back empties it again. OPL's opening clause
+// (data-key) lights in MSME47 blue. Screen readers get the plain sentence. Reduced motion: no pin, the text shown in full.
 {
   const el = $('[data-type]');
-  if (el && !reduce) {
-    const text = el.textContent.trim().replace(/\s+/g, ' ');
-    el.innerHTML = `<span class="sr-only">${text}</span><span aria-hidden="true">${text.split(' ').map((w) => `<span class="tw-w">${w}</span>`).join(' ')}</span>`;
+  const pin = $('[data-type-pin]');
+  const key = el?.dataset.key || '';
+  const text = el ? el.textContent.trim().replace(/\s+/g, ' ') : '';
+  if (el && reduce) { if (key && text.startsWith(key)) el.innerHTML = `<span class="v47__key">${key}</span>${text.slice(key.length)}`; }
+  else if (el && pin) {
+    let n = 0;
+    const words = text.split(' ').map((w) => `<span class="tw-w">${[...w].map((ch) => `<span class="tw-c${n++ < key.replace(/\s/g, '').length ? ' tw-k' : ''}">${ch}</span>`).join('')}</span>`);
+    el.innerHTML = `<span class="sr-only">${text}</span><span aria-hidden="true">${words.join(' ')}</span>`;
     el.classList.add('is-tw');
-    const words = $$('.tw-w', el);
-    const N = words.length, BAND = 3, FLOOR = 0.5; // unread words wait in grey (Shreya's Figma, 20 Dec)
+    const chars = $$('.tw-c', el);
+    const read = $('.v47__read', pin);
+    const N = chars.length, EDGE = 4, FLOOR = 0.16;
     let raf = 0, last = -1;
+    const size = () => { // pin the block centred under the nav, or just under the nav when it is taller than the space
+      const h = read.offsetHeight; const top = Math.max(88, (innerHeight - h) / 2);
+      pin.style.setProperty('--read-h', `${h}px`); pin.style.setProperty('--read-top', `${Math.round(top)}px`); pin.classList.add('is-pin'); last = -1; };
     const paint = () => {
       raf = 0;
-      const b = el.getBoundingClientRect(), vh = innerHeight;
-      const start = vh * 0.85, end = vh * 0.55;
-      const p = clamp((start - b.top) / Math.max(1, (start - end) + b.height));
-      const head = p * (N + BAND);
-      if (Math.abs(head - last) < 0.01) return;
+      const b = pin.getBoundingClientRect(); const top = parseFloat(pin.style.getPropertyValue('--read-top')) || 96;
+      const p = clamp((top - b.top) / Math.max(1, b.height - read.offsetHeight));
+      const head = Math.min(1, p / 0.7) * (N + EDGE);
+      if (Math.abs(head - last) < 0.05) return;
       last = head;
-      words.forEach((w, i) => { w.style.opacity = (FLOOR + (1 - FLOOR) * clamp((head - i) / BAND)).toFixed(3); });
+      chars.forEach((c, i) => { c.style.opacity = (FLOOR + (1 - FLOOR) * clamp((head - i) / EDGE)).toFixed(3); });
     };
     const kick = () => { if (!raf) raf = requestAnimationFrame(paint); };
+    size(); paint();
     addEventListener('scroll', kick, { passive: true });
-    addEventListener('resize', kick);
-    paint();
+    addEventListener('resize', () => { size(); kick(); });
+    document.fonts?.ready.then(() => { size(); kick(); });
   }
 }
 

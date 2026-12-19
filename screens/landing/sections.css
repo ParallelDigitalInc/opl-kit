@@ -438,17 +438,19 @@
    Type: her frame sets MSME47 at 100 / subtitle and paragraph at 56, Stack Sans; held to Light (the two-weight rule). */
 /* 20 Dec (Shreya's Figma 73:12234): white into a soft blue; name 72, subtitle 40 on one line, a short blue rule, the
    paragraph at 40/64, then the riverfront at the foot, its sky melting into the section's blue */
-.v47 { position: relative; padding-top: clamp(64px, 8vw, 120px); background: linear-gradient(180deg, var(--colorScheme-surface) 0%, var(--colorScheme-primaryContainer) 62%, var(--colorScheme-primaryContainer) 100%); overflow-x: clip; }
+.v47 { position: relative; padding-top: clamp(64px, 8vw, 120px); background: linear-gradient(180deg, var(--colorScheme-surface) 0%, var(--colorScheme-primaryContainer) 55%, var(--colorScheme-primaryContainer) 82%, var(--colorScheme-surface) 100%); overflow-x: clip; }
 .v47__head { position: relative; z-index: 2; display: flex; flex-direction: column; align-items: center; gap: clamp(40px, 5.6vw, 80px); text-align: center; }
 .v47__title { display: flex; flex-direction: column; align-items: center; gap: var(--spacing-s12); margin: 0; }
 .v47__name { font: 300 clamp(48px, 5vw, 72px)/1.2 var(--font-display); letter-spacing: -0.03em; color: var(--colorScheme-onSurface); } /* lint-ignore */
 .v47__name span { color: var(--colorScheme-primary); }
 .v47__sub { font: 300 clamp(24px, 2.8vw, 40px)/1.2 var(--font-display); letter-spacing: -0.011em; color: var(--colorScheme-onSecondaryContainer); text-wrap: balance; } /* lint-ignore */
 .v47__rule { display: block; width: 2px; height: 43px; border-radius: var(--radius-full); background: var(--colorScheme-primary); } /* lint-ignore */
-.v47__scene { position: relative; z-index: 1; width: 100%; aspect-ratio: 1440 / 617; margin-top: clamp(24px, 4vw, 56px); }
-.v47__scene canvas { display: block; width: 100%; height: 100%; opacity: 0; transition: opacity 1200ms var(--lp-ease-out);
-  -webkit-mask-image: linear-gradient(180deg, transparent 0, black 30%, black 82%, transparent 100%);
-          mask-image: linear-gradient(180deg, transparent 0, black 30%, black 82%, transparent 100%); }
+/* the scene keeps its 1440:617 drawing but shows its top three quarters, fading out on the village (her frame) */
+.v47__scene { position: relative; z-index: 1; width: 100%; aspect-ratio: 1440 / 470; margin-top: clamp(24px, 4vw, 56px); }
+.v47__crop { position: absolute; inset: 0; overflow: hidden;
+  -webkit-mask-image: linear-gradient(180deg, transparent 0, black 30%, black 80%, transparent 100%);
+          mask-image: linear-gradient(180deg, transparent 0, black 30%, black 80%, transparent 100%); }
+.v47__scene canvas { display: block; width: 100%; height: auto; aspect-ratio: 1440 / 617; opacity: 0; transition: opacity 1200ms var(--lp-ease-out); }
 .v47__scene.is-ready canvas { opacity: 1; }
 .v47__cloud { z-index: 2; pointer-events: none; }
 .v47__cloud--l { width: clamp(280px, 40vw, 580px); left: -4%; bottom: -18%; }
@@ -458,8 +460,14 @@
 .v47__toggle:active { transform: scale(.96); }
 .v47__toggle .icon + .icon, .v47.is-paused .v47__toggle .icon:first-child, .v47__scene.is-paused .v47__toggle .icon:first-child { display: none; }
 .v47__scene.is-paused .v47__toggle .icon + .icon { display: block; }
-/* scroll-driven fill: sections.js sets each word's opacity from the scroll position; unread words wait in grey, as in her frame */
-.v47__text.is-tw .tw-w { opacity: .5; transition: opacity 160ms linear; }
+/* 21 Dec (ref Integrated Biosciences): the rule and paragraph pin mid-screen for a short scroll while the letters light up in
+   reading order (sections.js sets each letter's opacity); unread letters wait faint; the opening clause lights in blue */
+.v47__pin.is-pin { height: calc(var(--read-h, 0px) + 80vh); }
+.v47__pin.is-pin .v47__read { position: sticky; top: var(--read-top, 96px); }
+.v47__read { display: flex; flex-direction: column; align-items: center; gap: clamp(40px, 5.6vw, 80px); }
+.v47__text .tw-w { white-space: nowrap; }
+.v47__text.is-tw .tw-c { opacity: .16; }
+.v47__text .tw-k, .v47__text .v47__key { color: var(--colorScheme-primary); }
 .v47__text { position: relative; z-index: 2; max-width: 1200px; margin: 0; font: 300 clamp(22px, 2.8vw, 40px)/1.6 var(--font-display); letter-spacing: -0.02em; color: var(--colorScheme-onSurface); text-align: center; text-wrap: pretty; } /* lint-ignore */
 
 .p47 { position: relative; padding: 0; background: var(--colorScheme-surface); }
@@ -749,7 +757,9 @@
 /* ---------- Phone ---------- */
 @media (max-width: 720px) {
   .v47 { padding-top: calc(var(--spacing-s32) * 2); }
-  .v47__scene { aspect-ratio: auto; height: 320px; margin-top: var(--spacing-s16); }
+  .v47__scene { aspect-ratio: auto; height: 300px; margin-top: var(--spacing-s16); }
+  .v47__scene canvas { width: 934px; height: 400px; aspect-ratio: auto; margin-left: 50%; translate: -50% 0; } /* 1440:617 at 400 tall, centred */
+  .v47__pin.is-pin { height: calc(var(--read-h, 0px) + 60vh); }
   .v47__cloud--l { width: 260px; left: -24%; bottom: -12%; }
   .v47__cloud--r { width: 300px; right: -30%; bottom: -14%; }
   .v47__toggle { bottom: var(--spacing-s8); }
