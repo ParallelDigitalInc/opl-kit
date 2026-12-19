@@ -1,7 +1,7 @@
 // The landing page (screens/landing) in the kit frame, in both views (Shreya, 18 Dec: "Have mobile and desktop view for
 // landing also like you have in the switcher"). The site is responsive by the window's width, so it runs in a frame the
 // width of the view: 390 in the phone, 1440 in the desktop canvas. The panel's steps scroll it to a section, and the
-// section on screen is marked. "Get early access" opens Onboarding in this link (Shreya, 18 Dec).
+// section on screen is marked. Get early access and Log in open Onboarding in this link (Shreya, 18 Dec).
 import { mountPort, openHub } from '../../js/port.js';
 
 const DESK = document.documentElement.dataset.view === 'desktop';
@@ -30,10 +30,14 @@ const port = mountPort({
     // back from another hub), which is after this page read it, so pick it up here, without the scroll animation
     const at = location.hash.slice(1); if (at && at !== 'top' && IDS.includes(at)) go(doc, at, false);
   },
-  links: (target) => {
-    const a = target.closest?.('a');
-    if (!a || !/get early access/i.test(a.textContent)) return false;
-    openHub('onboarding', 'intro'); // from its first screen, not wherever it was left
+  // Get early access and Log in lead to Onboarding: open it as its hub, at the screen the link names (Log in: #mobile),
+  // or its first screen, not inside the landing page's frame
+  links: (target, w) => {
+    const a = target.closest?.('a[href]');
+    if (!a) return false;
+    const u = new URL(a.getAttribute('href'), w.location.href);
+    if (!/\/screens\/onboarding\/$/.test(u.pathname)) return false;
+    openHub('onboarding', u.hash.slice(1) || 'intro');
     return true;
   },
 });

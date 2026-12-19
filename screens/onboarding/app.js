@@ -28,7 +28,12 @@ const RECORDS = [
   ['banknote', 'Bank statements', 'Through an Account Aggregator'],
   ['card-search', 'Credit bureau', 'Loans and repayment history'],
 ];
-// The PAN in full: it's the one thing this screen asks the owner to check (Shreya, 18 Dec review)
+// Identifiers read back to the owner are masked (OPL feedback, 19 Dec: PII was visible in onboarding). Enough stays to
+// recognise them, as banks show them: PAN AABCR••••F, the GSTIN with the same PAN digits hidden, the mobile's last 4.
+// (This replaces the 18 Dec "PAN in full" on business details.) Fields the owner types into show what they type.
+const maskPan = (p) => `${p.slice(0, 5)}••••${p.slice(-1)}`;
+const maskGstin = (g) => `${g.slice(0, 7)}••••${g.slice(11)}`;
+const maskPhone = (p) => `•••••• ${String(p).replace(/\D/g, '').slice(-4)}`;
 const DETAILS = [['PAN', 'AABCR1234F'], ['Constitution', 'Private Limited'], ['Incorporated', '12 Mar 2016'], ['Enterprise type', 'Manufacturing'], ['Owner', 'Ankit Shah']];
 const GSTINS = [['24AABCR1234F1Z5', 'Gujarat'], ['27AABCR1234F1Z3', 'Maharashtra'], ['08AABCR1234F1Z9', 'Rajasthan'], ['09AABCR1234F1Z7', 'Uttar Pradesh'], ['33AABCR1234F1Z1', 'Tamil Nadu']];
 // Meeting decision (16 Dec): only SBI and Bank of Baroda logos/labels.
@@ -191,7 +196,7 @@ const mobile = () => screen('ob-form', `${status()}${bar({ skip: false })}<div c
     <p class="ob-fine">By continuing you agree to OPL’s <a href="#mobile" data-act="terms">Terms</a> and <a href="#mobile" data-act="terms">Privacy policy</a>.</p></div>
     ${foot(cta('Send OTP', 'send-otp', { busy: 700, disabled: digits(S.phone).length !== 10, attrs: ' data-send' }))}`);
 const otpScreen = () => screen('ob-form', `${status()}${bar({ skip: false })}<div class="body">
-    ${head('Enter the 6-digit OTP', `Sent to +91 ${S.phone}`)}
+    ${head('Enter the 6-digit OTP', `Sent to +91 ${maskPhone(S.phone)}`)}
     ${otp('otp', 6, '<button type="button" class="ob-link" data-act="back">Change number</button>')}</div>
     ${foot(cta('Verify', 'verify-otp', { busy: 800, disabled: S.otp.length < 6, attrs: ' data-send' }))}`);
 const digits = (v) => v.replace(/\D/g, '');
@@ -243,7 +248,7 @@ const business = () => screen('ob-form', `${status()}${bar()}<div class="body">
     <div class="ob-biz ob-rise"><div class="ob-biz__sky">${clouds()}</div><span class="ob-biz__av">${icon('buildings', 20)}</span>
       <div class="ob-biz__row"><div><p class="ob-biz__n">Ratan Fabrics Pvt. Ltd.</p><p class="ob-biz__l">Surat, Gujarat</p></div><span class="ob-pill ob-pill--ok">${icon('verified-check-bold', 16)}Udyam verified</span></div>
       <div class="ob-biz__list">
-        <div class="ob-kv ob-kv--pan" style="--d:1"><div class="ob-kv__top"><span>PAN</span><b>${DETAILS[0][1]}</b></div>
+        <div class="ob-kv ob-kv--pan" style="--d:1"><div class="ob-kv__top"><span>PAN</span><b>${maskPan(DETAILS[0][1])}</b></div>
           <p class="ob-kv__why">Your GST and tax records come from this PAN.</p>
           <button type="button" class="ob-link" data-act="pan-wrong">Not your PAN? Correct it on Udyam${icon('alt-arrow-right', 16)}</button></div>
         ${DETAILS.slice(1).map(([k, v], i) => `<div class="ob-kv" style="--d:${i + 2}"><span>${k}</span><b>${v}</b></div>`).join('')}</div></div></div>
@@ -254,7 +259,7 @@ const gstins = () => { const all = S.gst.size === GSTINS.length;
   return screen('ob-form', `${status()}${bar()}<div class="body">
     ${head('Select the GSTINs to verify', `We found ${GSTINS.length} on your PAN. Verifying them powers your rank and loan matches.`)}
     <div class="ob-box"><div class="ob-box__hr"><p class="ob-box__h">GSTINs on your PAN</p><button type="button" class="ob-link" data-act="gst-all">${all ? 'Clear all' : 'Select all'}</button></div>
-      ${GSTINS.map(([g, st], i) => `<button type="button" class="ob-row ob-row--sel" data-act="gst" data-i="${i}" role="checkbox" aria-checked="${S.gst.has(i)}"><span class="ob-row__tx"><b>${g}</b><span>${st}</span></span>${check(S.gst.has(i))}</button>`).join('')}</div>
+      ${GSTINS.map(([g, st], i) => `<button type="button" class="ob-row ob-row--sel" data-act="gst" data-i="${i}" role="checkbox" aria-checked="${S.gst.has(i)}"><span class="ob-row__tx"><b>${maskGstin(g)}</b><span>${st}</span></span>${check(S.gst.has(i))}</button>`).join('')}</div>
     <p class="ob-count">${S.gst.size ? `${S.gst.size} of ${GSTINS.length} selected · you verify each with an OTP` : 'Select at least one GSTIN, or skip for now'}</p></div>
     ${foot(cta('Continue', 'next', { disabled: !S.gst.size }))}`); };
 // The selected GSTINs, in order; each is verified in turn (Shreya, 18 Dec review: the list said "you verify each")
@@ -264,7 +269,7 @@ const GST_USER = { Gujarat: 'ratanfabrics_gj', Maharashtra: 'ratanfabrics_mh', R
 const gstUserVal = () => S.gstUser ?? GST_USER[curGst()[1]];
 const gstUser = () => screen('ob-form', `${status()}${bar({ skip: false })}<div class="body">
     ${head(`Verify your ${curGst()[1]} GSTIN`, 'Enter your GST portal username. We’ll send an OTP.')}
-    <div class="ob-fields">${field({ input: 'gstUser', label: 'GST portal username', value: gstUserVal(), ph: 'Username', help: `GSTIN ${curGst()[0]}` })}</div>
+    <div class="ob-fields">${field({ input: 'gstUser', label: 'GST portal username', value: gstUserVal(), ph: 'Username', help: `GSTIN ${maskGstin(curGst()[0])}` })}</div>
     <p class="ob-note">${icon('shield-check', 16)}<span>We only read your returns. We can’t file or change anything on the GST portal.</span></p></div>
     ${foot(cta('Send OTP', 'next', { busy: 700 }))}`);
 const gstOtp = () => screen('ob-form', `${status()}${bar({ skip: false })}<div class="body">
@@ -292,17 +297,17 @@ const bank = () => screen('ob-form', `${status()}${bar()}<div class="body">
     ${head('Next, add your bank statements', 'Choose how to share the last 6–12 months. This shows us your cash flow.')}
     <div class="ob-opts">
       <button type="button" class="ob-opt ${S.bank === 'aa' ? 'is-on' : ''}" data-act="bank" data-v="aa" role="radio" aria-checked="${S.bank === 'aa'}">
-        <span class="ob-opt__top"><span class="ob-opt__i">${icon('bolt', 20)}</span><span class="ob-opt__tx"><b>Fetch from OneMoney</b><span>We find accounts linked to your PAN and you approve with an OTP.</span></span>${radio(S.bank === 'aa')}</span>
-        <span class="ob-opt__strip"><img src="${asset('img/onemoney.png')}" alt="onemoney" width="76" height="18"><span>is a trusted RBI-licensed aggregator.</span></span></button>
+        <span class="ob-opt__top"><span class="ob-opt__i">${icon('bolt', 20)}</span><span class="ob-opt__tx"><b>Fetch through Account Aggregator</b><span>We find accounts linked to your PAN and you approve with an OTP.</span></span>${radio(S.bank === 'aa')}</span>
+        <span class="ob-opt__strip">${icon('shield-check', 16)}<span>You choose what to share, through an RBI-licensed Account Aggregator.</span></span></button>
       <button type="button" class="ob-opt ${S.bank === 'pdf' ? 'is-on' : ''}" data-act="bank" data-v="pdf" role="radio" aria-checked="${S.bank === 'pdf'}">
         <span class="ob-opt__top"><span class="ob-opt__i">${icon('document-add', 20)}</span><span class="ob-opt__tx"><b>Upload PDF statements</b><span>6–12 months for each account, downloaded from net banking.</span></span>${radio(S.bank === 'pdf')}</span></button>
     </div></div>
     ${foot(cta('Continue', 'bank-go'))}`);
 const accounts = () => screen('ob-form', `${status()}${bar()}<div class="body ob-col">
-    ${head('Connect your bank accounts', 'Through OneMoney, an RBI-licensed aggregator. Only the last 12 months of statements are shared.')}
+    ${head('Connect your bank accounts', 'Through an RBI-licensed Account Aggregator. Only the last 12 months of statements are shared.')}
     <div class="ob-list">${ACCOUNTS.map(([lg, n, no, t], i) => `<button type="button" class="ob-row ob-row--acc ob-rise" style="--d:${i}" data-act="acc" data-i="${i}" role="checkbox" aria-checked="${S.acc.has(i)}"><span class="ob-logo"><img src="${LA(`${lg}.png`)}" alt=""></span><span class="ob-row__tx"><b>${n} ••${no}</b><span>${t}</span></span>${check(S.acc.has(i))}</button>`).join('')}</div>
-    <p class="ob-note ob-note--end">${icon('shield-check', 16)}<span>You’ll approve with an OTP on OneMoney. No passwords are shared.</span></p></div>
-    ${foot(sec('Upload PDF statements instead', 'to-upload', 'upload') + cta('Approve on OneMoney', 'approve', { busy: 1300, disabled: !S.acc.size }))}`);
+    <p class="ob-note ob-note--end">${icon('shield-check', 16)}<span>You’ll approve with an OTP from the Account Aggregator. No passwords are shared.</span></p></div>
+    ${foot(sec('Upload PDF statements instead', 'to-upload', 'upload') + cta('Approve with OTP', 'approve', { busy: 1300, disabled: !S.acc.size }))}`);
 const UPL = [['PDF', 'SBI ••4821', 'Apr–Nov 2026 · statement_sbi.pdf'], ['PDF', 'Bank of Baroda ••0937', 'Apr–Nov 2026 · statement_bob.pdf']];
 const upload = () => screen('ob-form', `${status()}${bar()}<div class="body">
     ${head('Upload bank statements', 'PDFs from net banking, 6–12 months for each account.')}

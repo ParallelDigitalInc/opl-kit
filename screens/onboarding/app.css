@@ -159,7 +159,7 @@ html:not([data-present]) .device#app { height: 844px; zoom: var(--ob-z, 1); }
 .ob-opt__tx b { font: var(--textTheme-bodyMedium); color: var(--colorScheme-onSurface); }
 .ob-opt__tx span { font: var(--textTheme-bodySmall); font-weight: 400; color: var(--appColors-onSurfaceSubtle); }
 .ob-opt__strip { display: flex; align-items: center; gap: var(--spacing-s6); margin: var(--spacing-s16) calc(-1 * var(--spacing-s16)) calc(-1 * var(--spacing-s16)); padding: var(--spacing-s10) var(--spacing-s16); background: var(--colorScheme-surfaceContainerLow); box-shadow: 0 -1px 0 var(--appColors-outlineSubtle); font: var(--textTheme-bodySmall); font-weight: 400; color: var(--colorScheme-onSurfaceVariant); }
-.ob-opt__strip img { width: 64px; height: auto; }
+.ob-opt__strip svg { flex: none; color: var(--appColors-onSurfaceSubtle); }
 
 /* ---------- Intro carousel (117 · 89 · 90) ---------- */
 .ob-intro { overflow: hidden; }
