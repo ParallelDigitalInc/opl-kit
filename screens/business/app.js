@@ -539,9 +539,9 @@ function donut(parts) { // parts: [[pct, tone]], tones: a b c
   return `<svg class="biz-donut" viewBox="0 0 72 72" aria-hidden="true">${parts.map(([p, t]) => { const len = (p / 100) * c; const s = `<circle class="biz-donut__${t}" cx="36" cy="36" r="${r}" stroke-dasharray="${Math.max(len - 2, 0.1).toFixed(2)} ${c.toFixed(2)}" stroke-dashoffset="${(-at).toFixed(2)}"/>`; at += len; return s; }).join('')}</svg>`;
 }
 const shareRows = (list) => `<ul class="biz-rows">${list.map(([l, v, t]) => `<li><span><i class="biz-dot biz-dot--${t}"></i>${l}</span><b>${v}%</b></li>`).join('')}</ul>`;
-const gstHead = (label, fig, read, extra = '') => `<div class="biz-head">
+const gstHead = (label, fig, read, extra = '', latest = false) => `<div class="biz-head">
       <p class="biz-head__l">${label}</p>
-      <span class="biz-head__picks"><button type="button" class="biz-head__pick" data-act="gst-sheet" data-id="gstin" aria-haspopup="dialog" aria-label="GSTIN: ${gstinLabel()}. Change"><span>${gstinLabel()}</span>${icon('alt-arrow-down', 16)}</button><span class="biz-head__dot" aria-hidden="true"></span><button type="button" class="biz-head__pick" data-act="gst-sheet" data-id="gfy" aria-haspopup="dialog" aria-label="Year: ${gfyLabel()}. Change"><span>${gfyLabel()}</span>${icon('alt-arrow-down', 16)}</button></span>
+      <span class="biz-head__picks"><button type="button" class="biz-head__pick" data-act="gst-sheet" data-id="gstin" aria-haspopup="dialog" aria-label="GSTIN: ${gstinLabel()}. Change"><span>${gstinLabel()}</span>${icon('alt-arrow-down', 16)}</button><span class="biz-head__dot" aria-hidden="true"></span>${latest ? `<span class="biz-head__pick biz-head__pick--fixed">${gfyLabel()}</span>` : `<button type="button" class="biz-head__pick" data-act="gst-sheet" data-id="gfy" aria-haspopup="dialog" aria-label="Year: ${gfyLabel()}. Change"><span>${gfyLabel()}</span>${icon('alt-arrow-down', 16)}</button>`}</span>
       <p class="biz-head__fig">${fig}</p>
     </div>
     <div class="section"><div class="biz-bubble"><p class="biz-insight biz-insight--lg">${read}</p></div>${extra}</div>`;
@@ -616,9 +616,11 @@ function compRead() {
   const first = !LATE_N ? `${GFIL === 'all' ? 'Every GSTIN' : GFIL} filed every return on time.` : `${worst[0]} filed ${worst[1][0]} of ${worst[1][1]} returns late.`;
   return `${first} ${dsum() ? `Your two GST returns differ by ${rupees(dsum())} for the year.` : 'Your two GST returns match for the year.'}`;
 }
+// late returns and fees in a financial year, for the GSTIN on screen (late fees may show their history; the score may not)
+const lateOf = (y) => { const ls = Object.entries(GFYS[y].late).filter(([k]) => GFIL === 'all' || k.endsWith(`:${GFIL}`)).map(([, l]) => l); return { n: ls.length, fee: sum(ls.map((l) => l[1])) }; };
 function gstComp() {
   const lateF = FILINGS.filter((f) => f.late);
-  return `${gstHead('Compliance score', `${SCORE} <small>/ 100</small><button type="button" class="biz-info" data-act="gst-sheet" data-id="howscore" aria-label="How the score works">${icon('info-circle', 20)}</button>`, compRead())}
+  return `${gstHead('Compliance score', `${SCORE} <small>/ 100</small><button type="button" class="biz-info" data-act="gst-sheet" data-id="howscore" aria-label="How the score works">${icon('info-circle', 20)}</button>`, compRead(), '', true)}
     <div class="biz-panel">
       <div class="section">
         <h2 class="section__title">Filing</h2>
@@ -626,6 +628,10 @@ function gstComp() {
           <ul class="biz-marks" aria-label="${FILINGS.length} returns, ${LATE_N} late">${FILINGS.map((f, k) => `<li class="${f.late ? 'is-late' : ''} ${S.pick.mk === k ? 'is-on' : ''}" ${f.late ? `data-act="mk" data-i="${k}"` : ''}></li>`).join('')}</ul>
           ${S.pick.mk != null ? (() => { const f = FILINGS[S.pick.mk]; return `<p class="biz-marktip">${icon('danger-triangle', 16)}<span><b>${f.st} · ${f.period}</b> · ${f.late} days late · ${rupees(f.fee)} fee</span></p>`; })() : `<p class="biz-hint">Amber marks were late. Tap one to see it.</p>`}
           ${btn('View filing history', 'gst-sheet', { variant: 'secondary', block: true, attrs: { 'data-id': 'filing' } })}</div>
+      </div>
+      <div class="section">
+        <h2 class="section__title">Late fees by year</h2>
+        <div class="ccard biz-rlist"><ul class="biz-rows">${GFYKEYS.map((y) => { const l = lateOf(y); return `<li><span class="biz-rows__2"><b>${full(y)}</b><small>${l.n ? `${l.n} return${l.n > 1 ? 's' : ''} filed late` : 'Every return on time'}</small></span><b class="${l.fee ? 'is-watch' : 'is-ok'}">${l.fee ? rupees(l.fee) : 'None'}</b></li>`; }).join('')}</ul></div>
       </div>
       <div class="section">
         <h2 class="section__title">Score by GSTIN</h2>
@@ -850,7 +856,7 @@ const SHEETS = {
   update: () => `<div class="sheet__grab"></div>
     <div class="sheet__head sheet__head--stack biz-shead"><h2 class="sheet__title">Update your statements</h2><p>${S.acct === 'all' ? 'SBI and Bank of Baroda' : ACCTS[S.acct].chip}, up to today. It takes about a minute.</p>${closeX()}</div>
     <ul class="biz-pick biz-pick--go">
-      <li><button type="button" data-act="bank-go" data-id="aa"><span class="itile">${icon('shield-check', 16)}</span><span class="grow"><b>Share through Account Aggregator</b><small>OneMoney fetches them from your bank, with your consent</small>${tag('Recommended', 'info')}</span>${icon('alt-arrow-right', 16)}</button></li>
+      <li><button type="button" data-act="bank-go" data-id="aa"><span class="itile">${icon('shield-check', 16)}</span><span class="grow"><b>Share through Account Aggregator</b><small>Fetched from your bank by an RBI-licensed aggregator, with your consent</small>${tag('Recommended', 'info')}</span>${icon('alt-arrow-right', 16)}</button></li>
       <li><button type="button" data-act="bank-go" data-id="pdf"><span class="itile itile--neutral">${icon('upload', 16)}</span><span class="grow"><b>Upload a PDF statement</b><small>Download it from net banking first</small></span>${icon('alt-arrow-right', 16)}</button></li>
     </ul>
     <p class="meta biz-sheet__note">${icon('lock-keyhole-minimalistic', 16)}We only read your statements. We never move money or share them without asking you.</p>`,
@@ -896,7 +902,9 @@ let prevSheet = null; let prevRoute = null;
 function render(resetTimers = true) {
   if (resetTimers) clearTimers();
   const body = app.querySelector('.body'); const keep = !resetTimers && prevRoute === S.route; const scroll = keep && body ? body.scrollTop : 0;
-  gstView(S.route === 'gst' ? S.gstin : 'all', S.route === 'gst' ? S.gfy : YEARS[0]);
+  // Compliance shows the latest year only: no history of the score, only the last filing timeline (OPL, 19 Dec: a
+  // score history reads like a bureau rank). Late fees keep their history, by year, on that tab.
+  gstView(S.route === 'gst' ? S.gstin : 'all', S.route === 'gst' && S.gtab !== 'comp' ? S.gfy : GFYKEYS[0]);
   const SCREEN = { itr: itrScreen, bank: bankScreen, gst: gstScreen, analytics: analyticsScreen, bmr: bmrScreen, swot: swotScreen };
   let html = (SCREEN[S.route] || homeScreen)();
   if (keep) html = html.replace('class="screen', 'class="screen is-still');
