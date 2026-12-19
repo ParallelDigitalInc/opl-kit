@@ -31,7 +31,7 @@ const navToggle = () => ctx.ui.iconButton({ name: 'sidebar-minimalistic', size: 
 const sidebar = () => `<aside class="dsk-nav" aria-label="Main">
     <div class="dsk-nav__head">
       <button type="button" class="dsk-biz" data-act="soon" aria-label="Switch business. Ratan Fabrics Pvt. Ltd.">
-        ${ctx.ui.avatar({ name: 'Ratan Fabrics', size: 'sm', accent: 'teal' })}<span class="dsk-biz__name">Ratan Fabrics</span>${ic('alt-arrow-down')}
+        ${ctx.ui.avatar({ name: 'Ratan Fabrics', size: 'sm', src: '../../assets/img/ratan-fabrics.svg' })}<span class="dsk-biz__name">Ratan Fabrics</span>${ic('alt-arrow-down')}
       </button>${ctx.S.dskNav ? '' : navToggle()}
     </div>
     ${NAV.map(([label, items]) => `<nav class="dsk-nav__group" aria-label="${label}"><p class="dsk-nav__label">${label}</p>${items.map(navItem).join('')}</nav>`).join('')}

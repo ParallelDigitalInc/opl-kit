@@ -76,10 +76,11 @@ window.addEventListener('click', (e) => {
   const el = e.target.closest?.('nav[data-nav="main"] [data-to], .dsk-nav__item[data-side]');
   if (!el) return;
   // a sidebar row answers by its label (the Dashboard's rows also carry a data-to of their own)
-  const h = el.matches('.dsk-nav__item') ? HUBS.find((x) => x.side === el.dataset.side) : HUBS.find((x) => x.nav === el.dataset.to);
+  const side = el.matches('.dsk-nav__item') ? el.dataset.side : null;
+  const h = side ? HUBS.find((x) => x.side === side || x.sides?.[side]) : HUBS.find((x) => x.nav === el.dataset.to);
   if (!h || !ready(h) || h === cur || (h.path && !h.views.includes(view))) return; // a hub outside the kit opens as it is
   e.preventDefault(); e.stopImmediatePropagation();
-  go(h);
+  go(h, side && h.sides?.[side]);
 }, true);
 
 /* ---------- AI Mitra: one sheet over every mobile screen (js/mitra.js) ---------- */

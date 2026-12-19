@@ -26,7 +26,7 @@ const discovery = (hash) => (DESK ? asset(`../discovery-desktop/#${hash}`) : hub
 
 /* ---------------- Data ---------------- */
 const BIZ = 'Ratan Fabrics';
-const TIPS = [['bill-list', 'Keep filing GST on time every month'], ['wallet-money', 'Keep a steady cash flow'], ['calendar', 'Keep paying your EMIs on time']];
+const TIPS = [['bill-list', 'File every GST return by its due date'], ['wallet-money', 'Keep a steady cash flow'], ['calendar', 'Keep paying your EMIs on time']];
 // Prototype today: 12 Dec 2026. Nearest first.
 const TODOS = [
   { id: 'tax', day: '15', mon: 'Dec', title: 'Pay advance tax', sub: '3rd instalment · interest if late', due: 'Due in 3 days', urgent: true },
@@ -50,7 +50,8 @@ const NET_M = [
   { id: 'vijay', name: 'Vijay Shirts', loc: 'Kolkata, India', exp: '9+ years', sector: 'Textile - Shirts', logoSrc: OG('logo-vijay.png'), photos: [OG('p1.jpg'), OG('p2.jpg'), OG('p3.jpg')], more: 4, note: 'Buys cotton poplin regularly. Their unit is 40 km from yours.' },
   { id: 'cheapjack', name: 'Cheap Jack', loc: 'Hyderabad, India', exp: '9+ years', sector: 'Textile - Shirts', logoSrc: OG('logo-cheapjack.png'), photos: [OG('p4.jpg'), OG('p5.jpg'), OG('p6.jpg')], more: 4, note: 'Buys cotton poplin regularly. Their unit is 40 km from yours.' },
 ];
-const RECORDS = [['bill-list', 'GST returns', 'Filed on time every month', true], ['buildings', 'Bank statements', 'Steady cash flow', true], ['document-text', 'Income tax returns', 'Filed on time', true], ['round-graph', 'Credit bureau report', 'You use 54% of your cash credit limit', false]];
+// One record needs a look, as BMR insights says (Shreya, 20 Dec): GST late filing. Cash credit use is Finance Hub's bureau rank, not BMR's.
+const RECORDS = [['bill-list', 'GST returns', '3 of 28 returns filed late this year', false], ['buildings', 'Bank statements', 'More money in than out, 6 months running', true], ['document-text', 'Income tax returns', 'Filed on time', true], ['round-graph', 'Credit bureau report', 'Every EMI paid on time', true]];
 
 /* ---------------- State and routing ---------------- */
 // the BMR badge fills in once per tab, on the first view; coming back to the Dashboard doesn't play it again

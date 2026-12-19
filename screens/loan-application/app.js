@@ -1963,7 +1963,7 @@ function mountCmrGauge(root, seen, done) {
   requestAnimationFrame(() => requestAnimationFrame(() => { gs.forEach((g) => g.classList.add('is-in')); setTimeout(() => gs.forEach((g) => g.classList.add('is-settled')), 20 * 34 + 600); }));
 }
 const CMR_FACTORS = [ // [label, value, tone ('good' | 'look'), note]
-  ['Paid on time', '23 of 24', 'good', 'One EMI was paid late in the last 2 years.'],
+  ['Paid on time', '24 of 24', 'good', 'Every EMI paid on time in the last 2 years.'], // none late (Shreya, 20 Dec), as BMR insights says
   ['Cash credit use', '54%', 'look', 'Lenders like to see under 30% of your limit in use.'],
   ['Credit card use', '24%', 'good', 'Under 30% of your card limits.'],
   ['Credit mix', 'Balanced', 'good', 'Term loans and a credit line, both handled well.'],
@@ -1976,7 +1976,7 @@ const CMR_TONE = { good: ['Good', 'good'], look: ['Needs a look', 'look'] };
 // Every factor has its own meter against its healthy line, as health apps show contributors (Oura, Bevel; Shreya, 14 Dec:
 // "health apps and all do a good job… one more push"). meter: [fill %, healthy line %] or a count of segments.
 const CMR_CARD = {
-  'Paid on time': { icon: 'calendar', impact: 'High impact', meter: () => [96, 100] }, // 23 of 24
+  'Paid on time': { icon: 'calendar', impact: 'High impact', meter: () => [100, 100] }, // 24 of 24
   'Cash credit use': { icon: 'wallet-money', impact: 'High impact', meter: () => [CMR_LIFT.from, CMR_LIFT.to] },
   'Credit card use': { icon: 'card', impact: 'Medium impact', meter: () => [24, 30] },
   'Credit mix': { icon: 'pie-chart', impact: 'Low impact', segs: [3, 3] }, // term loans, a credit line, a card
