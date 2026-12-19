@@ -554,7 +554,7 @@
 </section>
 
 <!-- 7 · Buyers and suppliers: heading from her frame (20 Dec); the Discovery Hub's own cards play on their own. -->
-<section class="lp-sec fr fr--market fr--live" id="market" data-fr>
+<section class="lp-sec fr fr--market fr--check" id="market">
   <div class="lp-wrap">
     <div class="fr__panel">
       <div class="fr__head">
@@ -563,14 +563,23 @@
           <p class="lp-lead fr__lead">Create your profile and get discovered by verified buyers and suppliers looking for business like yours.</p>
         </div>
       </div>
-      <!-- The Discovery Hub's own cards (tools/snip-product.mjs, keys mkt-*): the businesses suggested for you as a stack,
-           Sundar Textiles picked -> its profile, Connect tapped, request sent -> an enquiry, sent. -->
-      <div class="fr__snip" aria-hidden="true" inert>
-        <div class="fr__cards fr__cards--m">
-          <div class="fr__stage" data-fr-stage="0"><div class="fr__live fr__deck" data-snip="mkt-1-m" data-grow="1.12"></div></div>
-          <div class="fr__stage" data-fr-stage="1"><div class="fr__live fr__live--col fr__sky fr__mkt-pro" data-snip="mkt-2-m"></div></div>
-          <div class="fr__stage" data-fr-stage="2"><div class="fr__live fr__live--col fr__mkt-enq" data-snip="mkt-3-m"></div></div>
+      <!-- Proposed (21 Dec, Shreya: "make this section interestingly interactive… better than a map"): "Who's looking for you".
+           Pick what you need (the hub's own suggestion words) and the Discovery Hub's own business cards for it deal in as a
+           stack (tools/snip-product.mjs, keys biz-*); Connect on the top card turns to the hub's "Request sent" with its
+           toast, and the next card comes forward. Removed: the three hub cards that played on their own. -->
+      <div class="fr__check">
+        <div class="bchk" data-bchk>
+          <p class="bchk__q" id="bchk-q">What are you looking for?</p>
+          <div class="bchk__chips" role="radiogroup" aria-labelledby="bchk-q">
+            <button type="button" class="chip is-selected" role="radio" aria-checked="true" data-k="yarn">Cotton yarn</button>
+            <button type="button" class="chip" role="radio" aria-checked="false" data-k="pack">Packaging</button>
+            <button type="button" class="chip" role="radio" aria-checked="false" data-k="dye">Dyeing</button>
+            <button type="button" class="chip" role="radio" aria-checked="false" data-k="move">Transport</button>
+          </div>
+          <div class="bchk__deck" data-deck aria-live="polite"></div>
+          <div class="bchk__foot"><p class="bchk__n" data-n></p><div class="bchk__toast" data-toast role="status" aria-live="polite"></div></div>
         </div>
+      </div>
       </div>
     </div>
   </div>

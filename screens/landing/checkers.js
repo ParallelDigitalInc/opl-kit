@@ -156,3 +156,61 @@ const countTo = (el, from, to, fmt, ms = 450) => { // on the way it moves in who
     paint();
   }
 }
+
+/* ---------------- Buyers and suppliers: "Who's looking for you" (21 Dec) ----------------
+   The hub's suggestion words as chips; each deals the Discovery Hub's own business cards for it (snapshots biz-*), top one
+   live. Connect turns to the hub's "Request sent" (its secondary button with a clock), its toast "Request sent to …" rises,
+   and the next card comes forward. */
+{
+  const root = $('[data-bchk]');
+  if (root) {
+    const SETS = { // the hub's businesses for each need (screens/discovery-hub/app.js, B)
+      yarn: [['kaveri', 'Kaveri Yarn Mills'], ['aarti', 'Aarti Spinners'], ['sangam', 'Sangam Cotspin']],
+      pack: [['sachin', 'Sachin Packaging Works'], ['ambica', 'Shree Ambica Packaging']],
+      dye: [['ambicadye', 'Ambica Dyeing Works']],
+      move: [['patel', 'Patel Roadlines']],
+    };
+    const NOUN = { yarn: 'cotton yarn suppliers', pack: 'packaging suppliers', dye: 'dyeing units', move: 'transporters' };
+    const ONE = { yarn: 'cotton yarn supplier', pack: 'packaging supplier', dye: 'dyeing unit', move: 'transporter' };
+    const deck = $('[data-deck]', root), countEl = $('[data-n]', root), toast = $('[data-toast]', root);
+    let SNIPS = null, key = 'yarn', order = [], sent = new Set(), toastT = 0;
+    const CLOCK = icon('clock-circle', 16);
+    const fit = () => $$('.bchk__card', deck).forEach((c) => { c.style.setProperty('--bz', '1'); const w = c.getBoundingClientRect().width || 1; c.style.setProperty('--bz', Math.min(1.1, (deck.clientWidth - 16) / w).toFixed(3)); });
+    const place = () => order.forEach((el, i) => { el.dataset.pos = String(Math.min(i, 3)); el.setAttribute('aria-hidden', String(i !== 0)); el.inert = i !== 0; });
+    const markSent = (btn) => { btn.innerHTML = `${CLOCK}<span>Request sent</span>`; btn.style.background = 'var(--colorScheme-surfaceContainer)'; btn.style.color = 'var(--colorScheme-onSurface)'; btn.style.webkitTextFillColor = 'currentColor'; btn.style.boxShadow = 'none'; /* the hub's secondary button; the snapshot carried the primary's white text fill */ btn.setAttribute('aria-disabled', 'true'); };
+    const say = (t) => { clearTimeout(toastT); toast.textContent = t; toast.classList.add('is-on'); toastT = setTimeout(() => toast.classList.remove('is-on'), 2200); };
+    const deal = (k, first) => {
+      key = k; const set = SETS[k];
+      $$('.bchk__card', deck).forEach((c) => { c.classList.add('is-out'); setTimeout(() => c.remove(), 260); });
+      setTimeout(() => {
+        order = set.map(([id, name], i) => {
+          const el = document.createElement('div'); el.className = 'bchk__card is-in'; el.style.setProperty('--d', String(i)); el.dataset.id = id; el.dataset.name = name;
+          el.innerHTML = SNIPS[`biz-${id}`] || '';
+          $$('*', el).forEach((x) => { const t = x.textContent.trim(); if (!x.children.length && t && t.length <= 48) x.style.whiteSpace = 'nowrap'; });
+          const btn = [...el.querySelectorAll('button, a, span')].find((n) => n.textContent.trim() === 'Connect' && n.getBoundingClientRect);
+          const host = btn?.closest('button') || btn;
+          if (host) { host.dataset.connect = ''; host.setAttribute('role', 'button'); host.tabIndex = 0; host.setAttribute('aria-label', `Connect with ${name}`); if (sent.has(id)) markSent(host); }
+          deck.append(el); return el;
+        });
+        place(); requestAnimationFrame(fit);
+        countEl.textContent = `${set.length} ${set.length === 1 ? ONE[k] : NOUN[k]} on MSME47`;
+      }, first ? 0 : 240);
+    };
+    const connect = (host) => {
+      const card = host.closest('.bchk__card'); if (!card || card !== order[0] || sent.has(card.dataset.id)) return;
+      sent.add(card.dataset.id); markSent(host); say(`Request sent to ${card.dataset.name}`);
+      if (order.length > 1) setTimeout(() => { order.push(order.shift()); place(); }, reduce ? 300 : 1100); // the next one comes forward
+    };
+    deck.addEventListener('click', (ev) => { const h = ev.target.closest('[data-connect]'); if (h) connect(h); });
+    deck.addEventListener('keydown', (ev) => { const h = ev.target.closest('[data-connect]'); if (h && (ev.key === 'Enter' || ev.key === ' ')) { ev.preventDefault(); connect(h); } });
+    const chips = $$('.bchk__chips .chip', root);
+    const pickChip = (c) => { chips.forEach((x) => { const on = x === c; x.classList.toggle('is-selected', on); x.setAttribute('aria-checked', String(on)); x.tabIndex = on ? 0 : -1; }); if (c.dataset.k !== key) deal(c.dataset.k); };
+    chips.forEach((c) => { c.tabIndex = c.classList.contains('is-selected') ? 0 : -1; c.addEventListener('click', () => pickChip(c)); });
+    $('.bchk__chips', root).addEventListener('keydown', (ev) => { const d = { ArrowRight: 1, ArrowDown: 1, ArrowLeft: -1, ArrowUp: -1 }[ev.key]; if (!d) return;
+      ev.preventDefault(); const i = chips.findIndex((x) => x.classList.contains('is-selected')); const c = chips[(i + d + chips.length) % chips.length]; pickChip(c); c.focus(); });
+    addEventListener('resize', fit);
+    new IntersectionObserver(([e], o) => { if (!e.isIntersecting) return; o.disconnect();
+      import('./product-snips.js?v=21').then((m) => { SNIPS = m.SNIPS; deal(key, true); });
+    }, { rootMargin: '600px 0px' }).observe(root);
+  }
+}

@@ -190,7 +190,7 @@ const lag = (el) => Number(el.style.getPropertyValue('--lag') || 0) * 1300;
   // cards 2 and 3 are the hub's own (tools/snip-product.mjs: bmr-sub, bmr-rank), loaded once the section is near
   const holes = $$('[data-bmp-snip]');
   if (holes.length) new IntersectionObserver(([e], o) => { if (!e.isIntersecting) return; o.disconnect();
-    import('./product-snips.js?v=20').then(({ SNIPS }) => { holes.forEach((h) => { h.innerHTML = SNIPS[h.dataset.bmpSnip] || '';
+    import('./product-snips.js?v=21').then(({ SNIPS }) => { holes.forEach((h) => { h.innerHTML = SNIPS[h.dataset.bmpSnip] || '';
       $$('*', h).forEach((x) => { const t = x.textContent.trim(); if (!x.children.length && t && t.length <= 48) x.style.whiteSpace = 'nowrap'; }); }); /* short labels on one line, as in the hub */
       requestAnimationFrame(fitBmp); });
   }, { rootMargin: '800px 0px' }).observe(holes[0]);
@@ -291,7 +291,7 @@ let snipsP = null;
 const fitLive = (el) => { const box = el.closest('.fr__cards'); if (!box || !box.clientWidth) return; el.style.setProperty('--fz', '1');
   const k = Math.min(+(el.dataset.grow || 1), (box.clientWidth - 8) / el.scrollWidth, (box.clientHeight - 16) / el.scrollHeight); /* data-grow: a card set a size up where it fits */ el.style.setProperty('--fz', k.toFixed(3)); };
 const fillLive = (sec) => { if (sec.dataset.live) return; sec.dataset.live = '1';
-  (snipsP ||= import('./product-snips.js?v=20')).then(({ SNIPS }) => {
+  (snipsP ||= import('./product-snips.js?v=21')).then(({ SNIPS }) => {
     $$('[data-snip]', sec).forEach((el) => { el.innerHTML = SNIPS[el.dataset.snip] || ''; markUnits(el); });
     $$('.fr__cards', sec).forEach((box) => box.prepend(Object.assign(document.createElement('i'), { className: 'fr__shell' })));
     requestAnimationFrame(() => { $$('[data-snip]', sec).forEach(fitLive); shellSoon(sec); sec.dispatchEvent(new Event('fr:filled')); });

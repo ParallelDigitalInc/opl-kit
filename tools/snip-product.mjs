@@ -37,6 +37,17 @@ const JOBS = {
   // sheet's "What affects your rank" with its four factor cards (final values: the snapshot runs with reduced motion)
   'bmr-sub': [M, '/screens/loan-application/#subsidies', [['article.scard', 0]]],
   'bmr-rank': [M, '/screens/loan-application/#cmr-sheet', [['.cmrh__sec', 0], ['ul.cfcs', 0]]],
+  // Buyers and suppliers, "Who's looking for you" (21 Dec): each business card from the hub's home rails on its own, so the
+  // landing can deal the ones that match a chip. Order = the rails' order on the hub's home.
+  'biz-sundar': [M, '/screens/discovery-hub/#home', [['.dh-rail .dh-card', 0]]],
+  'biz-ambica': [M, '/screens/discovery-hub/#home', [['.dh-rail .dh-card', 1]]],
+  'biz-patel': [M, '/screens/discovery-hub/#home', [['.dh-rail .dh-card', 2]]],
+  'biz-kaveri': [M, '/screens/discovery-hub/#home', [['.dh-rail .dh-card', 3]]],
+  'biz-sachin': [M, '/screens/discovery-hub/#home', [['.dh-rail .dh-card', 4]]],
+  'biz-ambicadye': [M, '/screens/discovery-hub/#home', [['.dh-rail .dh-card', 5]]],
+  'biz-aarti': [M, '/screens/discovery-hub/#home', [['.dh-rail .dh-card', 6]]],
+  'biz-sangam': [M, '/screens/discovery-hub/#home', [['.dh-rail .dh-card', 7]]],
+  'biz-navrang': [M, '/screens/discovery-hub/#home', [['.dh-rail .dh-card', 8]]],
   'mkt-1-m': [M, '/screens/discovery-hub/#home', [['.dh-rail .dh-card', 0], ['.dh-rail .dh-card', 2], ['.dh-rail .dh-card', 3]]],
   'mkt-2-m': [M, '/screens/discovery-hub/#profile', [['section.dh-pv__id', 0], ['.dh-actionbar .btn', 0],
     ['.dh-actionbar .btn', 0, `document.querySelector('.dh-actionbar [data-act="connect"]').click()`, 1500], ['.toast-app', 0, '', 0]]],

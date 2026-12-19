@@ -157,6 +157,38 @@
 .schk .btn { margin-top: var(--spacing-s8); }
 .schk .btn.is-off { pointer-events: none; opacity: .4; }
 
+/* buyers and suppliers (21 Dec): the hub's chips above a stack of its own business cards; no white card around them, since
+   the business cards are the cards. Up to three in the stack: the top one live, two peeking behind. */
+.fr--market .fr__check { padding-block: var(--spacing-s32); }
+.bchk { position: relative; display: flex; flex-direction: column; align-items: center; width: min(100%, 400px); }
+.bchk__q { margin: 0 0 var(--spacing-s10); font: var(--textTheme-bodyMedium); font-weight: 400; color: var(--colorScheme-onSurfaceVariant); }
+.bchk__chips { display: flex; flex-wrap: wrap; justify-content: center; gap: var(--spacing-s8); margin-bottom: var(--spacing-s24); }
+.bchk__chips .chip { background: var(--colorScheme-surface); }
+.bchk__chips .chip.is-selected { background: var(--colorScheme-primaryContainer); box-shadow: inset 0 0 0 1.5px var(--colorScheme-primary); }
+.bchk__deck { position: relative; display: grid; width: 100%; padding-top: var(--spacing-s24); }
+.bchk__card { grid-area: 1 / 1; justify-self: center; width: max-content; zoom: var(--bz, 1); transform-origin: 50% 0; border-radius: var(--radius-xl);
+  transition: transform 420ms var(--lp-ease-out), opacity 320ms var(--lp-ease-out), filter 420ms var(--lp-ease-out); } /* lint-ignore */
+.bchk__card .fr-snip__part { overflow: hidden; border-radius: var(--radius-xl); box-shadow: 0 1px 3px rgba(12, 20, 22, .04), 0 8px 24px -6px rgba(12, 20, 22, .10); } /* lint-ignore */
+.bchk__card[data-pos="0"] { z-index: 3; }
+.bchk__card[data-pos="1"] { z-index: 2; transform: translateY(calc(-1 * var(--spacing-s12))) scale(.94); filter: saturate(.6) brightness(.98); pointer-events: none; }
+.bchk__card[data-pos="2"] { z-index: 1; transform: translateY(calc(-1 * var(--spacing-s24))) scale(.88); filter: saturate(.4) brightness(.96); pointer-events: none; }
+.bchk__card[data-pos="3"] { z-index: 0; opacity: 0; transform: translateY(calc(-1 * var(--spacing-s24))) scale(.88); pointer-events: none; }
+.bchk__card.is-in { animation: bchk-deal 460ms var(--lp-ease-out) both; animation-delay: calc(var(--d, 0) * 90ms); }
+.bchk__card.is-out { opacity: 0; transform: translateY(var(--spacing-s32)) scale(.96); }
+@keyframes bchk-deal { from { opacity: 0; translate: 0 var(--spacing-s40); } }
+.bchk__card [data-connect] { cursor: pointer; }
+.bchk__card [data-connect]:focus-visible { outline: none; box-shadow: var(--focusRing) !important; }
+/* the count and the toast share one slot under the stack: the toast takes it for a moment, then the count comes back */
+.bchk__foot { position: relative; display: grid; place-items: center; width: 100%; min-height: 40px; margin-top: var(--spacing-s12); }
+.bchk__n { grid-area: 1 / 1; margin: 0; font: var(--textTheme-bodySmall); font-weight: 400; color: var(--colorScheme-onSurfaceVariant); text-align: center; transition: opacity 200ms var(--lp-ease-out); }
+.bchk__foot:has(.bchk__toast.is-on) .bchk__n { opacity: 0; }
+/* the hub's toast: dark pill, white text */
+.bchk__toast { grid-area: 1 / 1; max-width: 100%; padding: var(--spacing-s8) var(--spacing-s16); border-radius: var(--radius-full);
+  background: var(--colorScheme-inverseSurface); color: var(--colorScheme-onInverseSurface); font: var(--textTheme-bodyMedium); white-space: nowrap; overflow: hidden; text-overflow: ellipsis;
+  opacity: 0; translate: 0 var(--spacing-s6); pointer-events: none; transition: opacity 240ms var(--lp-ease-out), translate 320ms var(--lp-ease-out); }
+.bchk__toast.is-on { opacity: 1; translate: none; }
+@media (prefers-reduced-motion: reduce) { .bchk__card, .bchk__toast { transition: none; } .bchk__card.is-in { animation: none; } }
+
 /* ---------- tablet and phone: one column, the card under the words ---------- */
 @media (max-width: 1080px) {
   .fr .fr__panel, .fr--market .fr__panel, .fr--subs .fr__panel, .fr--dash .fr__panel { grid-template-columns: minmax(0, 1fr); grid-template-areas: "head" "steps" "snip"; row-gap: var(--spacing-s32); min-height: 0; padding: var(--spacing-s40) clamp(16px, 4vw, 40px); }
