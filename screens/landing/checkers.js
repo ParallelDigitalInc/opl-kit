@@ -4,8 +4,8 @@
 //   with the Finance Hub's amount sheet (21 Dec): its podium and money bundles (one per ₹10 Lakh, five at most, dropping in
 //   and lifting off as the amount moves), the figure on its hairline and the line under it. Indicative, Proposed.
 //   Subsidies: the Subsidies hub's own matching (its four questions, schemes and stand-in rules, screens/loan-application/
-//   app.js: CRIT, CENTRAL, STATES, fits, keyOrder, SCHEME_TYPES), asked one question at a time as in its Refine sheet;
-//   the answer is its "Assistance up to" figure, the Capital / Interest / Other benefits counts and the lead scheme.
+//   app.js: CRIT, CENTRAL, STATES, fits, SCHEME_TYPES), answered in place and live (21 Dec, same pattern as Loans): its
+//   "Assistance up to" figure, how many match, and the matched schemes' own photos as tiny chips.
 // Keep the scheme data in step with the hub until OPL shares the eligibility data.
 import { icon } from '../../js/icons.js';
 
@@ -79,7 +79,6 @@ const countTo = (el, from, to, fmt, ms = 450) => { // on the way it moves in who
 {
   const root = $('[data-schk]');
   if (root) {
-    const body = $('[data-schk-body]', root);
     const IMG = '../loan-application/img/sub/';
     // the hub's schemes (screens/loan-application/app.js, CENTRAL and STATES; figures past the 9 Dec set are its stand-ins)
     const CENTRAL = [
@@ -123,72 +122,34 @@ const countTo = (el, from, to, fmt, ms = 450) => { // on the way it moves in who
       return { all, keys, total: keys.reduce((a, x) => a + x.upto, 0) };
     };
 
-    let f = {}, at = 0;
-    const steps = () => (f.sector === 'Manufacturing' || !f.sector ? ['sector', 'activity', 'state', 'size'] : ['sector', 'state', 'size']);
-    const top = (n, of) => `<div class="schk__top">
-        <button type="button" class="schk__back" data-act="back" aria-label="Previous question" ${n === 0 ? 'disabled' : ''}>${icon('alt-arrow-left', 20)}</button>
-        <span class="schk__n" aria-live="polite">Question ${n + 1} of ${of}</span><span class="schk__back" aria-hidden="true"></span></div>
-      <div class="schk__pg" aria-hidden="true">${Array.from({ length: of }, (_, i) => `<i class="${i <= n ? 'is-on' : ''}"></i>`).join('')}</div>`;
-    const ask = (focus) => {
-      const list = steps(); const k = list[at]; const c = Q[k];
-      let opts;
-      if (k === 'state') {
-        opts = `<label class="sr-only" for="schk-state">State or union territory</label>
-          <div class="schk__sel"><select id="schk-state" data-act="state"><option value="">Choose a state</option>${IN_STATES.map((s) => `<option ${f.state === s ? 'selected' : ''}>${s}</option>`).join('')}</select>${icon('alt-arrow-down', 20)}</div>
-          <button type="button" class="btn btn--primary btn--md btn--block" data-act="next" ${f.state ? '' : 'disabled'}><span>Continue</span></button>`;
-      } else {
-        const chips = k === 'activity';
-        opts = `<div class="schk__opts ${chips ? 'schk__opts--chips' : ''}" role="radiogroup" aria-labelledby="schk-q">${c.opts.map(([o, sub]) => `<button type="button" class="rch ${f[k] === o ? 'is-on' : ''}" role="radio" aria-checked="${f[k] === o}" data-act="pick" data-v="${o}"><span class="rch__t">${o}</span>${sub ? `<span class="rch__s">${sub}</span>` : ''}</button>`).join('')}</div>`;
-      }
-      body.innerHTML = `${top(at, list.length)}<p class="schk__q" id="schk-q">${c.q}</p>${opts}`;
-      body.dataset.k = k;
-      if (focus) ($('.rch.is-on', body) || $('.rch, select', body))?.focus({ preventScroll: true });
+    // the card's answers, prefilled with the hub's demo unit (Gujarat, a medium textile manufacturer)
+    const f = { state: 'Gujarat', sector: 'Manufacturing', activity: 'Textiles', size: 'Medium' };
+    const form = root; const out = (k) => $(`[data-o="${k}"]`, form);
+    const stateIn = $('[data-in="state"]', form), actIn = $('[data-in="activity"]', form);
+    stateIn.innerHTML = IN_STATES.map((x) => `<option ${x === f.state ? 'selected' : ''}>${x}</option>`).join('');
+    actIn.innerHTML = Q.activity.opts.map(([x]) => `<option ${x === f.activity ? 'selected' : ''}>${x}</option>`).join('');
+    let shown = null;
+    const paint = () => {
+      const m = match({ ...f, activity: f.sector === 'Manufacturing' ? f.activity : undefined }); const n = m.all.length;
+      $('[data-only="Manufacturing"]', form).hidden = f.sector !== 'Manufacturing';
+      const fig = out('total');
+      fig.classList.toggle('is-none', !n); fig.parentElement.classList.toggle('is-none', !n);
+      if (n) { countTo(fig, shown ?? m.total, m.total, money, 500); shown = m.total; } else { cancelAnimationFrame(tweens.get(fig)); fig.textContent = 'No schemes match yet'; shown = 0; }
+      out('count').textContent = n ? `${n} ${n === 1 ? 'subsidy matches' : 'subsidies match'} your unit` : (f.sector === 'Trading' ? 'Most schemes are for units that make goods or offer services.' : 'Change an answer to see more schemes.');
+      // the matched schemes' own photos, strongest first: three, then how many more
+      const top = [...m.all].sort((x, y) => y.upto - x.upto);
+      out('chips').innerHTML = n ? `<span class="schk__logos" aria-hidden="true">${top.slice(0, 3).map((x) => `<img src="${IMG}${x.photo}" alt="">`).join('')}${n > 3 ? `<span class="lchk__more">+${n - 3}</span>` : ''}</span><span class="sr-only">${top.slice(0, 3).map((x) => x.name).join(', ')}${n > 3 ? ` and ${n - 3} more` : ''}</span>` : '';
+      const go = out('go'); $('span', go).textContent = n ? `See all ${n} ${n === 1 ? 'subsidy' : 'subsidies'}` : 'See all subsidies';
     };
-    const result = () => {
-      const m = match(f); const n = m.all.length;
-      if (!n) {
-        body.dataset.k = 'none';
-        body.innerHTML = `<div class="schk__none"><img class="schk__art" src="${IMG}listing-unit.png" alt="">
-          <p class="schk__nt" tabindex="-1">No schemes match your answers</p>
-          <p class="schk__ns">${f.sector === 'Trading' ? 'Most schemes are for units that make goods or offer services.' : 'Change an answer to see more schemes.'}</p>
-          <button type="button" class="btn btn--secondary btn--md" data-act="again"><span>Edit answers</span></button></div>`;
-        $('.schk__nt', body).focus({ preventScroll: true });
-        return;
-      }
-      const lead = m.keys[0];
-      const ben = [['settings', 'Capital'], ['sale', 'Interest'], ['gift', 'Other benefits']].map(([ic, t]) => [ic, t, m.all.filter((x) => (TYPES[x.id] || []).includes(t)).length]);
-      const place = f.state; // a state the hub has no data for yet gets its central schemes only, as in the hub
-      body.dataset.k = 'done';
-      body.innerHTML = `<div class="schk__res">
-          <div class="schk__hero"><p class="chk__lbl">Assistance up to</p><p class="chk__fig schk__fig" tabindex="-1" data-total="${m.total}">${money(m.total)}</p>
-            <p class="schk__for">${n} ${n === 1 ? 'subsidy matches' : 'subsidies match'} your unit in ${place}</p></div>
-          <div class="schk__bens">${ben.filter((b) => b[2]).map(([ic, t, c], i) => `<span class="sub-ben" data-id="${t}" style="--i:${i}">${icon(ic, 20)}<span>${t}</span><span class="sub-ben__n">${c}</span></span>`).join('')}</div>
-          <div class="schk__lead"><img class="schk__ph" src="${IMG}${lead.photo}" alt=""><span class="schk__lt"><span class="schk__ln">${lead.name}</span><span class="schk__lg">${lead.gov}</span></span>
-            <span class="schk__la"><span class="schk__ll">Assistance up to</span><b>${lead.pct ? lead.pct : money(lead.upto)}</b></span></div>
-          <a class="btn btn--primary btn--md btn--block" href="../onboarding/"><span>See all ${n} ${n === 1 ? 'subsidy' : 'subsidies'}</span>${icon('alt-arrow-right', 20)}</a>
-          <button type="button" class="schk__again" data-act="again">${icon('pen', 16)}<span>Edit answers</span></button>
-        </div>`;
-      const fig = $('.schk__fig', body); fig.focus({ preventScroll: true });
-      countTo(fig, 0, m.total, money, 700);
-    };
-    const go = (i, focus = true) => { const list = steps(); if (i >= list.length) { result(); return; } at = Math.max(0, i); ask(focus); };
-    body.addEventListener('click', (ev) => {
-      const b = ev.target.closest('[data-act]'); if (!b || b.disabled) return;
-      const k = steps()[at];
-      if (b.dataset.act === 'pick') {
-        f[k] = b.dataset.v;
-        if (k === 'sector' && f.sector !== 'Manufacturing') delete f.activity;
-        $$('.rch', body).forEach((x) => { const on = x === b; x.classList.toggle('is-on', on); x.setAttribute('aria-checked', String(on)); });
-        if (k === 'sector' && f.sector === 'Trading') { setTimeout(result, reduce ? 0 : 260); return; } // the hub: no scheme fits a pure trading unit yet
-        setTimeout(() => go(at + 1), reduce ? 0 : 260); // a choice moves on by itself, as in the hub's sheet
-      } else if (b.dataset.act === 'next') go(at + 1);
-      else if (b.dataset.act === 'back') go(at - 1);
-      else if (b.dataset.act === 'again') go(0);
-    });
-    body.addEventListener('change', (ev) => { if (ev.target.matches('select')) { f.state = ev.target.value || undefined; const nb = $('[data-act="next"]', body); if (nb) nb.disabled = !f.state; } });
-    body.addEventListener('keydown', (ev) => { // radio groups: arrows move between choices
-      const r = ev.target.closest('.rch'); if (!r) return; const d = { ArrowRight: 1, ArrowDown: 1, ArrowLeft: -1, ArrowUp: -1 }[ev.key]; if (!d) return;
-      ev.preventDefault(); const bs = $$('.rch', body); bs[(bs.indexOf(r) + d + bs.length) % bs.length].focus(); });
-    go(0, false);
+    const seg = (key) => { const g = $(`[data-in="${key}"]`, form); const bs = $$('button', g);
+      const pick = (b) => { f[key] = b.dataset.v; bs.forEach((x) => { const on = x === b; x.classList.toggle('is-on', on); x.setAttribute('aria-checked', String(on)); x.tabIndex = on ? 0 : -1; }); paint(); };
+      bs.forEach((b) => { b.tabIndex = b.classList.contains('is-on') ? 0 : -1; b.addEventListener('click', () => pick(b)); });
+      g.addEventListener('keydown', (ev) => { const d = { ArrowRight: 1, ArrowDown: 1, ArrowLeft: -1, ArrowUp: -1 }[ev.key]; if (!d) return;
+        ev.preventDefault(); const i = bs.findIndex((x) => x.classList.contains('is-on')); const b = bs[(i + d + bs.length) % bs.length]; pick(b); b.focus(); }); };
+    seg('sector'); seg('size');
+    stateIn.addEventListener('change', () => { f.state = stateIn.value; paint(); });
+    actIn.addEventListener('change', () => { f.activity = actIn.value; paint(); });
+    form.addEventListener('submit', (ev) => ev.preventDefault());
+    paint();
   }
 }

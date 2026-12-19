@@ -506,14 +506,44 @@
         </div>
       </div>
       <dl class="fr__stats"><div><dt>140+</dt><dd>government schemes tracked</dd></div><div><dt>110+</dt><dd>ministries and departments</dd></div><div><dt>80+</dt><dd>industries covered</dd></div><div><dt>36</dt><dd>states and UTs</dd></div></dl>
-      <!-- Proposed (20 Dec): the Subsidies hub's matching (its four questions, its schemes and its stand-in rules, until OPL
-           shares the eligibility data), one question at a time as in its Refine sheet. Removed here: the three hub cards that
-           played beside the lead (key schemes, one scheme's benefits, the estimate); all are in the hub. -->
+      <!-- Proposed (21 Dec, same pattern as Loans): the Subsidies hub's own pieces, live. Its unit art (a factory with location
+           pins, img/sub/explore.webp) on the sky; its "Assistance up to" figure (the three strongest matches, as its refined
+           list); how many schemes match; the matched schemes' own photos as tiny overlapping chips; then its four questions
+           (CRIT) answered in place, the "what does it make" one only for manufacturers. Its schemes and stand-in rules until
+           OPL shares the eligibility data. Removed: the one-question-at-a-time card (20 Dec). -->
       <div class="fr__check">
-        <div class="chk schk" data-schk aria-labelledby="schk-h">
-          <h3 class="sr-only" id="schk-h">Check which subsidies your business qualifies for</h3>
-          <div class="schk__body" data-schk-body></div>
-        </div>
+        <form class="chk schk" data-schk aria-labelledby="schk-h" novalidate>
+          <div class="schk__sky" aria-hidden="true"></div>
+          <img class="schk__art" src="../loan-application/img/sub/explore.webp" alt="">
+          <div class="schk__head" aria-live="polite" aria-atomic="true">
+            <h3 class="schk__t" id="schk-h">Assistance up to</h3>
+            <p class="schk__fig" data-o="total">₹2.25 Crore</p>
+            <p class="schk__n" data-o="count">8 subsidies match your unit</p>
+            <p class="schk__chips" data-o="chips"></p>
+          </div>
+          <div class="schk__f">
+            <label class="schk__l" for="schk-state">Where is the unit?</label>
+            <div class="schk__sel"><select id="schk-state" data-in="state"></select><i data-icon="alt-arrow-down" data-size="20"></i></div>
+          </div>
+          <fieldset class="schk__f">
+            <legend class="schk__l">Which sector is it in?</legend>
+            <div class="lchk__seg" role="radiogroup" aria-label="Sector" data-in="sector">
+              <button type="button" role="radio" aria-checked="true" class="is-on" data-v="Manufacturing">Manufacturing</button><button type="button" role="radio" aria-checked="false" data-v="Services">Services</button><button type="button" role="radio" aria-checked="false" data-v="Trading">Trading</button>
+            </div>
+          </fieldset>
+          <div class="schk__f" data-only="Manufacturing">
+            <label class="schk__l" for="schk-act">What does it make?</label>
+            <div class="schk__sel"><select id="schk-act" data-in="activity"></select><i data-icon="alt-arrow-down" data-size="20"></i></div>
+          </div>
+          <fieldset class="schk__f">
+            <legend class="schk__l">What size is the enterprise?</legend>
+            <div class="lchk__seg" role="radiogroup" aria-label="Enterprise size" data-in="size">
+              <button type="button" role="radio" aria-checked="false" data-v="Micro">Micro</button><button type="button" role="radio" aria-checked="false" data-v="Small">Small</button><button type="button" role="radio" aria-checked="true" class="is-on" data-v="Medium">Medium</button>
+            </div>
+          </fieldset>
+          <a class="btn btn--primary btn--md btn--block" href="../onboarding/" data-o="go"><span>See all 8 subsidies</span><i data-icon="alt-arrow-right" data-size="20"></i></a>
+        </form>
+      </div>
       </div>
     </div>
   </div>
