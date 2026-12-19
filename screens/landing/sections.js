@@ -208,14 +208,15 @@ const lag = (el) => Number(el.style.getPropertyValue('--lag') || 0) * 1300;
 // The rule and paragraph pin mid-screen for a short scroll (0.8 of a screen; 0.6 on phones) and the letters light up in
 // reading order: lit letters are full ink, unread ones wait faint, with a soft edge four letters wide. It finishes at 70% of
 // the pin, so the full paragraph rests on screen before it moves on; scrolling back empties it again. OPL's opening clause
-// (data-key) lights in MSME47 blue. Screen readers get the plain sentence. Reduced motion: no pin, the text shown in full.
+// (data-key) is marked so version d can settle the rest to grey. Screen readers get the plain sentence. Reduced motion: no pin, the text shown in full, in ink.
 {
   const el = $('[data-type]');
   const pin = $('[data-type-pin]');
+  const pick = new URLSearchParams(location.search).get('v47'); // the four versions to compare (21 Dec)
+  if (el) el.closest('.v47').dataset.v47 = /^[abcd]$/.test(pick || '') ? pick : 'd'; // d by default: my pick, until she chooses
   const key = el?.dataset.key || '';
   const text = el ? el.textContent.trim().replace(/\s+/g, ' ') : '';
-  if (el && reduce) { if (key && text.startsWith(key)) el.innerHTML = `<span class="v47__key">${key}</span>${text.slice(key.length)}`; }
-  else if (el && pin) {
+  if (el && pin && !reduce) {
     let n = 0;
     const words = text.split(' ').map((w) => `<span class="tw-w">${[...w].map((ch) => `<span class="tw-c${n++ < key.replace(/\s/g, '').length ? ' tw-k' : ''}">${ch}</span>`).join('')}</span>`);
     el.innerHTML = `<span class="sr-only">${text}</span><span aria-hidden="true">${words.join(' ')}</span>`;
