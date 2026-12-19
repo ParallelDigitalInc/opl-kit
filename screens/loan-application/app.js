@@ -1791,12 +1791,13 @@ SHEETS.loanEdit = () => { const d = S.edit; const l = PORT.LOANS.find((x) => x.i
   <p class="dp-foot" id="trk-hint" aria-live="polite">${trkHint(d)}</p>`; };
 SHEETS.emiReview = SHEETS.loanEdit; // the review is this pop-up, loan by loan
 // Field changes repaint in place, so the pop-up keeps its scroll and the caret
-// The lender combobox: type to filter the list, pick a lender with its logo; a name not on the list is kept as typed.
+// The lender combobox: type to filter the list, pick a lender with its logo. Pick only (Shreya, 20 Dec: "In the picker also let's
+// not risk it"): a name not on the list is never saved; with no match, the whole list shows under a note.
 const cbMatch = (q) => { const k = q.trim().toLowerCase(); if (!k) return LENDER_DB;
   return LENDER_DB.filter(([n, , , al]) => n.toLowerCase().split(/\s+/).some((w) => w.startsWith(k)) || n.toLowerCase().includes(k) || (al && al.split(/\s+/).some((a) => a.startsWith(k)))); };
-const cbList = (q) => { const hits = cbMatch(q); const exact = lenderOf(q); const cur = S.edit?.lender;
+const cbList = (q) => { const found = cbMatch(q); const none = !!q.trim() && !found.length; const hits = none ? LENDER_DB : found; const cur = S.edit?.lender;
   const opts = hits.map(([n, kind], i) => `<li role="option" id="trk-lo-${i}" class="${n === cur ? 'is-on' : ''}" aria-selected="${n === cur}" data-act="trk-lender" data-id="${n.replace(/"/g, '&quot;')}">${lenderMark(n)}<span class="dp-cb__t"><b>${n}</b><small>${kind}</small></span>${n === cur ? icon('check-circle', 16) : ''}</li>`);
-  if (q.trim() && !exact) opts.push(`<li role="option" id="trk-lo-${hits.length}" class="dp-cb__own" aria-selected="false" data-act="trk-lender" data-id="${q.trim().replace(/"/g, '&quot;')}"><span class="dp-cb__plus">${icon('add', 16)}</span><span class="dp-cb__t"><b>Use “${q.trim().replace(/</g, '&lt;')}”</b><small>Not on our list. We’ll save it as typed.</small></span></li>`);
+  if (none) opts.unshift(`<li class="dp-cb__none" role="presentation">No lender by that name. Pick one from our list.</li>`);
   return `<ul class="dp-cb__list" id="trk-lenders" role="listbox" aria-label="Lenders">${opts.join('')}</ul>`; };
 const cbOpen = (all = false) => { const inp = app.querySelector('#trk-lender'); if (!inp) return; app.querySelector('#trk-lenders')?.remove();
   inp.closest('.dp-cb__box').insertAdjacentHTML('afterend', cbList(all && lenderOf(inp.value) ? '' : inp.value)); // on focus with a lender picked: the whole list, that one ticked
@@ -1809,7 +1810,7 @@ app.addEventListener('pointerdown', (e) => { if (app.querySelector('#trk-lenders
 app.addEventListener('pointerdown', (e) => { const g = app.querySelector('#trk-days'); if (g && !e.target.closest?.('#trk-days, #trk-due')) { g.remove(); app.querySelector('#trk-due')?.setAttribute('aria-expanded', 'false'); } });
 app.addEventListener('keydown', (e) => { const g = app.querySelector('#trk-days'); if (g && e.key === 'Escape') { e.preventDefault(); e.stopPropagation(); g.remove(); const b = app.querySelector('#trk-due'); b?.setAttribute('aria-expanded', 'false'); b?.focus(); } }, true);
 app.addEventListener('click', (e) => { if (e.target.id === 'trk-lender' && !app.querySelector('#trk-lenders')) cbOpen(true); }); // already focused (the sheet focuses its first field): a tap still opens the list
-app.addEventListener('focusout', (e) => { if (e.target.id === 'trk-lender') setTimeout(() => { if (document.activeElement?.id !== 'trk-lender') cbClose(); }, 0); });
+app.addEventListener('focusout', (e) => { if (e.target.id === 'trk-lender') setTimeout(() => { if (document.activeElement?.id !== 'trk-lender') { cbClose(); const inp = app.querySelector('#trk-lender'); if (inp && S.edit && !lenderOf(inp.value)) { S.edit.lender = S.edit.pick || S.edit.lender || ''; inp.value = S.edit.lender; trkPaint(); } } }, 0); }); // leaving with an unlisted name puts back the last pick
 app.addEventListener('pointerdown', (e) => { if (e.target.closest?.('#trk-lenders')) e.preventDefault(); }); // keep focus in the field while picking
 app.addEventListener('keydown', (e) => { if (e.target.id !== 'trk-lender') return; const list = app.querySelector('#trk-lenders');
   if (e.key === 'Escape' && list) { e.preventDefault(); e.stopPropagation(); cbClose(); return; }
@@ -1843,7 +1844,7 @@ SHEETS.unplaced = () => `<div class="sheet__grab"></div>
   <div class="sheet__actions">${ui.button({ label: 'Yes, track it as a loan', variant: 'primary', size: 'lg', block: true, attrs: { 'data-act': 'unplaced-yes' } })}${ui.button({ label: 'No, it’s something else', variant: 'ghost', size: 'lg', block: true, attrs: { 'data-act': 'unplaced-no' } })}</div>`;
 app.addEventListener('input', (e) => { // edit sheet fields keep their value across re-renders
   const t = e.target; if (!S.edit) return;
-  if (t.id === 'trk-lender') { S.edit.lender = t.value; trkPaint(); cbOpen(); }
+  if (t.id === 'trk-lender') { if (S.edit.pick === undefined) S.edit.pick = S.edit.lender; const hit = lenderOf(t.value)?.[0] || ''; if (hit) S.edit.pick = hit; S.edit.lender = hit; trkPaint(); cbOpen(); } // only a listed lender counts
   if (t.id === 'trk-amt') { const n = +t.value.replace(/\D/g, '').slice(0, 7); S.edit.amt = n; t.value = n ? `₹${digits(n)}` : ''; trkPaint(); }
   if (t.id === 'trk-due') { const n = Math.min(31, +t.value.replace(/\D/g, '').slice(0, 2)); S.edit.due = n; t.value = n || ''; trkPaint(); }
 });
@@ -2612,7 +2613,7 @@ app.addEventListener('click', (e) => {
     // Debt profile v3 (15 Dec): edit a loan, place an unmatched repayment
     case 'loan-edit': { const l = PORT.LOANS.find((x) => x.id === id); S.rv = null; S.edit = trkDraft(l); openSheet('loanEdit'); break; }
     case 'trk-use': { if (!S.edit) break; const T = TRACK[S.edit.id]; Object.assign(S.edit, { lender: T.guess, kind: T.kind, amt: T.amt, due: T.due, from: T.from }); trkPaint(); break; }
-    case 'trk-lender': if (S.edit) { S.edit.lender = id; const inp = app.querySelector('#trk-lender'); if (inp) inp.value = id; trkPaint(); cbClose(); } break;
+    case 'trk-lender': if (S.edit) { S.edit.lender = id; S.edit.pick = id; const inp = app.querySelector('#trk-lender'); if (inp) inp.value = id; trkPaint(); cbClose(); } break;
     case 'trk-kind': if (S.edit) { S.edit.kind = id; trkPaint(); } break;
     case 'trk-from': if (S.edit) { S.edit.from = id; trkPaint(); } break;
     case 'loan-save': { const d = S.edit; if (!d || !trkOk(d)) break;
