@@ -47,13 +47,13 @@ const ADDR_FIELDS = ['Building, street', 'Area', 'City', 'State', 'PIN code'];
 
 // Flow order and the step each screen fills on the progress track (8 steps; the track never reads "done" before the rank).
 // The ending (Shreya, 18 Dec): unlock, the rank reveal, what BMR does (the intro slides), then the Dashboard home
-const FLOW = ['mobile', 'otp', 'consent', 'udyam', 'udyam-otp', 'business', 'gstins', 'gst-user', 'gst-otp', 'itr', 'bank', 'accounts', 'address', 'generating', 'bmr'];
-const STEP = { mobile: 1, otp: 1, consent: 2, udyam: 3, 'udyam-otp': 3, business: 4, gstins: 5, 'gst-user': 5, 'gst-otp': 5, itr: 6, bank: 7, accounts: 7, upload: 7, address: 8, 'address-edit': 8 };
+const FLOW = ['mobile', 'consent', 'udyam', 'udyam-otp', 'business', 'gstins', 'gst-user', 'gst-otp', 'itr', 'bank', 'accounts', 'address', 'generating', 'bmr'];
+const STEP = { mobile: 1, consent: 2, udyam: 3, 'udyam-otp': 3, business: 4, gstins: 5, 'gst-user': 5, 'gst-otp': 5, itr: 6, bank: 7, accounts: 7, upload: 7, address: 8, 'address-edit': 8 };
 
 /* ---------------- State ---------------- */
 const fresh = () => ({
   route: 'intro', slide: 0, toast: null,
-  phone: '98765 43210', otp: '', udyam: 'UDYAM-GJ-22-0012345', uotp: '', gstUser: null, gotp: '', gi: 0,
+  phone: '98765 43210', otp: '', sent: false, agree: false, udyam: 'UDYAM-GJ-22-0012345', uotp: '', gstUser: null, gotp: '', gi: 0,
   gst: new Set([0, 1, 2]), itrs: [], bank: 'aa', acc: new Set([0, 1]), upl: 0, addr: 0, addrs: ADDR0(), draft: null,
 });
 let S = fresh();
@@ -68,7 +68,7 @@ const T0 = performance.now();
 const drift = (period, p0) => `animation-delay:-${((p0 * period + (performance.now() - T0) / 1000) % period).toFixed(2)}s`;
 const clouds = () => `<i class="cloud cloud--r" style="${drift(106, 702 / 850)}"></i><i class="cloud cloud--l" style="${drift(85, 182 / 682)}"></i>`;
 // The track moves one notch on every screen (Mallika, 18 Dec), growing from where the last screen left it.
-const ORDER = ['mobile', 'otp', 'consent', 'udyam', 'udyam-otp', 'business', 'gstins', 'gst-user', 'gst-otp', 'itr', 'bank', 'accounts', 'address', 'address-edit'];
+const ORDER = ['mobile', 'consent', 'udyam', 'udyam-otp', 'business', 'gstins', 'gst-user', 'gst-otp', 'itr', 'bank', 'accounts', 'address', 'address-edit'];
 const progOf = (r) => { const i = ORDER.indexOf(r === 'upload' ? 'accounts' : r); return i < 0 ? 0 : (i + 1) / (ORDER.length + 1); };
 const bar = (o = {}) => {
   const p = progOf(S.route);
@@ -83,7 +83,7 @@ const foot = (inner) => `<footer class="ob-foot">${inner}</footer>`;
 const screen = (cls, inner) => `<section class="screen ob ${cls}">${inner}</section>`;
 const check = (on) => `<span class="ob-check ${on ? 'is-on' : ''}" aria-hidden="true"><svg viewBox="0 0 16 16" width="12" height="12"><path d="M3.5 8.5l3 3 6-7" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/></svg></span>`;
 const radio = (on) => `<span class="ob-radio ${on ? 'is-on' : ''}" aria-hidden="true"></span>`;
-const field = (o) => `<label class="ob-field ${o.cls || ''}">${o.label ? `<span class="ob-field__l">${esc(o.label)}</span>` : ''}<span class="ob-field__box">${o.pre ? `<span class="ob-field__pre">${esc(o.pre)}</span>` : ''}<input ${o.input ? `data-input="${o.input}"` : ''} value="${esc(o.value || '')}" placeholder="${esc(o.ph || '')}" ${o.mode ? `inputmode="${o.mode}"` : ''} aria-label="${esc(o.label || o.ph || '')}" autocomplete="off" spellcheck="false"></span>${o.help ? `<span class="ob-field__h">${o.help}</span>` : ''}</label>`;
+const field = (o) => `<label class="ob-field ${o.cls || ''}">${o.label ? `<span class="ob-field__l">${esc(o.label)}</span>` : ''}<span class="ob-field__box">${o.pre ? `<span class="ob-field__pre">${esc(o.pre)}</span>` : ''}<input ${o.input ? `data-input="${o.input}"` : ''}${o.disabled ? ' disabled' : ''} value="${esc(o.value || '')}" placeholder="${esc(o.ph || '')}" ${o.mode ? `inputmode="${o.mode}"` : ''} aria-label="${esc(o.label || o.ph || '')}" autocomplete="off" spellcheck="false"></span>${o.help ? `<span class="ob-field__h">${o.help}</span>` : ''}</label>`;
 
 /* OTP: boxes over one real input, so typing, paste and the auto-fill all go through the same path. */
 const otp = (key, n, note = '') => {
@@ -190,15 +190,18 @@ function autoSlides() {
 }
 
 /* ---------------- Sign in (69 · 70) ---------------- */
+// One sign-in screen (OPL, 18 Dec: mobile number and OTP on one screen). The Terms tick box comes before the OTP is sent
+// (17 Dec ruling). Once sent, the number and the tick lock (Change number frees them) and the OTP opens below.
+const agree = () => `<div class="ob-agree">
+      <button type="button" class="ob-agree__box" data-act="agree" role="checkbox" aria-checked="${S.agree}" aria-label="I agree to OPL’s Terms and Privacy policy"${S.sent ? ' disabled' : ''}>${check(S.agree)}</button>
+      <p ${S.sent ? '' : 'data-act="agree"'}>I agree to OPL’s <a href="#mobile" data-act="terms">Terms</a> and <a href="#mobile" data-act="terms">Privacy policy</a>.</p></div>`;
+const sendReady = () => S.agree && digits(S.phone).length === 10;
 const mobile = () => screen('ob-form', `${status()}${bar({ skip: false })}<div class="body">
-    ${head('Enter your mobile number', 'Use the number linked to your Udyam registration.')}
-    <div class="ob-fields">${field({ input: 'phone', pre: '+91', value: S.phone, ph: '98765 43210', mode: 'tel', label: 'Mobile number', cls: 'ob-field--nolabel' })}</div>
-    <p class="ob-fine">By continuing you agree to OPL’s <a href="#mobile" data-act="terms">Terms</a> and <a href="#mobile" data-act="terms">Privacy policy</a>.</p></div>
-    ${foot(cta('Send OTP', 'send-otp', { busy: 700, disabled: digits(S.phone).length !== 10, attrs: ' data-send' }))}`);
-const otpScreen = () => screen('ob-form', `${status()}${bar({ skip: false })}<div class="body">
-    ${head('Enter the 6-digit OTP', `Sent to +91 ${maskPhone(S.phone)}`)}
-    ${otp('otp', 6, '<button type="button" class="ob-link" data-act="back">Change number</button>')}</div>
-    ${foot(cta('Verify', 'verify-otp', { busy: 800, disabled: S.otp.length < 6, attrs: ' data-send' }))}`);
+    ${head('Sign in with your mobile number', S.sent ? 'We sent a 6-digit OTP to this number.' : 'Use the number linked to your Udyam registration.')}
+    <div class="ob-fields">${field({ input: 'phone', pre: '+91', value: S.phone, ph: '98765 43210', mode: 'tel', label: 'Mobile number', cls: 'ob-field--nolabel', disabled: S.sent })}</div>
+    ${agree()}
+    ${S.sent ? `<div class="ob-otpblock"><p class="ob-field__l">Enter the OTP</p>${otp('otp', 6, '<button type="button" class="ob-link" data-act="change-number">Change number</button>')}</div>` : ''}</div>
+    ${foot(S.sent ? cta('Verify', 'verify-otp', { busy: 800, disabled: S.otp.length < 6, attrs: ' data-send' }) : cta('Send OTP', 'send-otp', { busy: 700, disabled: !sendReady(), attrs: ' data-send' }))}`);
 const digits = (v) => v.replace(/\D/g, '');
 
 /* ---------------- Consent (71 · 1372:13423) ---------------- */
@@ -400,7 +403,7 @@ function hookPort(w) {
 function bmrAfter() { portReady().then((w) => { if (S.route !== 'bmr') return; hookPort(w); showReveal(w, S.bmrReveal); }); }
 
 /* ---------------- Routing and render ---------------- */
-const SCREENS = { bmr, intro, mobile, otp: otpScreen, consent, udyam, 'udyam-otp': udyamOtp, business, gstins, 'gst-user': gstUser, 'gst-otp': gstOtp, itr, bank, accounts, upload, address, 'address-edit': addressEdit, generating };
+const SCREENS = { bmr, intro, mobile, consent, udyam, 'udyam-otp': udyamOtp, business, gstins, 'gst-user': gstUser, 'gst-otp': gstOtp, itr, bank, accounts, upload, address, 'address-edit': addressEdit, generating };
 let prevRoute = null; let moveKind = null; let prevP = 0;
 function move(kind, update) {
   moveKind = kind;
@@ -411,7 +414,7 @@ function move(kind, update) {
 }
 function go(route, { replace = false } = {}) { if (!replace && S.route !== route) stack.push(S.route); S.route = route; S.toast = null; move('push', render); }
 function back() { if (S.route === 'address-edit') S.draft = null; if (S.route === 'gst-user' && S.gi > 0) { S.gi -= 1; S.gstUser = null; } S.route = stack.pop() || 'intro'; S.toast = null; move('back', render); }
-function nextOf(r) { if (r === 'otp') return 'consent'; if (r === 'accounts' || r === 'upload') return 'address'; if (r === 'bank') return S.bank === 'aa' ? 'accounts' : 'upload'; const i = FLOW.indexOf(r); return FLOW[i + 1] || 'generating'; }
+function nextOf(r) { if (r === 'accounts' || r === 'upload') return 'address'; if (r === 'bank') return S.bank === 'aa' ? 'accounts' : 'upload'; const i = FLOW.indexOf(r); return FLOW[i + 1] || 'generating'; }
 function render(resetTimers = true) {
   if (resetTimers) { clearTimers(); clearInterval(slideTimer); }
   const still = !resetTimers && prevRoute === S.route;
@@ -447,8 +450,9 @@ function otpAfter(fresh) {
   let left = 24; const res = app.querySelector('[data-resend]');
   const tick = () => { if (!res?.isConnected) return; left -= 1; if (left <= 0) { res.outerHTML = '<button type="button" class="ob-link" data-act="resend">Resend OTP</button>'; return; } res.textContent = `Resend OTP in 0:${String(left).padStart(2, '0')}`; later(tick, 1000); };
   later(tick, 1000);
-  if (fresh && !S[key]) { const code = CODES[key]; for (let i = 1; i <= n; i += 1) later(() => { S[key] = code.slice(0, i); paintOtp(); }, 700 + i * 130); }
+  if (fresh && !S[key]) autoFill(key, n);
 }
+function autoFill(key, n) { const code = CODES[key]; for (let i = 1; i <= n; i += 1) later(() => { S[key] = code.slice(0, i); paintOtp(); }, 700 + i * 130); }
 function paintOtp() {
   const box = app.querySelector('[data-otp]'); if (!box) return; const key = box.dataset.otp; const n = +box.dataset.n; const v = S[key];
   box.querySelectorAll('.ob-otp__b').forEach((b, i) => { const full = i < v.length; if (full && !b.classList.contains('is-full')) { b.classList.add('is-pop'); setTimeout(() => b.classList.remove('is-pop'), 260); } b.classList.toggle('is-full', full); b.textContent = v[i] || ''; b.classList.toggle('is-focus', v.length < n && i === v.length); });
@@ -473,7 +477,10 @@ const ACT = {
   start: () => go('mobile'),
   skip: () => go(nextOf(S.route)),
   next: (el) => busy(el, +el.dataset.busy || 0, () => go(nextOf(S.route))),
-  'send-otp': (el) => busy(el, 700, () => go('otp')),
+  // sent: the OTP opens on this screen (no entrance replay), then fills as if read from the SMS
+  'send-otp': (el) => busy(el, 700, () => { S.sent = true; S.otp = ''; clearTimers(); render(false); autoFill('otp', 6); app.querySelector('.ob-otpblock')?.classList.add('ob-rise'); }),
+  'change-number': () => { S.sent = false; S.otp = ''; clearTimers(); render(false); const i = app.querySelector('[data-input="phone"]'); i?.focus(); i?.select(); },
+  agree: () => { if (S.sent) return; S.agree = !S.agree; render(false); },
   'verify-otp': (el) => busy(el, 800, () => go('consent')),
   resend: () => { const k = app.querySelector('[data-otp]')?.dataset.otp; if (k) S[k] = ''; render(true); toast('New OTP sent'); },
   chip: (el) => { el.classList.remove('is-tap'); void el.offsetWidth; el.classList.add('is-tap'); slidePaused = true; setTimeout(() => { slidePaused = false; }, 1600); },
@@ -513,7 +520,7 @@ app.addEventListener('keydown', (e) => {
 app.addEventListener('input', (e) => {
   const k = e.target.dataset.input; if (!k) return; const v = e.target.value;
   if (k === 'otp' || k === 'uotp' || k === 'gotp') { S[k] = digits(v).slice(0, 6); paintOtp(); return; }
-  if (k === 'phone') { const d = digits(v).slice(0, 10); S.phone = d.length > 5 ? `${d.slice(0, 5)} ${d.slice(5)}` : d; if (e.target.value !== S.phone) e.target.value = S.phone; const b = app.querySelector('[data-send]'); if (b) b.disabled = d.length !== 10; return; }
+  if (k === 'phone') { const d = digits(v).slice(0, 10); S.phone = d.length > 5 ? `${d.slice(0, 5)} ${d.slice(5)}` : d; if (e.target.value !== S.phone) e.target.value = S.phone; const b = app.querySelector('[data-send]'); if (b) b.disabled = !sendReady(); return; }
   if (k === 'udyam' || k === 'gstUser') { S[k] = v; return; }
   if (/^a\d$/.test(k)) { if (!S.draft) S.draft = [...S.addrs[S.addr].f]; S.draft[+k[1]] = v; }
 });
@@ -521,7 +528,7 @@ app.addEventListener('input', (e) => {
 /* ---------------- Presenter jumps ---------------- */
 const PRESETS = {
   intro: () => ({ route: 'intro' }), 'intro-2': () => ({ route: 'intro', slide: 1 }), 'intro-3': () => ({ route: 'intro', slide: 2 }),
-  mobile: () => ({ route: 'mobile' }), otp: () => ({ route: 'otp' }), consent: () => ({ route: 'consent' }),
+  mobile: () => ({ route: 'mobile' }), otp: () => ({ route: 'mobile', sent: true }), consent: () => ({ route: 'consent' }),
   udyam: () => ({ route: 'udyam' }), 'udyam-otp': () => ({ route: 'udyam-otp' }), business: () => ({ route: 'business' }),
   gstins: () => ({ route: 'gstins' }), 'gst-user': () => ({ route: 'gst-user' }), 'gst-otp': () => ({ route: 'gst-otp' }),
   itr: () => ({ route: 'itr' }), 'itr-done': () => ({ route: 'itr', itrs: [{ y: 0, st: 2 }] }),
@@ -531,7 +538,7 @@ const PRESETS = {
 function fromHash() {
   const id = location.hash.slice(1) || 'intro'; const p = PRESETS[id]; if (!p) return;
   S = fresh(); const o = p(); stack.length = 0;
-  S.route = o.route; if (o.slide) S.slide = o.slide; if (o.itrs) S.itrs = o.itrs; if (o.bank) S.bank = o.bank; if (o.bmrReveal) S.bmrReveal = true;
+  S.route = o.route; if (o.slide) S.slide = o.slide; if (o.itrs) S.itrs = o.itrs; if (o.bank) S.bank = o.bank; if (o.bmrReveal) S.bmrReveal = true; if (o.sent) { S.sent = true; S.agree = true; }
   // A believable back stack: everything before this screen in the flow.
   const i = FLOW.indexOf(S.route === 'upload' ? 'accounts' : S.route === 'address-edit' ? 'address' : S.route);
   if (S.route !== 'intro') { stack.push('intro', ...FLOW.slice(0, Math.max(0, i))); if (S.route === 'upload') stack.splice(stack.indexOf('accounts'), 1); if (S.route === 'address-edit') stack.push('address'); }
@@ -541,6 +548,7 @@ function currentJump() {
   if (S.route === 'intro') return ['intro', 'intro-2', 'intro-3'][S.slide];
   if (S.route === 'itr' && S.itrs.length) return 'itr-done';
   if (S.route === 'bmr' && S.bmrReveal) return 'reveal';
+  if (S.route === 'mobile' && S.sent) return 'otp';
   return S.route;
 }
 function markJump(cur) { document.querySelectorAll('[data-jump]').forEach((a) => { if (a.dataset.jump === cur) a.setAttribute('aria-current', 'step'); else a.removeAttribute('aria-current'); }); document.querySelector('.pres')?.sync?.(); }

@@ -38,6 +38,15 @@ html:not([data-present]) .device#app { height: 844px; zoom: var(--ob-z, 1); }
 .ob-link { display: inline-flex; align-items: center; gap: var(--spacing-s4); font: var(--textTheme-labelLarge); font-weight: 500; color: var(--appColors-link); }
 .ob-fine { margin-top: var(--spacing-s16); font: var(--textTheme-bodySmall); font-weight: 400; color: var(--appColors-onSurfaceSubtle); }
 .ob-fine a { color: var(--appColors-link); }
+/* Terms tick box, before the OTP is sent (17 Dec ruling) */
+.ob-agree { display: flex; align-items: flex-start; gap: var(--spacing-s10); margin-top: var(--spacing-s16); font: var(--textTheme-bodySmall); font-weight: 400; color: var(--colorScheme-onSurfaceVariant); }
+.ob-agree p { margin: 0; padding-top: var(--spacing-s2); cursor: pointer; }
+.ob-agree a { color: var(--appColors-link); }
+.ob-agree__box { flex: none; display: grid; place-items: center; width: 44px; height: 44px; margin: calc(var(--spacing-s12) * -1); border-radius: var(--radius-sm); }
+.ob-agree__box:focus-visible { outline: none; box-shadow: var(--focusRing); }
+.ob-agree__box:disabled, .ob-agree__box:disabled + p { cursor: default; opacity: .6; }
+.ob-otpblock { margin-top: var(--spacing-s24); }
+.ob-otpblock .ob-field__l { display: block; margin-bottom: var(--spacing-s8); }
 .ob-note { display: flex; gap: var(--spacing-s8); margin-top: var(--spacing-s16); font: var(--textTheme-bodySmall); font-weight: 400; color: var(--colorScheme-onSurfaceVariant); }
 .ob-note svg { flex: none; color: var(--appColors-onSurfaceSubtle); }
 .ob-note--end { margin-top: auto; padding-top: var(--spacing-s24); }
