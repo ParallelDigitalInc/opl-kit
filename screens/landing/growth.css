@@ -164,29 +164,29 @@
 .bchk__chips { display: flex; flex-wrap: wrap; justify-content: center; gap: var(--spacing-s8); margin-bottom: var(--spacing-s16); }
 .bchk__chips .chip { background: var(--colorScheme-surface); }
 .bchk__chips .chip[aria-pressed="true"] { background: var(--colorScheme-primaryContainer); box-shadow: inset 0 0 0 1.5px var(--colorScheme-primary); }
-/* the stage: the wall fills it; the live card sits on top, centred, once a chip is picked */
+/* the stage: the globe fills it; the live card sits on top, centred, once a chip is picked */
 .bchk__stage { position: relative; width: 100%; height: 470px; }
 .bchk__deck { position: absolute; inset: 0; z-index: 2; display: grid; place-items: center; padding-top: var(--spacing-s24); pointer-events: none; }
 .bchk__deck > * { pointer-events: auto; }
-.bwall { position: absolute; inset: 0; display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: var(--spacing-s10); overflow: hidden;
-  -webkit-mask-image: linear-gradient(180deg, transparent 0, black 14%, black 86%, transparent 100%); mask-image: linear-gradient(180deg, transparent 0, black 14%, black 86%, transparent 100%); }
-.bwall__col { display: flex; flex-direction: column; gap: var(--spacing-s10); animation: bwall-up 46s linear infinite; }
-.bwall__col--b { animation-duration: 54s; animation-direction: reverse; }
-.bwall.is-held .bwall__col { animation-play-state: paused; }
-@keyframes bwall-up { to { transform: translateY(-50%); } }
+.bglobe { position: absolute; inset: 0; width: 100%; height: 100%; -webkit-mask-image: linear-gradient(180deg, black 80%, transparent); mask-image: linear-gradient(180deg, black 80%, transparent); transition: opacity 360ms var(--lp-ease-out), filter 360ms var(--lp-ease-out); }
+.bchk__stage.has-card .bglobe { opacity: .55; filter: blur(1px); }
+/* the pop: the business in the hub's row, rising above its pin, a short stem down to it */
+.gpop { position: absolute; left: 0; top: 0; z-index: 1; width: 220px; pointer-events: none; opacity: 0; translate: -50% calc(-100% - var(--spacing-s16)); scale: .96; transform-origin: 50% 100%;
+  transition: opacity 260ms var(--lp-ease-out), scale 320ms var(--lp-ease-out); }
+.gpop.is-on { opacity: 1; scale: 1; }
+.gpop::after { content: ""; position: absolute; left: calc(50% + var(--stem, 0px)); bottom: calc(-1 * var(--spacing-s12)); width: 1.5px; height: var(--spacing-s12); background: var(--colorScheme-primary); translate: -50% 0; }
+.gpop .bwr { box-shadow: inset 0 0 0 1px var(--colorScheme-outlineVariant), 0 8px 24px -8px rgba(12, 20, 22, .16); } /* lint-ignore */
+.bchk__stage.has-card .gpop { opacity: 0; }
 /* one business, as the hub draws it in a row: its avatar, name, city and BMR pill */
 .bwr { display: flex; align-items: center; gap: var(--spacing-s10); padding: var(--spacing-s8) var(--spacing-s10); border-radius: var(--radius-lg); background: var(--colorScheme-surface);
-  box-shadow: inset 0 0 0 1px var(--colorScheme-outlineVariant), var(--elevation-level1); transition: opacity 360ms var(--lp-ease-out), box-shadow 360ms var(--lp-ease-out), transform 360ms var(--lp-ease-out); }
+  box-shadow: inset 0 0 0 1px var(--colorScheme-outlineVariant), var(--elevation-level1); }
 .bwr__av { flex: none; display: grid; place-items: center; width: 36px; height: 36px; overflow: hidden; border-radius: var(--radius-full); background: var(--colorScheme-primaryContainer); font: var(--textTheme-bodySmall); color: var(--colorScheme-onPrimaryContainer); }
 .bwr__av img { width: 100%; height: 100%; object-fit: cover; }
 .bwr__t { display: flex; flex-direction: column; flex: 1 1 auto; min-width: 0; }
 .bwr__name { overflow: hidden; font: var(--textTheme-bodySmall); color: var(--colorScheme-onSurface); text-overflow: ellipsis; white-space: nowrap; }
 .bwr__loc { overflow: hidden; font: var(--textTheme-bodySmall); font-weight: 400; color: var(--colorScheme-onSurfaceVariant); text-overflow: ellipsis; white-space: nowrap; }
 .bwr__bmr { flex: none; width: 15px; height: 17px; }
-.bwall.is-lit .bwr { opacity: .3; }
-.bwall.is-lit .bwr.is-on { opacity: 1; box-shadow: inset 0 0 0 1.5px var(--colorScheme-primary), var(--elevation-level2); }
-.bchk__stage.has-card .bwall { filter: blur(1px); }
-@media (prefers-reduced-motion: reduce) { .bwall__col { animation: none; } .bwr { transition: none; } }
+@media (prefers-reduced-motion: reduce) { .gpop, .bglobe { transition: none; } }
 .bchk__card { grid-area: 1 / 1; justify-self: center; width: max-content; zoom: var(--bz, 1); transform-origin: 50% 0; border-radius: var(--radius-xl);
   transition: transform 420ms var(--lp-ease-out), opacity 320ms var(--lp-ease-out), filter 420ms var(--lp-ease-out); } /* lint-ignore */
 .bchk__card .fr-snip__part { overflow: hidden; border-radius: var(--radius-xl); box-shadow: 0 1px 3px rgba(12, 20, 22, .04), 0 8px 24px -6px rgba(12, 20, 22, .10); } /* lint-ignore */

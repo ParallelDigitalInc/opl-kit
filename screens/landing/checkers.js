@@ -158,10 +158,11 @@ const countTo = (el, from, to, fmt, ms = 450) => { // on the way it moves in who
 }
 
 /* ---------------- Buyers and suppliers: "Who's looking for you" (21 Dec) ----------------
-   A wall of the Discovery Hub's businesses drifts in two columns (its avatar, name, city and BMR pill; ref V7 Labs' field
-   of dots with one lit). A chip (the hub's own suggestion words) pauses the wall, lights the businesses that match, dims the
-   rest and lifts the top match out as the hub's full card (snapshots biz-*). Connect turns to the hub's "Request sent" with
-   its toast and the next match comes forward. The same chip again puts the card back and lets the wall drift. */
+   A dotted globe (globe.js) rests on India with pins on the Discovery Hub's cities. Every few seconds one business pops up
+   over its pin in the hub's row (avatar, name, city, BMR pill), with an arc drawn in from the last one. A chip (the hub's own
+   suggestion words) stops the pops, lights the matching pins and lifts the top match out as the hub's full card (snapshots
+   biz-*). Connect turns to the hub's "Request sent" with its toast and the next match comes forward. The same chip again puts
+   the card back and the pops resume. */
 {
   const root = $('[data-bchk]');
   if (root) {
@@ -176,12 +177,31 @@ const countTo = (el, from, to, fmt, ms = 450) => { // on the way it moves in who
     };
     // the line under the stage: the hub's own count where it has one (its search suggestions: "cotton yarn 40s · 42 sellers")
     const LINE = { yarn: '42 sellers of cotton yarn 40s on MSME47', pack: 'Packaging suppliers on MSME47', dye: 'Dyeing units on MSME47', move: 'Transporters on MSME47' };
-    const stage = $('[data-stage]', root), wall = $('[data-wall]', root), deck = $('[data-deck]', root), countEl = $('[data-n]', root), toast = $('[data-toast]', root);
+    const stage = $('[data-stage]', root), deck = $('[data-deck]', root), countEl = $('[data-n]', root), toast = $('[data-toast]', root);
     const row = ([id, name, loc, tier, logo, ini, k]) => `<div class="bwr" data-k="${k}"><span class="bwr__av">${logo != null ? `<img src="${HUB}p/${String(logo).padStart(2, '0')}.jpg" alt="" loading="lazy">` : ini}</span>
       <span class="bwr__t"><span class="bwr__name">${name}</span><span class="bwr__loc">${loc}</span></span><img class="bwr__bmr" src="${HUB}${tier === 'Moderate' ? 'bmr4' : 'bmr2'}.svg" alt=""></div>`;
-    const [colA, colB] = $$('.bwall__col', wall);
-    const half = (odd) => WALL.filter((_, i) => i % 2 === odd).map(row).join('');
-    colA.innerHTML = half(0) + half(0); colB.innerHTML = half(1) + half(1); // twice over, so the drift loops without a seam
+    // the hub's cities (latitude, longitude)
+    const CITY = { Coimbatore: [11.02, 76.96], Surat: [21.17, 72.83], Ahmedabad: [23.02, 72.57], Rajkot: [22.3, 70.8], Vadodara: [22.31, 73.18], 'New Delhi': [28.61, 77.21],
+      Mumbai: [19.08, 72.88], Vapi: [20.37, 72.9], Tiruppur: [11.11, 77.34], Jaipur: [26.91, 75.79], Indore: [22.72, 75.86] };
+    const PINS = WALL.map(([id, , loc, , , , k]) => { const c = CITY[loc.split(',')[0]]; return { id, k, lat: c[0], lon: c[1] }; });
+    const pop = $('[data-pop]', stage); let globe = null, popT = 0, popI = 0, popAt = null, last = null;
+    const placePop = () => { const pin = popAt && globe?.pin(popAt);
+      if (pin) { const half = pop.offsetWidth / 2, x = Math.min(stage.clientWidth - half - 8, Math.max(half + 8, pin.sx)); // kept inside the panel; the stem still finds its pin
+        pop.style.left = `${x}px`; pop.style.top = `${pin.sy}px`; pop.style.setProperty('--stem', `${pin.sx - x}px`); }
+      requestAnimationFrame(() => { if (popAt) placePop(); }); };
+    const ORDER = [0, 4, 3, 12, 1, 7, 13, 2, 9, 5, 16, 10, 6, 14, 18, 8, 11, 15, 17, 19]; // a spread across cities, not all of Surat in a row
+    const popNext = () => {
+      if (key || !globe) return;
+      const b = WALL[ORDER[popI++ % ORDER.length]]; const [id] = b;
+      pop.classList.remove('is-on');
+      setTimeout(() => {
+        if (key) return;
+        pop.innerHTML = row(b); popAt = id; placePop();
+        if (last) globe.arc(last, id); globe.pulse(id); last = id;
+        pop.classList.add('is-on');
+      }, 280);
+      popT = setTimeout(popNext, 3200);
+    };
     let SNIPS = null, key = null, order = [], sent = new Set(), toastT = 0;
     const CLOCK = icon('clock-circle', 16);
     const fit = () => $$('.bchk__card', deck).forEach((c) => { c.style.setProperty('--bz', '1'); const r = c.getBoundingClientRect(); const k = Math.min(1.05, (deck.clientWidth - 16) / (r.width || 1), (stage.clientHeight - 32) / (r.height || 1)); c.style.setProperty('--bz', k.toFixed(3)); });
@@ -191,8 +211,8 @@ const countTo = (el, from, to, fmt, ms = 450) => { // on the way it moves in who
     const clearDeck = () => { $$('.bchk__card', deck).forEach((c) => { c.classList.add('is-out'); setTimeout(() => c.remove(), 260); }); order = []; };
     const deal = (k) => {
       key = k; clearDeck();
-      wall.classList.toggle('is-held', !!k); wall.classList.toggle('is-lit', !!k);
-      $$('.bwr', wall).forEach((r) => r.classList.toggle('is-on', !!k && r.dataset.k === k));
+      globe?.setLit(k); clearTimeout(popT);
+      if (k) { pop.classList.remove('is-on'); popAt = null; } else if (!reduce) popT = setTimeout(popNext, 600);
       stage.classList.toggle('has-card', !!k);
       countEl.textContent = k ? LINE[k] : '';
       if (!k || !SNIPS) return;
@@ -226,6 +246,14 @@ const countTo = (el, from, to, fmt, ms = 450) => { // on the way it moves in who
     addEventListener('resize', fit);
     new IntersectionObserver(([e], o) => { if (!e.isIntersecting) return; o.disconnect();
       import('./product-snips.js?v=21').then((m) => { SNIPS = m.SNIPS; if (key) deal(key); });
+      import('./globe.js').then(({ mountGlobe }) => {
+        globe = mountGlobe($('[data-globe]', stage), PINS, { reduce });
+        globe.setLit(key);
+        addEventListener('resize', () => globe.resize());
+        // the globe turns and the pops run only while the section is on screen
+        new IntersectionObserver(([v]) => { if (v.isIntersecting) { globe.start(); if (!key && !popT && !reduce) popNext(); } else { globe.stop(); clearTimeout(popT); popT = 0; } }, { threshold: 0.2 }).observe(stage);
+        if (reduce) { const b = WALL[0]; pop.innerHTML = row(b); popAt = b[0]; placePop(); pop.classList.add('is-on'); }
+      });
     }, { rootMargin: '600px 0px' }).observe(root);
   }
 }

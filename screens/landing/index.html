@@ -573,11 +573,15 @@
             <button type="button" class="chip" aria-pressed="false" data-k="dye">Dyeing</button>
             <button type="button" class="chip" aria-pressed="false" data-k="move">Transport</button>
           </div>
-          <!-- 21 Dec (ref V7 Labs' field of dots with one lit; Shreya: "communicate the vastness of the Discovery Hub"): the hub's
-               businesses drift past in two columns as its own avatar, name, city and BMR pill; a chip lights the ones that match,
-               dims the rest, and lifts the top match out as the hub's full card. -->
+          <!-- 21 Dec (Shreya: "a globe… location pins with the business's profile card popping up at different intervals"; ref
+               Stripe's dotted globe, general, without a map): land as soft dots only, no borders or outlines (globe.js,
+               globe-dots.js from Natural Earth land). It rests on India with a slow sway; pins on the Discovery Hub's cities; every
+               few seconds a pin pulses, an arc draws in from the last one, and that business pops up in the hub's row (avatar,
+               name, city, BMR). A chip lights the matching pins and lifts the top match out as the hub's full card. Replaces the
+               business wall (same day). -->
           <div class="bchk__stage" data-stage>
-            <div class="bwall" data-wall aria-hidden="true"><div class="bwall__col"></div><div class="bwall__col bwall__col--b"></div></div>
+            <canvas class="bglobe" data-globe role="img" aria-label="A globe of soft dots turned to India, with pins on the cities of businesses on MSME47"></canvas>
+            <div class="gpop" data-pop aria-hidden="true"></div>
             <div class="bchk__deck" data-deck aria-live="polite"></div>
           </div>
           <div class="bchk__foot"><p class="bchk__n" data-n></p><div class="bchk__toast" data-toast role="status" aria-live="polite"></div></div>
