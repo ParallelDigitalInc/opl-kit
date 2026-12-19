@@ -17,20 +17,25 @@
 //   also     other pages that belong to the hub (the presenter menu marks the hub on them)
 //   nav      the mobile platform-nav key that opens it (Home / Business / Finance / Discover footer: data-to)
 //   side     the desktop sidebar row that opens it (Finance desktop .dsk-nav__item data-side)
+//   sides    more sidebar rows that open it, each at its own screen: { label: hash }
 //   panel    false for pages with no presenter panel
 //   ahead    false: not built ahead in the background from the other hubs (the landing page: 15 MB of imagery and 3D,
 //            opened only from the hub menu)
 //   start    the hub /app/ opens on (in the desktop view, the first hub built for desktop when the start hub isn't)
 export const HUBS = [
   { id: 'landing', label: 'Landing page', icon: 'global', path: 'screens/landing-frame/', also: ['screens/landing/'], views: ['mobile', 'desktop'], ahead: false },
-  // Onboarding (17 Dec): mobile prototype built from the "onboarding // 17 dec" frames.
-  { id: 'onboarding', label: 'Onboarding', icon: 'user-plus-rounded', path: 'screens/onboarding/', views: ['mobile'] },
+  // Onboarding (17 Dec): mobile prototype built from the "onboarding // 17 dec" frames. Desktop 19 Dec (?view=desktop,
+  // screens/onboarding/desktop.js): Playground 8 Onboarding 29:1122, the form and the AI Mitra way through.
+  { id: 'onboarding', label: 'Onboarding', icon: 'user-plus-rounded', path: 'screens/onboarding/', views: ['mobile', 'desktop'] },
   // Home, built in the kit: mobile 16 Dec, desktop 17 Dec (?view=desktop, screens/dashboard/desktop.js).
   // The BMR intro and first rank reveal (v3, 15 Dec, ported: ports/bmr-intro) is the dashboard's first visit.
   { id: 'home', label: 'Dashboard', icon: 'widget', path: 'screens/dashboard/', also: ['screens/bmr-intro/'], views: ['mobile', 'desktop'], nav: 'home', side: 'Dashboard', start: true },
   // Business analytics (Know your business), built in the kit 17 Dec from OPL's Business Analytics module: Business home
   // and Income tax returns (Overview, Ratios). GST, Bank, Analytics and BMR insights follow. Mobile only for now.
-  { id: 'intelligence', label: 'Business analytics', icon: 'chart-2', path: 'screens/business/', views: ['mobile'], nav: 'business', side: 'BMR insights' },
+  // Desktop 20 Dec (?view=desktop, screens/business/desktop.js): BMR insights (with Analytics Insights), GST, Taxes and Bank. `sides` opens it from the other
+  // hubs' sidebars at the record each row names.
+  { id: 'intelligence', label: 'Business analytics', icon: 'chart-2', path: 'screens/business/', views: ['mobile', 'desktop'], nav: 'business', side: 'BMR insights',
+    sides: { 'BMR insights': 'bmr', GST: 'gst', Taxes: 'itr', Bank: 'bank' } },
   { id: 'finance', label: 'Finance Hub', icon: 'banknote-2', path: 'screens/loan-application/', views: ['mobile', 'desktop'], nav: 'finance' },
   // Desktop: the go-live v2 prototype (15 Dec), with My network, Messages and My business (ported: ports/discovery-desktop)
   { id: 'discovery', label: 'Discovery Hub', icon: 'users-group-rounded', path: 'screens/discovery-hub/', dpath: 'screens/discovery-desktop/', views: ['mobile', 'desktop'], nav: 'grow', side: 'Discovery Hub' },

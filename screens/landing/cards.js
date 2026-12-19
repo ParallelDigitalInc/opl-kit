@@ -163,7 +163,7 @@ const loansFcard = () => `<article class="fcard">
 export function desktopHome() {
   return `<div class="dh">
     <aside class="dsk-nav">
-      <span class="dsk-biz">${avatar({ name: 'Ratan Fabrics', size: 'sm', accent: 'teal' })}<span class="dsk-biz__name">Ratan Fabrics Pvt. Ltd.</span>${icon('alt-arrow-down', 20)}</span>
+      <span class="dsk-biz">${avatar({ name: 'Ratan Fabrics', size: 'sm', src: '../../assets/img/ratan-fabrics.svg' })}<span class="dsk-biz__name">Ratan Fabrics Pvt. Ltd.</span>${icon('alt-arrow-down', 20)}</span>
       ${NAV.map(([label, items]) => `<div class="dsk-nav__group"><p class="dsk-nav__label">${label}</p>${items.map(navItem).join('')}</div>`).join('')}
       <div class="dsk-nav__foot">${navItem(['headphones-round', 'Help & Support'])}${navItem(['settings', 'Settings'])}</div>
     </aside>
