@@ -205,15 +205,13 @@ const lag = (el) => Number(el.style.getPropertyValue('--lag') || 0) * 1300;
 }
 
 // ---------- 2047: the paragraph reads itself (21 Dec, ref Integrated Biosciences, Shreya's pick) ----------
-// The rule and paragraph pin mid-screen for a short scroll (0.8 of a screen; 0.6 on phones) and the letters light up in
+// The paragraph pins mid-screen for a short scroll (0.8 of a screen; 0.6 on phones) and the letters light up in
 // reading order: lit letters are full ink, unread ones wait faint, with a soft edge four letters wide. It finishes at 70% of
 // the pin, so the full paragraph rests on screen before it moves on; scrolling back empties it again. OPL's opening clause
-// (data-key) is marked so version d can settle the rest to grey. Screen readers get the plain sentence. Reduced motion: no pin, the text shown in full, in ink.
+// (data-key) is marked (tw-k) for styling; it is ink like the rest (21 Dec). Screen readers get the plain sentence. Reduced motion: no pin, the text shown in full, in ink.
 {
   const el = $('[data-type]');
   const pin = $('[data-type-pin]');
-  const pick = new URLSearchParams(location.search).get('v47'); // the four versions to compare (21 Dec)
-  if (el) el.closest('.v47').dataset.v47 = /^[abcd]$/.test(pick || '') ? pick : 'd'; // d by default: my pick, until she chooses
   const key = el?.dataset.key || '';
   const text = el ? el.textContent.trim().replace(/\s+/g, ' ') : '';
   if (el && pin && !reduce) {
