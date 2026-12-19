@@ -124,8 +124,7 @@
 .schk__n { margin: var(--spacing-s2) 0 0; font: var(--textTheme-bodySmall); font-weight: 400; color: var(--colorScheme-onSurfaceVariant); }
 /* the peek: the strongest match as the hub's scheme card in a row (scard: photo, the government tag, name in the display face,
    "Assistance up to" and its figure), two more stacked behind, then the rest locked */
-.schk__head { margin-bottom: var(--spacing-s12); }
-.speek { margin: 0 0 var(--spacing-s20); }
+.speek { position: relative; margin: var(--spacing-s8) 0 var(--spacing-s16); } /* the card's one visual, on the sky */
 .speek:empty { display: none; }
 .speek__deck { position: relative; padding-bottom: var(--spacing-s12); }
 .speek__deck::before, .speek__deck::after { content: ""; position: absolute; left: var(--spacing-s12); right: var(--spacing-s12); bottom: var(--spacing-s6); height: 24px; border-radius: var(--radius-lg); background: var(--colorScheme-surface); box-shadow: inset 0 0 0 1px var(--colorScheme-outlineVariant); z-index: -1; }
