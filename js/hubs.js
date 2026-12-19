@@ -23,8 +23,9 @@
 //   start    the hub /app/ opens on (in the desktop view, the first hub built for desktop when the start hub isn't)
 export const HUBS = [
   { id: 'landing', label: 'Landing page', icon: 'global', path: 'screens/landing-frame/', also: ['screens/landing/'], views: ['mobile', 'desktop'], ahead: false },
-  // Onboarding (17 Dec): mobile prototype built from the "onboarding // 17 dec" frames.
-  { id: 'onboarding', label: 'Onboarding', icon: 'user-plus-rounded', path: 'screens/onboarding/', views: ['mobile'] },
+  // Onboarding (17 Dec): mobile prototype built from the "onboarding // 17 dec" frames. Desktop 19 Dec (?view=desktop,
+  // screens/onboarding/desktop.js): Playground 8 Onboarding 29:1122, the form and the AI Mitra way through.
+  { id: 'onboarding', label: 'Onboarding', icon: 'user-plus-rounded', path: 'screens/onboarding/', views: ['mobile', 'desktop'] },
   // Home, built in the kit: mobile 16 Dec, desktop 17 Dec (?view=desktop, screens/dashboard/desktop.js).
   // The BMR intro and first rank reveal (v3, 15 Dec, ported: ports/bmr-intro) is the dashboard's first visit.
   { id: 'home', label: 'Dashboard', icon: 'widget', path: 'screens/dashboard/', also: ['screens/bmr-intro/'], views: ['mobile', 'desktop'], nav: 'home', side: 'Dashboard', start: true },

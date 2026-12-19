@@ -10,9 +10,12 @@
   <!-- Shared shell (stage, device, presenter, sky, page transitions) from the Finance Hub prototype; onboarding's own parts live in app.css. -->
   <link rel="stylesheet" href="../loan-application/app.css">
   <link rel="stylesheet" href="app.css">
+  <!-- Desktop view (?view=desktop, 19 Dec): its own screens, scoped to the desktop canvas. -->
+  <link rel="stylesheet" href="desktop.css">
   <link rel="stylesheet" href="../../css/shell.css">
   <script src="../../js/boot.js"></script>
-  <script type="module" src="app.js" blocking="render"></script>
+  <!-- entry.js runs app.js (mobile) or desktop.js (?view=desktop) -->
+  <script type="module" src="entry.js" blocking="render"></script>
   <script type="module" src="../../js/shell.js" blocking="render"></script>
 </head>
 <body>
