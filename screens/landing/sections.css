@@ -876,3 +876,6 @@
   .shw__logos { grid-template-columns: repeat(3, minmax(0, 1fr)); gap: var(--spacing-s16); }
   .shw__logos img { height: 40px; }
 }
+
+/* BMR card 3: the SWOT board picture, fitted to the card's picture height (20 Dec) */
+.bmp__swot { top: var(--spacing-s16); height: calc(100% - var(--spacing-s32)); width: auto; max-width: none; zoom: 1; border-radius: var(--radius-md); box-shadow: var(--shadow-card); }
