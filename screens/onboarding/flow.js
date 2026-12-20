@@ -105,6 +105,10 @@ const otpBox = (key) => { const v = S[key] || '';
       <input class="dob-otp__in" data-input="${key}" inputmode="numeric" maxlength="6" value="${esc(v)}" aria-label="One-time password" autocomplete="one-time-code"></div>
     <p class="dob-meta" data-resend="${key}"><span data-sms></span><span data-count>Resend OTP in 0:24</span></p></div>`; };
 const actions = (inner) => `<div class="dob-actions">${inner}</div>`;
+// the ticked GSTINs still to verify, named, so a disabled Continue says why
+const gstLeft = () => { const left = [...S.gstOn].sort((a, b) => a - b).filter((i) => !S.gstOk.has(i)).map((i) => GSTINS[i][1]);
+  if (!left.length) return ''; const n = left.length > 1 ? `${left.slice(0, -1).join(', ')} and ${left[left.length - 1]}` : left[0];
+  return `<p class="dob-left-note" role="status">Verify ${n} to continue, or untick ${left.length > 1 ? 'them' : 'it'}.</p>`; };
 const skip = (act = 'skip') => btn('Skip for now', 'ghost', act);
 const fileRow = (t, s, act, i, st = 2) => `<div class="dob-file ${st === 1 ? 'is-up' : ''}"><span class="dob-file__tx"><b>${esc(t)}</b><span>${st === 1 ? 'Uploading…' : esc(s)}</span>${st === 1 ? '<i class="dob-file__bar"><i></i></i>' : ''}</span>${st === 2 ? `<button type="button" class="dob-file__rm" data-act="${act}" data-i="${i}" aria-label="Remove ${esc(t)}">${icon('trash-bin-minimalistic', 20)}</button>` : ''}</div>`;
 // The upload area: big, tonal, an icon on top, a white button so it stands out on the fill (Shreya, 20 Dec: "not noticeable at all")
@@ -180,7 +184,8 @@ const VALID = {
   otp: () => S.otp.length === 6,
   udyam: () => UDYAM_RE.test(S.udyam.trim().toUpperCase()),
   'udyam-otp': () => S.uotp.length === 6,
-  gst: () => [...S.gstOn].some((i) => S.gstOk.has(i)),
+  // every GSTIN you tick is verified before you continue (20 Dec, Shreya: "we're able to proceed without verifying the remaining two")
+  gst: () => S.gstOn.size > 0 && [...S.gstOn].every((i) => S.gstOk.has(i)),
   itr: () => S.itrs.length > 0 && S.itrs.every((f) => f.st === 2),
   accounts: () => S.accLoaded && S.acc.size > 0,
   upload: () => S.stm.length > 0 && S.stm.every((f) => f.st === 2),
@@ -238,7 +243,7 @@ const SCREENS = {
       <div class="dob-actions">${btn('Not your PAN? Correct it on Udyam', 'link', 'pan-wrong')}${primary('Yes, details are correct', 'next', { busy: 500 })}</div>`),
   gst: () => page(`${head('Verify your GSTINs', 'Pick the GSTINs you want to add on MSME47.<br>Each needs an OTP from the GST portal.')}
       <div class="dob-card dob-gst">${GSTINS.map(gstRow).join('')}</div>
-      ${actions(skip() + primary('Continue', 'next', { busy: 500, disabled: !VALID.gst() }))}`),
+      ${gstLeft()}${actions(skip() + primary('Continue', 'next', { busy: 500, disabled: !VALID.gst() }))}`),
   itr: () => page(`${head('Upload your income tax returns', 'The JSON file from the income tax portal. Up to 3 years.')}
       ${S.itrs.length ? `<div class="dob-card dob-files">${S.itrs.map((f, i) => fileRow(ITR_YEARS[f.y][0], ITR_YEARS[f.y][1], 'itr-rm', i, f.st)).join('')}</div>` : ''}
       ${S.itrs.length < 3 ? drop('Choose files', 'or drag and drop JSON files here (up to 25 MB)', 'itr-add') : ''}
