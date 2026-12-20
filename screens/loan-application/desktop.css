@@ -811,7 +811,8 @@ html:not([data-view="desktop"]) [data-deskonly] { display: none; }
 .dsk-sdisc { font: var(--textTheme-bodySmall); font-weight: 400; color: var(--colorScheme-onSurfaceVariant); }
 /* Expert banner (Figma 88:14326): 164 tall, the schemes band's green fading to white, the photo and seal on the right */
 .dsk-sexpert { position: relative; overflow: hidden; height: 164px; justify-content: space-between; background: linear-gradient(180deg, color-mix(in srgb, var(--colorScheme-surface) 40%, transparent) 0%, var(--colorScheme-surface) 92%), var(--gradients-schemesBand); }
-.dsk-sexpert__t { position: relative; z-index: 1; font: var(--textTheme-bodyLarge); font-weight: 500; color: var(--colorScheme-onSurface); }
+/* a card title, as Bharat MSME Rank and the hub's cards: Stack Sans Light 18/24 (20 Dec, Shreya: "banner font needs some size/weight fix") */
+.dsk-sexpert__t { position: relative; z-index: 1; font: var(--textTheme-headlineSmall); font-weight: 300; color: var(--colorScheme-onSurface); }
 .dsk-sexpert__t span { color: var(--colorScheme-tertiary); }
 .dsk-sexpert__ph { position: absolute; right: calc(var(--spacing-s16) * -1); top: calc(var(--spacing-s8) * -1); width: 133px; height: 190px; object-fit: cover; pointer-events: none; }
 .dsk-sexpert__seal { position: absolute; right: 85px; top: 50%; width: 42px; height: 42px; translate: 0 calc(-50% - 5px); rotate: -15deg; pointer-events: none; }
