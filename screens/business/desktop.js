@@ -218,18 +218,19 @@ const recSection = (r) => { const [ft, fAct, fGo] = r.fresh;
   return sec(`bizd-r-${r.id}`, r.title, `<div class="dsk-grid3 bizd-fcs">${r.cards.map(findCard).join('')}</div>
     <p class="bizd-strip ${fAct ? 'is-stale' : ''}">${ic(fAct ? 'danger-triangle' : 'check-circle', 16)}<span>${ft}</span>${fAct ? `<button type="button" class="bizd-strip__go" data-act="${fGo}">${fAct}</button>` : ''}</p>`,
     `<button type="button" class="btn btn--link dsk-viewall" data-act="${r.open}"><span>View all</span>${ic('alt-arrow-right')}</button>`, 'bizd-rsec'); };
-// SWOT as the sticky-note board (Option C): the 2×2 with its axes, every point a short note. No record tags on the notes
+// SWOT as the sticky-note board (Option C): the 2×2 with its axes, every point a short note, worded as an analyst's factor
+// (20 Dec, Shreya: their old demo said "banking conduct", "concentration risk"; ours can be sharper but not name sections). No record tags on the notes
 // (20 Dec, Dishika: "avoid mentioning terms like GST, BMR, etc., that redirect towards a specific segment"); a note still opens its record
 const SRC_OF = { gst: ['money-bag-rupee', 'GST', 'open-gst'], bank: ['buildings', 'Bank', 'open-bank'], itr: ['bill', 'ITR', 'open-itr'], cb: ['shield-check', 'Credit bureau', 'to-loans'], bmr: ['round-graph', 'BMR', 'bmr'] };
 const BOARD = [
-  ['tl', 'Strengths', 'success', 'What’s working', [['BMR 1 of 10, Excellent', 'bmr'], ['Every EMI paid on time', 'cb'], ['Sales up 12%, to ₹4.18 Crore', 'itr'], ['More in than out, 6 months running', 'bank'], ['Gujarat GST score 98', 'gst']]],
-  ['tr', 'Weaknesses', 'warning', 'What needs fixing', [['3 GST returns late, ₹650 in fees', 'gst'], ['Net profit down 11%', 'itr'], ['Buyers take 57 days to pay', 'itr'], ['2 cheques bounced in Nov', 'bank'], ['Rajasthan GST score 78', 'gst']]],
-  ['bl', 'Opportunities', 'info', 'What you could gain', [['₹1.6 Lakh GST credit to claim', 'gst'], ['₹1.2 Lakh in ledger can pay tax', 'gst'], ['Collect 10 days sooner, free ₹11 Lakh', 'itr'], ['Exports only 6% of sales', 'gst'], ['Collateral-free loans open to you', 'cb']]],
-  ['br', 'Threats', 'risk', 'What could hurt you', [['Mehta Garments is 21% of sales', 'gst'], ['Top 5 buyers are 54% of sales', 'gst'], ['Shah Yarns is 24% of buying', 'gst'], ['Costs grew faster than sales', 'itr'], ['Deposits ₹9.5 Lakh above GST sales', 'bank']]],
+  ['tl', 'Strengths', 'success', 'What’s working', [['Top-band business health', 'bmr'], ['Every repayment on time', 'cb'], ['Sales up 12% this year', 'itr'], ['Steady cash surplus, 6 months running', 'bank'], ['Timely tax compliance in your main unit', 'gst']]],
+  ['tr', 'Weaknesses', 'warning', 'What needs fixing', [['A few late tax filings this year', 'gst'], ['Margins under pressure, profit down 11%', 'itr'], ['Slow collections, 57 days to get paid', 'itr'], ['Occasional bounced cheques', 'bank'], ['Weaker compliance in one unit', 'gst']]],
+  ['bl', 'Opportunities', 'info', 'What you could gain', [['Unclaimed tax credit worth ₹1.6 Lakh', 'gst'], ['Credit balance can cut cash tax', 'gst'], ['Faster collections could free ₹11 Lakh', 'itr'], ['Room to grow exports', 'gst'], ['Collateral-free credit within reach', 'cb']]],
+  ['br', 'Threats', 'risk', 'What could hurt you', [['One buyer is 21% of sales', 'gst'], ['Customer concentration risk', 'gst'], ['Heavy reliance on one supplier', 'gst'], ['Costs rising faster than sales', 'itr'], ['Bank inflows ahead of reported sales', 'bank']]],
 ];
 const board = () => `<div class="bizd-board">
     ${BOARD.map(([pos, t, tone, q, pts]) => `<div class="bizd-zone bizd-zone--${pos}"><p class="bizd-zone__h is-${tone}"><b>${t}</b></p>
-      <ul class="bizd-notes">${pts.map(([x, s]) => `<li><button type="button" class="bizd-note" data-act="${SRC_OF[s][2]}" aria-label="${x}. From ${SRC_OF[s][1]}. Open"><span>${x}</span></button></li>`).join('')}</ul></div>`).join('')}
+      <ul class="bizd-notes">${pts.map(([x, s]) => `<li><button type="button" class="bizd-note" data-act="${SRC_OF[s][2]}" aria-label="${x}. Open"><span>${x}</span></button></li>`).join('')}</ul></div>`).join('')}
     <span class="bizd-board__row" style="top:22px">Inside your business</span>
     <span class="bizd-board__row" style="bottom:14px">Outside your business: buyers, suppliers, market</span>
     <div class="bizd-board__hub" aria-hidden="true"><span class="s">${ic('medal-ribbon-star-bold', 18)}</span><span class="w">${ic('shield-minus-bold', 18)}</span><span class="o">${ic('lightbulb-bold', 18)}</span><span class="t">${ic('danger-triangle-bold', 18)}</span></div>
@@ -254,7 +255,7 @@ function bmrPage() {
     </section>`;
   return `${head('BMR insights', '', '', bmrTabs()).replace('class="dsk-head bizd-head"', 'class="dsk-head bizd-head is-pinned"')}
     <div class="dsk-row">${heroB}${bmrCard}</div>
-    ${sec('bizd-swot-t', 'Your SWOT analysis', board(), `<p class="bizd-hint">From your GST, ITR, bank and credit records</p>`)}
+    ${sec('bizd-swot-t', 'Your SWOT analysis', board(), `<p class="bizd-hint">From your tax, bank and credit records</p>`)}
     ${RECORDS().map(recSection).join('')}`; // SWOT straight under the hero (Shreya's Figma edit, 20 Dec)
 }
 
@@ -572,7 +573,7 @@ function screen() {
 
 /* The longer sheets open as Finance Hub's side drawer: the mobile sheet's content and data-acts, a desktop head
    (DESIGN.md §2: title and sub on the left, ✕ on the right, no Cancel) */
-const SWOT_SHEET = () => `<div class="sheet__head"><h2 class="sheet__title">Where you stand</h2><p>From your GST, ITR, bank and credit records</p></div>
+const SWOT_SHEET = () => `<div class="sheet__head"><h2 class="sheet__title">Where you stand</h2><p>From your tax, bank and credit records</p></div>
   ${ctx.SWOT.map(([t, icn, tone, pts], k) => `<section class="bizd-swotd" id="swot-${k}" aria-labelledby="swot-${k}-t"><h3 class="bizd-quad__h is-${SW_TONE[tone]}" id="swot-${k}-t">${ic(`${icn}-bold`, 20)}${t}</h3><ol class="biz-swot__l">${pts.map((x) => `<li>${x}</li>`).join('')}</ol></section>`).join('')}`;
 let shownSheet = null;
 function overlay(id) {
