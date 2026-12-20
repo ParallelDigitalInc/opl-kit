@@ -266,7 +266,7 @@
 .hx-lenders .hx-bk { width: 40px; height: 40px; box-shadow: 0 0 0 2px var(--colorScheme-surface), inset 0 0 0 1px var(--colorScheme-outlineVariant); }
 .hx-lenders .hx-bk + .hx-bk { margin-left: calc(-1 * var(--spacing-s10)); }
 .hx-loan__types { list-style: none; margin: 0; padding: var(--spacing-s12) 0 var(--spacing-s16); border-top: 1px solid var(--appColors-outlineSubtle); display: grid; grid-template-columns: 1fr 1fr; gap: var(--spacing-s6); }
-.hx-loan__types li { display: flex; align-items: center; gap: var(--spacing-s8); min-width: 0; padding: var(--spacing-s6) var(--spacing-s8); border: 1px solid var(--colorScheme-outlineVariant); border-radius: var(--radius-md); background: var(--colorScheme-surface); font: var(--textTheme-bodySmall); line-height: 1.25; color: var(--colorScheme-onSurface); }
+.hx-loan__types li { display: flex; flex-direction: column; align-items: flex-start; gap: var(--spacing-s6); min-width: 0; padding: var(--spacing-s8) var(--spacing-s10); /* mark above the label, so Development fits */ border: 1px solid var(--colorScheme-outlineVariant); border-radius: var(--radius-md); background: var(--colorScheme-surface); font: var(--textTheme-bodySmall); line-height: 1.25; color: var(--colorScheme-onSurface); }
 
 .hx-sub {
   width: 280px; padding: var(--spacing-s6);
