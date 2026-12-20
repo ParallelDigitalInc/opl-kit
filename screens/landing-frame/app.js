@@ -16,7 +16,26 @@ const current = (w, doc) => {
   return on;
 };
 
-const go = (doc, id, smooth) => doc.getElementById(id)?.scrollIntoView({ behavior: smooth ? 'smooth' : 'auto', block: 'start' });
+// Section jumps glide (Shreya, 20 Dec: "Redirection to specific sections on the page doesn't happen smoothly"): the page's
+// own menu snapped, and the browser's smooth scroll paused, then lurched over the long page. One eased glide for the
+// menu, the footer and the panel's steps: it arrives over the last 800px, re-aims each frame as images load, and a
+// scroll of your own takes over. Reduced motion jumps.
+let glide = null;
+const go = (doc, id, smooth) => {
+  const w = doc.defaultView; const el = id === 'top' ? null : doc.getElementById(id); if (!el && id !== 'top') return false;
+  const target = () => (el ? Math.max(0, Math.min(el.getBoundingClientRect().top + w.scrollY, doc.documentElement.scrollHeight - w.innerHeight)) : 0);
+  if (glide) glide.stop();
+  if (!smooth || matchMedia('(prefers-reduced-motion: reduce)').matches) { w.scrollTo(0, target()); return true; }
+  // a long way: start the glide 800px short, so the sections in between (3D, video, reveals) aren't all drawn on the way
+  // and the scroll doesn't stall; you see a smooth arrival at the section
+  const far = target() - w.scrollY; if (Math.abs(far) > 1100) w.scrollTo(0, target() - Math.sign(far) * 800);
+  const from = w.scrollY; const dur = Math.min(900, 380 + Math.abs(target() - from) * 0.25); const t0 = w.performance.now();
+  const ease = (x) => (x < 0.5 ? 4 * x * x * x : 1 - (-2 * x + 2) ** 3 / 2);
+  let raf = 0; const stop = () => { w.cancelAnimationFrame(raf); ['wheel', 'touchstart', 'keydown'].forEach((e) => w.removeEventListener(e, stop)); glide = null; };
+  ['wheel', 'touchstart', 'keydown'].forEach((e) => w.addEventListener(e, stop, { passive: true }));
+  const step = (now) => { const p = Math.min(1, (now - t0) / dur); w.scrollTo(0, from + (target() - from) * ease(p)); if (p < 1) raf = w.requestAnimationFrame(step); else stop(); };
+  raf = w.requestAnimationFrame(step); glide = { stop }; return true;
+};
 let t = 0;
 const port = mountPort({
   src: 'screens/landing/index.html',
@@ -32,11 +51,14 @@ const port = mountPort({
   },
   // Get early access and Log in lead to Onboarding: open it as its hub, at the screen the link names (Log in: #mobile),
   // or its first screen, not inside the landing page's frame
-  links: (target, w) => {
+  links: (target, w, doc, e) => {
     // the page's Ask AI Mitra buttons (the floating one, the FAQ one) open AI Mitra over the page (Shreya, 20 Dec)
     if (target.closest?.('.lp-mitra-fab, .lp-mitra-btn')) { dispatchEvent(new CustomEvent('opl:mitra', { detail: { guest: true } })); return true; }
     const a = target.closest?.('a[href]');
     if (!a) return false;
+    const h = a.getAttribute('href'); // a section of this page (the menu, the footer): glide to it
+    // only the browser's jump is cancelled: the page's own listeners still run (the mobile menu closes itself)
+    if (h && h.startsWith('#') && h.length > 1) { if (go(w.document, h.slice(1), true)) e?.preventDefault(); return false; }
     const u = new URL(a.href); // resolved by the page (its <base> in the offline file, where w.location is the frame's own)
     // Dashboard demo in the footer skips onboarding straight to the Dashboard hub (Shreya, 20 Dec)
     if (/\/screens\/dashboard\/$/.test(u.pathname)) { openHub('home', u.hash.slice(1)); return true; }
