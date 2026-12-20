@@ -137,7 +137,7 @@ const T0 = performance.now();
 const drift = (period, p0) => `animation-delay:-${((p0 * period + (performance.now() - T0) / 1000) % period).toFixed(2)}s`;
 const clouds = () => `<i class="cloud dob-cloud dob-cloud--a" style="${drift(106, 0.4)}"></i><i class="cloud dob-cloud dob-cloud--b" style="${drift(85, 0.2)}"></i><i class="cloud dob-cloud dob-cloud--c" style="${drift(120, 0.7)}"></i>`;
 // Export sizes (2x), so each piece holds its place before it loads and the centred sky never jumps
-const SNIP_PX = { 'udyam-schemes': [1018, 657], 'business-profile': [1018, 918], 'gst-itc': [1003, 923], 'itr-tip': [1336, 1132], 'bank-insight': [1018, 608], 'rank-preview': [1018, 688], 'signin-loans': [1098, 1134], 'signin-subsidies': [1098, 1180], 'signin-analytics': [1000, 1258], 'signin-buyers': [1098, 1122] };
+const SNIP_PX = { 'udyam-schemes': [1018, 657], 'business-profile': [1018, 918], 'gst-itc': [1003, 923], 'itr-tip': [1336, 1132], 'bank-insight': [1018, 608], 'rank-preview': [1018, 688], 'signin-loans': [1098, 1026], 'signin-subsidies': [1098, 1180], 'signin-analytics': [1000, 1258], 'signin-buyers': [1098, 1122] };
 const snip = (n, w, cls = '') => `<img class="dob-snip ${cls}" src="${IMG(n)}" alt="" width="${SNIP_PX[n][0] / 2}" height="${SNIP_PX[n][1] / 2}" style="--w:${w}px" draggable="false">`;
 const PANELS = {
   schemes: { pill: 'Did you know?', h: 'Your Udyam category opens up schemes', s: 'Central and state schemes, matched to your business.', img: ['udyam-schemes', 509] },

@@ -14,14 +14,14 @@
 .dob-col { position: relative; left: 100px; top: 70px; width: 607px; display: flex; flex-direction: column; gap: var(--spacing-s32); }
 
 /* ---------- App bar: back + section · step | actions, a 3px line as the only divider ----------
-   Name and step one notch up, label large (20 Dec, Shreya: "the header font size in onboarding is tiny") */
+   Name and step at 16px, body large (20 Dec, Shreya: "the header font size in onboarding is tiny", then "1-2px bigger") */
 .dob-bar { position: relative; z-index: 3; }
 .dob-bar__row { height: 68px; display: flex; align-items: center; justify-content: space-between; padding: 0 var(--spacing-s16); }
 .dob-bar__l { gap: 0; } .dob-bar__name { margin-left: 0; }
 .dob-bar__l, .dob-bar__r { display: flex; align-items: center; gap: var(--spacing-s8); }
-.dob-bar__name { font: var(--textTheme-labelLarge); font-weight: 500; color: var(--colorScheme-onSurface); }
+.dob-bar__name { font: var(--textTheme-bodyLarge); font-weight: 500; color: var(--colorScheme-onSurface); }
 .dob-bar__dot { color: var(--colorScheme-onSurfaceVariant); opacity: .4; }
-.dob-bar__step { font: var(--textTheme-labelLarge); font-weight: 400; color: var(--colorScheme-onSurfaceVariant); }
+.dob-bar__step { font: var(--textTheme-bodyLarge); font-weight: 400; color: var(--colorScheme-onSurfaceVariant); }
 .dob-line { height: 3px; background: var(--colorScheme-surfaceContainer); }
 .dob-line i { display: block; height: 100%; width: calc(var(--p) * 100%); background: var(--colorScheme-onSurface); transition: width var(--motion-slow) var(--motion-ease); }
 .dob-guide { position: absolute; top: 58px; right: 120px; width: 304px; padding: var(--spacing-s12) var(--spacing-s16); border-radius: var(--radius-md); background: var(--colorScheme-inverseSurface); color: var(--colorScheme-onInverseSurface); box-shadow: var(--elevation-level3); animation: dob-pop var(--motion-slow) var(--motion-ease) both; }
@@ -650,3 +650,7 @@ html[data-present] .dob:not(.is-phone) .dob-sky__bg { width: 100%; }
 .dob-welhead__k { display: flex; align-items: center; gap: var(--spacing-s4); }
 .dob-welback { margin-left: calc(var(--spacing-s8) * -1); }
 .dob-show .dob-indic { margin-top: calc(var(--spacing-s24) * -1); }
+
+/* Sign in and OTP: the form centred between the top bar and the AI Mitra bar (20 Dec, Shreya: "alignment of the element is
+   off"; it sat high once sign in got its top bar, with twice the room below Continue as above the title) */
+.dob.is-auth:not(.is-phone) .dob-col { top: 68px; bottom: calc(49px + 58px); justify-content: center; }
