@@ -3184,7 +3184,10 @@ function pfAboutInput(t){
  const v=t.value;S.pfDraft=v;S.stAboutCh=v!==(S.pfAbout??PF_ABOUT);stSync();
  const c=document.getElementById('pfCount');if(c)c.textContent=pfCount(v)+' / 300';
  const p=document.getElementById('pfPvAbout');if(p)p.textContent=v;}
-const ST_NAV=[['profile','Profile'],['reg','Registration'],['ind','Industry'],['people','People'],['certs','Certificates'],['privacy','Privacy and visibility']];
+// 20 Dec demo call (Shreya): settings show only Profile and Privacy and visibility; Registration, Industry and People belong to the
+// larger profile, not here. Certificates still opens from the profile page's Add certificate, and shows in the list only then.
+const ST_ALL=[['profile','Profile'],['reg','Registration'],['ind','Industry'],['people','People'],['certs','Certificates'],['privacy','Privacy and visibility']];
+const ST_NAV=(t)=>ST_ALL.filter(([k])=>k==='profile'||k==='privacy'||k===t);
 const ST_REG=[['Udyam registration number','Udyam MSME identifier','UDYAM-GJ-22-0047821'],['Company PAN','Permanent Account Number','AAECR4512K'],['CIN','Corporate Identification Number','U17110GJ2017PTC091234'],['DIC registration number','District Industries Centre','DIC-GJ-SRT-2017-00892'],['DPIIT recognition number','For startups recognised under Startup India',null]];
 const ST_GST=[['24AAECR4512K1Z5','Gujarat · Primary'],['27AAECR4512K1Z3','Maharashtra']];
 const ST_HSN=[['5208 11 90','Woven fabrics of cotton, unbleached',1],['5208 12 00','Plain woven, 85% or more cotton, over 100 g/m²'],['5208 52 00','Printed plain woven cotton'],['5513 11 00','Polyester-cotton blend fabric']];
@@ -3241,7 +3244,7 @@ function stSrc(t){return`<span class="st-src">${I('lock',12)}${t}</span>`;}
 function stKV(r){return`<dl class="st-kv">${r.map(([k,v])=>`<div><dt>${k}</dt><dd>${v}</dd></div>`).join('')}</dl>`;}
 function pgMyBizEdit(){const t=S.stTab??'profile';
  return pfPage(`<div class="st-wrap"><div class="st-head"><span class="st-back" role="button" aria-label="Back to My business" data-act="pfCancel"><img src="${IMG.bpBack}" alt=""></span><h1>Edit profile</h1></div>
- <div class="st-cols"><nav class="st-nav" aria-label="Edit profile sections">${ST_NAV.map(([k,l])=>`<span class="st-ni${k===t?' st-on':''}" role="link" aria-current="${k===t?'page':'false'}" data-act="stTab" data-v="${k}">${l}</span>`).join('')}</nav>
+ <div class="st-cols"><nav class="st-nav" aria-label="Edit profile sections">${ST_NAV(t).map(([k,l])=>`<span class="st-ni${k===t?' st-on':''}" role="link" aria-current="${k===t?'page':'false'}" data-act="stTab" data-v="${k}">${l}</span>`).join('')}</nav>
   <div class="st-body"><div class="st-panel${S.mi==='stTab'?' mi-fade':''}">${stPanel(t)}</div></div></div></div>`)
  +`<div class="st-foot"><span id="stSave" class="${S.pfDirty?'dh-bp':'st-dis'} pf-bp40" role="button" aria-disabled="${!S.pfDirty}" data-act="pfSave">Save changes</span><span class="pf-gh" role="button" data-act="pfCancel">Cancel</span></div>`
  +(S.pfAskUnlist?`<div class="pf-scrim" data-act="pfListKeep"></div><div class="pf-modal" role="dialog" aria-modal="true" aria-labelledby="pfUt"><b id="pfUt">Unlist your business?</b><p>Buyers and sellers won’t find your profile or catalogue. Your connections and messages stay, and you can show it again any time.</p><div class="pf-mb"><span class="dh-ob" data-act="pfListKeep">Keep it listed</span><span class="dh-bp pf-bp40" data-act="pfUnlist">Unlist</span></div></div>`:'')
