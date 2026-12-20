@@ -23,7 +23,19 @@ const current = (w, doc) => {
 let glide = null;
 const go = (doc, id, smooth) => {
   const w = doc.defaultView; const el = id === 'top' ? null : doc.getElementById(id); if (!el && id !== 'top') return false;
-  const target = () => (el ? Math.max(0, Math.min(el.getBoundingClientRect().top + w.scrollY, doc.documentElement.scrollHeight - w.innerHeight)) : 0);
+  // where it rests (Shreya, 20 Dec: "not centrally aligned properly"): below the floating menu bar, centred in the room
+  // left (above the mobile early-access bar) when it fits, else starting just under the bar; the pinned full-screen
+  // stories (BMR, Viksit Bharat, the benefits reel) start at the very top, as they are drawn
+  const rest = () => {
+    if (!el) return 0;
+    const r = el.getBoundingClientRect(); const top = r.top + w.scrollY;
+    if (el.querySelector('.bms__pin, .pin__stage, .v47__pin')) return top;
+    const bar = doc.querySelector('.lp-nav')?.getBoundingClientRect().bottom || 0;
+    const dock = doc.querySelector('.lp-dock'); const below = dock && w.getComputedStyle(dock).display !== 'none' ? dock.offsetHeight : 0;
+    const gap = 16; const room = w.innerHeight - bar - below - 2 * gap;
+    return top - (r.height <= room ? bar + gap + (room - r.height) / 2 : bar + gap);
+  };
+  const target = () => Math.max(0, Math.min(rest(), doc.documentElement.scrollHeight - w.innerHeight));
   if (glide) glide.stop();
   if (!smooth || matchMedia('(prefers-reduced-motion: reduce)').matches) { w.scrollTo(0, target()); return true; }
   // a long way: start the glide 800px short, so the sections in between (3D, video, reveals) aren't all drawn on the way
