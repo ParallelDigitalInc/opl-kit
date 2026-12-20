@@ -723,14 +723,14 @@ function mountPdf() {
    compose from the Loans desktop parts: Overview's hero + side card, the 3-up card grid, and the Applications detail
    page (breadcrumb, main column, 360 rail). Mobile sheets open as desktop dialogs. */
 const SUB_BEN_TONE = { Capital: 'info', Interest: 'success', 'Other benefits': 'highlight' };
-// The benefit tiles show the count alone, as on mobile (Shreya, 20 Dec: "Schemes is getting cut. Might as well skip?")
+// The benefit tiles say "4 schemes" in full: the Refine card beside the hero is narrower so they fit (Shreya, 20 Dec)
 function subHero() {
   const { SUB, crore, subTotal, S } = ctx; const n = SUB.schemes.length;
   return `<section class="dsk-hero dsk-shero" aria-labelledby="dsk-shero-t">
     <div class="dsk-hero__sky" aria-hidden="true"><div class="dsk-hero__drift" style="${drift(100, 0)}"><i class="dsk-hero__cloud dsk-hero__cloud--a"></i><i class="dsk-hero__cloud dsk-hero__cloud--b"></i><i class="dsk-hero__cloud dsk-hero__cloud--a2"></i><i class="dsk-hero__cloud dsk-hero__cloud--b2"></i></div></div>
     <div class="dsk-hero__head"><p class="dsk-hero__lbl" id="dsk-shero-t">Assistance up to</p><p class="dsk-hero__fig" ${loading() ? '' : `data-crore="${subTotal()}"`}>${loading() ? ctx.sk('200px', 36) : crore(subTotal())}</p></div>
     <div class="dsk-hero__glass">
-      <div class="dsk-hero__facts">${SUB.benefits.map(([icn, l, c]) => `<button type="button" class="dsk-fact dsk-sben" data-act="sub-benefit" data-id="${l}" aria-label="${l}, ${c} ${c === 1 ? 'scheme' : 'schemes'}"><span class="dsk-fact__icon btile__ic--${SUB_BEN_TONE[l]}">${ic(icn, 24)}</span><div><p class="dsk-fact__lbl">${l}</p><p class="dsk-fact__val">${loading() ? ctx.sk('40px', 20) : c}</p></div>${ic('alt-arrow-right', 20)}</button>`).join('')}</div>
+      <div class="dsk-hero__facts">${SUB.benefits.map(([icn, l, c]) => `<button type="button" class="dsk-fact dsk-sben" data-act="sub-benefit" data-id="${l}" aria-label="${l}, ${c} ${c === 1 ? 'scheme' : 'schemes'}"><span class="dsk-fact__icon btile__ic--${SUB_BEN_TONE[l]}">${ic(icn, 24)}</span><div><p class="dsk-fact__lbl">${l}</p><p class="dsk-fact__val">${loading() ? ctx.sk('96px', 20) : `${c} ${c === 1 ? 'scheme' : 'schemes'}`}</p></div>${ic('alt-arrow-right', 20)}</button>`).join('')}</div>
       ${mitraRow('Which subsidy fits my unit best?')}
     </div>
   </section>`;
@@ -751,7 +751,7 @@ D.subsidies = () => {
   const n = SUB.schemes.length;
   // Refined to nothing (a trading unit): why, the answers, Edit answers; Explore stays below
   if (S.refine && !n && !loading()) return page('subsidies', `<div class="state dsk-state"><img class="dsk-state__art" src="img/sub/listing-unit.png" alt=""><h2 aria-live="polite">No schemes match your answers</h2><p>${ctx.refNoneMsg()}</p>${ctx.ui.button({ label: 'Edit answers', attrs: { 'data-act': 'sub-refine' } })}${ctx.ui.button({ label: 'Explore for a new unit', variant: 'link', className: 'btn--link-dark', attrs: { 'data-act': 'sub-explore' } })}</div>`);
-  return page('subsidies', `<div class="dsk-row">${subHero()}${subRefineCard()}</div>
+  return page('subsidies', `<div class="dsk-row dsk-row--sub">${subHero()}${subRefineCard()}</div>
     <section class="dsk-sec" aria-labelledby="dsk-skey-t">
       <div class="dsk-sec__head"><div><h2 class="dsk-sec__title" id="dsk-skey-t">${S.refine ? 'Refined matches' : 'Subsidy schemes'}<span class="dsk-count dsk-sec__count">${ctx.subAllN()}</span></h2>${subLoc()}</div>${viewAll('View all', 'sub-all')}</div>
       ${loading() ? `<div class="dsk-grid3">${ctx.subCardSk().repeat(3)}</div>` : subGrid(SUB.schemes, S.subFiltered)}
