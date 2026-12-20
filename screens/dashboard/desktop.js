@@ -117,8 +117,8 @@ const hero = () => `<section class="dsk-hero dbd-hero" aria-labelledby="dbd-hero
   </section>`;
 // Your BMR: Finance Hub Overview's card (desktop.js mineBmr), same parts and classes
 const bmrCard = () => `<section class="dsk-cmr dsk-dp-bmrcard dbd-bmr" aria-labelledby="dbd-bmr-t">
-    <header class="dsk-cmr__head"><h2 class="dsk-cmr__title" id="dbd-bmr-t">Your BMR<button type="button" class="dsk-info" data-act="breakdown" aria-label="Score breakdown">${ic('info-circle', 16)}</button></h2><p class="dsk-cmr__date">Updated every month</p></header>
-    <div class="dsk-cmr__body"><button type="button" class="dp-bmrsec__b" data-act="breakdown" aria-label="Your BMR is 2, excellent. Score breakdown">${ctx.bmrBadge()}</button></div>
+    <header class="dsk-cmr__head"><h2 class="dsk-cmr__title" id="dbd-bmr-t">Your Bharat MSME Rank<button type="button" class="dsk-info" data-act="breakdown" aria-label="Score breakdown">${ic('info-circle', 16)}</button></h2><p class="dsk-cmr__date">Updated every month</p></header>
+    <div class="dsk-cmr__body"><button type="button" class="dp-bmrsec__b" data-act="breakdown" aria-label="Your BMR is 1, excellent. Score breakdown">${ctx.bmrBadge()}</button></div>
     ${mitraRow('How can I improve my BMR?')}
   </section>`;
 

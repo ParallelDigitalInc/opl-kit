@@ -403,3 +403,8 @@
   [data-enter] .bw, [data-enter] .hb, [data-enter] .hx-dash, [data-enter] .hx-lead, [data-enter] .hx-pill, [data-enter] .hx-badge__art img, [data-enter] .hx-badge__n, [data-enter] .hx-badge__t { animation: none; }
   .lp-hero { --lp: 1; }
 }
+
+/* "Your Bharat MSME Rank" (20 Dec) on one line; the date wraps beside it, as in the product */
+.dk-bmr__head { gap: var(--spacing-s8); }
+.dk-bmr__head p { white-space: nowrap; }
+.dk-bmr__head span { min-width: 0; text-align: right; }

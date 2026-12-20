@@ -1689,9 +1689,9 @@ const GAUGES = () => [
 ];
 // Mobile (Shreya, 15 Dec: "BMR placement is looking off. Can you make it slightly smaller, make it a 1st card in the
 // insights"): the badge is the rail's first card, at the gauges' size, not a hero of its own above them.
-const dpBmrCard = () => `<button type="button" class="dp-gauge dp-gauge--bmr" data-act="bmr-open" aria-label="Your BMR is 2, excellent. Score breakdown">
+const dpBmrCard = () => `<button type="button" class="dp-gauge dp-gauge--bmr" data-act="bmr-open" aria-label="Your BMR is 1, excellent. Score breakdown">
   <span class="dp-gauge__badge" aria-hidden="true">${bmrBadge('Excellent', '', S.bmrSeen ? '' : 'is-pending')}</span>
-  <span class="dp-gauge__txt"><span class="dp-gauge__t">Your BMR</span><span class="dp-gauge__v">Excellent</span><span class="dp-gauge__s">2 on a scale of 1 to 10</span></span>
+  <span class="dp-gauge__txt"><span class="dp-gauge__t">Your BMR</span><span class="dp-gauge__v">Excellent</span><span class="dp-gauge__s">1 on a scale of 1 to 10</span></span>
   <span class="dp-gauge__go"><span>View</span>${icon('alt-arrow-right', 14)}</span></button>`;
 const dpGauges = (withBmr = false) => `<div class="dp-gauges ${S.gaugesSeen ? 'is-in' : 'is-pending'}">${withBmr ? dpBmrCard() : ''}${GAUGES().map(([ic, t, v, tone, f, sub]) => `<button type="button" class="dp-gauge dp-gauge--${tone}" data-act="bmr-open" aria-label="${t}: ${v}, ${sub}. Score breakdown">
   <span class="dp-gauge__arc" aria-hidden="true"><svg viewBox="0 0 88 48" width="88" height="48"><path class="dp-gauge__track" d="M6 44 A38 38 0 0 1 82 44" pathLength="100"/><path class="dp-gauge__fill dp-tone--${tone}" d="M6 44 A38 38 0 0 1 82 44" pathLength="100" style="--f:${Math.round(f * 100)}"/></svg><span class="dp-gauge__i">${icon(ic, 18)}</span></span>

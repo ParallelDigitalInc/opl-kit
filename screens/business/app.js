@@ -744,7 +744,7 @@ function bmrScreen() {
   const read = (t, go) => `<div class="biz-srcbody"><p class="biz-src__d">${t}</p>${link(go)}</div>`;
   return `<section class="screen biz biz-bmrs ${S.back ? 'is-back' : ''}">
     ${sky()}${status()}
-    <header class="hdr on-sky"><button type="button" class="hdr__back" data-act="back" aria-label="Back">${icon('arrow-left', 24)}</button><div class="grow" style="min-width:0"><h1 class="hdr__title">BMR insights</h1></div>${hbtn('bell', 'Notifications')}${help()}</header>
+    <header class="hdr on-sky"><button type="button" class="hdr__back" data-act="back" aria-label="Back">${icon('arrow-left', 24)}</button><div class="grow" style="min-width:0"><h1 class="hdr__title">Bharat MSME Rank insights</h1></div>${hbtn('bell', 'Notifications')}${help()}</header>
     <div class="body on-sky">
       <div class="biz-kyb biz-kyb--sm"><p class="biz-kyb__l">Bharat MSME Rank</p><p class="biz-kyb__n">Ratan Fabrics Pvt. Ltd.</p>
         <span class="biz-rankpill" role="img" aria-label="BMR 1, excellent"><span class="biz-minibmr" aria-hidden="true"><span class="biz-minibmr__hex"><img src="${FH('bmr/hex.webp')}" alt=""></span><img class="biz-minibmr__n" src="${FH('bmr/1.svg')}" alt=""></span><span aria-hidden="true">Excellent</span></span></div>

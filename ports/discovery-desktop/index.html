@@ -3044,9 +3044,9 @@ function trustCards(){const cs=S.certs;
    ${cs.length?`<p class="hint2 csub">ISO, ZED, trade licence and others. PDF, JPG or PNG up to 5 MB.</p><div class="cfl">${files}${cs.length<CERT_SAMPLE.length?`<button class="dash" data-act="certAdd">${I('upload',16)}Upload another document</button>`:''}</div>`
    :`<div class="cdz"><img src="${IMG.certIll}" alt="" width="67" height="80"><p>ISO, ZED, trade licence and others. PDF, JPG or PNG up to 5 MB.</p><button class="btnO sm" data-act="certAdd">${I('upload',16)}Upload Documents</button></div>`}</div>
    ${radios('certs')}</section>
-  <section class="card sec" id="sec-bmr" data-sec><div class="sgr"><h3>BMR score and badge</h3>
+  <section class="card sec" id="sec-bmr" data-sec><div class="sgr"><h3>Bharat MSME Rank and badge</h3>
    <div class="obox tbox">
-    <div class="trow"><img src="${IMG.bmr2}" alt="" width="40" height="40"><div class="trt"><b>BMR - 2</b><span class="tg ex">Excellent</span></div>${visSel('bmr')}</div>
+    <div class="trow"><img src="../../screens/discovery-hub/img/bmr1.svg" alt="" width="40" height="40"><div class="trt"><b>BMR - 1</b><span class="tg ex">Excellent</span></div>${visSel('bmr')}</div>
     <div class="trow"><img src="${IMG.badge2}" alt="" width="40" height="40"><div class="trt"><div class="trn"><b>Customer Concentration Badge</b><span class="tip"><button class="tipi" aria-label="About the Customer Concentration Badge" aria-describedby="tipBadge">${I('info',16)}</button><span class="tipb" role="tooltip" id="tipBadge">Shows how your sales are spread across your buyers. MSME47's BMR team sets it, separately from your BMR score. Tiers go Bronze, Silver and Gold.</span></span></div><span class="tg gold">Gold</span></div>${visSel('badges')}</div>
    </div></div></section>`;}
 function trustPreview(){const v=S.vis,cs=S.certs;
@@ -3064,7 +3064,7 @@ function s5Cards(){const v=S.vis,cs=S.certs,c0=S.contacts[0]||{n:'',ph:''};
   ['catalogue','Products &amp; services','28 products in your catalogue'],
   ['buy','What you buy','4 products · 2 services']];
  return`<div class="grph s5g" id="sec-trust" data-sec><h3>Trust &amp; credentials</h3></div>
-  <section class="card sec"><div class="s5h"><div class="s5t"><h3>Your BMR score</h3><span class="s5p bmr"><img src="${IMG.s5Bmr}" alt="" width="28" height="32">Excellent</span></div><span class="hint2">Updated 25 Sep 2026</span></div>
+  <section class="card sec"><div class="s5h"><div class="s5t"><h3>Your Bharat MSME Rank</h3><span class="s5p bmr"><img src="${IMG.s5Bmr}" alt="" width="28" height="32">Excellent</span></div><span class="hint2">Updated 25 Sep 2026</span></div>
    <div class="sgr12">${radios('bmr',rq)}${v.bmr==='req'?`<p class="hint2" style="margin:0">Businesses ask to see it, and you approve each request.</p>`:''}</div></section>
   <section class="card sec"><div class="s5h"><div class="s5t"><h3>Customer Concentration Badge</h3><span class="s5p gold"><img src="${IMG.s5Gold}" alt="" width="31" height="31">Gold</span></div><span class="hint2">Updated 25 Sep 2026</span></div>
    ${radios('badges',rq)}</section>

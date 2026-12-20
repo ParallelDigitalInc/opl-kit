@@ -249,11 +249,11 @@ function bmrPage() {
       </div>
     </section>`;
   const bmrCard = `<section class="dsk-cmr dsk-dp-bmrcard bizd-bmrcard" aria-labelledby="bizd-bmr-t">
-      <header class="dsk-cmr__head"><h2 class="dsk-cmr__title" id="bizd-bmr-t">Your BMR</h2><p class="dsk-cmr__date">Updated every month</p></header>
+      <header class="dsk-cmr__head"><h2 class="dsk-cmr__title" id="bizd-bmr-t">Your Bharat MSME Rank</h2><p class="dsk-cmr__date">Updated every month</p></header>
       <div class="dsk-cmr__body">${ctx.bmrBig()}</div>
       ${mitraRow('How can I improve my BMR?')}
     </section>`;
-  return `${head('BMR insights', '', '', bmrTabs()).replace('class="dsk-head bizd-head"', 'class="dsk-head bizd-head is-pinned"')}
+  return `${head('Bharat MSME Rank insights', '', '', bmrTabs()).replace('class="dsk-head bizd-head"', 'class="dsk-head bizd-head is-pinned"')}
     <div class="dsk-row">${heroB}${bmrCard}</div>
     ${sec('bizd-swot-t', 'Your SWOT analysis', board(), `<p class="bizd-hint">From your tax, bank and credit records</p>`)}
     ${RECORDS().map(recSection).join('')}`; // SWOT straight under the hero (Shreya's Figma edit, 20 Dec)

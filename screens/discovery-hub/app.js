@@ -330,7 +330,7 @@ SCREENS.filters = () => `<section class="screen">
       <div class="dh-fgrp"><h2>Business activity</h2>${fBox('act', 'Manufacturing', 164)}${fBox('act', 'Trading', 112)}${fBox('act', 'Services', 42)}</div>
       <div class="dh-fgrp"><h2>Location</h2><button type="button" class="dh-field dh-field--40" data-act="noop"><span class="dh-field__val is-ph grow">Select states</span>${icon('close', 16)}</button><div class="dh-chiprow">${S.filt.loc.map((s) => chipBtn(s, { on: true, close: true, act: 'loc-x', data: ` data-v="${s}"` })).join('')}</div></div>
       <div class="dh-fgrp"><h2>Enterprise type</h2><div class="dh-chiprow">${['Micro', 'Small', 'Medium'].map((v) => fChip('ent', v, true)).join('')}</div></div>
-      <div class="dh-fgrp"><h2>BMR rank</h2><div class="dh-chiprow">${['Excellent', 'Moderate', 'Weak'].map((v) => fChip('bmr', v, true)).join('')}</div></div>
+      <div class="dh-fgrp"><h2>Bharat MSME Rank</h2><div class="dh-chiprow">${['Excellent', 'Moderate', 'Weak'].map((v) => fChip('bmr', v, true)).join('')}</div></div>
       <div class="dh-fgrp"><h2>Years in business</h2><div class="dh-chiprow">${['1+', '5+', '10+'].map((v) => fChip('years', v, false)).join('')}</div></div>
       <div class="dh-spacer-96"></div>
     </div>
@@ -627,7 +627,7 @@ SCREENS['ob-details'] = () => obScreen(`${obHead('Business details', 'How buyers
       <section class="dh-obsec"><div class="dh-rowhead"><h2 class="dh-h16l grow">Certificates and licences</h2><span class="dh-opt">Optional</span></div>
         ${S.ob.certs ? `<div class="dh-cert is-new"><span class="dh-cert__i">${icon('diploma-verified', 24)}</span><span class="dh-cert__t"><b>ISO 9001:2015</b><span>certificate.pdf · 1.2 MB</span></span><span class="dh-badge dh-badge--ok"><i></i>Uploaded</span></div>` : ''}
         ${btn(S.ob.certs ? 'Upload another' : 'Upload documents', 'ob-cert', { variant: 'outline', iconLeft: 'upload', block: true })}<p class="dh-hint">ISO, ZED, trade licence and others. PDF, JPG or PNG up to 5 MB.</p>${vis('cert')}</section>
-      <section class="dh-obsec"><h2 class="dh-h16l">BMR score and badge</h2>
+      <section class="dh-obsec"><h2 class="dh-h16l">Bharat MSME Rank and badge</h2>
         <div class="dh-trows">
           <div class="dh-trow"><img class="dh-trow__i" src="${asset('img/bmr1.svg')}" alt=""><span class="dh-trow__t"><b>BMR 1</b><span class="tag tag--success">Excellent</span></span>${visChip('bmr')}</div>
           <div class="dh-trow"><img class="dh-trow__i" src="${RANK}" alt=""><span class="dh-trow__t"><b>Concentration badge</b><span class="tag tag--warning">Gold</span></span>${visChip('badge')}</div>
