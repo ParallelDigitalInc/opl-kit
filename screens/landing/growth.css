@@ -102,7 +102,7 @@
 .lchk .btn { margin-top: var(--spacing-s8); }
 @media (prefers-reduced-motion: reduce) { .amt-pile__b { animation: none !important; } }
 /* the lender chips: the hub's .logo-pair at 28, each ring white so they overlap cleanly, then a +6 in the same circle */
-.lchk__lenders { margin: var(--spacing-s8) 0 0; display: flex; align-items: center; gap: var(--spacing-s8); font: var(--textTheme-bodySmall); font-weight: 400; color: var(--colorScheme-onSurfaceVariant); } /* no bank named: one generic mark and the line (client, 20 Dec) */
+.lchk__lenders { margin: var(--spacing-s8) 0 0; display: flex; align-items: center; gap: var(--spacing-s8); font: var(--textTheme-bodySmall); font-weight: 400; color: var(--colorScheme-onSurfaceVariant); } /* the banks' logos, then the line (20 Dec) */
 .lchk__logos { display: inline-flex; align-items: center; }
 .lchk__logos > * { width: 28px; height: 28px; border-radius: var(--radius-full); box-shadow: 0 0 0 2px var(--colorScheme-surface); }
 .lchk__logos > * + * { margin-left: calc(-1 * var(--spacing-s8)); }

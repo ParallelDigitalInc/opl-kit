@@ -260,6 +260,11 @@
 .hx-lenders { display: inline-flex; }
 .hx-lenders .hx-lt { width: 40px; height: 40px; box-shadow: 0 0 0 2px var(--colorScheme-surface); }
 .hx-lenders .hx-lt + .hx-lt { margin-left: calc(-1 * var(--spacing-s10)); }
+/* public and private sector banks' own logos (OPL's shareholders), round, on white, overlapped in the logo spot */
+.hx-bk { display: inline-grid; place-items: center; flex: none; width: 24px; height: 24px; overflow: hidden; border-radius: var(--radius-full); background: var(--colorScheme-surface); box-shadow: inset 0 0 0 1px var(--colorScheme-outlineVariant); }
+.hx-bk img { width: 100%; height: 100%; object-fit: contain; }
+.hx-lenders .hx-bk { width: 40px; height: 40px; box-shadow: 0 0 0 2px var(--colorScheme-surface), inset 0 0 0 1px var(--colorScheme-outlineVariant); }
+.hx-lenders .hx-bk + .hx-bk { margin-left: calc(-1 * var(--spacing-s10)); }
 .hx-loan__types { list-style: none; margin: 0; padding: var(--spacing-s12) 0 var(--spacing-s16); border-top: 1px solid var(--appColors-outlineSubtle); display: grid; grid-template-columns: 1fr 1fr; gap: var(--spacing-s6); }
 .hx-loan__types li { display: flex; align-items: center; gap: var(--spacing-s8); min-width: 0; padding: var(--spacing-s6) var(--spacing-s8); border: 1px solid var(--colorScheme-outlineVariant); border-radius: var(--radius-md); background: var(--colorScheme-surface); font: var(--textTheme-bodySmall); line-height: 1.25; color: var(--colorScheme-onSurface); }
 
