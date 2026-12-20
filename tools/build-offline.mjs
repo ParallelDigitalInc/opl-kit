@@ -120,7 +120,8 @@ async function bundle(page, mods, importmap) {
 }
 
 // ---------- pages ----------
-const PAGES = files.filter((p) => /^(app|screens\/[^/]+|ports\/[^/]+)\/index\.html$/.test(p));
+// the landing's About us page too (20 Dec demo call: About showed "This page is not in the offline copy")
+const PAGES = files.filter((p) => /^(app|screens\/[^/]+|ports\/[^/]+)\/index\.html$/.test(p) || p === 'screens/landing/about.html');
 const fileTok = (p) => `@@FILE:${p}@@`;
 const local = (page, u) => { if (!u || /^(https?:|data:|blob:|#|mailto:|tel:|javascript:|\$\{)/i.test(u) || u.includes('${')) return null; const p = own(rel(page, u)); return vfs[p] ? p : null; };
 const urls = (page, css) => css.replace(/url\(\s*(['"]?)([^'")]+)\1\s*\)/g, (m, q, u) => { const p = local(page, u); return p ? `url(${fileTok(p)})` : m; });
