@@ -140,7 +140,9 @@ if (pres && head && title) {
     head.addEventListener('click', (e) => { const b = e.target.closest('[data-shell-view]'); if (b && b.dataset.shellView !== view) { tab.set('opl-view', b.dataset.shellView); location.href = hubUrl(cur, ROOT, b.dataset.shellView); } });
   }
 
-  const tools = pres.querySelector('.pres__tools');
+  // A hub that builds its panel header late (Onboarding sets it up after its first render) gets Present and the Reset
+  // move once its tools row appears, not never (20 Dec: "expand option is missing on some pages")
+  const withTools = (tools) => {
   const hide = tools?.querySelector('[data-pres="hide"]');
   const presentBtn = ui.iconButton({ name: 'maximize-square-minimalistic', label: 'Present (Shift+F)', size: 'sm', attrs: { 'data-shell': 'present' } });
   if (hide) hide.insertAdjacentHTML('beforebegin', presentBtn); else tools?.insertAdjacentHTML('beforeend', presentBtn);
@@ -151,6 +153,13 @@ if (pres && head && title) {
     rs.innerHTML = `${icon('refresh', 16)}<span>Reset prototype</span>`;
     menu.insertAdjacentHTML('beforeend', '<p class="shell-menu__label">This prototype</p>'); menu.append(rs);
   }
+  };
+  const now = pres.querySelector('.pres__tools');
+  if (now) withTools(now);
+  else {
+    const mo = new MutationObserver(() => { const t = pres.querySelector('.pres__tools'); if (t) { mo.disconnect(); withTools(t); } });
+    mo.observe(pres, { childList: true, subtree: true });
+  }
 }
 
 /* ---------- Present mode ---------- */
@@ -160,9 +169,14 @@ function fit() {
   const W = window.innerWidth; const H = window.innerHeight;
   html.style.setProperty('--present-m', Math.min((H - 32) / PHONE.h, (W - 32) / PHONE.w).toFixed(4));
   const cw = parseFloat(app && getComputedStyle(app).getPropertyValue('--dsk-w')) || 1440;
-  const zd = W / cw;
+  // A fixed frame (--dsk-h on #app: Onboarding is 1440 × 1024) is never cut short: on a wide window it is fitted by
+  // height and widens to the window instead (20 Dec: CTAs crowding the Mitra bar in Present mode)
+  const ch = parseFloat(app && getComputedStyle(app).getPropertyValue('--dsk-h')) || 0;
+  let zd = W / cw;
+  if (ch && H / zd < ch) zd = H / ch;
   html.style.setProperty('--present-d', zd.toFixed(4));
   html.style.setProperty('--present-dh', `${(H / zd).toFixed(2)}px`);
+  html.style.setProperty('--present-dw', `${(W / zd).toFixed(2)}px`);
 }
 let hintTimer = 0;
 function hint() {
@@ -183,6 +197,8 @@ function setPresent(on, { save = true, announce = true } = {}) {
   if (on && announce) hint();
 }
 fit(); window.addEventListener('resize', fit);
+// a hub that sets its desktop canvas up after load (Onboarding) is measured again once it does
+if (app) new MutationObserver(fit).observe(app, { attributes: true, attributeFilter: ['class'] });
 setPresent(tab.get('opl-present') === '1', { save: false, announce: false });
 document.addEventListener('click', (e) => { if (e.target.closest('[data-shell="present"]')) setPresent(!html.hasAttribute('data-present')); });
 

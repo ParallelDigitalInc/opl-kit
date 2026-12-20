@@ -69,6 +69,6 @@ button.shell-menu__row { width: 100%; text-align: left; }
   html[data-present]:not([data-view="desktop"]) .device { height: 844px; zoom: var(--present-m, 1); }
 
   /* Desktop: the canvas is the window, edge to edge, at the design's 1440 width */
-  html[data-present][data-view="desktop"] .device.device--desktop { width: var(--dsk-w, 1440px); height: var(--present-dh, 100dvh) !important; zoom: var(--present-d, 1) !important; border-radius: var(--radius-none); box-shadow: none; }
+  html[data-present][data-view="desktop"] .device.device--desktop { width: var(--present-dw, var(--dsk-w, 1440px)) !important; height: var(--present-dh, 100dvh) !important; zoom: var(--present-d, 1) !important; border-radius: var(--radius-none); box-shadow: none; }
 }
 @media (prefers-reduced-motion: reduce) { html[data-present] .pres, .shell-hint, .shell-menu { transition: none; animation: none; } }
