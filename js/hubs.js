@@ -32,10 +32,10 @@ export const HUBS = [
   { id: 'home', label: 'Dashboard', icon: 'widget', path: 'screens/dashboard/', also: ['screens/bmr-intro/'], views: ['mobile', 'desktop'], nav: 'home', side: 'Dashboard', start: true },
   // Business analytics (Know your business), built in the kit 17 Dec from OPL's Business Analytics module: Business home
   // and Income tax returns (Overview, Ratios). GST, Bank, Analytics and BMR insights follow. Mobile only for now.
-  // Desktop 20 Dec (?view=desktop, screens/business/desktop.js): BMR insights (with Analytics Insights), GST, Taxes and Bank. `sides` opens it from the other
+  // Desktop 20 Dec (?view=desktop, screens/business/desktop.js): BMR insights (with Analytics Insights), GST, ITR (was Taxes; client, 20 Dec) and Bank. `sides` opens it from the other
   // hubs' sidebars at the record each row names.
   { id: 'intelligence', label: 'Business analytics', icon: 'chart-2', path: 'screens/business/', views: ['mobile', 'desktop'], nav: 'business', side: 'BMR insights',
-    sides: { 'BMR insights': 'bmr', GST: 'gst', Taxes: 'itr', Bank: 'bank' } },
+    sides: { 'BMR insights': 'bmr', GST: 'gst', ITR: 'itr', Bank: 'bank' } },
   { id: 'finance', label: 'Finance Hub', icon: 'banknote-2', path: 'screens/loan-application/', views: ['mobile', 'desktop'], nav: 'finance' },
   // Desktop: the go-live v2 prototype (15 Dec), with My network, Messages and My business (ported: ports/discovery-desktop)
   { id: 'discovery', label: 'Discovery Hub', icon: 'users-group-rounded', path: 'screens/discovery-hub/', dpath: 'screens/discovery-desktop/', views: ['mobile', 'desktop'], nav: 'grow', side: 'Discovery Hub' },

@@ -28,7 +28,7 @@ const esc = (t) => ctx.ui.esc(String(t));
 // Analytics Insights opens from BMR insights; Where you stand (SWOT) is a card on BMR insights with its drawer.
 const ROW_OF = { home: 'bmr', bmr: 'bmr', swot: 'bmr', analytics: 'bmr', gst: 'gst', itr: 'itr', bank: 'bank' };
 const NAV = [
-  ['Know your business', [['home-angle', 'Dashboard'], ['round-graph', 'BMR insights', 'bmr'], ['money-bag-rupee', 'GST', 'gst'], ['bill', 'Taxes', 'itr'], ['buildings', 'Bank', 'bank']]],
+  ['Know your business', [['home-angle', 'Dashboard'], ['round-graph', 'BMR insights', 'bmr'], ['money-bag-rupee', 'GST', 'gst'], ['bill', 'ITR', 'itr'], ['buildings', 'Bank', 'bank']]],
   ['Get financing', [['banknote-2', 'Loans', 'loans'], ['hand-stars', 'Subsidies', 'subsidies'], ['pie-chart', 'Equity'], ['shield-star', 'Insurance']]],
   ['Grow business', [['shop-2', 'Discovery Hub'], ['feed', 'News']]],
 ];

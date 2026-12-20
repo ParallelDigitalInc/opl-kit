@@ -9,7 +9,7 @@ import * as ui from '../../js/ui.js';
 // row as Finance Hub's and the Dashboard's desktop (screens/loan-application/desktop.css, .dsk-nav). The prototype draws
 // its own sidebar on each screen; the kit swaps in this markup and the sidebar rules, so all desktop hubs show one sidebar.
 const NAV = [
-  ['Know your business', [['home-angle', 'Dashboard'], ['round-graph', 'BMR insights'], ['money-bag-rupee', 'GST'], ['bill', 'Taxes'], ['buildings', 'Bank']]],
+  ['Know your business', [['home-angle', 'Dashboard'], ['round-graph', 'BMR insights'], ['money-bag-rupee', 'GST'], ['bill', 'ITR'], ['buildings', 'Bank']]],
   ['Get financing', [['banknote-2', 'Loans'], ['hand-stars', 'Subsidies'], ['pie-chart', 'Equity'], ['shield-star', 'Insurance']]],
   ['Grow business', [['shop-2', 'Discovery Hub'], ['feed', 'News']]],
 ];

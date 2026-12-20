@@ -88,6 +88,7 @@
 .dk-grp--foot { margin-top: auto; }
 .dk-it { display: flex; align-items: center; gap: var(--spacing-s10); height: 36px; padding-inline: var(--spacing-s10); border-radius: var(--radius-sm); font: var(--textTheme-bodyMedium); color: var(--colorScheme-onSurfaceVariant); }
 .dk-it.is-on { background: var(--appColors-infoContainer); color: var(--colorScheme-secondary); font-weight: 500; }
+.dk-it.is-soon { opacity: .45; } /* not in Phase 1, as in the product sidebar (client, 20 Dec) */
 .dk-main { margin-top: var(--spacing-s8); border-top-left-radius: var(--radius-lg); background: var(--colorScheme-surface); box-shadow: var(--elevation-level1); }
 .dk-top { display: flex; align-items: center; justify-content: space-between; height: 64px; padding-inline: var(--spacing-s32); }
 .dk-search { display: flex; align-items: center; gap: var(--spacing-s8); width: 200px; height: 36px; padding: 0 var(--spacing-s8) 0 var(--spacing-s12); border-radius: var(--radius-full); background: var(--colorScheme-onInverseSurface); font: var(--textTheme-bodyMedium); color: var(--appColors-onSurfaceSubtle); }

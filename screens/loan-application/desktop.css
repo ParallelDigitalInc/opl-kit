@@ -45,6 +45,10 @@
 .dsk-nav__item:hover .icon { color: var(--colorScheme-onSurfaceVariant); }
 .dsk-nav__item[aria-current="page"] { background: var(--colorScheme-primaryContainer); color: var(--colorScheme-secondary); font-weight: 500; }
 .dsk-nav__item[aria-current="page"] .icon { color: currentColor; }
+/* Not in Phase 1 (client, 20 Dec; Shreya: "slightly faded since it's coming soon"): Equity, Insurance and News stay in the
+   sidebar, faded, and don't light up on hover. Every desktop hub's sidebar copy marks its items with data-side. */
+.dsk-nav__item:is([data-side="Equity"], [data-side="Insurance"], [data-side="News"]) { opacity: .45; cursor: default; }
+.dsk-nav__item:is([data-side="Equity"], [data-side="Insurance"], [data-side="News"]):hover { background: none; color: inherit; }
 .dsk-nav__item:focus-visible, .dsk-acct:focus-visible { box-shadow: var(--focusRing); }
 .dsk-nav__foot { margin-top: auto; display: flex; flex-direction: column; gap: var(--spacing-s2); }
 /* Folded rail (17 Dec, refs Quicken, Linear): 40px square targets centred in the 72 rail, 20px icons, the active page
