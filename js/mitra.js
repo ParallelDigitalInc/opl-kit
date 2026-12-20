@@ -21,7 +21,7 @@ import { icon } from './icons.js';
 const KIT = new URL('../', import.meta.url);
 const FH = new URL('screens/loan-application/', KIT).href; // Finance Hub: its images, and the flows the cards open
 const cssReady = new Promise((res) => {
-  const l = document.createElement('link'); l.rel = 'stylesheet'; l.href = new URL('css/mitra.css', KIT).href;
+  const l = document.createElement('link'); l.rel = 'stylesheet'; l.href = new URL(`css/mitra.css${new URL(import.meta.url).search}`, KIT).href; // the shell's version tag, so the CSS matches
   l.onload = res; l.onerror = res; document.head.append(l);
 });
 // Desktop: a floating panel at the bottom right of the canvas, the page usable beside it (Shreya, 20 Dec; css/mitra.css .mi--desk)

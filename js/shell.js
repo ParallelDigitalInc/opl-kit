@@ -89,7 +89,10 @@ window.addEventListener('click', (e) => {
 // button floats at the bottom right of the canvas and opens AI Mitra as a panel there, as in Monarch, HoneyBook, Asana
 // and Linear; the page stays usable beside it. Every desktop "Ask AI Mitra: …" row opens it and asks that question.
 // Not on Onboarding, which runs its own AI Mitra conversation.
-const mitra = () => import('./mitra.js');
+// Versioned (20 Dec): Pages lets browsers keep files 10 minutes, so a new shell met an old mitra.js and the phone sheet
+// opened on desktop. Bump MITRA_V whenever js/mitra.js or css/mitra.css changes; mitra.js passes it on to its CSS.
+const MITRA_V = '20dec-2';
+const mitra = () => import(`./mitra.js?v=${MITRA_V}`);
 const askOf = (el) => el.dataset.ask || (el.getAttribute('aria-label') || '').match(/^Ask AI Mitra: (.+)$/)?.[1];
 window.addEventListener('click', (e) => {
   const el = e.target.closest?.('#app [data-act="mitra"]');
