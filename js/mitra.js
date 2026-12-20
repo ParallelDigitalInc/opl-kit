@@ -449,7 +449,7 @@ const fbRow = () => `<div class="mi-afb"><button type="button" data-fb="up" aria
 
 function startView() {
   sheet.classList.add('is-start'); thread.innerHTML = ''; fups.innerHTML = ''; spacer = null;
-  const hello = `<div class="mi-hello"><span class="mi-orb">${mark(34)}</span><h2>Hi Ratan Fabrics</h2><p>${MCTX ? `Ask about ${MCTX.sub}, or anything else.` : 'What would you like to know today?'}</p></div>`;
+  const hello = `<div class="mi-hello"><span class="mi-orb">${mark(34)}</span><h2>${GUEST ? 'Hi there' : 'Hi Ratan Fabrics'}</h2><p>${MCTX ? `Ask about ${MCTX.sub}, or anything else.` : 'What would you like to know today?'}</p></div>`;
   const row = (i, label, ico, k = '') => `<button type="button" class="mi-st" data-i="${i}" ${k ? `data-k="${k}" data-l="${esc(label)}"` : ''}><span class="mi-ci">${ic(ico, 20)}</span><span class="mi-st__t">${label}</span>${ic('alt-arrow-right', 18)}</button>`;
   const rows = MCTX
     ? MCTX.qs.slice(0, 3).map(([l], i) => row(i, l, KS.cur === 'cmr' ? 'round-graph' : KS.cur?.startsWith('sub:') ? 'hand-stars' : KS.cur?.startsWith('biz:') ? 'chart-2' : 'banknote')).join('')
@@ -580,7 +580,9 @@ function drag() { // up opens it full; down goes back to half, or closes
 }
 
 /* ---------- open / close ---------- */
-export async function open(appEl, { ask: question } = {}) {
+let GUEST = false; // opened from the landing page: a visitor, not Ratan Fabrics
+export async function open(appEl, { ask: question, guest = false } = {}) {
+  GUEST = guest;
   await cssReady;
   if (!host) build(appEl);
   clearTimeout(host.leave); if (!host.isConnected) { app.append(host); void host.offsetWidth; }

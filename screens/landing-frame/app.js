@@ -33,6 +33,8 @@ const port = mountPort({
   // Get early access and Log in lead to Onboarding: open it as its hub, at the screen the link names (Log in: #mobile),
   // or its first screen, not inside the landing page's frame
   links: (target, w) => {
+    // the page's Ask AI Mitra buttons (the floating one, the FAQ one) open AI Mitra over the page (Shreya, 20 Dec)
+    if (target.closest?.('.lp-mitra-fab, .lp-mitra-btn')) { dispatchEvent(new CustomEvent('opl:mitra', { detail: { guest: true } })); return true; }
     const a = target.closest?.('a[href]');
     if (!a) return false;
     const u = new URL(a.href); // resolved by the page (its <base> in the offline file, where w.location is the frame's own)

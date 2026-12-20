@@ -91,7 +91,7 @@ window.addEventListener('click', (e) => {
 // Not on Onboarding, which runs its own AI Mitra conversation.
 // Versioned (20 Dec): Pages lets browsers keep files 10 minutes, so a new shell met an old mitra.js and the phone sheet
 // opened on desktop. Bump MITRA_V whenever js/mitra.js or css/mitra.css changes; mitra.js passes it on to its CSS.
-const MITRA_V = '20dec-2';
+const MITRA_V = '20dec-3';
 const mitra = () => import(`./mitra.js?v=${MITRA_V}`);
 const askOf = (el) => el.dataset.ask || (el.getAttribute('aria-label') || '').match(/^Ask AI Mitra: (.+)$/)?.[1];
 window.addEventListener('click', (e) => {
@@ -100,7 +100,9 @@ window.addEventListener('click', (e) => {
   e.preventDefault(); e.stopImmediatePropagation();
   mitra().then((m) => (el.classList.contains('mi-launch') && m.isOpen() ? m.close() : m.open(document.getElementById('app'), { ask: askOf(el) })));
 }, true);
-const deskMitra = html.dataset.view === 'desktop' && !!cur && cur.panel !== false && cur.id !== 'onboarding';
+const deskMitra = html.dataset.view === 'desktop' && !!cur && cur.panel !== false && cur.id !== 'onboarding' && cur.id !== 'landing'; // the landing page has its own Ask AI Mitra buttons
+// A page in a frame (the landing page's Ask AI Mitra) asks for AI Mitra with an opl:mitra event: { ask, guest }
+addEventListener('opl:mitra', (e) => { mitra().then((m) => m.open(document.getElementById('app'), e.detail || {})); });
 if (deskMitra) { // the launcher stays on the canvas through the hub's re-renders
   const app = document.getElementById('app');
   const put = () => { if (app && !app.querySelector(':scope > .mi-launch')) app.insertAdjacentHTML('beforeend', ui.aiMitra().replace('class="ai-mitra"', 'class="ai-mitra mi-launch" data-act="mitra"')); };
