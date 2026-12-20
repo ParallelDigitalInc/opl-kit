@@ -218,7 +218,8 @@ const recSection = (r) => { const [ft, fAct, fGo] = r.fresh;
   return sec(`bizd-r-${r.id}`, r.title, `<div class="dsk-grid3 bizd-fcs">${r.cards.map(findCard).join('')}</div>
     <p class="bizd-strip ${fAct ? 'is-stale' : ''}">${ic(fAct ? 'danger-triangle' : 'check-circle', 16)}<span>${ft}</span>${fAct ? `<button type="button" class="bizd-strip__go" data-act="${fGo}">${fAct}</button>` : ''}</p>`,
     `<button type="button" class="btn btn--link dsk-viewall" data-act="${r.open}"><span>View all</span>${ic('alt-arrow-right')}</button>`, 'bizd-rsec'); };
-// SWOT as the sticky-note board (Option C): the 2×2 with its axes, every point a short note tagged with its record
+// SWOT as the sticky-note board (Option C): the 2×2 with its axes, every point a short note. No record tags on the notes
+// (20 Dec, Dishika: "avoid mentioning terms like GST, BMR, etc., that redirect towards a specific segment"); a note still opens its record
 const SRC_OF = { gst: ['money-bag-rupee', 'GST', 'open-gst'], bank: ['buildings', 'Bank', 'open-bank'], itr: ['bill', 'ITR', 'open-itr'], cb: ['shield-check', 'Credit bureau', 'to-loans'], bmr: ['round-graph', 'BMR', 'bmr'] };
 const BOARD = [
   ['tl', 'Strengths', 'success', 'What’s working', [['BMR 1 of 10, Excellent', 'bmr'], ['Every EMI paid on time', 'cb'], ['Sales up 12%, to ₹4.18 Crore', 'itr'], ['More in than out, 6 months running', 'bank'], ['Gujarat GST score 98', 'gst']]],
@@ -228,7 +229,7 @@ const BOARD = [
 ];
 const board = () => `<div class="bizd-board">
     ${BOARD.map(([pos, t, tone, q, pts]) => `<div class="bizd-zone bizd-zone--${pos}"><p class="bizd-zone__h is-${tone}"><b>${t}</b></p>
-      <ul class="bizd-notes">${pts.map(([x, s]) => `<li><button type="button" class="bizd-note" data-act="${SRC_OF[s][2]}" aria-label="${x}. From ${SRC_OF[s][1]}. Open"><span>${x}</span><span class="bizd-note__src">${ic(SRC_OF[s][0], 12)}${SRC_OF[s][1]}</span></button></li>`).join('')}</ul></div>`).join('')}
+      <ul class="bizd-notes">${pts.map(([x, s]) => `<li><button type="button" class="bizd-note" data-act="${SRC_OF[s][2]}" aria-label="${x}. From ${SRC_OF[s][1]}. Open"><span>${x}</span></button></li>`).join('')}</ul></div>`).join('')}
     <span class="bizd-board__row" style="top:22px">Inside your business</span>
     <span class="bizd-board__row" style="bottom:14px">Outside your business: buyers, suppliers, market</span>
     <div class="bizd-board__hub" aria-hidden="true"><span class="s">${ic('medal-ribbon-star-bold', 18)}</span><span class="w">${ic('shield-minus-bold', 18)}</span><span class="o">${ic('lightbulb-bold', 18)}</span><span class="t">${ic('danger-triangle-bold', 18)}</span></div>
