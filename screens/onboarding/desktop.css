@@ -658,3 +658,7 @@ html[data-present] .dob:not(.is-phone) .dob-sky__bg { width: 100%; }
 /* GSTINs: which ticked ones are still to verify, above Continue (20 Dec) */
 .dob-left-note { margin-bottom: calc(var(--spacing-s16) * -1); font: var(--textTheme-bodyMedium); font-weight: 400; color: var(--colorScheme-onSurfaceVariant); text-align: right; }
 .is-phone .dob-left-note { margin: 0; text-align: left; }
+
+/* Bank statements: a group label sits on its card (the column spaces blocks 32px apart) */
+.dob-col > .dob-label + .dob-card { margin-top: calc(var(--spacing-s24) * -1); }
+.dob-col > .dob-card + .dob-label { margin-top: calc(var(--spacing-s8) * -1); }

@@ -65,7 +65,9 @@ const GST_USER = ['ratanfabrics_gj', 'ratanfabrics_mh', 'ratanfabrics_rj', 'rata
 const ACCOUNTS = [['sbi', 'SBI', '4821', 'Current account'], ['bob', 'Bank of Baroda', '0937', 'Current account'], ['sbi', 'SBI', '1150', 'Cash credit']];
 const LOGO = (k) => asset(`../loan-application/img/${k}.png`);
 const ITR_YEARS = [['AY 2026-27', 'itr_2026-27.json'], ['AY 2025-26', 'itr_2025-26.json'], ['AY 2024-25', 'itr_2024-25.json']];
-const STATEMENTS = [['SBI ••4821', 'statement_sbi.pdf'], ['Bank of Baroda ••0937', 'statement_bob.pdf'], ['SBI ••1150', 'statement_sbi_cc.pdf']];
+const STATEMENTS = [['SBI ••4821', 'statement_sbi.pdf'], ['Bank of Baroda ••0937', 'statement_bob.pdf'], ['SBI ••1150', 'statement_sbi_cc.pdf'], ['HDFC Bank ••2207', 'statement_hdfc.pdf']];
+// a PDF is for an account you haven't ticked on Account Aggregator (statements 0–2 are its three accounts; HDFC Bank isn't on it)
+const nextStatement = () => [0, 1, 2, 3].find((x) => !S.stm.some((f) => f.k === x) && !(S.accLoaded && S.acc.has(x)));
 const ADDRS = [
   ['Ring Road, Surat', '12, Textile Market, Ring Road, Surat, Gujarat 395002', 'Registered office'],
   ['Sachin GIDC, Surat', 'Plot 214, Sachin GIDC, Surat, Gujarat 394230'],
@@ -188,7 +190,8 @@ const VALID = {
   gst: () => S.gstOn.size > 0 && [...S.gstOn].every((i) => S.gstOk.has(i)),
   itr: () => S.itrs.length > 0 && S.itrs.every((f) => f.st === 2),
   accounts: () => S.accLoaded && S.acc.size > 0,
-  upload: () => S.stm.length > 0 && S.stm.every((f) => f.st === 2),
+  // the AA accounts you ticked and the PDFs together (20 Dec, Shreya: uploading PDFs made the Account Aggregator accounts disappear)
+  upload: () => S.stm.every((f) => f.st === 2) && (S.stm.length > 0 || (S.accLoaded && S.acc.size > 0)),
 };
 const PHONE_SCREENS = {
   // Welcome: the desktop sign-in's sky, its four tabs and their product cards, scaled for the phone
@@ -253,12 +256,13 @@ const SCREENS = {
       ${actions(skip() + primary('Continue', 'bank-go', { busy: 400 }))}`),
   accounts: () => page(`${head('Pick your bank accounts', 'Found through Account Aggregator using your PAN.')}
       <div class="dob-card dob-accs">${S.accLoaded ? accRows() : `<div class="dob-finding" role="status">${icon('magnifer', 16)}Finding accounts linked to your PAN…</div>${'<div class="dob-skel"><i></i><span><i></i><i></i></span></div>'.repeat(3)}`}</div>
-      ${btn('Upload PDFs instead', 'secondary', 'to-upload', { size: 'sm', right: 'upload', block: true, cls: 'dob-alt' })}
+      ${btn('Add PDF statements', 'secondary', 'to-upload', { size: 'sm', right: 'upload', block: true, cls: 'dob-alt' })}
       ${actions(skip() + primary('Approve on Account Aggregator', 'next', { busy: 1500, disabled: !VALID.accounts() }))}`),
-  upload: () => page(`${head('Upload bank statements', 'PDFs from net banking, the last 12 months for each account.')}
+  upload: () => { const aa = S.accLoaded; return page(`${head(aa ? 'Add PDF statements' : 'Upload bank statements', aa ? 'For accounts not on Account Aggregator. PDFs from net banking, the last 12 months.' : 'PDFs from net banking, the last 12 months for each account.')}
+      ${aa ? `<p class="dob-label">Through Account Aggregator</p><div class="dob-card dob-accs">${accRows()}</div><p class="dob-label">PDF statements</p>` : ''}
       ${S.stm.length ? `<div class="dob-card dob-files">${S.stm.map((f, i) => fileRow(STATEMENTS[f.k][0], `${STATEMENTS[f.k][1]} · Dec 2025 – Nov 2026`, 'stm-rm', i, f.st)).join('')}</div>` : ''}
       ${S.stm.length < 3 ? drop(S.stm.length ? 'Add another account' : 'Choose files', 'or drop PDFs here · not password-protected', 'stm-add') : ''}
-      ${actions(skip() + primary('Continue', 'next', { busy: 500, disabled: !VALID.upload() }))}`),
+      ${actions(skip() + primary(aa && S.acc.size ? 'Approve on Account Aggregator' : 'Continue', 'next', { busy: aa && S.acc.size ? 1500 : 500, disabled: !VALID.upload() }))}`); },
   address: () => page(`${head('Lastly, choose your business address', 'Buyers and lenders will see this one.')}
       <div class="dob-card dob-addrs">${addrRows(true)}<div class="dob-addr__add">${btn('Add another address', 'link', 'soon')}</div></div>
       ${actions(skip('build') + primary('Finish and get Bharat MSME Rank', 'build', { busy: 700 }))}`),
@@ -881,7 +885,7 @@ app.addEventListener('click', (e) => {
     case 'itr-rm': S.itrs.splice(i, 1); render(false); break;
     case 'itr-add': { const y = [0, 1, 2].find((k) => !S.itrs.some((f) => f.y === k)); if (y != null) uploadInto(S.itrs, { y }, () => render(false)); break; }
     case 'stm-rm': S.stm.splice(i, 1); rerenderHere(); break;
-    case 'stm-add': { const k = [0, 1, 2].find((x) => !S.stm.some((f) => f.k === x)); if (k != null) uploadInto(S.stm, { k }, rerenderHere); break; }
+    case 'stm-add': { const k = nextStatement(); if (k != null) uploadInto(S.stm, { k }, rerenderHere); break; }
     case 'bank': S.bank = el.dataset.v; rerenderHere(); break;
     case 'bank-go': busy(el, () => go(S.bank === 'aa' ? 'accounts' : 'upload')); break;
     case 'acc': if (S.acc.has(i)) S.acc.delete(i); else S.acc.add(i); rerenderHere(); break;
