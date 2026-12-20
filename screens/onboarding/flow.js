@@ -300,7 +300,7 @@ const building = () => `<section class="screen dob dob-build ${PHONE ? 'is-phone
 // and a read record's wire stays, a little stronger. The chips hold still, so the wires stay attached.
 function drawWires(scr) {
   const orbit = scr.querySelector('.dob-orbit'), svg = orbit.querySelector('.dob-wires');
-  const W = orbit.offsetWidth, H = orbit.offsetHeight, cx = W / 2, cy = H / 2, r = scr.querySelector('.dob-rank').offsetWidth * 0.27;
+  const W = orbit.offsetWidth, H = orbit.offsetHeight, cx = W / 2, cy = H / 2, r = scr.querySelector('.dob-rank').offsetWidth * 0.4; // the hex is ~79% of its stage wide
   svg.setAttribute('viewBox', `0 0 ${W} ${H}`);
   svg.innerHTML = [...orbit.querySelectorAll('.dob-chip')].map((c, i) => {
     const left = c.offsetLeft + c.offsetWidth / 2 < cx, x0 = left ? c.offsetLeft + c.offsetWidth + 10 : c.offsetLeft - 10, y0 = c.offsetTop + c.offsetHeight / 2;

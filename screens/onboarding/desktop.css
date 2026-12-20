@@ -562,7 +562,7 @@
 .dob-build.is-phone .dob-chip--0, .dob-build.is-phone .dob-chip--2 { left: 0; } .dob-build.is-phone .dob-chip--1 { left: -8px; }
 .dob-build.is-phone .dob-chip--3, .dob-build.is-phone .dob-chip--5 { right: 0; } .dob-build.is-phone .dob-chip--4 { right: -8px; }
 .dob-build.is-phone .dob-shield { width: 110px; }
-.dob-build.is-phone .dob-rank { width: 200px; }
+.dob-build.is-phone .dob-rank { width: 140px; }
 .dob-build.is-phone .dob-fog__c--tl { left: 10px; top: 110px; width: 220px; height: 125px; }
 .dob-build.is-phone .dob-fog__c--tr { left: 170px; top: 140px; width: 220px; height: 125px; }
 .dob-build.is-phone .dob-fog__c--l { left: -60px; top: 250px; width: 320px; height: 130px; }
