@@ -140,7 +140,7 @@
                           <img class="dk-card__art" src="img/hero2/fin-loans.png" width="48" height="40" alt="">
                           <p class="dk-card__t">Loans</p>
                           <p class="dk-card__k">Borrow up to</p><p class="dk-card__v">₹50 Lakh</p>
-                          <p class="dk-logos"><span class="dk-st"><span><img src="img/hero2/lender-1.png" alt=""></span><span class="dk-st__svg"><img src="img/hero2/lender-2-bg.svg" alt=""><img class="m" src="img/hero2/lender-2-mark.svg" alt=""></span><span><img src="img/hero2/lender-3.png" alt=""></span><span><img src="img/hero2/lender-4.png" alt=""></span></span>5 RBI-regulated lenders</p>
+                          <p class="dk-logos"><span class="dk-st" aria-hidden="true"><span><span class="hx-lt hx-lt--pub"><i data-icon="buildings" data-size="14"></i></span></span><span><span class="hx-lt hx-lt--pvt"><i data-icon="card" data-size="14"></i></span></span><span><span class="hx-lt hx-lt--dev"><i data-icon="course-up" data-size="14"></i></span></span><span><span class="hx-lt hx-lt--nbfc"><i data-icon="hand-money" data-size="14"></i></span></span></span>5 RBI-regulated lenders</p>
                           <span class="dk-btn">See all offers<i data-icon="alt-arrow-right" data-size="16"></i></span>
                         </article>
                       </div>
@@ -156,7 +156,7 @@
                   </div>
                   <section class="dk-net">
                     <div class="dk-net__head"><p class="dk-h">Your network</p><span>View all<i data-icon="alt-arrow-right" data-size="16"></i></span></div>
-                    <p class="dk-net__sub">1,240 textile businesses in Gujarat are on OPL. 14 could be buyers or suppliers for you.</p>
+                    <p class="dk-net__sub">1,240 textile businesses in Gujarat are on MSME47. 14 could be buyers or suppliers for you.</p>
                     <div class="dk-net__row"><span></span><span></span><span></span></div>
                   </section>
                 </div>
@@ -167,14 +167,16 @@
 
         <!-- the four cards, placed as in her frame (1440 design space); drawn at their own size and zoomed to hers -->
         <article class="hx-loan hb hb--loan">
+          <!-- 20 Dec (Shreya): no lender named and no figures; the card shows the range of lenders instead ("small cards of
+               Public, private banks etc to show diversity"): three overlapping lender-type marks, and four small cards -->
           <div class="hx-loan__top">
-            <div class="hx-loan__row"><span class="hx-logo"><img src="img/generic-bank.svg" alt=""></span><span class="hx-tag">Collateral Free</span></div>
-            <div class="hx-loan__name"><p>Term loan</p><p>Public sector bank</p></div>
+            <div class="hx-loan__row"><span class="hx-lenders" aria-hidden="true"><span class="hx-lt hx-lt--pub"><i data-icon="buildings" data-size="20"></i></span><span class="hx-lt hx-lt--pvt"><i data-icon="card" data-size="20"></i></span><span class="hx-lt hx-lt--nbfc"><i data-icon="hand-money" data-size="20"></i></span></span><span class="hx-tag">Collateral Free</span></div>
+            <div class="hx-loan__name"><p>Business loans</p><p>Offers from many kinds of lenders</p></div>
           </div>
-          <div class="hx-loan__figs">
-            <div><p class="hx-k">Loan up to</p><p class="hx-v">₹50 Lakh</p></div>
-            <div><p class="hx-k">Interest</p><p class="hx-v">9.80%<small>p.a.</small></p></div>
-          </div>
+          <ul class="hx-loan__types" aria-label="Lenders on MSME47">
+            <li><span class="hx-lt hx-lt--pub"><i data-icon="buildings" data-size="14"></i></span>Public banks</li><li><span class="hx-lt hx-lt--pvt"><i data-icon="card" data-size="14"></i></span>Private banks</li>
+            <li><span class="hx-lt hx-lt--dev"><i data-icon="course-up" data-size="14"></i></span>Development banks</li><li><span class="hx-lt hx-lt--nbfc"><i data-icon="hand-money" data-size="14"></i></span>NBFCs</li>
+          </ul>
         </article>
 
         <article class="hb hb--biz">
@@ -191,11 +193,11 @@
         <article class="hx-sub hb hb--sub">
           <div class="hx-sub__photo"><img src="img/hero2/sub-photo.jpg" alt=""></div>
           <div class="hx-sub__body">
-            <span class="hx-sub__logo"><img class="hx-sub__logo-bg" src="img/hero2/sub-logo-bg.png" alt=""><img class="hx-sub__logo-m" src="img/hero2/sub-logo.png" alt=""></span>
+            <span class="hx-sub__logo"><img class="hx-sub__logo-bg" src="../loan-application/img/sub/logo-mcls.png" alt=""></span>
             <p class="hx-sub__name">MSME Competitive Lean Scheme</p>
           </div>
           <div class="hx-sub__foot">
-            <div><p class="hx-sub__k">Estimated assistance</p><p class="hx-sub__v">Up to ₹2.4 Lakhs</p></div>
+            <div><p class="hx-sub__k">Estimated assistance</p><p class="hx-sub__v">Up to ₹2.4 Lakh</p></div>
             <span class="hx-sub__go"><i data-icon="alt-arrow-right" data-size="18"></i></span>
           </div>
         </article>
