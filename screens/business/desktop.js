@@ -251,10 +251,40 @@ function bmrPage() {
       <div class="dsk-cmr__body">${ctx.bmrBig()}</div>
       ${mitraRow('How can I improve my BMR?')}
     </section>`;
-  return `${head('BMR insights', '')}
+  return `${head('BMR insights', '', '', bmrTabs()).replace('class="dsk-head bizd-head"', 'class="dsk-head bizd-head is-pinned"')}
     <div class="dsk-row">${heroB}${bmrCard}</div>
     ${sec('bizd-swot-t', 'Your SWOT analysis', board(), `<p class="bizd-hint">From your GST, ITR, bank and credit records</p>`)}
     ${RECORDS().map(recSection).join('')}`; // SWOT straight under the hero (Shreya's Figma edit, 20 Dec)
+}
+
+/* BMR insights: quick links to each section (20 Dec demo call, Jinand: "you can go to that segment directly or in scrolling
+   also it comes ... just like how you have done in the homepage"). The page stays one scroll; a tab glides to its section,
+   and scrolling moves the selected tab. The header stays pinned under the top bar. */
+const BMR_TABS = [['top', 'Overview', 'round-graph'], ['bizd-swot-t', 'SWOT analysis', 'chart-2'], ['bizd-r-gst', 'GST', 'money-bag-rupee'], ['bizd-r-bank', 'Bank', 'buildings'], ['bizd-r-itr', 'ITR', 'bill'], ['bizd-r-cb', 'Credit bureau', 'shield-check']];
+const bmrTabs = () => tabs('BMR insights', BMR_TABS, ctx.S.btab || 'top');
+const bmrScroller = () => ctx.app.querySelector('.dsk-main');
+const pinBottom = () => { const h = ctx.app.querySelector('.bizd-head.is-pinned'); return h ? h.getBoundingClientRect().bottom : 0; };
+function bmrSel(id) {
+  ctx.S.btab = id;
+  ctx.app.querySelectorAll('.bizd-head.is-pinned [data-tab]').forEach((t) => { const on = t.dataset.tab === id; t.setAttribute('aria-selected', String(on)); t.tabIndex = on ? 0 : -1; });
+}
+function bmrJump(id) {
+  const box = bmrScroller(); if (!box) return;
+  bmrSel(id); bmrLock = performance.now() + 900; // the glide doesn't flicker the tabs on its way past
+  if (id === 'top') { box.scrollTo({ top: 0, behavior: ctx.reduced ? 'auto' : 'smooth' }); return; }
+  const sec = document.getElementById(id)?.closest('section'); if (!sec) return;
+  const z = parseFloat(getComputedStyle(ctx.app).zoom) || 1;
+  const y = box.scrollTop + (sec.getBoundingClientRect().top - pinBottom()) / z - 16;
+  box.scrollTo({ top: Math.max(0, y), behavior: ctx.reduced ? 'auto' : 'smooth' });
+}
+let bmrLock = 0;
+function bmrSpy() {
+  if (ctx.S.route !== 'bmr' || performance.now() < bmrLock) return;
+  const box = bmrScroller(); if (!box) return;
+  const line = pinBottom() + 40; let cur = 'top';
+  for (const [id] of BMR_TABS.slice(1)) { const sec = document.getElementById(id)?.closest('section'); if (sec && sec.getBoundingClientRect().top <= line) cur = id; }
+  if (box.scrollTop + box.clientHeight >= box.scrollHeight - 4) cur = BMR_TABS[BMR_TABS.length - 1][0]; // the last section can't reach the line
+  if (cur !== (ctx.S.btab || 'top')) bmrSel(cur);
 }
 
 /* ---------------- GST returns ---------------- */
@@ -580,6 +610,7 @@ function onClick(e) {
     const id = tab.dataset.tab;
     if (S.route === 'gst' && S.gtab !== id) { S.gtab = id; S.pick.q = null; S.pick.mk = null; S.pick.ms = null; S.dpop = null; ctx.render(false); }
     else if (S.route === 'itr' && S.tab !== id) { S.tab = id; S.dpop = null; ctx.render(false); }
+    else if (S.route === 'bmr') bmrJump(id);
     return;
   }
   const el = e.target.closest('[data-dact]');
@@ -634,6 +665,7 @@ export function mount(c) {
   ctx.app.classList.add('device--desktop');
   ctx.app.addEventListener('click', onClick, true);
   ctx.app.addEventListener('keydown', onKey, true);
+  document.addEventListener('scroll', bmrSpy, { capture: true, passive: true }); // BMR insights: the tab follows the scroll
   ctx.app.addEventListener('input', (e) => { if (e.target.matches('[data-pal-input]')) { pal.q = e.target.value; pal.i = 0; palRefresh(); } });
   document.addEventListener('keydown', (e) => { if ((e.metaKey || e.ctrlKey) && e.key.toLowerCase() === 'k') { e.preventDefault(); if (ctx.S.dskPal) palClose(); else palOpen(); } });
   fit(); window.addEventListener('resize', fit);

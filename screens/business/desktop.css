@@ -468,3 +468,7 @@ li:is(:hover, :focus-visible) > .bizd-tip { display: flex; }
 .bizd-pop__i .icon:last-child { margin-left: 0; color: inherit; }
 /* the footnote starts where the option titles start */
 .bizd-pop--dl .bizd-pop__foot { padding-left: calc(var(--spacing-s12) * 2 + 32px); }
+
+/* BMR insights: the header and its section tabs stay pinned under the top bar (20 Dec demo call) */
+.bizd-head.is-pinned { position: sticky; top: 64px; z-index: 5; background: var(--colorScheme-surface); margin-bottom: 0; }
+.bizd-head.is-pinned + .dsk-row { margin-top: var(--spacing-s24); }
