@@ -2691,7 +2691,7 @@ function journey(){
  const mini=(c,r,[a,n,m])=>{const me=n.startsWith('Sundar');const av=a.includes(':')?`<span class="a ${a.split(':')[1]}">${a.split(':')[0]}</span>`:`<span class="a"><img src="${IMG[a]}" alt=""></span>`;
   return`<div class="jy-mini${me?' me':''}" style="left:${c*204-56}px;top:${r*70+[0,35,12][c]}px">${av}<div><b>${n}</b><span>${m}</span></div></div>`;};
  const cur='<svg viewBox="0 0 18 22" aria-hidden="true"><path d="M2.2 1.6 15.6 13.2l-6.1.5 3.5 6.6-2.6 1.3-3.4-6.6-4.6 4.1Z" fill="#fff" stroke="#171717" stroke-width="1.3" stroke-linejoin="round"/></svg>';
- return`<div class="jy" role="img" aria-label="On OPL a buyer browses hundreds of businesses, picks one, connects, looks through its catalogue, messages it and gets a quotation.">
+ return`<div class="jy" role="img" aria-label="On MSME47 a buyer browses hundreds of businesses, picks one, connects, looks through its catalogue, messages it and gets a quotation.">
  <div class="jy-mos" aria-hidden="true"><div class="jy-mosin">${many.map((col,c)=>col.map((b,r)=>mini(c,r,b)).join('')).join('')}</div></div>
  <div class="jy-cw" aria-hidden="true"><div class="jy-card">
   <div class="jy-cov"><i style="background-image:url(${IMG.jLoom})"></i><i style="background-image:url(${IMG.jSpool})"></i><i style="background-image:url(${IMG.jTeal})"></i><span class="sv"><img src="${IMG.jSave}" alt=""></span><span class="mr">+12</span></div>
@@ -2731,7 +2731,7 @@ function gateLeft(liveMode){if(!liveMode)return`<div class="gl sky" style="backg
  <div class="float" style="left:186px;top:438px"><span class="av"><img src="${IMG.av1}"></span>Send Quotation ${I('send',14)}</div>
  <div class="float" style="left:18px;top:500px"><span class="av"><img src="${IMG.av3}"></span>Request Catalog ${I('image',14)}</div></div>`;}
 function gate(){const f=flow();
- const meta={s1:'Filled in from OPL',s2:'Filled in from GST',s3:'Optional',s4:'Optional',s5:'Trust and who sees what'};const pre=x=>S.done[x.k]||x.k==='s1'||x.k==='s2';
+ const meta={s1:'Filled in from MSME47',s2:'Filled in from GST',s3:'Optional',s4:'Optional',s5:'Trust and who sees what'};const pre=x=>S.done[x.k]||x.k==='s1'||x.k==='s2';
  return`<div class="scrim"><div class="modal gate">${gateLeft()}<button class="xbtn" data-act="closeGate" aria-label="Close">${I('x',16)}</button>
  <div class="gr"><div class="gsub">Take your business live and get found by</div><div class="h" style="font-size:32px;line-height:40px;margin-top:2px">300+ garment makers</div>
   <div class="gdiv"></div>
@@ -2744,7 +2744,7 @@ function liveScreen(){const i=S.intent;
  return hubRepeat()+`<div class="lv-scrim" data-act="liveDone"></div><div class="pf-modal lv-card${S.lvOut?' lv-out':''}" role="status" aria-live="polite" data-act="liveDone">
   <span class="lv-mark"><img class="lv-av" src="${IMG.hLogo}" alt=""><span class="lv-shine"></span></span>
   <span class="lv-pill"><i></i>Live</span>
-  <b>You’re live on OPL</b><p>${line}</p>
+  <b>You’re live on MSME47</b><p>${line}</p>
   <span class="lv-bar"><i></i></span></div>`;}
 
 /* ---------- onboarding shell ---------- */
@@ -3047,7 +3047,7 @@ function trustCards(){const cs=S.certs;
   <section class="card sec" id="sec-bmr" data-sec><div class="sgr"><h3>BMR score and badge</h3>
    <div class="obox tbox">
     <div class="trow"><img src="${IMG.bmr2}" alt="" width="40" height="40"><div class="trt"><b>BMR - 2</b><span class="tg ex">Excellent</span></div>${visSel('bmr')}</div>
-    <div class="trow"><img src="${IMG.badge2}" alt="" width="40" height="40"><div class="trt"><div class="trn"><b>Customer Concentration Badge</b><span class="tip"><button class="tipi" aria-label="About the Customer Concentration Badge" aria-describedby="tipBadge">${I('info',16)}</button><span class="tipb" role="tooltip" id="tipBadge">Shows how your sales are spread across your buyers. OPL's BMR team sets it, separately from your BMR score. Tiers go Bronze, Silver and Gold.</span></span></div><span class="tg gold">Gold</span></div>${visSel('badges')}</div>
+    <div class="trow"><img src="${IMG.badge2}" alt="" width="40" height="40"><div class="trt"><div class="trn"><b>Customer Concentration Badge</b><span class="tip"><button class="tipi" aria-label="About the Customer Concentration Badge" aria-describedby="tipBadge">${I('info',16)}</button><span class="tipb" role="tooltip" id="tipBadge">Shows how your sales are spread across your buyers. MSME47's BMR team sets it, separately from your BMR score. Tiers go Bronze, Silver and Gold.</span></span></div><span class="tg gold">Gold</span></div>${visSel('badges')}</div>
    </div></div></section>`;}
 function trustPreview(){const v=S.vis,cs=S.certs;
  const lock=(ic,t)=>`<span class="pvlock">${I(ic,12)}${t}</span>`;
@@ -3078,7 +3078,7 @@ function s5Preview(){const v=S.vis,n=S.certs.length,see=x=>x==='public'||x==='co
  const pills=[see(v.bmr)?`<span class="s5p bmr"><img src="${IMG.s5Bmr}" alt="" width="28" height="32">Excellent</span>`:v.bmr==='req'?`<span class="s5p mute">${I('clock',14)}BMR on request</span>`:'',
   see(v.badges)?`<span class="s5p gold"><img src="${IMG.s5Gold}" alt="" width="31" height="31">Gold</span>`:v.badges==='req'?`<span class="s5p mute">${I('clock',14)}Badge on request</span>`:'',
   n&&see(v.certs)?`<span class="s5p mute">${I('file',14)}${n} certificate${n>1?'s':''}</span>`:''].join('');
- return`${pills?`<div class="s5tr">${pills}</div>`:''}<div class="facts2"><div><span>Industry</span><b>Weaving of textiles</b></div><div><span>Enterprise type</span><b>Small</b></div><div><span>GSTIN</span><b>24AAECR····1Z5</b></div><div><span>In business since</span><b>2017</b></div></div><div class="lk2">${I('lock',14)}Fetched from your OPL account.</div>${v.about!=='none'?`<hr class="dv"><div class="pab2"><h5>About</h5><p>${esc(S.about)}</p></div>`:''}`;}
+ return`${pills?`<div class="s5tr">${pills}</div>`:''}<div class="facts2"><div><span>Industry</span><b>Weaving of textiles</b></div><div><span>Enterprise type</span><b>Small</b></div><div><span>GSTIN</span><b>24AAECR····1Z5</b></div><div><span>In business since</span><b>2017</b></div></div><div class="lk2">${I('lock',14)}Fetched from your MSME47 account.</div>${v.about!=='none'?`<hr class="dv"><div class="pab2"><h5>About</h5><p>${esc(S.about)}</p></div>`:''}`;}
 function s5(){const body=`<div class="pbody"><div class="form">${s5Cards()}</div>${profCard('Surat, Gujarat',s5Preview(),'How your connections will see you once you go live.')}</div>`;
  return shell('s5','Review privacy and visibility','Choose what other businesses can see. You can change any of this later from My business.',body,`<button class="btnP" data-act="next" data-v="s5">Go live${I('chevR',16)}</button>`);}
 
@@ -3231,7 +3231,7 @@ function stPanel(t){
   <div class="pf-about"><label for="pfAbout">About</label><textarea id="pfAbout" maxlength="305" rows="2" oninput="pfAboutInput(this)">${pfEsc(about)}</textarea><span id="pfCount">${pfCount(about)} / 300</span></div>
   ${stIn('Website','web','www.ratanfabrics.in')}</section>
  <section class="pf-grp"><div class="pf-gh2"><h3>Business details</h3>${stSrc('From Udyam and GST')}</div>
-  ${stKV([['Organisation type','Private Limited'],['Incorporated','2017'],['Employees','50–100'],['Annual turnover','₹5–10 Cr'],['Exports goods','Yes'],['Location','Surat, Gujarat']])}</section>
+  ${stKV([['Organisation type','Private Limited'],['Incorporated','2017'],['Employees','50–100'],['Annual turnover','₹5–10 Crore'],['Exports goods','Yes'],['Location','Surat, Gujarat']])}</section>
  <section class="pf-grp"><div class="pf-gh2"><h3>Business address</h3>${stSrc('From Udyam and GST')}</div>
   <div class="st-addr">${[['As per Udyam','Plot 14, GIDC Sachin','Surat, Gujarat 394230'],['As per GSTIN','Unit 3, Ring Road Textile Market','Surat, Gujarat 395002']].map(([k,a,c])=>`<div class="st-card st-ad"><span>${k}</span><b>${a}</b><i>${c}</i></div>`).join('')}</div></section>
  <section class="pf-grp"><div class="pf-gh3"><h3>Contact details</h3>${stAdd('Add another contact')}</div>
@@ -3914,7 +3914,7 @@ Object.assign(A,{
   S.msRead={...(S.msRead??{}),[v]:1};render();msAfter(f);},
  msPanel(){const f=document.activeElement&&document.activeElement.id==='msIn';S.msPanel=!(S.msPanel??true);S.menu=null;render();msAfter(f);},
  msMenu(){S.menu=S.menu==='ms'?null:'ms';render();},
- msReport(){S.menu=null;toast(`${I('check',14,'color:#047857')}Reported. OPL will review this chat.`);render();},
+ msReport(){S.menu=null;toast(`${I('check',14,'color:#047857')}Reported. MSME47 will review this chat.`);render();},
  msDel(){S.menu=null;S.msDelAsk=true;render();},msDelX(){S.msDelAsk=false;render();},
  msDelGo(){const id=S.msSel??'aarav';S.msGone=[...(S.msGone??[]),id];const o={...(S.msOut??{})};delete o[id];S.msOut=o;S.msDelAsk=false;S.msSel=null;render();toast('Chat deleted');},
  vrStart(){vKill();S.vrec={st:'rec',t0:Date.now()};render();

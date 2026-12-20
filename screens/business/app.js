@@ -52,7 +52,7 @@ function book(fy) {
 const lakh = (n, d = 1) => `₹${n.toFixed(d)} Lakh`;
 const crore = (n) => `₹${(n / 100).toFixed(2)} Crore`;
 const money = (n) => (n >= 100 ? crore(n) : lakh(n));
-const moneyShort = (n) => (n >= 100 ? `₹${(n / 100).toFixed(2)} Cr` : `₹${n.toFixed(1)} L`);
+const moneyShort = (n) => (n >= 100 ? `₹${(n / 100).toFixed(2)} Cr` : `₹${n.toFixed(1)} L`); // chart labels only: L and Cr where a whole word has no room (Shreya, 20 Dec)
 const pct = (a, b) => ((a - b) / Math.abs(b)) * 100;
 
 /* Ratios: what each one means in plain words, which way is better, and what a lender reads in it */
@@ -294,7 +294,7 @@ function homeScreen() {
 // The headline, as the GST screen draws it (1236:52954): what it is, the year to change, the figure, then one read in a
 // bubble that points up at it
 function heroRead(B, P) {
-  if (!P) return 'This is your oldest return on OPL, so there’s no earlier year to compare with.';
+  if (!P) return 'This is your oldest return on MSME47, so there’s no earlier year to compare with.';
   if (S.fy === YEARS[0]) return 'Sales grew 12%, but you kept less of them. Materials and interest grew faster than sales.';
   const d = pct(B.rev, P.rev); const kept = B.pat >= P.pat;
   return `Sales ${d >= 0 ? 'grew' : 'fell'} ${Math.abs(d).toFixed(0)}% on ${short(prevOf(S.fy))}, ${kept ? 'and you kept more of them.' : 'but you kept less of them.'}`;

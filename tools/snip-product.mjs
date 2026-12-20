@@ -2,9 +2,10 @@
 // Each card is cloned with its final computed styles inlined (and its ::before/::after as small rules), so it renders the
 // same on the landing page with no hub CSS and no clash with the landing's own classes. Run it again whenever a hub's
 // cards change:  node tools/snip-product.mjs http://localhost:4193   (a kit server must be running)
+// To refresh only some keys and keep the rest as they are:  node tools/snip-product.mjs http://localhost:4193 bmr-sub,bmr-rank
 // Writes screens/landing/product-snips.js: export const SNIPS = { key: html }.
 import { spawn } from 'node:child_process';
-import { writeFileSync, rmSync, mkdtempSync } from 'node:fs';
+import { writeFileSync, rmSync, mkdtempSync, readFileSync, existsSync } from 'node:fs';
 import { tmpdir } from 'node:os';
 import { join, dirname } from 'node:path';
 import { fileURLToPath } from 'node:url';
@@ -30,6 +31,29 @@ const JOBS = {
   // Dashboard (18 Dec, Shreya: "use graphs and charts we have"): the Analytics charts, GST returns and bank statements
   'dash-1-m': [M, '/screens/business/#analytics', [['article.ccard.biz-rec', 0]]],
   'dash-2-m': [M, '/screens/business/#analytics', [['article.ccard.biz-rec', 1]]],
+  // Dashboard step 3, "Get alerts before compliance deadlines pass" (20 Dec): BMR insights' GST card, late fees and the late returns
+  'dash-3-m': [M, '/screens/business/#bmr', [['.biz-srcstack', 0]]],
+  // Dashboard step 2, "Spot your strengths and risk areas early" (Shreya, 21 Dec: "use my SWOT analysis idea"): the business hub's
+  // SWOT screen, its Strengths and Weaknesses cards
+  'dash-swot-m': [M, '/screens/business/#swot', [['article.biz-swot__c', 0], ['article.biz-swot__c', 1]]],
+  // Shreya, 21 Dec ("had this for swot"): her sticky-note SWOT board from BMR insights on desktop (Intelligence desktop
+  // build, opl-kit-intelligence-desktop, port 4206 while it is unmerged): run with that server as the base for this key
+  'dash-swot-d': [D, '/screens/business/?view=desktop#bmr', [['.bizd-board', 0]]],
+  // BMR section cards (Shreya's Figma 73:12962, 20 Dec): the Subsidies hub's Gujarat Textile Policy card, and the bureau rank
+  // sheet's "What affects your rank" with its four factor cards (final values: the snapshot runs with reduced motion)
+  'bmr-sub': [M, '/screens/loan-application/#subsidies', [['article.scard', 0]]],
+  'bmr-rank': [M, '/screens/loan-application/#cmr-sheet', [['.cmrh__sec', 0], ['ul.cfcs', 0]]],
+  // Buyers and suppliers, "Who's looking for you" (21 Dec): each business card from the hub's home rails on its own, so the
+  // landing can deal the ones that match a chip. Order = the rails' order on the hub's home.
+  'biz-sundar': [M, '/screens/discovery-hub/#home', [['.dh-rail .dh-card', 0]]],
+  'biz-ambica': [M, '/screens/discovery-hub/#home', [['.dh-rail .dh-card', 1]]],
+  'biz-patel': [M, '/screens/discovery-hub/#home', [['.dh-rail .dh-card', 2]]],
+  'biz-kaveri': [M, '/screens/discovery-hub/#home', [['.dh-rail .dh-card', 3]]],
+  'biz-sachin': [M, '/screens/discovery-hub/#home', [['.dh-rail .dh-card', 4]]],
+  'biz-ambicadye': [M, '/screens/discovery-hub/#home', [['.dh-rail .dh-card', 5]]],
+  'biz-aarti': [M, '/screens/discovery-hub/#home', [['.dh-rail .dh-card', 6]]],
+  'biz-sangam': [M, '/screens/discovery-hub/#home', [['.dh-rail .dh-card', 7]]],
+  'biz-navrang': [M, '/screens/discovery-hub/#home', [['.dh-rail .dh-card', 8]]],
   'mkt-1-m': [M, '/screens/discovery-hub/#home', [['.dh-rail .dh-card', 0], ['.dh-rail .dh-card', 2], ['.dh-rail .dh-card', 3]]],
   'mkt-2-m': [M, '/screens/discovery-hub/#profile', [['section.dh-pv__id', 0], ['.dh-actionbar .btn', 0],
     ['.dh-actionbar .btn', 0, `document.querySelector('.dh-actionbar [data-act="connect"]').click()`, 1500], ['.toast-app', 0, '', 0]]],
@@ -80,8 +104,11 @@ const prof = mkdtempSync(join(tmpdir(), 'snip-')); const PORT = 9341;
 const chrome = spawn('/Applications/Google Chrome.app/Contents/MacOS/Google Chrome', ['--headless=new', '--disable-gpu', '--hide-scrollbars', `--remote-debugging-port=${PORT}`, `--user-data-dir=${prof}`, 'about:blank'], { stdio: 'ignore' });
 const sleep = (ms) => new Promise((r) => setTimeout(r, ms));
 for (let i = 0; i < 50; i++) { try { await fetch(`http://127.0.0.1:${PORT}/json/version`); break; } catch { await sleep(200); } }
-const SNIPS = {};
+const ONLY = process.argv[3] ? new Set(process.argv[3].split(',')) : null;
+const OUT = join(ROOT, 'screens/landing/product-snips.js');
+const SNIPS = ONLY && existsSync(OUT) ? JSON.parse(readFileSync(OUT, 'utf8').replace(/^[\s\S]*?export const SNIPS = /, '').replace(/;\s*$/, '')) : {};
 for (const [key, [vp, path, pieces, pre]] of Object.entries(JOBS)) {
+  if (ONLY && !ONLY.has(key)) continue;
   const t = await (await fetch(`http://127.0.0.1:${PORT}/json/new?about:blank`, { method: 'PUT' })).json();
   const ws = new WebSocket(t.webSocketDebuggerUrl); await new Promise((r) => (ws.onopen = r));
   let id = 0; const pend = new Map(); ws.onmessage = (m) => { const d = JSON.parse(m.data); if (d.id && pend.has(d.id)) { pend.get(d.id)(d.result); pend.delete(d.id); } };
@@ -104,5 +131,5 @@ for (const [key, [vp, path, pieces, pre]] of Object.entries(JOBS)) {
 }
 chrome.kill(); await sleep(300); rmSync(prof, { recursive: true, force: true });
 // paths relative to screens/landing/, so they load on GitHub Pages (the site lives under /opl-kit/) as well as locally
-for (const k of Object.keys(SNIPS)) SNIPS[k] = SNIPS[k].replaceAll('src="/', 'src="../../').replaceAll(`${BASE}/`, '../../');
-writeFileSync(join(ROOT, 'screens/landing/product-snips.js'), `// Generated by tools/snip-product.mjs from the kit's hubs. Do not edit by hand: change the hub, then run it again.\nexport const SNIPS = ${JSON.stringify(SNIPS)};\n`);
+for (const k of Object.keys(SNIPS)) if (!ONLY || ONLY.has(k)) SNIPS[k] = SNIPS[k].replaceAll('src="/', 'src="../../').replaceAll(`${BASE}/`, '../../');
+writeFileSync(OUT, `// Generated by tools/snip-product.mjs from the kit's hubs. Do not edit by hand: change the hub, then run it again.\nexport const SNIPS = ${JSON.stringify(SNIPS)};\n`);

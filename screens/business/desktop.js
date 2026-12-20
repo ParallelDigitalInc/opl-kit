@@ -133,7 +133,7 @@ const warnBand = (icn, text, act, label) => `<div class="bizd-band" role="status
 const POPS = {
   gstin: () => [['all', 'All GSTINs', `${ctx.GSTINS.length} registrations together`], ...ctx.GSTINS.map(([st, id, f]) => [st, st, `${id} · ${f}`])].map(([v, l, s]) => [v, l, s, v === ctx.S.gstin, 'pick-gstin']),
   gfy: () => ctx.GFYKEYS.map((y) => [y, ctx.full(y), `Apr ${y.slice(0, 4)} to Mar ${+y.slice(0, 4) + 1}`, y === ctx.S.gfy, 'pick-gfy']),
-  year: () => ctx.YEARS.map((y) => [y, ctx.full(y), `ITR-6 filed on ${ctx.book(y).filed}`, y === ctx.S.fy, 'pick-year']),
+  year: () => ctx.YEARS.map((y) => [y, ctx.full(y), `Filed on ${ctx.book(y).filed}`, y === ctx.S.fy, 'pick-year']),
   acct: () => Object.entries(ctx.ACCTS).map(([id, a]) => [id, a.name, a.sub, id === ctx.S.acct, 'pick-acct']),
   per: () => Object.entries(ctx.PERIODS).map(([n, p]) => [n, p.name, p.long, +n === ctx.S.per, 'pick-per']),
   series: () => Object.entries(ctx.SERIES).map(([k, [l]]) => [k, l, '', k === ctx.S.series, 'pick-series']),
@@ -360,7 +360,7 @@ function gstComp() {
       ${G.GFIL !== 'all' ? gBtn('Show all GSTINs', 'pick-gstin', { 'data-id': 'all' }) : ''}`, 'bizd-g--list');
   const d = ctx.dsum(); const DIFF = G.DIFF;
   const diffs = gCard(`${gKv('Net difference', `<span class="${d ? 'is-watch' : ''}">${d ? rupees(d) : 'None'}</span>`, '', 'is-lg')}
-      <div class="bizd-g__kvs" style="--n:2">${gKv('GSTR-1 sales', ctx.moneyShort(G.GT.sales))}${gKv('GSTR-3B sales', ctx.moneyShort(G.GT.sales + d / 1e5))}</div>
+      <div class="bizd-g__kvs" style="--n:2">${gKv('GSTR-1 sales', ctx.money(G.GT.sales))}${gKv('GSTR-3B sales', ctx.money(G.GT.sales + d / 1e5))}</div>
       <p class="bizd-vz__k"><span><i></i>Match</span><span><i class="is-late"></i>Mismatch</span></p>
       <ul class="bizd-mm">${ctx.FYM.map((m, k) => `<li tabindex="0" class="${DIFF[m] ? 'is-diff' : ''}"><i></i><span>${m}</span>${tipHtml(`${m} ${ctx.yrOf(k)}`, [['', DIFF[m] ? `${rupees(DIFF[m])} higher in GSTR-3B` : 'Both returns match', '']])}</li>`).join('')}</ul>
       ${gBtn('View monthly differences', 'gst-sheet', { 'data-id': 'diffs' })}`);
@@ -442,7 +442,7 @@ function itrPage() {
   if (S.tab === 'statements') S.tab = 'overview'; // the mobile tab has no desktop page
   const right = `${chipPick('year', 'Financial year', ctx.full(S.fy))}${dlMenu()}`;
   const body = S.ui === 'error' ? stateErr('your income tax return') : S.tab === 'ratios' ? itrRatios(B, P) : itrOverview(B, P);
-  return `${head('Income tax returns', `ITR-6 filed on ${B.filed}`, right, itrTabs())}${offlineBand()}${body}`;
+  return `${head('Income tax returns', `Filed on ${B.filed}`, right, itrTabs())}${offlineBand()}${body}`;
 }
 
 /* ---------------- Bank statements ---------------- */
@@ -475,7 +475,7 @@ function bankPage() {
     <div class="dsk-row">${hero({ id: 'bizd-bank-t', label: 'Money in', fig: money(V.In), read,
       facts: [['card', 'Money out', money(V.Out)], ['hand-money', 'Left over', `${left >= 0 ? '+' : '−'}${lakh(Math.abs(left))}`], ['wallet-money', 'Average balance', lakh(avg)]], ask: 'Why is my balance down?' })}${chq}</div>
     ${sec('bizd-io-t', 'Month by month', `<div class="bizd-io">${chart}<div class="bizd-stack">${balance}${cash}</div></div>`)}`;
-  return `${head('Bank statements', `${V.a.name} · ${V.a.sub}`, right)}${body}`;
+  return `${head('Bank statements', '', right)}${body}`;
 }
 
 /* ---------------- Analytics Insights: each record's picture in one place (Sanchari's Financial overview, 1695:30500) ----------------
