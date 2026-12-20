@@ -166,14 +166,15 @@
 .mi-src { margin-top: var(--spacing-s8); font: var(--textTheme-bodySmall); font-weight: 400; color: var(--appColors-onSurfaceSubtle); }
 
 /* thinking: the DS teal and blue gradients rise behind the composer (Tarun's Approach 12) */
-.mi-glow, .mi-glow::before { position: absolute; left: 0; right: 0; bottom: 0; height: 34%; pointer-events: none; transform-origin: 50% 100%;
+/* Thinking glow kept faint (Shreya, 20 Dec: "That gradient is strong when AI is thinking"): 22% tall, .18, a small breath */
+.mi-glow, .mi-glow::before { position: absolute; left: 0; right: 0; bottom: 0; height: 22%; pointer-events: none; transform-origin: 50% 100%;
   -webkit-mask: radial-gradient(70% 75% at 50% 100%, black, transparent 72%) 0% 100% / 170% 100% no-repeat; mask: radial-gradient(70% 75% at 50% 100%, black, transparent 72%) 0% 100% / 170% 100% no-repeat; }
 .mi-glow { background: var(--gradients-blueBright); opacity: 0; transform: translateY(30%); transition: opacity 220ms ease, transform 350ms var(--motion-ease); -webkit-mask-position: 100% 100%; mask-position: 100% 100%; }
 .mi-glow::before { content: ""; height: 100%; background: var(--gradients-tealBright); }
-.mi-sheet:has(.mi-comp.is-busy) .mi-glow { opacity: .5; transform: none; animation: mi-drift 5s ease-in-out infinite reverse, mi-breath 2.6s ease-in-out infinite alternate; }
+.mi-sheet:has(.mi-comp.is-busy) .mi-glow { opacity: .18; transform: none; animation: mi-drift 5s ease-in-out infinite reverse, mi-breath 2.6s ease-in-out infinite alternate; }
 .mi-sheet:has(.mi-comp.is-busy) .mi-glow::before { animation: mi-drift 5s ease-in-out infinite; }
 @keyframes mi-drift { 0%, 100% { -webkit-mask-position: 0% 100%; mask-position: 0% 100%; } 50% { -webkit-mask-position: 75% 100%; mask-position: 75% 100%; } }
-@keyframes mi-breath { from { scale: 1 1; } to { scale: 1.04 1.14; } }
+@keyframes mi-breath { from { scale: 1 1; } to { scale: 1.02 1.06; } }
 
 /* composer */
 .mi-comp { position: relative; z-index: 2; padding: var(--spacing-s8) var(--spacing-s16) var(--spacing-s16); background: var(--colorScheme-surface); transition: background-color 220ms; }
@@ -260,7 +261,9 @@
 .mi--desk .mi-hd, .mi--desk .mi-sheet.is-full .mi-hd { padding-top: var(--spacing-s12); touch-action: auto; }
 .mi--desk .mi-sheet.is-full .mi-hello { padding-top: var(--spacing-s24); }
 @media (prefers-reduced-motion: reduce) { .mi--desk .mi-sheet, .device--desktop > .mi-launch { transition: none; } }
-/* Desktop Discovery Hub (the port) keeps its Messages dock in that corner (68px collapsed): AI Mitra sits 24px above it */
+/* Desktop Discovery Hub (the port) keeps its Messages dock in that corner: screens/discovery-desktop/app.js measures it and
+   sets --mi-lift so AI Mitra sits 16px above it (92px until it has measured); while the dock is open as a chat, the button steps aside */
 .device--desktop.device--port { --mi-lift: 92px; }
+.device--desktop.mi-dock-open:not(.mi-on) > .mi-launch { opacity: 0; transform: scale(.85); pointer-events: none; }
 .device--desktop > .mi-launch, .mi--desk .mi-sheet, .mi--desk .mi-sheet.is-full { bottom: var(--mi-lift, var(--spacing-s24)); }
 .mi--desk .mi-sheet, .mi--desk .mi-sheet.is-full { height: min(720px, calc(100% - var(--mi-lift, var(--spacing-s24)) - var(--spacing-s24))); }

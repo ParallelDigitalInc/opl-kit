@@ -53,7 +53,17 @@ mountPort({
     // the prototype redraws its screens often: swap its old sidebar for the kit's whenever one appears
     const swap = () => doc.querySelectorAll('aside.dh-side:not(.dsk-nav)').forEach((a) => { a.outerHTML = SIDEBAR; });
     const acct = () => doc.querySelectorAll('.dh-top .dh-acts:not(:has(.dsk-acct))').forEach((a) => a.insertAdjacentHTML('beforeend', ACCT));
-    swap(); acct(); new w.MutationObserver(() => { swap(); acct(); }).observe(doc.getElementById('app'), { childList: true, subtree: true });
+    // AI Mitra (js/shell.js, css/mitra.css) floats just above the Messages dock wherever the dock sits at this frame's
+    // height (Shreya, 20 Dec: the button landed on the dock); while the dock is open as a chat, the button steps aside
+    const app = document.getElementById('app'); const frame = app.querySelector('iframe');
+    const lift = () => {
+      const dk = doc.querySelector('.nw-dk'); const fh = frame?.clientHeight || 0;
+      if (!dk || !fh || !dk.getClientRects().length) { app.style.removeProperty('--mi-lift'); app.classList.remove('mi-dock-open'); return; }
+      const above = fh - dk.getBoundingClientRect().top; // frame bottom to the dock's top
+      app.style.setProperty('--mi-lift', `${Math.max(24, Math.round(above + 16))}px`); app.classList.toggle('mi-dock-open', above > fh * 0.4);
+    };
+    swap(); acct(); lift(); new w.MutationObserver(() => { swap(); acct(); lift(); }).observe(doc.getElementById('app'), { childList: true, subtree: true, attributes: true, attributeFilter: ['class'] });
+    doc.addEventListener('transitionend', lift); w.addEventListener('resize', lift); addEventListener('resize', lift);
   },
   // go live is four steps (Shreya, 17 Dec): who sees what is set in each section; the prototype's step-5 variant stays out of the panel
   current: (w, doc) => sel(doc).value || null,
