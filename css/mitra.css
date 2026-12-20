@@ -246,10 +246,11 @@
 /* ---------- Desktop: a floating panel at the bottom right of the canvas (Shreya, 20 Dec) ----------
    Refs Monarch, HoneyBook, Asana, Linear: the glassy button floats at the corner; AI Mitra opens as a panel above it, the
    page stays usable beside it (no scrim). Same thread, cards, follow-ups and history as the phone sheet. */
-.device--desktop > .mi-launch { position: absolute; right: var(--spacing-s24); bottom: var(--spacing-s24); z-index: 79; cursor: pointer; border: 0; transition: transform var(--motion-base) var(--motion-ease), opacity var(--motion-base) var(--motion-ease); }
+/* Under every drawer, modal and sheet (their scrims start at 20), so a drawer's CTAs are never covered (Shreya, 20 Dec) */
+.device--desktop > .mi-launch { position: absolute; right: var(--spacing-s24); bottom: var(--spacing-s24); z-index: 19; cursor: pointer; border: 0; transition: transform var(--motion-base) var(--motion-ease), opacity var(--motion-base) var(--motion-ease); }
 .device--desktop > .mi-launch:hover { transform: scale(1.05); }
 .device--desktop.mi-on > .mi-launch { opacity: 0; transform: scale(.85); pointer-events: none; }
-.mi--desk, .mi--desk.is-open { pointer-events: none; }
+.mi--desk, .mi--desk.is-open { z-index: 19; pointer-events: none; }
 .mi--desk .mi-scrim, .mi--desk .mi-grab, .mi--desk .mi-status { display: none; }
 .mi--desk .mi-sheet, .mi--desk .mi-sheet.is-full {
   left: auto; right: var(--spacing-s24); bottom: var(--spacing-s24); width: 400px; height: min(720px, calc(100% - 2 * var(--spacing-s24)));
