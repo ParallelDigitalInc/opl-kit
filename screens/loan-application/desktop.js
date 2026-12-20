@@ -805,7 +805,10 @@ D['sub-list'] = () => {
    mobile has it; no expert photo, it would be a stand-in person). */
 const subDisc = '<p class="dsk-sdisc">Estimates are indicative. The final amount depends on policy terms and department procedures.</p>';
 const benRow = (k) => { const b = ctx.BEN[k]; return `<button type="button" class="dsk-sbrow" data-act="sub-ben-open" data-id="${k}"><span class="btile__ic btile__ic--${b.tone}">${ic(b.icon, 20)}</span><span class="dsk-sbrow__t"><b>${b.tile}</b><span>${b.val} ${b.unit}</span></span>${ic('alt-arrow-right')}</button>`; };
-const expertCard = () => `<section class="dsk-card dsk-rail__card dsk-sexpert"><h3 class="dsk-rail__t">Get help from our subsidy expert</h3><p class="dsk-rail__p">An expert checks what applies to your unit and helps you apply.</p>${ctx.ui.button({ label: 'Talk to an expert', variant: 'secondary', size: 'md', iconLeft: 'headphones-round', attrs: { 'data-act': 'help' } })}</section>`;
+// Shreya's expert banner (20 Dec, Figma playground 8, 88:14326): a real person and the MSME47 verified seal
+const expertCard = () => `<section class="dsk-card dsk-rail__card dsk-sexpert"><h3 class="dsk-sexpert__t">Get help from our<br><span>subsidy experts</span></h3>
+  <img class="dsk-sexpert__seal" src="img/sub/msme47-verified.svg" width="42" height="42" alt=""><img class="dsk-sexpert__ph" src="img/sub/expert.webp" width="133" height="190" alt="An MSME47 subsidy expert">
+  ${ctx.ui.button({ label: 'Talk to an expert', variant: 'secondary', size: 'sm', iconLeft: 'headphones-round', attrs: { 'data-act': 'help' } })}</section>`;
 function subDetail(overlay = '') {
   const { S, ui, crore } = ctx; const x = ctx.schemeById(S.schemeId) || ctx.schemeById('textile'); const d = ctx.DETAIL[x.id];
   const est = d && S.estRes && S.estRes.at === x.id ? S.estRes : null;
