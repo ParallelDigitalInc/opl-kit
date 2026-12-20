@@ -290,8 +290,10 @@ html:not(.review) .proposed { display: none; }
 
 .skel {
   display: block; border-radius: var(--radius-sm);
-  background: linear-gradient(90deg, var(--colorScheme-surfaceContainer) 0%, var(--colorScheme-surfaceContainerLow) 50%, var(--colorScheme-surfaceContainer) 100%);
-  background-size: 200% 100%; animation: skel 1.4s linear infinite;
+  /* lighter and calmer (Shreya, 20 Dec: "make the loading lighter"): a paler grey, a white sheen, a slow eased sweep */
+  --_sk: color-mix(in srgb, var(--colorScheme-surfaceContainer) 60%, var(--colorScheme-surface));
+  background: linear-gradient(90deg, var(--_sk) 0%, var(--colorScheme-surface) 50%, var(--_sk) 100%);
+  background-size: 200% 100%; animation: skel 2s ease-in-out infinite;
 }
 .skel--text { height: 12px; border-radius: var(--radius-xs); }
 .skel--title { height: 18px; border-radius: var(--radius-xs); }

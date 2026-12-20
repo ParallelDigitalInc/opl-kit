@@ -52,14 +52,33 @@ const putBin = (p, buf, mime = mimeOf(p)) => { vfs[p] = [mime, 'b', Buffer.from(
 // names, while nothing names the .png), so those don't double the file. Files named by number in code (p/38.jpg) stay.
 const corpus = files.filter((p) => /\.(html|css|js|json)$/.test(p) && !p.includes('/vendor/')).map((p) => read(p).toString()).join('\n');
 let skipped = 0;
+// Lighter file (Shreya, 20 Dec: "make the loading lighter"): photos are re-saved for the screen (JPEG quality 75, at most
+// 1600px on the long side) and PNGs over 1600px are scaled down, with macOS sips, in this file only; the sources keep
+// their full quality. Same format and name, so nothing that points at them changes; a smaller result is used only.
+const slimmed = { before: 0, after: 0, n: 0 };
+function slim(p) {
+  const buf = read(p); const ext = path.extname(p).toLowerCase();
+  if (!/^\.(jpe?g|png)$/.test(ext) || buf.length < 80000 || process.platform !== 'darwin') return buf;
+  const src = path.join(SRC, p); const out = path.join(os.tmpdir(), `opl-slim-${process.pid}${ext}`);
+  try {
+    const dims = execSync(`sips -g pixelWidth -g pixelHeight "${src}"`).toString().match(/\d+/g).slice(-2).map(Number);
+    const big = Math.max(...dims) > 1600;
+    if (ext === '.png' && !big) return buf;
+    execSync(`sips ${ext === '.png' ? '' : '-s formatOptions 75'} ${big ? '-Z 1600' : ''} "${src}" --out "${out}"`, { stdio: 'ignore' });
+    const small = fs.readFileSync(out); fs.rmSync(out, { force: true });
+    if (small.length >= buf.length) return buf;
+    slimmed.before += buf.length; slimmed.after += small.length; slimmed.n += 1; return small;
+  } catch (_) { return buf; }
+}
 for (const p of files) {
   if (/\.(html|js|mjs)$/.test(p)) continue; // pages and scripts are rebuilt below
   if (p.endsWith('.css') || p.endsWith('.json')) { putText(p, read(p).toString()); continue; }
   const stem = p.replace(/\.[^./]+$/, '');
   const replaced = !corpus.includes(path.basename(p)) && files.some((q) => q !== p && q.replace(/\.[^./]+$/, '') === stem && corpus.includes(path.basename(q)));
   if (replaced) { skipped += 1; continue; }
-  if (TEXT.test(p)) putText(p, read(p).toString()); else putBin(p, read(p));
+  if (TEXT.test(p)) putText(p, read(p).toString()); else putBin(p, slim(p));
 }
+console.log(`images: ${(slimmed.before / 1048576).toFixed(1)} MB -> ${(slimmed.after / 1048576).toFixed(1)} MB in this file (${slimmed.n} slimmed)`);
 
 // fonts: the desktop Discovery port asked Google Fonts for the kit's two families; the kit has them locally
 const base = read('css/base.css').toString();
