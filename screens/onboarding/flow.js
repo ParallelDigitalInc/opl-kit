@@ -278,31 +278,135 @@ const gstRow = ([g, st], i) => {
 /* ---------------- Building your rank (Proposed motion, 40:1898 → 40:1970) ---------------- */
 const BUILD = [['udyam', 'Udyam'], ['pan', 'PAN'], ['gst', 'GST'], ['itr', 'Income tax'], ['bank', 'Bank statements'], ['credit', 'Credit bureau']];
 const READING = ['Udyam record', 'PAN', 'GST returns', 'income tax returns', 'bank statements', 'credit report'];
-const readingOf = (n) => (n < 6 ? `Reading your ${READING[n]} · about a minute left` : 'Almost ready');
-const statOf = (i, n) => (i < n ? `<span class="dob-chip__s is-ok">${icon('check-circle', 14)}Read</span>` : i === n ? '<span class="dob-chip__s is-run">Reading…</span>' : '<span class="dob-chip__s">Waiting</span>');
+const BUILD_MS = [1100, 900, 1700, 1400, 1600, 1200]; // GST and bank take longest, so they read longest
+// What each record told us, from this session's answers: the wait shows real findings, not a bare tick
+const FOUND = () => (PHONE ? ['Since 2016', 'Matched', `${S.gstOn.size || 1} GSTIN${S.gstOn.size === 1 ? '' : 's'}`, `${S.itrs.length || ITR_YEARS.length} years`, '12 months', 'Found'] : ['Manufacturing · since 2016', 'Matches your Udyam', `${S.gstOn.size || 1} GSTIN${S.gstOn.size === 1 ? '' : 's'} · 36 months`,
+  `${S.itrs.length || ITR_YEARS.length} years of returns`, S.bank === 'aa' ? `${S.acc.size || 1} account${S.acc.size === 1 ? '' : 's'} · 12 months` : '12 months of statements', 'Report found']); // the phone keeps them short so the chips clear the shield
+const readingOf = (n) => (n < 6 ? `Reading your ${READING[n]}` : 'Putting it together');
+const statOf = (i, n) => (i < n ? `<span class="dob-chip__s is-ok">${icon('check-circle', 14)}${FOUND()[i]}</span>` : i === n ? '<span class="dob-chip__s is-run">Reading…</span>' : '<span class="dob-chip__s">Waiting</span>');
+// Fog over the sky while the records are read (the landing's clouds drawn in code, sky.js): it thins as the badge fills,
+// and when the rank lands the clouds part, the fog lifts and the sky deepens behind the badge
+const FOG = [['tl', 'puff', 3], ['tr', 'puff', 21], ['l', 'puff-wide', 7], ['r', 'puff-wide', 12], ['b', 'bank', 9]];
+const chipState = (i, n) => (i < n ? 'is-read' : i === n ? 'is-run' : '');
 const building = () => `<section class="screen dob dob-build ${PHONE ? 'is-phone' : ''}" style="--fill:${(S.build / 6).toFixed(3)}">${status()}${clouds()}<i class="cloud dob-cloud dob-cloud--d"></i>
-    <div class="dob-orbit">${BUILD.map(([k, t], i) => `<div class="dob-chip dob-chip--${i} ${i < S.build ? 'is-read' : ''}"><img src="${REC(k)}" alt="" width="32" height="32"><span><b>${t}</b>${statOf(i, S.build)}</span></div>`).join('')}
-      <div class="dob-shield" aria-hidden="true"><img class="dob-shield__mono" src="${BMR('d_badge.png')}" alt=""><img class="dob-shield__col" src="${BMR('d_badge.png')}" alt=""></div></div>
+    <div class="dob-fog" aria-hidden="true"><i class="dob-fog__deep"></i><i class="dob-fog__veil"></i>${FOG.map(([k, kind, seed]) => `<img class="dob-fog__c dob-fog__c--${k}" data-cloud="${kind}" data-seed="${seed}" alt="">`).join('')}</div>
+    <i class="dob-out" aria-hidden="true"></i>
+    <div class="dob-orbit"><svg class="dob-wires" aria-hidden="true"></svg>${BUILD.map(([k, t], i) => `<div class="dob-chip dob-chip--${i} ${chipState(i, S.build)}" style="--i:${i}"><img src="${REC(k)}" alt="" width="40" height="40"><span><b>${PHONE && k === 'bank' ? 'Bank' : t}</b>${statOf(i, S.build)}</span></div>`).join('')}
+      <div class="dob-shield" aria-hidden="true"><img class="dob-shield__mono" src="${BMR('d_badge.png')}" alt=""><img class="dob-shield__col" src="${BMR('d_badge.png')}" alt=""></div>
+      <div class="dob-rank" aria-hidden="true"><canvas class="dob-rank__canvas"></canvas>${PHONE ? '' : `<img class="dob-rank__poster" src="${asset('../landing/img/bmr3d/poster.webp')}" alt="">`}</div></div>
     <div class="dob-build__tx"><h1 class="dob-title">Building your Bharat MSME Rank</h1><p class="dob-sub" aria-live="polite">${readingOf(S.build)}</p>${btn('Go to dashboard', 'outline', 'dash')}</div>
     <button type="button" class="dob-ask" data-act="ask">${mitraMark(20)}<span>Ask AI Mitra</span></button></section>`;
-// Each record turns Read in place (no re-render, so the chips don't land again); the shield fills from the bottom
+// A dotted wire runs from every record into the badge from the start; dots flow along the one being read,
+// and a read record's wire stays, a little stronger. The chips hold still, so the wires stay attached.
+function drawWires(scr) {
+  const orbit = scr.querySelector('.dob-orbit'), svg = orbit.querySelector('.dob-wires');
+  const W = orbit.offsetWidth, H = orbit.offsetHeight, cx = W / 2, cy = H / 2, r = scr.querySelector('.dob-rank').offsetWidth * 0.27;
+  svg.setAttribute('viewBox', `0 0 ${W} ${H}`);
+  svg.innerHTML = [...orbit.querySelectorAll('.dob-chip')].map((c, i) => {
+    const left = c.offsetLeft + c.offsetWidth / 2 < cx, x0 = left ? c.offsetLeft + c.offsetWidth + 10 : c.offsetLeft - 10, y0 = c.offsetTop + c.offsetHeight / 2;
+    const a = Math.atan2(y0 - cy, x0 - cx), x1 = cx + Math.cos(a) * r, y1 = cy + Math.sin(a) * r;
+    const mx = (x0 + x1) / 2;
+    return `<path class="dob-wire" d="M${x0.toFixed(1)} ${y0.toFixed(1)} C${mx.toFixed(1)} ${y0.toFixed(1)} ${mx.toFixed(1)} ${y1.toFixed(1)} ${x1.toFixed(1)} ${y1.toFixed(1)}"/>`;
+  }).join('');
+}
+const replay = (el, cls) => { if (!el) return; el.classList.remove(cls); void el.offsetWidth; el.classList.add(cls); };
+// Each record lights up in turn (mono → colour) and its finding replaces Reading…; only the two records that change
+// are touched, so nothing already on screen restarts. The 3D badge fills with colour as the records come in.
+// Desktop finale: the badge turns once and the 2 lands, then what the rank means. Phone: ready, then bmr-intro.
 function buildAfter() {
-  const step = () => {
-    if (S.route !== 'building') return;
-    const scr = app.querySelector('.dob-build'); if (!scr) return;
-    if (S.build >= 6) { later(toDashboard, 2400); return; }
-    S.build += 1; const n = S.build;
-    scr.style.setProperty('--fill', (n / 6).toFixed(3));
-    scr.querySelectorAll('.dob-chip').forEach((c, i) => { c.classList.toggle('is-read', i < n); c.querySelector('.dob-chip__s').outerHTML = statOf(i, n); });
-    scr.querySelector('.dob-build__tx .dob-sub').textContent = readingOf(n);
-    later(step, 1300);
+  const scr = app.querySelector('.dob-build'); if (!scr) return;
+  drawWires(scr);
+  import('../landing/sky.js').then(({ paintSky }) => paintSky(scr)).catch(() => {});
+  const chips = [...scr.querySelectorAll('.dob-chip')], wires = [...scr.querySelectorAll('.dob-wire')];
+  const paint = (n, only) => {
+    chips.forEach((c, i) => {
+      if (only && !only.includes(i)) return;
+      c.classList.remove('is-run', 'is-read'); const st = chipState(i, n); if (st) c.classList.add(st);
+      c.querySelector('.dob-chip__s').outerHTML = statOf(i, n);
+      wires[i]?.classList.toggle('is-on', i === n); wires[i]?.classList.toggle('is-done', i < n);
+    });
+    const sub = scr.querySelector('.dob-build__tx .dob-sub'); sub.textContent = readingOf(n); replay(sub, 'dob-swap');
   };
-  later(step, 1300);
+  paint(S.build);
+  let badge = null;
+  import('./badge3d.js').then(({ mountRank }) => mountRank(scr.querySelector('.dob-rank__canvas'), asset('../landing/img/bmr3d/bmr-2.glb')))
+    .then((b) => { if (!scr.isConnected) return; badge = b; scr.dob = b; b.setFill(S.build / 6); scr.classList.add('is-3d'); })
+    .catch(() => {});
+  scr.addEventListener('rank-lost', () => { scr.classList.remove('is-3d'); badge = null; });
+  const step = () => {
+    if (S.route !== 'building' || !scr.isConnected) return;
+    S.build += 1; const n = S.build;
+    scr.style.setProperty('--fill', (n / 6).toFixed(3)); badge?.setFill(n / 6);
+    paint(n, [n - 1, n]);
+    if (n < 6) { later(step, BUILD_MS[n]); return; }
+    later(() => {
+      scr.classList.add('is-done');
+      const tx = scr.querySelector('.dob-build__tx');
+      if (PHONE) {
+        // the phone's rank lands in bmr-intro (intro slides, then Discover my BMR), so this only says it's ready
+        tx.innerHTML = `<h1 class="dob-title">Your Bharat MSME Rank is ready</h1><p class="dob-sub" aria-live="polite">Six records read. Let’s see where you stand.</p>${primary('See my rank', 'dash')}`;
+        replay(tx, 'dob-rise'); later(toDashboard, 2900); return;
+      }
+      badge?.reveal(); readyDashboard();
+      later(() => {
+        tx.innerHTML = `<h1 class="dob-title">Your Bharat MSME Rank is 2</h1><p class="dob-sub" aria-live="polite">Excellent. Here’s what your rank means.</p>`;
+        replay(tx, 'dob-rise');
+      }, badge ? 900 : 0);
+      later(() => {
+        tx.insertAdjacentHTML('beforeend', `<ul class="dob-means">${MEANS.map(([ic, t, d], i) => `<li style="--i:${i}"><span class="dob-means__ic">${icon(ic, 20)}</span><b>${t}</b><span>${d}</span></li>`).join('')}</ul>${primary('Go to dashboard', 'dash', { cls: 'dob-means__go' })}`);
+      }, badge ? 2300 : 1400);
+    }, 600);
+  };
+  later(step, BUILD_MS[S.build] || 1200);
+}
+// What your rank means: the phone's four intro slides (bmr-intro), as one short row under the badge on desktop
+const MEANS = [
+  ['heart-pulse', 'A health score for your business', 'It shows how financially healthy your business is.'],
+  ['medal-ribbon-star', 'The closer to 1, the better', 'Businesses are ranked 1 to 10. 1 is the strongest.'],
+  ['graph-up', 'A strong rank helps you grow', 'Better interest rates, easier loans and more trust from buyers.'],
+  ['refresh', 'Your records shape it', 'It updates every month. We’ll show you how to improve it.'],
+];
+// Desktop, rank shown: hand over instead of cutting. The canvas eases to the dashboard's frame (1440 × 900, fitted the
+// dashboard's way), the words and the sky fade to the dashboard's background, and the badge settles face-on exactly
+// where the dashboard's BMR card shows it; then the dashboard crossfades in around it.
+const DASH = { w: 1440, h: 900, badge: { x: 1224.5, y: 308.75, h: 97.5 } }; // measured on dashboard ?view=desktop#home
+function handoff() {
+  const scr = app.querySelector('.dob-build');
+  if (PHONE || reduced || !scr || !scr.classList.contains('is-done')) { toDashboard(); return; }
+  if (scr.classList.contains('is-leaving')) return;
+  if (!document.documentElement.hasAttribute('data-present')) {
+    const pres = document.querySelector('.pres');
+    const room = innerWidth - (pres && getComputedStyle(pres).display !== 'none' ? pres.offsetWidth : 0) - 112;
+    app.style.setProperty('--dsk-fit', String(Math.max(0.4, Math.min(1, room / DASH.w, (innerHeight - 48) / DASH.h))));
+    app.classList.add('is-handoff');
+  }
+  // the badge's hex fills 86.6% of its stage (camera fov 20°, z 7.2, badge 2.2 tall), so this stage size matches
+  const rank = scr.querySelector('.dob-rank'), stage = rank.offsetWidth, ox = rank.offsetLeft + rank.offsetParent.offsetLeft - rank.offsetParent.offsetWidth / 2, oy = rank.offsetTop + rank.offsetParent.offsetTop;
+  rank.style.setProperty('--to', `translate(calc(-50% + ${(DASH.badge.x - ox).toFixed(1)}px), calc(-50% + ${(DASH.badge.y - oy).toFixed(1)}px)) scale(${(DASH.badge.h / 0.866 / stage).toFixed(4)})`);
+  scr.classList.add('is-leaving'); scr.dob?.land();
+  // just before leaving, the badge becomes a still of its last frame, so the crossfade never catches an empty canvas
+  later(() => {
+    const url = scr.dob?.still(), img = scr.querySelector('.dob-rank__poster');
+    if (url && img) { img.onload = () => { scr.classList.add('is-still'); toDashboard(); }; img.onerror = toDashboard; img.src = url; } else toDashboard();
+  }, 470);
+}
+// The dashboard, built in the background the moment the rank lands (it reads "revealed" then, so it opens with the
+// badge already in place); its own address, so Chrome uses this copy and not one the shell built before the rank existed
+const DASH_URL = () => `${asset('../dashboard/')}?view=desktop&from=rank#home`;
+function readyDashboard() {
+  try { sessionStorage.setItem('opl-bmr-revealed', '1'); } catch (_) { /* private mode */ }
+  if (document.querySelector('script[data-ready="dash"]') || !HTMLScriptElement.supports?.('speculationrules')) return;
+  // the shell asked Chrome to build every other hub ahead, and Chrome builds only so many: here the only way on is
+  // the dashboard, so withdraw those and ask for this one
+  document.querySelectorAll('script[type="speculationrules"]:not([data-ready])').forEach((x) => x.remove());
+  const r = document.createElement('script'); r.type = 'speculationrules'; r.dataset.ready = 'dash';
+  r.textContent = JSON.stringify({ prerender: [{ source: 'list', urls: [DASH_URL()], eagerness: 'immediate' }] });
+  document.head.append(r);
 }
 // Desktop opens its dashboard; the phone goes on to Mallika's rank reveal and the What is BMR slides (bmr-intro), as before
 function toDashboard() {
   if (PHONE) { location.href = `${asset('../bmr-intro/')}#reveal`; return; }
-  try { sessionStorage.setItem('opl-bmr-revealed', '1'); } catch (_) { /* private mode */ } location.href = `${asset('../dashboard/')}?view=desktop#home`;
+  try { sessionStorage.setItem('opl-bmr-revealed', '1'); } catch (_) { /* private mode */ } location.href = DASH_URL();
 }
 
 /* =====================================================================================================
@@ -767,7 +871,7 @@ app.addEventListener('click', (e) => {
     case 'skip': if (S.route === 'ai') skipStep(S.ai); else go(S.route === 'gst' ? 'itr' : S.route === 'itr' ? 'bank' : 'address'); break;
     case 'addr': S.addr = i; rerenderHere(); break;
     case 'build': busy(el, () => go('building')); break;
-    case 'dash': toDashboard(); break;
+    case 'dash': handoff(); break;
     case 'ask': toast('AI Mitra on desktop opens here once it’s built'); break;
     case 'ai-go': busy(el, () => {
       if (S.ai === 'gstVerify') { S.lastGst = nextGst(); S.gstOk.add(S.lastGst); }

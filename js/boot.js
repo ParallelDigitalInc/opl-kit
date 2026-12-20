@@ -23,6 +23,8 @@
     // screen overlaps on desktop"). A change of view appears at once; hub to hub in one view keeps its transition.
     var from = window.navigation && navigation.activation && navigation.activation.from;
     if (e.viewTransition && from && from.url && viewOf(from.url) !== viewOf(location.href)) { e.viewTransition.ready.catch(function () {}); e.viewTransition.skipTransition(); d.dataset.arrival = 'view change'; return; }
+    // Onboarding hands its badge over to the dashboard (flow.js handoff): a slower crossfade so it reads as one move
+    if (e.viewTransition && from && from.url && /\/onboarding\//.test(new URL(from.url).pathname)) d.dataset.from = 'onboarding';
     var nav = performance.getEntriesByType('navigation')[0];
     var readied = !!(nav && nav.activationStart > 0);
     d.dataset.arrival = e.viewTransition ? 'transition' : readied ? 'readied' : 'load'; // how this hub arrived, for checking switches

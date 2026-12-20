@@ -16,6 +16,7 @@
 ::view-transition-old(opl-status), ::view-transition-new(opl-status) { animation: none; }
 ::view-transition-group(opl-device) { animation-duration: 0s; }
 ::view-transition-old(opl-device), ::view-transition-new(opl-device) { animation-duration: 200ms; animation-timing-function: var(--motion-ease); height: 100%; object-fit: cover; object-position: top; }
+html[data-from="onboarding"]::view-transition-old(opl-device), html[data-from="onboarding"]::view-transition-new(opl-device) { animation-duration: 300ms; }
 ::view-transition-group(opl-navblob) { animation-duration: 320ms; animation-timing-function: cubic-bezier(.3,.7,.2,1); }
 ::view-transition-old(opl-navblob) { animation: none; opacity: 0; }
 ::view-transition-new(opl-navblob) { animation: none; }

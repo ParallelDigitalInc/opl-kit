@@ -14,6 +14,8 @@
   <link rel="stylesheet" href="desktop.css">
   <link rel="stylesheet" href="../../css/shell.css">
   <script src="../../js/boot.js"></script>
+  <!-- three.js for the 3D BMR badge on the desktop reveal (the landing's vendored copy and bmr3d.js) -->
+  <script type="importmap">{ "imports": { "three": "../landing/vendor/three/three.module.min.js" } }</script>
   <!-- entry.js runs app.js (mobile) or desktop.js (?view=desktop) -->
   <script type="module" src="entry.js" blocking="render"></script>
   <script type="module" src="../../js/shell.js" blocking="render"></script>

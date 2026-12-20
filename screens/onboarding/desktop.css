@@ -157,24 +157,99 @@
 .dob-show__p.is-on { opacity: 1; transform: none; }
 .dob-show .dob-snip { margin: 0; }
 
-/* ---------- Building your rank (Proposed): six records around the shield ---------- */
-.dob-build { display: block; background: var(--gradients-skyHero); }
+/* ---------- Building your rank: six records around the 3D BMR badge ---------- */
+.dob-build { display: block; background: var(--gradients-skyHero); transition: --fill 1s var(--motion-ease); }
 .dob-cloud--d { left: 1040px; top: 80px; width: 460px; height: 198px; }
-.dob-orbit { position: absolute; left: 50%; top: 150px; width: 820px; height: 380px; transform: translateX(-50%); z-index: 1; }
-.dob-chip { position: absolute; display: flex; align-items: center; gap: var(--spacing-s12); padding: var(--spacing-s8) var(--spacing-s20) var(--spacing-s8) var(--spacing-s10); border-radius: var(--radius-full); background: color-mix(in srgb, var(--colorScheme-surface) 88%, transparent); box-shadow: var(--elevation-level2); animation: dob-pop var(--motion-slow) var(--motion-ease) both; }
-.dob-chip > span { display: flex; flex-direction: column; text-align: left; }
-.dob-chip b { font: var(--textTheme-bodyMedium); font-weight: 500; color: var(--colorScheme-onSurface); }
-.dob-chip--0 { left: 90px; top: 0; } .dob-chip--1 { left: 30px; top: 150px; } .dob-chip--2 { left: 90px; top: 300px; }
-.dob-chip--3 { right: 90px; top: 0; } .dob-chip--4 { right: 30px; top: 150px; } .dob-chip--5 { right: 90px; top: 300px; }
-.dob-chip--1, .dob-chip--4 { animation-delay: 80ms; } .dob-chip--2, .dob-chip--5 { animation-delay: 160ms; }
-.dob-chip__s { display: inline-flex; align-items: center; gap: var(--spacing-s4); font: var(--textTheme-bodySmall); font-weight: 400; color: var(--colorScheme-onSurfaceVariant); }
-.dob-chip__s.is-ok { color: var(--appColors-success); }
+.dob-orbit { position: absolute; left: 50%; top: 130px; width: 1080px; height: 420px; transform: translateX(-50%); z-index: 1; }
+/* Records hold still (the wires stay attached); they wait faded and mono, light up while read, then keep their finding */
+.dob-chip { position: absolute; z-index: 1; overflow: hidden; display: flex; align-items: center; gap: var(--spacing-s16); padding: var(--spacing-s16) var(--spacing-s32) var(--spacing-s16) var(--spacing-s16); border-radius: var(--radius-full); background: color-mix(in srgb, var(--colorScheme-surface) 94%, transparent); box-shadow: var(--elevation-level2); animation: dob-pop var(--motion-slow) var(--motion-ease) calc(var(--i, 0) * 60ms) both; transition: transform 900ms var(--motion-ease), opacity 700ms var(--motion-ease); }
+.dob-chip > * { position: relative; z-index: 1; }
+.dob-chip > span { display: flex; flex-direction: column; gap: var(--spacing-s4); text-align: left; }
+.dob-chip img { width: 40px; height: 40px; filter: grayscale(1); opacity: .45; transition: filter 900ms var(--motion-ease), opacity 900ms var(--motion-ease); }
+.dob-chip b { font: var(--textTheme-bodyLarge); font-weight: 500; color: var(--colorScheme-onSurfaceVariant); transition: color 600ms var(--motion-ease); }
+.dob-chip.is-run b, .dob-chip.is-read b { color: var(--colorScheme-onSurface); }
+.dob-chip.is-run img, .dob-chip.is-read img { filter: none; opacity: 1; }
+/* Reading: a soft light passes over the record, like a page being scanned (inside the chip, no glow) */
+.dob-chip.is-run::after { content: ""; position: absolute; inset: 0; background: linear-gradient(100deg, transparent 30%, color-mix(in srgb, var(--colorScheme-primaryContainer) 90%, transparent) 50%, transparent 70%); background-size: 250% 100%; animation: dob-scan 1.6s ease-in-out infinite; pointer-events: none; }
+.dob-chip--0 { left: 80px; top: 0; } .dob-chip--1 { left: 0; top: 172px; } .dob-chip--2 { left: 80px; top: 344px; }
+.dob-chip--3 { right: 80px; top: 0; } .dob-chip--4 { right: 0; top: 172px; } .dob-chip--5 { right: 80px; top: 344px; }
+.dob-chip__s { display: inline-flex; align-items: center; gap: var(--spacing-s6); font: var(--textTheme-bodyMedium); font-weight: 500; color: var(--colorScheme-onSurfaceVariant); white-space: nowrap; }
+.dob-chip__s svg { width: 16px; height: 16px; }
+.dob-chip__s.is-ok { animation: dob-fade 500ms var(--motion-ease) both; }
+.dob-chip__s.is-ok svg { color: var(--appColors-success); animation: dob-settle 480ms var(--motion-ease) both; }
 .dob-chip__s.is-run { color: var(--colorScheme-primary); }
-.dob-chip__s.is-run::before { content: ""; width: 6px; height: 6px; border-radius: var(--radius-full); background: currentColor; animation: dob-blink 1s var(--motion-ease) infinite; }
-.dob-shield { position: absolute; left: 50%; top: 50%; width: 150px; transform: translate(-50%, -50%); }
+.dob-chip__s.is-run::before { content: ""; width: 6px; height: 6px; border-radius: var(--radius-full); background: currentColor; animation: dob-blink 1.2s ease-in-out infinite; }
+/* Wires: all six from the start; dots flow along the one being read; a read record's wire stays, a little stronger */
+.dob-wires { position: absolute; inset: 0; width: 100%; height: 100%; overflow: visible; pointer-events: none; }
+.dob-wire { fill: none; stroke: var(--colorScheme-primary); stroke-width: 4; stroke-linecap: round; stroke-dasharray: 0 12; opacity: .4; shape-rendering: geometricPrecision; transition: opacity 700ms var(--motion-ease); }
+.dob-wire.is-done { opacity: .65; }
+.dob-wire.is-on { opacity: 1; animation: dob-flow 900ms linear infinite; }
+.dob-build.is-done .dob-wire { opacity: 0; }
+/* The centre: the 3D badge (badge3d.js) fills with colour from the bottom as records come in. The flat shield is
+   only the fallback when WebGL or the model can't load. */
+.dob-shield { position: absolute; z-index: 1; left: 50%; top: 50%; width: 150px; transform: translate(-50%, -50%); transition: opacity 400ms var(--motion-ease); }
 .dob-shield img { display: block; width: 100%; }
 .dob-shield__mono { filter: grayscale(1); opacity: .55; }
-.dob-shield__col { position: absolute; inset: 0; clip-path: inset(calc((1 - var(--fill, 0)) * 100%) 0 0 0); transition: clip-path 1s var(--motion-ease); }
+.dob-shield__col { position: absolute; inset: 0; -webkit-mask-image: linear-gradient(to top, black calc(var(--fill, 0) * 124% - 24%), transparent calc(var(--fill, 0) * 124%)); mask-image: linear-gradient(to top, black calc(var(--fill, 0) * 124% - 24%), transparent calc(var(--fill, 0) * 124%)); }
+.dob-build.is-3d .dob-shield { opacity: 0; }
+.dob-rank { position: absolute; z-index: 1; left: 50%; top: 50%; width: 300px; aspect-ratio: 1; transform: translate(-50%, -50%); pointer-events: none; transition: transform 1.2s var(--motion-ease); }
+.dob-rank__canvas, .dob-rank__poster { position: absolute; inset: 0; width: 100%; height: 100%; }
+.dob-rank__canvas { opacity: 0; transition: opacity 500ms var(--motion-ease); }
+.dob-build.is-3d .dob-rank__canvas { opacity: 1; }
+.dob-rank__poster { opacity: 0; }
+/* Desktop finale: records draw in and step back, the badge grows a little and turns, the 2 lands */
+.dob-build.is-done .dob-chip { animation: none; opacity: 0; transform: translateX(var(--in, 0)) scale(.94); }
+.dob-chip--0, .dob-chip--1, .dob-chip--2 { --in: 48px; } .dob-chip--3, .dob-chip--4, .dob-chip--5 { --in: -48px; }
+.dob-build.is-done:not(.is-phone) .dob-rank { transform: translate(-50%, -50%) scale(1.15); }
+.dob-build.is-done:not(.is-phone):not(.is-3d) .dob-shield { opacity: 0; }
+.dob-build.is-done:not(.is-phone):not(.is-3d) .dob-rank__poster { opacity: 1; transition: opacity 600ms var(--motion-ease); }
+.dob-build:not(.is-phone) .dob-build__tx { transition: top 900ms var(--motion-ease); }
+.dob-build.is-done:not(.is-phone) .dob-build__tx { top: 520px; }
+.dob-build__tx .dob-sub.dob-swap { animation: dob-fade 500ms var(--motion-ease) both; }
+.dob-means { list-style: none; margin: var(--spacing-s24) 0 0; padding: var(--spacing-s24); width: 1040px; display: grid; grid-template-columns: repeat(4, 1fr); gap: var(--spacing-s24); border-radius: var(--radius-xl); background: color-mix(in srgb, var(--colorScheme-surface) 90%, transparent); box-shadow: var(--elevation-level1); text-align: left; }
+.dob-means li { display: flex; flex-direction: column; gap: var(--spacing-s4); animation: dob-rise var(--motion-slow) var(--motion-ease) calc(var(--i) * 90ms) both; }
+.dob-means__ic { display: grid; place-items: center; width: 40px; height: 40px; margin-bottom: var(--spacing-s8); border-radius: var(--radius-md); background: var(--colorScheme-surfaceContainer); color: var(--colorScheme-onSurfaceVariant); }
+.dob-means b { font: var(--textTheme-titleSmall); font-weight: 500; color: var(--colorScheme-onSurface); }
+.dob-means li > span:last-child { font: var(--textTheme-bodyMedium); font-weight: 400; color: var(--colorScheme-onSurfaceVariant); }
+.dob-build__tx .dob-means__go { margin-top: var(--spacing-s24); animation: dob-rise var(--motion-slow) var(--motion-ease) 400ms both; }
+/* Fog: a veil and five drawn clouds between the sky and the records; thins as the badge fills (--fill), then parts */
+.dob-fog { position: absolute; inset: 0; z-index: 0; pointer-events: none; overflow: hidden; }
+.dob-fog__deep, .dob-fog__veil { position: absolute; inset: 0; }
+.dob-fog__deep { background: linear-gradient(180deg, color-mix(in srgb, var(--colorScheme-primary) 38%, transparent) 0%, color-mix(in srgb, var(--colorScheme-primary) 10%, transparent) 42%, transparent 64%); opacity: 0; transition: opacity 2.4s var(--motion-ease); }
+.dob-fog__veil { background: linear-gradient(180deg, transparent 4%, var(--colorScheme-surface) 42%, var(--colorScheme-surface) 62%, transparent 96%); opacity: calc(.5 - var(--fill, 0) * .2); transition: opacity 1.8s var(--motion-ease); }
+.dob-fog__c { position: absolute; display: block; opacity: 0; transition: opacity 1.2s var(--motion-ease), transform 2.4s cubic-bezier(.2, .7, .2, 1); animation: dob-haze 11s ease-in-out infinite alternate; }
+.dob-fog__c.is-drawn { opacity: .95; }
+.dob-fog__c--tl { left: 380px; top: 100px; width: 440px; height: 250px; animation-duration: 13s; }
+.dob-fog__c--tr { left: 650px; top: 150px; width: 420px; height: 238px; animation-direction: alternate-reverse; }
+.dob-fog__c--l { left: 220px; top: 300px; width: 640px; height: 260px; animation-duration: 15s; animation-direction: alternate-reverse; }
+.dob-fog__c--r { left: 600px; top: 330px; width: 640px; height: 260px; }
+.dob-fog__c--b { left: -60px; top: 560px; width: 1560px; height: 520px; animation-duration: 17s; }
+/* the rank lands: clouds part to the sides, the low bank sinks, the veil lifts, the sky deepens */
+.dob-build.is-done .dob-fog__veil { opacity: 0; }
+.dob-build.is-done .dob-fog__deep { opacity: 1; }
+.dob-build.is-done .dob-fog__c--tl { transform: translate(-360px, -90px) scale(1.1); opacity: 0; }
+.dob-build.is-done .dob-fog__c--tr { transform: translate(360px, -90px) scale(1.1); opacity: 0; }
+.dob-build.is-done .dob-fog__c--l { transform: translate(-520px, 30px) scale(1.15); opacity: 0; }
+.dob-build.is-done .dob-fog__c--r { transform: translate(520px, 30px) scale(1.15); opacity: 0; }
+.dob-build.is-done .dob-fog__c--b { transform: translateY(180px); opacity: .6; }
+.dob-build.is-done .dob-cloud--a { opacity: 0; transition: opacity 1.4s var(--motion-ease); }
+@keyframes dob-haze { to { translate: 18px -4px; } }
+/* Handover to the dashboard (handoff() in flow.js): the frame eases to the dashboard's 900 tall, everything but the
+   badge fades to the dashboard's background, and the badge flies to the BMR card's spot, face-on */
+[data-view="desktop"] .device#app.device--desktop { transition: height 420ms var(--motion-ease); }
+[data-view="desktop"] .device#app.device--desktop.is-handoff { height: 900px; }
+.dob-out { position: absolute; inset: 0; z-index: 1; background: var(--colorScheme-surfaceContainerLow); opacity: 0; pointer-events: none; transition: opacity 380ms var(--motion-ease); }
+.dob-build.is-leaving .dob-out { opacity: 1; }
+.dob-build.is-leaving .dob-orbit { z-index: 2; }
+.dob-build.is-leaving:not(.is-phone) .dob-build__tx, .dob-build.is-leaving:not(.is-phone) .dob-ask { animation: none; opacity: 0; transform: translateY(8px); transition: opacity 220ms var(--motion-ease), transform 300ms var(--motion-ease); }
+.dob-build.is-leaving:not(.is-phone) .dob-rank { transform: var(--to); transition: transform 460ms cubic-bezier(.3, .7, .2, 1); }
+.dob-build.is-still .dob-rank__poster { opacity: 1; transition: none; }
+.dob-build.is-still .dob-rank__canvas { opacity: 0; transition: none; }
+@property --fill { syntax: '<number>'; inherits: true; initial-value: 0; }
+@keyframes dob-scan { from { background-position: 120% 0; } to { background-position: -20% 0; } }
+@keyframes dob-flow { to { stroke-dashoffset: -12; } }
+@keyframes dob-settle { 0% { transform: scale(.8); } 60% { transform: scale(1.08); } 100% { transform: none; } }
+@media (prefers-reduced-motion: reduce) { .dob-fog__c, .dob-chip, .dob-chip img, .dob-chip::after, .dob-wire, .dob-shield, .dob-rank, .dob-chip__s, .dob-chip__s svg { animation: none !important; transition: none !important; } }
 .dob-build__tx { position: absolute; left: 0; right: 0; top: 590px; z-index: 1; display: flex; flex-direction: column; align-items: center; gap: var(--spacing-s8); text-align: center; }
 .dob-build__tx .btn { margin-top: var(--spacing-s16); }
 .dob-ask { position: absolute; right: 40px; bottom: 40px; z-index: 1; display: flex; align-items: center; gap: var(--spacing-s8); height: 44px; padding: 0 var(--spacing-s16) 0 var(--spacing-s12); border-radius: var(--radius-full); background: var(--colorScheme-surface); box-shadow: var(--elevation-level2); font: var(--textTheme-bodyMedium); font-weight: 500; color: var(--colorScheme-onSurface); }
@@ -477,13 +552,25 @@
 .dob-wel .dob-go { margin-top: auto; --_h: 48px; }
 .dob-wel .dob-mitrabar { margin: 0; }
 /* building on the phone: the six records in two columns around the shield */
-.dob-build.is-phone .dob-orbit { top: 120px; width: 370px; height: 360px; }
-.dob-build.is-phone .dob-chip { padding: var(--spacing-s6) var(--spacing-s12) var(--spacing-s6) var(--spacing-s6); gap: var(--spacing-s8); }
-.dob-build.is-phone .dob-chip img { width: 24px; height: 24px; }
-.dob-build.is-phone .dob-chip--0, .dob-build.is-phone .dob-chip--2 { left: 0; } .dob-build.is-phone .dob-chip--1 { left: -4px; }
-.dob-build.is-phone .dob-chip--3, .dob-build.is-phone .dob-chip--5 { right: 0; } .dob-build.is-phone .dob-chip--4 { right: -4px; }
+.dob-build.is-phone .dob-orbit { top: 110px; width: 370px; height: 380px; }
+.dob-build.is-phone .dob-chip { padding: var(--spacing-s8) var(--spacing-s16) var(--spacing-s8) var(--spacing-s8); gap: var(--spacing-s8); }
+.dob-build.is-phone .dob-chip b { font: var(--textTheme-bodyMedium); font-weight: 500; }
+.dob-build.is-phone .dob-chip__s { font: var(--textTheme-bodySmall); font-weight: 500; gap: var(--spacing-s4); }
+.dob-build.is-phone .dob-chip__s svg { width: 14px; height: 14px; }
+.dob-build.is-phone .dob-chip--1, .dob-build.is-phone .dob-chip--4 { top: 166px; } .dob-build.is-phone .dob-chip--2, .dob-build.is-phone .dob-chip--5 { top: 332px; }
+.dob-build.is-phone .dob-chip img { width: 28px; height: 28px; }
+.dob-build.is-phone .dob-chip--0, .dob-build.is-phone .dob-chip--2 { left: 0; } .dob-build.is-phone .dob-chip--1 { left: -8px; }
+.dob-build.is-phone .dob-chip--3, .dob-build.is-phone .dob-chip--5 { right: 0; } .dob-build.is-phone .dob-chip--4 { right: -8px; }
 .dob-build.is-phone .dob-shield { width: 110px; }
-.dob-build.is-phone .dob-build__tx { top: 520px; padding: 0 var(--spacing-s24); }
+.dob-build.is-phone .dob-rank { width: 200px; }
+.dob-build.is-phone .dob-fog__c--tl { left: 10px; top: 110px; width: 220px; height: 125px; }
+.dob-build.is-phone .dob-fog__c--tr { left: 170px; top: 140px; width: 220px; height: 125px; }
+.dob-build.is-phone .dob-fog__c--l { left: -60px; top: 250px; width: 320px; height: 130px; }
+.dob-build.is-phone .dob-fog__c--r { left: 140px; top: 270px; width: 320px; height: 130px; }
+.dob-build.is-phone .dob-fog__c--b { left: -200px; top: 470px; width: 790px; height: 264px; }
+.dob-build.is-phone.is-done .dob-fog__c--tl, .dob-build.is-phone.is-done .dob-fog__c--l { transform: translate(-240px, -20px) scale(1.1); }
+.dob-build.is-phone.is-done .dob-fog__c--tr, .dob-build.is-phone.is-done .dob-fog__c--r { transform: translate(240px, -20px) scale(1.1); }
+.dob-build.is-phone .dob-build__tx { top: 540px; padding: 0 var(--spacing-s24); }
 .dob-build.is-phone .dob-ask { right: var(--spacing-s20); bottom: var(--spacing-s20); }
 
 /* ---------- The AI Mitra bar, soft and glassy as in Figma (39:2050 "Ask AI Mitra"): white → blue-tinted fill at 90%,
