@@ -59,8 +59,14 @@ const clampAmt = (n) => Math.min(Math.max(n, AMT.min), amtMax());
 // At the default ask (₹50 Lakh) HDFC Bank's KFS is ₹45 Lakh, EMI ₹1,44,043, fee ₹67,500, net ₹44,32,500. price() fills the figures.
 const K = { id: 'citi', cap: 45e5, rate: 9.45, apr: 10.54, months: 36 };
 const KS = { id: 'sidbi', cap: 40e5, rate: 8.9, apr: 9.24, months: 36 };
+// Every lender can be applied to (20 Dec, Shreya: "Whichever loan I apply to, that needs to show correctly and retain
+// status"). The others offer up to 90% of their listed limit, at their listed rate, for their tenure.
 const OFFER = { citi: K, sidbi: KS };
+for (const id of ALL) if (!OFFER[id]) OFFER[id] = { id, cap: Math.round((L[id].upto * 0.9) / 1e5) * 1e5, rate: L[id].rate, apr: L[id].apr, months: L[id].tenure };
 const DOCS = {
+  bob: { no: 'LA-2026-12-2233', entity: 'Bank of Baroda · Public sector bank', officer: 'Nodal Officer, Bank of Baroda, Mumbai · nodal.officer@bankofbaroda.example', lsp: 'Bank of Baroda (no LSP)', bench: 'BRLLR' },
+  sbi: { no: 'LA-2026-12-2234', entity: 'State Bank of India · Public sector bank', officer: 'Nodal Officer, State Bank of India, Mumbai · nodal.officer@sbi.example', lsp: 'State Bank of India (no LSP)', bench: 'EBLR' },
+  hsbc: { no: 'LA-2026-12-2235', entity: 'HSBC · Private sector bank', officer: 'Nodal Officer, HSBC, Mumbai · nodal.officer@hsbc.example', lsp: 'HSBC (no LSP)', bench: 'HSBC base rate' },
   citi: { no: 'LA-2026-12-2231', entity: 'HDFC Bank Ltd. · Private sector bank', officer: 'Nodal Officer, HDFC Bank, Mumbai · nodal.officer@hdfcbank.example', lsp: 'HDFC Bank (no LSP)', bench: 'RBLR' },
   sidbi: { no: 'LA-2026-12-2232', entity: 'Small Industries Development Bank of India', officer: 'Nodal Officer, SIDBI, Mumbai · nodal.officer@sidbi.example', lsp: 'SIDBI, through its Udyam Credit Line platform', bench: 'SIDBI PLR' },
 };
@@ -86,7 +92,10 @@ const stageState = (i, at) => (i < at ? 'done' : i === at ? STAGES[i].kind : 'to
 // The lender whose KFS you accepted carries the journey to the money (20 Dec demo call, Shreya: "I'll enable that for the
 // rest of the loans as well"). HDFC Bank (id citi) by default; SIDBI when you accept SIDBI instead: it verifies on its own
 // platform, then sanctions, NeSL and disbursal follow here as they do for HDFC Bank.
-const won = () => (S.citi === 'closed' && S.sidbi !== 'closed' ? 'sidbi' : 'citi');
+const AFTER_KFS = ['verifying', 'lsp', 'sanctioned', 'disbursing', 'disbursed'];
+const won = () => S.apps.find((id) => AFTER_KFS.includes(stageOf(id))) || S.apps[0] || 'citi';
+// the other applications, named, for "closes when you accept this one" lines
+const othersOf = (id) => S.apps.filter((x) => x !== id);
 const WK = () => OFFER[won()];
 const WN = () => L[won()].name;
 const copyOf = (id, st) => { // HDFC Bank's stage copy (CITI), in another lender's name and figures
@@ -100,16 +109,24 @@ const doneSubs = (id) => (id === 'citi' ? DONE_SUB : [...DONE_SUB.slice(0, 4), `
 /* ---------------- State and routing ---------------- */
 const S = {
   route: 'home', back: false, sheet: null, toast: null, ui: 'default',
-  compare: new Set(), applyTo: ['citi', 'sidbi'], picked: new Set(['citi', 'sidbi']), diffOnly: false,
+  compare: new Set(), applyTo: [], apps: [], picked: new Set(['citi', 'sidbi']), diffOnly: false,
   consent: false, sending: 0, trackReady: false, kfsReady: false, cats: new Set(),
-  citi: 'waiting', sidbi: 'waiting', // sidbi: waiting | closed | lsp
+  stage: {}, // per lender you applied to: waiting | kfs | verifying | lsp (SIDBI, on its own platform) | sanctioned | disbursing | disbursed | closed
   kfsRead: false, kfsAgree: false, nesl: 0,
   amount: 50e5, asked: 50e5, amtLast: 50e5, amtErr: '', need: null, amtFor: 'apply',
   subFilter: null, subTrade: false, subFiltered: false, subCounted: false, subSeen: new Set(),
   homeSlide: 0, homeEntered: false, homeNudged: false, homeCounted: new Set(), homeStack: {},
 };
+// S.citi and S.sidbi read and write their lender's stage, as they always have; every other lender's is S.stage[id]
+for (const id of ['citi', 'sidbi']) Object.defineProperty(S, id, { get: () => S.stage[id] || 'none', set: (v) => { S.stage[id] = v; }, enumerable: false });
+const stageOf = (id) => S.stage[id] || 'none';
+// Your applications stay with this tab: leave Loans and come back, or reload, and they are where you left them
+const APPS_KEY = 'opl-loan-apps';
+function saveApps() { try { sessionStorage.setItem(APPS_KEY, JSON.stringify({ apps: S.apps, stage: S.stage, sending: S.sending, asked: S.asked, amount: S.amount, nesl: S.nesl })); } catch (_) { /* private mode */ } }
+const SAVED_APPS = (() => { try { return JSON.parse(sessionStorage.getItem(APPS_KEY) || 'null'); } catch (_) { return null; } })();
+if (SAVED_APPS && SAVED_APPS.apps && SAVED_APPS.apps.length) Object.assign(S, { apps: SAVED_APPS.apps, stage: SAVED_APPS.stage || {}, sending: SAVED_APPS.sending ?? 4, asked: SAVED_APPS.asked ?? S.asked, amount: SAVED_APPS.amount ?? S.amount, nesl: SAVED_APPS.nesl || 0, trackReady: true });
 function price() { // offer figures follow the amount asked
-  for (const O of [K, KS]) {
+  for (const O of Object.values(OFFER)) {
     O.amount = Math.min(want(O.id, S.asked), O.cap);
     O.fee = Math.round((O.amount * L[O.id].fee) / 100);
     O.emi = Math.round(emiOf(O.amount, O.rate, O.months));
@@ -178,15 +195,15 @@ const PRESETS = {
   'your-amount': () => { S.compare = new Set(); S.need = 25e5; return ['offers', null]; },
   compare: () => { S.compare = new Set(['citi', 'sidbi']); S.picked = new Set(['citi', 'sidbi']); },
   amount: () => { S.compare = new Set(); S.need = null; S.amtFor = 'apply'; S.applyTo = ['citi']; startAmount(); return ['offers', 'amount']; },
-  sending: () => { S.applyTo = ['citi', 'sidbi']; S.sending = 0; S.citi = 'waiting'; S.sidbi = 'waiting'; S.trackReady = true; return ['track', null]; },
-  track: () => { S.sending = SEND_STEPS; S.citi = 'kfs'; S.sidbi = 'kfs'; S.trackReady = true; },
-  kfs: () => { S.citi = 'kfs'; S.sidbi = 'kfs'; return ['citi', null]; },
-  'kfs-doc': () => { S.citi = 'kfs'; S.sidbi = 'kfs'; S.docFor = 'citi'; S.kfsRead = false; S.kfsAgree = false; S.kfsReady = true; },
-  verifying: () => { S.citi = 'verifying'; S.sidbi = 'closed'; return ['citi', null]; },
-  sanctioned: () => { S.citi = 'sanctioned'; S.sidbi = 'closed'; return ['citi', 'sanctioned']; },
-  nesl: () => { S.citi = 'sanctioned'; S.sidbi = 'closed'; S.nesl = 0; },
-  disbursal: () => { S.citi = 'disbursing'; S.sidbi = 'closed'; return ['citi', null]; },
-  sidbi: () => { S.sidbi = 'lsp'; S.citi = 'closed'; },
+  sending: () => { S.applyTo = ['citi', 'sidbi']; S.apps = ['citi', 'sidbi']; S.stage = {}; S.sending = 0; S.citi = 'waiting'; S.sidbi = 'waiting'; S.trackReady = true; return ['track', null]; },
+  track: () => { S.applyTo = ['citi', 'sidbi']; S.apps = ['citi', 'sidbi']; S.stage = {}; S.sending = SEND_STEPS; S.citi = 'kfs'; S.sidbi = 'kfs'; S.trackReady = true; },
+  kfs: () => { S.applyTo = ['citi', 'sidbi']; S.apps = ['citi', 'sidbi']; S.stage = {}; S.sending = SEND_STEPS; S.citi = 'kfs'; S.sidbi = 'kfs'; return ['citi', null]; },
+  'kfs-doc': () => { S.applyTo = ['citi', 'sidbi']; S.apps = ['citi', 'sidbi']; S.stage = {}; S.sending = SEND_STEPS; S.citi = 'kfs'; S.sidbi = 'kfs'; S.docFor = 'citi'; S.kfsRead = false; S.kfsAgree = false; S.kfsReady = true; },
+  verifying: () => { S.applyTo = ['citi', 'sidbi']; S.apps = ['citi', 'sidbi']; S.stage = {}; S.sending = SEND_STEPS; S.citi = 'verifying'; S.sidbi = 'closed'; return ['citi', null]; },
+  sanctioned: () => { S.applyTo = ['citi', 'sidbi']; S.apps = ['citi', 'sidbi']; S.stage = {}; S.sending = SEND_STEPS; S.citi = 'sanctioned'; S.sidbi = 'closed'; return ['citi', 'sanctioned']; },
+  nesl: () => { S.applyTo = ['citi', 'sidbi']; S.apps = ['citi', 'sidbi']; S.stage = {}; S.sending = SEND_STEPS; S.citi = 'sanctioned'; S.sidbi = 'closed'; S.nesl = 0; },
+  disbursal: () => { S.applyTo = ['citi', 'sidbi']; S.apps = ['citi', 'sidbi']; S.stage = {}; S.sending = SEND_STEPS; S.citi = 'disbursing'; S.sidbi = 'closed'; return ['citi', null]; },
+  sidbi: () => { S.applyTo = ['citi', 'sidbi']; S.apps = ['citi', 'sidbi']; S.stage = {}; S.sending = SEND_STEPS; S.sidbi = 'lsp'; S.citi = 'closed'; },
   subsidies: () => { S.subFilter = null; S.subCounted = false; S.subSeen = new Set(); S.singleGst = false; S.refine = null; S.subTrade = false; },
   // Refined (17 Dec, Gajendra; renamed 20 Dec, Shreya): Subsidy schemes becomes Refined matches, the answers show as chips, the total follows
   'sub-refined': () => { S.subFilter = null; S.subCounted = false; S.subSeen = new Set(['refine', 'explore']); S.singleGst = false; S.subTrade = false; S.refine = [...REF_DEMO]; return ['subsidies', null]; },
@@ -225,9 +242,12 @@ const PRESETS = {
 window.addEventListener('hashchange', fromHash);
 // A step whose route shares its URL with the one on screen (e.g. Aatmanirbhar and the textile policy are both
 // #sub-detail) fires no hashchange, so a presenter link to it would do nothing: run the preset directly.
+let jumpAt = 0; // the presenter panel's links set the HDFC Bank and SIDBI demo up; any other way to a journey address keeps your own applications
+document.addEventListener('click', (e) => { const a = e.target.closest('a[data-jump]'); if (a) jumpAt = performance.now(); }, true);
 document.addEventListener('click', (e) => { const a = e.target.closest('a[data-jump]'); if (!a || location.hash.slice(1) !== a.dataset.jump) return; e.preventDefault(); fromHash(); });
 function fromHash() {
   const h = location.hash.slice(1); if (!PRESETS[h]) return;
+  if (performance.now() - jumpAt > 1500 && openSaved(h)) return;
   const r = PRESETS[h]() || [h, null];
   stack.length = 0; // Finance Hub home is the root; loan steps sit under Loan offers
   if (r[0] !== 'home') stack.push('home');
@@ -545,13 +565,14 @@ app.addEventListener('focusin', (e) => { // caret at the end, not select-all: th
    shortens the wait to a few seconds. */
 const SEND_STEPS = 4;
 const SEND_STEP_MS = 1500;
-const applied = () => (S.applyTo && S.applyTo.length ? S.applyTo : ['citi', 'sidbi']);
+const applied = () => S.apps; // submitted applications (S.applyTo is the pick you are about to apply to)
 const andList = (ids) => { const n = ids.map((id) => L[id].name); return n.length > 1 ? `${n.slice(0, -1).join(', ')} and ${n[n.length - 1]}` : n[0]; };
 const sendLine = (id, i) => { if (id === 'all') { const ids = applied(); const n = andList(ids); const v = ids.length > 1 ? 'are' : 'is';
     return [`Sending your ${ids.length > 1 ? 'applications' : 'application'}`, `Sharing your details with ${n}`, `${n} ${v} checking your profile`, `${n} ${v} preparing your ${ids.length > 1 ? 'offers' : 'offer'} and KFS`][i]; }
   const n = L[id].name; return [`Creating your application`, `Sharing your details with ${n}`, `${n} is checking your profile`, `${n} is preparing your offer and KFS`][i]; };
 const sendSegs = (i) => Array.from({ length: SEND_STEPS }, (_, k) => `<i class="${k < i ? 'is-done' : k === i ? 'is-now' : ''}"></i>`).join('');
-const sending = () => S.citi === 'waiting' && S.sending < SEND_STEPS;
+const sending = () => applied().some((id) => stageOf(id) === 'waiting') && S.sending < SEND_STEPS;
+const offersIn = () => { for (const id of applied()) if (stageOf(id) === 'waiting') S.stage[id] = 'kfs'; };
 const waitSteps = (ids) => { const many = ids.length > 1; return [
   ['plain', many ? 'Applications submitted' : 'Application submitted', `${ids.length} ${many ? 'applications' : 'application'} created with your consent`],
   ['shield-check', 'Details shared securely', `Your business, GST and bank details are shared with the selected ${many ? 'lenders' : 'lender'}`],
@@ -574,27 +595,30 @@ const waitCard = (i = S.sending) => { const ids = applied(); const many = ids.le
   </div>`; };
 let awayTimer = 0; // the offers arrive even if you've left Track (both views: a toast with View)
 function arriveAway() { awayTimer = 0; if (!sending() || S.route === 'track') return;
-  S.sending = SEND_STEPS; S.citi = 'kfs'; if (S.sidbi === 'waiting') S.sidbi = 'kfs'; toast(`${andList(applied())} sent ${applied().length > 1 ? 'their offers' : 'its offer'} and KFS`, 'lov-track'); }
+  S.sending = SEND_STEPS; offersIn(); toast(`${andList(applied())} sent ${applied().length > 1 ? 'their offers' : 'its offer'} and KFS`, 'lov-track'); }
 function stepSend() { // advance in place so segments fill; at the end both offers arrive together
   if (S.route !== 'track' || !sending() || S.ui !== 'default') return;
   S.sending++;
   const card = app.querySelector('[data-wait]'); if (card) card.outerHTML = waitCard(); // the steps tick over in place
-  if (S.sending >= SEND_STEPS) { app.querySelectorAll('.send__bar i').forEach((seg) => { seg.className = 'is-done'; }); later(() => { S.citi = 'kfs'; if (S.sidbi === 'waiting') S.sidbi = 'kfs'; toast(`${andList(applied())} sent ${applied().length > 1 ? 'their offers' : 'its offer'} and KFS`); }, 320); return; }
+  if (S.sending >= SEND_STEPS) { app.querySelectorAll('.send__bar i').forEach((seg) => { seg.className = 'is-done'; }); later(() => { offersIn(); toast(`${andList(applied())} sent ${applied().length > 1 ? 'their offers' : 'its offer'} and KFS`); }, 320); return; }
   const i = S.sending;
   app.querySelectorAll('[data-send]').forEach((el) => { el.querySelector('.send__t').textContent = sendLine(el.dataset.send, i); el.querySelector('.send__bar').innerHTML = sendSegs(i); });
   later(stepSend, SEND_STEP_MS);
 }
 
 /* Track */
-function citiCard() {
-  if (S.citi === 'closed') return closedCard('citi', 'Closed when you accepted SIDBI’s KFS', lakh(K.amount), '9.45%');
-  const c = CITI[S.citi]; const pre = c.at < 1; const states = c.at >= 4 ? ['done', 'done', 'done'] : keyStates(c.at);
-  const cta = c.cta ? btn(c.cta, 'open-citi', { iconRight: 'alt-arrow-right' }) : ui.button({ label: 'View details', variant: 'secondary', size: 'md', iconRight: 'alt-arrow-right', attrs: { 'data-act': 'open-citi' } });
-  return `<article class="lcard lcard--l1" data-act="open-citi" role="button" tabindex="0" aria-label="HDFC Bank application">
-    <div class="lcard__head">${logo('citi')}${tag(c.tag)}</div>
-    <div class="lcard__id"><p class="name">HDFC Bank</p><p class="sub">${L.citi.type}</p></div>
-    <div class="lcard__figs"><div><p class="lbl">${pre ? 'Applied for' : c.at >= 3 ? 'Sanctioned' : 'Offer'}</p><p class="fig">${pre ? lakh(want('citi', S.asked)) : lakh(K.amount)}</p></div><div><p class="lbl">Interest</p><p class="fig">9.45%<small>p.a.</small></p></div></div>
-    ${kstep('citi', states)}
+// Any lender's application card (HDFC Bank's as drawn); SIDBI keeps its own
+function citiCard() { return lenderCard(id); }
+function lenderCard(id) {
+  const K = OFFER[id]; const st = stageOf(id);
+  if (st === 'closed') return closedCard(id, `Closed when you accepted ${L[won()].name}’s KFS`, lakh(K.amount), `${K.rate.toFixed(2)}%`);
+  const c = copyOf(id, st); const pre = c.at < 1; const states = c.at >= 4 ? ['done', 'done', 'done'] : keyStates(c.at);
+  const cta = c.cta ? btn(c.cta, `open-${id}`, { iconRight: 'alt-arrow-right' }) : ui.button({ label: 'View details', variant: 'secondary', size: 'md', iconRight: 'alt-arrow-right', attrs: { 'data-act': `open-${id}` } });
+  return `<article class="lcard lcard--l1" data-act="open-${id}" role="button" tabindex="0" aria-label="${L[id].name} application">
+    <div class="lcard__head">${logo(id)}${tag(c.tag)}</div>
+    <div class="lcard__id"><p class="name">${L[id].name}</p><p class="sub">${L[id].type}</p></div>
+    <div class="lcard__figs"><div><p class="lbl">${pre ? 'Applied for' : c.at >= 3 ? 'Sanctioned' : 'Offer'}</p><p class="fig">${pre ? lakh(want(id, S.asked)) : lakh(K.amount)}</p></div><div><p class="lbl">Interest</p><p class="fig">${K.rate.toFixed(2)}%<small>p.a.</small></p></div></div>
+    ${kstep(id, states)}
     <div class="lcard__cta">${cta}</div>
   </article>`;
 }
@@ -607,8 +631,9 @@ function closedCard(id, why, amount, rate) {
     <div class="lcard__cta">${ui.button({ label: 'View details', variant: 'secondary', size: 'md', iconRight: 'alt-arrow-right', attrs: { 'data-act': `open-${id}` } })}</div>
   </article>`;
 }
+const cardFor = (id) => (id === 'sidbi' ? sidbiCard() : lenderCard(id));
 function sidbiCard() {
-  if (S.sidbi === 'closed') return closedCard('sidbi', 'Closed when you accepted HDFC Bank’s KFS', lakh(KS.amount), '8.90%');
+  if (S.sidbi === 'closed') return closedCard('sidbi', `Closed when you accepted ${L[won()].name}’s KFS`, lakh(KS.amount), '8.90%');
   const c = {
     waiting: { tag: ['Sending', 'info'], lbl: 'Applied for', fig: lakh(want('sidbi', S.asked)), states: ['todo', 'todo', 'todo'] },
     kfs: { tag: ['Accept by 13 Dec', 'warning'], lbl: 'Offer', fig: lakh(KS.amount), states: keyStates(1), cta: 'Review KFS' },
@@ -628,9 +653,9 @@ SCREENS.track = () => {
   const loading = S.ui === 'loading' || !S.trackReady;
   let content;
   if (S.ui === 'error') content = errorBlock('your applications');
-  else if (S.ui === 'empty') content = `<div class="state"><span class="state__icon">${icon('document-text', 28)}</span><h2>No applications yet</h2><p>Compare offers from up to 3 lenders and apply in one go.</p>${btn('See loan offers', 'to-offers')}</div>`;
-  else content = `<div class="section">${loading ? trackSkeleton() : sending() ? waitCard() : citiCard() + sidbiCard()}</div>`;
-  const ellipsis = S.ui === 'empty' ? '' : ' (2)';
+  else if (S.ui === 'empty' || !applied().length) content = `<div class="state"><span class="state__icon">${icon('document-text', 28)}</span><h2>No applications yet</h2><p>Compare offers from up to 3 lenders and apply in one go.</p>${btn('See loan offers', 'to-offers')}</div>`;
+  else content = `<div class="section">${loading ? trackSkeleton() : sending() ? waitCard() : [...applied()].sort((x, y) => (stageOf(x) === 'closed') - (stageOf(y) === 'closed')).map(cardFor).join('')}</div>`;
+  const ellipsis = S.ui === 'empty' || !applied().length ? '' : ` (${applied().length})`;
   return `
   <section class="screen ${S.back ? 'is-back' : ''}">
     ${sky()}${status()}${hdr({ title: `Track applications${ellipsis}` })}
@@ -640,35 +665,39 @@ SCREENS.track = () => {
 };
 
 /* HDFC Bank application detail (id stays `citi`: routes, state and presets key on it): one page whose content follows the stage */
-SCREENS.citi = () => {
-  if (S.citi === 'closed') return detailShell('citi', `<div class="section" style="padding-top:var(--spacing-s4)"><section class="ccard"><div class="ccard__head"><h2 class="ccard__title">Application closed</h2><p class="meta">Closed on 11 Dec</p></div><div class="note">${itile('info-circle', 'neutral')}<span>You accepted SIDBI’s KFS, so this application closed. You can apply to HDFC Bank again next month.</span></div></section>${acc('Loan application details', kv([['Application no.', 'LA-2026-12-2231'], ['Offer', `${inr(K.amount)} at ${K.rate}% p.a.`], ['Loan type', L.citi.type]]), false)}</div>`);
-  const c = CITI[S.citi];
-  if (S.ui === 'error') return detailShell('citi', errorBlock('this application'));
-  if (S.ui === 'loading') return detailShell('citi', `<div class="section">${trackSkeleton()}</div>`);
+// Any lender's application page (HDFC Bank's as drawn; SIDBI keeps its own, for its platform step)
+function lenderPage(id) {
+  const K = OFFER[id]; const nm = L[id].name; const st = stageOf(id);
+  if (st === 'closed') return detailShell(id, `<div class="section" style="padding-top:var(--spacing-s4)"><section class="ccard"><div class="ccard__head"><h2 class="ccard__title">Application closed</h2><p class="meta">Closed on 11 Dec</p></div><div class="note">${itile('info-circle', 'neutral')}<span>You accepted ${L[won()].name}’s KFS, so this application closed. You can apply to ${nm} again next month.</span></div></section>${acc('Loan application details', kv([['Application no.', DOCS[id].no], ['Offer', `${inr(K.amount)} at ${K.rate}% p.a.`], ['Loan type', L[id].type]]), false)}</div>`);
+  const c = copyOf(id, st);
+  if (S.ui === 'error') return detailShell(id, errorBlock('this application'));
+  if (S.ui === 'loading') return detailShell(id, `<div class="section">${trackSkeleton()}</div>`);
   let content = '';
-  if (S.citi === 'waiting') {
-    content = `<div class="section">${acc('What to expect', irows([['clock-circle', 'HDFC Bank runs a credit check and sends its offer with the KFS, usually within 10 minutes.'], ['info-circle', 'You can accept the KFS of only one lender this month. Your other applications close when you do.']]))}
-      ${acc('Loan application details', kv([['Application no.', 'LA-2026-12-2231'], ['Applied for', lakh(want('citi', S.asked))], ['Loan type', L.citi.type]]), false)}</div>`;
-  } else if (S.citi === 'kfs') {
+  if (st === 'waiting') {
+    content = `<div class="section">${acc('What to expect', irows([['clock-circle', `${nm} runs a credit check and sends its offer with the KFS, usually within 10 minutes.`], ['info-circle', 'You can accept the KFS of only one lender this month. Your other applications close when you do.']]))}
+      ${acc('Loan application details', kv([['Application no.', DOCS[id].no], ['Applied for', lakh(want(id, S.asked))], ['Loan type', L[id].type]]), false)}</div>`;
+  } else if (st === 'kfs') {
     content = `<div class="section"><h2 class="section__title">KFS summary</h2>
       ${figPanel('APR', `${K.apr}%`, [['Loan amount', inr(K.amount)], ['Tenure', `${K.months}<small>months</small>`], ['Interest rate', `${K.rate}%<small>p.a.</small>`], ['Monthly EMI', inr(K.emi)]], ['Floating rate', 'No collateral', '3-day cooling-off'].map((t) => tag([t, ''])).join(''))}
       <section class="ccard"><div class="stack gap-4"><p class="lbl">You repay</p><p class="fig">${inr(K.repay)}</p></div>
         <div class="bar" aria-hidden="true"><span class="c-loan" style="flex:${K.net}"></span><span class="c-int" style="flex:${K.interest};animation-delay:120ms"></span><span class="c-fee" style="flex:${K.fee * 3};animation-delay:200ms"></span></div>
         <div class="legend"><div class="kv"><span><i class="dot c-loan"></i>Final loan amount</span><b>${inr(K.net)}</b></div><div class="kv"><span><i class="dot c-int"></i>Interest</span><b>${inr(K.interest)}</b></div><div class="kv"><span><i class="dot c-fee"></i>Processing fee</span><b>${inr(K.fee)}</b></div></div></section>
-      <div class="note">${itile('info-circle', 'warn')}<span>You can accept the KFS of only one lender this month. Your SIDBI application closes when you accept this one.</span></div></div>`;
-  } else if (S.citi === 'verifying') {
-    content = `<div class="section">${acc('What to expect', irows([['phone', 'HDFC Bank will call you on •••• 6789.'], ['map-point', 'They may visit your unit on Ring Road, Surat.']]))}
+      <div class="note">${itile('info-circle', 'warn')}<span>You can accept the KFS of only one lender this month.${othersOf(id).length ? ` Your ${andList(othersOf(id))} ${othersOf(id).length > 1 ? 'applications close' : 'application closes'} when you accept this one.` : ''}</span></div></div>`;
+  } else if (st === 'verifying') {
+    content = `<div class="section">${acc('What to expect', irows([['phone', `${nm} will call you on •••• 6789.`], ['map-point', 'They may visit your unit on Ring Road, Surat.']]))}
       ${acc('Keep these documents ready', irows([['document-text', 'Latest stock statement', 'neutral'], ['document-text', 'Partner KYC (Aadhaar, PAN)', 'neutral'], ['document-text', 'Factory rent agreement', 'neutral']]))}
       ${acc('Your accepted KFS', `${kv([['Loan amount', inr(K.amount)], ['Interest rate', `${K.rate}% p.a.`], ['APR', `${K.apr}%`], ['Monthly EMI', inr(K.emi)]])}${ui.button({ label: 'View KFS', variant: 'link', attrs: { 'data-act': 'open-doc-ro' } })}`, false)}</div>`;
-  } else content = afterKfs('citi');
-  const foot = { kfs: btn('Review KFS', 'open-doc'), sanctioned: btn('Sign sanction letter', 'sanction-sheet', { iconRight: 'arrow-right' }) }[S.citi];
-  const top = `<div class="section" style="padding-top:var(--spacing-s4)">${statusCard(c.title, c.sub, timeline(c.at, c.now))}</div>`;
-  const rest = `<div class="section">${contact('hdfcbank.example')}${whatsapp()}${c.at < 4 ? withdrawBtn('citi') : ''}</div>`;
-  return detailShell('citi', top + content + rest, foot);
+  } else content = afterKfs(id);
+  const foot = { kfs: btn('Review KFS', 'open-doc', { attrs: { 'data-id': id } }), sanctioned: btn('Sign sanction letter', 'sanction-sheet', { iconRight: 'arrow-right' }) }[st];
+  const top = `<div class="section" style="padding-top:var(--spacing-s4)">${statusCard(c.title, c.sub, timeline(c.at, c.now, doneSubs(id)))}</div>`;
+  const rest = `<div class="section">${contact(id === id ? 'hdfcbank.example' : `${id}.example`)}${whatsapp()}${c.at < 4 ? withdrawBtn(id) : ''}</div>`;
+  return detailShell(id, top + content + rest, foot);
 };
-// After the lender verifies: the sanction summary, then the disbursal (either lender: see won())
+SCREENS.citi = () => lenderPage('citi');
+for (const id of ['bob', 'sbi', 'hsbc']) SCREENS[id] = () => lenderPage(id);
+// After the lender verifies: the sanction summary, then the disbursal (any lender: see won())
 function afterKfs(id) {
-  const K = OFFER[id]; const st = S[id]; let content;
+  const K = OFFER[id]; const st = stageOf(id); let content;
   if (st === 'sanctioned') {
     content = `<div class="section"><h2 class="section__title">Sanction summary</h2>
       ${figPanel('Sanctioned amount', inr(K.amount), [['Interest rate', `${K.rate}%<small>p.a.</small>`], ['APR', `${K.apr}%`], ['Monthly EMI', inr(K.emi)], ['Tenure', `${K.months}<small>months</small>`]])}
@@ -704,12 +733,12 @@ SCREENS.sidbi = () => {
     body = statusCard('Your offer is ready', 'Read the KFS and accept it by 13 Dec', timeline(1, 'Accept by 13 Dec'))
       + `<h2 class="section__title">KFS summary</h2>`
       + figPanel('APR', `${KS.apr}%`, [['Loan amount', inr(KS.amount)], ['Tenure', `${KS.months}<small>months</small>`], ['Interest rate', `${KS.rate}%<small>p.a.</small>`], ['Monthly EMI', inr(KS.emi)]])
-      + `<div class="note">${itile('info-circle', 'warn')}<span>You can accept the KFS of only one lender this month. Your HDFC Bank application closes when you accept this one.</span></div>`;
+      + `<div class="note">${itile('info-circle', 'warn')}<span>You can accept the KFS of only one lender this month.${othersOf('sidbi').length ? ` Your ${andList(othersOf('sidbi'))} ${othersOf('sidbi').length > 1 ? 'applications close' : 'application closes'} when you accept this one.` : ''}</span></div>`;
   } else if (['sanctioned', 'disbursing', 'disbursed'].includes(S.sidbi)) {
     const j = copyOf('sidbi', S.sidbi);
     body = statusCard(j.title, j.sub, timeline(j.at, j.now, doneSubs('sidbi'))) + afterKfs('sidbi').replace(/^<div class="section">|<\/div>$/g, '');
   } else if (S.sidbi === 'closed') {
-    body = `<section class="ccard"><div class="ccard__head"><h2 class="ccard__title">Application closed</h2><p class="meta">Closed on 11 Dec</p></div><div class="note">${itile('info-circle', 'neutral')}<span>You accepted HDFC Bank’s KFS, so this application closed. You can apply to SIDBI again next month.</span></div></section>`;
+    body = `<section class="ccard"><div class="ccard__head"><h2 class="ccard__title">Application closed</h2><p class="meta">Closed on 11 Dec</p></div><div class="note">${itile('info-circle', 'neutral')}<span>You accepted ${L[won()].name}’s KFS, so this application closed. You can apply to SIDBI again next month.</span></div></section>`;
   } else {
     body = statusCard('SIDBI is preparing your offer', 'This may take up to 10 minutes', timeline(0, 'Waiting for SIDBI’s offer'))
       + acc('What to expect', irows([['clock-circle', 'SIDBI runs a credit check and sends its offer with the KFS, usually within 10 minutes.'], ['info-circle', 'You can accept the KFS of only one lender this month. Your other applications close when you do.']]));
@@ -735,7 +764,7 @@ function schedule(from, to, O = K) {
 const page = (n, inner, id = 'citi') => `<div class="page" data-page="${n}"><div class="page__head"><span>${logo(id, 'sm')}${DOCS[id].entity}</span><span>Page ${n} of 4</span></div>${inner}</div>`;
 SCREENS['kfs-doc'] = () => {
   const d = S.docFor || 'citi'; const O = OFFER[d]; const nm = L[d].name;
-  const ro = (d === 'citi' ? S.citi : S.sidbi) !== 'kfs';
+  const ro = stageOf(d) !== 'kfs';
   if (!S.kfsReady && !ro) return `<section class="screen">${status()}${hdr({ title: 'Key Fact Statement', sub: `${nm} · Accept by 13 Dec`, plain: true, compact: true, actions: '' })}<div class="wait" style="top:112px"><div class="wait__mid"><span class="wait__icon">${icon('document-text', 28)}</span><h1>Getting your KFS</h1><p>Fetching it from ${nm}. This can take a few seconds.</p></div></div></section>`;
   const tbl = (r) => `<table>${r.map((x, i) => `<tr><td>${i + 1}</td><td>${x[0]}</td><td>${x[1]}</td></tr>`).join('')}</table>`;
   const sched = (a, b) => `<table><tr><td>#</td><td>EMI</td><td>Principal</td><td>Interest</td><td>Balance</td></tr>${schedule(a, b, O).map((r) => `<tr>${r.map((x) => `<td>${x}</td>`).join('')}</tr>`).join('')}</table>`;
@@ -2067,16 +2096,16 @@ function appsCard() {
     return `<article class="ccard" data-act="lov-track" role="button" tabindex="0" aria-label="Your ${many ? 'applications are' : 'application is'} being processed. Track loans">
       <div class="ccard__head"><h2 class="ccard__title">Your ${many ? 'applications are' : 'application is'} being processed</h2><p class="meta">This may take up to 10 minutes</p></div>
       ${ui.button({ label: 'Track loans', variant: 'secondary', size: 'md', block: true, iconRight: 'alt-arrow-right', attrs: { 'data-act': 'lov-track' } })}</article>`; }
-  const lead = S.citi !== 'closed' ? 'citi' : 'sidbi'; const n = 2;
-  let html = lead === 'citi' ? citiCard() : sidbiCard();
+  const lead = applied().find((id) => stageOf(id) !== 'closed') || applied()[0]; const n = applied().length;
+  let html = cardFor(lead);
   const cta = `<div class="lcard__cta">${ui.button({ label: 'Track loans', variant: 'secondary', size: 'md', block: true, iconRight: 'alt-arrow-right', attrs: { 'data-act': 'lov-track' } })}</div>`;
-  html = html.replace(`data-act="open-${lead}"`, 'data-act="lov-track"').replace(/aria-label="[^"]*application"/, `aria-label="Your loan applications: ${L[lead].name} and ${n - 1} more. Track loans"`);
+  html = html.replace(`data-act="open-${lead}"`, 'data-act="lov-track"').replace(/aria-label="[^"]*application"/, `aria-label="Your loan applications: ${L[lead].name}${n > 1 ? ` and ${n - 1} more` : ''}. Track loans"`);
   html = /<div class="lcard__cta">/.test(html) ? html.replace(/<div class="lcard__cta">[\s\S]*?<\/div>\s*<\/article>/, `${cta}\n  </article>`) : html.replace(/<\/article>\s*$/, `${cta}</article>`);
   return html;
 }
 SCREENS.loans = () => {
   const limit = Math.max(...ALL.map((i) => L[i].upto)); const loading = S.ui === 'loading';
-  const apps = S.ui === 'default' ? `<div class="section lov-sec"><h2 class="section__title">Your loan applications</h2>${appsCard()}</div>` : '';
+  const apps = S.ui === 'default' && applied().length ? `<div class="section lov-sec"><h2 class="section__title">Your loan applications</h2>${appsCard()}</div>` : '';
   const main = S.ui === 'error' ? errorBlock('your loans') : `
       <div class="lov-hero">
         <p class="lov-hero__lbl">Safe borrowing limit</p>
@@ -2316,6 +2345,7 @@ function dragScroll(el) { // drag rails with a mouse when presenting on a laptop
 let prevRoute = null; let prevSheet = null; let prevToast = null;
 function render(resetTimers = true) {
   if (resetTimers) clearTimers();
+  saveApps();
   const swapH = S.swap ? app.querySelector('.sheet')?.offsetHeight || 0 : 0; // a step swap animates from this height
   const still = !resetTimers && prevRoute === S.route;
   const scroll = still && app.querySelector('.body')?.scrollTop;
@@ -2508,24 +2538,24 @@ function after() {
   // preset, so without this the toast fired on any page 6 s after it opened (seen in a Figma capture of My loans, 16 Dec).
   if (S.route === 'track' && sending()) S.waitSeen = true;
   if (S.route !== 'track' && S.waitSeen && sending() && !awayTimer) awayTimer = setTimeout(arriveAway, reduced ? 0 : 6000);
-  if (S.route === 'kfs-doc' && !S.kfsReady && S.citi === 'kfs') later(() => { S.kfsReady = true; prevRoute = null; render(false); }, 1100);
+  if (S.route === 'kfs-doc' && !S.kfsReady && stageOf(S.docFor || 'citi') === 'kfs') later(() => { S.kfsReady = true; prevRoute = null; render(false); }, 1100);
   // Verifying gets a moment of its own (Shreya, 11 Dec: "before one can even absorb that screen it happens"): about 7 s,
   // and never while you're scrolling (it waits for 2 quiet seconds). Then the timeline ticks over to sanctioned, and the
   // celebration sheet follows 1.5 s later so the step is seen completing first.
   // SIDBI verifying on its own platform (lsp) moves on the same way.
-  const W = won(); const VER = W === 'citi' ? 'verifying' : 'lsp';
-  if (S.route === W && S[W] === VER && S.ui === 'default') {
+  const W = won(); const VER = W === 'sidbi' ? 'lsp' : 'verifying';
+  if (S.route === W && stageOf(W) === VER && S.ui === 'default') {
     let lastScroll = 0; app.querySelector('.body')?.addEventListener('scroll', () => { lastScroll = performance.now(); }, { passive: true });
     const settle = () => {
-      if (S.route !== W || S[W] !== VER || S.sheet) return;
+      if (S.route !== W || stageOf(W) !== VER || S.sheet) return;
       if (performance.now() - lastScroll < 2000 || document.querySelector('.mi.is-open')) return later(settle, 600); // and not while AI Mitra is open
-      S[W] = 'sanctioned'; S.toast = null; render(false); later(() => { if (S.route === W && S[W] === 'sanctioned' && !S.sheet) openSheet('sanctioned'); }, 1500);
+      S.stage[W] = 'sanctioned'; S.toast = null; render(false); later(() => { if (S.route === W && stageOf(W) === 'sanctioned' && !S.sheet) openSheet('sanctioned'); }, 1500);
     };
     later(settle, 7000);
   }
   if (S.route === 'nesl-handoff') later(() => go('nesl', { replace: true }), 1300);
   if (S.route === 'compare') comparePeek();
-  if (S.route === 'confirming') later(() => { const w = won(); S[w] = 'disbursing'; S.route = w; S.sheet = 'signed'; S.toast = null; render(); }, 2200);
+  if (S.route === 'confirming') later(() => { const w = won(); S.stage[w] = 'disbursing'; S.route = w; S.sheet = 'signed'; S.toast = null; render(); }, 2200);
 }
 function scheduleOffer() { if (sending() && S.ui === 'default') later(stepSend, SEND_STEP_MS); }
 
@@ -2562,7 +2592,7 @@ app.addEventListener('scroll', (e) => {
   const cur = pages.findIndex((pg) => pg.offsetTop + pg.offsetHeight > mid);
   app.querySelector('#counter').textContent = `${(cur < 0 ? 3 : cur) + 1} / 4`;
   const bar = app.querySelector('#readbar'); if (bar && !S.kfsRead) bar.style.width = `${Math.round(p * 100)}%`;
-  if (p > 0.98 && !S.kfsRead && (S.docFor === 'sidbi' ? S.sidbi : S.citi) === 'kfs') { S.kfsRead = true; render(false); const nb = app.querySelector('#docbody'); nb.scrollTop = nb.scrollHeight; }
+  if (p > 0.98 && !S.kfsRead && stageOf(S.docFor || 'citi') === 'kfs') { S.kfsRead = true; render(false); const nb = app.querySelector('#docbody'); nb.scrollTop = nb.scrollHeight; }
 }, { capture: true, passive: true });
 
 app.addEventListener('click', (e) => {
@@ -2608,17 +2638,18 @@ app.addEventListener('click', (e) => {
         app.querySelectorAll('[data-act="submit"]').forEach((b) => { b.disabled = !S.consent; });
       }, 0);
       break; }
-    case 'submit': busy(el, 700, () => { S.asked = S.amount; price(); S.sending = 0; S.citi = 'waiting'; S.sidbi = 'waiting'; S.trackReady = true; S.sheet = null; stack.length = 0; stack.push('offers'); go('track', { replace: true }); }); break;
+    case 'submit': busy(el, 700, () => { S.asked = S.amount; price(); S.apps = [...S.applyTo]; S.sending = 0; S.stage = Object.fromEntries(applied().map((x) => [x, 'waiting'])); S.trackReady = true; S.sheet = null; stack.length = 0; stack.push('offers'); go('track', { replace: true }); }); break;
     case 'toast-citi': S.toast = null; go('citi'); break;
-    case 'open-citi': if (S.citi === 'sanctioned' && S.route === 'track') go('citi', { sheet: 'sanctioned' }); else go('citi'); break;
-    case 'open-sidbi': if (S.sidbi === 'sanctioned' && S.route === 'track') go('sidbi', { sheet: 'sanctioned' }); else go('sidbi'); break;
+    case 'open-citi': case 'open-sidbi': case 'open-bob': case 'open-sbi': case 'open-hsbc': { const who = act.slice(5); if (stageOf(who) === 'sanctioned' && S.route === 'track') go(who, { sheet: 'sanctioned' }); else go(who); break; }
     case 'open-doc': S.docFor = el.dataset.id || 'citi'; S.kfsRead = false; S.kfsAgree = false; S.kfsReady = false; go('kfs-doc'); break;
-    case 'open-doc-ro': S.docFor = S.route === 'sidbi' ? 'sidbi' : 'citi'; go('kfs-doc'); break;
+    case 'open-doc-ro': S.docFor = ALL.includes(S.route) ? S.route : won(); go('kfs-doc'); break;
     case 'kfs-agree': e.preventDefault(); if (S.kfsRead) { S.kfsAgree = !S.kfsAgree; const top = app.querySelector('#docbody').scrollTop; render(false); const nb = app.querySelector('#docbody'); nb.scrollTop = top; nb.dispatchEvent(new Event('scroll')); } break;
     case 'accept-kfs': busy(el, 800, () => {
       stack.pop(); S.sheet = null; S.back = true;
-      if (S.docFor === 'sidbi') { S.sidbi = 'lsp'; S.citi = 'closed'; S.route = 'sidbi'; render(); toast('KFS accepted. Your HDFC Bank application is now closed.'); }
-      else { S.citi = 'verifying'; S.sidbi = 'closed'; S.route = 'citi'; render(); toast('KFS accepted. Your SIDBI application is now closed.'); }
+      // the one you accept moves on (SIDBI verifies on its own platform); the others close
+      const d = S.docFor || won(); const rest = othersOf(d);
+      for (const x of applied()) S.stage[x] = x === d ? (d === 'sidbi' ? 'lsp' : 'verifying') : 'closed';
+      S.route = d; render(); toast(rest.length ? `KFS accepted. Your ${andList(rest)} ${rest.length > 1 ? 'applications are' : 'application is'} now closed.` : 'KFS accepted.');
     }); break;
     case 'sanction-sheet': openSheet('sanction'); break;
     case 'to-nesl': closeSheet(() => go('nesl-handoff')); break;
@@ -2751,7 +2782,7 @@ app.addEventListener('click', (e) => {
     case 'mitra': toast('AI Mitra is outside this prototype'); break;
     case 'scrim': case 'close-sheet': {
       const was = S.sheet;
-      const w = won(); closeSheet(() => { if (was === 'signed' && S.route === w && S[w] === 'disbursing') later(() => { S[w] = 'disbursed'; render(false); later(() => openSheet('received'), 600); }, 3200); });
+      const w = won(); closeSheet(() => { if (was === 'signed' && S.route === w && stageOf(w) === 'disbursing') later(() => { S.stage[w] = 'disbursed'; render(false); later(() => openSheet('received'), 600); }, 3200); });
       break;
     }
     default: break;
@@ -2767,7 +2798,7 @@ mountStates([
 
 setNudge(nudgeOpt);
 if (VIEW === 'desktop') desk = (await import(`./desktop.js${/[?&]h=full/.test(location.search) ? `?v=${Date.now()}` : ''}`)).mount( // review shots (&h=full) always load it fresh
-  { app, S, L, PICKS, ALL, OFFER, CITI, won, copyOf, doneSubs, STAGES, SCREENS, SHEETS, PRESETS, inr, lakh, ui, icon,
+  { app, S, L, PICKS, ALL, OFFER, CITI, won, copyOf, doneSubs, applied, othersOf, andList, stageOf, STAGES, SCREENS, SHEETS, PRESETS, inr, lakh, ui, icon,
   go, render, toast, offerCard, compareTray, logo, tag, sk, offline, STATES, CENTRAL, DOCS, kfsRows, kfsPart2, schedule, DONE_SUB, want, waSwitch,
   // Subsidies, for the desktop screens (13 Dec)
   SUB, listTitle, refAnswers, refFacts, refClear, refNoneMsg, amtFig, hasType, benChip, noneLine, subCard, subCardSk, crore, subTotal, subAllN, matchFor, LIST_DEFAULT, unitPlace, critRow, BEN, DETAIL, COMMON_DOCS, schemeById, schemeLogo, benTile, CRIT, REF_Q, estimate, estDefault, estPlay, LONG_LIST, estCfg, askReveal, subAfter,
@@ -2778,4 +2809,12 @@ if (VIEW === 'desktop') desk = (await import(`./desktop.js${/[?&]h=full/.test(lo
   PORT, BORROW, FREE, donut, debtText, mitraAsk, itile,
   // Debt profile v3 (15 Dec): one story for both views
   dpFactors, bmrBadge, BMR_SRC, HEALTH, dpDelight, dpGauges, rollFig, oweLakh, dpTrend, mountDpTrend, sending, applied, andList, sendLine, waitCard, untracked, dpSplit, dpSource, dpBureauNote, dpSub, dpTrackHead, dpTrackNote, dpHistKey, dpTable, dpPastDue, dpNeeds, NEEDS, dpEmis, dpLines, dpEnd, watchEmiEnd, ccUse, LOAN_NAME });
-if (location.hash.slice(1) && PRESETS[location.hash.slice(1)]) fromHash(); else render();
+// Arriving with applications of your own (saved for this tab), a journey address opens them as they are, not the
+// presenter's HDFC Bank and SIDBI demo; the presenter panel's links still set that demo up
+const JOURNEY = ['sending', 'track', 'kfs', 'kfs-doc', 'verifying', 'sanctioned', 'nesl', 'disbursal', 'sidbi'];
+function openSaved(h) {
+  if (!applied().length || !(JOURNEY.includes(h) || ALL.includes(h))) return false;
+  S.route = applied().includes(h) ? h : 'track'; S.sheet = null; stack.length = 0; stack.push('home', 'loans', 'offers'); if (S.route !== 'track') stack.push('track'); render(); return true;
+}
+const h0 = location.hash.slice(1);
+if (SAVED_APPS && openSaved(h0)) { /* your own applications */ } else if (h0 && PRESETS[h0]) fromHash(); else render();

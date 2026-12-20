@@ -105,7 +105,7 @@ const topbar = () => `<header class="dsk-top">
     </div>
   </header>`;
 const TABS = [['overview', 'Overview', 'widget'], ['offers', 'Loan offers', 'banknote-2'], ['compare', 'Compare', 'sidebar-minimalistic'], ['track', 'Applications', 'clipboard-list'], ['loans', 'My loans', 'wallet-money']];
-const tabOf = (route) => ({ home: 'overview', loans: 'overview', offers: 'offers', compare: 'compare', mine: 'loans' }[route] || (['track', 'citi', 'kfs-doc', 'nesl', 'nesl-handoff', 'confirming', 'sidbi'].includes(route) ? 'track' : null));
+const tabOf = (route) => ({ home: 'overview', loans: 'overview', offers: 'offers', compare: 'compare', mine: 'loans' }[route] || (['track', 'citi', 'kfs-doc', 'nesl', 'nesl-handoff', 'confirming', 'sidbi', 'bob', 'sbi', 'hsbc'].includes(route) ? 'track' : null));
 const tabs = (route) => ctx.ui.tabs({ label: 'Loans', selected: tabOf(route), items: TABS.map(([id, label, icon]) => ({ id, label, icon })) });
 
 const tray = (route) => ctx.S.compare.size > 0 && ['home', 'loans', 'offers'].includes(route) && !['loading', 'error'].includes(ctx.S.ui);
@@ -519,9 +519,11 @@ function drawer() {
    2289:324505): a list of compact application cards (2289:326018), a loan details page per lender with a right rail
    (2289:326976, 326788, 334520), the KFS as a document viewer with the accept on the right (2289:326311, 326575), and
    NeSL over the page (2289:333365). In the current VD; card heads share the Top picks sky. */
-const appState = (id) => (id === 'citi' ? ctx.S.citi : ctx.S.sidbi);
+const appState = (id) => ctx.stageOf(id); // any lender you applied to (20 Dec)
 const APP_AT = { waiting: 0, kfs: 1, verifying: 2, lsp: 2, sanctioned: 3, disbursing: 4, disbursed: 5 };
-const OTHER = { citi: 'SIDBI', sidbi: 'HDFC Bank' };
+// the lender whose KFS you accepted, and the line about the applications that close when you accept this one
+const wonName = () => ctx.L[ctx.won()].name;
+const closesLine = (id) => { const o = ctx.othersOf(id); return o.length ? ` Your ${ctx.andList(o)} ${o.length > 1 ? 'applications close' : 'application closes'} when you accept this one.` : ''; };
 const pa = (n) => `${n}<small>p.a.</small>`;
 const sky = () => '<div class="dsk-pick__sky" aria-hidden="true"><i class="dsk-hero__cloud dsk-pick__cloud--a"></i><i class="dsk-hero__cloud dsk-pick__cloud--b"></i></div>';
 const figRow = (cells) => `<div class="dsk-afigs">${cells.map(([l, v, s]) => `<div class="dsk-afig"><p class="dsk-afig__l">${l}</p><p class="dsk-afig__v">${v}</p>${s ? `<p class="dsk-afig__s">${s}</p>` : ''}</div>`).join('')}</div>`;
@@ -552,7 +554,7 @@ function sendBlock(id) {
 }
 function appCard(id) {
   const { S, L } = ctx; const st = appState(id); const l = L[id];
-  if (st === 'closed') return `<article class="dsk-app is-closed"><div class="dsk-app__head">${ctx.logo(id, 'md')}<div class="dsk-app__who"><p class="dsk-app__name">${l.name}</p><p class="dsk-app__sub">Closed on 11 Dec, when you accepted ${OTHER[id]}’s KFS</p></div>${ctx.tag(appTag(id))}</div></article>`;
+  if (st === 'closed') return `<article class="dsk-app is-closed"><div class="dsk-app__head">${ctx.logo(id, 'md')}<div class="dsk-app__who"><p class="dsk-app__name">${l.name}</p><p class="dsk-app__sub">Closed on 11 Dec, when you accepted ${wonName()}’s KFS</p></div>${ctx.tag(appTag(id))}</div></article>`;
   const sending = st === 'waiting' && S.sending < 4;
   const cta = st === 'kfs' ? ctx.ui.button({ label: 'Review KFS', variant: 'primary', size: 'md', iconRight: 'alt-arrow-right', attrs: { 'data-act': `open-${id}` } })
     : st === 'sanctioned' ? ctx.ui.button({ label: 'Sign sanction letter', variant: 'primary', size: 'md', iconRight: 'alt-arrow-right', attrs: { 'data-act': `open-${id}` } })
@@ -571,15 +573,15 @@ const skApp = () => `<div class="dsk-app is-sk"><div class="dsk-app__head">${ctx
 const stateBlock = (iconName, t, s, action = '') => `<div class="dsk-state">${ic(iconName, 24)}<p class="dsk-state__t">${t}</p><p class="dsk-state__s">${s}</p>${action}</div>`;
 D.track = () => {
   const { S } = ctx; const ui = S.ui;
-  const order = ['citi', 'sidbi'].sort((a, b) => (appState(a) === 'closed') - (appState(b) === 'closed'));
+  const order = [...ctx.applied()].sort((a, b) => (appState(a) === 'closed') - (appState(b) === 'closed'));
   const open = order.some((id) => appState(id) === 'kfs');
   let content;
   if (ui === 'error') content = stateBlock('danger-circle', 'Couldn’t load your applications', 'Check your connection and try again. Your applications are safe.', ctx.ui.button({ label: 'Try again', variant: 'outline', size: 'md', attrs: { 'data-act': 'retry' } }));
-  else if (ui === 'empty') content = stateBlock('document-text', 'No applications yet', 'Compare offers from up to 3 lenders and apply in one go.', ctx.ui.button({ label: 'See loan offers', variant: 'primary', size: 'md', iconRight: 'arrow-right', attrs: { 'data-act': 'to-offers' } }));
+  else if (ui === 'empty' || !order.length) content = stateBlock('document-text', 'No applications yet', 'Compare offers from up to 3 lenders and apply in one go.', ctx.ui.button({ label: 'See loan offers', variant: 'primary', size: 'md', iconRight: 'arrow-right', attrs: { 'data-act': 'to-offers' } }));
   else if (ui === 'loading' || !S.trackReady) content = skApp() + skApp();
   else if (ctx.sending()) content = waitApp();
   else content = order.map(appCard).join('') + (open || order.every((id) => appState(id) === 'waiting') ? infoRows([['info-circle', 'You can accept the KFS of only one lender this month. When you accept one, your other applications close.']]) : '');
-  const n = ui === 'empty' ? 0 : 2;
+  const n = ui === 'empty' ? 0 : order.length;
   return page('track', `<section class="dsk-sec" aria-labelledby="dsk-apps-t">
       <div class="dsk-sec__head"><h2 class="dsk-sec__title" id="dsk-apps-t">Your applications${n ? `<span class="dsk-count dsk-sec__count">${n}</span>` : ''}</h2>
         <div class="dsk-cmp__tools">${ctx.waSwitch()}</div></div>
@@ -607,21 +609,24 @@ const railRow = (iconName, label, act) => `<div class="dsk-rail__row"><span clas
 const copyBtn = (what) => `<button type="button" class="dsk-rail__copy" data-act="copy" data-what="${what}" aria-label="Copy ${what.toLowerCase()}">${ic('copy')}</button>`;
 D.citi = () => appPage('citi');
 D.sidbi = () => appPage('sidbi');
+D.bob = () => appPage('bob');
+D.sbi = () => appPage('sbi');
+D.hsbc = () => appPage('hsbc');
 function appPage(id) {
   const { S, L, CITI, OFFER, DOCS } = ctx; const st = appState(id); const nm = L[id].name; const O = OFFER[id];
   const back = crumbs([['Loans', 'data-act="nav" data-to="loans"'], ['Applications', 'data-dact="to-track"'], [`Loan details · ${nm}`]]);
   const headCard = `<section class="dsk-card dsk-dhead"><div class="dsk-dhead__band">${sky()}${ctx.logo(id)}<div class="dsk-app__who"><h2 class="dsk-dhead__name">${nm}</h2><p class="dsk-app__sub">${L[id].type}</p></div><p class="dsk-dhead__id">Application ID <b>${DOCS[id].no}</b></p></div>${st === 'closed' ? '' : figRow(appFigs(id))}</section>`;
   let main;
   if (st === 'closed') {
-    main = `<section class="dsk-card dsk-stagecard"><div class="dsk-stagecard__head"><h3 class="dsk-stagecard__t">Application closed</h3>${ctx.tag(['Closed on 11 Dec', ''])}</div>${infoRows([['info-circle', `You accepted ${OTHER[id]}’s KFS, so this application closed. You can apply to ${nm} again next month.`]])}</section>`;
+    main = `<section class="dsk-card dsk-stagecard"><div class="dsk-stagecard__head"><h3 class="dsk-stagecard__t">Application closed</h3>${ctx.tag(['Closed on 11 Dec', ''])}</div>${infoRows([['info-circle', `You accepted ${wonName()}’s KFS, so this application closed. You can apply to ${nm} again next month.`]])}</section>`;
   } else {
-    const c = id === 'citi' ? CITI[st] : ({ waiting: { title: 'SIDBI is preparing your offer' }, kfs: { title: 'Your offer is ready' }, lsp: { title: 'SIDBI is verifying your application' } }[st] || ctx.copyOf(id, st));
+    const c = id !== 'sidbi' ? ctx.copyOf(id, st) : ({ waiting: { title: 'SIDBI is preparing your offer' }, kfs: { title: 'Your offer is ready' }, lsp: { title: 'SIDBI is verifying your application' } }[st] || ctx.copyOf(id, st));
     const cta = st === 'kfs' ? ctx.ui.button({ label: 'Review KFS', variant: 'primary', size: 'md', iconRight: 'alt-arrow-right', attrs: { 'data-act': 'open-doc', 'data-id': id } })
       : st === 'sanctioned' ? ctx.ui.button({ label: 'Sign sanction letter', variant: 'primary', size: 'md', iconRight: 'alt-arrow-right', attrs: { 'data-act': 'sanction-sheet' } })
         : st === 'disbursed' ? ctx.ui.button({ label: 'Go to my loan', variant: 'primary', size: 'md', iconRight: 'alt-arrow-right', attrs: { 'data-act': 'home-soon' } }) : '';
     const expect = {
       waiting: ['What to expect', [['clock-circle', `${nm} runs a credit check and sends its offer with the KFS, usually within 10 minutes.`], ['info-circle', 'You can accept the KFS of only one lender this month. Your other applications close when you do.']]],
-      kfs: ['Before you accept', [['danger-circle', 'Accept the KFS by 13 Dec 2026.', 'is-warn'], ['info-circle', `You can accept the KFS of only one lender this month. Your ${OTHER[id]} application closes when you accept this one.`]]],
+      kfs: ['Before you accept', [['danger-circle', 'Accept the KFS by 13 Dec 2026.', 'is-warn'], ['info-circle', `You can accept the KFS of only one lender this month.${closesLine(id)}`]]],
       verifying: ['What to expect', [['phone', `${nm} will call you on •••• 6789.`], ['map-point', 'They may visit your unit on Ring Road, Surat.']]],
       lsp: ['What to expect', [['info-circle', 'You continued on SIDBI’s Udyam Credit Line platform today, 6:01 pm.'], ['phone', 'SIDBI will call you on •••• 6789.'], ['map-point', 'They may visit your unit on Ring Road, Surat.']]],
       sanctioned: ['Before you sign', [['check-circle', 'Same terms as your KFS. Nothing has changed since you accepted it.', 'is-ok'], ['danger-circle', 'Sign the sanction letter on NeSL by 13 Dec 2026 to get the money.', 'is-warn']]],
