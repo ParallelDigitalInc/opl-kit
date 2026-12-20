@@ -590,10 +590,10 @@ D.track = () => {
 /* Loan details (2289:326976 / 326788 / 334520): main column + right rail */
 const crumbs = (items) => `<nav class="dsk-crumbs" aria-label="Breadcrumb">${items.map(([label, attrs], i) => (i === items.length - 1 ? `<span aria-current="page">${label}</span>` : `<button type="button" ${attrs}>${label}</button>${ic('alt-arrow-right')}`)).join('')}</nav>`;
 function vTimeline(id) {
-  const { STAGES, DONE_SUB } = ctx; const st = appState(id); const at = APP_AT[st] ?? 0;
+  const { STAGES } = ctx; const st = appState(id); const at = APP_AT[st] ?? 0;
   const now = { waiting: 'This may take up to 10 minutes', kfs: 'Accept by 13 Dec', verifying: 'In progress · about 5 to 7 working days', lsp: 'In progress on SIDBI’s platform · about 5 to 7 working days', sanctioned: 'Sign on NeSL by 13 Dec', disbursing: 'Expected by 16 Dec' }[st] || '';
   return `<ol class="dsk-tl">${STAGES.map((s, i) => { const k = i < at ? 'done' : i === at ? 'now' : 'todo';
-    const sub = k === 'done' ? (i === 0 ? '9 Dec, 11:40 am' : DONE_SUB[i]) : k === 'now' ? now : '';
+    const sub = k === 'done' ? (i === 0 ? '9 Dec, 11:40 am' : ctx.doneSubs(id)[i]) : k === 'now' ? now : '';
     return `<li class="dsk-tl__row is-${k}" ${k === 'now' ? 'aria-current="step"' : ''}><span class="dsk-tl__node">${ic(k === 'done' ? 'check-circle-bold' : s.icon)}</span><div><p class="dsk-tl__t">${k === 'done' ? s.done : s.label}</p>${sub ? `<p class="dsk-tl__s">${sub}</p>` : ''}</div></li>`; }).join('')}</ol>`;
 }
 function repayCard(id) {
@@ -615,7 +615,7 @@ function appPage(id) {
   if (st === 'closed') {
     main = `<section class="dsk-card dsk-stagecard"><div class="dsk-stagecard__head"><h3 class="dsk-stagecard__t">Application closed</h3>${ctx.tag(['Closed on 11 Dec', ''])}</div>${infoRows([['info-circle', `You accepted ${OTHER[id]}’s KFS, so this application closed. You can apply to ${nm} again next month.`]])}</section>`;
   } else {
-    const c = id === 'citi' ? CITI[st] : { waiting: { title: 'SIDBI is preparing your offer' }, kfs: { title: 'Your offer is ready' }, lsp: { title: 'SIDBI is verifying your application' } }[st];
+    const c = id === 'citi' ? CITI[st] : ({ waiting: { title: 'SIDBI is preparing your offer' }, kfs: { title: 'Your offer is ready' }, lsp: { title: 'SIDBI is verifying your application' } }[st] || ctx.copyOf(id, st));
     const cta = st === 'kfs' ? ctx.ui.button({ label: 'Review KFS', variant: 'primary', size: 'md', iconRight: 'alt-arrow-right', attrs: { 'data-act': 'open-doc', 'data-id': id } })
       : st === 'sanctioned' ? ctx.ui.button({ label: 'Sign sanction letter', variant: 'primary', size: 'md', iconRight: 'alt-arrow-right', attrs: { 'data-act': 'sanction-sheet' } })
         : st === 'disbursed' ? ctx.ui.button({ label: 'Go to my loan', variant: 'primary', size: 'md', iconRight: 'alt-arrow-right', attrs: { 'data-act': 'home-soon' } }) : '';
@@ -658,9 +658,10 @@ function neslOverlay() {
       : `<button type="button" class="dsk-portal__shot" data-dact="nesl-step" aria-label="Continue on NeSL (prototype), step ${step + 1} of 4"><img src="img/desktop/nesl-${step + 1}.jpg" alt="NeSL portal, step ${step + 1} of 4" width="1054" height="515"></button><p class="dsk-portal__hint">NeSL portal · click to continue (${step + 1}/4)</p>`;
   return `<div class="dsk-portal-scrim"><div class="dsk-portal" role="dialog" aria-modal="true" aria-label="NeSL signing">${inner}</div></div>`;
 }
-D['nesl-handoff'] = () => appPage('citi');
-D.nesl = () => appPage('citi');
-D.confirming = () => appPage('citi');
+// over the page of the lender whose KFS you accepted (HDFC Bank, or SIDBI instead)
+D['nesl-handoff'] = () => appPage(ctx.won());
+D.nesl = () => appPage(ctx.won());
+D.confirming = () => appPage(ctx.won());
 
 /* KFS (2289:326311 / 326575): the document in a viewer on the left (file bar, page progress, four pages, page counter),
    the offer and the accept on the right. Mobile's rule holds: read to the last page to accept; read-only once accepted. */
