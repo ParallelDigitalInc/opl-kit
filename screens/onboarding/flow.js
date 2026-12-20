@@ -349,7 +349,7 @@ function buildAfter() {
       }
       badge?.reveal(); readyDashboard();
       later(() => {
-        tx.innerHTML = `<h1 class="dob-title">Your Bharat MSME Rank is 2</h1><p class="dob-sub" aria-live="polite">Excellent. Here’s what your rank means.</p>`;
+        tx.innerHTML = `<h1 class="dob-title">Your Bharat MSME Rank is 1</h1><p class="dob-sub" aria-live="polite">Excellent. Here’s what your rank means.</p>`;
         replay(tx, 'dob-rise');
       }, badge ? 900 : 0);
       later(() => {

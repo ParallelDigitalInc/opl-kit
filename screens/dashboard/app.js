@@ -82,7 +82,7 @@ const btn = (label, act, o = {}) => ui.button({ label, size: o.size || 'md', var
 const mitra = () => ui.aiMitra().replace('class="ai-mitra"', 'class="ai-mitra" data-act="mitra"');
 const NAV = [['home', 'Home', 'home-angle'], ['business', 'Business', 'shop'], ['finance', 'Finance', 'case-rupee'], ['grow', 'Discover', 'global']];
 const nav = () => `<div class="fnav-fade" aria-hidden="true"></div><nav class="fnav glass-nav" data-nav="main" data-at="0" style="--at:0" aria-label="Main"><span class="fnav__blob" aria-hidden="true"></span><div class="fnav__items">${NAV.map(([r, l, i]) => `<button type="button" data-act="nav" data-to="${r}"${r === 'home' ? ' aria-current="page"' : ''}>${icon(r === 'home' ? `${i}-bold` : i, 20)}<span>${l}</span></button>`).join('')}</div></nav>`;
-const bmrBadge = () => `<div class="bmr ${S.revealed || reduced ? '' : 'is-pending'}" role="img" aria-label="BMR 2, excellent"><span class="bmr__badge"><span class="bmr__crop bmr__crop--mono"><img src="${FH('bmr/hex.webp')}" alt=""></span><span class="bmr__crop bmr__crop--col"><img src="${FH('bmr/hex.webp')}" alt=""></span><span class="bmr__shine"></span><img class="bmr__n" src="${FH('bmr/2.svg')}" alt=""><span class="bmr__w">BMR</span></span><span class="bmr__pill">Excellent</span></div>`;
+const bmrBadge = () => `<div class="bmr ${S.revealed || reduced ? '' : 'is-pending'}" role="img" aria-label="BMR 1, excellent"><span class="bmr__badge"><span class="bmr__crop bmr__crop--mono"><img src="${FH('bmr/hex.webp')}" alt=""></span><span class="bmr__crop bmr__crop--col"><img src="${FH('bmr/hex.webp')}" alt=""></span><span class="bmr__shine"></span><img class="bmr__n" src="${FH('bmr/1.svg')}" alt=""><span class="bmr__w">BMR</span></span><span class="bmr__pill">Excellent</span></div>`;
 
 /* ---------------- Sections ---------------- */
 const WALLET = () => `<img src="${OG('wallet-money.svg')}" alt="" width="16" height="16">`; // the Figma's own icon (Hand-Offs 16:1870)
@@ -181,7 +181,7 @@ const SCREENS = {
 };
 const SHEETS = {
   breakdown: () => `<div class="sheet__grab"></div>
-    <div class="sheet__head sheet__head--stack"><h2 class="sheet__title">Score breakdown</h2><p>Your Bharat MSME Rank is 2. The closer to 1, the better.</p></div>
+    <div class="sheet__head sheet__head--stack"><h2 class="sheet__title">Score breakdown</h2><p>Your Bharat MSME Rank is 1. The closer to 1, the better.</p></div>
     <ul class="db-recs">${RECORDS.map(([ic, t, s, ok]) => `<li class="${ok ? '' : 'is-warn'}"><span class="db-recs__i">${icon(ic, 20)}</span><span class="grow"><b>${t}</b><small>${s}</small></span>${icon(ok ? 'check-circle' : 'danger-circle', 20)}</li>`).join('')}</ul>
     <p class="db-src">From your GST returns, bank statements, income tax returns and credit bureau report. Updated every month.</p>
     ${mitraAsk('How can I improve my BMR?')}`,

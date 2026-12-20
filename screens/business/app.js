@@ -185,7 +185,7 @@ const navbar = (kind, cur) => { const n = NAVS[kind]; const at = n.items.findInd
   return `<div class="fnav-fade" aria-hidden="true"></div><nav class="fnav glass-nav" data-nav="${kind}" data-at="${at}" style="--at:${at}" aria-label="${n.label}"><span class="fnav__blob" aria-hidden="true"></span><div class="fnav__items">${n.items.map(([r, l, i]) => `<button type="button" data-act="nav" data-to="${r}"${r === cur ? ' aria-current="page"' : ''}>${icon(r === cur ? `${i}-bold` : i, 20)}<span>${l}</span></button>`).join('')}</div></nav>`; };
 const offline = () => (S.ui === 'offline' ? `<div class="section biz-offline">${ui.banner({ tone: 'warning', title: 'You’re offline', body: 'Showing your return as it was at 9:41 am. We’ll refresh when you’re back online.' })}</div>` : '');
 const errorBlock = (what, act) => `<div class="state"><span class="state__icon state__icon--err">${icon('danger-circle', 28)}</span><h2>Couldn’t load ${what}</h2><p>Check your connection and try again. Your records are safe.</p>${btn('Try again', act, { variant: 'secondary' })}</div>`;
-const bmrBig = () => `<div class="bmr biz-kyb__bmr" role="img" aria-label="BMR 2, excellent"><span class="bmr__badge"><span class="bmr__crop bmr__crop--col"><img src="${FH('bmr/hex.webp')}" alt=""></span><img class="bmr__n" src="${FH('bmr/2.svg')}" alt=""><span class="bmr__w">BMR</span></span><span class="bmr__pill">Excellent</span></div>`;
+const bmrBig = () => `<div class="bmr biz-kyb__bmr" role="img" aria-label="BMR 1, excellent"><span class="bmr__badge"><span class="bmr__crop bmr__crop--col"><img src="${FH('bmr/hex.webp')}" alt=""></span><img class="bmr__n" src="${FH('bmr/1.svg')}" alt=""><span class="bmr__w">BMR</span></span><span class="bmr__pill">Excellent</span></div>`;
 
 /* ---------------- Business home ---------------- */
 // Sanchari's Analytics frame (playground 7, "After feedback" 1163:46425) is the pattern: one card per record with its
@@ -747,7 +747,7 @@ function bmrScreen() {
     <header class="hdr on-sky"><button type="button" class="hdr__back" data-act="back" aria-label="Back">${icon('arrow-left', 24)}</button><div class="grow" style="min-width:0"><h1 class="hdr__title">BMR insights</h1></div>${hbtn('bell', 'Notifications')}${help()}</header>
     <div class="body on-sky">
       <div class="biz-kyb biz-kyb--sm"><p class="biz-kyb__l">Bharat MSME Rank</p><p class="biz-kyb__n">Ratan Fabrics Pvt. Ltd.</p>
-        <span class="biz-rankpill" role="img" aria-label="BMR 2, excellent"><span class="biz-minibmr" aria-hidden="true"><span class="biz-minibmr__hex"><img src="${FH('bmr/hex.webp')}" alt=""></span><img class="biz-minibmr__n" src="${FH('bmr/2.svg')}" alt=""></span><span aria-hidden="true">Excellent</span></span></div>
+        <span class="biz-rankpill" role="img" aria-label="BMR 1, excellent"><span class="biz-minibmr" aria-hidden="true"><span class="biz-minibmr__hex"><img src="${FH('bmr/hex.webp')}" alt=""></span><img class="biz-minibmr__n" src="${FH('bmr/1.svg')}" alt=""></span><span aria-hidden="true">Excellent</span></span></div>
       <div class="section"><div class="biz-bubble"><p class="biz-insight biz-insight--lg">You’re in good shape to borrow. One thing holds your rank back: ${LATE_N} GST returns were filed late.</p></div></div>
       <div class="section biz-recs">
         <h2 class="section__title">What affects your rank</h2>
@@ -763,7 +763,7 @@ function bmrScreen() {
 
 /* ---------------- SWOT ---------------- */
 const SWOT = [
-  ['Strengths', 'medal-ribbon-star', 'ok', ['Bharat MSME Rank 2 of 10, in the Excellent band.', 'Every EMI paid on time, across all your loans.', `Sales grew 12% in FY 2025-26, to ${crore(NOW.rev)}.`, 'More money came in than went out, every month for 6 months.', 'Gujarat, your main unit, scores 98 of 100 for GST filing.']],
+  ['Strengths', 'medal-ribbon-star', 'ok', ['Bharat MSME Rank 1 of 10, in the Excellent band.', 'Every EMI paid on time, across all your loans.', `Sales grew 12% in FY 2025-26, to ${crore(NOW.rev)}.`, 'More money came in than went out, every month for 6 months.', 'Gujarat, your main unit, scores 98 of 100 for GST filing.']],
   ['Weaknesses', 'shield-minus', 'watch', [`${LATE_N} of ${FILINGS.length} GST returns were filed late, costing ${rupees(FEES)} in fees.`, `Net profit fell 11%, to ${lakh(NOW.pat)}.`, 'Buyers take 57 days to pay you, 9 days longer than last year.', '2 cheques from buyers bounced in November.', 'Rajasthan is your weakest GSTIN at 78, with 2 of 4 returns late.']],
   ['Opportunities', 'lightbulb', 'info', ['₹1.6 Lakh of credit in your GSTR-2B can still be claimed.', '₹1.2 Lakh in your credit ledger can pay future tax instead of cash.', 'Collecting 10 days sooner would free about ₹11 Lakh.', 'Exports are only 6% of sales, so there is room to grow them.', 'A rank of 2 and a clean EMI record open up collateral-free loans.']],
   ['Threats', 'danger-triangle', 'risk', ['Mehta Garments alone is 21% of your sales.', 'Your top 5 buyers are 54% of sales, so losing one hurts.', 'Shah Yarns supplies 24% of what you buy.', 'Materials and interest grew faster than sales last year.', `Your bank deposits are ${lakh(GVB.b - GVB.g)} above your GST sales in 6 months.`]],

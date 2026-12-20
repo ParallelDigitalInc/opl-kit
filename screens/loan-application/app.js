@@ -1645,7 +1645,7 @@ SHEETS.bureau = () => { const b = S.bureau || { step: 'idle', consent: false };
     <div class="sheet__actions">${ui.button({ label: 'Refresh now', variant: 'primary', size: 'lg', block: true, disabled: !b.consent, attrs: { 'data-act': 'bureau-go' } })}${ui.button({ label: 'Cancel', variant: 'ghost', size: 'md', attrs: { 'data-act': 'close-sheet' } })}</div>`; };
 
 // BMR as the mobile handoff draws it (OPL Hand-Offs 46:339, badge 46:620); replaces the CMR here (15 Dec)
-const bmrBadge = (word = 'Excellent', size = '', state = '') => `<div class="bmr ${size ? `bmr--${size}` : ''} ${state}" role="img" aria-label="BMR 2, ${word.toLowerCase()}"><span class="bmr__badge"><span class="bmr__crop bmr__crop--mono"><img src="img/bmr/hex.webp" alt=""></span><span class="bmr__crop bmr__crop--col"><img src="img/bmr/hex.webp" alt=""></span><span class="bmr__shine"></span><img class="bmr__n" src="img/bmr/2.svg" alt=""><span class="bmr__w">BMR</span></span><span class="bmr__pill">${word}</span></div>`;
+const bmrBadge = (word = 'Excellent', size = '', state = '') => `<div class="bmr ${size ? `bmr--${size}` : ''} ${state}" role="img" aria-label="BMR 1, ${word.toLowerCase()}"><span class="bmr__badge"><span class="bmr__crop bmr__crop--mono"><img src="img/bmr/hex.webp" alt=""></span><span class="bmr__crop bmr__crop--col"><img src="img/bmr/hex.webp" alt=""></span><span class="bmr__shine"></span><img class="bmr__n" src="img/bmr/1.svg" alt=""><span class="bmr__w">BMR</span></span><span class="bmr__pill">${word}</span></div>`;
 // Refs (Shreya, 15 Dec: CRED money): the figure is the hero, centred, with three plain stats under a dashed rule
 // (CRED's Invested · Total returns · XIRR), and the analysis as three small gauge tiles with one coloured verdict
 // each (CRED's "Analyse your wealth"). The arcs fill once on first view.
@@ -1699,7 +1699,7 @@ function dpDelight(root) {
   });
 }
 SHEETS.bmrInfo = () => `<div class="sheet__grab"></div>
-  <div class="sheet__head sheet__head--stack"><h2 class="sheet__title">Score breakdown</h2><p>Your Bharat MSME Rank is 2. The closer to 1, the better.</p></div>
+  <div class="sheet__head sheet__head--stack"><h2 class="sheet__title">Score breakdown</h2><p>Your Bharat MSME Rank is 1. The closer to 1, the better.</p></div>
   ${dpFactors()}
   <p class="dp-src">${BMR_SRC}</p>
   ${mitraAsk('How can I improve my BMR?')}`;

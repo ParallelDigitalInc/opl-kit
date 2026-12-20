@@ -221,7 +221,7 @@ const recSection = (r) => { const [ft, fAct, fGo] = r.fresh;
 // SWOT as the sticky-note board (Option C): the 2×2 with its axes, every point a short note tagged with its record
 const SRC_OF = { gst: ['money-bag-rupee', 'GST', 'open-gst'], bank: ['buildings', 'Bank', 'open-bank'], itr: ['bill', 'ITR', 'open-itr'], cb: ['shield-check', 'Credit bureau', 'to-loans'], bmr: ['round-graph', 'BMR', 'bmr'] };
 const BOARD = [
-  ['tl', 'Strengths', 'success', 'What’s working', [['BMR 2 of 10, Excellent', 'bmr'], ['Every EMI paid on time', 'cb'], ['Sales up 12%, to ₹4.18 Crore', 'itr'], ['More in than out, 6 months running', 'bank'], ['Gujarat GST score 98', 'gst']]],
+  ['tl', 'Strengths', 'success', 'What’s working', [['BMR 1 of 10, Excellent', 'bmr'], ['Every EMI paid on time', 'cb'], ['Sales up 12%, to ₹4.18 Crore', 'itr'], ['More in than out, 6 months running', 'bank'], ['Gujarat GST score 98', 'gst']]],
   ['tr', 'Weaknesses', 'warning', 'What needs fixing', [['3 GST returns late, ₹650 in fees', 'gst'], ['Net profit down 11%', 'itr'], ['Buyers take 57 days to pay', 'itr'], ['2 cheques bounced in Nov', 'bank'], ['Rajasthan GST score 78', 'gst']]],
   ['bl', 'Opportunities', 'info', 'What you could gain', [['₹1.6 Lakh GST credit to claim', 'gst'], ['₹1.2 Lakh in ledger can pay tax', 'gst'], ['Collect 10 days sooner, free ₹11 Lakh', 'itr'], ['Exports only 6% of sales', 'gst'], ['Collateral-free loans open to you', 'cb']]],
   ['br', 'Threats', 'risk', 'What could hurt you', [['Mehta Garments is 21% of sales', 'gst'], ['Top 5 buyers are 54% of sales', 'gst'], ['Shah Yarns is 24% of buying', 'gst'], ['Costs grew faster than sales', 'itr'], ['Deposits ₹9.5 Lakh above GST sales', 'bank']]],

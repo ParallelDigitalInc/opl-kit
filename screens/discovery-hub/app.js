@@ -629,7 +629,7 @@ SCREENS['ob-details'] = () => obScreen(`${obHead('Business details', 'How buyers
         ${btn(S.ob.certs ? 'Upload another' : 'Upload documents', 'ob-cert', { variant: 'outline', iconLeft: 'upload', block: true })}<p class="dh-hint">ISO, ZED, trade licence and others. PDF, JPG or PNG up to 5 MB.</p>${vis('cert')}</section>
       <section class="dh-obsec"><h2 class="dh-h16l">BMR score and badge</h2>
         <div class="dh-trows">
-          <div class="dh-trow"><img class="dh-trow__i" src="${BMR_IMG.Excellent}" alt=""><span class="dh-trow__t"><b>BMR 2</b><span class="tag tag--success">Excellent</span></span>${visChip('bmr')}</div>
+          <div class="dh-trow"><img class="dh-trow__i" src="${asset('img/bmr1.svg')}" alt=""><span class="dh-trow__t"><b>BMR 1</b><span class="tag tag--success">Excellent</span></span>${visChip('bmr')}</div>
           <div class="dh-trow"><img class="dh-trow__i" src="${RANK}" alt=""><span class="dh-trow__t"><b>Concentration badge</b><span class="tag tag--warning">Gold</span></span>${visChip('badge')}</div>
         </div></section>
     </div>`, contBtn());

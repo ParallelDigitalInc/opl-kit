@@ -4,7 +4,7 @@
 //    in the badge's own space, so the edge turns with it. Eased every frame, never stepped.
 //  - the "2" (node "Rank 2") stays hidden while the records are read; reveal() turns the badge once and the 2 lands.
 // If WebGL or the model fails, mount() rejects and the flat shield stays.
-import { VERT, FRAG } from '../landing/bmr3d.js';
+import { VERT, FRAG, rankOne } from '../landing/bmr3d.js';
 
 // The enamel texture has the 2's contact shadow baked in. Until the reveal (uHide = 1) that patch is filled from the
 // enamel either side of it, so the face reads blank; the shadow fades back in as the 2 rises.
@@ -66,7 +66,7 @@ export async function mountRank(canvas, src) {
     if (!mats.has(key)) mats.set(key, new THREE.ShaderMaterial({ name: m.name, defines: { [key]: 1 }, uniforms: { enamel: { value: m.map }, ...uniforms }, vertexShader: VERT, fragmentShader: FRAG_FILL }));
     o.material = mats.get(key);
   });
-  if (two) two.visible = false;
+  if (two) { two = rankOne(THREE, two); two.visible = false; } // the rank is 1 (20 Dec demo call); see landing/bmr3d.js
   scene.add(model);
   const euler = new THREE.Euler(0, 0, 0, 'ZXY');
   const rad = THREE.MathUtils.degToRad;
@@ -97,7 +97,7 @@ export async function mountRank(canvas, src) {
         pose = { ...base, yaw: base.yaw - 360 * (1 - easeOutBack(k)) };
         const rise = clamp01((k - 0.45) / 0.45);
         if (two) two.scale.setScalar(Math.max(0.001, easeOutBack(rise)));
-        uniforms.uHide.value = 1 - easeInOut(rise);
+        // uHide stays 1: the enamel keeps the 2's baked shadow filled, since a 1 lands there now
         if (k >= 1) spinAt = 0;
       }
     }
@@ -115,12 +115,11 @@ export async function mountRank(canvas, src) {
     still() { try { return canvas.toDataURL('image/png'); } catch (_) { return null; } },
     land() {
       if (two) { two.visible = true; two.scale.setScalar(1); }
-      uniforms.uHide.value = 0; aim = 1; spinAt = 0; landFrom = now0; landAt = performance.now();
+      aim = 1; spinAt = 0; landFrom = now0; landAt = performance.now();
     },
     reveal() {
       if (revealed) return; revealed = true; aim = 1;
       if (two) { two.visible = true; two.scale.setScalar(reduce.matches ? 1 : 0.001); }
-      if (reduce.matches) uniforms.uHide.value = 0;
       if (!reduce.matches) { from = now0; phase = 0; spinAt = performance.now(); }
     },
   };

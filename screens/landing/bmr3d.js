@@ -160,6 +160,39 @@ const sway = (t, k = 1) => {
 const mix = (a, b, t) => ({ yaw: a.yaw + (b.yaw - a.yaw) * t, pitch: a.pitch + (b.pitch - a.pitch) * t, roll: a.roll + (b.roll - a.roll) * t });
 const easeOutBack = (t) => { const c = 1.25; return 1 + (c + 1) * (t - 1) ** 3 + c * (t - 1) ** 2; };
 
+// Rank 1, not 2 (20 Dec demo call: a 2 read as the top score; the closer to 1, the better). The model's numeral is a 2
+// (node "Rank 2": Pearl sides, a Porcelain face). It is swapped for a 1 in the same box, depth and materials; the 2's
+// contact shadow baked into the enamel is filled from the enamel either side (as onboarding's badge does before its reveal).
+export const ENAMEL_NO_TWO = `{
+    vec3 t0 = linearToOutputTexel(texture2D(enamel, vUv)).rgb;
+    vec3 tl = linearToOutputTexel(texture2D(enamel, vec2(0.30, vUv.y))).rgb;
+    vec3 tr = linearToOutputTexel(texture2D(enamel, vec2(0.71, vUv.y))).rgb;
+    vec3 fillc = mix(tl, tr, clamp((vUv.x - 0.30) / 0.41, 0., 1.));
+    float inX = smoothstep(0.29, 0.32, vUv.x) * (1.0 - smoothstep(0.69, 0.72, vUv.x));
+    float inY = smoothstep(0.24, 0.29, vUv.y) * (1.0 - smoothstep(0.74, 0.79, vUv.y));
+    c = mix(t0, fillc, inX * inY);
+  }`;
+export const FRAG_ONE = FRAG.replace('c=linearToOutputTexel(texture2D(enamel,vUv)).rgb;', ENAMEL_NO_TWO);
+export function rankOne(THREE, node) {
+  const meshes = []; node.traverse((o) => { if (o.isMesh) meshes.push(o); });
+  if (!meshes.length) return node;
+  const box = new THREE.Box3(); meshes.forEach((m) => { m.geometry.computeBoundingBox(); box.union(m.geometry.boundingBox); });
+  const mat = (name) => meshes.map((m) => m.material).find((x) => x.name === name) || meshes[0].material;
+  // the 1, in the 2's own drawing box (19.53 × 26.14, y down), mapped onto its mesh
+  const W = 19.5321, H = 26.1402; const sx = (box.max.x - box.min.x) / W, sy = (box.max.y - box.min.y) / H;
+  const P = (x, y) => [box.min.x + x * sx, box.max.y - y * sy];
+  const one = new THREE.Shape();
+  one.moveTo(...P(9.6, 0)); one.lineTo(...P(15.15, 0)); one.lineTo(...P(15.15, H)); one.lineTo(...P(9.6, H)); one.lineTo(...P(9.6, 6.2));
+  one.lineTo(...P(4.4, 6.2)); one.lineTo(...P(4.4, 2.3)); one.bezierCurveTo(...P(7.4, 2.3), ...P(9.2, 1.6), ...P(9.6, 0));
+  const bevel = 0.003; const depth = Math.max(0.005, box.max.z - box.min.z - 2 * bevel);
+  const g = new THREE.ExtrudeGeometry(one, { depth, bevelEnabled: true, bevelThickness: bevel, bevelSize: bevel, bevelSegments: 2, curveSegments: 10 });
+  g.translate(0, 0, box.min.z + bevel);
+  const mesh = new THREE.Mesh(g, [mat('Porcelain'), mat('Pearl')]); mesh.name = 'Rank 1';
+  mesh.position.copy(node.position); mesh.quaternion.copy(node.quaternion); mesh.scale.copy(node.scale);
+  node.parent.add(mesh); node.parent.remove(node);
+  return mesh;
+}
+
 async function openStudio(canvas, src) {
   const THREE = await import('three');
   const { GLTFLoader } = await import('./vendor/three/addons/loaders/GLTFLoader.js');
@@ -175,9 +208,11 @@ async function openStudio(canvas, src) {
     geos.add(o.geometry);
     const m = o.material; const key = m.name.toUpperCase();
     if (m.map) maps.add(m.map);
-    if (!mats.has(key)) mats.set(key, new THREE.ShaderMaterial({ name: m.name, defines: { [key]: 1 }, uniforms: { enamel: { value: m.map } }, vertexShader: VERT, fragmentShader: FRAG }));
+    if (!mats.has(key)) mats.set(key, new THREE.ShaderMaterial({ name: m.name, defines: { [key]: 1 }, uniforms: { enamel: { value: m.map } }, vertexShader: VERT, fragmentShader: FRAG_ONE }));
     o.material = mats.get(key); m.dispose();
   });
+  let two = null; model.traverse((o) => { if (!two && /rank[\s_]*2/i.test(o.name)) two = o; });
+  if (two) geos.add(rankOne(THREE, two).geometry);
   scene.add(model);
   const euler = new THREE.Euler(0, 0, 0, 'ZXY');
   const rad = THREE.MathUtils.degToRad;
