@@ -78,7 +78,7 @@ const classic = async (code) => code.replace(/(^|[^\w$.'"])(?:window\.)?location
 
 // a module's own address (import.meta.url) is its address on the prototype; a cache-buster on a dynamic import goes
 const prep = (code, vp) => code.replace(/\bimport\.meta\.url\b/g, JSON.stringify(`${V}/${vp}`))
-  .replace(/\bimport\(`(\.{1,2}\/[^`$]+?)\$\{[^`]*?\}`\)/g, (m, p) => `import(${JSON.stringify(p)})`);
+  .replace(/\bimport\(`(\.{1,2}\/[^`$?]+)(?:\?[^`$]*)?\$\{[^`]*?\}`\)/g, (m, p) => `import(${JSON.stringify(p)})`); // and its ?v= (shell.js MITRA_V, 20 Dec)
 
 async function bundle(page, mods, importmap) {
   const virt = new Map(); // inline module scripts
