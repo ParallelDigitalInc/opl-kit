@@ -180,6 +180,23 @@ const ASKED = [
 ];
 ASKED.forEach(([l, a], i) => { F[`asked${i}`] = a; CHIP[l] = `asked${i}`; });
 
+// A visitor on the landing page (Shreya, 20 Dec: "there's no Ratan Fabrics yet since the user hasn't even registered"):
+// general answers about MSME47, no business's rank, figures or name, no bank named; Get early access where it helps.
+const JOIN = () => primary('Get early access', 'data-mi-go="signup"');
+const GF = {
+  cmr: { done: 'About BMR', txt: 'Bharat MSME Rank (BMR) is a health score for a business, from 1 to 10. The closer to 1, the better. It reads four records: GST returns, bank statements, income tax returns and the credit bureau report.<br><br>A good rank tells lenders the business is strong, which helps with faster approvals and better interest rates. Register to see your own BMR.', body: JOIN, fu: ['What affects a BMR?', 'Which loans could my business get?'] },
+  affects: { done: 'About BMR', txt: 'Four records shape it:<ul><li><b>GST returns</b>, filed on time</li><li><b>Bank statements</b>, with a steady balance</li><li><b>Income tax returns</b></li><li><b>Credit bureau report</b>, with EMIs paid on time</li></ul>', fu: ['How can a business improve its BMR?'] },
+  improve: { done: 'About BMR', txt: 'File GST returns by the due date, keep a steady balance in the bank, pay every EMI on time, and keep cash credit use under 30% of the limit. The rank updates every month.', body: JOIN, fu: ['Which loans could my business get?'] },
+  loan: { done: 'About loans on MSME47', txt: 'MSME47 matches your business with loan offers from Private &amp; Public Banks &amp; NBFCs, based on your BMR, turnover and years in business. You compare interest, fees and how soon the money arrives, and can apply to more than one lender at a time.<br><br>Register to see the offers your business can get.', body: JOIN, fu: ['What is a BMR?', 'Which subsidies could I get?'] },
+  sub: { done: 'About subsidies on MSME47', txt: 'MSME47 tracks 140+ central and state government schemes and checks them against your Udyam and GST details. You see the ones your unit qualifies for and how much assistance each could give, for machines, interest, power and more.<br><br>Register to see your matches.', body: JOIN, fu: ['What do I need to register?', 'Which loans could my business get?'] },
+  docs: { done: 'About registering', txt: 'Your mobile number and GSTIN are enough to start. With your consent, MSME47 fetches your business details from Udyam and GST, so there is little to type.', body: JOIN, fu: ['What is a BMR?'] },
+  apply: { done: 'About registering', txt: 'Register with your mobile number and GSTIN, confirm your business details, and MSME47 shows your BMR, loan offers and subsidy matches. You apply from there.', body: JOIN, fu: ['What do I need to register?'] },
+  photo: F.photo,
+  other: { txt: 'I can explain BMR, loans and government subsidies on MSME47. Try one of these:', fu: ['What is a BMR?', 'Which loans could my business get?', 'Which subsidies could I get?'] },
+};
+const guestKey = (k) => (/^(cmp2|all5|low5|emi|lower|loan)/.test(k) ? 'loan' : /^(sub|gtp)/.test(k) ? 'sub' : GF[k] ? k : 'other');
+Object.assign(CHIP, { 'What is a BMR?': 'cmr', 'What affects a BMR?': 'affects', 'How can a business improve its BMR?': 'improve', 'Which loans could my business get?': 'loan', 'Which subsidies could I get?': 'sub', 'What do I need to register?': 'docs' });
+
 function route(t) {
   t = t.toLowerCase();
   if (/gujarat|textile|garment|weav|efci|power tariff|payroll/.test(t)) {
@@ -421,10 +438,13 @@ function onClick(e) {
   // cards lead into the live flows
   const lcd = t.closest('.mi-lcd'); if (lcd && !dragged(e)) return toFlow('offers', `[data-act="apply-one"][data-id="${lcd.dataset.l}"]`);
   const scd = t.closest('.mi-scd'); if (scd && !dragged(e)) return scd.dataset.s === 'textile' ? toFlow('sub-detail') : toFlow('home', `[data-act="sub-scheme"][data-id="${scd.dataset.s}"]`);
-  const go = t.closest('[data-mi-go]'); if (go) return toFlow(go.dataset.miGo === 'estimate' ? 'sub-est-sheet' : 'compare');
+  const go = t.closest('[data-mi-go]'); if (go) return go.dataset.miGo === 'signup' ? join() : toFlow(go.dataset.miGo === 'estimate' ? 'sub-est-sheet' : 'compare');
 }
 let downX = 0; addEventListener('pointerdown', (e) => { downX = e.clientX; }, true);
 const dragged = (e) => Math.abs(e.clientX - downX) > 8;
+
+// A visitor's Get early access: Onboarding, in this view (as the landing page's own Get early access)
+function join() { close(); location.href = new URL(`screens/onboarding/${DESK ? '?view=desktop' : ''}`, KIT).href; }
 
 // Into a Finance Hub flow: here, by its route; from another hub, by opening Finance Hub there.
 function toFlow(route, thenClick) {
@@ -449,11 +469,12 @@ const fbRow = () => `<div class="mi-afb"><button type="button" data-fb="up" aria
 
 function startView() {
   sheet.classList.add('is-start'); thread.innerHTML = ''; fups.innerHTML = ''; spacer = null;
-  const hello = `<div class="mi-hello"><span class="mi-orb">${mark(34)}</span><h2>${GUEST ? 'Hi there' : 'Hi Ratan Fabrics'}</h2><p>${MCTX ? `Ask about ${MCTX.sub}, or anything else.` : 'What would you like to know today?'}</p></div>`;
+  const hello = `<div class="mi-hello"><span class="mi-orb">${mark(34)}</span><h2>${GUEST ? 'Hi there' : 'Hi Ratan Fabrics'}</h2><p>${GUEST ? 'Ask about MSME47, loans or government schemes.' : MCTX ? `Ask about ${MCTX.sub}, or anything else.` : 'What would you like to know today?'}</p></div>`;
   const row = (i, label, ico, k = '') => `<button type="button" class="mi-st" data-i="${i}" ${k ? `data-k="${k}" data-l="${esc(label)}"` : ''}><span class="mi-ci">${ic(ico, 20)}</span><span class="mi-st__t">${label}</span>${ic('alt-arrow-right', 18)}</button>`;
   const rows = MCTX
     ? MCTX.qs.slice(0, 3).map(([l], i) => row(i, l, KS.cur === 'cmr' ? 'round-graph' : KS.cur?.startsWith('sub:') ? 'hand-stars' : KS.cur?.startsWith('biz:') ? 'chart-2' : 'banknote')).join('')
-    : [['cmr', 'What does my BMR mean?', 'round-graph'], ['loan', 'Which loans can I get?', 'banknote'], ['sub', 'Which subsidies can I get?', 'hand-stars']].map(([k, l, i2], i) => row(i, l, i2, k)).join('');
+    : (GUEST ? [['cmr', 'What is a BMR?', 'round-graph'], ['loan', 'Which loans could my business get?', 'banknote'], ['sub', 'Which subsidies could I get?', 'hand-stars']]
+      : [['cmr', 'What does my BMR mean?', 'round-graph'], ['loan', 'Which loans can I get?', 'banknote'], ['sub', 'Which subsidies can I get?', 'hand-stars']]).map(([k, l, i2], i) => row(i, l, i2, k)).join('');
   thread.innerHTML = `<div class="mi-startv">${hello}<div class="mi-starters">${rows}</div></div>`;
 }
 function setGo() {
@@ -499,7 +520,7 @@ function markIn() { // the mark spins into the header, then the name slides in b
 function ask(key, text, imgURL, instant) {
   if (run?.busy) stop(true); menu(false);
   let fk = key; if (/^cmp2:/.test(key)) { CMP = key.slice(5).split(','); fk = 'cmp2'; }
-  const f = (fk === '_m' && !F._m ? null : F[fk]) || F.other; text = text || key;
+  const f = GUEST ? GF[guestKey(fk)] : (fk === '_m' && !F._m ? null : F[fk]) || F.other; text = text || key;
   if (sheet.classList.contains('is-start')) {
     sheet.classList.remove('is-start'); if (!instant) markIn(); thread.innerHTML = ''; spacer = null;
     if (!instant) HIST.unshift({ key, text, sub: f.done || 'Just now', img: imgURL, m: key === '_m' ? F._m : null });
@@ -551,7 +572,7 @@ function matchQ(qs, t) { // a word in the row's question counts 2, one only in i
   qs.forEach(([qq, a], i) => { const Q = qq.toLowerCase(); const A = String(a).toLowerCase(); const n = w.reduce((m, x) => m + (Q.includes(x) ? 2 : A.includes(x) ? 1 : 0), 0); if (n > sc) { sc = n; best = i; } });
   return sc >= 2 ? best : -1;
 }
-function sayTyped(t) { if (/^asked\d/.test(CHIP[t] || '')) return ask(CHIP[t], t); if (MCTX) { const j = matchQ(MCTX.qs, t); if (j >= 0) return askM(j, t); } const k = route(t); if (k !== 'other' || !MCTX) return ask(k, t); return askM(-1, t); }
+function sayTyped(t) { if (GUEST) return ask(CHIP[t] || route(t), t); if (/^asked\d/.test(CHIP[t] || '')) return ask(CHIP[t], t); if (MCTX) { const j = matchQ(MCTX.qs, t); if (j >= 0) return askM(j, t); } const k = route(t); if (k !== 'other' || !MCTX) return ask(k, t); return askM(-1, t); }
 function send() {
   const t = q.value.trim(); if (run?.busy) return;
   if (attURL) { const u = attURL; attURL = null; $('.mi-att').classList.remove('is-on'); ask('photo', t || 'What does this photo show?', u); } else if (t) sayTyped(t);
@@ -560,6 +581,7 @@ function grow() { sheet.classList.add('is-full'); }
 function menu(on) { menuOn = on; if (on) $('.mi-menu').style.bottom = `${comp.offsetHeight - 4}px`; $('.mi-menu').classList.toggle('is-on', on); $('.mi-dim').classList.toggle('is-on', on); setGo(); }
 function clearAtt() { attURL = null; $('.mi-att').classList.remove('is-on'); setGo(); }
 function histGroups() {
+  if (GUEST) return HIST.length ? [['Today', HIST]] : []; // a visitor sees only what they asked, not Ratan Fabrics' chats
   const groups = SAMPLE.map(([g, r]) => [g, r.map(([key, text, sub]) => ({ key, text, sub }))]);
   if (HIST.length) { const seen = new Set(HIST.map((x) => x.text)); groups.forEach((g) => { g[1] = g[1].filter((r) => !seen.has(r.text)); }); groups[0][1] = HIST.concat(groups[0][1]); }
   return groups;
@@ -587,7 +609,7 @@ export async function open(appEl, { ask: question, guest = false } = {}) {
   if (!host) build(appEl);
   clearTimeout(host.leave); if (!host.isConnected) { app.append(host); void host.offsetWidth; }
   if (run) { run.timers.forEach(clearTimeout); if (run.busy) stop(true); } run = null;
-  readScreen(app); host.step = currentStep();
+  readScreen(app); host.step = currentStep(); if (GUEST) KS.cur = null; // a visitor: no product screen to ask about (the landing's Loans section is not the Loans screen)
   const qs = KS.cur ? contextQs() : null;
   MCTX = qs ? { ...mctx(), qs } : null;
   $('.mi-status').innerHTML = app.querySelector('.status')?.outerHTML || '';

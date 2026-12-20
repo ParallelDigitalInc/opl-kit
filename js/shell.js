@@ -91,7 +91,7 @@ window.addEventListener('click', (e) => {
 // Not on Onboarding, which runs its own AI Mitra conversation.
 // Versioned (20 Dec): Pages lets browsers keep files 10 minutes, so a new shell met an old mitra.js and the phone sheet
 // opened on desktop. Bump MITRA_V whenever js/mitra.js or css/mitra.css changes; mitra.js passes it on to its CSS.
-const MITRA_V = '20dec-3';
+const MITRA_V = '20dec-4';
 const mitra = () => import(`./mitra.js?v=${MITRA_V}`);
 const askOf = (el) => el.dataset.ask || (el.getAttribute('aria-label') || '').match(/^Ask AI Mitra: (.+)$/)?.[1];
 window.addEventListener('click', (e) => {
