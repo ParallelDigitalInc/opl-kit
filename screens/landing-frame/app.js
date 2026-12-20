@@ -36,6 +36,8 @@ const port = mountPort({
     const a = target.closest?.('a[href]');
     if (!a) return false;
     const u = new URL(a.getAttribute('href'), w.location.href);
+    // Dashboard demo in the footer skips onboarding straight to the Dashboard hub (Shreya, 20 Dec)
+    if (/\/screens\/dashboard\/$/.test(u.pathname)) { openHub('home', u.hash.slice(1)); return true; }
     if (!/\/screens\/onboarding\/$/.test(u.pathname)) return false;
     openHub('onboarding', u.hash.slice(1) || 'intro');
     return true;

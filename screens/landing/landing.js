@@ -162,4 +162,5 @@ if (bms) new IntersectionObserver(([e]) => { bmrShown = e.isIntersecting && e.in
 // page"); on a phone-sized screen the links open the mobile onboarding instead, since the desktop canvas does not fit a phone ----------
 if (matchMedia('(max-width: 720px)').matches) {
   document.querySelectorAll('a[href*="onboarding/?view=desktop"]').forEach((a) => { a.href = a.getAttribute('href').replace('?view=desktop#signin', '#mobile').replace('?view=desktop', ''); });
+  document.querySelectorAll('a[href="../dashboard/?view=desktop"]').forEach((a) => { a.href = '../dashboard/'; }); // Dashboard demo too
 }
