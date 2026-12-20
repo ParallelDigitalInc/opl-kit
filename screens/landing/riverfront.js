@@ -8,7 +8,9 @@
 // All layout numbers are in the kit's 1764 × 756 camera gate.
 
 const CONFIG = {
-  duration: 12, startPhase: 0.228, carCount: 5, carWidth: 309, railY: 654, entryHold: 0.05,
+  // 20 Dec (Shreya: "make it go really swiftly since it's a bullet train"): the train sprints across in `sprint` of the
+  // 12 s loop (about 2 s) instead of the whole loop; a reduced-motion still shows it mid-crossing (startPhase)
+  duration: 12, startPhase: 0.14, sprint: 0.18, carCount: 5, carWidth: 309, railY: 654, entryHold: 0.05,
   turbines: [
     { x: 73.6, y: 255, r: 49, turns: 2, angle: -26 },
     { x: 119.8, y: 302, r: 19, turns: 2, angle: -10 },
@@ -101,7 +103,7 @@ export function mountRiverfront(root) {
     const { carWidth: cw, carCount: n, entryHold: hold } = CONFIG;
     const stride = cw * 0.976, len = cw + (n - 1) * stride;
     const t = mod(p + CONFIG.startPhase);
-    const nose = -32 + ((t - hold) * (1900 + len)) / (1 - 2 * hold);
+    const nose = -32 + ((t - hold) * (1900 + len)) / CONFIG.sprint;
     if (nose < -5 || nose - len > 1840) return;
     const left = nose - len;
     // contact shadow (canvas pixels, not CSS: the kit's own values)

@@ -444,11 +444,12 @@
 .v47__name { font: 300 clamp(48px, 5vw, 72px)/1.2 var(--font-display); letter-spacing: -0.03em; color: var(--colorScheme-onSurface); } /* lint-ignore */
 .v47__name span { color: var(--colorScheme-primary); }
 .v47__sub { font: 300 clamp(24px, 2.8vw, 40px)/1.2 var(--font-display); letter-spacing: -0.011em; color: var(--colorScheme-onSecondaryContainer); text-wrap: balance; } /* lint-ignore */
-/* the scene keeps its 1440:617 drawing but shows its top three quarters, fading out on the village (her frame) */
-.v47__scene { position: relative; z-index: 1; width: 100%; aspect-ratio: 1440 / 470; margin-top: clamp(24px, 4vw, 56px); }
+/* the scene keeps its 1440:617 drawing; it showed its top three quarters, fading out on the village (her frame), and now
+   reaches down to the bullet train's track (Shreya, 20 Dec: "Bullet train element is hidden. Let's add it") */
+.v47__scene { position: relative; z-index: 1; width: 100%; aspect-ratio: 1440 / 560; margin-top: clamp(24px, 4vw, 56px); }
 .v47__crop { position: absolute; inset: 0; overflow: hidden;
-  -webkit-mask-image: linear-gradient(180deg, transparent 0, black 30%, black 80%, transparent 100%);
-          mask-image: linear-gradient(180deg, transparent 0, black 30%, black 80%, transparent 100%); }
+  -webkit-mask-image: linear-gradient(180deg, transparent 0, black 25%, black 92%, transparent 100%);
+          mask-image: linear-gradient(180deg, transparent 0, black 25%, black 92%, transparent 100%); }
 .v47__scene canvas { display: block; width: 100%; height: auto; aspect-ratio: 1440 / 617; opacity: 0; transition: opacity 1200ms var(--lp-ease-out); }
 .v47__scene.is-ready canvas { opacity: 1; }
 .v47__cloud { z-index: 2; pointer-events: none; }
