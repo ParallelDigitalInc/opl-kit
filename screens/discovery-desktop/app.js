@@ -45,7 +45,12 @@ mountPort({
     #sizer { margin: 0 auto !important; }
     /* edge to edge in the link (17 Dec): the 1024-tall flow screens take the frame's height instead of shrinking into it */
     .ob, .ms-pg, #app > div[style*="height:1024px"] { height: 100vh !important; }
-    .ms-pg { min-height: 0 !important; }`,
+    .ms-pg { min-height: 0 !important; }
+    /* Messages (20 Dec, "Unable to scroll"): the chat was 840px for a 1024px page, so in the frame its thread and composer
+       ran off the bottom with nothing to scroll; it now fills the height left, and the thread scrolls inside it */
+    .ms-pg .ms-content { min-height: 0 !important; }
+    .ms-pg .ms-cols { flex: 1 1 0 !important; min-height: 0 !important; display: flex !important; flex-direction: column !important; box-sizing: border-box; padding-bottom: 24px !important; }
+    .ms-pg .ms-chat { flex: 1 1 0 !important; height: auto !important; min-height: 0 !important; }`,
   watch: (doc) => doc.getElementById('app'),
   ready: async (w, doc) => {
     const tokens = doc.createElement('link'); tokens.rel = 'stylesheet'; tokens.href = new URL('css/tokens.css', KIT).href; doc.head.append(tokens);
@@ -53,7 +58,17 @@ mountPort({
     // the prototype redraws its screens often: swap its old sidebar for the kit's whenever one appears
     const swap = () => doc.querySelectorAll('aside.dh-side:not(.dsk-nav)').forEach((a) => { a.outerHTML = SIDEBAR; });
     const acct = () => doc.querySelectorAll('.dh-top .dh-acts:not(:has(.dsk-acct))').forEach((a) => a.insertAdjacentHTML('beforeend', ACCT));
-    swap(); acct(); new w.MutationObserver(() => { swap(); acct(); }).observe(doc.getElementById('app'), { childList: true, subtree: true });
+    // AI Mitra (js/shell.js, css/mitra.css) floats just above the Messages dock wherever the dock sits at this frame's
+    // height (Shreya, 20 Dec: the button landed on the dock); while the dock is open as a chat, the button steps aside
+    const app = document.getElementById('app'); const frame = app.querySelector('iframe');
+    const lift = () => {
+      const dk = doc.querySelector('.nw-dk'); const fh = frame?.clientHeight || 0;
+      if (!dk || !fh || !dk.getClientRects().length) { app.style.removeProperty('--mi-lift'); app.classList.remove('mi-dock-open'); return; }
+      const above = fh - dk.getBoundingClientRect().top; // frame bottom to the dock's top
+      app.style.setProperty('--mi-lift', `${Math.max(24, Math.round(above + 16))}px`); app.classList.toggle('mi-dock-open', above > fh * 0.4);
+    };
+    swap(); acct(); lift(); new w.MutationObserver(() => { swap(); acct(); lift(); }).observe(doc.getElementById('app'), { childList: true, subtree: true, attributes: true, attributeFilter: ['class'] });
+    doc.addEventListener('transitionend', lift); doc.addEventListener('scroll', lift, { capture: true, passive: true }); // the dock sits on the page, so it moves as it scrolls w.addEventListener('resize', lift); addEventListener('resize', lift);
   },
   // go live is four steps (Shreya, 17 Dec): who sees what is set in each section; the prototype's step-5 variant stays out of the panel
   current: (w, doc) => sel(doc).value || null,

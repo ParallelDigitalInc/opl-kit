@@ -11,6 +11,8 @@
    - Answers: plain text first, then a card (lender cards, scheme cards, compare table, BMR badge, Gujarat Textile Policy
      figures), feedback row, follow-up chips. Cards lead into the live flows.
    - + adds a photo (it stays on this device, nothing is uploaded); the clock opens chat history.
+   - Desktop (20 Dec): the same sheet as a floating panel at the bottom right of the canvas, opened by the glassy button
+     js/shell.js puts there or by any "Ask AI Mitra: …" row; no scrim, no drag, the page stays usable beside it.
    Copy and numbers are Tarun's 15–17 Dec copy, with figures matched to the live screens on 16 Dec (KFS ₹45 Lakh,
    SIDBI offer ₹40 Lakh, My loans). Mounted by js/shell.js; styles in css/mitra.css. Kit tokens and Solar icons;
    the four-petal mark is the Figma export (1770:29033), drawn inline so it can move. */
@@ -19,9 +21,11 @@ import { icon } from './icons.js';
 const KIT = new URL('../', import.meta.url);
 const FH = new URL('screens/loan-application/', KIT).href; // Finance Hub: its images, and the flows the cards open
 const cssReady = new Promise((res) => {
-  const l = document.createElement('link'); l.rel = 'stylesheet'; l.href = new URL('css/mitra.css', KIT).href;
+  const l = document.createElement('link'); l.rel = 'stylesheet'; l.href = new URL(`css/mitra.css${new URL(import.meta.url).search}`, KIT).href; // the shell's version tag, so the CSS matches
   l.onload = res; l.onerror = res; document.head.append(l);
 });
+// Desktop: a floating panel at the bottom right of the canvas, the page usable beside it (Shreya, 20 Dec; css/mitra.css .mi--desk)
+const DESK = document.documentElement.dataset.view === 'desktop';
 const reduced = () => matchMedia('(prefers-reduced-motion: reduce)').matches;
 const esc = (t) => String(t).replace(/[&<>"']/g, (c) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
 const ic = (n, s = 20) => icon(n, s);
@@ -44,7 +48,7 @@ const LND = {
   sidbi: { name: 'SIDBI', sub: 'Working capital term loan', rate: 8.9, n: 36, fee: 0.5, coll: 'No collateral', upto: 48e5, apr: 9.24, days: '5–7 days', badge: ['Lowest interest', 'ok'], img: 'sidbi.png' },
   bob: { name: 'Bank of Baroda', sub: 'Term loan', rate: 9.8, n: 36, fee: 1, coll: 'Needs collateral', upto: 50e5, apr: 10.45, days: '7–10 days', badge: ['Needs collateral', 'wn'], img: 'bob.png' },
   sbi: { name: 'State Bank of India', sub: 'Working capital loan', rate: 10.1, n: 36, fee: 1, coll: 'No collateral', upto: 30e5, apr: 10.8, days: '5–7 days', badge: ['Collateral-free', 'ok'], img: 'sbi.png' },
-  axis: { name: 'Axis Bank', sub: 'Business loan', rate: 11.25, n: 36, fee: 2, coll: 'No collateral', upto: 20e5, apr: 12.6, days: '2–3 days', badge: ['Fastest payout', 'ok'], img: 'axis.png' },
+  hsbc: { name: 'HSBC', sub: 'Business loan', rate: 11.25, n: 36, fee: 2, coll: 'No collateral', upto: 20e5, apr: 12.6, days: '2–3 days', badge: ['Fastest payout', 'ok'], img: 'hsbc.png' },
 };
 const LOGO = (id) => `${FH}img/${LND[id].img}`;
 const SUBIMG = `${FH}img/sub/`;
@@ -63,16 +67,16 @@ function kvals() {
 const bmrBadge = () => `<div class="mi-bmr"><div class="bmr" role="img" aria-label="BMR 2, excellent"><span class="bmr__badge"><span class="bmr__crop bmr__crop--mono"><img src="${FH}img/bmr/hex.webp" alt=""></span><span class="bmr__crop bmr__crop--col"><img src="${FH}img/bmr/hex.webp" alt=""></span><span class="bmr__shine"></span><img class="bmr__n" src="${FH}img/bmr/2.svg" alt=""><span class="bmr__w">BMR</span></span><span class="bmr__pill">Excellent</span></div><p class="mi-bmr__t">Great rank, Ratan Fabrics!</p></div>`;
 const loanCards = (ids = ['citi', 'sidbi', 'bob']) => `<div class="mi-hs">${ids.map((id) => { const L = LND[id]; return `<button type="button" class="mi-lcd" data-l="${id}"><span class="mi-lcd__hd"><img src="${LOGO(id)}" alt="" draggable="false"><em class="${L.badge[1]}">${L.badge[0]}</em></span><b>${L.name}</b><span class="mi-lcd__t">${L.sub}</span><span class="mi-lcd__st"><span><small>Loan up to</small><strong>${lakh(L.upto)}</strong></span><span><small>Interest</small><strong>${L.rate.toFixed(2)}%<sub> p.a.</sub></strong></span></span><span class="mi-lcd__ft"><span><small>Est. EMI</small><strong>${inr(emiOf(L.upto, L.rate, L.n))}<sub> a month</sub></strong></span>${ic('alt-arrow-right', 16)}</span></button>`; }).join('')}</div>`;
 // The Finance Hub home's "Top scheme matches", in its order
-const SCHEMES = [['textile', 'Gujarat Textile Policy 2024', 'State Government', '₹1.2 Crore', 'photo-textile.jpg', 'logo-gujarat.png'], ['agujarat', 'Aatmanirbhar Gujarat Scheme', 'State Government', '₹80 Lakh', 'photo-agujarat.jpg', 'logo-gujarat.png'], ['lean', 'MSME Competitive Lean Scheme', 'Central Government', '90%', 'photo-lean.jpg', 'logo-msme.png']]; // home order, 17 Dec
+const SCHEMES = [['textile', 'Gujarat Textile Policy 2024', 'State Government', '₹1.2 Crore', 'photo-textile.jpg', 'logo-gujarat.png'], ['agujarat', 'Aatmanirbhar Gujarat Scheme', 'State Government', '₹80 Lakh', 'photo-agujarat.jpg', 'logo-gujarat.png'], ['lean', 'MSME Competitive Lean Scheme', 'Central Government', '90%', 'photo-lean.jpg', 'logo-mcls.png']]; // home order, 17 Dec
 const schemeCards = () => `<div class="mi-hs">${SCHEMES.map(([id, n, g, a, ph, lg]) => `<button type="button" class="mi-scd" data-s="${id}"><span class="mi-scd__ph"><img src="${SUBIMG + ph}" alt="" draggable="false"><em>${g}</em></span><img class="mi-scd__lg" src="${SUBIMG + lg}" alt="" draggable="false"><b>${n}</b><span class="mi-scd__ft"><span><small>Assistance up to</small><strong>${a}</strong></span>${ic('alt-arrow-right', 20)}</span></button>`).join('')}</div>`;
 function ktable(head, rows, foot = '') {
   const c = (x, cls = '') => `<div class="mi-kt__c ${cls}">${x}</div>`;
   return `<div class="mi-card mi-kt"><div class="mi-kt__g">${c(head.label, 'l hd')}${head.cells.map((x) => c(x, 'hd')).join('')}${rows.map(([lb, sub, v, b]) => c(lb + (sub ? `<small>${sub}</small>` : ''), 'l') + v.map((x, k) => c(x, b && b[k] ? 'b' : '')).join('')).join('')}</div>${foot ? `<div class="mi-kt__ft">${foot}</div>` : ''}</div>`;
 }
-const COVER = { citi: 'CGTMSE cover', sidbi: 'CGTMSE cover', bob: 'Property or FD', sbi: 'CGTMSE cover', axis: 'Unsecured' };
+const COVER = { citi: 'CGTMSE cover', sidbi: 'CGTMSE cover', bob: 'Property or FD', sbi: 'CGTMSE cover', hsbc: 'Unsecured' };
 const primary = (label, attrs) => `<button type="button" class="btn btn--primary btn--md mi-wide" ${attrs}><span>${label}</span>${ic('alt-arrow-right', 16)}</button>`;
 let CMP = ['citi', 'sidbi'];
-const LNAME = { citi: /hdfc|citi/, sidbi: /sidbi/, bob: /baroda|\bbob\b/, sbi: /\bsbi\b|state bank/, axis: /axis/ };
+const LNAME = { citi: /hdfc|citi/, sidbi: /sidbi/, bob: /baroda|\bbob\b/, sbi: /\bsbi\b|state bank/, hsbc: /hsbc/ };
 function cmpPair(t) {
   t = t.toLowerCase(); const f = Object.keys(LNAME).map((id) => [id, t.search(LNAME[id])]).filter((x) => x[1] >= 0).sort((a, b) => a[1] - b[1]).map((x) => x[0]);
   if (f.length >= 2) return f.slice(0, 2); if (f.length === 1) return [f[0], f[0] === 'sidbi' ? 'citi' : 'sidbi']; return ['citi', 'sidbi'];
@@ -115,18 +119,18 @@ const F = {
   affects: { done: 'Read your business records', txt: 'Your BMR comes from <b>4 records</b>, and three are in great shape:<ul><li><b>GST returns</b>, filed on time every month</li><li><b>Bank statements</b>, with steady cash flow</li><li><b>Income tax returns</b>, filed on time</li></ul>The one holding you back is your <b>credit bureau report</b>: you’re using <b>54%</b> of your cash credit limit.', fu: ['How can I improve my BMR?', 'Which loans can I get?'] },
   improve: { done: 'Read your business records', txt: 'At BMR 2 you’re already in the top band. To keep it, file GST on time, keep your cash flow steady and pay your EMIs on time.<br><br>Your one step up is cash credit: bring it <b>under 30%</b> of your limit by paying back about <b>₹6 Lakh</b>. Your BMR updates every month, so you could reach <b>BMR 1</b> in a month or two.', fu: ['Which loans can I get?'] },
   sub: { done: 'Checked 40+ government schemes', txt: 'You qualify for <b>3 schemes</b>, worth up to <b>₹2 Crore</b> together, based on your Udyam and GST details. The biggest is the <b>Gujarat Textile Policy 2024</b>, at up to <b>₹1.2 Crore</b>. Tap a scheme to see how much you could get.', body: schemeCards, fu: ['Tell me about Gujarat Textile Policy', 'What documents do I need?'] },
-  apply: { txt: 'It takes about 10 minutes:<ol><li>Confirm your Udyam and GST details.</li><li>Upload the quotation for your machine.</li><li>OPL sends it to the scheme office and tracks it for you.</li></ol>', fu: ['What documents do I need?'] },
+  apply: { txt: 'It takes about 10 minutes:<ol><li>Confirm your Udyam and GST details.</li><li>Upload the quotation for your machine.</li><li>MSME47 sends it to the scheme office and tracks it for you.</li></ol>', fu: ['What documents do I need?'] },
   docs: { txt: 'Keep these ready:<ol><li>Udyam certificate</li><li>GST returns for the last 12 months</li><li>Quotation for the machine</li><li>Bank statements for the last 6 months</li></ol>', fu: ['How do I apply?'] },
   photo: { done: 'Read your photo', txt: 'Thanks, I can see your photo. In the full app, AI Mitra reads documents like <b>bank statements</b>, <b>GST returns</b> and <b>invoices</b>, pulls out the key numbers, and tells you what they mean for your loans and schemes.', fu: ['Which loans can I get?', 'Which subsidies can I get?'] },
   // EMIs and lowering them: the My loans figures (his copy had sample EMIs that no longer match the prototype)
   emi: { done: 'Checked 4 active loans', txt: 'Your EMIs come to <b>₹1,15,014</b> a month across your loans. The next one, <b>₹65,171</b> on your term loan, is due today. You owe <b>₹64.92 Lakh</b> in all.', fu: ['Can I lower my EMI?', 'Which loans can I get?'] },
   lower: { txt: 'Two ways that usually work:<ol><li>Move your term loan to a longer tenure, so each EMI is smaller.</li><li>Pay off your costliest loan early, starting with the one with the highest interest.</li></ol>', fu: ['Which loans can I get?'] },
-  all5: { done: 'Checked 5 lenders', txt: 'All <b>5 lenders</b> that match your <b>BMR 2</b>, cheapest first. <b>SIDBI</b> has the lowest interest, <b>HDFC Bank</b> and Bank of Baroda lend the most, and <b>Axis Bank</b> pays out fastest, in 2 to 3 days.', body: () => loanCards(['sidbi', 'citi', 'bob', 'sbi', 'axis']), fu: ['Why are SBI and Axis Bank lower?', 'Compare HDFC Bank and SIDBI'] },
-  low5: { done: 'Compared 5 lenders', txt: 'They cost more. <b>SBI</b> charges <b>10.10%</b> and lends up to ₹30 Lakh. <b>Axis Bank</b> charges <b>11.25%</b> with a 2% fee and lends up to ₹20 Lakh, but pays out in 2 to 3 days.', fu: ['Compare SBI and Axis Bank', 'Compare HDFC Bank and SIDBI'] },
+  all5: { done: 'Checked 5 lenders', txt: 'All <b>5 lenders</b> that match your <b>BMR 2</b>, cheapest first. <b>SIDBI</b> has the lowest interest, <b>HDFC Bank</b> and Bank of Baroda lend the most, and <b>HSBC</b> pays out fastest, in 2 to 3 days.', body: () => loanCards(['sidbi', 'citi', 'bob', 'sbi', 'hsbc']), fu: ['Why are SBI and HSBC lower?', 'Compare HDFC Bank and SIDBI'] },
+  low5: { done: 'Compared 5 lenders', txt: 'They cost more. <b>SBI</b> charges <b>10.10%</b> and lends up to ₹30 Lakh. <b>HSBC</b> charges <b>11.25%</b> with a 2% fee and lends up to ₹20 Lakh, but pays out in 2 to 3 days.', fu: ['Compare SBI and HSBC', 'Compare HDFC Bank and SIDBI'] },
   cmp2: { done: 'Compared 2 loans', txt: () => cmpText(), body: () => cmpCard(), fu: () => cmpFu() },
   other: { txt: 'I can help with loans, your BMR and government subsidies. Try one of these:', fu: ['Which loans can I get?', 'Which subsidies can I get?', 'What does my BMR mean?'] },
 };
-const CHIP = { 'View all 5 offers': 'all5', 'Why are SBI and Axis Bank lower?': 'low5', 'What affects my rank?': 'affects', 'Can I lower my EMI?': 'lower', 'Which loans can I get?': 'loan', 'How do I apply?': 'apply', 'Which subsidies can I get?': 'sub', 'What does my BMR mean?': 'cmr', 'How can I improve my BMR?': 'improve', 'What documents do I need?': 'docs' };
+const CHIP = { 'View all 5 offers': 'all5', 'Why are SBI and HSBC lower?': 'low5', 'What affects my rank?': 'affects', 'Can I lower my EMI?': 'lower', 'Which loans can I get?': 'loan', 'How do I apply?': 'apply', 'Which subsidies can I get?': 'sub', 'What does my BMR mean?': 'cmr', 'How can I improve my BMR?': 'improve', 'What documents do I need?': 'docs' };
 
 /* Gujarat Textile Policy 2024, from the policy document. The unit = the prototype's estimate defaults: garments
    (Activity 1), Category 2 taluka, ₹2 Crore eFCI, ₹1.5 Crore term loan, 2,40,000 units of power a year -> ₹1.12 Crore */
@@ -154,6 +158,27 @@ GTPQ.forEach(([l, t, b], i) => {
   CHIP[l] = `gtp${i}`;
 });
 CHIP['Tell me about Gujarat Textile Policy'] = 'gtp0';
+
+// The kit's own "Ask AI Mitra: …" rows, answered as asked (20 Dec, desktop: several fell to the "I can help with…" reply or
+// matched a nearby question). Figures are the screens' own: Dashboard, Know your business books, My loans, the schemes.
+const PAYQ = 'Buyers now take <b>57 days</b> to pay you, 9 days longer than last year. That ties up about <b>₹10 Lakh</b>. Three things help:<ul><li>Offer 1 to 2% off for payment within 15 days</li><li>Send reminders a week before each due date</li><li>Ask your slowest buyers for part payment up front</li></ul>';
+const CASHQ = 'Sales are up <b>12%</b> to ₹4.2 Crore, but buyers now take <b>57 days</b> to pay you, 9 days longer than last year. That ties up about <b>₹10 Lakh</b>, so your average balance fell <b>8%</b> to ₹6.1 Lakh.';
+const ASKED = [
+  ['Why is my cash down when sales are up?', { done: 'Read your bank and GST records', txt: CASHQ, fu: ['How can I get buyers to pay faster?', 'How is my business doing?'] }],
+  ['Why is my balance down?', { done: 'Read your bank statements', txt: CASHQ, fu: ['How can I get buyers to pay faster?'] }],
+  ['How can I get buyers to pay faster?', { done: 'Read your income tax return', txt: PAYQ, fu: ['Why is my cash down when sales are up?'] }],
+  ['How can I improve my BMR?', F.improve],
+  ['How do working capital loans work?', { done: 'Checked 5 lenders', txt: 'A working capital loan pays for day-to-day costs, like stock, raw material and wages, while you wait for buyers to pay. You either repay it in monthly EMIs over 1 to 3 years, or draw what you need from a cash credit limit and pay interest only on what you use.<br><br>At <b>BMR 2</b>, you can borrow up to <b>₹50 Lakh</b> without collateral.', fu: ['Which loans can I get?'] }],
+  ['Not sure where to start? AI Mitra can pick offers for your business', F.loan],
+  ['How is my total outstanding worked out?', { done: 'Checked 4 active loans', txt: 'It’s what your bureau report shows as still unpaid on each loan, added up: <b>₹64.92 Lakh</b>.<ul><li>Term loan: ₹36.50 Lakh</li><li>Working capital term loan: ₹13.72 Lakh</li><li>Cash credit: ₹13.50 Lakh</li><li>Business credit card: ₹1.20 Lakh</li></ul>The ₹15.30 Lakh you can still draw on your cash credit and card isn’t counted.', fu: ['Can I lower my EMI?'] }],
+  ['Which subsidy fits my unit best?', { done: 'Checked 40+ government schemes', txt: 'The <b>Gujarat Textile Policy 2024</b>, up to <b>₹1.2 Crore</b> for a textile unit like yours. Open it to work out your own amount.', fu: ['Tell me about Gujarat Textile Policy', 'Which subsidies can I get?'] }],
+  ['What does this policy offer a unit like mine?', { done: 'Checked the scheme rules', txt: () => `The department hasn’t published the benefit details of <b>${SUBX.scheme || 'this policy'}</b> yet. Your Udyam and GST details match it${SUBX.upto ? `, and it gives up to <b>${SUBX.upto}</b>` : ''}. Talk to an expert to confirm what applies to your unit before you apply.`, fu: ['Which subsidies can I get?'] }],
+  ['Which of these 17 benefits fit my unit?', { done: 'Checked the scheme rules', txt: 'For a medium textile unit buying machines with a loan, these usually apply:<ul><li><b>Capital subsidy</b> on your machines</li><li><b>Interest subsidy</b> on your term loan</li><li>Help with <b>power costs</b> and <b>quality certification</b></li></ul>Tap <b>Calculate estimate</b>, pick them, and I’ll add them up.', fu: ['Which subsidies can I get?'] }],
+  ['Why do late GST returns pull my rank down?', { done: 'Read your GST returns', txt: '3 of your GST returns this year were filed after the due date, with <b>₹650</b> in late fees. Your BMR reads your filing record as a sign of how well your books are kept, so each late return pulls it down a little.<br><br>You’re still at <b>BMR 2, Excellent</b>. File every return by its due date and it stays there.', fu: ['How can I improve my BMR?'] }],
+  ['How do I keep more of each sale?', { done: 'Read your income tax return', txt: 'You kept <b>₹16.7 Lakh</b> of ₹4.18 Crore in sales, about ₹4 in every ₹100. Two costs grew faster than sales: materials and making costs, up 15%, and interest, up from ₹4.8 Lakh to ₹9.4 Lakh. Three things help:<ul><li>Agree prices with your main suppliers for the year</li><li>Bring cash credit use under 30% to cut interest</li><li>Review prices on your lowest-margin orders</li></ul>', fu: ['Why did my profit fall?'] }],
+  ['Which buyer’s cheques bounced?', { done: 'Read your bank statements', txt: '2 cheques from buyers bounced in November, both paid into your <b>SBI account ••4821</b>, for not enough money. Ask the buyers who paid you by cheque that week for a bank transfer instead.', fu: ['Why is my balance down?'] }],
+];
+ASKED.forEach(([l, a], i) => { F[`asked${i}`] = a; CHIP[l] = `asked${i}`; });
 
 function route(t) {
   t = t.toLowerCase();
@@ -263,7 +288,7 @@ function mctx() {
   if (c.startsWith('ln:')) return { icon: 'banknote', t: { 'ln:mine': 'My loans', 'ln:compare': 'Compare loans', 'ln:track': 'Track applications' }[c] || 'Loan offers', sub: { 'ln:mine': 'your loans and EMIs', 'ln:compare': `${LND[CMP[0]].name} and ${LND[CMP[1]].name}`, 'ln:track': 'your HDFC Bank and SIDBI applications' }[c] || 'your loan offers', done: 'Read your loan offers' };
   if (c.startsWith('sub:')) {
     const nm = SUBX.scheme || 'Gujarat Textile Policy 2024'; const list = c === 'sub:subsidies' || c === 'sub:sub-list'; const est = /est/.test(c);
-    return { img: SUBIMG + (!list && /gujarat|textile/i.test(nm) ? 'logo-gujarat.png' : 'logo-msme.png'), t: list ? 'Schemes for your unit' : nm, sub: list ? 'these schemes' : est ? 'your estimate' : `the ${nm.replace(/ \d{4}$/, '')}`, done: 'Checked the scheme rules' };
+    return { img: SUBIMG + (list ? 'logo-msme.png' : /gujarat|textile/i.test(nm) ? 'logo-gujarat.png' : /lean/i.test(nm) ? 'logo-mcls.png' : /zed/i.test(nm) ? 'logo-zed.png' : /ramp/i.test(nm) ? 'logo-ramp.png' : /pmegp|employment generation/i.test(nm) ? 'logo-pmegp.png' : /credit linked|clcss/i.test(nm) ? 'logo-clcss.png' : 'logo-msme.png'), t: list ? 'Schemes for your unit' : nm, sub: list ? 'these schemes' : est ? 'your estimate' : `the ${nm.replace(/ \d{4}$/, '')}`, done: 'Checked the scheme rules' };
   }
   const v = kvals();
   return { img: LOGO(KS.id), t: v.NAME, sub: { sending: `your ${v.NAME} application`, kfs: `your ${v.NAME} KFS`, kfsdoc: `your ${v.NAME} KFS`, verifying: `your ${v.NAME} verification` }[c] || `your ${v.NAME} loan`, k: LSCR[c], done: `Read your ${v.NAME} offer` };
@@ -293,8 +318,8 @@ function readScreen(app) {
     if (on.length >= 2) CMP = on.slice(0, 2);
   }
   if (KS.cur?.startsWith('sub:')) {
-    const name = app.querySelector('.sdet__name, .hdr__title')?.textContent.trim();
-    if (name && !/subsid|estimate|scheme/i.test(name)) SUBX.scheme = name;
+    const name = app.querySelector('.sdet__name, .hdr__title, .dsk-dtitle')?.textContent.trim();
+    if (name && !/subsidies|estimate/i.test(name)) SUBX.scheme = name; // a page title, not a scheme (Aatmanirbhar Gujarat Scheme, ZED Certification Scheme are schemes)
     const up = text.match(/up to (₹[\d.,]+ (?:Lakh|Crore))/i); if (up) SUBX.upto = up[1];
     // Your estimate counts up from ₹0: read where it lands, not what's showing
     const fig = app.querySelector('[data-est-steps]'); const ctx = app.querySelector('.est__ctx')?.textContent.match(/From (\d+) benefits? of (.+)/i);
@@ -317,9 +342,9 @@ const iconBtn = (name, label, attrs = '') => `<button type="button" class="iconb
 
 function build(appEl) {
   app = appEl;
-  host = el('div', 'mi');
+  host = el('div', DESK ? 'mi mi--desk' : 'mi');
   host.innerHTML = `<div class="mi-scrim" data-mi="close"></div>
-  <section class="mi-sheet is-start" tabindex="-1" role="dialog" aria-modal="true" aria-label="AI Mitra">
+  <section class="mi-sheet is-start" tabindex="-1" role="dialog" aria-modal="${!DESK}" aria-label="AI Mitra">
     <div class="mi-status" aria-hidden="true"></div>
     <div class="mi-grab" aria-hidden="true"></div>
     <header class="mi-hd"><span class="mi-hd__mark">${mark(24)}</span><b>AI Mitra</b>${iconBtn('history', 'Chat history', 'data-mi="hist"')}${iconBtn('close', 'Close', 'data-mi="close"')}</header>
@@ -369,7 +394,7 @@ function build(appEl) {
     const f = e.target.files && e.target.files[0]; e.target.value = ''; if (!f) return;
     attURL = URL.createObjectURL(f); $('.mi-att img').src = attURL; $('.mi-att').classList.add('is-on'); setGo(); q.focus();
   }));
-  drag();
+  if (!DESK) drag(); // the panel on desktop doesn't drag
   new ResizeObserver(() => { if (run?.turn?.isConnected) { fitSpacer(run.turn); thread.scrollTo({ top: scrollPos(run.turn) }); } }).observe(thread);
 }
 
@@ -404,7 +429,7 @@ const dragged = (e) => Math.abs(e.clientX - downX) > 8;
 // Into a Finance Hub flow: here, by its route; from another hub, by opening Finance Hub there.
 function toFlow(route, thenClick) {
   close();
-  if (!location.pathname.includes('/screens/loan-application/')) { try { if (thenClick) sessionStorage.setItem('opl-mitra-then', thenClick); } catch (_) { /* private mode */ } location.href = `${FH}#${route}`; return; }
+  if (!location.pathname.includes('/screens/loan-application/')) { try { if (thenClick) sessionStorage.setItem('opl-mitra-then', thenClick); } catch (_) { /* private mode */ } location.href = `${FH}${DESK ? '?view=desktop' : ''}#${route}`; return; }
   if (location.hash.slice(1) === route) window.dispatchEvent(new HashChangeEvent('hashchange')); else location.hash = route;
   if (thenClick) setTimeout(() => app.querySelector(thenClick)?.click(), 450);
 }
@@ -526,7 +551,7 @@ function matchQ(qs, t) { // a word in the row's question counts 2, one only in i
   qs.forEach(([qq, a], i) => { const Q = qq.toLowerCase(); const A = String(a).toLowerCase(); const n = w.reduce((m, x) => m + (Q.includes(x) ? 2 : A.includes(x) ? 1 : 0), 0); if (n > sc) { sc = n; best = i; } });
   return sc >= 2 ? best : -1;
 }
-function sayTyped(t) { if (MCTX) { const j = matchQ(MCTX.qs, t); if (j >= 0) return askM(j, t); } const k = route(t); if (k !== 'other' || !MCTX) return ask(k, t); return askM(-1, t); }
+function sayTyped(t) { if (/^asked\d/.test(CHIP[t] || '')) return ask(CHIP[t], t); if (MCTX) { const j = matchQ(MCTX.qs, t); if (j >= 0) return askM(j, t); } const k = route(t); if (k !== 'other' || !MCTX) return ask(k, t); return askM(-1, t); }
 function send() {
   const t = q.value.trim(); if (run?.busy) return;
   if (attURL) { const u = attURL; attURL = null; $('.mi-att').classList.remove('is-on'); ask('photo', t || 'What does this photo show?', u); } else if (t) sayTyped(t);

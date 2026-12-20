@@ -43,7 +43,7 @@ const searchIndex = () => [
     .map(([t, icon, act]) => ({ g: 'Pages', t, icon, act })),
   ...NET3().map((b) => ({ g: 'Businesses', t: b.name, sub: `${b.sector} · ${b.loc}`, img: ctx.DH(b.logo), act: 'biz', id: b.id })),
   ...ctx.TODOS.map((t) => ({ g: 'To-dos', t: t.title, sub: `${t.day} ${t.mon} · ${t.due}`, icon: 'calendar', act: 'todo' })),
-  { g: 'Help', t: 'Talk to an OPL expert', icon: 'headphones-round', act: 'help' },
+  { g: 'Help', t: 'Talk to an MSME47 expert', icon: 'headphones-round', act: 'help' },
 ];
 const RECENT = ['Score breakdown', 'Sundar Textiles Co.', 'Loan offers'];
 function palResults() {
@@ -77,7 +77,7 @@ function palGo(k) {
   else if (x.act === 'discovery') location.href = ctx.discovery('repeat');
   else if (x.act === 'biz') location.href = ctx.discovery(x.id === 'sundar' ? 'bizSundar' : 'repeat');
   else if (x.act === 'todo') ctx.app.querySelector('.dbd-todos')?.scrollIntoView({ block: 'nearest', behavior: ctx.reduced ? 'auto' : 'smooth' });
-  else ctx.toast('Calling an OPL expert is outside this prototype');
+  else ctx.toast('Calling an MSME47 expert is outside this prototype');
 }
 
 const topbar = () => `<header class="dsk-top">
@@ -164,7 +164,7 @@ const netCard = (b) => `<article class="dsk-card dbd-biz" role="link" tabindex="
     <div class="dbd-biz__acts">${ctx.S.asked.has(b.id) ? `<span class="dbd-todo__done">${ic('check-circle', 16)}Request sent</span>` : ctx.btn('Connect', 'connect', { size: 'sm', variant: 'secondary', iconLeft: 'user-plus', attrs: { 'data-id': b.id, 'data-name': b.name } })}${ctx.ui.iconButton({ name: 'chat-round-line', label: `Message ${b.name}`, size: 'sm', attrs: { 'data-act': 'open-biz', 'data-id': b.id } })}</div>
   </article>`;
 const network = () => `<section class="dsk-sec" aria-labelledby="dbd-net-t">
-    <div class="dsk-sec__head"><div><h2 class="dsk-sec__title" id="dbd-net-t">Your network</h2><p class="dbd-sec__sub">1,240 textile businesses in Gujarat are on OPL. 14 could be buyers or suppliers for you.</p></div>${`<button type="button" class="btn btn--link dsk-viewall" data-act="to-discovery"><span>View all</span>${ic('alt-arrow-right')}</button>`}</div>
+    <div class="dsk-sec__head"><div><h2 class="dsk-sec__title" id="dbd-net-t">Your network</h2><p class="dbd-sec__sub">1,240 textile businesses in Gujarat are on MSME47. 14 could be buyers or suppliers for you.</p></div>${`<button type="button" class="btn btn--link dsk-viewall" data-act="to-discovery"><span>View all</span>${ic('alt-arrow-right')}</button>`}</div>
     <div class="dsk-grid3">${NET3().map(netCard).join('')}</div>
   </section>`;
 

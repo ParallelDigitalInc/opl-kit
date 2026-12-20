@@ -187,35 +187,76 @@ const lag = (el) => Number(el.style.getPropertyValue('--lag') || 0) * 1300;
 {
   const row = $('[data-bmp-cards]');
   if (row) once(row, () => row.classList.add('is-in'), 0.35);
+  // cards 2 and 3 are the hub's own (tools/snip-product.mjs: bmr-sub, bmr-rank), loaded once the section is near
+  const holes = $$('[data-bmp-snip]');
+  if (holes.length) new IntersectionObserver(([e], o) => { if (!e.isIntersecting) return; o.disconnect();
+    import('./product-snips.js?v=23').then(({ SNIPS }) => { holes.forEach((h) => { h.innerHTML = SNIPS[h.dataset.bmpSnip] || '';
+      $$('*', h).forEach((x) => { const t = x.textContent.trim(); if (!x.children.length && t && t.length <= 48) x.style.whiteSpace = 'nowrap'; }); }); /* short labels on one line, as in the hub */
+      requestAnimationFrame(fitBmp); });
+  }, { rootMargin: '800px 0px' }).observe(holes[0]);
+  // each card takes the share of its well's width it has in her frame (subsidy card 341 of 368, rank card 299 of 368)
+  // the subsidy card also keeps its figure inside the well (its photo runs taller than in the frame)
+  const fitBmp = () => holes.forEach((h) => { const well = h.parentElement; if (!well.clientWidth) return; h.style.setProperty('--bz', '1');
+    const r = h.getBoundingClientRect(); const sub = h.dataset.bmpSnip === 'bmr-sub';
+    let k = ((sub ? 341 : 299) / 368) * well.clientWidth / (r.width || 1);
+    if (sub) k = Math.min(k, (well.clientHeight - 32) / (r.height || 1));
+    h.style.setProperty('--bz', k.toFixed(3)); });
+  addEventListener('resize', fitBmp);
 }
 
-// ---------- 2047: the paragraph fills in word by word, driven by scroll (18 Dec, Shreya) ----------
-// Each word waits faded and fills as you scroll through the paragraph, with a soft band about three words wide; scrolling
-// back up empties it again. It starts when the paragraph's top reaches 85% of the screen and is full when its bottom
-// reaches 55%. Screen readers get the plain sentence. Reduced motion: the paragraph as text, fully shown.
+// ---------- Dashboard section (21 Dec): its three cards hold the Business analytics hub's own cards, fitted to each well ----------
+{
+  const row = $('[data-dsec-cards]');
+  if (row) {
+    once(row, () => row.classList.add('is-in'), 0.35);
+    const holes = $$('[data-dsec-snip]', row);
+    const fit = () => holes.forEach((h) => { const well = h.parentElement; if (!well.clientWidth) return; h.style.setProperty('--bz', '1');
+      const r = h.getBoundingClientRect(); const k = Math.min((0.86 * well.clientWidth) / (r.width || 1), 1.1); h.style.setProperty('--bz', k.toFixed(3)); });
+    new IntersectionObserver(([e], o) => { if (!e.isIntersecting) return; o.disconnect();
+      import('./product-snips.js?v=23').then(({ SNIPS }) => { holes.forEach((h) => { h.innerHTML = SNIPS[h.dataset.dsecSnip] || '';
+        $$('*', h).forEach((x) => { const t = x.textContent.trim(); if (!x.children.length && t && t.length <= 48) x.style.whiteSpace = 'nowrap'; }); });
+        requestAnimationFrame(fit); });
+    }, { rootMargin: '800px 0px' }).observe(row);
+    addEventListener('resize', fit);
+  }
+}
+
+// ---------- 2047: the paragraph reads itself (21 Dec, ref Integrated Biosciences, Shreya's pick) ----------
+// The paragraph pins mid-screen for a short scroll (0.8 of a screen; 0.6 on phones) and the letters light up in
+// reading order: lit letters are full ink, unread ones wait faint, with a soft edge four letters wide. It finishes at 70% of
+// the pin, so the full paragraph rests on screen before it moves on; scrolling back empties it again. OPL's opening clause
+// (data-key) is marked (tw-k) for styling; it is ink like the rest (21 Dec). Screen readers get the plain sentence. Reduced motion: no pin, the text shown in full, in ink.
 {
   const el = $('[data-type]');
-  if (el && !reduce) {
-    const text = el.textContent.trim().replace(/\s+/g, ' ');
-    el.innerHTML = `<span class="sr-only">${text}</span><span aria-hidden="true">${text.split(' ').map((w) => `<span class="tw-w">${w}</span>`).join(' ')}</span>`;
+  const pin = $('[data-type-pin]');
+  const key = el?.dataset.key || '';
+  const text = el ? el.textContent.trim().replace(/\s+/g, ' ') : '';
+  if (el && pin && !reduce) {
+    let n = 0;
+    const words = text.split(' ').map((w) => `<span class="tw-w">${[...w].map((ch) => `<span class="tw-c${n++ < key.replace(/\s/g, '').length ? ' tw-k' : ''}">${ch}</span>`).join('')}</span>`);
+    el.innerHTML = `<span class="sr-only">${text}</span><span aria-hidden="true">${words.join(' ')}</span>`;
     el.classList.add('is-tw');
-    const words = $$('.tw-w', el);
-    const N = words.length, BAND = 3, FLOOR = 0.16;
+    const chars = $$('.tw-c', el);
+    const read = $('.v47__read', pin);
+    const N = chars.length, EDGE = 4, FLOOR = 0.16;
     let raf = 0, last = -1;
+    const size = () => { // pin the block centred under the nav, or just under the nav when it is taller than the space
+      const h = read.offsetHeight; const top = Math.max(88, (innerHeight - h) / 2);
+      pin.style.setProperty('--read-h', `${h}px`); pin.style.setProperty('--read-top', `${Math.round(top)}px`); pin.classList.add('is-pin'); last = -1; };
     const paint = () => {
       raf = 0;
-      const b = el.getBoundingClientRect(), vh = innerHeight;
-      const start = vh * 0.85, end = vh * 0.55;
-      const p = clamp((start - b.top) / Math.max(1, (start - end) + b.height));
-      const head = p * (N + BAND);
-      if (Math.abs(head - last) < 0.01) return;
+      const b = pin.getBoundingClientRect(); const top = parseFloat(pin.style.getPropertyValue('--read-top')) || 96;
+      const p = clamp((top - b.top) / Math.max(1, b.height - read.offsetHeight));
+      const head = Math.min(1, p / 0.7) * (N + EDGE);
+      if (Math.abs(head - last) < 0.05) return;
       last = head;
-      words.forEach((w, i) => { w.style.opacity = (FLOOR + (1 - FLOOR) * clamp((head - i) / BAND)).toFixed(3); });
+      chars.forEach((c, i) => { c.style.opacity = (FLOOR + (1 - FLOOR) * clamp((head - i) / EDGE)).toFixed(3); });
     };
     const kick = () => { if (!raf) raf = requestAnimationFrame(paint); };
+    size(); paint();
     addEventListener('scroll', kick, { passive: true });
-    addEventListener('resize', kick);
-    paint();
+    addEventListener('resize', () => { size(); kick(); });
+    document.fonts?.ready.then(() => { size(); kick(); });
   }
 }
 
@@ -267,7 +308,7 @@ let snipsP = null;
 const fitLive = (el) => { const box = el.closest('.fr__cards'); if (!box || !box.clientWidth) return; el.style.setProperty('--fz', '1');
   const k = Math.min(+(el.dataset.grow || 1), (box.clientWidth - 8) / el.scrollWidth, (box.clientHeight - 16) / el.scrollHeight); /* data-grow: a card set a size up where it fits */ el.style.setProperty('--fz', k.toFixed(3)); };
 const fillLive = (sec) => { if (sec.dataset.live) return; sec.dataset.live = '1';
-  (snipsP ||= import('./product-snips.js?v=18')).then(({ SNIPS }) => {
+  (snipsP ||= import('./product-snips.js?v=23')).then(({ SNIPS }) => {
     $$('[data-snip]', sec).forEach((el) => { el.innerHTML = SNIPS[el.dataset.snip] || ''; markUnits(el); });
     $$('.fr__cards', sec).forEach((box) => box.prepend(Object.assign(document.createElement('i'), { className: 'fr__shell' })));
     requestAnimationFrame(() => { $$('[data-snip]', sec).forEach(fitLive); shellSoon(sec); sec.dispatchEvent(new Event('fr:filled')); });
@@ -518,97 +559,6 @@ $$('[data-fr]').forEach((sec) => {
   }
 }
 
-// ---------- Trust: a live consent log, permissions you can revoke, shareholders in colour ----------
-{
-  const log = $('[data-log]');
-  const KIND = {
-    share: ['check-circle', 'is-share'],
-    revoke: ['forbidden-circle', 'is-revoke'],
-    view: ['eye', 'is-view'],
-  };
-  const POOL = [
-    ['share', 'GST returns shared with SIDBI'],
-    ['view', 'ITR viewed by Bank of Baroda'],
-    ['revoke', 'Bank statements access revoked for HDFC Bank'],
-    ['share', 'Bank statements shared with State Bank of India'],
-    ['view', 'GST returns viewed by SIDBI'],
-    ['revoke', 'ITR access expired for Axis Bank'],
-  ];
-  let clock = 10 * 60 + 36, p = 0;
-  const time = () => `${String(Math.floor(clock / 60)).padStart(2, '0')}:${String(clock % 60).padStart(2, '0')}`;
-  const add = ([kind, text], fresh = true) => {
-    clock += 1 + (p % 3);
-    const li = document.createElement('li');
-    if (fresh) li.className = 'is-new';
-    li.innerHTML = `<span class="tlog__ic ${KIND[kind][1]}">${icon(KIND[kind][0], 16)}</span><span class="tlog__t"><b>${text}</b><span>Today, ${time()}</span></span>`;
-    log.prepend(li);
-    while (log.children.length > 5) log.lastElementChild.remove();
-  };
-  if (log) {
-    for (let i = 0; i < 4; i++) add(POOL[p++ % POOL.length], false);
-    let every;
-    if (!reduce) {
-      new IntersectionObserver(([e]) => {
-        clearInterval(every);
-        if (e.isIntersecting) every = setInterval(() => add(POOL[p++ % POOL.length]), 1800);
-      }, { threshold: 0.4 }).observe(log);
-    }
-  }
-  // Revoke is a real control: it changes the status and writes to the log.
-  $$('[data-perms] li').forEach((li) => {
-    const btn = $('[data-revoke]', li);
-    if (!btn) return;
-    const status = $('[data-status]', li);
-    const was = status.textContent;
-    const doc = li.dataset.doc;
-    btn.addEventListener('click', () => {
-      const revoked = li.classList.toggle('is-revoked');
-      status.textContent = revoked ? 'Revoked for all lenders' : was;
-      btn.textContent = revoked ? 'Undo' : 'Revoke';
-      btn.setAttribute('aria-label', revoked ? `Undo revoking ${doc}` : `Revoke ${doc}`);
-      if (log) add(revoked ? ['revoke', `${doc} access revoked for all lenders`] : ['share', `${doc} access restored`]);
-    });
-    btn.setAttribute('aria-label', `Revoke ${doc}`);
-  });
-  const shw = $('[data-shw]');
-  $$('li img', shw).forEach((img, i) => img.style.setProperty('--i', i));
-  once(shw, () => shw.classList.add('is-in'), 0.35);
-}
-
-// ---------- Closing: lender discs orbit the BMR badge; the pill names who has which document ----------
-{
-  const orb = $('[data-orbit]');
-  if (orb) {
-    const discs = $$('.orb__disc', orb);
-    const text = $('[data-orbit-text]', orb);
-    const STATES = [
-      'GST returns shared with SIDBI',
-      'ITR shared with HDFC Bank',
-      'Bank statements shared with Bank of Baroda',
-      'GST returns shared with State Bank of India',
-      'ITR shared with Axis Bank',
-    ];
-    // slots round the hub: the first is the one in focus (front, largest)
-    const SLOTS = [[50, 94, 1.25], [10, 62, 0.9], [22, 12, 0.75], [78, 12, 0.75], [90, 62, 0.9]];
-    let at = 0, every;
-    const lay = () => {
-      discs.forEach((d, i) => {
-        const [x, y, s] = SLOTS[(i - at + discs.length) % discs.length];
-        d.style.setProperty('--x', `${x}%`); d.style.setProperty('--y', `${y}%`); d.style.setProperty('--s', s);
-        d.classList.toggle('is-focus', (i - at + discs.length) % discs.length === 0);
-      });
-    };
-    const step = () => {
-      at = (at + 1) % discs.length;
-      lay();
-      text.classList.add('is-out');
-      setTimeout(() => { text.textContent = STATES[at]; text.classList.remove('is-out'); }, 300);
-    };
-    lay();
-    if (!reduce) new IntersectionObserver(([e]) => { clearInterval(every); if (e.isIntersecting) every = setInterval(step, 2200); }, { threshold: 0.3 }).observe(orb);
-  }
-}
-
 // ---------- Hero (18 Dec, Shreya's frame 1548:46579): one white pill keeps switching between three promises ----------
 // Ref: Notion's word pill (2.5 s a line; the label's width morphs over 300ms on cubic-bezier(.86,0,.07,1)). Lines and icons
 // are hers (the pill plus the two she set beside the frame); each links to its section. Reduced motion: loans, still.
@@ -709,39 +659,5 @@ $$('[data-fr]').forEach((sec) => {
     });
     row.addEventListener('pointerleave', () => { row.classList.remove('is-hover'); items.forEach((x) => x.classList.remove('is-on')); row.style.setProperty('--at', 0); });
     once(row, () => row.classList.add('is-in'), 0.35);
-  }
-}
-
-// ---------- Close (17 Dec): product cards fan out from behind the statement as you arrive (ref: INK Games) ----------
-{
-  const fan = $('[data-fan]');
-  if (fan) {
-    const cards = $$('.cfan__card', fan);
-    const v = (el, n) => parseFloat(getComputedStyle(el).getPropertyValue(n)) || 0;
-    const spec = cards.map((c) => ({ fx: v(c, '--fx'), fy: v(c, '--fy'), fr: v(c, '--fr') }));
-    let px = 0, py = 0, cx = 0, cy = 0, ticking = false;
-    const lay = () => {
-      ticking = false;
-      const r = fan.getBoundingClientRect();
-      const e = reduce ? 1 : easeOut(clamp((innerHeight - r.top) / (innerHeight * 0.85)));
-      const phone = innerWidth <= 820;
-      const dx = phone ? Math.min(56, innerWidth * 0.13) : Math.min(480, innerWidth * 0.34);
-      const dy = phone ? 0 : Math.min(190, innerHeight * 0.22);
-      cx += (px - cx) * 0.12; cy += (py - cy) * 0.12;
-      cards.forEach((c, i) => {
-        const s = spec[i], depth = 10 + 6 * (i % 2);
-        c.style.transform = `translate(${(s.fx * dx * e + cx * depth).toFixed(1)}px, ${(s.fy * dy * e + cy * depth).toFixed(1)}px) rotate(${(s.fr * e).toFixed(2)}deg) scale(${(0.7 + 0.22 * e).toFixed(3)})`;
-        c.style.opacity = clamp(e * 1.6).toFixed(3);
-      });
-      if (Math.abs(px - cx) > 0.002 || Math.abs(py - cy) > 0.002) kick();
-    };
-    const kick = () => { if (!ticking) { ticking = true; requestAnimationFrame(lay); } };
-    addEventListener('scroll', kick, { passive: true });
-    addEventListener('resize', kick);
-    if (!reduce) {
-      fan.addEventListener('pointermove', (ev) => { const r = fan.getBoundingClientRect(); px = (ev.clientX - r.left) / r.width - 0.5; py = (ev.clientY - r.top) / r.height - 0.5; kick(); });
-      fan.addEventListener('pointerleave', () => { px = 0; py = 0; kick(); });
-    }
-    lay();
   }
 }

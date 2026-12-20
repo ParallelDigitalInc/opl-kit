@@ -5,17 +5,18 @@
 
 /* ---------- Canvas: the 1440 × 900 frame, zoomed to fit beside the presenter panel ---------- */
 /* #app beats the phone sizing in app.css (html:not([data-present]) .device#app) */
-[data-view="desktop"] .device#app.device--desktop { width: 1440px; height: 900px; zoom: var(--dsk-fit, 1); border-radius: var(--radius-lg); background: var(--colorScheme-surface); }
+[data-view="desktop"] .device#app.device--desktop { width: 1440px; height: 1024px; zoom: var(--dsk-fit, 1); border-radius: var(--radius-lg); background: var(--colorScheme-surface); }
 @media (max-width: 640px) { [data-view="desktop"] .device#app.device--desktop { width: 100%; height: 100dvh; zoom: 1; border-radius: var(--radius-none); } }
 .device--desktop ::selection { background: var(--colorScheme-primaryContainer); color: var(--colorScheme-onPrimaryContainer); }
 
 .dob { position: absolute; inset: 0; display: grid; grid-template-columns: 807px 633px; background: var(--colorScheme-surface); overflow: hidden; }
 .dob-left { position: relative; display: flex; flex-direction: column; min-height: 0; }
-.dob-col { position: relative; left: 100px; top: 48px; width: 607px; display: flex; flex-direction: column; gap: var(--spacing-s24); }
+.dob-col { position: relative; left: 100px; top: 70px; width: 607px; display: flex; flex-direction: column; gap: var(--spacing-s32); }
 
 /* ---------- App bar: back + section · step | actions, a 3px line as the only divider ---------- */
 .dob-bar { position: relative; z-index: 3; }
-.dob-bar__row { height: 64px; display: flex; align-items: center; justify-content: space-between; padding: 0 var(--spacing-s16) 0 var(--spacing-s8); }
+.dob-bar__row { height: 68px; display: flex; align-items: center; justify-content: space-between; padding: 0 var(--spacing-s16); }
+.dob-bar__l { gap: 0; } .dob-bar__name { margin-left: 0; }
 .dob-bar__l, .dob-bar__r { display: flex; align-items: center; gap: var(--spacing-s8); }
 .dob-bar__name { font: var(--textTheme-labelMedium); font-weight: 500; color: var(--colorScheme-onSurface); }
 .dob-bar__dot { color: var(--colorScheme-onSurfaceVariant); opacity: .4; }
@@ -30,7 +31,7 @@
 /* ---------- Type ---------- */
 .dob-head { display: flex; flex-direction: column; gap: var(--spacing-s8); }
 .dob-title { font: var(--textTheme-displayMedium); font-weight: 300; letter-spacing: var(--textTheme-displayMedium-tracking); color: var(--colorScheme-onSurface); text-wrap: balance; }
-.dob-title--hello b { font-weight: 300; color: var(--colorScheme-primary); }
+.dob .dob-title--hello b { font-weight: 300; color: var(--colorScheme-primary); }
 .dob-sub { font: var(--textTheme-bodyLarge); font-weight: 400; color: var(--colorScheme-onSurfaceVariant); }
 .dob-label { font: var(--textTheme-labelLarge); font-weight: 500; color: var(--colorScheme-onSurface); margin-bottom: var(--spacing-s8); }
 .dob-meta { margin-top: var(--spacing-s8); font: var(--textTheme-bodySmall); font-weight: 400; color: var(--colorScheme-onSurfaceVariant); }
@@ -38,9 +39,10 @@
 .dob-note .icon { color: var(--appColors-success); flex: none; }
 
 /* ---------- Sign in and OTP: a narrow column, centred on the white ---------- */
-.is-auth .dob-col { position: absolute; left: 160px; top: 50%; width: 400px; transform: translateY(-58%); }
-.dob-auth { display: flex; flex-direction: column; gap: var(--spacing-s24); }
-.dob-auth .dob-sub { margin-top: calc(var(--spacing-s16) * -1); }
+.is-auth .dob-col { position: absolute; left: 160px; top: 277px; width: 400px; }
+.dob-auth { display: flex; flex-direction: column; gap: var(--spacing-s32); }
+.dob-auth .dob-sub { margin-top: calc(var(--spacing-s24) * -1); }
+.dob-auth .dob-agree + .dob-go { margin-top: calc(var(--spacing-s16) * -1); }
 .dob-fields { display: flex; flex-direction: column; gap: var(--spacing-s16); }
 .dob .field__box { border-radius: var(--radius-full); }
 .dob-agree { display: flex; align-items: center; gap: var(--spacing-s12); text-align: left; font: var(--textTheme-bodyMedium); font-weight: 400; color: var(--colorScheme-onSurfaceVariant); }
@@ -55,23 +57,23 @@
 .dob-otpblock .dob-otp { margin-top: 0; }
 
 /* ---------- The AI Mitra bar (Shreya's): pinned under the column ---------- */
-.dob-mitrabar { position: absolute; left: 100px; bottom: 40px; width: 607px; height: 56px; display: flex; align-items: center; gap: var(--spacing-s12); padding: 0 var(--spacing-s12) 0 var(--spacing-s20);
+.dob-mitrabar { position: absolute; left: 100px; bottom: 49px; width: 607px; height: 58px; display: flex; align-items: center; gap: var(--spacing-s16); padding: 0 var(--spacing-s20);
   border-radius: var(--radius-full); background: var(--gradients-glassSheen), var(--colorScheme-surface); box-shadow: inset 0 0 0 1px var(--colorScheme-primaryContainer), var(--elevation-level2);
   font: var(--textTheme-bodyLarge); font-weight: 500; color: var(--colorScheme-onSurface); transition: box-shadow var(--motion-fast) var(--motion-ease), transform var(--motion-fast) var(--motion-ease); }
 .is-auth .dob-mitrabar { left: 160px; width: 400px; }
 .dob-mitrabar b { font-weight: 500; color: var(--colorScheme-primary); }
 .dob-mitrabar:hover { box-shadow: inset 0 0 0 1px var(--colorScheme-primary), var(--elevation-level3); }
 .dob-mitrabar:active { transform: translateY(1px); }
-.dob-mitrabar__go { margin-left: auto; width: 32px; height: 32px; display: grid; place-items: center; border-radius: var(--radius-full); background: var(--colorScheme-primaryContainer); color: var(--colorScheme-onPrimaryContainer); }
+.dob-mitrabar__go { margin-left: auto; width: 32px; height: 32px; display: grid; place-items: center; border-radius: var(--radius-full); background: var(--colorScheme-primaryContainer); box-shadow: inset 0 0 0 1px var(--colorScheme-outlineVariant); color: var(--colorScheme-onSurface); }
 .dob-mark { flex: none; display: block; }
 
 /* ---------- Cards and rows (one container per section; rows are hairlines) ---------- */
 .dob-card { border-radius: var(--radius-card); background: var(--colorScheme-surface); box-shadow: inset 0 0 0 1px var(--colorScheme-outlineVariant); }
 .dob-actions { display: flex; align-items: center; justify-content: flex-end; gap: var(--spacing-s12); }
-.dob-actions--split { justify-content: space-between; margin-top: var(--spacing-s8); }
+.dob-actions--split { justify-content: space-between; margin-top: var(--spacing-s32); }
 .dob b { font-weight: 500; }
 
-.dob-recs { padding: var(--spacing-s8) var(--spacing-s16); }
+.dob-recs { padding: var(--spacing-s4) var(--spacing-s20); }
 .dob-rec { display: flex; align-items: center; gap: var(--spacing-s16); padding: var(--spacing-s10) 0; }
 .dob-rec img { flex: none; object-fit: contain; }
 .dob-rec > span, .dob-opt > span, .dob-acc > span, .dob-addr__pick > span, .dob-gstrow__pick > span, .dob-file__tx, .dob-tonal > span { display: flex; flex-direction: column; min-width: 0; }
@@ -81,25 +83,26 @@
 .dob-tonal { display: flex; align-items: center; justify-content: space-between; padding: var(--spacing-s16) var(--spacing-s20); border-radius: var(--radius-lg); background: var(--colorScheme-surfaceContainerLow); }
 .dob-tonal b { font: var(--textTheme-bodyLarge); }
 
-.dob-biz { overflow: hidden; }
-.dob-biz__top { display: flex; flex-direction: column; padding: var(--spacing-s16) var(--spacing-s20); background: var(--gradients-cardBlueLight, var(--colorScheme-surfaceContainerLow)); }
+.dob-biz { overflow: hidden; padding: var(--spacing-s4); }
+.dob-biz__top { display: flex; flex-direction: column; padding: var(--spacing-s16) var(--spacing-s20); border-radius: var(--radius-lg); background: var(--gradients-cardBlueLight, var(--colorScheme-surfaceContainerLow)); }
 .dob-biz__top b { font: var(--textTheme-headlineSmall); font-weight: 300; color: var(--colorScheme-onSurface); }
 .dob-biz__top span { font: var(--textTheme-bodySmall); font-weight: 400; color: var(--colorScheme-onSurfaceVariant); }
-.dob-biz__grid { display: grid; grid-template-columns: 1fr 1fr; gap: var(--spacing-s20) var(--spacing-s24); padding: var(--spacing-s20); }
+.dob-biz__grid { display: grid; grid-template-columns: 1fr 1fr; gap: var(--spacing-s24); padding: var(--spacing-s20) var(--spacing-s24) var(--spacing-s24); }
 .dob-biz__grid dt { font: var(--textTheme-bodySmall); font-weight: 400; color: var(--colorScheme-onSurfaceVariant); }
 .dob-biz__grid dd { margin-top: 2px; font: var(--textTheme-bodyLarge); font-weight: 400; color: var(--colorScheme-onSurface); }
 
-.dob-gst { padding: var(--spacing-s8); }
-.dob-gstrow { border-radius: var(--radius-lg); }
-.dob-gstrow.is-open { background: var(--colorScheme-surfaceContainerLow); margin: var(--spacing-s4) 0; }
+.dob-gst { padding: var(--spacing-s16); display: flex; flex-direction: column; gap: var(--spacing-s4); }
+.dob-gst .dob-gstrow__top { padding: var(--spacing-s8) var(--spacing-s16); min-height: 52px; }
+.dob-gstrow { border-radius: var(--radius-md); }
+.dob-gstrow.is-open { background: var(--colorScheme-surfaceContainerLow); padding: var(--spacing-s8) 0; }
 .dob-gstrow__top { display: flex; align-items: center; justify-content: space-between; gap: var(--spacing-s12); padding: var(--spacing-s12) var(--spacing-s16); min-height: 56px; }
 .dob-gstrow__pick { display: flex; align-items: center; gap: var(--spacing-s16); text-align: left; }
-.dob-gstrow__form { display: flex; flex-direction: column; gap: var(--spacing-s16); padding: 0 var(--spacing-s16) var(--spacing-s16) calc(var(--spacing-s32) + var(--spacing-s20)); }
-.dob-gstrow__form .field { width: 280px; }
+.dob-gstrow__form { display: flex; flex-direction: column; align-items: flex-start; gap: var(--spacing-s16); padding: 0 var(--spacing-s12) var(--spacing-s16) calc(var(--spacing-s32) + var(--spacing-s16)); }
+.dob-gstrow__form .field { width: 260px; }
 .dob-otprow { display: flex; align-items: flex-start; gap: var(--spacing-s12); }
 .dob-otprow .btn { margin-top: calc(var(--spacing-s20) + var(--spacing-s6)); }
 
-.dob-files { padding: var(--spacing-s4) var(--spacing-s16); }
+.dob-files { padding: var(--spacing-s4) var(--spacing-s20); }
 .dob-file { display: flex; align-items: center; justify-content: space-between; gap: var(--spacing-s12); padding: var(--spacing-s12) 0; }
 .dob-file + .dob-file { box-shadow: inset 0 1px 0 var(--colorScheme-outlineVariant); }
 .dob-file__rm { width: 36px; height: 36px; display: grid; place-items: center; border-radius: var(--radius-full); color: var(--colorScheme-error); }
@@ -109,20 +112,20 @@
 .dob .btn--sm .icon { width: 16px; height: 16px; }
 
 .dob-opts { padding: var(--spacing-s8); display: flex; flex-direction: column; gap: var(--spacing-s4); }
-.dob-opt { display: flex; align-items: center; gap: var(--spacing-s16); padding: var(--spacing-s16); border-radius: var(--radius-lg); text-align: left; transition: background-color var(--motion-fast) var(--motion-ease); }
+.dob-opt { display: flex; align-items: center; gap: var(--spacing-s16); padding: var(--spacing-s16) var(--spacing-s12); border-radius: var(--radius-lg); text-align: left; transition: background-color var(--motion-fast) var(--motion-ease); }
 .dob-opt:hover { background: var(--colorScheme-surfaceContainerLowest); }
 .dob-opt.is-on { background: var(--colorScheme-surfaceContainerLow); }
 
-.dob-accs { padding: var(--spacing-s8) var(--spacing-s16); }
+.dob-accs { padding: var(--spacing-s4) var(--spacing-s20); }
 .dob-acc { width: 100%; display: flex; align-items: center; gap: var(--spacing-s16); padding: var(--spacing-s12) 0; text-align: left; }
 .dob-acc img { border-radius: var(--radius-full); }
 .dob-alt { margin-top: calc(var(--spacing-s12) * -1); }
 
 .dob-addrs { padding: var(--spacing-s8); }
-.dob-addr { display: flex; align-items: center; justify-content: space-between; padding: var(--spacing-s4) var(--spacing-s16) var(--spacing-s4) 0; border-radius: var(--radius-lg); }
+.dob-addr { display: flex; align-items: center; justify-content: space-between; padding: var(--spacing-s4) var(--spacing-s12) var(--spacing-s4) 0; border-radius: var(--radius-lg); }
 .dob-addr.is-on { background: var(--colorScheme-surfaceContainerLow); }
-.dob-addr__pick { flex: 1; display: flex; align-items: center; gap: var(--spacing-s16); padding: var(--spacing-s12) var(--spacing-s16); text-align: left; }
-.dob-addr__add { padding: var(--spacing-s12) var(--spacing-s16) var(--spacing-s8); }
+.dob-addr__pick { flex: 1; display: flex; align-items: center; gap: var(--spacing-s16); padding: var(--spacing-s12); text-align: left; }
+.dob-addr__add { padding: var(--spacing-s8) var(--spacing-s12); }
 .dob-tag { display: inline-block; margin-left: var(--spacing-s6); padding: 2px var(--spacing-s8); border-radius: var(--radius-full); background: var(--colorScheme-surfaceContainer); font: var(--textTheme-bodySmall); font-weight: 400; color: var(--colorScheme-onSurfaceVariant); vertical-align: 1px; }
 
 /* ---------- The sky: what this record powers ---------- */
@@ -131,13 +134,13 @@
 .dob-cloud--a { left: 380px; top: 280px; width: 460px; height: 198px; }
 .dob-cloud--b { left: -92px; top: 240px; width: 292px; height: 126px; animation-name: drift-l; }
 .dob-cloud--c { left: 200px; top: 720px; width: 620px; height: 268px; }
-.dob-panel { position: absolute; top: 145px; left: 82px; width: 469px; z-index: 1; display: flex; flex-direction: column; align-items: center; text-align: center; }
-.dob-panel__head { display: flex; flex-direction: column; align-items: center; gap: var(--spacing-s8); }
-.dob-pill { margin-bottom: var(--spacing-s4); padding: var(--spacing-s4) var(--spacing-s8); border-radius: var(--radius-full); background: var(--colorScheme-primary); color: var(--colorScheme-onPrimary); font: var(--textTheme-labelMedium); font-weight: 500; }
+.dob-panel { position: absolute; top: 155px; left: 82px; width: 469px; z-index: 1; display: flex; flex-direction: column; align-items: center; text-align: center; }
+.dob-panel__head { position: relative; display: flex; flex-direction: column; align-items: center; gap: var(--spacing-s8); }
+.dob-pill { margin-bottom: var(--spacing-s4); white-space: nowrap; padding: var(--spacing-s4) var(--spacing-s8); border-radius: var(--radius-full); background: var(--colorScheme-primary); color: var(--colorScheme-onPrimary); font: var(--textTheme-labelMedium); font-weight: 500; }
 .dob-panel__h { font: var(--textTheme-headlineLarge); font-weight: 300; letter-spacing: var(--textTheme-headlineLarge-tracking); color: var(--colorScheme-onSurface); text-wrap: balance; }
 .dob-panel__s { font: var(--textTheme-bodyLarge); font-weight: 400; color: var(--colorScheme-onSurfaceVariant); }
 /* Exports carry 40px of room for their shadow: the card's own edge sits 32 below the heading */
-.dob-snip { display: block; width: var(--w); max-width: none; margin: -8px -40px -40px; user-select: none; }
+.dob-snip { display: block; width: var(--w); height: auto; max-width: none; margin: -8px -40px -40px; user-select: none; }
 .dob-panel.is-bleed .dob-snip { align-self: flex-start; position: relative; left: -77px; margin: calc(var(--spacing-s16) * -1) 0 0; }
 .dob-rise { animation: dob-rise var(--motion-slow) var(--motion-ease) both; animation-delay: 80ms; }
 
@@ -179,7 +182,7 @@
 /* ---------- AI Mitra: the chat on the left, the same sky on the right ---------- */
 .is-chat .dob-col { position: absolute; top: 67px; bottom: 0; left: 100px; width: 607px; }
 .dob-chat { display: flex; flex-direction: column; height: 100%; }
-.dob-thread { flex: 1; min-height: 0; overflow-y: auto; display: flex; flex-direction: column; gap: var(--spacing-s20); padding: var(--spacing-s40) 0 var(--spacing-s16); scrollbar-width: none;
+.dob-thread { flex: 1; min-height: 0; overflow-y: auto; display: flex; flex-direction: column; gap: var(--spacing-s20); padding: calc(var(--spacing-s48) + var(--spacing-s32)) 0 var(--spacing-s20); scrollbar-width: none;
   mask-image: linear-gradient(to bottom, transparent 0, var(--colorScheme-surface) var(--spacing-s32)); }
 .dob-thread::-webkit-scrollbar { display: none; }
 .dob-past { display: flex; flex-direction: column; gap: var(--spacing-s20); }
@@ -188,14 +191,15 @@
 .dob-ai { display: flex; gap: var(--spacing-s12); align-items: flex-start; animation: dob-rise var(--motion-slow) var(--motion-ease) both; }
 .dob-ai p { font: var(--textTheme-bodyLarge); font-weight: 400; color: var(--colorScheme-onSurface); }
 .dob-ai p + p { margin-top: var(--spacing-s4); }
-.dob-me { align-self: flex-end; max-width: 75%; padding: var(--spacing-s8) var(--spacing-s16); border-radius: var(--radius-lg) var(--radius-lg) var(--radius-xs) var(--radius-lg); background: var(--colorScheme-surfaceContainerLow); }
+.dob-me { align-self: flex-end; max-width: 75%; padding: var(--spacing-s10) var(--spacing-s16); border-radius: var(--radius-lg) var(--radius-lg) var(--radius-xs) var(--radius-lg); background: var(--colorScheme-surfaceContainerLow); }
 .dob-me p { font: var(--textTheme-bodyMedium); font-weight: 400; color: var(--colorScheme-onSurface); }
 .dob-done { display: flex; align-items: center; gap: var(--spacing-s8); font: var(--textTheme-bodySmall); font-weight: 400; color: var(--colorScheme-onSurfaceVariant); }
 .dob-done .icon { color: var(--appColors-success); }
-.dob-dock { display: flex; flex-direction: column; gap: var(--spacing-s12); padding: var(--spacing-s12) 0 var(--spacing-s32); }
+.dob-dock { display: flex; flex-direction: column; gap: var(--spacing-s12); padding: 0 0 calc(var(--spacing-s32) * 2); }
 .dob-q { display: flex; flex-direction: column; gap: var(--spacing-s16); padding: var(--spacing-s20); border-radius: var(--radius-card); background: var(--colorScheme-surface); box-shadow: inset 0 0 0 1px var(--colorScheme-outlineVariant), var(--elevation-level2); animation: dob-rise var(--motion-slow) var(--motion-ease) both; animation-delay: 120ms; }
 .dob-q.is-dashed { box-shadow: none; border: 1.5px dashed var(--colorScheme-outline); }
-.dob-q__t { font: var(--textTheme-labelLarge); font-weight: 500; color: var(--colorScheme-onSurface); }
+/* Title ladder (Shreya, 20 Dec: "font hierarchy for titles is not there"): page 30 Light · sky 22 Light · card 16 Medium · row 14 Medium · meta 12 */
+.dob-q__t { font: var(--textTheme-bodyLarge); font-weight: 500; color: var(--colorScheme-onSurface); }
 .dob-q__foot { display: flex; align-items: center; justify-content: flex-end; gap: var(--spacing-s12); }
 .dob-q--biz { padding: 0; overflow: hidden; }
 .dob-q--biz .dob-biz { box-shadow: none; border-radius: 0; }
@@ -209,11 +213,11 @@
 .dob-chips { display: flex; flex-wrap: wrap; gap: var(--spacing-s8); }
 .dob-qchip { height: 36px; padding: 0 var(--spacing-s16); border-radius: var(--radius-full); background: var(--colorScheme-surface); box-shadow: inset 0 0 0 1px var(--colorScheme-outlineVariant); font: var(--textTheme-bodyMedium); font-weight: 400; color: var(--colorScheme-onSurface); transition: background-color var(--motion-fast) var(--motion-ease); }
 .dob-qchip:hover { background: var(--colorScheme-surfaceContainerLow); }
-.dob-compose { display: flex; align-items: center; gap: var(--spacing-s8); height: 56px; padding: 0 var(--spacing-s8) 0 var(--spacing-s20); border-radius: var(--radius-full); background: var(--colorScheme-surface); box-shadow: inset 0 0 0 1px var(--colorScheme-outlineVariant), var(--elevation-level1); }
+.dob-compose { display: flex; align-items: center; gap: var(--spacing-s12); height: 58px; padding: 0 var(--spacing-s8) 0 var(--spacing-s20); border-radius: var(--radius-full); background: var(--colorScheme-surface); box-shadow: inset 0 0 0 1px var(--colorScheme-outlineVariant), var(--elevation-level1); }
 .dob-compose input { flex: 1; min-width: 0; border: 0; background: none; font: var(--textTheme-bodyMedium); font-weight: 400; color: var(--colorScheme-onSurface); outline: none; }
 .dob-compose input::placeholder { color: var(--colorScheme-onSurfaceVariant); }
 .dob-compose.is-off { opacity: .5; }
-.dob-send { width: 40px; height: 40px; display: grid; place-items: center; border-radius: var(--radius-full); background: var(--colorScheme-surfaceContainer); color: var(--colorScheme-onSurfaceVariant); transition: background-color var(--motion-fast) var(--motion-ease), color var(--motion-fast) var(--motion-ease); }
+.dob-send { width: 40px; height: 40px; display: grid; place-items: center; border-radius: var(--radius-full); background: var(--colorScheme-surfaceContainerLow); color: var(--colorScheme-onSurfaceVariant); transition: background-color var(--motion-fast) var(--motion-ease), color var(--motion-fast) var(--motion-ease); }
 .dob-compose.is-typing .dob-send { background: var(--gradients-primaryButton); color: var(--colorScheme-onSecondary); }
 
 /* ---------- Toast ---------- */
@@ -224,3 +228,314 @@
 @keyframes dob-pop { from { opacity: 0; transform: translateY(-4px) scale(.98); } to { opacity: 1; transform: none; } }
 @keyframes dob-blink { 50% { opacity: .3; } }
 @media (prefers-reduced-motion: reduce) { .dob-rise, .dob-ai, .dob-q, .dob-chip, .dob-guide, .dob-show__p { animation: none; transition: none; } }
+
+/* ---------- 20 Dec: the form asks, and AI Mitra talks ---------- */
+.dob-change { align-self: center; }
+.dob-rec { animation: dob-rise var(--motion-slow) var(--motion-ease) both; animation-delay: calc(var(--d, 0) * 60ms); }
+.dob-biz__grid > div { animation: dob-rise var(--motion-slow) var(--motion-ease) both; animation-delay: calc(120ms + var(--d, 0) * 50ms); }
+
+/* Saved-details suggestion under an empty field (the browser's own autofill, drawn) */
+.dob-field { position: relative; }
+.dob-suggest { position: absolute; left: 0; right: 0; top: calc(100% + var(--spacing-s4)); z-index: 5; padding: var(--spacing-s4); border-radius: var(--radius-lg); background: var(--colorScheme-surface); box-shadow: inset 0 0 0 1px var(--colorScheme-outlineVariant), var(--elevation-level3);
+  opacity: 0; transform: translateY(-4px); pointer-events: none; transition: opacity var(--motion-fast) var(--motion-ease), transform var(--motion-fast) var(--motion-ease); }
+.dob-field.is-suggest .dob-suggest { opacity: 1; transform: none; pointer-events: auto; }
+.dob-suggest button { width: 100%; display: flex; align-items: center; gap: var(--spacing-s12); padding: var(--spacing-s8) var(--spacing-s12); border-radius: var(--radius-md); text-align: left; color: var(--colorScheme-onSurfaceVariant); }
+.dob-suggest button:hover, .dob-suggest button:focus-visible { background: var(--colorScheme-surfaceContainerLow); }
+.dob-suggest button > span { display: flex; flex-direction: column; }
+.dob-suggest b { font: var(--textTheme-bodyMedium); font-weight: 500; color: var(--colorScheme-onSurface); }
+.dob-suggest span span { font: var(--textTheme-bodySmall); font-weight: 400; }
+
+/* OTP: six boxes over one input; the SMS fill and the resend count sit under it */
+.dob-otp { position: relative; width: max-content; }
+.dob-otp__in { position: absolute; inset: 0; width: 100%; opacity: 0; caret-color: transparent; font: var(--textTheme-bodyLarge); }
+.dob-otp__b { transition: box-shadow var(--motion-fast) var(--motion-ease), background-color var(--motion-fast) var(--motion-ease); }
+.dob-otp__b.is-full { box-shadow: inset 0 0 0 1px var(--colorScheme-outline); animation: dob-pop var(--motion-fast) var(--motion-ease); }
+.dob-otp:focus-within .dob-otp__b.is-focus { box-shadow: inset 0 0 0 2px var(--colorScheme-primary); }
+.dob-meta { display: flex; align-items: center; justify-content: space-between; gap: var(--spacing-s12); min-height: 20px; }
+.dob-meta [data-sms] { display: inline-flex; align-items: center; gap: var(--spacing-s6); color: var(--appColors-success); }
+.dob-meta [data-sms]:empty { display: none; }
+.dob-meta .btn--link { font: var(--textTheme-bodySmall); font-weight: 500; }
+
+/* Uploads take a moment; accounts are found */
+.dob-file__bar { display: block; width: 160px; height: 4px; margin-top: var(--spacing-s6); border-radius: var(--radius-full); background: var(--colorScheme-surfaceContainer); overflow: hidden; }
+.dob-file__bar i { display: block; height: 100%; width: 100%; background: var(--colorScheme-primary); transform-origin: left; animation: dob-fill 1.4s var(--motion-ease) both; }
+.dob-file { animation: dob-rise var(--motion-base) var(--motion-ease) both; }
+.dob-finding { display: flex; align-items: center; gap: var(--spacing-s8); padding: var(--spacing-s12) 0 var(--spacing-s4); font: var(--textTheme-bodySmall); font-weight: 400; color: var(--colorScheme-primary); }
+.dob-skel { display: flex; align-items: center; gap: var(--spacing-s16); padding: var(--spacing-s12) 0; }
+.dob-skel > i { width: 32px; height: 32px; border-radius: var(--radius-full); }
+.dob-skel span { display: flex; flex-direction: column; gap: var(--spacing-s6); flex: 1; }
+.dob-skel span i { height: 10px; border-radius: var(--radius-full); width: 40%; }
+.dob-skel span i + i { width: 24%; }
+.dob-skel i { background: linear-gradient(90deg, var(--colorScheme-surfaceContainer) 0, var(--colorScheme-surfaceContainerLow) 50%, var(--colorScheme-surfaceContainer) 100%); background-size: 200% 100%; animation: dob-skel 1.2s linear infinite; }
+.dob-pop { display: inline-flex; animation: dob-pop var(--motion-slow) var(--motion-ease) both; }
+.dob-sendcol { display: flex; align-items: flex-end; padding-bottom: var(--spacing-s2); }
+.dob-picks { display: flex; flex-direction: column; }
+.dob-picks .dob-acc + .dob-acc { box-shadow: inset 0 1px 0 var(--colorScheme-outlineVariant); }
+
+/* The sky crossfades when the step's piece changes */
+.dob-left { z-index: 1; }
+.dob > .dob-sky { grid-column: 2; grid-row: 1; }
+.dob-sky--in { animation: dob-fade 400ms var(--motion-ease) both; }
+.dob-sky--out { animation: dob-fade 400ms var(--motion-ease) reverse both; }
+
+/* AI Mitra: thinking, typing, working */
+.dob-item.is-new { animation: dob-rise var(--motion-base) var(--motion-ease) both; }
+.dob-item.is-past .dob-ai p { color: var(--colorScheme-onSurfaceVariant); }
+.dob-item.is-past .dob-mark { opacity: .5; }
+.dob-mark.is-think { animation: dob-spin 1.4s var(--motion-ease) infinite; }
+.dob-shimmer { background: linear-gradient(90deg, var(--colorScheme-onSurfaceVariant) 0, var(--colorScheme-outline) 50%, var(--colorScheme-onSurfaceVariant) 100%); background-size: 200% 100%; -webkit-background-clip: text; background-clip: text; color: transparent !important; animation: dob-skel 1.4s linear infinite; }
+.dob-ai p.is-typing::after { content: ""; display: inline-block; width: 2px; height: 1em; margin-left: 2px; vertical-align: -2px; background: var(--colorScheme-primary); animation: dob-blink .8s steps(2) infinite; }
+.dob-done.is-run { color: var(--colorScheme-primary); }
+.dob-done .spinner { width: 14px; height: 14px; border-width: 2px; }
+[data-card]:empty { display: none; }
+[data-card].is-in { animation: dob-rise var(--motion-slow) var(--motion-ease) both; }
+[data-card] .dob-q { animation: none; }
+[data-card].is-dim { opacity: .6; transition: opacity var(--motion-base) var(--motion-ease); }
+[data-chips]:empty { display: none; }
+.dob-chips { animation: dob-fade var(--motion-slow) var(--motion-ease) both; }
+.dob-compose:focus-within { box-shadow: inset 0 0 0 1.5px var(--colorScheme-primary), var(--elevation-level1); }
+
+@keyframes dob-fade { from { opacity: 0; } to { opacity: 1; } }
+@keyframes dob-fill { from { transform: scaleX(0); } to { transform: scaleX(1); } }
+@keyframes dob-skel { from { background-position: 200% 0; } to { background-position: -200% 0; } }
+@keyframes dob-spin { 50% { transform: rotate(180deg) scale(.9); } 100% { transform: rotate(360deg); } }
+@media (prefers-reduced-motion: reduce) { .dob-item, .dob-mark.is-think, .dob-shimmer, .dob-skel i, .dob-file__bar i, [data-card].is-in, .dob-rec, .dob-biz__grid > div { animation: none; } }
+/* While the one-time guide is open, the thread starts below it */
+.dob-left:has(.dob-guide) .dob-thread { padding-top: calc(var(--spacing-s48) * 2 + var(--spacing-s32) + var(--spacing-s4)); transition: padding-top var(--motion-base) var(--motion-ease); }
+.dob-item { display: flex; flex-direction: column; }
+/* Mitra's mark in the thread: 20, centred on the first line of its reply (Shreya, 20 Dec: 24 looked un-neat) */
+.dob-ai { gap: var(--spacing-s10); }
+.dob-ai > .dob-mark { width: 20px; height: 20px; margin-top: var(--spacing-s2); }
+/* AI Mitra consent card: record names in a 3 × 2 grid; the reassurance sits beside the button */
+.dob-recgrid { display: grid; grid-template-columns: repeat(3, 1fr); gap: var(--spacing-s16) var(--spacing-s12); }
+.dob-recchip { display: flex; align-items: center; gap: var(--spacing-s10); font: var(--textTheme-bodyMedium); font-weight: 500; color: var(--colorScheme-onSurface); }
+.dob-recchip img { flex: none; object-fit: contain; }
+.dob-note--foot { margin-right: auto; align-items: flex-start; }
+.dob-note--foot .icon { margin-top: 1px; }
+/* Business details (20 Dec, "messed up"): no browser indent on values; a real border, so the sky header can't paint over it */
+.dob-biz__grid, .dob-biz__grid dd { margin: 0; }
+.dob-card, .dob-q { box-shadow: none; border: 1px solid var(--colorScheme-outlineVariant); }
+.dob-q { box-shadow: var(--elevation-level2); }
+.dob-q.is-dashed { border: 1.5px dashed var(--colorScheme-outline); box-shadow: none; }
+.dob-q--biz .dob-biz { border: 0; }
+
+/* ---------- Edit on the answer (20 Dec): no back in chat; your answers carry a pencil ---------- */
+.dob-bar__l.is-chat { padding-left: var(--spacing-s8); }
+.dob-item.is-me { align-items: flex-end; }
+.dob-me { position: relative; display: flex; align-items: center; gap: var(--spacing-s8); }
+.dob-item.is-me .dob-me { align-self: flex-end; }
+.dob-me__edit { position: absolute; right: calc(100% + var(--spacing-s8)); top: 50%; width: 32px; height: 32px; display: grid; place-items: center; border-radius: var(--radius-full);
+  color: var(--colorScheme-onSurfaceVariant); opacity: 0; transform: translateY(-50%); transition: opacity var(--motion-fast) var(--motion-ease), background-color var(--motion-fast) var(--motion-ease); }
+.dob-item.is-me:hover .dob-me__edit, .dob-me__edit:focus-visible { opacity: 1; }
+.dob-me__edit:hover { background: var(--colorScheme-surfaceContainer); color: var(--colorScheme-onSurface); }
+.dob-me__ed { margin-top: var(--spacing-s4); font: var(--textTheme-bodySmall); font-weight: 400; color: var(--colorScheme-onSurfaceVariant); }
+.dob-editcard { align-self: stretch; display: flex; flex-direction: column; gap: var(--spacing-s16); padding: var(--spacing-s20); border-radius: var(--radius-card); background: var(--colorScheme-surface);
+  border: 1.5px solid var(--colorScheme-primary); box-shadow: var(--elevation-level2); animation: dob-pop var(--motion-base) var(--motion-ease) both; }
+.dob-item.is-editing { align-items: stretch; }
+.dob-dock.is-editing [data-card] > *, .dob-dock.is-editing [data-chips] > * { opacity: .4; pointer-events: none; transition: opacity var(--motion-base) var(--motion-ease); }
+
+/* ---------- 20 Dec (Shreya): boxes in Outline, so they read; the sky's piece sits in the middle of the sky ---------- */
+.dob-card, .dob-q { border-color: var(--colorScheme-outline); }
+.dob .field__box { box-shadow: inset 0 0 0 1px var(--colorScheme-outline); }
+.dob .field__box:hover { box-shadow: inset 0 0 0 1px var(--colorScheme-onSurfaceVariant); }
+.dob .field__box:focus-within { box-shadow: inset 0 0 0 2px var(--colorScheme-primary); }
+.dob-otp__b { box-shadow: inset 0 0 0 1px var(--colorScheme-outline); }
+.dob-otp__b.is-full { box-shadow: inset 0 0 0 1px var(--colorScheme-onSurfaceVariant); }
+.dob-compose, .dob-qchip { box-shadow: inset 0 0 0 1px var(--colorScheme-outline); }
+.dob-compose { box-shadow: inset 0 0 0 1px var(--colorScheme-outline), var(--elevation-level1); }
+.dob-suggest { box-shadow: inset 0 0 0 1px var(--colorScheme-outline), var(--elevation-level3); }
+.dob-drop { border-color: var(--colorScheme-outline); }
+.dob-mitrabar__go { box-shadow: inset 0 0 0 1px var(--colorScheme-outline); }
+/* Centred in the sky (optically, a little above the middle), whatever the piece's height */
+.dob-panel { top: 50%; transform: translateY(calc(-50% - var(--spacing-s24))); }
+.dob-panel.is-bleed { transform: translateY(calc(-50% - var(--spacing-s48))); }
+/* Business header: blue at the top fading to white, as in Figma (29:1173 "Name": light blue to white). The kit token
+   runs white → blue, so it's drawn flipped */
+.dob-biz__top { position: relative; isolation: isolate; background: none; }
+.dob-biz__top::before { content: ""; position: absolute; inset: 0; z-index: -1; border-radius: inherit; background: var(--gradients-cardBlueLight); transform: scaleY(-1); }
+
+/* ---------- 20 Dec: one mark per turn; the work reads out step by step; card titles get a band ---------- */
+.dob-ai.is-cont { margin-top: calc(var(--spacing-s8) * -1); }
+.dob-ai__gap { flex: none; width: 20px; }
+.dob-work { display: flex; gap: var(--spacing-s10); align-items: flex-start; }
+.dob-work > .dob-mark { margin-top: var(--spacing-s2); }
+.dob-work p { font: var(--textTheme-bodyMedium); font-weight: 400; }
+.dob-work__did { display: flex; flex-direction: column; gap: var(--spacing-s4); margin-top: var(--spacing-s6); }
+.dob-work__did:empty { display: none; }
+.dob-work__did li { display: flex; align-items: center; gap: var(--spacing-s6); font: var(--textTheme-bodySmall); font-weight: 400; color: var(--colorScheme-onSurfaceVariant); animation: dob-rise var(--motion-base) var(--motion-ease) both; }
+.dob-work__did .icon { color: var(--appColors-success); }
+/* Question and edit cards: the title sits on a surfaceContainer band across the top (Shreya, 20 Dec) */
+.dob-q > .dob-q__t, .dob-editcard > .dob-q__t { margin: calc(var(--spacing-s20) * -1) calc(var(--spacing-s20) * -1) 0; padding: var(--spacing-s12) var(--spacing-s20);
+  background: var(--colorScheme-surfaceContainer); border-radius: inherit; border-bottom-left-radius: 0; border-bottom-right-radius: 0; }
+.dob-q--biz > .dob-q__t { margin: 0; }
+
+/* ---------- List cards, as in Figma (39:1839, 33:1519, 33:1769, 33:1302, 29:1461): card 8, rows 12/16 at r12, gap 16 ---------- */
+.dob-recs, .dob-accs, .dob-addrs, .dob-opts { padding: var(--spacing-s8); display: flex; flex-direction: column; gap: var(--spacing-s4); }
+.dob-rec { padding: var(--spacing-s12) var(--spacing-s16); gap: var(--spacing-s16); border-radius: var(--radius-md); }
+.dob-rec img { width: 32px; height: 32px; }
+.dob-acc { padding: var(--spacing-s12) var(--spacing-s16); gap: var(--spacing-s16); border-radius: var(--radius-md); }
+.dob-acc:hover, .dob-addr:not(.is-on):hover, .dob-opt:not(.is-on):hover { background: var(--colorScheme-surfaceContainerLow); }
+.dob-addr { padding: 0 var(--spacing-s16) 0 0; border-radius: var(--radius-md); }
+.dob-addr__pick { padding: var(--spacing-s12) var(--spacing-s16); gap: var(--spacing-s16); }
+.dob-addr__add { padding: var(--spacing-s8) var(--spacing-s16); }
+.dob-opt { padding: var(--spacing-s20); gap: var(--spacing-s16); border-radius: var(--radius-md); }
+.dob-card.dob-files { padding: var(--spacing-s8) var(--spacing-s24); }
+.dob-file { padding: var(--spacing-s12) 0; min-height: 64px; }
+.dob-drop { border-radius: var(--radius-lg); padding: var(--spacing-s24); gap: var(--spacing-s8); }
+/* the AI cards keep their tighter lists */
+.dob-recs--q, .dob-q .dob-opts, .dob-addrs--q { padding: 0; }
+.dob-picks .dob-acc { padding: var(--spacing-s12) 0; border-radius: 0; }
+.dob-picks .dob-acc:hover { background: none; }
+
+/* ---------- Upload area: bigger and tonal, so it reads as the thing to use (20 Dec) ---------- */
+.dob .dob-drop, .dob .dob-drop--q { min-height: 176px; justify-content: center; gap: var(--spacing-s12); padding: var(--spacing-s32) var(--spacing-s24); cursor: pointer;
+  border-radius: var(--radius-lg); background: var(--colorScheme-surfaceContainer); border: 1.5px dashed var(--colorScheme-outline); transition: background-color var(--motion-fast) var(--motion-ease), border-color var(--motion-fast) var(--motion-ease); }
+.dob .dob-drop:hover { background: var(--colorScheme-surfaceContainerHigh); border-color: var(--colorScheme-onSurfaceVariant); }
+.dob-drop__i { width: 48px; height: 48px; display: grid; place-items: center; border-radius: var(--radius-full); background: var(--colorScheme-surface); color: var(--colorScheme-primary); box-shadow: var(--elevation-level1); }
+.dob-drop p { font: var(--textTheme-bodySmall); font-weight: 400; color: var(--colorScheme-onSurfaceVariant); }
+.dob-q.is-dashed { border: 1px solid var(--colorScheme-outline); box-shadow: var(--elevation-level2); }
+
+/* ---------- The Switch to manual tip: anchored under its button, caret on the button's centre; it leaves on its own ---------- */
+.dob-guidewrap { position: relative; display: inline-flex; }
+.dob-bar .dob-guide { position: absolute; top: calc(100% + var(--spacing-s12)); left: 50%; right: auto; translate: -50% 0; width: 304px; display: flex; flex-direction: column; align-items: flex-start; gap: var(--spacing-s8); text-align: left; z-index: 4; }
+.dob-bar .dob-guide::before { top: -5px; left: 50%; right: auto; translate: -50% 0; }
+.dob-guide__p { font: var(--textTheme-bodyMedium); font-weight: 400; color: var(--colorScheme-onInverseSurface); }
+.dob-bar .dob-guide .btn--link { margin-top: 0; }
+.dob-guide.is-leaving { opacity: 0; transform: translateY(-4px); transition: opacity 300ms var(--motion-ease), transform 300ms var(--motion-ease); }
+
+/* ---------- Chat text reads heavier (Shreya, 20 Dec: "regular instead of thin"): Manrope Regular looked thin at this
+   size, so Mitra's lines and your replies use Medium, the other weight we allow ---------- */
+.dob-ai p, .dob-me p { font-weight: 500; }
+
+/* ---------- Focus (20 Dec): the pill shows focus, never a box inside it. Inputs that sit inside a drawn box (composer,
+   OTP) don't draw their own ring; the box does ---------- */
+.dob-compose input, .dob-compose input:focus, .dob-compose input:focus-visible,
+.dob-otp__in, .dob-otp__in:focus, .dob-otp__in:focus-visible { outline: none; box-shadow: none; border: 0; background: transparent; }
+.dob-compose:focus-within { box-shadow: inset 0 0 0 1.5px var(--colorScheme-primary), var(--elevation-level1); }
+.dob-drop:focus-visible, .dob-me__edit:focus-visible, .dob-qchip:focus-visible, .dob-tab:focus-visible { outline: 2px solid var(--colorScheme-primary); outline-offset: 2px; }
+
+/* ---------- Pick lists in a question card (20 Dec, "alignment"): the first row sits under the title band exactly as
+   every other row sits under its divider, so the checkboxes keep one rhythm down the card ---------- */
+.dob-q > .dob-q__t + .dob-picks, .dob-editcard > .dob-q__t + .dob-picks { margin-top: calc(var(--spacing-s16) * -1); }
+.dob-picks .dob-acc { padding: var(--spacing-s12) 0; min-height: 60px; }
+.dob-picks .dob-acc + .dob-acc { box-shadow: inset 0 1px 0 var(--colorScheme-outlineVariant); }
+
+/* =====================================================================================================
+   Phone (20 Dec): the same flow on the 390 × 844 phone. One column, no sky (the value pieces stay desktop only),
+   the title at 24 Light, actions full width with the primary on top, AI Mitra pinned at the bottom of the screen.
+   ===================================================================================================== */
+.dob.is-phone { display: flex; flex-direction: column; grid-template-columns: none; }
+.dob.is-phone .status { flex: none; }
+.is-phone .dob-left { flex: 1; min-height: 0; display: flex; flex-direction: column; overflow-y: auto; scrollbar-width: none; }
+.is-phone .dob-left::-webkit-scrollbar { display: none; }
+.is-phone .dob-bar { position: sticky; top: 0; background: var(--colorScheme-surface); }
+.is-phone .dob-bar__row { height: 52px; padding: 0 var(--spacing-s12) 0 var(--spacing-s8); }
+.is-phone .dob-col { left: 0; top: 0; width: auto; padding: var(--spacing-s24) var(--spacing-s20) var(--spacing-s24); gap: var(--spacing-s24); }
+.is-phone .dob-title { font: var(--textTheme-displaySmall); font-weight: 300; letter-spacing: var(--textTheme-displaySmall-tracking); }
+.is-phone .dob-sub { font: var(--textTheme-bodyMedium); font-weight: 400; }
+.is-phone .dob-actions, .is-phone .dob-actions--split { flex-direction: column-reverse; align-items: stretch; gap: var(--spacing-s8); margin-top: 0; }
+.is-phone .dob-actions .btn { width: 100%; --_h: 48px; }
+.is-phone .dob-actions .btn--link { --_h: 36px; align-self: center; width: auto; }
+.is-phone .dob-mitrabar { position: static; flex: none; width: auto; height: 52px; margin: auto var(--spacing-s20) var(--spacing-s20); }
+.is-phone .dob-mitrabar span:not(.dob-mitrabar__go) { font: var(--textTheme-bodyMedium); font-weight: 500; }
+.is-phone .dob-biz__grid { grid-template-columns: 1fr; gap: 0; padding: var(--spacing-s8) var(--spacing-s16) var(--spacing-s16); }
+.is-phone .dob-biz__grid > div { display: flex; justify-content: space-between; gap: var(--spacing-s12); padding: var(--spacing-s10) 0; }
+.is-phone .dob-biz__grid > div + div { box-shadow: inset 0 1px 0 var(--colorScheme-outlineVariant); }
+.is-phone .dob-biz__grid dd { margin: 0; text-align: right; font: var(--textTheme-bodyMedium); font-weight: 500; }
+.is-phone .dob-gstrow__form { padding-left: var(--spacing-s16); }
+.is-phone .dob-gstrow__form .field { width: 100%; }
+.is-phone .dob-otprow { flex-direction: column; align-items: stretch; }
+.is-phone .dob-otprow .btn { margin-top: 0; }
+.is-phone .dob-otp { gap: var(--spacing-s8); }
+.is-phone .dob-otp__b { width: 46px; height: 52px; }
+.is-phone .dob-recs { gap: 0; }
+.is-phone .dob-opt { padding: var(--spacing-s16); }
+.is-phone .dob-card.dob-files { padding: var(--spacing-s4) var(--spacing-s16); }
+.is-phone .dob .dob-drop, .is-phone.dob .dob-drop { min-height: 160px; }
+/* chat on the phone: the thread fills the screen, the card and composer sit on the bottom */
+.is-phone.is-chat .dob-col { position: relative; flex: 1; min-height: 0; padding: 0 var(--spacing-s20); top: 0; left: 0; bottom: auto; width: auto; }
+.is-phone.is-chat .dob-left { overflow: hidden; }
+.is-phone .dob-thread { padding-top: var(--spacing-s24); }
+.is-phone .dob-dock { padding-bottom: var(--spacing-s20); }
+.is-phone .dob-q { padding: var(--spacing-s16); gap: var(--spacing-s12); }
+.is-phone .dob-q > .dob-q__t { margin: calc(var(--spacing-s16) * -1) calc(var(--spacing-s16) * -1) 0; padding: var(--spacing-s10) var(--spacing-s16); }
+.is-phone .dob-q__foot { flex-wrap: wrap; }
+.is-phone .dob-2col { grid-template-columns: 1fr; }
+.is-phone .dob-recgrid { grid-template-columns: 1fr 1fr; }
+.is-phone .dob-left:has(.dob-guide) .dob-thread { padding-top: var(--spacing-s24); }
+.is-phone .dob-bar .dob-guide { left: auto; right: 0; translate: none; width: 260px; }
+.is-phone .dob-bar .dob-guide::before { left: auto; right: var(--spacing-s48); translate: none; }
+/* welcome: the sign-in sky with its four tabs and cards, scaled to the phone */
+.dob.is-welcome { background: var(--colorScheme-surface); }
+.dob-welsky { position: relative; flex: none; height: 500px; overflow: hidden; background: var(--colorScheme-surfaceContainerLow); }
+.dob-welsky .dob-sky__bg { width: 100%; top: auto; bottom: 0; }
+.dob-welstage { position: absolute; left: 50%; top: 20px; width: 633px; transform: translateX(-50%) scale(.7); transform-origin: top center; }
+.dob-welstage .dob-tabs { position: static; }
+.dob-welstage .dob-show { position: static; margin-top: var(--spacing-s12); }
+.dob-wel { flex: 1; display: flex; flex-direction: column; gap: var(--spacing-s16); padding: var(--spacing-s24) var(--spacing-s20) var(--spacing-s20); }
+.dob-wel .dob-sub { margin-top: calc(var(--spacing-s12) * -1); }
+.dob-wel .dob-go { margin-top: auto; --_h: 48px; }
+.dob-wel .dob-mitrabar { margin: 0; }
+/* building on the phone: the six records in two columns around the shield */
+.dob-build.is-phone .dob-orbit { top: 120px; width: 370px; height: 360px; }
+.dob-build.is-phone .dob-chip { padding: var(--spacing-s6) var(--spacing-s12) var(--spacing-s6) var(--spacing-s6); gap: var(--spacing-s8); }
+.dob-build.is-phone .dob-chip img { width: 24px; height: 24px; }
+.dob-build.is-phone .dob-chip--0, .dob-build.is-phone .dob-chip--2 { left: 0; } .dob-build.is-phone .dob-chip--1 { left: -4px; }
+.dob-build.is-phone .dob-chip--3, .dob-build.is-phone .dob-chip--5 { right: 0; } .dob-build.is-phone .dob-chip--4 { right: -4px; }
+.dob-build.is-phone .dob-shield { width: 110px; }
+.dob-build.is-phone .dob-build__tx { top: 520px; padding: 0 var(--spacing-s24); }
+.dob-build.is-phone .dob-ask { right: var(--spacing-s20); bottom: var(--spacing-s20); }
+
+/* ---------- The AI Mitra bar, soft and glassy as in Figma (39:2050 "Ask AI Mitra"): white → blue-tinted fill at 90%,
+   a 25 blur behind it, a primary edge fading 40% → 10%, one soft shadow (20 Dec, "supposed to be soft and glassy") ---------- */
+.dob .dob-mitrabar {
+  border: 1px solid transparent; box-shadow: var(--shadow-aiMitra);
+  background:
+    linear-gradient(90deg, color-mix(in srgb, var(--colorScheme-primaryContainer) 90%, transparent), color-mix(in srgb, var(--colorScheme-surface) 90%, transparent)) padding-box,
+    linear-gradient(90deg, color-mix(in srgb, var(--colorScheme-primary) 40%, transparent), color-mix(in srgb, var(--colorScheme-primary) 10%, transparent)) border-box;
+  -webkit-backdrop-filter: blur(25px) saturate(1.4); backdrop-filter: blur(25px) saturate(1.4);
+}
+.dob .dob-mitrabar:hover { box-shadow: var(--shadow-aiMitra), var(--elevation-level2); }
+.dob .dob-mitrabar__go { background: var(--colorScheme-primaryContainer); box-shadow: inset 0 0 0 1px var(--colorScheme-outlineVariant); }
+
+/* ---------- Phone welcome, story style (20 Dec, after Mobbin: Revolut Business, Rocket Money, Zopa, N26) ---------- */
+.dob.is-welcome { display: flex; flex-direction: column; background: var(--gradients-skyHero); }
+.dob-story { flex: none; display: grid; grid-template-columns: repeat(4, 1fr); gap: var(--spacing-s6); padding: var(--spacing-s8) var(--spacing-s20) 0; position: relative; z-index: 3; }
+.dob-story__bar { height: 16px; display: flex; align-items: center; }
+.dob-story__bar i { position: relative; display: block; width: 100%; height: 3px; border-radius: var(--radius-full); background: color-mix(in srgb, var(--colorScheme-onSurface) 14%, transparent); overflow: hidden; }
+.dob-story__bar i::after { content: ""; position: absolute; inset: 0; background: var(--colorScheme-onSurface); transform-origin: left; transform: scaleX(0); }
+.dob-story__bar.is-done i::after { transform: scaleX(1); }
+.dob-story__bar.is-on i::after { animation: dob-story var(--story, 4500ms) linear both; }
+@keyframes dob-story { from { transform: scaleX(0); } to { transform: scaleX(1); } }
+.dob-welhead { flex: none; position: relative; z-index: 3; display: flex; flex-direction: column; gap: var(--spacing-s8); padding: var(--spacing-s20) var(--spacing-s20) 0; }
+.dob-welhead__k { font: var(--textTheme-bodyMedium); font-weight: 500; color: var(--colorScheme-onSurfaceVariant); }
+.dob-welhead__k b { font-weight: 500; color: var(--colorScheme-primary); }
+.dob-welhead .dob-title { font: var(--textTheme-displayMedium); font-weight: 300; letter-spacing: var(--textTheme-displayMedium-tracking); min-height: 72px; text-wrap: balance; }
+.dob-welhead .dob-title.is-in { animation: dob-rise var(--motion-slow) var(--motion-ease) both; }
+.dob-welstage { position: relative; flex: 1; min-height: 0; overflow: hidden; display: grid; justify-items: center; align-items: start; padding-top: var(--spacing-s16);
+  -webkit-mask-image: linear-gradient(to bottom, var(--colorScheme-surface) 70%, transparent); mask-image: linear-gradient(to bottom, var(--colorScheme-surface) 70%, transparent);
+  left: auto; top: auto; width: auto; transform: none; }
+.dob-welstage .dob-show__p { position: absolute; left: 50%; top: var(--spacing-s16); z-index: 1; opacity: 0; transform: translate(-50%, 16px) scale(.76); transform-origin: top center; transition: opacity var(--motion-slow) var(--motion-ease), transform var(--motion-slow) var(--motion-ease); pointer-events: none; }
+.dob-welstage .dob-show__p.is-on { opacity: 1; transform: translate(-50%, 0) scale(.76); }
+.dob-welstage .dob-snip { margin: -24px -40px 0; }
+.is-welcome > .cloud { z-index: 0; }
+.is-welcome > .status, .is-welcome > .dob-story, .is-welcome > .dob-welhead, .is-welcome > .dob-welstage, .is-welcome > .dob-wel { position: relative; z-index: 1; }
+.dob-welstage__tap { position: absolute; top: 0; bottom: 0; width: 50%; z-index: 2; background: none; }
+.dob-welstage__tap.is-prev { left: 0; } .dob-welstage__tap.is-next { right: 0; }
+.is-welcome .dob-wel { flex: none; gap: var(--spacing-s12); padding: var(--spacing-s8) var(--spacing-s20) var(--spacing-s24); background: var(--colorScheme-surface); }
+.is-welcome .dob-wel .dob-go { margin-top: 0; }
+@media (prefers-reduced-motion: reduce) { .dob-story__bar.is-on i::after { animation: none; transform: scaleX(1); } }
+/* "Welcome to MSME47" sits on the deepest part of the sky: full ink, 16 Medium, and a deeper blue 47 (20 Dec, "low contrast") */
+.dob-welhead__k { font: var(--textTheme-bodyLarge); font-weight: 500; color: var(--colorScheme-onSurface); }
+.dob-welhead__k b { color: var(--colorScheme-onPrimaryContainer); }
+/* the story bars read on the sky too: a white track, an ink fill */
+.dob-story__bar i { background: color-mix(in srgb, var(--colorScheme-surface) 70%, transparent); }
+
+/* ---------- GST row on the phone (20 Dec, "feels a bit off"): the open row's fields line up with the GSTIN text,
+   run the full width, and its buttons are full width too, so nothing floats ---------- */
+.is-phone .dob-gst { padding: var(--spacing-s8); }
+.is-phone .dob-gst .dob-gstrow__top { padding: var(--spacing-s10) var(--spacing-s12); }
+.is-phone .dob-gstrow__form { padding: 0 var(--spacing-s12) var(--spacing-s16) calc(var(--spacing-s12) + 20px + var(--spacing-s16)); align-items: stretch; }
+.is-phone .dob-gstrow__form > *, .is-phone .dob-gstrow__form .dob-field, .is-phone .dob-gstrow__form .field { width: 100%; }
+.is-phone .dob-gstrow__form > .btn, .is-phone .dob-otprow > .btn { width: 100%; }
+.is-phone .dob-gstrow__form .field__label { font: var(--textTheme-bodyMedium); font-weight: 500; }

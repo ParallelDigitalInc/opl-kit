@@ -126,23 +126,32 @@
 /* ---------- 3 · BMR, a pillar of the Business Health Infrastructure (18 Dec, rebuilt; ref: Billow) ----------
    Title and the health check-up line beside her BMR video (plays once), three scannable cards, then the credit-history line
    with the one CTA. The video's ground is white, so it sits on the section's white with no frame. */
-.bmp__top { display: grid; grid-template-columns: minmax(0, 1.05fr) minmax(0, 1fr); align-items: center; gap: var(--spacing-s48); }
+.bmp__top { display: grid; grid-template-columns: minmax(0, 586fr) minmax(0, 550fr); align-items: center; gap: clamp(32px, 4.4vw, 64px); }
 .bmp__head { display: flex; flex-direction: column; align-items: flex-start; gap: var(--spacing-s20); }
 .bmp__label { display: inline-flex; align-items: center; gap: var(--spacing-s8); padding: var(--spacing-s6) var(--spacing-s12); border-radius: var(--radius-full); background: var(--appColors-infoContainer); color: var(--colorScheme-secondary); font: var(--textTheme-labelLarge); font-weight: 500; }
 .bmp__dot { width: 6px; height: 6px; border-radius: var(--radius-full); background: var(--colorScheme-primary); }
-.bmp__title { max-width: 18ch; }
-.bmp__lead { max-width: 46ch; }
-.bmp__stage { justify-self: center; width: min(100%, 520px); aspect-ratio: 1; }
-.bmp__video { display: block; width: 100%; height: 100%; object-fit: contain; background: var(--colorScheme-surface); }
-.bmp__cards { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: var(--spacing-s24); margin-top: var(--spacing-s40); }
+.bmp__title { max-width: 586px; font-size: clamp(32px, 3.4vw, 48px); line-height: 1.125; letter-spacing: -0.02em; text-wrap: wrap; } /* lint-ignore */
+.bmp__name { display: block; color: var(--colorScheme-primary); } /* its own line, as in her frame */
+.bmp__lead { max-width: 586px; }
+.bmp__lead strong { font-weight: 500; color: var(--colorScheme-onSurface); }
+/* 20 Dec (Shreya's Figma 73:13152): the video in a white card with a hairline */
+.bmp__stage { justify-self: end; width: min(100%, 480px); aspect-ratio: 1; /* the video is square (1080×1080): a 550×430 frame cut its top and bottom (Shreya, 21 Dec) */ overflow: hidden; border: 1px solid var(--colorScheme-outlineVariant); border-radius: var(--radius-xl); background: var(--colorScheme-surface); box-shadow: var(--elevation-level1); }
+.bmp__video { display: block; width: 100%; height: 100%; object-fit: cover; background: var(--colorScheme-surface); }
+.bmp__cards { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: clamp(16px, 2.8vw, 40px); margin-top: var(--spacing-s40); }
 /* cards (ref Billow, 18 Dec): one container each; a sky top holding a slice of the live product that fades into the white
    text below, centred text */
-.bmp__card { display: flex; flex-direction: column; overflow: hidden; border: 1px solid var(--colorScheme-outlineVariant); border-radius: var(--radius-xl); background: var(--colorScheme-surface); box-shadow: var(--elevation-level1); }
-.bmp__pic { position: relative; height: 296px; overflow: hidden; isolation: isolate;
-  background: linear-gradient(180deg, color-mix(in srgb, var(--appColors-infoContainer) 100%, var(--colorScheme-primaryContainer)) 0%, var(--appColors-infoContainer) 45%, var(--colorScheme-surface) 100%); }
-.bmp__pic::before { content: ""; position: absolute; inset: auto -20% -6% -20%; height: 60%; z-index: -1; background: var(--cloud-floor) center bottom / 100% auto no-repeat; opacity: .9; -webkit-mask-image: linear-gradient(180deg, transparent 0%, black 55%); mask-image: linear-gradient(180deg, transparent 0%, black 55%); }
-.bmp__pic::after { content: ""; position: absolute; left: 0; right: 0; bottom: 0; height: 72px; z-index: 2; pointer-events: none; background: linear-gradient(180deg, color-mix(in srgb, var(--colorScheme-surface) 0%, transparent) 0%, var(--colorScheme-surface) 100%); }
-.bmp__txt { display: flex; flex-direction: column; align-items: center; gap: var(--spacing-s8); padding: var(--spacing-s8) var(--spacing-s24) var(--spacing-s32); text-align: center; }
+/* 20 Dec (Shreya's Figma 73:12962): each card is white with a hairline; its top is a grey well (6px in, 12 radius) holding the
+   product card, cut at the bottom edge; the title and line sit centred below */
+.bmp__card { display: flex; flex-direction: column; overflow: hidden; padding: var(--spacing-s6); border: 1.5px solid var(--colorScheme-outlineVariant); border-radius: var(--radius-xl); background: var(--colorScheme-surface); box-shadow: var(--shadow-card); }
+.bmp__pic { position: relative; height: 316px; overflow: hidden; isolation: isolate; border-radius: var(--radius-md); background: var(--colorScheme-surfaceContainer); }
+.bmp__txt { display: flex; flex-direction: column; align-items: center; gap: var(--spacing-s8); padding: var(--spacing-s40) var(--spacing-s16) var(--spacing-s32); text-align: center; }
+/* product cards snapshotted from the hub (bmr-sub, bmr-rank), drawn at the app's size and zoomed into the well */
+.bmp__snip { position: absolute; left: 50%; top: var(--spacing-s20); translate: -50% 0; text-align: left; zoom: var(--bz, 1); } /* lint-ignore */
+.bmp__snip .fr-snip__part { overflow: hidden; }
+.bmp__snip--sub { top: var(--spacing-s16); }
+.bmp__snip--sub .fr-snip__part { border-radius: var(--radius-lg); box-shadow: var(--shadow-card); }
+.bmp__snip--rank { display: flex; flex-direction: column; gap: var(--spacing-s16); padding: var(--spacing-s16); border: 1px solid var(--colorScheme-outlineVariant); border-radius: var(--radius-md); background: var(--colorScheme-surface); box-shadow: var(--shadow-card); }
+.bmp__snip--rank .fr-snip__part { overflow: visible; }
 .bmp__t { font: var(--mkt-h3); letter-spacing: -0.01em; color: var(--colorScheme-onSurface); white-space: nowrap; } /* lint-ignore */
 .bmp__p { max-width: 34ch; font: var(--textTheme-bodyLarge); font-weight: 400; color: var(--colorScheme-onSurfaceVariant); text-wrap: pretty; }
 
@@ -186,47 +195,18 @@
 .bmp__cards.is-in .bsc__lines { clip-path: inset(0 0 0 0); }
 .bmp__cards.is-in .bsc__rule, .bmp__cards.is-in .bsc__pt, .bmp__cards.is-in .bsc__tip { opacity: 1; scale: 1; }
 
-/* card 2: what affects the score, as three vertical cards: source, one value in its colour, what it means */
-.bmp__mob--vcs { display: grid; grid-auto-flow: column; grid-auto-columns: 1fr; align-items: start; gap: var(--spacing-s12); width: max-content; top: calc(var(--spacing-s48) + var(--spacing-s20)); zoom: 1; }
-.vc:nth-child(2) { margin-top: calc(-1 * var(--spacing-s16)); }
-.vc { display: flex; flex-direction: column; align-items: flex-start; gap: var(--spacing-s4); min-width: 100px; padding: var(--spacing-s16); border: 1px solid var(--colorScheme-outlineVariant); border-radius: var(--radius-lg); background: var(--colorScheme-surface); box-shadow: var(--elevation-level2);
-  opacity: 0; translate: 0 var(--spacing-s16); transition: opacity 600ms var(--lp-ease-out), translate 700ms var(--lp-ease-out); transition-delay: calc(400ms + var(--v, 0) * 160ms); }
-.bmp__cards.is-in .vc { opacity: 1; translate: none; }
-.vc__ic { display: grid; place-items: center; width: 32px; height: 32px; margin-bottom: var(--spacing-s12); border-radius: var(--radius-sm); }
-.vc--warn .vc__ic { background: var(--appColors-warningContainer); color: var(--appColors-onWarningContainer); }
-.vc--ok .vc__ic { background: var(--appColors-successContainer); color: var(--appColors-onSuccessContainer); }
-.vc__src { font: var(--textTheme-labelSmall); font-weight: 500; color: var(--colorScheme-onSurfaceVariant); }
-.vc__v { font: 300 20px/26px var(--font-display); letter-spacing: -0.01em; white-space: nowrap; } /* lint-ignore */
-.vc--warn .vc__v { color: var(--appColors-onWarningContainer); }
-.vc--ok .vc__v { color: var(--appColors-success); }
-.vc__l { font: var(--textTheme-labelSmall); color: var(--colorScheme-onSurfaceVariant); }
 @media (prefers-reduced-motion: reduce) {
   .bsc__lines { clip-path: none !important; transition: none !important; }
-  .bsc__rule, .bsc__pt, .bsc__tip, .vc { opacity: 1 !important; scale: 1 !important; translate: none !important; transition: none !important; }
-}
-
-/* card 3: the product's own vertical cards (loan, subsidy, loan), drawn at 280 and zoomed; they start stacked and fan
-   out once as the row arrives */
-.bfan { top: var(--spacing-s32); width: 280px; height: 300px; zoom: .66; } /* lint-ignore */
-.bfan__c { position: absolute; left: 0; top: 0; width: 280px; transform-origin: 50% 90%; box-shadow: var(--elevation-level3); transition: transform 900ms cubic-bezier(.22, 1, .36, 1); transition-delay: 900ms; } /* lint-ignore */
-.bfan__c--m { z-index: 3; }
-.bfan__c--l, .bfan__c--r { z-index: 1; top: var(--spacing-s24); }
-.bmp__cards.is-in .bfan__c--l { transform: translateX(-118px) rotate(-6deg) scale(.9); } /* lint-ignore */
-.bmp__cards.is-in .bfan__c--r { transform: translateX(118px) rotate(6deg) scale(.9); } /* lint-ignore */
-.bfan .hx-sub__go .icon { color: var(--colorScheme-onSurface); }
-@media (prefers-reduced-motion: reduce) {
-  .bfan__c { transition: none !important; }
-  .bfan__c--l { transform: translateX(-118px) rotate(-6deg) scale(.9) !important; } /* lint-ignore */
-  .bfan__c--r { transform: translateX(118px) rotate(6deg) scale(.9) !important; } /* lint-ignore */
+  .bsc__rule, .bsc__pt, .bsc__tip { opacity: 1 !important; scale: 1 !important; translate: none !important; transition: none !important; }
 }
 
 /* once, as the row arrives: each slice rises in, card after card */
-.bmp__mob { opacity: 0; transition: opacity 700ms var(--lp-ease-out), translate 900ms var(--lp-ease-out); transition-delay: calc(var(--c, 0) * 220ms); }
-.bmp__mob { translate: -50% var(--spacing-s24); }
-.bmp__cards.is-in .bmp__mob { opacity: 1; translate: -50% 0; }
+.bmp__mob, .bmp__snip { opacity: 0; transition: opacity 700ms var(--lp-ease-out), translate 900ms var(--lp-ease-out); transition-delay: calc(var(--c, 0) * 220ms); }
+.bmp__mob, .bmp__snip { translate: -50% var(--spacing-s24); }
+.bmp__cards.is-in .bmp__mob, .bmp__cards.is-in .bmp__snip { opacity: 1; translate: -50% 0; }
 @media (prefers-reduced-motion: reduce) {
-  .bmp__mob { opacity: 1 !important; transition: none !important; }
-  .bmp__mob { translate: -50% 0 !important; }
+  .bmp__mob, .bmp__snip { opacity: 1 !important; transition: none !important; }
+  .bmp__mob, .bmp__snip { translate: -50% 0 !important; }
 }
 
 .bmp__close { display: flex; align-items: center; justify-content: space-between; gap: var(--spacing-s32); margin-top: var(--spacing-s40); padding-top: var(--spacing-s32); border-top: 1px solid var(--colorScheme-outlineVariant); }
@@ -234,20 +214,13 @@
 .bmp__close .btn { flex: none; }
 @media (max-width: 1080px) {
   .bmp__top { grid-template-columns: 1fr; gap: var(--spacing-s24); }
-  .bmp__stage { width: min(100%, 440px); }
-  .bmp__mob--vcs { zoom: .8; } /* lint-ignore */
-  .bfan { zoom: .56; } /* lint-ignore */
+  .bmp__stage { justify-self: center; width: min(100%, 480px); }
 }
 @media (max-width: 860px) {
-    .bmp__mob--vcs { zoom: 1; }
-  .bfan { zoom: .66; } /* lint-ignore */
     .bmp__cards { grid-template-columns: 1fr; gap: var(--spacing-s12); }
   }
 @media (max-width: 720px) {
-  .bmp__stage { width: min(100%, 320px); }
-  .vc { min-width: 88px; padding: var(--spacing-s12); }
-  .bmp__mob--vcs { gap: var(--spacing-s10); }
-  .vc__v { font-size: 18px; } /* lint-ignore */
+  .bmp__stage { width: 100%; }
   .bmp__t { font-size: 18px; line-height: 24px; } /* lint-ignore */
   .bmp__p { font: var(--textTheme-bodyMedium); }
   .bmp__close { flex-direction: column; align-items: stretch; }
@@ -463,18 +436,20 @@
 
 /* ---------- 2 · Viksit Bharat 2047: name, riverfront, paragraph (Shreya's Figma 1548:46579, 18 Dec) ----------
    Type: her frame sets MSME47 at 100 / subtitle and paragraph at 56, Stack Sans; held to Light (the two-weight rule). */
-.v47 { position: relative; padding-top: clamp(96px, 11vw, calc(var(--spacing-s40) * 4)); padding-bottom: var(--spacing-s48); background: var(--colorScheme-surface); overflow-x: clip; }
-.v47__head { position: relative; z-index: 2; text-align: center; }
-.v47__title { display: flex; flex-direction: column; align-items: center; gap: clamp(24px, 4.4vw, 64px); }
-.v47__name { font: 300 clamp(60px, 7vw, 100px)/0.88 var(--font-display); letter-spacing: -0.03em; color: var(--colorScheme-onSurface); } /* lint-ignore */
+/* 20 Dec (Shreya's Figma 73:12234): white into a soft blue; name 72, subtitle 40 on one line, a short blue rule, the
+   paragraph at 40/64, then the riverfront at the foot, its sky melting into the section's blue */
+.v47 { position: relative; padding-top: clamp(64px, 8vw, 120px); background: linear-gradient(180deg, var(--colorScheme-surface) 0%, var(--colorScheme-primaryContainer) 55%, var(--colorScheme-primaryContainer) 82%, var(--colorScheme-surface) 100%); overflow-x: clip; }
+.v47__head { position: relative; z-index: 2; display: flex; flex-direction: column; align-items: center; gap: clamp(40px, 5.6vw, 80px); text-align: center; }
+.v47__title { display: flex; flex-direction: column; align-items: center; gap: var(--spacing-s12); margin: 0; }
+.v47__name { font: 300 clamp(48px, 5vw, 72px)/1.2 var(--font-display); letter-spacing: -0.03em; color: var(--colorScheme-onSurface); } /* lint-ignore */
 .v47__name span { color: var(--colorScheme-primary); }
-.v47__l { display: block; white-space: nowrap; }
-.v47__sub { font: 300 clamp(30px, 3.9vw, 56px)/1.14 var(--font-display); letter-spacing: -0.02em; color: var(--colorScheme-onSurfaceVariant); text-wrap: balance; } /* lint-ignore */
-/* the scene rises behind the subtitle: its sky melts into the page above, its fields into the page below */
-.v47__scene { position: relative; z-index: 1; width: 100%; aspect-ratio: 21 / 9; margin-top: -12.5vw; }
-.v47__scene canvas { display: block; width: 100%; height: 100%; opacity: 0; transition: opacity 1200ms var(--lp-ease-out);
-  -webkit-mask-image: linear-gradient(180deg, transparent 0, black 34%, black 76%, transparent 100%);
-          mask-image: linear-gradient(180deg, transparent 0, black 34%, black 76%, transparent 100%); }
+.v47__sub { font: 300 clamp(24px, 2.8vw, 40px)/1.2 var(--font-display); letter-spacing: -0.011em; color: var(--colorScheme-onSecondaryContainer); text-wrap: balance; } /* lint-ignore */
+/* the scene keeps its 1440:617 drawing but shows its top three quarters, fading out on the village (her frame) */
+.v47__scene { position: relative; z-index: 1; width: 100%; aspect-ratio: 1440 / 470; margin-top: clamp(24px, 4vw, 56px); }
+.v47__crop { position: absolute; inset: 0; overflow: hidden;
+  -webkit-mask-image: linear-gradient(180deg, transparent 0, black 30%, black 80%, transparent 100%);
+          mask-image: linear-gradient(180deg, transparent 0, black 30%, black 80%, transparent 100%); }
+.v47__scene canvas { display: block; width: 100%; height: auto; aspect-ratio: 1440 / 617; opacity: 0; transition: opacity 1200ms var(--lp-ease-out); }
 .v47__scene.is-ready canvas { opacity: 1; }
 .v47__cloud { z-index: 2; pointer-events: none; }
 .v47__cloud--l { width: clamp(280px, 40vw, 580px); left: -4%; bottom: -18%; }
@@ -484,9 +459,20 @@
 .v47__toggle:active { transform: scale(.96); }
 .v47__toggle .icon + .icon, .v47.is-paused .v47__toggle .icon:first-child, .v47__scene.is-paused .v47__toggle .icon:first-child { display: none; }
 .v47__scene.is-paused .v47__toggle .icon + .icon { display: block; }
-/* scroll-driven fill: sections.js sets each word's opacity from the scroll position */
-.v47__text.is-tw .tw-w { opacity: .16; transition: opacity 160ms linear; }
-.v47__text { position: relative; z-index: 2; max-width: calc(1280px + 2 * var(--lp-gutter)); margin-top: clamp(40px, 6.4vw, 96px); font: 300 clamp(24px, 3.9vw, 56px)/1.14 var(--font-display); letter-spacing: -0.02em; color: var(--colorScheme-onSurface); text-align: center; text-wrap: pretty; } /* lint-ignore */
+/* 21 Dec (ref Integrated Biosciences): the paragraph pins mid-screen for a short scroll while the letters light up in
+   reading order (sections.js sets each letter's opacity); unread letters wait faint */
+.v47__pin.is-pin { height: calc(var(--read-h, 0px) + 80vh); }
+.v47__pin.is-pin .v47__read { position: sticky; top: var(--read-top, 96px); }
+.v47__read { display: flex; flex-direction: column; align-items: center; }
+.v47__text .tw-w { white-space: nowrap; }
+.v47__text.is-tw .tw-c { opacity: .16; }
+/* 21 Dec (Shreya: "the blue is too much… too much noise"; she kept version A of four): all ink, Stack Sans Light 36, no
+   rule, more air above the title and above the riverfront */
+.v47 { --v47-top: clamp(96px, 11vw, 160px); --v47-gap: clamp(48px, 5vw, 72px); --v47-air: clamp(56px, 7vw, 112px); padding-top: var(--v47-top); }
+.v47__head { gap: var(--v47-gap); }
+.v47__scene { margin-top: var(--v47-air); }
+.v47__text { max-width: 1040px; font-size: clamp(22px, 2.5vw, 36px); line-height: 1.55; letter-spacing: -0.015em; } /* lint-ignore */
+.v47__text { position: relative; z-index: 2; max-width: 1200px; margin: 0; font: 300 clamp(22px, 2.8vw, 40px)/1.6 var(--font-display); letter-spacing: -0.02em; color: var(--colorScheme-onSurface); text-align: center; text-wrap: pretty; } /* lint-ignore */
 
 .p47 { position: relative; padding: 0; background: var(--colorScheme-surface); }
 .p47__pin { display: grid; place-items: center; padding-block: clamp(96px, 11vw, calc(var(--spacing-s40) * 4)) var(--spacing-s48); }
@@ -702,16 +688,9 @@
 .tbtn:active { transform: scale(.96); }
 .ttag { flex: none; padding: var(--spacing-s4) var(--spacing-s10); border-radius: var(--radius-full); background: var(--colorScheme-surfaceContainer); font: var(--textTheme-labelMedium); font-weight: 500; color: var(--colorScheme-onSurfaceVariant); }
 
-.shw { margin-top: var(--spacing-s20); padding: var(--spacing-s32) var(--spacing-s40); border-radius: var(--radius-card); background: var(--colorScheme-surface); color: var(--colorScheme-onSurface); }
-.shw__h { margin-bottom: var(--spacing-s24); text-align: center; font: var(--textTheme-bodyMedium); font-weight: 500; color: var(--colorScheme-onSurfaceVariant); }
-.shw__logos { display: grid; grid-template-columns: repeat(7, minmax(0, 1fr)); gap: var(--spacing-s20) var(--spacing-s24); align-items: center; }
-.shw__logos li { display: grid; place-items: center; height: 56px; }
-.shw__logos img { width: auto; height: 52px; max-width: 100%; object-fit: contain; /* in their own colours (Shreya, 18 Dec) */
-  transition: filter 800ms var(--lp-ease-out), opacity 800ms var(--lp-ease-out); transition-delay: calc(var(--i, 0) * 70ms); }
-.shw__logos.is-in img { filter: none; opacity: 1; }
 
 /* ---------- Closing: lender orbit around the BMR badge ---------- */
-.lp-close { position: relative; overflow: clip; isolation: isolate; background: linear-gradient(180deg, var(--colorScheme-surface) 0%, transparent 18%), var(--gradients-skyHero); padding-block: clamp(96px, 12vw, 120px) clamp(calc(var(--spacing-s40) * 5), 20vw, calc(var(--spacing-s40) * 7)); }
+.lp-close { position: relative; overflow: clip; isolation: isolate; background: linear-gradient(180deg, var(--colorScheme-surface) 0%, transparent 18%, transparent 62%, var(--colorScheme-surface) 100%), var(--gradients-skyHero); /* melts into the white footer (21 Dec) */ padding-block: clamp(96px, 12vw, 120px) clamp(calc(var(--spacing-s40) * 5), 20vw, calc(var(--spacing-s40) * 7)); }
 .lp-close__grid { position: relative; z-index: 3; display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 1fr); gap: var(--spacing-s48); align-items: center; }
 .lp-close__copy { display: flex; flex-direction: column; align-items: flex-start; gap: var(--spacing-s20); }
 .lp-close__copy .lp-h2 { max-width: 16ch; }
@@ -740,9 +719,7 @@
   .mk__me, .mcard, .lrow__side, .pc .orow, .pc .mcount li, .pc .olist__foot { opacity: 1 !important; transform: none !important; transition: none !important; }
   .lrow__mid::before { left: 0; right: 0; transition: none; }
   .lrow__offer { transform: none; }
-    .shw__logos img { filter: none; opacity: 1; }
-  .pc .sales__bars i { transform: none; }
-  .orb__hub, .orb__shine, .tlive i, .pc .dsb__badge .shine, .pc.is-live .dsb__badge img, .b3d__poster, .b3d__pill { animation: none; }
+      .orb__hub, .orb__shine, .tlive i, .pc .dsb__badge .shine, .pc.is-live .dsb__badge img, .b3d__poster, .b3d__pill { animation: none; }
 }
 
 /* ---------- Tablet ---------- */
@@ -766,23 +743,23 @@
   .dsh__state { grid-column: 1; grid-row: auto; position: relative; top: 0; height: 480px; opacity: 1; margin-top: var(--spacing-s24); }
   .dsh__state .pc .sales__bars i { transform: none; }
   .tcon { grid-template-columns: minmax(0, 1fr) minmax(0, 1fr); }
-  .shw__logos { grid-template-columns: repeat(5, minmax(0, 1fr)); }
-  .lp-close__grid { grid-template-columns: 1fr; }
-  .lp-close__copy { align-items: center; text-align: center; }
+    .lp-close__copy { align-items: center; text-align: center; }
   .lp-close__copy .lp-actions { justify-content: center; }
 }
 
 /* ---------- Phone ---------- */
 @media (max-width: 720px) {
-  .v47 { padding-top: calc(var(--spacing-s48) * 2); }
-  .v47__scene { aspect-ratio: auto; height: 360px; margin-top: calc(var(--spacing-s40) * -1); }
+  .v47 { --v47-top: calc(var(--spacing-s32) * 2); --v47-air: var(--spacing-s32); }
+  .v47__scene { aspect-ratio: auto; height: 300px; margin-top: var(--spacing-s16); }
+  .v47__scene canvas { width: 934px; height: 400px; aspect-ratio: auto; margin-left: 50%; translate: -50% 0; } /* 1440:617 at 400 tall, centred */
+  .v47__pin.is-pin { height: calc(var(--read-h, 0px) + 60vh); }
   .v47__cloud--l { width: 260px; left: -24%; bottom: -12%; }
   .v47__cloud--r { width: 300px; right: -30%; bottom: -14%; }
   .v47__toggle { bottom: var(--spacing-s8); }
-  .v47__text { text-align: left; font-size: 22px; line-height: 1.3; } /* lint-ignore */
-  .v47__name { font-size: 56px; } /* lint-ignore */
-  .v47__sub { font-size: clamp(20px, 6.2vw, 26px); line-height: 1.2; } /* lint-ignore */
-  .v47__title { gap: var(--spacing-s16); }
+  .v47__text { font-size: 22px; line-height: 1.5; letter-spacing: -0.01em; } /* lint-ignore */
+  .v47__name { font-size: 48px; } /* lint-ignore */
+  .v47__sub { font-size: clamp(20px, 6.2vw, 26px); line-height: 1.25; } /* lint-ignore */
+  .v47__head { gap: var(--spacing-s32); }
   .how__card { padding: var(--spacing-s24) var(--spacing-s16); min-height: 0; }
   .how__stage, .how .lp-bmr__stage { min-height: 360px; }
   .how__ui { --pc-z: .86; }
@@ -820,11 +797,7 @@
   .mk__row { grid-template-columns: minmax(0, 1fr); }
   .tcon { grid-template-columns: minmax(0, 1fr); }
   .tlog { height: 340px; }
-  .shw { padding: var(--spacing-s24) var(--spacing-s16); }
-  .shw__logos { grid-template-columns: repeat(3, minmax(0, 1fr)); gap: var(--spacing-s16); }
-  .shw__logos img { height: 40px; }
-  .orb { width: min(100%, 320px); }
-  .orb__disc { width: 60px; height: 60px; }
+      .orb__disc { width: 60px; height: 60px; }
   .orb__disc img { width: 40px; height: 40px; }
   .orb__pill { font: var(--textTheme-bodySmall); font-weight: 500; }
   .lp-close { padding-bottom: calc(var(--spacing-s40) * 5); }
@@ -843,16 +816,31 @@
 .tstat li { opacity: 0; transform: translateY(12px); }
 .tstat.is-in li { opacity: 1; transform: none; transition: opacity 600ms var(--lp-ease-out) calc(var(--k, 0) * 120ms), transform 800ms var(--lp-ease-out) calc(var(--k, 0) * 120ms); }
 .tstat.is-in.is-hover li:not(.is-on) { opacity: .5; transition-delay: 0ms; }
-.tcons { display: flex; align-items: flex-start; gap: var(--spacing-s16); margin-top: var(--spacing-s20); padding: var(--spacing-s24) var(--spacing-s32); border-radius: var(--radius-card); background: color-mix(in srgb, var(--colorScheme-onSecondary) 7%, transparent); }
-.tcons__ic { flex: none; display: grid; place-items: center; width: 48px; height: 48px; border-radius: var(--radius-full); background: color-mix(in srgb, var(--colorScheme-onSecondary) 12%, transparent); }
-.tcons__h { font: var(--textTheme-titleLarge); font-weight: 400; }
-.tcons__p { margin-top: var(--spacing-s4); font: var(--textTheme-bodyLarge); font-weight: 400; color: color-mix(in srgb, var(--colorScheme-onSecondary) 74%, transparent); max-width: 70ch; }
-/* compliance (Shreya, 18 Dec: ISO 27001 and DPDP): two quiet pills under the consent line */
-.tcons__certs { display: flex; flex-wrap: wrap; gap: var(--spacing-s8); margin: var(--spacing-s16) 0 0; padding: 0; list-style: none; }
-.tcons__certs li { display: inline-flex; align-items: center; gap: var(--spacing-s8); padding: var(--spacing-s8) var(--spacing-s16); border-radius: var(--radius-full); background: color-mix(in srgb, var(--colorScheme-onTertiary) 12%, transparent); font: var(--textTheme-bodyMedium); font-weight: 500; color: var(--colorScheme-onTertiary); }
+/* 21 Dec (Shreya: "give better treatment"): no more muddy see-through card on the teal. A white card: the consent promise on
+   the left (a teal shield tile, the line in the display face, the explanation under it); on the right the two compliance
+   marks as tiles of their own, each with its icon, the standard's name and what it means */
+.tcons { display: grid; grid-template-columns: minmax(0, 1fr); align-items: center; gap: var(--spacing-s32); margin-top: var(--spacing-s8);
+  padding: var(--spacing-s32) var(--spacing-s40); border-radius: var(--radius-xxl); background: var(--colorScheme-surface); color: var(--colorScheme-onSurface); box-shadow: var(--elevation-level2); }
+.tcons__main { display: flex; align-items: flex-start; gap: var(--spacing-s20); }
+.tcons__ic { flex: none; display: grid; place-items: center; width: 56px; height: 56px; border-radius: var(--radius-lg); background: var(--colorScheme-tertiaryContainer); color: var(--colorScheme-tertiary); }
+.tcons__h { margin: 0; font: 300 24px/32px var(--font-display); letter-spacing: -0.01em; color: var(--colorScheme-onSurface); } /* lint-ignore */
+.tcons__p { max-width: 60ch; margin: var(--spacing-s6) 0 0; font: var(--textTheme-bodyLarge); font-weight: 400; color: var(--colorScheme-onSurfaceVariant); }
+.tcons__certs { display: flex; gap: var(--spacing-s12); margin: 0; padding: 0; list-style: none; }
+.tcons__certs li { display: flex; align-items: center; gap: var(--spacing-s12); min-width: 172px; padding: var(--spacing-s12) var(--spacing-s16) var(--spacing-s12) var(--spacing-s12); border-radius: var(--radius-lg); background: var(--colorScheme-surfaceContainerLow); box-shadow: inset 0 0 0 1px var(--colorScheme-outlineVariant); }
+.tcons__ci { flex: none; display: grid; place-items: center; width: 44px; height: 44px; border-radius: var(--radius-md); background: var(--colorScheme-tertiaryContainer); color: var(--colorScheme-tertiary); }
+.tcons__certs li > span:last-child { display: flex; flex-direction: column; font: var(--textTheme-bodySmall); font-weight: 400; color: var(--colorScheme-onSurfaceVariant); }
+.tcons__certs b { font: 300 18px/24px var(--font-display); color: var(--colorScheme-onSurface); } /* lint-ignore */
+@media (max-width: 1080px) { .tcons { grid-template-columns: minmax(0, 1fr); } }
+@media (max-width: 720px) {
+  .tcons { padding: var(--spacing-s24) var(--spacing-s20); }
+  .tcons__main { flex-direction: column; gap: var(--spacing-s16); }
+  .tcons__h { font-size: 20px; line-height: 28px; } /* lint-ignore */
+  .tcons__certs { flex-direction: column; }
+  .tcons__certs li { min-width: 0; }
+}
 
 /* ---------- Close (17 Dec): product cards fan out around one statement (ref: INK Games card ring, flat) ---------- */
-.cfan { position: relative; z-index: 3; display: grid; place-items: center; min-height: clamp(560px, 72vh, 760px); }
+.cfan { position: relative; z-index: 3; display: grid; place-items: center; } /* no cards to make room for (21 Dec) */
 .cfan__copy { position: relative; z-index: 2; display: flex; flex-direction: column; align-items: center; gap: var(--spacing-s20); max-width: 600px; text-align: center; }
 .cfan__copy .lp-h2 { max-width: 14ch; }
 .cfan__copy .lp-lead { max-width: 44ch; }
@@ -872,4 +860,18 @@
 }
 @media (prefers-reduced-motion: reduce) {
   .tstat li { opacity: 1; transform: none; }
+}
+
+/* ---------- About page: the shareholder wall (about.html). Its styles came back on 21 Dec after the landing's own
+   Shareholders block was removed; logos in their own colours, shown at once (the landing's fade-in script is gone) ---------- */
+.shw { margin-top: var(--spacing-s20); padding: var(--spacing-s32) var(--spacing-s40); border-radius: var(--radius-card); background: var(--colorScheme-surface); color: var(--colorScheme-onSurface); }
+.shw__h { margin-bottom: var(--spacing-s24); text-align: center; font: var(--textTheme-bodyMedium); font-weight: 500; color: var(--colorScheme-onSurfaceVariant); }
+.shw__logos { display: grid; grid-template-columns: repeat(7, minmax(0, 1fr)); gap: var(--spacing-s20) var(--spacing-s24); align-items: center; margin: 0; padding: 0; list-style: none; }
+.shw__logos li { display: grid; place-items: center; height: 56px; }
+.shw__logos img { width: auto; height: 52px; max-width: 100%; object-fit: contain; }
+@media (max-width: 1080px) { .shw__logos { grid-template-columns: repeat(5, minmax(0, 1fr)); } }
+@media (max-width: 720px) {
+  .shw { padding: var(--spacing-s24) var(--spacing-s16); }
+  .shw__logos { grid-template-columns: repeat(3, minmax(0, 1fr)); gap: var(--spacing-s16); }
+  .shw__logos img { height: 40px; }
 }

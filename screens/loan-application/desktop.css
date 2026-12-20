@@ -137,6 +137,8 @@
 
 /* ---------- Loans overview ---------- */
 .dsk-row { display: grid; grid-template-columns: minmax(0, 2fr) minmax(0, 1fr); gap: var(--spacing-s24); }
+/* Subsidies: the Refine card a little narrower (374 -> 321px) so the hero's tiles fit "4 schemes" in full (Shreya, 20 Dec) */
+.dsk-row--sub { grid-template-columns: minmax(0, 5fr) minmax(0, 2fr); }
 
 /* Hero (Shreya's fix, Figma 321:23726): full-strength sky, padding 8, two small colour-dodge clouds; a solid white panel
    (level1, radius 12) holds three facts split by outlineSubtle hairlines, then the AI row */
@@ -839,6 +841,8 @@ html:not([data-view="desktop"]) [data-deskonly] { display: none; }
 .dsk-rq__pg i.is-done, .dsk-rq__pg i.is-on { background: var(--colorScheme-primary); }
 .dsk-rq__q { margin-top: var(--spacing-s8); font: var(--textTheme-headlineSmall); font-weight: 300; color: var(--colorScheme-onSurface); text-wrap: pretty; }
 .dsk-rq__opts { margin-top: var(--spacing-s8); }
+.dsk-modal__alt { display: flex; align-items: center; gap: var(--spacing-s16); }
+.dsk-modal__alt .dsk-rq__clear { margin-left: 0; }
 .dsk-rq__opts .rch { min-height: 48px; }
 .dsk-rq__opts .rch:hover { background: var(--colorScheme-surfaceContainerLow); box-shadow: inset 0 0 0 1px var(--colorScheme-outline); }
 .dsk-rq__opts .rch.is-on:hover { background: var(--colorScheme-primaryContainer); box-shadow: inset 0 0 0 1.5px var(--colorScheme-primary); }

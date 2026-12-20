@@ -83,16 +83,29 @@ window.addEventListener('click', (e) => {
   go(h, side && h.sides?.[side]);
 }, true);
 
-/* ---------- AI Mitra: one sheet over every mobile screen (js/mitra.js) ---------- */
+/* ---------- AI Mitra: one sheet over every mobile screen, a floating panel on desktop (js/mitra.js) ---------- */
 // The AI Mitra button, the home nudge and every "Ask AI Mitra: …" row open it, about the screen you're on.
-// Desktop keeps the hub's own answer until AI Mitra has a desktop design.
-const mitra = () => import('./mitra.js');
+// Desktop (Shreya, 20 Dec: "AI Mitra is not on desktop… bring the floating AI Mitra to desktop as well"): the glassy
+// button floats at the bottom right of the canvas and opens AI Mitra as a panel there, as in Monarch, HoneyBook, Asana
+// and Linear; the page stays usable beside it. Every desktop "Ask AI Mitra: …" row opens it and asks that question.
+// Not on Onboarding, which runs its own AI Mitra conversation.
+// Versioned (20 Dec): Pages lets browsers keep files 10 minutes, so a new shell met an old mitra.js and the phone sheet
+// opened on desktop. Bump MITRA_V whenever js/mitra.js or css/mitra.css changes; mitra.js passes it on to its CSS.
+const MITRA_V = '20dec-2';
+const mitra = () => import(`./mitra.js?v=${MITRA_V}`);
+const askOf = (el) => el.dataset.ask || (el.getAttribute('aria-label') || '').match(/^Ask AI Mitra: (.+)$/)?.[1];
 window.addEventListener('click', (e) => {
   const el = e.target.closest?.('#app [data-act="mitra"]');
-  if (!el || html.dataset.view === 'desktop') return;
+  if (!el || (html.dataset.view === 'desktop' && !deskMitra)) return;
   e.preventDefault(); e.stopImmediatePropagation();
-  mitra().then((m) => m.open(document.getElementById('app'), { ask: el.dataset.ask }));
+  mitra().then((m) => (el.classList.contains('mi-launch') && m.isOpen() ? m.close() : m.open(document.getElementById('app'), { ask: askOf(el) })));
 }, true);
+const deskMitra = html.dataset.view === 'desktop' && !!cur && cur.panel !== false && cur.id !== 'onboarding';
+if (deskMitra) { // the launcher stays on the canvas through the hub's re-renders
+  const app = document.getElementById('app');
+  const put = () => { if (app && !app.querySelector(':scope > .mi-launch')) app.insertAdjacentHTML('beforeend', ui.aiMitra().replace('class="ai-mitra"', 'class="ai-mitra mi-launch" data-act="mitra"')); };
+  if (app) { put(); new MutationObserver(put).observe(app, { childList: true }); }
+}
 // A card in AI Mitra on another hub opened Finance Hub: finish its tap here (e.g. Apply on that lender)
 try {
   const then = sessionStorage.getItem('opl-mitra-then');

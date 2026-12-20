@@ -566,7 +566,7 @@ SCREENS.edit = () => `<section class="screen">
           ${dField('Website', '', { ph: 'www.ratanfabrics.in' })}
         </div>
       </div>
-      <div class="dh-fgroup"><h2 class="dh-h18">Business details</h2><div class="dh-2col">${[['Constitution', 'Private Limited'], ['Incorporated', '2016'], ['Employees', '50–100'], ['Annual turnover', '₹5–10 Cr'], ['Exports goods', 'Yes'], ['Location', 'Surat, Gujarat']].map(([l, v]) => dField(l, v, { locked: true })).join('')}</div></div>
+      <div class="dh-fgroup"><h2 class="dh-h18">Business details</h2><div class="dh-2col">${[['Constitution', 'Private Limited'], ['Incorporated', '2016'], ['Employees', '50–100'], ['Annual turnover', '₹5–10 Crore'], ['Exports goods', 'Yes'], ['Location', 'Surat, Gujarat']].map(([l, v]) => dField(l, v, { locked: true })).join('')}</div></div>
       <div class="dh-fgroup"><h2 class="dh-h18">Business address</h2><div class="dh-stack16">${[['As per Udyam', 'Plot 14, GIDC Sachin', 'Surat, Gujarat 394230'], ['As per GSTIN', 'Unit 3, Ring Road Textile Market', 'Surat, Gujarat 395002']].map(([a, b, c]) => `<div class="dh-addr"><div class="dh-addr__t"><span>${a}</span><div><b>${b}</b><span>${c}</span></div></div>${ibtn('copy', 'Copy address', 'copy', { size: 36, v: 'low', icon: 16, attrs: ' data-v="Address"' })}</div>`).join('')}</div></div>
       <div class="dh-fgroup"><div class="dh-rowhead"><h2 class="dh-h18 grow">Contact details</h2>${btn('Add another contact', 'noop', { variant: 'secondary', iconLeft: 'add' })}</div>
         <div class="dh-ccard"><span class="dh-av dh-av--tone"><b>AS</b></span><div class="dh-ccard__t"><div class="dh-ccard__name"><b>Ankit Shah</b>${tag('Owner')}</div><span>+91 98765 43210 · ankit@ratanfabrics.in</span></div>${btn('Edit', 'noop', { size: 'sm', variant: 'ghost' })}</div></div>
@@ -598,7 +598,7 @@ const VIS_NO = ['Everyone', 'Connections only', 'No one']; const VIS_REQ = ['Eve
 // Who can see this (17 Dec, "tacky"): one row at the foot of each section card, as desktop's card footer; the
 // choice opens a short sheet with what each option means, instead of three radios under every section
 const VIS_ICON = { Everyone: 'global', 'Connections only': 'users-group-rounded', 'No one': 'eye-closed', 'On request': 'clock-circle' };
-const VIS_DESC = { Everyone: 'Any business on OPL', 'Connections only': 'Businesses you’ve connected with', 'No one': 'Hidden from your listing', 'On request': 'They ask, and you approve each one' };
+const VIS_DESC = { Everyone: 'Any business on MSME47', 'Connections only': 'Businesses you’ve connected with', 'No one': 'Hidden from your listing', 'On request': 'They ask, and you approve each one' };
 const VIS_WHAT = { contacts: 'your contacts', about: 'your business description', cert: 'your certificates', bmr: 'your BMR score', badge: 'your badge', places: 'your places of business', sell: 'where you sell', buy: 'what you buy', svc: 'the services you need' };
 const visKind = (opts) => (opts === VIS_REQ ? 'req' : 'no');
 const vis = (key, opts = VIS_NO) => `<button type="button" class="dh-visrow" data-act="ob-vispick" data-k="${key}" data-o="${visKind(opts)}" aria-label="Who can see ${VIS_WHAT[key]}: ${opts[S.ob.vis[key]]}"><span class="dh-visrow__l">${icon('eye', 16)}Who can see this</span><span class="dh-visrow__v">${opts[S.ob.vis[key]]}${icon('alt-arrow-right', 16)}</span></button>`;
@@ -614,7 +614,7 @@ const toggleRow = (ic, label, key, i, sub, badge, on) => `<div class="dh-place $
 SCREENS['ob-details'] = () => obScreen(`${obHead('Business details', 'How buyers reach and know you')}
     <div class="dh-obbody">
       <section class="dh-obsec">
-        <div class="dh-rowhead"><h2 class="dh-h16l grow">Contacts</h2><span class="dh-gst">${icon('check-circle', 14)}From your OPL account</span></div>
+        <div class="dh-rowhead"><h2 class="dh-h16l grow">Contacts</h2><span class="dh-gst">${icon('check-circle', 14)}From your MSME47 account</span></div>
         <div class="dh-owner dh-owner--flat"><span class="dh-av"><b>AS</b></span><span class="dh-owner__t"><span class="dh-owner__name"><b>Ankit Shah</b>${tag('Owner')}</span><span class="dh-owner__ph">+91 98765 43210 ${icon('check-circle', 14)}</span></span></div>
         ${btn('Add another contact', 'noop', { size: 'sm', variant: 'outline', iconLeft: 'user-plus', block: true })}
         ${vis('contacts', VIS_REQ)}
@@ -743,7 +743,7 @@ SHEETS.preview = () => `${grab()}<div class="dh-shead dh-shead--24"><h2 class="d
       <span class="dh-lprev__logo"><b>RF</b><span class="dh-lprev__cam">${icon('camera', 13)}</span></span>
       <div class="dh-lprev__id"><div><h3>${ME.name}</h3><span class="dh-lprev__tick"><svg viewBox="0 0 10 10" width="10" height="10" aria-hidden="true"><path d="M2.2 5.2l1.8 1.8 3.8-4" fill="none" stroke="currentColor" stroke-width="1.4" stroke-linecap="round" stroke-linejoin="round"/></svg></span></div><p>Surat, Gujarat</p></div>
       <div class="dh-lprev__facts">${[['Industry', 'Weaving of textiles'], ['Enterprise type', 'Small'], ['GSTIN', '24AAECR····1Z5'], ['Constitution', 'Pvt Ltd.']].map(([k, v]) => `<div><span>${k}</span><b>${v}</b></div>`).join('')}</div>
-      <p class="dh-lprev__fetched">${icon('lock-keyhole', 14)}Fetched from your OPL account.</p>
+      <p class="dh-lprev__fetched">${icon('lock-keyhole', 14)}Fetched from your MSME47 account.</p>
       <div class="dh-lprev__about"><h4>About</h4><p>${esc(S.ob.about)}</p></div>
     </div>
     <p class="dh-sfoot">${S.route === 'mybiz' ? 'This is how buyers see your profile.' : 'This is how buyers will see you once you go live.'}</p>`;
@@ -787,7 +787,7 @@ SHEETS.addCert = () => { const c = S.cd || (S.cd = { type: null, no: '', valid: 
     ${tField('File', c.file ? `<div class="dh-file"><span class="itile itile--neutral">${icon('document-text', 16)}</span><span class="dh-pv__rt"><b>certificate.pdf</b><span>1.2 MB</span></span>${ibtn('trash-bin-minimalistic', 'Remove file', 'cd-file-x', { size: 36, v: 'ghost' })}</div>`
       : `<button type="button" class="dh-attach" data-act="cd-file">${icon('upload', 20)}<span><b>Upload PDF or photo</b><span>Up to 5 MB</span></span></button>`)}</div>
     <div class="dh-sheetfoot">${btn('Cancel', 'close', { variant: 'secondary' })}${btn('Add certificate', 'cd-save', { disabled: !ok })}</div>`; };
-SHEETS.liveDone = () => `<div class="dh-grab dh-grab--12"><i></i></div><div class="dh-live">${confetti()}<span class="dh-live__logo"><b>RF</b></span><div class="dh-live__t"><h2>You’re live on OPL</h2><p>Buyers can now find you in search and matches</p></div></div>
+SHEETS.liveDone = () => `<div class="dh-grab dh-grab--12"><i></i></div><div class="dh-live">${confetti()}<span class="dh-live__logo"><b>RF</b></span><div class="dh-live__t"><h2>You’re live on MSME47</h2><p>Buyers can now find you in search and matches</p></div></div>
     ${btn('Start exploring', 'close', { block: true })}${btn('View my listing', 'live-mine', { variant: 'secondary', block: true })}`;
 const BURST = [[-118, -54, -40], [-96, 18, 25], [-70, -86, 60], [-40, 44, -20], [-20, -100, 35], [24, -96, -30], [48, 40, 15], [74, -78, -55], [98, 14, 40], [120, -46, -15], [-132, -10, 80], [134, -6, -70]];
 const confetti = () => (reduced ? '' : `<div class="ms__burst" aria-hidden="true">${BURST.map(([x, y, r], i) => `<i style="--x:${x}px;--y:${y}px;--r:${r}deg;animation-delay:${320 + (i % 5) * 30}ms"></i>`).join('')}</div>`);
@@ -811,7 +811,7 @@ SHEETS.product = () => {
 // 27 · Contact info
 SHEETS.chatMore = () => { const p = PEOPLE[S.chat] || PEOPLE.aarav; return `<div class="dh-grab dh-grab--menu"><i></i></div><div class="dh-mhead">${p.logo != null ? `<img src="${P(p.logo)}" alt="">` : `<span class="dh-mhead__ph"><b>${initialsOf(p)}</b></span>`}<span><b>${esc(p.name)}</b><span class="dh-mhead__ok">${icon('user-check-rounded', 14)}Connected</span></span></div>
     ${menuItem('document-text', 'Ask for quote', 'cm-quote')}${menuItem('user-rounded', 'View profile', 'cm-profile')}${menuItem('magnifer', 'Search in chat', 'cm-search')}${menuItem('bell', S.muted ? 'Unmute notifications' : 'Mute notifications', 'cm-mute')}<hr class="dh-div dh-div--menu">${menuItem('trash-bin-minimalistic', 'Delete chat', 'cm-delete', { danger: true })}${menuItem('forbidden-circle', 'Block business', 'cm-block', { danger: true })}${menuItem('danger-triangle', 'Report business', 'cm-report', { danger: true })}`; };
-SHEETS.mbMore = () => `<div class="dh-grab dh-grab--menu"><i></i></div><div class="dh-mhead"><img src="${P(ME.logo)}" alt=""><span><b>${esc(ME.name)}</b><span class="dh-mhead__ok">${icon('check-circle', 14)}Live on OPL</span></span></div>
+SHEETS.mbMore = () => `<div class="dh-grab dh-grab--menu"><i></i></div><div class="dh-mhead"><img src="${P(ME.logo)}" alt=""><span><b>${esc(ME.name)}</b><span class="dh-mhead__ok">${icon('check-circle', 14)}Live on MSME47</span></span></div>
     ${menuItem('eye', 'Preview my profile', 'mb-preview')}${menuItem('share', 'Share profile', 'menu-share')}${menuItem('pen', 'Edit profile', 'mb-edit')}${menuItem('shield-keyhole-minimalistic', 'Privacy & visibility', 'mb-privacy')}${menuItem('headphones-round', 'Help & support', 'mb-soon')}`;
 SHEETS.contact = () => { const b = B[S.chat] || B.aarav; return `${grab()}<div class="dh-snip">
     <div class="dh-snip__cover"><img src="${P(b.covers[0])}" alt=""><img src="${P(b.covers[1])}" alt=""><img src="${P(b.covers[2])}" alt=""></div>
@@ -823,7 +823,7 @@ SHEETS.contact = () => { const b = B[S.chat] || B.aarav; return `${grab()}<div c
 const NOTIF_VERB = { connect: 'wants to connect', message: 'sent you a message', catalogue: 'asked for your catalogue', bmr: 'asked to see your BMR score' };
 SHEETS.notif = () => { const rows = [...S.reqs.slice(0, 4).map((r) => [r.who, NOTIF_VERB[r.type], r.meta.split(' · ').pop(), 'notif-req']), ['aarav', 'replied in Messages', 'Now', 'notif-msg']];
   return `${grab()}${sheetHead('Notifications')}<div class="dh-list dh-list--rows">${rows.map(([id, what, when, act], i) => `${i ? '<hr class="dh-div">' : ''}<button type="button" class="dh-nrow dh-nrow--btn" style="--i:${i}" data-act="${act}">${av40(id)}<div class="dh-nrow__t"><b>${esc(nameOf(id))}</b><span>${what} · ${when}</span></div>${icon('alt-arrow-right', 18)}</button>`).join('')}</div>`; };
-SHEETS.sort = () => `${grab()}${sheetHead('Sort by')}<div class="dh-mlist">${['Relevance', 'BMR rank', 'Newest on OPL'].map((o) => `<button type="button" class="dh-mitem" data-act="sort-pick" data-id="${o}"><span>${o}</span>${S.sort === o ? icon('check-circle', 18) : ''}</button>`).join('')}</div>`;
+SHEETS.sort = () => `${grab()}${sheetHead('Sort by')}<div class="dh-mlist">${['Relevance', 'BMR rank', 'Newest on MSME47'].map((o) => `<button type="button" class="dh-mitem" data-act="sort-pick" data-id="${o}"><span>${o}</span>${S.sort === o ? icon('check-circle', 18) : ''}</button>`).join('')}</div>`;
 SHEETS.privPick = () => `${grab()}${sheetHead(S.privKey)}<div class="dh-mlist">${PRIV_OPTS(S.privKey).map((o) => `<button type="button" class="dh-mitem" data-act="priv-set" data-id="${o}"><span>${o}</span>${S.privacy[S.privKey] === o ? icon('check-circle', 18) : ''}</button>`).join('')}</div>`;
 
 // 14/15/16 · Send enquiry, 18–22 · Send quotation (Fields frame: pad 16 0, gap 12; text fields 40 with label 14 medium)
