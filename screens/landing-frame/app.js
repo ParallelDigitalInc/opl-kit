@@ -35,7 +35,7 @@ const port = mountPort({
   links: (target, w) => {
     const a = target.closest?.('a[href]');
     if (!a) return false;
-    const u = new URL(a.getAttribute('href'), w.location.href);
+    const u = new URL(a.href); // resolved by the page (its <base> in the offline file, where w.location is the frame's own)
     // Dashboard demo in the footer skips onboarding straight to the Dashboard hub (Shreya, 20 Dec)
     if (/\/screens\/dashboard\/$/.test(u.pathname)) { openHub('home', u.hash.slice(1)); return true; }
     if (!/\/screens\/onboarding\/$/.test(u.pathname)) return false;
