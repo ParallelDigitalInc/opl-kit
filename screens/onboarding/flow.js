@@ -758,7 +758,12 @@ function render(reset = true) {
   if (reset) clearTimers();
   if (S.route === 'ai') { app.innerHTML = aiPage(); showCard(S.ai, false); return; }
   const focus = document.activeElement?.dataset?.input; const pos = document.activeElement?.selectionStart;
+  // The sky stays put when the next screen shows the same piece: redrawing it re-ran its rise and reloaded the picture,
+  // a flicker on every step, tick and keystroke (20 Dec: "image on the side... keeps refreshing itself with a flicker")
+  const keep = app.querySelector('aside[data-panel]:not(.dob-sky--out)');
   app.innerHTML = (SCREENS[S.route] || SCREENS.signin)();
+  const next = keep && app.querySelector('aside[data-panel]');
+  if (next && next.dataset.panel === keep.dataset.panel) { keep.classList.remove('dob-sky--in'); next.replaceWith(keep); }
   if (focus && !reset) { const el = app.querySelector(`[data-input="${focus}"]`); if (el) { el.focus(); try { el.setSelectionRange(pos, pos); } catch (_) { /* not a text field */ } } }
   syncHash();
   if (reset) afterMount(app);
@@ -806,8 +811,10 @@ function refresh() {
 // Sign-in showcase: the four tabs take turns (4 s, paused while the pointer is over the sky); a click picks one
 function autoShow() {
   clearInterval(showTimer); const show = app.querySelector('[data-show]'); if (!show || reduced) return;
-  let hold = false; const box = show.closest('.dob-sky, .dob-welsky, .dob-welstage'); box.addEventListener('pointerenter', () => { hold = true; }); box.addEventListener('pointerleave', () => { hold = false; });
-  showTimer = setInterval(() => { if (!app.querySelector('[data-show]')) { clearInterval(showTimer); return; } if (!hold && !document.hidden) setTab((S.tab + 1) % TABS.length); }, PHONE ? STORY_MS : 4000);
+  const box = show.closest('.dob-sky, .dob-welsky, .dob-welstage');
+  // a kept sky (render reuses it) is wired once
+  if (!box.dataset.hold) { box.dataset.hold = '0'; box.addEventListener('pointerenter', () => { box.dataset.hold = '1'; }); box.addEventListener('pointerleave', () => { box.dataset.hold = '0'; }); }
+  showTimer = setInterval(() => { if (!app.querySelector('[data-show]')) { clearInterval(showTimer); return; } if (box.dataset.hold !== '1' && !document.hidden) setTab((S.tab + 1) % TABS.length); }, PHONE ? STORY_MS : 4000);
 }
 function setTab(i) {
   S.tab = i;

@@ -5,7 +5,7 @@
 
 /* ---------- Canvas: the 1440 × 900 frame, zoomed to fit beside the presenter panel ---------- */
 /* #app beats the phone sizing in app.css (html:not([data-present]) .device#app) */
-[data-view="desktop"] .device#app.device--desktop { width: 1440px; height: 1024px; zoom: var(--dsk-fit, 1); border-radius: var(--radius-lg); background: var(--colorScheme-surface); }
+[data-view="desktop"] .device#app.device--desktop { --dsk-h: 1024px; width: 1440px; height: 1024px; zoom: var(--dsk-fit, 1); border-radius: var(--radius-lg); background: var(--colorScheme-surface); }
 @media (max-width: 640px) { [data-view="desktop"] .device#app.device--desktop { width: 100%; height: 100dvh; zoom: 1; border-radius: var(--radius-none); } }
 .device--desktop ::selection { background: var(--colorScheme-primaryContainer); color: var(--colorScheme-onPrimaryContainer); }
 
@@ -626,3 +626,19 @@
 .is-phone .dob-gstrow__form > *, .is-phone .dob-gstrow__form .dob-field, .is-phone .dob-gstrow__form .field { width: 100%; }
 .is-phone .dob-gstrow__form > .btn, .is-phone .dob-otprow > .btn { width: 100%; }
 .is-phone .dob-gstrow__form .field__label { font: var(--textTheme-bodyMedium); font-weight: 500; }
+
+/* ---------- A long form scrolls; the app bar and the AI Mitra bar stay put (20 Dec) ----------
+   Shreya: "unable to scroll". GSTINs with a portal login and OTP open ran under the Mitra bar with no way down.
+   Sign in (is-auth) and the AI Mitra way (is-chat) keep their own layouts. */
+.dob:not(.is-phone):not(.is-auth):not(.is-chat) .dob-left { overflow-y: auto; overscroll-behavior: contain; scrollbar-width: none; }
+.dob:not(.is-phone):not(.is-auth):not(.is-chat) .dob-left::-webkit-scrollbar { display: none; }
+.dob:not(.is-phone):not(.is-auth):not(.is-chat) .dob-bar { position: sticky; top: 0; flex: none; background: var(--colorScheme-surface); }
+/* the column keeps its 70px drop; the spacer lets the last row scroll clear of the Mitra bar */
+.dob:not(.is-phone):not(.is-auth):not(.is-chat) .dob-col { flex: none; }
+.dob:not(.is-phone):not(.is-auth):not(.is-chat) .dob-col::after { content: ""; flex: none; height: 120px; }
+.dob:not(.is-phone):not(.is-auth):not(.is-chat) .dob-mitrabar { position: sticky; z-index: 2; flex: none; left: auto; bottom: 49px; margin-top: auto; align-self: flex-start; translate: 100px 0; }
+
+/* ---------- Present mode: the frame widens to the window; the sky takes its half of the room, content centred ---------- */
+html[data-present] .dob:not(.is-phone) { grid-template-columns: calc(807px + (100% - 1440px) / 2) 1fr; }
+html[data-present] .dob:not(.is-phone) .dob-panel { left: calc(50% - 234.5px); }
+html[data-present] .dob:not(.is-phone) .dob-sky__bg { width: 100%; }
