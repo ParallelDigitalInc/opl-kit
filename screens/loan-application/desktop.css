@@ -1203,6 +1203,6 @@ html:not([data-view="desktop"]) [data-deskonly] { display: none; }
 .dsk-bd .dsk-bd__v small { min-width: 32px; text-align: right; font-variant-numeric: tabular-nums; } /* a fixed share column, so the amounts line up row to row (alignment flagged 16 Dec) */
 .dsk-bd .dsk-bd__v { align-items: baseline; }
 
-/* "Your Bharat MSME Rank" (20 Dec, Jinand: the full name in headings) stays on one line; the date wraps beside it */
+/* "Bharat MSME Rank" (20 Dec, Jinand: the full name in headings) stays on one line; the date wraps beside it */
 .dsk-cmr__title { white-space: nowrap; }
 .dsk-cmr__date { min-width: 0; text-align: right; white-space: normal; }

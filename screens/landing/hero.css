@@ -404,7 +404,7 @@
   .lp-hero { --lp: 1; }
 }
 
-/* "Your Bharat MSME Rank" (20 Dec) on one line; the date wraps beside it, as in the product */
+/* "Bharat MSME Rank" (20 Dec) on one line; the date wraps beside it, as in the product */
 .dk-bmr__head { gap: var(--spacing-s8); }
 .dk-bmr__head p { white-space: nowrap; }
 .dk-bmr__head span { min-width: 0; text-align: right; }

@@ -249,7 +249,7 @@ function bmrPage() {
       </div>
     </section>`;
   const bmrCard = `<section class="dsk-cmr dsk-dp-bmrcard bizd-bmrcard" aria-labelledby="bizd-bmr-t">
-      <header class="dsk-cmr__head"><h2 class="dsk-cmr__title" id="bizd-bmr-t">Your Bharat MSME Rank</h2><p class="dsk-cmr__date">Updated every month</p></header>
+      <header class="dsk-cmr__head"><h2 class="dsk-cmr__title" id="bizd-bmr-t">Bharat MSME Rank</h2><p class="dsk-cmr__date">Updated every month</p></header>
       <div class="dsk-cmr__body">${ctx.bmrBig()}</div>
       ${mitraRow('How can I improve my BMR?')}
     </section>`;
