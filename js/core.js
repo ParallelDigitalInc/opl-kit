@@ -85,3 +85,24 @@ export function mountStates(states, onChange) {
   draw(); document.body.append(bar); onChange(current);
   return { get: () => current };
 }
+
+/* Back across hubs (20 Dec, Shreya: "check the back on everything… in many places it's random"). A hub page you reached
+   from another hub's page goes back to that page when there is nothing behind it in this hub, instead of to this hub's
+   home. The hub keeps its own history for everything after that. `away()` stops it, e.g. after a presenter jump. */
+// The page you left from, exactly (its address and step), noted as you leave it: the referrer drops the step, and a hub
+// that adds its own address step on arrival would put that between you and the page you came from.
+const FROM_KEY = 'opl-from';
+let arrivedFrom = (() => {
+  try {
+    const u = sessionStorage.getItem(FROM_KEY); if (!u) return null;
+    const r = new URL(u);
+    return r.origin === location.origin && r.pathname !== location.pathname && /\/screens\//.test(r.pathname) ? r.href : null;
+  } catch (_) { return null; }
+})();
+addEventListener('pagehide', () => { try { if (/\/screens\//.test(location.pathname)) sessionStorage.setItem(FROM_KEY, location.href); } catch (_) { /* private mode */ } });
+export const away = () => { arrivedFrom = null; };
+export function backToOtherHub() {
+  if (!arrivedFrom) return false;
+  location.href = arrivedFrom;
+  return true;
+}

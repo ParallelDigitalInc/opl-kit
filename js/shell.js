@@ -20,6 +20,8 @@ import { icon } from './icons.js';
 import * as ui from './ui.js';
 
 const ROOT = new URL('../', import.meta.url);
+// The page you leave from, noted for back across hubs (js/core.js backToOtherHub); every hub page loads the shell
+addEventListener('pagehide', () => { try { if (/\/screens\//.test(location.pathname)) sessionStorage.setItem('opl-from', location.href); } catch (_) { /* private mode */ } });
 const html = document.documentElement;
 const store = {
   get: (k) => { try { return localStorage.getItem(k); } catch (_) { return null; } },

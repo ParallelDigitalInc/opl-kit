@@ -6,7 +6,7 @@
 // sheets, nav, toast, page transitions) is shared with ../loan-application.
 import * as ui from '../../js/ui.js';
 import { icon } from '../../js/icons.js';
-import { init } from '../../js/core.js';
+import { init, backToOtherHub, away } from '../../js/core.js';
 
 init();
 const app = document.getElementById('app');
@@ -860,8 +860,9 @@ function move(kind, update) {
     if (imgs.length) await Promise.race([Promise.all(imgs.map((i) => i.decode().catch(() => {}))), new Promise((r) => setTimeout(r, 150))]); });
   t.finished.finally(() => { if (root.dataset.vt === kind) delete root.dataset.vt; });
 }
-function go(route, { sheet = null, replace = false } = {}) { if (!replace && S.route !== route) stack.push(S.route); S.route = route; S.sheet = sheet; S.toast = null; move('push', render); }
-function back() { S.route = stack.pop() || 'home'; S.sheet = null; S.toast = null; move('back', render); }
+let depth = 0; // steps in this hub since you arrived; at 0, back returns to the hub you came from (core.js)
+function go(route, { sheet = null, replace = false } = {}) { if (!replace && S.route !== route) { stack.push(S.route); depth += 1; } S.route = route; S.sheet = sheet; S.toast = null; move('push', render); }
+function back() { if (depth <= 0 && backToOtherHub()) return; depth = Math.max(0, depth - 1); S.route = stack.pop() || 'home'; S.sheet = null; S.toast = null; move('back', render); }
 function openSheet(name) { S.sheet = name; render(false); }
 function closeSheet(then) { const sc = app.querySelector('.sheet-scrim'); const finish = () => { S.sheet = null; render(false); then?.(); }; if (!sc || reduced) { finish(); return; } sc.classList.add('is-closing'); setTimeout(finish, 220); }
 function swapSheet(name) { S.sheet = name; S.swap = true; render(false); }
@@ -1158,8 +1159,10 @@ const PRESETS = {
   network: () => ({ route: 'network' }), requests: () => ({ route: 'requests' }), messages: () => ({ route: 'messages' }), chat: () => ({ route: 'chat' }), 'chat-more': () => ({ route: 'chat', sheet: 'chatMore' }), contact: () => ({ route: 'chat', sheet: 'contact' }),
   mybiz: () => ({ route: 'mybiz' }), 'mybiz-grid': () => ({ route: 'mybiz', mbView: 'grid' }), 'mybiz-about': () => ({ route: 'mybiz', pvTab: 'about', pvTabFor: 'me' }), 'mybiz-filter': () => ({ route: 'mybiz', sheet: 'mbFilter' }), 'mybiz-add': () => ({ route: 'mybiz', sheet: 'addProduct' }), 'mybiz-cert': () => ({ route: 'mybiz', pvTab: 'about', pvTabFor: 'me', sheet: 'addCert' }), 'mybiz-more': () => ({ route: 'mybiz', sheet: 'mbMore' }), edit: () => ({ route: 'edit' }), privacy: () => ({ route: 'privacy' }),
 };
+let booted = false; // the first fromHash is the page you arrived on; later ones are presenter jumps
 function fromHash() {
   const id = location.hash.slice(1) || 'home'; const p = PRESETS[id]; if (!p) return;
+  if (booted) away(); booted = true; depth = 0;
   const keepSaved = S.saved; S = fresh(); S.saved = keepSaved; S.homeEntered = id !== 'home' && id !== 'home-notify';
   const o = p(); stack.length = 0;
   if (o.route && o.route !== 'home') stack.push(o.route === 'chat' ? 'messages' : 'home');

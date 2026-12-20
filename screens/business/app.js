@@ -10,7 +10,7 @@
 // paying you later"; Finance Hub's loans. Every ratio is worked out from the statements below, not typed in.
 import * as ui from '../../js/ui.js';
 import { icon } from '../../js/icons.js';
-import { init } from '../../js/core.js';
+import { init, backToOtherHub, away } from '../../js/core.js';
 
 init();
 const app = document.getElementById('app');
@@ -1004,7 +1004,16 @@ function finishReading() { const sc = app.querySelector('.sheet-scrim'); const d
 function openSheet(name) { S.sheet = name; render(false); }
 function closeSheet(then) { const sc = app.querySelector('.sheet-scrim'); const finish = () => { S.sheet = null; S.add = null; S.reading = -1; render(false); then?.(); }; if (!sc || reduced) { finish(); return; } sc.classList.add('is-closing'); setTimeout(finish, 220); }
 function busy(el, ms, then) { if (!el) { then(); return; } el.classList.add('is-busy'); el.setAttribute('aria-busy', 'true'); el.disabled = true; setTimeout(then, reduced ? 0 : ms); }
-function go(route) { if (DESK && route === 'home') route = 'bmr'; S.back = route === 'home'; S.route = route; S.sheet = null; S.ui = S.ui === 'offline' ? 'offline' : 'default'; if (route === 'itr') { S.tab = 'overview'; S.fy = YEARS[0]; S.open = new Set(); } if (route === 'bank') S.pick.bank = S.per - 1; if (route === 'gst') { S.gtab = S.gnext || 'sales'; S.gnext = null; S.pick.q = null; S.pick.mk = null; S.pick.ms = null; } render(); app.querySelector('.body')?.scrollTo({ top: 0 }); }
+// Back follows where you have been (20 Dec: it always went to Know your business). Home clears the trail; with nothing
+// behind you, back returns to the hub you came from (core.js), else to Know your business.
+const stack = [];
+function goBack() {
+  if (!stack.length) { if (backToOtherHub()) return; go('home'); return; }
+  go(stack.pop(), { push: false });
+}
+function go(route, { push = true } = {}) { if (DESK && route === 'home') route = 'bmr';
+  if (route === 'home' || route === 'bmr' && DESK) stack.length = 0; else if (push && route !== S.route) stack.push(S.route);
+  S.back = route === 'home' || !push; S.route = route; S.sheet = null; S.ui = S.ui === 'offline' ? 'offline' : 'default'; if (route === 'itr') { S.tab = 'overview'; S.fy = YEARS[0]; S.open = new Set(); } if (route === 'bank') S.pick.bank = S.per - 1; if (route === 'gst') { S.gtab = S.gnext || 'sales'; S.gnext = null; S.pick.q = null; S.pick.mk = null; S.pick.ms = null; } render(); app.querySelector('.body')?.scrollTo({ top: 0 }); }
 
 /* ---------------- Actions ---------------- */
 const SOON = {};
@@ -1025,7 +1034,7 @@ const ACTS = {
     if (SOON[to]) return toast(`${SOON[to]} is coming next`);
     toast('Coming in the next version');
   },
-  back: () => go('home'),
+  back: () => goBack(),
   'open-itr': () => go('itr'),
   'open-gst': (el) => { S.gnext = el.closest('.biz-home') ? HOME_GST[S.read][4] : 'sales'; go('gst'); },
   'open-swot': () => go('swot'),
@@ -1086,7 +1095,9 @@ app.addEventListener('keydown', (e) => {
   if (e.key === 'Escape' && S.sheet && !S.add) closeSheet();
 });
 
+let booted = false; // the first fromHash is the page you arrived on; later ones are presenter jumps
 function fromHash() {
+  if (booted) away(); booted = true; stack.length = 0;
   const h = location.hash.slice(1) || 'business'; const p = (PRESETS[h] || PRESETS.business)();
   const keep = { entered: S.entered };
   const was = S.route;

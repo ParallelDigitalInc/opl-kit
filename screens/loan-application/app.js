@@ -6,7 +6,7 @@
 // Review mode (?review or Shift+R) shows the state bar: loading, empty, error and offline (Proposed).
 import * as ui from '../../js/ui.js';
 import { icon, ICONS } from '../../js/icons.js';
-import { init, mountStates } from '../../js/core.js';
+import { init, mountStates, backToOtherHub, away } from '../../js/core.js';
 
 init();
 const app = document.getElementById('app');
@@ -165,11 +165,13 @@ function go(route, { sheet = null, replace = false } = {}) {
   if (route === 'home' && S.route !== 'home') { S.homeEntered = false; S.homeNudged = false; S.homeNudgeUntil = 0; S.homeCounted = new Set(); }
   if (route !== 'home') S.homeNudgeUntil = 0;
   const kind = TABS.has(S.route) && TABS.has(route) ? 'tab' : route === 'home' ? 'back' : 'push';
-  if (!replace && S.route !== route) stack.push(S.route);
+  if (!replace && S.route !== route) { stack.push(S.route); depth += 1; }
   S.route = route; S.sheet = sheet; S.back = kind === 'back';
   move(kind, render);
 }
-function back() { S.route = stack.pop() || 'home'; S.sheet = null; S.back = true; S.toast = null; move('back', render); }
+// depth: steps taken in this hub since you arrived; at 0, back returns to the hub you came from (see core.js)
+let depth = 0;
+function back() { if (depth <= 0 && backToOtherHub()) return; depth = Math.max(0, depth - 1); S.route = stack.pop() || 'home'; S.sheet = null; S.back = true; S.toast = null; move('back', render); }
 function openSheet(name) { S.sheet = name; S.sheetFull = false; render(false); }
 function closeSheet(then) {
   const scrim = app.querySelector('.sheet-scrim');
@@ -245,8 +247,10 @@ window.addEventListener('hashchange', fromHash);
 let jumpAt = 0; // the presenter panel's links set the HDFC Bank and SIDBI demo up; any other way to a journey address keeps your own applications
 document.addEventListener('click', (e) => { const a = e.target.closest('a[data-jump]'); if (a) jumpAt = performance.now(); }, true);
 document.addEventListener('click', (e) => { const a = e.target.closest('a[data-jump]'); if (!a || location.hash.slice(1) !== a.dataset.jump) return; e.preventDefault(); fromHash(); });
+let booted = false; // the first fromHash is the page you arrived on; later ones are presenter jumps
 function fromHash() {
   const h = location.hash.slice(1); if (!PRESETS[h]) return;
+  if (booted) away(); booted = true; depth = 0;
   if (performance.now() - jumpAt > 1500 && openSaved(h)) return;
   const r = PRESETS[h]() || [h, null];
   stack.length = 0; // Finance Hub home is the root; loan steps sit under Loan offers
