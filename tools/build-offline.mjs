@@ -320,7 +320,8 @@ function patch(W, here) {
 
 window.__OPL = { frame: frame, map: map };
 const view = document.getElementById('opl-view');
-load(view, V + '/app/' + location.search + location.hash);
+// opened as it is, the file starts on the landing page in the desktop view (Shreya, 20 Dec)
+load(view, V + '/app/' + (location.search || '?hub=landing&view=desktop') + location.hash);
 view.addEventListener('load', () => { document.getElementById('opl-wait')?.remove(); try { view.contentWindow.focus(); } catch (_) { /* fine */ } });
 })();`;
 
