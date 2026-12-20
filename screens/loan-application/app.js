@@ -175,7 +175,7 @@ const PRESETS = {
   disbursal: () => { S.citi = 'disbursing'; S.sidbi = 'closed'; return ['citi', null]; },
   sidbi: () => { S.sidbi = 'lsp'; S.citi = 'closed'; },
   subsidies: () => { S.subFilter = null; S.subCounted = false; S.subSeen = new Set(); S.singleGst = false; S.refine = null; S.subTrade = false; },
-  // Refined (17 Dec, Gajendra): Key schemes becomes Matches refined, the answers show as chips, the total follows
+  // Refined (17 Dec, Gajendra; renamed 20 Dec, Shreya): Subsidy schemes becomes Refined matches, the answers show as chips, the total follows
   'sub-refined': () => { S.subFilter = null; S.subCounted = false; S.subSeen = new Set(['refine', 'explore']); S.singleGst = false; S.subTrade = false; S.refine = [...REF_DEMO]; return ['subsidies', null]; },
   // A trading unit: most schemes leave pure trading out, so the answers can leave nothing (Gajendra, 15 Dec)
   'sub-refined-none': () => { S.subFilter = null; S.subCounted = false; S.subSeen = new Set(['refine', 'explore']); S.singleGst = false; S.subTrade = true; S.refine = [...REF_DEMO]; return ['subsidies', null]; },
@@ -856,6 +856,7 @@ const SUB = {
 const schemeLogo = (x, cls) => (x.logo ? `<img class="${cls}" src="img/sub/${x.logo}" alt="">` : `<span class="${cls} slogo--initials" aria-hidden="true">${x.initials}</span>`);
 const crore = (n) => (n >= 1e7 ? `₹${+(n / 1e7).toFixed(2)} Crore` : lakh(n));
 const amtFig = (x) => (x.pct ? `${x.pct}<span class="scard__of">${x.pctOf}</span>` : crore(x.upto));
+const subAllN = () => matchFor(LIST_DEFAULT()).all.length; // the section's count is what View all opens (20 Dec)
 const subTotal = () => SUB.schemes.reduce((a, s) => a + s.upto, 0); // the hero is the sum of what's beneath it (ruled 9 Dec)
 const subCard = (s, i = 0) => `<article class="scard" style="--i:${i}" role="button" tabindex="0" data-act="sub-scheme" data-id="${s.id}" aria-label="${s.name}, assistance up to ${s.pct ? `${s.pct} ${s.pctOf}` : crore(s.upto)}">
     <div class="scard__media"><img class="scard__photo ${s.mirror || !s.photo ? 'is-mirror' : ''}" src="img/sub/${s.photo || (s.gov.startsWith('State') ? 'photo-textile.jpg' : 'photo-lean.jpg')}" alt=""><span class="scard__gov">${s.gov}</span></div>
@@ -888,7 +889,7 @@ SCREENS.subsidies = () => {
         : `<p class="sub-hero__lbl">Assistance up to</p><p class="sub-hero__fig" data-crore="${subTotal()}">${crore(subTotal())}</p>`}</div>
       <div class="sub-bens" aria-label="Benefits by type">${SUB.benefits.map(([ic, l, c], i) => `<button type="button" class="sub-ben" style="--i:${i}" data-act="sub-benefit" data-id="${l}">${icon(ic, 20)}<span>${l}</span><span class="sub-ben__n">${c}</span>${icon('alt-arrow-right', 16)}</button>`).join('')}</div>
       <div class="section sub-key">
-        <div class="sub-key__head"><h2 class="section__title">${S.refine ? 'Matches refined' : 'Key schemes'}</h2>${ui.button({ label: 'View all', variant: 'link', iconRight: 'alt-arrow-right', className: 'btn--link-dark', attrs: { 'data-act': 'sub-all' } })}</div>
+        <div class="sub-key__head"><h2 class="section__title">${S.refine ? 'Refined matches' : 'Subsidy schemes'} <span class="sdet__n">${subAllN()}</span></h2>${ui.button({ label: 'View all', variant: 'link', iconRight: 'alt-arrow-right', className: 'btn--link-dark', attrs: { 'data-act': 'sub-all' } })}</div>
         <p class="sub-key__loc">${icon('map-point', 16)}<span>Based on your unit in ${S.singleGst ? `<b class="sub-key__state is-plain">Gujarat</b>` : `<button type="button" class="sub-key__state" data-act="sub-loc" aria-label="${S.subState || 'Gujarat'}. Change your unit's state">${S.subState || 'Gujarat'}</button>`}</span></p>
       </div>
       <div class="picks sub-picks ${S.subFiltered ? 'is-filtered' : ''}">${loading ? subCardSk() + subCardSk() : SUB.schemes.map((x, i) => subCard(x, i)).join('')}</div>
@@ -911,7 +912,8 @@ SCREENS.subsidies = () => {
 const benChip = () => (S.listBen ? `<button type="button" class="chip is-selected lbar__ben" data-act="list-ben-clear" aria-label="${S.listBen}. Remove this filter"><span>${S.listBen}</span>${icon('close', 16)}</button>` : '');
 const noneLine = () => `No ${[S.listFilter && S.listFilter.toLowerCase(), S.listBen && S.listBen.toLowerCase()].filter(Boolean).join(' ')} schemes for this unit yet.`;
 // The list's title (Gajendra, 17 Dec): your unit's matches are not "Explore"; that word is for a new unit or state
-const listTitle = (f) => (!f.mine ? 'Explore subsidies' : S.listBen ? (S.listBen === 'Other benefits' ? 'Other benefits' : `${S.listBen} subsidies`) : 'All subsidies');
+// Refined (Shreya, 20 Dec): the list keeps the home section's name, Refined matches, not All subsidies
+const listTitle = (f) => (!f.mine ? 'Explore subsidies' : S.listBen ? (S.listBen === 'Other benefits' ? 'Other benefits' : `${S.listBen} subsidies`) : S.refine ? 'Refined matches' : 'All subsidies');
 const LIST_DEFAULT = () => ({ state: S.subState || 'Gujarat', sector: S.subTrade ? 'Trading' : 'Manufacturing', activity: 'Textiles', size: 'Medium', mine: true });
 const UNIT_CITY = { Gujarat: 'Surat', Maharashtra: 'Pune', Rajasthan: 'Jaipur' }; // from the GST registration address
 const isMyUnit = (f) => { const d = LIST_DEFAULT(); return ['state', 'sector', 'activity', 'size'].every((k) => f[k] === d[k]); };
@@ -946,10 +948,10 @@ SCREENS['sub-list'] = () => {
   else main = `
       ${f.mine ? '' : critRow(f, ch)}
       <div class="section ltop">${bar}${stat}</div>
-      ${f.mine && answered && !loading ? (n ? `<div class="section lsec"><div class="lkeys ${moved ? 'is-filtered' : ''}">${[...keys, ...others].map((x, i) => subCard(x, i)).join('')}</div></div>` : '') : `${keys.length || loading ? `<div class="section lsec"><h2 class="lsec__title">Key schemes</h2>
+      ${keys.length || loading ? `<div class="section lsec"><h2 class="lsec__title">Key schemes</h2>
         <div class="lkeys ${moved ? 'is-filtered' : ''}">${loading ? subCardSk() : keys.map((x, i) => subCard(x, i)).join('')}</div></div>` : ''}
       ${others.length ? `<div class="section lsec"><h2 class="lsec__title">Other schemes</h2>
-        <div class="lkeys ${moved ? 'is-filtered' : ''}">${others.map((x, i) => subCard(x, i)).join('')}</div></div>` : ''}`}
+        <div class="lkeys ${moved ? 'is-filtered' : ''}">${others.map((x, i) => subCard(x, i)).join('')}</div></div>` : ''}
       ${!n && !loading ? `<div class="section lsec"><p class="lrows__empty">${noneLine()}</p></div>` : ''}
       ${f.mine && !answered ? `<div class="section lsec">${refineCard()}</div>` : ''}`;
   return `
@@ -2729,7 +2731,7 @@ if (VIEW === 'desktop') desk = (await import(`./desktop.js${/[?&]h=full/.test(lo
   { app, S, L, PICKS, ALL, OFFER, CITI, STAGES, SCREENS, SHEETS, PRESETS, inr, lakh, ui, icon,
   go, render, toast, offerCard, compareTray, logo, tag, sk, offline, STATES, CENTRAL, DOCS, kfsRows, kfsPart2, schedule, DONE_SUB, want, waSwitch,
   // Subsidies, for the desktop screens (13 Dec)
-  SUB, listTitle, refAnswers, refFacts, refNoneMsg, amtFig, hasType, benChip, noneLine, subCard, subCardSk, crore, subTotal, matchFor, LIST_DEFAULT, unitPlace, critRow, BEN, DETAIL, COMMON_DOCS, schemeById, schemeLogo, benTile, CRIT, REF_Q, estimate, estDefault, estPlay, LONG_LIST, estCfg, askReveal, subAfter,
+  SUB, listTitle, refAnswers, refFacts, refNoneMsg, amtFig, hasType, benChip, noneLine, subCard, subCardSk, crore, subTotal, subAllN, matchFor, LIST_DEFAULT, unitPlace, critRow, BEN, DETAIL, COMMON_DOCS, schemeById, schemeLogo, benTile, CRIT, REF_Q, estimate, estDefault, estPlay, LONG_LIST, estCfg, askReveal, subAfter,
   // CMR (14 Dec): one gauge for both views, the sheet's data
   cmrGauge, mountCmrGauge, CMR, CMR_FACTORS,
   mlCard, mlParts, mlSplit, BUREAU, HIST_M, histDots, TRACK, mlEntry, stmtLine, mlRing, // My loans: the loan card and the two-part split, shared with desktop (16 Dec)
