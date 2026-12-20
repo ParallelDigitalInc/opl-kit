@@ -203,7 +203,7 @@ const PHONE_SCREENS = {
       ${actions(primary(S.sent ? 'Verify' : 'Send OTP', 'next', { busy: S.sent ? 800 : 700, disabled: !VALID.signin() }))}`, { mitraLabel: 'Quick onboard with AI Mitra' }),
 };
 // One plain line per story (no figures we can't stand behind)
-const STORY = ['Loan offers matched to your business', 'The government schemes you qualify for', 'See how your business is really doing', 'Meet buyers and suppliers across India'];
+const STORY = ['Loan offers matched to your business', 'The government subsidies you qualify for', 'See how your business is really doing', 'Meet buyers and suppliers across India'];
 const STORY_MS = 4500;
 // the sign-in sky without its frame
 const sky0 = () => `<img class="dob-sky__bg" src="${IMG('signin-bg')}" alt="" draggable="false">

@@ -139,7 +139,7 @@ const todos = () => { const left = ctx.TODOS.filter((t) => !ctx.S.sent.has(t.id)
 /* ---------------- Finance your business (was Money for your business): Shreya's card (Figma 1399:4330, 18 Dec) plus a trust line and a CTA ----------------
    3D art, name, label, amount; the trust line is the logos (who stands behind the money) and a count in words; then the one CTA. */
 const FIN = () => [
-  { name: 'Subsidies', lbl: 'Get assistance up to', amt: '₹2 Crore', art: 'banner-bank.png', artW: 50, trust: '10 official government schemes', logos: ['img/logo-gsem.png', ctx.FH('sub/logo-msme.png'), ctx.FH('sub/logo-agujarat.png')], more: 7, cta: 'See all subsidies', id: 'subsidies' },
+  { name: 'Subsidies', lbl: 'Get assistance up to', amt: '₹2 Crore', art: 'banner-bank.png', artW: 50, trust: '10 official government subsidies', logos: ['img/logo-gsem.png', ctx.FH('sub/logo-msme.png'), ctx.FH('sub/logo-agujarat.png')], more: 7, cta: 'See all subsidies', id: 'subsidies' },
   { name: 'Loans', lbl: 'Borrow up to', amt: '₹50 Lakh', art: 'banner-cash.png', artW: 48, trust: 'Public & Private Sector Banks', logos: [ctx.FH('sidbi.png'), ctx.FH('hdfc.svg'), ctx.FH('bob.png'), ctx.FH('sbi.png')], more: 1, cta: 'See all offers', id: 'offers' },
 ];
 const finCard = (f) => `<article class="dsk-card dbd-fin">
