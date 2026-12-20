@@ -642,3 +642,10 @@
 html[data-present] .dob:not(.is-phone) { grid-template-columns: calc(807px + (100% - 1440px) / 2) 1fr; }
 html[data-present] .dob:not(.is-phone) .dob-panel { left: calc(50% - 234.5px); }
 html[data-present] .dob:not(.is-phone) .dob-sky__bg { width: 100%; }
+
+/* ---------- Sign in: the samples are marked indicative; a way back home on the phone's welcome (20 Dec demo call) ---------- */
+.dob-indic { margin-top: var(--spacing-s8); font: var(--textTheme-bodySmall); color: var(--colorScheme-onSurfaceVariant); text-align: center; }
+.dob-wel .dob-indic { margin: 0 0 var(--spacing-s4); }
+.dob-welhead__k { display: flex; align-items: center; gap: var(--spacing-s4); }
+.dob-welback { margin-left: calc(var(--spacing-s8) * -1); }
+.dob-show .dob-indic { margin-top: calc(var(--spacing-s24) * -1); }

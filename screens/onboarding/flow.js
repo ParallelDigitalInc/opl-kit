@@ -124,7 +124,7 @@ const appbar = (step, ai) => {
   const n = STEP[step];
   return `<header class="dob-bar" data-bar><div class="dob-bar__row">
       <div class="dob-bar__l ${ai ? 'is-chat' : ''}">${ai ? '' : `<button type="button" class="iconbtn iconbtn--ghost iconbtn--sm" data-act="back" aria-label="Back">${icon('alt-arrow-left', 20)}</button>`}
-        <span class="dob-bar__name">${n ? esc(SECTION[n]) : ai || PHONE ? 'Sign in' : 'Back'}</span>${n ? `<span class="dob-bar__dot" aria-hidden="true">·</span><span class="dob-bar__step">Step ${n}/6</span>` : ''}</div>
+        <span class="dob-bar__name">${n ? esc(SECTION[n]) : step === 'signin' && !PHONE ? 'Home' : ai || PHONE ? 'Sign in' : 'Back'}</span>${n ? `<span class="dob-bar__dot" aria-hidden="true">·</span><span class="dob-bar__step">Step ${n}/6</span>` : ''}</div>
       <div class="dob-bar__r">${ai ? `<span class="dob-guidewrap">${btn('Switch to manual', 'ghost', 'to-form', { size: 'sm' })}${S.guide ? `<span class="dob-guide" role="note"><span class="dob-guide__p">You can switch to the manual form any time. Your answers stay.</span>${btn('Got it', 'link', 'guide-ok')}</span>` : ''}</span>` : ''}${n && !(PHONE && ai) ? btn('Save and exit', 'secondary', 'save', { size: 'sm' }) : ''}</div>
     </div><div class="dob-line" role="progressbar" aria-label="Onboarding progress" aria-valuemin="0" aria-valuemax="6" aria-valuenow="${n || 0}"><i style="--p:${(n || 0) / 6}"></i></div>
   </header>`;
@@ -154,7 +154,7 @@ const sky = (key) => {
   if (!p) return `<aside class="dob-sky dob-sky--town" data-panel="show" aria-label="What MSME47 does">
     <img class="dob-sky__bg" src="${IMG('signin-bg')}" alt="" draggable="false">
     <div class="dob-tabs" role="tablist" aria-label="MSME47">${TABS.map(([t], i) => `<button type="button" role="tab" class="dob-tab" aria-selected="${i === S.tab}" data-act="tab" data-i="${i}">${t}</button>`).join('')}</div>
-    <div class="dob-show" data-show>${TABS.map(([, n, w], i) => `<div class="dob-show__p ${i === S.tab ? 'is-on' : ''}" role="tabpanel" aria-hidden="${i !== S.tab}">${snip(n, w)}</div>`).join('')}</div>
+    <div class="dob-show" data-show>${TABS.map(([, n, w], i) => `<div class="dob-show__p ${i === S.tab ? 'is-on' : ''}" role="tabpanel" aria-hidden="${i !== S.tab}">${snip(n, w)}${INDICATIVE}</div>`).join('')}</div>
   </aside>`;
   return `<aside class="dob-sky" data-panel="${key}" aria-label="What this record powers">${clouds()}
     <div class="dob-panel ${p.bleed ? 'is-bleed' : ''}">
@@ -192,10 +192,10 @@ const PHONE_SCREENS = {
   // primary and AI Mitra as the second way in. Tap the right or left half to move; it moves on its own every 4.5 s.
   welcome: () => `<section class="screen dob is-phone is-welcome" style="--story:${STORY_MS}ms">${clouds()}${status()}
     <div class="dob-story" role="tablist" aria-label="What MSME47 does">${TABS.map(([t], i) => `<button type="button" role="tab" class="dob-story__bar ${i < S.tab ? 'is-done' : ''} ${i === S.tab ? 'is-on' : ''}" aria-selected="${i === S.tab}" aria-label="${t}" data-act="tab" data-i="${i}"><i></i></button>`).join('')}</div>
-    <div class="dob-welhead"><p class="dob-welhead__k">Welcome to MSME<b>47</b></p><h1 class="dob-title" aria-live="polite" data-welh>${STORY[S.tab]}</h1></div>
+    <div class="dob-welhead"><p class="dob-welhead__k"><button type="button" class="iconbtn iconbtn--ghost iconbtn--sm dob-welback" data-act="home" aria-label="Back to the homepage">${icon('alt-arrow-left', 20)}</button>Welcome to MSME<b>47</b></p><h1 class="dob-title" aria-live="polite" data-welh>${STORY[S.tab]}</h1></div>
     <div class="dob-welstage" data-show>${TABS.map(([, n, w], i) => `<div class="dob-show__p ${i === S.tab ? 'is-on' : ''}" aria-hidden="${i !== S.tab}">${snip(n, w)}</div>`).join('')}
       <button type="button" class="dob-welstage__tap is-prev" data-act="story-prev" aria-label="Previous"></button><button type="button" class="dob-welstage__tap is-next" data-act="story-next" aria-label="Next"></button></div>
-    <div class="dob-wel">${primary('Get started', 'next', { block: true })}${mitraBar('Quick onboard with AI Mitra')}</div></section>`,
+    <div class="dob-wel">${INDICATIVE}${primary('Get started', 'next', { block: true })}${mitraBar('Quick onboard with AI Mitra')}</div></section>`,
   // One screen for the number and the OTP (Mallika's, OPL 18 Dec): Terms before the OTP; once sent, the OTP opens below
   signin: () => page(`${head('Sign in with your mobile number', S.sent ? `We sent a 6-digit OTP to ${maskPhone(S.phone)}.` : 'Use the number linked to your Udyam registration.')}
       <div class="dob-fields">${S.sent ? `<div class="dob-tonal"><span><b>+91 ${esc(S.phone)}</b><span>Mobile number</span></span>${btn('Change', 'link', 'change-number')}</div>` : phoneField()}</div>
@@ -209,12 +209,14 @@ const STORY_MS = 4500;
 const sky0 = () => `<img class="dob-sky__bg" src="${IMG('signin-bg')}" alt="" draggable="false">
     <div class="dob-welstage"><div class="dob-tabs" role="tablist" aria-label="MSME47">${TABS.map(([t], i) => `<button type="button" role="tab" class="dob-tab" aria-selected="${i === S.tab}" data-act="tab" data-i="${i}">${t}</button>`).join('')}</div>
     <div class="dob-show" data-show>${TABS.map(([, n, w], i) => `<div class="dob-show__p ${i === S.tab ? 'is-on' : ''}" role="tabpanel" aria-hidden="${i !== S.tab}">${snip(n, w)}</div>`).join('')}</div></div>`;
+// 20 Dec demo call: the loan and other figures on the sign-in pictures are samples
+const INDICATIVE = '<p class="dob-indic">Figures are indicative only.</p>';
 const SCREENS = {
   signin: () => page(`<div class="dob-auth">
       <h1 class="dob-title dob-title--hello">Welcome to MSME<b>47</b></h1><p class="dob-sub">Log in or create an account.</p>
       <div class="dob-fields">${phoneField()}</div>
       ${agreeRow()}
-      ${primary('Continue', 'next', { block: true, busy: 700, disabled: !VALID.signin() })}</div>`, { bar: false, cls: 'is-auth', mitraLabel: 'Quick onboard with AI Mitra' }),
+      ${primary('Continue', 'next', { block: true, busy: 700, disabled: !VALID.signin() })}</div>`, { cls: 'is-auth', mitraLabel: 'Quick onboard with AI Mitra' }),
   otp: () => page(`<div class="dob-auth">
       ${head(`Enter the OTP sent to<br>${maskPhone(S.phone || SAMPLE.phone)}`)}
       ${otpBox('otp')}
@@ -738,8 +740,11 @@ function go(route, { replace = false } = {}) {
   if (route === 'building') S.build = 0;
   move(render);
 }
+// 20 Dec demo call (Jinand): sign in needs a way back to the homepage. Back on sign in (nothing behind it) goes to the landing page.
+const LANDING_URL = () => `${asset('../landing-frame/')}?view=${PHONE ? 'mobile' : 'desktop'}`;
+function toHome() { location.href = LANDING_URL(); }
 function back() {
-  const r = stack.pop(); if (!r) return;
+  const r = stack.pop(); if (!r) { if (S.route === 'signin') toHome(); return; }
   if (r.startsWith('ai:')) { S.route = 'ai'; RUN += 1; app.innerHTML = aiPage(); ask(r.slice(3)); return; }
   if (S.route === 'ai') S.thread = [];
   RUN += 1; S.route = r; move(render);
@@ -849,6 +854,7 @@ app.addEventListener('click', (e) => {
       busy(el, () => go(nextOf(S.route))); break;
     case 'change-number': S.sent = false; S.otp = ''; render(); break;
     case 'back': back(); break;
+    case 'home': toHome(); break;
     case 'agree': if (e.target.closest('[data-act="terms"]')) return; S.agree = !S.agree; el.setAttribute('aria-checked', String(S.agree)); el.querySelector('.dob-box').outerHTML = tick(S.agree); refresh(); break;
     case 'terms': toast('Terms and Privacy policy open here in the product'); break;
     case 'save': toast('Saved. Pick up where you left off any time.'); break;
