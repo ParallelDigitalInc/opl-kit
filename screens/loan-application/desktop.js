@@ -737,7 +737,7 @@ function subHero() {
 // Refine: the side card beside the hero (the CIBIL card's place on Loans). Answered, it says so and offers Edit answers.
 // Answered: Shreya's refined banner (1232:5788) in the side card: title, the answers as chips, Edit answers with a pen
 const subRefineCard = (wide) => { const { S, ui } = ctx;
-  if (S.refine) return `<section class="dsk-card dsk-sref is-done ${wide ? 'is-wide' : ''}" aria-labelledby="dsk-sref-t"><div class="dsk-sref__txt"><h2 class="dsk-sref__t" id="dsk-sref-t">Refined by ${ctx.refAnswers()} answers</h2>${ctx.refFacts()}</div>${ui.button({ label: 'Edit answers', size: 'md', iconRight: 'pen', attrs: { 'data-act': 'sub-refine' } })}<img class="dsk-sref__art" src="img/sub/refine.webp" alt=""></section>`;
+  if (S.refine) return `<section class="dsk-card dsk-sref is-done ${wide ? 'is-wide' : ''}" aria-labelledby="dsk-sref-t"><div class="dsk-sref__txt"><div class="sub-refine__row"><h2 class="dsk-sref__t" id="dsk-sref-t">Refined by ${ctx.refAnswers()} answers</h2>${ctx.refClear()}</div>${ctx.refFacts()}</div>${ui.button({ label: 'Edit answers', size: 'md', iconRight: 'pen', attrs: { 'data-act': 'sub-refine' } })}<img class="dsk-sref__art" src="img/sub/refine.webp" alt=""></section>`;
   return `<section class="dsk-card dsk-sref ${wide ? 'is-wide' : ''}" aria-labelledby="dsk-sref-t"><div class="dsk-sref__txt"><h2 class="dsk-sref__t" id="dsk-sref-t">Refine your matches</h2><p class="dsk-sref__s">Answer a few questions to get more accurate subsidy matches</p>${ui.button({ label: 'Refine now', size: 'md', iconRight: 'alt-arrow-right', attrs: { 'data-act': 'sub-refine' } })}</div><img class="dsk-sref__art" src="img/sub/refine.webp" alt=""></section>`; };
 const subLoc = () => { const { S } = ctx; const st = S.subState || 'Gujarat';
   return `<p class="sub-key__loc dsk-sloc">${ic('map-point')}<span>Based on your unit in ${S.singleGst ? `<b class="sub-key__state is-plain">${st}</b>` : `<button type="button" class="sub-key__state" data-act="sub-loc" aria-label="${st}. Change your unit's state">${st}</button>`}</span></p>`; };
@@ -874,7 +874,9 @@ function refineSheet() {
   const last = q === REF_Q.length - 1;
   // Answers as mobile's choice buttons (Shreya, 17 Dec: "like buttons for Yes, No… similar to mobile. The radio button's weird").
   const opts = ['Yes', 'No'].map((o) => `<button type="button" class="rch ${a[q] === o ? 'is-on' : ''}" role="radio" aria-checked="${a[q] === o}" data-act="ref-ans" data-id="${o}">${a[q] === o ? ctx.icon('check-circle', 20) : ''}<span>${o}</span></button>`).join('');
-  const back = q > 0 ? `<div class="dsk-modal__alt">${ui.button({ label: 'Back', variant: 'ghost', size: 'md', iconLeft: 'alt-arrow-left', attrs: { 'data-act': 'ref-go', 'data-id': String(q - 1) } })}</div>` : '';
+  // Editing applied answers: Clear all answers sits with Back on the left (Shreya, 20 Dec)
+  const clr = S.refine ? ui.button({ label: 'Clear all answers', variant: 'link', className: 'btn--link-dark dsk-rq__clear', attrs: { 'data-act': 'ref-clear' } }) : '';
+  const back = q > 0 || clr ? `<div class="dsk-modal__alt">${q > 0 ? ui.button({ label: 'Back', variant: 'ghost', size: 'md', iconLeft: 'alt-arrow-left', attrs: { 'data-act': 'ref-go', 'data-id': String(q - 1) } }) : ''}${clr}</div>` : '';
   const next = last ? ui.button({ label: 'Show my matches', variant: 'primary', size: 'md', attrs: { 'data-act': 'ref-apply' } })
     : ui.button({ label: 'Skip', variant: 'ghost', size: 'md', attrs: { 'data-act': 'ref-go', 'data-id': String(q + 1) } });
   return `<div class="sheet__head"><h2 class="sheet__title">Refine your matches</h2><p aria-live="polite">Question ${q + 1} of ${REF_Q.length}</p></div>

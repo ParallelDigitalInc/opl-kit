@@ -148,8 +148,8 @@ function closeSheet(then) {
   scrim.classList.add('is-closing'); setTimeout(finish, 200);
 }
 let toastTimer;
-function toast(text, act = null) {
-  clearTimeout(toastTimer); S.toast = { text, act, id: Date.now() }; render(false);
+function toast(text, act = null, label = 'View') {
+  clearTimeout(toastTimer); S.toast = { text, act, label, id: Date.now() }; render(false);
   toastTimer = setTimeout(() => { const el = app.querySelector('.toast-app'); if (el) el.classList.add('is-leaving'); setTimeout(() => { S.toast = null; render(false); }, 200); }, 4200);
 }
 function busy(el, ms, then) { // button loading state, then continue
@@ -926,8 +926,11 @@ const REF_FACT = ['Term loan', 'New machinery', 'Exporting', 'Patents', 'Hiring'
 const refFacts = (max = 4) => { const f = REF_FACT.filter((_, i) => (S.refine || [])[i] === 'Yes'); if (!f.length) return '';
   const more = f.length - Math.min(max, f.length);
   return `<div class="sub-facts" role="group" aria-label="Your answers: ${f.join(', ')}">${f.slice(0, max).map((x) => `<span class="chip chip--sm sub-fact">${x}</span>`).join('')}${more ? `<span class="sub-more">+${more} more</span>` : ''}</div>`; };
+// Clear all (Shreya, 20 Dec): the way back to unrefined matches. A quiet link beside the title (the art holds the
+// bottom-right, so it can't sit by Edit answers); no confirm, the toast offers Undo
+const refClear = () => ui.button({ label: 'Clear all', variant: 'link', className: 'btn--link-dark sub-refine__clear', attrs: { 'data-act': 'ref-clear', 'aria-label': 'Clear all answers' } });
 const refineCard = (cls = 'is-in', attrs = '') => (S.refine
-  ? `<div class="sub-refine sub-refine--done ${cls}" ${attrs}><div class="sub-refine__head"><h3>Refined by ${refAnswers()} answers</h3>${refFacts()}</div>${btn('Edit answers', 'sub-refine', { size: 'sm', iconRight: 'pen' })}<img class="sub-refine__art" src="img/sub/refine.webp" alt=""></div>`
+  ? `<div class="sub-refine sub-refine--done ${cls}" ${attrs}><div class="sub-refine__head"><div class="sub-refine__row"><h3>Refined by ${refAnswers()} answers</h3>${refClear()}</div>${refFacts()}</div>${btn('Edit answers', 'sub-refine', { size: 'sm', iconRight: 'pen' })}<img class="sub-refine__art" src="img/sub/refine.webp" alt=""></div>`
   : `<div class="sub-refine ${cls}" ${attrs}><div class="sub-refine__text"><h3>Refine your matches</h3><p>Answer a few questions to get more accurate subsidy matches</p>${btn('Refine now', 'sub-refine', { size: 'sm', iconRight: 'alt-arrow-right' })}</div><img class="sub-refine__art" src="img/sub/refine.webp" alt=""></div>`);
 /* Your unit's place as one string: the city only for the registered unit */
 const unitPlace = (f) => `${isMyUnit(f) && UNIT_CITY[f.state] ? `${UNIT_CITY[f.state]}, ` : ''}${f.state}`;
@@ -1352,7 +1355,9 @@ SHEETS.subRefine = () => { const q = S.refStep; const a = S.refDraft;
     <div class="rq__pg" aria-hidden="true">${REF_Q.map((_, i) => `<i class="${i <= q ? 'is-on' : ''}"></i>`).join('')}</div>
     <h2 class="rq__q" id="rq-q">${REF_Q[q]}</h2>
     <div class="rq__opts" role="radiogroup" aria-labelledby="rq-q">${['Yes', 'No'].map((o) => `<button type="button" class="rch ${a[q] === o ? 'is-on' : ''}" role="radio" aria-checked="${a[q] === o}" data-act="ref-ans" data-id="${o}">${a[q] === o ? icon('check-circle', 20) : ''}<span>${o}</span></button>`).join('')}</div>
-    ${last ? btn('Show my matches', 'ref-apply') : ui.button({ label: 'Skip', variant: 'link', className: 'btn--link-dark rq__skip', attrs: { 'data-act': 'ref-go', 'data-id': String(q + 1) } })}
+    ${last ? btn('Show my matches', 'ref-apply') : ''}
+    ${S.refine ? `<div class="rq__foot">${ui.button({ label: 'Clear all answers', variant: 'link', className: 'btn--link-dark', attrs: { 'data-act': 'ref-clear' } })}${last ? '' : ui.button({ label: 'Skip', variant: 'link', className: 'btn--link-dark', attrs: { 'data-act': 'ref-go', 'data-id': String(q + 1) } })}</div>`
+      : last ? '' : ui.button({ label: 'Skip', variant: 'link', className: 'btn--link-dark rq__skip', attrs: { 'data-act': 'ref-go', 'data-id': String(q + 1) } })}
   </div>`; };
 
 /* Edit all four at once (11 Dec, from OpenTable / TheFork / Vinted): the leading sliders chip opens the answers as
@@ -2296,7 +2301,7 @@ function render(resetTimers = true) {
   if (still) html = html.replace('class="screen', 'class="screen is-still');
   else if (document.documentElement.dataset.vt) html = html.replace('class="screen', 'class="screen is-vt'); // the view transition moves it; no second fade after
   else if (kind === 'tab') html = html.replace('class="screen', 'class="screen is-tab');
-  const t = S.toast ? `<div class="toast-app ${prevToast === S.toast.id ? 'is-still' : ''}" role="status">${itile('check-circle')}<span>${S.toast.text}</span>${S.toast.act ? `<button type="button" data-act="${S.toast.act}">View</button>` : ''}</div>` : '';
+  const t = S.toast ? `<div class="toast-app ${prevToast === S.toast.id ? 'is-still' : ''}" role="status">${itile('check-circle')}<span>${S.toast.text}</span>${S.toast.act ? `<button type="button" data-act="${S.toast.act}">${S.toast.label || 'View'}</button>` : ''}</div>` : '';
   const sh = S.sheet && desk ? desk.overlay(S.sheet) : S.sheet ? `<div class="sheet-scrim ${prevSheet === S.sheet || S.swap ? 'is-still' : ''}" data-act="scrim"><div class="sheet ${S.swap ? 'is-swap' : ''} ${S.sheetFull ? 'is-full' : ''} ${['amount', 'proceed'].includes(S.sheet) ? 'sheet--apply' : ''}" role="dialog" aria-modal="true">${SHEETS[S.sheet]()}</div></div>` : '';
   S.swap = false;
   const was = app.querySelector(':scope > .fnav'); // the nav that's on screen now, to morph from
@@ -2687,6 +2692,15 @@ app.addEventListener('click', (e) => {
         if (S.route === 'subsidies') { S.subCounted = false; S.subFiltered = true; render(false); S.subFiltered = false; toast(n ? `${n} ${n === 1 ? 'scheme matches' : 'schemes match'} your answers` : 'No schemes match your answers'); return; }
         S.critChanged = ['refine'];
         if (S.route === 'sub-list') render(false); else go('sub-list'); toast(`Showing ${n} refined ${n === 1 ? 'match' : 'matches'}`); }), 1200); break; }
+    // Clear all answers: back to the unrefined matches, from the banner or the open questions; Undo puts them back
+    case 'ref-clear': { const was = S.refine; if (!was) break;
+      const clear = () => { S.refine = null; S.refUndo = was;
+        if (S.route === 'subsidies') { S.subCounted = false; S.subFiltered = true; render(false); S.subFiltered = false; }
+        else { S.critChanged = ['refine']; render(false); }
+        toast('Answers cleared', 'ref-undo', 'Undo'); };
+      if (S.sheet === 'subRefine') closeSheet(clear); else clear(); break; }
+    case 'ref-undo': if (S.refUndo) { S.refine = S.refUndo; S.refUndo = null; S.toast = null; clearTimeout(toastTimer);
+      if (S.route === 'subsidies') { S.subCounted = false; S.subFiltered = true; render(false); S.subFiltered = false; } else { S.critChanged = ['refine']; render(false); } } break;
     case 'sub-basis': openSheet('subBasis'); break;
     case 'basis-reset': closeSheet(() => { S.listFor = LIST_DEFAULT(); S.critChanged = ['state', 'sector', 'activity', 'size']; render(false); }); break;
     case 'sub-all': case 'sub-benefit': S.listFor = LIST_DEFAULT(); S.listFilter = null; S.listBen = act === 'sub-benefit' ? id : null; go('sub-list'); break; // your unit; a benefit tag opens it filtered
@@ -2731,7 +2745,7 @@ if (VIEW === 'desktop') desk = (await import(`./desktop.js${/[?&]h=full/.test(lo
   { app, S, L, PICKS, ALL, OFFER, CITI, STAGES, SCREENS, SHEETS, PRESETS, inr, lakh, ui, icon,
   go, render, toast, offerCard, compareTray, logo, tag, sk, offline, STATES, CENTRAL, DOCS, kfsRows, kfsPart2, schedule, DONE_SUB, want, waSwitch,
   // Subsidies, for the desktop screens (13 Dec)
-  SUB, listTitle, refAnswers, refFacts, refNoneMsg, amtFig, hasType, benChip, noneLine, subCard, subCardSk, crore, subTotal, subAllN, matchFor, LIST_DEFAULT, unitPlace, critRow, BEN, DETAIL, COMMON_DOCS, schemeById, schemeLogo, benTile, CRIT, REF_Q, estimate, estDefault, estPlay, LONG_LIST, estCfg, askReveal, subAfter,
+  SUB, listTitle, refAnswers, refFacts, refClear, refNoneMsg, amtFig, hasType, benChip, noneLine, subCard, subCardSk, crore, subTotal, subAllN, matchFor, LIST_DEFAULT, unitPlace, critRow, BEN, DETAIL, COMMON_DOCS, schemeById, schemeLogo, benTile, CRIT, REF_Q, estimate, estDefault, estPlay, LONG_LIST, estCfg, askReveal, subAfter,
   // CMR (14 Dec): one gauge for both views, the sheet's data
   cmrGauge, mountCmrGauge, CMR, CMR_FACTORS,
   mlCard, mlParts, mlSplit, BUREAU, HIST_M, histDots, TRACK, mlEntry, stmtLine, mlRing, // My loans: the loan card and the two-part split, shared with desktop (16 Dec)
