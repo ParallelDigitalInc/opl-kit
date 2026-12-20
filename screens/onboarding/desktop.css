@@ -13,14 +13,15 @@
 .dob-left { position: relative; display: flex; flex-direction: column; min-height: 0; }
 .dob-col { position: relative; left: 100px; top: 70px; width: 607px; display: flex; flex-direction: column; gap: var(--spacing-s32); }
 
-/* ---------- App bar: back + section · step | actions, a 3px line as the only divider ---------- */
+/* ---------- App bar: back + section · step | actions, a 3px line as the only divider ----------
+   Name and step one notch up, label large (20 Dec, Shreya: "the header font size in onboarding is tiny") */
 .dob-bar { position: relative; z-index: 3; }
 .dob-bar__row { height: 68px; display: flex; align-items: center; justify-content: space-between; padding: 0 var(--spacing-s16); }
 .dob-bar__l { gap: 0; } .dob-bar__name { margin-left: 0; }
 .dob-bar__l, .dob-bar__r { display: flex; align-items: center; gap: var(--spacing-s8); }
-.dob-bar__name { font: var(--textTheme-labelMedium); font-weight: 500; color: var(--colorScheme-onSurface); }
+.dob-bar__name { font: var(--textTheme-labelLarge); font-weight: 500; color: var(--colorScheme-onSurface); }
 .dob-bar__dot { color: var(--colorScheme-onSurfaceVariant); opacity: .4; }
-.dob-bar__step { font: var(--textTheme-labelMedium); font-weight: 400; color: var(--colorScheme-onSurfaceVariant); }
+.dob-bar__step { font: var(--textTheme-labelLarge); font-weight: 400; color: var(--colorScheme-onSurfaceVariant); }
 .dob-line { height: 3px; background: var(--colorScheme-surfaceContainer); }
 .dob-line i { display: block; height: 100%; width: calc(var(--p) * 100%); background: var(--colorScheme-onSurface); transition: width var(--motion-slow) var(--motion-ease); }
 .dob-guide { position: absolute; top: 58px; right: 120px; width: 304px; padding: var(--spacing-s12) var(--spacing-s16); border-radius: var(--radius-md); background: var(--colorScheme-inverseSurface); color: var(--colorScheme-onInverseSurface); box-shadow: var(--elevation-level3); animation: dob-pop var(--motion-slow) var(--motion-ease) both; }
