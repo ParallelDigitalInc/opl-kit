@@ -691,8 +691,9 @@ html[data-present] .dob:not(.is-phone) .dob-sky__bg { width: 100%; }
 .is-phone .dob-addr__k { font: var(--textTheme-labelSmall); font-weight: 500; color: var(--colorScheme-primary); }
 .is-phone .dob-addr__pick > span { gap: var(--spacing-s2); }
 /* Building your rank, smaller on the phone: compact chips (icon + name), no status lines or wires, a tighter orbit */
-.dob-build.is-phone .dob-orbit { top: 120px; width: 350px; height: 280px; }
-.dob-build.is-phone .dob-wires, .dob-build.is-phone .dob-chip__s { display: none; }
+.dob-build.is-phone .dob-orbit { top: 120px; width: 310px; height: 280px; }
+.dob-build.is-phone .dob-chip__s { display: none; }
+.dob-build.is-phone .dob-wire { stroke-width: 3; stroke-dasharray: 0 9; }
 .dob-build.is-phone .dob-chip { padding: var(--spacing-s6) var(--spacing-s12) var(--spacing-s6) var(--spacing-s6); gap: var(--spacing-s8); }
 .dob-build.is-phone .dob-chip img { width: 24px; height: 24px; }
 .dob-build.is-phone .dob-chip b { font: var(--textTheme-labelMedium); font-weight: 500; }
@@ -704,3 +705,25 @@ html[data-present] .dob:not(.is-phone) .dob-sky__bg { width: 100%; }
 .dob-build.is-phone .dob-shield { width: 88px; }
 .dob-build.is-phone .dob-rank { width: 112px; }
 .dob-build.is-phone .dob-build__tx { top: 452px; }
+
+/* Welcome, phone: one card in the middle, the rest floating round it (Mallika, 22 Dec) */
+.dob-welstage .dob-show__p.is-flt { width: 390px; transform: translate(-50%, 16px); }
+.dob-welstage .dob-show__p.is-flt.is-on { transform: translate(-50%, 0); }
+.dob-flt { position: relative; width: 390px; height: 360px; }
+.dob-cut { position: relative; display: block; overflow: hidden; }
+.dob-cut img { position: absolute; max-width: none; height: auto; user-select: none; }
+.dob-flt__main { position: absolute; left: 50%; top: 0; transform: translateX(-50%); border-radius: var(--radius-lg); background: var(--colorScheme-surface); box-shadow: var(--stroke-card), var(--elevation-level2); }
+.dob-cut.is-logo { flex: none; border-radius: var(--radius-full); }
+.dob-flt__f { position: absolute; z-index: 1; display: flex; align-items: center; gap: var(--spacing-s8); max-width: 216px; padding: var(--spacing-s8) var(--spacing-s12) var(--spacing-s8) var(--spacing-s8); border-radius: var(--radius-lg); background: var(--colorScheme-surface); box-shadow: var(--stroke-card), var(--elevation-level3); opacity: 0; }
+.dob-flt__f > span { display: flex; flex-direction: column; gap: var(--spacing-s2); min-width: 0; }
+.dob-flt__f b { font: var(--textTheme-labelMedium); font-weight: 500; color: var(--colorScheme-onSurface); }
+.dob-flt__f b + span { font: var(--textTheme-labelSmall); font-weight: 400; color: var(--colorScheme-onSurfaceVariant); }
+.dob-flt__f.is-pill { max-width: none; padding: var(--spacing-s8) var(--spacing-s12); border-radius: var(--radius-full); white-space: nowrap; }
+.dob-flt__f.is-ai { align-items: flex-start; max-width: 236px; }
+.dob-flt__f.is-ai b { color: var(--colorScheme-primary); font-weight: 400; }
+.dob-show__p.is-on .dob-flt__main { animation: dob-flt-main 5s ease-in-out 700ms infinite; }
+.dob-show__p.is-on .dob-flt__f { animation: dob-flt-in 560ms cubic-bezier(.3, 1.4, .5, 1) calc(380ms + var(--d) * 200ms) both, dob-flt-bob 4.2s ease-in-out calc(1s + var(--d) * .8s) infinite; }
+@keyframes dob-flt-main { 0%, 100% { transform: translate(-50%, 0); } 50% { transform: translate(-50%, -5px); } }
+@keyframes dob-flt-in { from { opacity: 0; transform: scale(.6) translateY(8px); } to { opacity: 1; transform: none; } }
+@keyframes dob-flt-bob { 0%, 100% { opacity: 1; transform: translate(0, 0); } 50% { opacity: 1; transform: translate(2px, 5px); } }
+@media (prefers-reduced-motion: reduce) { .dob-show__p.is-on .dob-flt__main, .dob-show__p.is-on .dob-flt__f { animation: none; opacity: 1; } }

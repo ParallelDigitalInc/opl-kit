@@ -145,6 +145,22 @@ const clouds = () => `<i class="cloud dob-cloud dob-cloud--a" style="${drift(106
 // Export sizes (2x), so each piece holds its place before it loads and the centred sky never jumps
 const SNIP_PX = { 'udyam-schemes': [1018, 657], 'business-profile': [1018, 918], 'gst-itc': [1003, 923], 'itr-tip': [1336, 1132], 'bank-insight': [1018, 608], 'rank-preview': [1018, 688], 'signin-loans': [1098, 1026], 'signin-subsidies': [1098, 1180], 'signin-analytics': [1000, 1258], 'signin-buyers': [1098, 1122] };
 const snip = (n, w, cls = '') => `<img class="dob-snip ${cls}" src="${IMG(n)}" alt="" width="${SNIP_PX[n][0] / 2}" height="${SNIP_PX[n][1] / 2}" style="--w:${w}px" draggable="false">`;
+// Welcome on the phone (Mallika, 22 Dec): the main card holds the middle and the rest floats around it, as in the first
+// intro. The card is cut from the same export (k = scale from its 2x pixels); the floats are small cards of their own.
+const cut = (n, [x, y, w, h], k, cls = '') => `<span class="dob-cut ${cls}" style="width:${Math.round(w * k)}px;height:${Math.round(h * k)}px"><img src="${IMG(n)}" alt="" draggable="false" style="width:${Math.round(SNIP_PX[n][0] * k)}px;left:${-Math.round(x * k)}px;top:${-Math.round(y * k)}px"></span>`;
+const flt = (pos, d, inner, cls = '') => `<div class="dob-flt__f ${cls}" style="${pos};--d:${d}">${inner}</div>`;
+const fltRow = (logo, t, sub) => `${logo}<span><b>${t}</b>${sub ? `<span>${sub}</span>` : ''}</span>`;
+const FLOAT = {
+  'signin-loans': () => `<div class="dob-flt">${cut('signin-loans', [123, 83, 851, 451], 0.37, 'dob-flt__main')}
+    ${flt('left:12px;top:172px', 0, fltRow(cut('signin-loans', [162, 604, 96, 96], 0.34, 'is-logo'), 'Bank of Baroda', 'Working capital loans'))}
+    ${flt('right:12px;top:236px', 1, fltRow(cut('signin-loans', [162, 808, 96, 96], 0.34, 'is-logo'), 'Punjab National Bank', 'Working capital overdraft'))}</div>`,
+  'signin-subsidies': () => `<div class="dob-flt">${cut('signin-subsidies', [211, 83, 676, 721], 0.37, 'dob-flt__main')}
+    ${flt('left:12px;top:118px', 0, fltRow(cut('signin-subsidies', [242, 858, 96, 96], 0.34, 'is-logo'), 'Atmanirbhar Gujarat Scheme', ''))}
+    ${flt('right:12px;top:262px', 1, '<span><b>140+ Govt. Schemes · 80+ Industries</b></span>', 'is-pill')}</div>`,
+  'signin-analytics': () => `<div class="dob-flt">${cut('signin-analytics', [83, 83, 834, 770], 0.37, 'dob-flt__main')}
+    ${flt('left:12px;top:206px', 0, `${mitraMark(20)}<span><b>Your top 5 customers bring in 54% of sales.</b><span>You buy from many suppliers.</span></span>`, 'is-ai')}
+    ${flt('right:12px;top:292px', 1, `${mitraMark(16)}<span><b>Ways to improve my Bharat MSME Rank?</b></span>`, 'is-pill')}</div>`,
+};
 const PANELS = {
   schemes: { pill: 'Did you know?', h: 'Your Udyam category opens up schemes', s: 'Central and state schemes, matched to your business.', img: ['udyam-schemes', 509] },
   profile: { pill: 'Did you know?', h: 'Your Udyam is used to build your profile', s: 'These details help buyers and suppliers discover you.', img: ['business-profile', 509] },
@@ -201,7 +217,7 @@ const PHONE_SCREENS = {
   welcome: () => `<section class="screen dob is-phone is-welcome" style="--story:${STORY_MS}ms">${clouds()}${status()}
     <div class="dob-story" role="tablist" aria-label="What MSME47 does">${TABS.map(([t], i) => `<button type="button" role="tab" class="dob-story__bar ${i < S.tab ? 'is-done' : ''} ${i === S.tab ? 'is-on' : ''}" aria-selected="${i === S.tab}" aria-label="${t}" data-act="tab" data-i="${i}"><i></i></button>`).join('')}</div>
     <div class="dob-welhead"><p class="dob-welhead__k"><button type="button" class="iconbtn iconbtn--ghost iconbtn--sm dob-welback" data-act="home" aria-label="Back to the homepage">${icon('alt-arrow-left', 20)}</button>Welcome to MSME<b>47</b></p><h1 class="dob-title" aria-live="polite" data-welh>${STORY[S.tab]}</h1></div>
-    <div class="dob-welstage" data-show>${TABS.map(([, n, w], i) => `<div class="dob-show__p ${i === S.tab ? 'is-on' : ''}" aria-hidden="${i !== S.tab}">${snip(n, w)}</div>`).join('')}
+    <div class="dob-welstage" data-show>${TABS.map(([, n, w], i) => `<div class="dob-show__p ${FLOAT[n] ? 'is-flt' : ''} ${i === S.tab ? 'is-on' : ''}" aria-hidden="${i !== S.tab}">${FLOAT[n] ? FLOAT[n]() : snip(n, w)}</div>`).join('')}
       <button type="button" class="dob-welstage__tap is-prev" data-act="story-prev" aria-label="Previous"></button><button type="button" class="dob-welstage__tap is-next" data-act="story-next" aria-label="Next"></button></div>
     <div class="dob-wel">${INDICATIVE}${primary('Get started', 'next', { block: true })}${mitraBar('Quick onboard with AI Mitra')}</div></section>`,
   // One screen for the number and the OTP (Mallika's, OPL 18 Dec): Terms before the OTP; once sent, the OTP opens below
