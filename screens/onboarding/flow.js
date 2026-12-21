@@ -148,18 +148,23 @@ const snip = (n, w, cls = '') => `<img class="dob-snip ${cls}" src="${IMG(n)}" a
 // Welcome on the phone (Mallika, 22 Dec): the main card holds the middle and the rest floats around it, as in the first
 // intro. The card is cut from the same export (k = scale from its 2x pixels); the floats are small cards of their own.
 const cut = (n, [x, y, w, h], k, cls = '') => `<span class="dob-cut ${cls}" style="width:${Math.round(w * k)}px;height:${Math.round(h * k)}px"><img src="${IMG(n)}" alt="" draggable="false" style="width:${Math.round(SNIP_PX[n][0] * k)}px;left:${-Math.round(x * k)}px;top:${-Math.round(y * k)}px"></span>`;
-const flt = (pos, d, inner, cls = '') => `<div class="dob-flt__f ${cls}" style="${pos};--d:${d}">${inner}</div>`;
+// Floats sit off the card's corners (offsets from its edges), each on its own diagonal, and slide in from their side
+const flt = (pos, d, inner, cls = '') => `<div class="dob-flt__f ${cls}" style="${pos};--d:${d};--fx:${/left/.test(pos) ? -1 : 1}">${inner}</div>`;
 const fltRow = (logo, t, sub) => `${logo}<span><b>${t}</b>${sub ? `<span>${sub}</span>` : ''}</span>`;
+const K = 0.33;
 const FLOAT = {
-  'signin-loans': () => `<div class="dob-flt">${cut('signin-loans', [123, 83, 851, 451], 0.37, 'dob-flt__main')}
-    ${flt('left:12px;top:172px', 0, fltRow(cut('signin-loans', [162, 604, 96, 96], 0.34, 'is-logo'), 'Bank of Baroda', 'Working capital loans'))}
-    ${flt('right:12px;top:236px', 1, fltRow(cut('signin-loans', [162, 808, 96, 96], 0.34, 'is-logo'), 'Punjab National Bank', 'Working capital overdraft'))}</div>`,
-  'signin-subsidies': () => `<div class="dob-flt">${cut('signin-subsidies', [211, 83, 676, 721], 0.37, 'dob-flt__main')}
-    ${flt('left:12px;top:118px', 0, fltRow(cut('signin-subsidies', [242, 858, 96, 96], 0.34, 'is-logo'), 'Atmanirbhar Gujarat Scheme', ''))}
-    ${flt('right:12px;top:262px', 1, '<span><b>140+ Govt. Schemes · 80+ Industries</b></span>', 'is-pill')}</div>`,
-  'signin-analytics': () => `<div class="dob-flt">${cut('signin-analytics', [83, 83, 834, 770], 0.37, 'dob-flt__main')}
-    ${flt('left:12px;top:206px', 0, `${mitraMark(20)}<span><b>Your top 5 customers bring in 54% of sales.</b><span>You buy from many suppliers.</span></span>`, 'is-ai')}
-    ${flt('right:12px;top:292px', 1, `${mitraMark(16)}<span><b>Ways to improve my Bharat MSME Rank?</b></span>`, 'is-pill')}</div>`,
+  // Each float sits on a logo, a picture or empty space, never on the card's figures or names, and clear of the other
+  'signin-loans': () => `<div class="dob-flt">${cut('signin-loans', [123, 83, 851, 451], K, 'dob-flt__main')}
+    ${flt('left:-24px;top:-22px', 0, fltRow(cut('signin-loans', [162, 808, 96, 96], 0.33, 'is-logo'), 'Punjab National Bank', 'Working capital overdraft'))}
+    ${flt('right:-24px;top:52px', 1, fltRow(cut('signin-loans', [162, 604, 96, 96], 0.33, 'is-logo'), 'Bank of Baroda', 'Working capital loans'))}</div>`,
+  'signin-subsidies': () => `<div class="dob-flt">${cut('signin-subsidies', [211, 83, 676, 721], K, 'dob-flt__main')}
+    ${flt('left:-32px;top:34px', 0, fltRow(cut('signin-subsidies', [242, 858, 96, 96], 0.33, 'is-logo'), 'Atmanirbhar Gujarat Scheme', ''))}
+    ${flt('right:-24px;top:92px', 1, '<span><b>140+ Govt. Schemes · 80+ Industries</b></span>', 'is-pill')}</div>`,
+  'signin-analytics': () => `<div class="dob-flt">${cut('signin-analytics', [83, 83, 834, 942], 0.3, 'dob-flt__main')}
+    ${flt('right:-24px;top:-50px', 0, `${mitraMark(16)}<span><b>Ways to improve my Bharat MSME Rank?</b></span>`, 'is-pill')}</div>`,
+  'signin-buyers': () => `<div class="dob-flt">${cut('signin-buyers', [191, 83, 716, 678], K, 'dob-flt__main')}
+    ${flt('left:-32px;top:10px', 0, fltRow(cut('signin-buyers', [214, 814, 62, 62], 0.5, 'is-logo'), 'Request catalogue', ''))}
+    ${flt('right:-24px;top:-50px', 1, fltRow(cut('signin-buyers', [214, 953, 62, 62], 0.5, 'is-logo'), 'Send a quotation', ''))}</div>`,
 };
 const PANELS = {
   schemes: { pill: 'Did you know?', h: 'Your Udyam category opens up schemes', s: 'Central and state schemes, matched to your business.', img: ['udyam-schemes', 509] },
@@ -215,8 +220,8 @@ const PHONE_SCREENS = {
   // does, one plain headline each, the hub's real card on the sky at a readable size fading into white, then one
   // primary and AI Mitra as the second way in. Tap the right or left half to move; it moves on its own every 4.5 s.
   welcome: () => `<section class="screen dob is-phone is-welcome" style="--story:${STORY_MS}ms">${clouds()}${status()}
-    <div class="dob-story" role="tablist" aria-label="What MSME47 does">${TABS.map(([t], i) => `<button type="button" role="tab" class="dob-story__bar ${i < S.tab ? 'is-done' : ''} ${i === S.tab ? 'is-on' : ''}" aria-selected="${i === S.tab}" aria-label="${t}" data-act="tab" data-i="${i}"><i></i></button>`).join('')}</div>
-    <div class="dob-welhead"><p class="dob-welhead__k"><button type="button" class="iconbtn iconbtn--ghost iconbtn--sm dob-welback" data-act="home" aria-label="Back to the homepage">${icon('alt-arrow-left', 20)}</button>Welcome to MSME<b>47</b></p><h1 class="dob-title" aria-live="polite" data-welh>${STORY[S.tab]}</h1></div>
+    <div class="dob-welnav"><button type="button" class="iconbtn iconbtn--ghost iconbtn--sm dob-welback" data-act="home" aria-label="Back to the homepage">${icon('alt-arrow-left', 20)}</button><p>Welcome to MSME<b>47</b></p></div>
+    <h1 class="dob-weltitle" aria-live="polite" data-welh>${STORY[S.tab]}</h1>
     <div class="dob-welstage" data-show>${TABS.map(([, n, w], i) => `<div class="dob-show__p ${FLOAT[n] ? 'is-flt' : ''} ${i === S.tab ? 'is-on' : ''}" aria-hidden="${i !== S.tab}">${FLOAT[n] ? FLOAT[n]() : snip(n, w)}</div>`).join('')}
       <button type="button" class="dob-welstage__tap is-prev" data-act="story-prev" aria-label="Previous"></button><button type="button" class="dob-welstage__tap is-next" data-act="story-next" aria-label="Next"></button></div>
     <div class="dob-wel">${INDICATIVE}${primary('Get started', 'next', { block: true })}${mitraBar('Quick onboard with AI Mitra')}</div></section>`,
