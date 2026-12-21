@@ -130,7 +130,7 @@ const appbar = (step, ai) => {
   const n = STEP[step];
   return `<header class="dob-bar" data-bar><div class="dob-bar__row">
       <div class="dob-bar__l ${ai ? 'is-chat' : ''}">${ai ? '' : `<button type="button" class="iconbtn iconbtn--ghost iconbtn--sm" data-act="back" aria-label="Back">${icon('alt-arrow-left', 20)}</button>`}
-        <span class="dob-bar__name">${n ? esc(SECTION[n]) : step === 'signin' && !PHONE ? 'Home' : ai || PHONE ? 'Sign in' : 'Back'}</span>${n ? `<span class="dob-bar__dot" aria-hidden="true">·</span><span class="dob-bar__step">Step ${n}/6</span>` : ''}</div>
+        <span class="dob-bar__name">${n ? esc(SECTION[n]) : step === 'signin' && !PHONE ? 'Home' : ai || PHONE ? 'Sign in' : 'Back'}</span>${n && !PHONE ? `<span class="dob-bar__dot" aria-hidden="true">·</span><span class="dob-bar__step">Step ${n}/6</span>` : ''}</div>
       <div class="dob-bar__r">${ai ? `<span class="dob-guidewrap">${btn('Switch to manual', 'ghost', 'to-form', { size: 'sm' })}${S.guide ? `<span class="dob-guide" role="note"><span class="dob-guide__p">You can switch to the manual form any time. Your answers stay.</span>${btn('Got it', 'link', 'guide-ok')}</span>` : ''}</span>` : ''}${n && !(PHONE && ai) ? btn('Save and exit', 'secondary', 'save', { size: 'sm' }) : ''}</div>
     </div><div class="dob-line" role="progressbar" aria-label="Onboarding progress" aria-valuemin="0" aria-valuemax="6" aria-valuenow="${n || 0}"><i style="--p:${(n || 0) / 6}"></i></div>
   </header>`;
@@ -250,6 +250,7 @@ const SCREENS = {
   itr: () => page(`${head('Upload your income tax returns', 'The JSON file from the income tax portal. Up to 3 years.')}
       ${S.itrs.length ? `<div class="dob-card dob-files">${S.itrs.map((f, i) => fileRow(ITR_YEARS[f.y][0], ITR_YEARS[f.y][1], 'itr-rm', i, f.st)).join('')}</div>` : ''}
       ${S.itrs.length < 3 ? drop('Choose files', 'or drag and drop JSON files here (up to 25 MB)', 'itr-add') : ''}
+      ${PHONE ? howTo() : ''}
       ${actions(skip() + primary('Continue', 'next', { busy: 500, disabled: !VALID.itr() }))}`),
   bank: () => page(`${head('Add your bank statements', 'The last 12 months show us your cash flow.')}
       <div class="dob-card dob-opts">${bankOpts()}</div>
@@ -269,18 +270,20 @@ const SCREENS = {
   building: () => building(),
 };
 if (PHONE) Object.assign(SCREENS, PHONE_SCREENS);
+// The ITR how-to video (Figma frame 79), at the foot of the phone screen (Mallika, 22 Dec: it had gone missing)
+const howTo = () => `<button type="button" class="dob-video" data-act="video"><span class="dob-video__img"><img src="${asset('img/itr-video.jpg')}" alt="" width="340" height="106"></span><span class="dob-video__tx"><b>Watch how to upload JSON file</b><span>Watch a 40-sec how-to.</span></span></button>`;
 const bizCard = (rise) => `<div class="dob-card dob-biz ${rise ? 'dob-rise' : ''}"><div class="dob-biz__top"><b>Ratan Fabrics Pvt. Ltd.</b><span>Surat, Gujarat</span></div>
     <dl class="dob-biz__grid">${DETAILS.map(([k, v], i) => `<div style="--d:${i}"><dt>${k}</dt><dd>${v}</dd></div>`).join('')}</dl></div>`;
 const bankOpts = () => [['aa', 'Fetch from Account Aggregator', 'Approve with an OTP. No passwords shared.'], ['pdf', 'Upload PDF statements', 'From net banking, the last 12 months for each account.']].map(([v, t, s]) => `<button type="button" class="dob-opt ${S.bank === v ? 'is-on' : ''}" data-act="bank" data-v="${v}" role="radio" aria-checked="${S.bank === v}">${radio(S.bank === v)}<span><b>${t}</b><span>${s}</span></span></button>`).join('');
 const accRows = () => ACCOUNTS.map(([lg, n, no, t], i) => `<button type="button" class="dob-acc dob-rise" style="animation-delay:${i * 70}ms" data-act="acc" data-i="${i}" role="checkbox" aria-checked="${S.acc.has(i)}">${tick(S.acc.has(i))}<img src="${LOGO(lg)}" alt="" width="40" height="40"><span><b>${n} ••${no}</b><span>${t}</span></span></button>`).join('');
-const addrRows = (edit) => ADDRS.map(([t, a, tag], i) => `<div class="dob-addr ${S.addr === i ? 'is-on' : ''}"><button type="button" class="dob-addr__pick" data-act="addr" data-i="${i}" role="radio" aria-checked="${S.addr === i}">${radio(S.addr === i)}<span><b>${t}${tag ? ` <span class="dob-tag">${tag}</span>` : ''}</b><span>${a}</span></span></button>${edit && S.addr === i ? btn('Edit', 'link', 'soon') : ''}</div>`).join('');
+const addrRows = (edit) => ADDRS.map(([t, a, tag], i) => `<div class="dob-addr ${S.addr === i ? 'is-on' : ''}"><button type="button" class="dob-addr__pick" data-act="addr" data-i="${i}" role="radio" aria-checked="${S.addr === i}">${radio(S.addr === i)}<span><b>${t}${tag && !PHONE ? ` <span class="dob-tag">${tag}</span>` : ''}</b>${tag && PHONE ? `<span class="dob-addr__k">${tag}</span>` : ''}<span>${a}</span></span></button>${edit && S.addr === i ? btn('Edit', 'link', 'soon') : ''}</div>`).join('');
 // GST, one row at a time: username → Send OTP → the OTP arrives → Verify
 const gstRow = ([g, st], i) => {
   const on = S.gstOn.has(i); const ok = S.gstOk.has(i); const open = on && !ok && S.gstOpen === i; const sent = S.gstSent.has(i);
   return `<div class="dob-gstrow ${open ? 'is-open' : ''}" data-row="${i}">
       <div class="dob-gstrow__top"><button type="button" class="dob-gstrow__pick" data-act="gst" data-i="${i}" role="checkbox" aria-checked="${on}">${tick(on)}<span><b>${maskGstin(g)}</b><span>${st}</span></span></button>
         ${ok ? `<span class="dob-pop">${ui.badge({ label: 'Verified', tone: 'success' })}</span>` : on && !open ? btn('Verify', 'link', 'gst-open', { attrs: { 'data-i': i } }) : ''}</div>
-      ${open ? `<div class="dob-gstrow__form">${field('GST portal username', `gu${i}`, S.gstUser[i] || '', { ph: 'Username', suggest: [GST_USER[i], GST_USER[i], 'user-rounded', 'Used on gst.gov.in'] })}
+      ${open ? `<div class="dob-gstrow__form">${PHONE && sent ? `<p class="dob-gstuser"><span>Username</span><b>${esc(S.gstUser[i] || '')}</b></p>` : field('GST portal username', `gu${i}`, S.gstUser[i] || '', { ph: 'Username', suggest: [GST_USER[i], GST_USER[i], 'user-rounded', 'Used on gst.gov.in'] })}
         ${sent ? `<div class="dob-otprow">${field('OTP', `go${i}`, S.gstOtp[i] || '', { mode: 'numeric', max: 6, ph: '6-digit OTP', help: 'Resend OTP in 0:24' })}${btn('Verify', 'outline', 'gst-verify', { busy: 900, disabled: (S.gstOtp[i] || '').length < 6, attrs: { 'data-i': i } })}</div>`
           : btn('Send OTP', 'outline', 'gst-send', { busy: 700, disabled: !(S.gstUser[i] || '').trim(), attrs: { 'data-i': i } })}</div>` : ''}
     </div>`;
@@ -908,6 +911,7 @@ app.addEventListener('click', (e) => {
     case 'edit-save': busy(el, saveEdit); break;
     case 'ask-chip': { const q = el.dataset.q; const hit = (SNAGS[S.ai] || []).find(([x]) => x === q); reply(q, hit ? hit[1] : ''); break; }
     case 'soon': toast('Not part of this prototype yet'); break;
+    case 'video': toast('The 40-second how-to plays here'); break;
     default: break;
   }
 });

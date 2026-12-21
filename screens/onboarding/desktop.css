@@ -662,3 +662,45 @@ html[data-present] .dob:not(.is-phone) .dob-sky__bg { width: 100%; }
 /* Bank statements: a group label sits on its card (the column spaces blocks 32px apart) */
 .dob-col > .dob-label + .dob-card { margin-top: calc(var(--spacing-s24) * -1); }
 .dob-col > .dob-card + .dob-label { margin-top: calc(var(--spacing-s8) * -1); }
+
+/* ---------- Phone feedback (Mallika, 22 Dec) ---------- */
+/* Top bar: back and the section name only (no "Step n/6"); progress is the blue line under it */
+.is-phone .dob-bar__name { overflow: hidden; white-space: nowrap; text-overflow: ellipsis; }
+.is-phone .dob-bar__l { min-width: 0; flex: 1 1 auto; }
+.is-phone .dob-bar__r { flex: none; }
+.is-phone .dob-line i { background: var(--colorScheme-primary); }
+/* The step's buttons stay on screen at the bottom while the content above scrolls */
+.is-phone .dob-col { flex: 1 0 auto; }
+.is-phone .dob-col > .dob-actions:last-child { position: sticky; bottom: 0; z-index: 3; margin: auto calc(var(--spacing-s20) * -1) calc(var(--spacing-s24) * -1); padding: var(--spacing-s12) var(--spacing-s20) var(--spacing-s16); background: var(--colorScheme-surface); box-shadow: 0 -1px 0 var(--colorScheme-outlineVariant); }
+/* GST in one view: username + Send OTP, and OTP + Verify, each on one line; the username folds once the OTP is sent */
+.is-phone .dob-gstrow__form { gap: var(--spacing-s12); padding-bottom: var(--spacing-s12); }
+.is-phone .dob-gstrow__form .field__help { margin-top: var(--spacing-s4); }
+.is-phone .dob-otprow { flex-direction: row; align-items: flex-end; gap: var(--spacing-s8); }
+.is-phone .dob-otprow > .dob-field { flex: 1 1 auto; min-width: 0; }
+.is-phone .dob-otprow > .btn { width: auto; flex: none; margin-bottom: var(--spacing-s20); }
+.is-phone .dob-gstuser { display: flex; justify-content: space-between; gap: var(--spacing-s12); margin: 0; padding: var(--spacing-s8) var(--spacing-s12); border-radius: var(--radius-md); background: var(--colorScheme-surface); font: var(--textTheme-bodySmall); color: var(--colorScheme-onSurfaceVariant); }
+.is-phone .dob-gstuser b { font: var(--textTheme-bodyMedium); font-weight: 500; color: var(--colorScheme-onSurface); }
+/* ITR: the how-to video sits at the foot, above the buttons */
+.dob-video { display: flex; flex-direction: column; gap: var(--spacing-s10); width: 100%; margin-top: auto; padding: var(--spacing-s4); border: 1px solid var(--colorScheme-outline); border-radius: var(--radius-lg); background: var(--colorScheme-surface); text-align: left; }
+.dob-video__img { display: block; height: 106px; border-radius: var(--radius-md); overflow: hidden; }
+.dob-video__img img { display: block; width: 100%; height: 100%; object-fit: cover; }
+.dob-video__tx { display: flex; flex-direction: column; gap: var(--spacing-s2); padding: 0 var(--spacing-s12) var(--spacing-s4); }
+.dob-video__tx b { font: var(--textTheme-bodyMedium); font-weight: 600; color: var(--colorScheme-onSurface); }
+.dob-video__tx span { font: var(--textTheme-bodySmall); font-weight: 400; color: var(--colorScheme-onSurfaceVariant); }
+/* Address: "Registered office" as a small line under the name, not a chip that wrapped */
+.is-phone .dob-addr__k { font: var(--textTheme-labelSmall); font-weight: 500; color: var(--colorScheme-primary); }
+.is-phone .dob-addr__pick > span { gap: var(--spacing-s2); }
+/* Building your rank, smaller on the phone: compact chips (icon + name), no status lines or wires, a tighter orbit */
+.dob-build.is-phone .dob-orbit { top: 120px; width: 350px; height: 280px; }
+.dob-build.is-phone .dob-wires, .dob-build.is-phone .dob-chip__s { display: none; }
+.dob-build.is-phone .dob-chip { padding: var(--spacing-s6) var(--spacing-s12) var(--spacing-s6) var(--spacing-s6); gap: var(--spacing-s8); }
+.dob-build.is-phone .dob-chip img { width: 24px; height: 24px; }
+.dob-build.is-phone .dob-chip b { font: var(--textTheme-labelMedium); font-weight: 500; }
+.dob-build.is-phone .dob-chip--0, .dob-build.is-phone .dob-chip--3 { top: 0; }
+.dob-build.is-phone .dob-chip--1, .dob-build.is-phone .dob-chip--4 { top: 124px; }
+.dob-build.is-phone .dob-chip--2, .dob-build.is-phone .dob-chip--5 { top: 248px; }
+.dob-build.is-phone .dob-chip--0, .dob-build.is-phone .dob-chip--2 { left: var(--spacing-s12); } .dob-build.is-phone .dob-chip--1 { left: 0; }
+.dob-build.is-phone .dob-chip--3, .dob-build.is-phone .dob-chip--5 { right: var(--spacing-s12); } .dob-build.is-phone .dob-chip--4 { right: 0; }
+.dob-build.is-phone .dob-shield { width: 88px; }
+.dob-build.is-phone .dob-rank { width: 112px; }
+.dob-build.is-phone .dob-build__tx { top: 452px; }
