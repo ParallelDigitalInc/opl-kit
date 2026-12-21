@@ -251,7 +251,7 @@ const swipe = (key, slides, label) => `<div class="biz-swipe" data-swipe="${key}
 // GST's three reads, side by side; the dots say where you are
 const QTR = { inn: sum(BANK.inn.slice(3)), out: sum(BANK.out.slice(3)) }; // Sep to Nov
 const RECS = {
-  analytics: () => `<article class="ccard biz-rec biz-rec--entry" style="--i:0">${recHead('Analytics', 'See sales, profit, and cash flow', 'open-analytics')}<p class="biz-rec__m">Synced 2 days ago</p></article>`,
+  analytics: () => `<article class="ccard biz-rec biz-rec--entry" style="--i:0">${recHead('Analytics', 'See sales, profit, and cash flow', 'open-analytics')}<p class="biz-rec__m">Updated 10 Dec 2026</p></article>`,
   gst: (L) => `<article class="ccard biz-rec" style="--i:1">${recHead('GST returns', 'FY 2025-26', 'open-gst')}<hr class="biz-rule">
       <div class="biz-rec__body">${L ? `${kv('Total sales', sk('120px', 28))}${sk('100%', 44)}` : swipe('read', HOME_GST.map(([l, fig, tr, t]) => `${kv(l, fig(), tr())}${insight(t())}`), 'GST returns')}</div>
       ${L || !LATE_N ? '' : look('alarm', `${LATE_N} returns filed late`, 'look-late')}</article>`,
@@ -691,7 +691,7 @@ function analyticsScreen() {
     ${sky()}${status()}
     <header class="hdr on-sky"><button type="button" class="hdr__back" data-act="back" aria-label="Back">${icon('arrow-left', 24)}</button><div class="grow" style="min-width:0"><h1 class="hdr__title">Analytics</h1></div>${hbtn('bell', 'Notifications')}${help()}</header>
     <div class="body on-sky">
-      <div class="biz-pagehead"><h2>Financial overview</h2><p>Synced 2 days ago</p></div>
+      <div class="biz-pagehead"><h2>Financial overview</h2><p>Updated 10 Dec 2026</p></div>
       <div class="section biz-recs">
         <article class="ccard biz-rec">${recHead('GST returns', 'FY 2025-26', 'open-gst')}<hr class="biz-rule">
           <div class="biz-figs" data-figs="ag">${legend('a', 'Sales', crore(GT.sales))}${legend('b', 'Purchases', crore(GT.buys))}</div>

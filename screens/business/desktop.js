@@ -192,13 +192,13 @@ const vzLine = (labels, a, b, nameA, nameB, fmt) => {
 const RECORDS = () => {
   const G = ctx.G; const S = ctx.S; const N = ctx.NOW; const P = ctx.PREV; const cover = N.ta / (N.cl + N.ltb);
   return [
-    { id: 'gst', title: 'GST returns', open: 'open-gst', fresh: ['Updated 2 days ago'], cards: [
+    { id: 'gst', title: 'GST returns', open: 'open-gst', fresh: ['Updated 10 Dec 2026'], cards: [
       [`${ctx.rupees(G.FEES)} in late fees`, 'watch', `${G.LATE_N} of ${G.FILINGS.length} GST returns were filed after the due date this year.`, ['Set a reminder', 'reminder', 'bell'],
         vzMarks(G.FILINGS.map((f) => [f.late ? 'is-late' : '', `${f.st} · ${f.period}: ${f.late ? `${f.late} days late, ${ctx.rupees(f.fee)} fee` : 'on time'}`]), `<span><i class="is-late"></i>${G.LATE_N} late</span><span><i></i>${G.FILINGS.length - G.LATE_N} on time</span>`)],
       [`Sales up ${G.GROWTH}% this year`, 'ok', 'Steady growth with no sharp jumps. Lenders read that as a business doing well.', ['Monthly sales', 'open-gst'], vzDumbbell(P.rev, N.rev, 'FY 24-25', 'FY 25-26', ctx.moneyShort)],
       [`${ctx.crore(G.GT.sales)} turnover reported`, 'ok', 'It matches your income tax return, which gives lenders a clear picture of your size.', ['Sales breakdown', 'gst-sheet', null, { 'data-id': 'trade' }],
         vzLine([...ctx.YEARS].reverse().map(ctx.short), [...ctx.YEARS].reverse().map((y) => ctx.book(y).rev), [...ctx.YEARS].reverse().map((y) => (ctx.GFYS[y] ? 418 * ctx.GFYS[y].k : null)), 'ITR turnover', 'GST sales', ctx.moneyShort)]] },
-    { id: 'bank', title: 'Bank statements', open: 'open-bank', fresh: S.stale ? ['Last shared 8 months ago', 'Update', 'bank-update'] : ['Updated today'], cards: [
+    { id: 'bank', title: 'Bank statements', open: 'open-bank', fresh: S.stale ? ['Last shared 8 months ago', 'Update', 'bank-update'] : ['Updated 12 Dec 2026'], cards: [
       ['More in than out, 6 months running', 'ok', 'More money came into your bank than went out, every month from June to November.', ['Money in and out', 'open-bank'], vzPairs(ctx.BANK.months, ctx.BANK.inn, ctx.BANK.out)],
       [`${ctx.lakh(ctx.QTR.inn - ctx.QTR.out)} left over`, 'ok', 'From September to November, across your SBI and Bank of Baroda accounts.', ['Cash by month', 'bank-cash'],
         vzBars([['In', ctx.QTR.inn, 'is-a', ctx.moneyShort(ctx.QTR.inn)], ['Out', ctx.QTR.out, 'is-b', ctx.moneyShort(ctx.QTR.out)]])]] },
@@ -304,7 +304,7 @@ function gstHead() {
 const gBand = (id, label, fig, figX, read) => `<section class="dsk-hero bizd-gband" aria-labelledby="${id}">${skyLayer()}
     <div class="bizd-gband__l"><p class="dsk-hero__lbl" id="${id}">${label}</p><p class="dsk-hero__fig">${L() ? sk('220px', 40) : fig}</p>${figX && !L() ? `<p class="bizd-hero__x">${figX}</p>` : ''}</div>
     <div class="bizd-bubble bizd-gband__r">${L() ? sk('100%', 48) : `<p class="biz-insight">${read}</p>`}</div></section>`;
-const gStrip = () => `<p class="bizd-strip">${ic('check-circle', 16)}<span>All returns up to date, ${ctx.gstinLabel() === 'All GSTINs' ? `${ctx.GSTINS.length} GSTINs` : ctx.gstinLabel()} · Synced 2 days ago</span></p>`;
+const gStrip = () => `<p class="bizd-strip">${ic('check-circle', 16)}<span>All returns up to date, ${ctx.gstinLabel() === 'All GSTINs' ? `${ctx.GSTINS.length} GSTINs` : ctx.gstinLabel()} · Updated 10 Dec 2026</span></p>`;
 const gCard = (inner, cls = '') => `<article class="dsk-card bizd-g ${cls}">${inner}</article>`;
 const gHead = (title, right = '') => `<div class="bizd-g__head"><h3 class="bizd-g__t">${title}</h3>${right}</div>`;
 const gKv = (label, val, extra = '', cls = '') => `<div class="bizd-g__kv ${cls}"><p class="bizd-g__l">${label}</p><p class="bizd-g__v">${val}${extra}</p></div>`;
@@ -545,7 +545,7 @@ function analyticsPage() {
       <div class="biz-pat" role="img" aria-label="Profit after tax is ${Math.round(kept)}% of revenue" style="--w:${Math.max(4, kept).toFixed(1)}%"><span class="biz-pat__track"><i></i></span><p class="biz-pat__k"><span>Revenue</span><span>Profit after tax</span></p></div>
       ${ctx.insight(`You kept ₹${kept.toFixed(2)} in profit after tax for every ₹100 of revenue.`)}`, 'bizd-an');
   return `<nav class="dsk-crumbs bizd-crumbs" aria-label="Breadcrumb"><button type="button" data-act="bmr">BMR insights</button>${ic('alt-arrow-right')}<span aria-current="page">Analytics Insights</span></nav>
-    ${head('Analytics Insights', 'Your GST, bank and income tax records side by side · Synced 2 days ago')}
+    ${head('Analytics Insights', 'Your GST, bank and income tax records side by side · Updated 10 Dec 2026')}
     <div class="dsk-grid2 bizd-angrid">${gst}${bank}${itr}${gvbCard()}</div>`;
 }
 
