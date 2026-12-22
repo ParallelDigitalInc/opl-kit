@@ -912,6 +912,13 @@ const SHEETS = {
 
 /* ---------------- Render ---------------- */
 let prevSheet = null; let prevRoute = null;
+// GST figures that a GSTIN or year pick changes, mobile and desktop, in reading order down the page
+const FLASH = '.biz-head__fig, .dsk-hero__fig, .bizd-hero__x, .biz-insight, .bizd-strip, .biz-kv__row, .bizd-g__v, .biz-rows b, .bizd-g__rows b';
+function flashFigures() {
+  if (reduced || S.route !== 'gst') return;
+  [...app.querySelectorAll(FLASH)].filter((el) => !el.closest('.sheet-scrim, .dsk-pop, .bizd-pop') && el.getBoundingClientRect().height > 0)
+    .forEach((el, i) => { el.style.setProperty('--d', `${Math.min(i, 11) * 26}ms`); el.classList.add('is-refreshed'); });
+}
 function render(resetTimers = true) {
   if (resetTimers) clearTimers();
   const body = app.querySelector('.body'); const keep = !resetTimers && prevRoute === S.route; const scroll = keep && body ? body.scrollTop : 0;
@@ -927,6 +934,7 @@ function render(resetTimers = true) {
   if (scroll) app.querySelector('.body').scrollTop = scroll;
   prevSheet = S.sheet; prevRoute = S.route;
   renderToast();
+  if (S.flash) { S.flash = false; flashFigures(); }
   const cur = currentJump(); if (location.hash.slice(1) !== cur) history.replaceState(null, '', `${location.search}#${cur}`);
   document.querySelectorAll('[data-jump]').forEach((a) => { if (a.dataset.jump === cur) a.setAttribute('aria-current', 'step'); else a.removeAttribute('aria-current'); });
   document.querySelector('.pres')?.sync?.();
@@ -1041,8 +1049,8 @@ const ACTS = {
   'open-gvb': () => go('bank'),
   'gst-sheet': (el) => { if (el.dataset.id === 'metrics') S.mdraft = [...S.metrics]; openSheet(el.dataset.id); },
   'gst-sheet-uncl': () => openSheet('uncl'),
-  'pick-gstin': (el) => { const v = el.dataset.id; closeSheet(() => { if (v !== S.gstin) { S.gstin = v; S.pick.q = null; S.pick.mk = null; S.pick.ms = null; S.pick.gm = null; S.toast = `Showing ${v === 'all' ? 'all GSTINs' : v}`; render(); } }); },
-  'pick-gfy': (el) => { const v = el.dataset.id; closeSheet(() => { if (v !== S.gfy) { S.gfy = v; S.pick.q = null; S.pick.mk = null; S.pick.ms = null; S.pick.gm = null; S.toast = `Showing ${full(v)}`; render(); } }); },
+  'pick-gstin': (el) => { const v = el.dataset.id; closeSheet(() => { if (v !== S.gstin) { S.gstin = v; S.flash = true; S.pick.q = null; S.pick.mk = null; S.pick.ms = null; S.pick.gm = null; S.toast = `Showing ${v === 'all' ? 'all GSTINs' : v}`; render(); } }); },
+  'pick-gfy': (el) => { const v = el.dataset.id; closeSheet(() => { if (v !== S.gfy) { S.gfy = v; S.flash = true; S.pick.q = null; S.pick.mk = null; S.pick.ms = null; S.pick.gm = null; S.toast = `Showing ${full(v)}`; render(); } }); },
   metric: (el) => { const k = el.dataset.id; if (S.mdraft.includes(k)) S.mdraft = S.mdraft.filter((x) => x !== k); else if (S.mdraft.length < 3) S.mdraft = [...S.mdraft, k]; render(false); },
   'metrics-save': () => { const m = S.mdraft; closeSheet(() => { if (m.length) { S.metrics = m; render(false); } }); },
   'pick-series': (el) => { const k = el.dataset.id; closeSheet(() => { S.series = k; S.pick.gm = null; render(false); }); },

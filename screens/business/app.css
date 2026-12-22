@@ -538,3 +538,11 @@
 .biz-gvb__br { position: relative; display: flex; justify-content: center; height: 16px; margin-top: calc(var(--spacing-s2) * -1); }
 .biz-gvb__br::before { content: ''; position: absolute; left: 0; right: 0; top: 0; height: 5px; border: 1px solid color-mix(in srgb, var(--colorScheme-secondary) 25%, var(--colorScheme-surface)); border-top: 0; }
 .biz-gvb__br span { position: relative; padding: 0 var(--spacing-s8); background: var(--colorScheme-surface); font: var(--textTheme-bodySmall); font-weight: 500; color: var(--colorScheme-onSurfaceVariant); }
+
+/* GST: a GSTIN or year pick re-reads the whole screen. The chip names the pick but can't show the page moved,
+   so each changed figure rises in, staggered in reading order, and the sync line gets a brief tint. */
+@keyframes biz-refresh { from { opacity: 0; transform: translateY(5px); } to { opacity: 1; transform: none; } }
+@keyframes biz-tint { 0% { background: color-mix(in srgb, var(--colorScheme-primary) 12%, transparent); } 100% { background: transparent; } }
+.is-refreshed { animation: biz-refresh var(--motion-slow) var(--motion-ease) var(--d, 0ms) both; }
+.bizd-strip.is-refreshed { border-radius: 6px; animation: biz-refresh var(--motion-slow) var(--motion-ease) var(--d, 0ms) both, biz-tint 1100ms var(--motion-ease) var(--d, 0ms) both; }
+@media (prefers-reduced-motion: reduce) { .is-refreshed, .bizd-strip.is-refreshed { animation: none; } }
