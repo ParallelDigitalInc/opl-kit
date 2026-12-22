@@ -377,7 +377,7 @@ function profileScreen(id) {
   const identity = `<section class="ccard dh-pv__id">
       ${idHead(b)}
       <div class="dh-pv__facts">${fact('In business', b.exp || 'Not shared')}${fact('Enterprise type', b.ent)}${fact('Sector', b.sector)}${fact('Constitution', b.cons || 'Not shared')}</div>
-      ${conn ? `<div class="dh-pv__conn"><span class="tag tag--success">${icon('check-circle', 14)}Connected</span>${tel ? `<a class="btn btn--outline btn--sm" href="tel:${tel}">${icon('phone', 16)}<span>Call</span></a>` : ''}${b.email ? `<a class="btn btn--outline btn--sm" href="mailto:${b.email}">${icon('letter', 16)}<span>Email</span></a>` : ''}</div>`
+      ${conn ? `<div class="dh-pv__conn">${tel ? `<a class="btn btn--outline btn--sm" href="tel:${tel}">${icon('phone', 16)}<span>Call</span></a>` : ''}${b.email ? `<a class="btn btn--outline btn--sm" href="mailto:${b.email}">${icon('letter', 16)}<span>Email</span></a>` : ''}</div>`
         : `<div class="dh-mutual"><span class="dh-stack">${m.ids.map((k) => `<img src="${P(B[k].logo)}" alt="">`).join('')}</span><span>Mutual: ${esc(B[m.ids[0]].name)} +${m.n - 1}</span></div>`}
     </section>`;
 
@@ -434,14 +434,13 @@ SCREENS.network = () => { const nReq = S.reqs.length;
       <div data-netlist>${networkList()}</div>
     </div>
   </section>`; };
-const REQ_KIND = { connect: ['user-plus-rounded', 'Wants to connect'], message: ['chat-round-dots', 'Sent you a message'], catalogue: ['notebook', 'Wants your full catalogue'], bmr: ['chart-2', 'Asked to see your BMR'] };
-const reqCard = (r, i) => { const [no, yes] = REQ_TYPE[r.type]; const parts = r.meta.split(' · '); const when = parts.pop(); const [ic, what] = REQ_KIND[r.type]; const quote = r.note && /^“/.test(r.note);
+// Requests (Mallika, 22 Dec): no kind tag on the card ('Wants to connect' and the like); the buttons say what is asked
+const reqCard = (r, i) => { const [no, yes] = REQ_TYPE[r.type]; const parts = r.meta.split(' · '); const when = parts.pop(); const quote = r.note && /^“/.test(r.note);
   return `<article class="dh-req" style="--i:${i}" data-req="${r.id}">
     ${av40(r.who, { r1: 1, r2: 0, r3: 1, r4: 0, r5: 2, r6: 2 }[r.id])}
     <div class="dh-req__body">
       <div class="dh-req__top"><b>${esc(nameOf(r.who))}</b><span>${esc(when)}</span></div>
       <span class="dh-req__sub">${esc(parts.join(' · '))}</span>
-      <span class="dh-thread__ctx">${icon(ic, 14)}${what}</span>
       ${quote ? `<p class="dh-req__note">${esc(r.note.replace(/^“|”$/g, ''))}</p>` : ''}
       <div class="dh-req__acts">${btn(no, 'req-no', { size: 'sm', variant: 'secondary', attrs: { 'data-id': r.id } })}${btn(yes, 'req-yes', { size: 'sm', attrs: { 'data-id': r.id } })}</div>
     </div>

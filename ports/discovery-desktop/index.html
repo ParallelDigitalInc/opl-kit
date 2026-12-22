@@ -2466,6 +2466,64 @@ textarea,input{caret-color:var(--pri)}
 .dh-tools{display:flex;align-items:center;justify-content:space-between;gap:12px}
 .dh-tools .dh-fld{width:360px}
 .dh-tools .dh-bt{display:flex;gap:8px}
+
+/* ---------- Final pass (Mallika, 22 Dec) ---------- */
+/* one tab underline everywhere: 2px under the active tab (My network drew its own 2px border as well, 4px in all) */
+.dh-tabs .dh-tab.dh-on,.dh-tabs .dh-tab.nw-on,.nw-tabs .dh-tab.nw-on,.pf-tabs .dh-tab.dh-on{border-bottom:0;box-shadow:inset 0 -2px 0 var(--colorScheme-onSurface,#171717);color:var(--colorScheme-onSurface,#171717);font-weight:500}
+.dh-tabs .dh-tab{height:44px}
+.dh-tab[data-act]:not(.dh-on):not(.nw-on):hover{border-bottom:0;box-shadow:inset 0 -2px 0 var(--colorScheme-outlineVariant,#E5E5E5)}
+/* cards keep their hairline on hover (the hover lift replaced it) */
+.dh-open:hover,.sr-bc:hover,.sr-pc:hover,.pf-cc:hover{border-color:transparent;box-shadow:inset 0 0 0 1px var(--colorScheme-outline,#D4D4D4),0 1px 2px rgba(12,20,22,.04),0 8px 20px -8px rgba(12,20,22,.10)}
+/* card actions at the small size (36), Request sent included (was 40) */
+.dh-card .dh-bx,.dh-cc .dh-bx,.sr-bc .dh-bx{height:36px;padding:0 14px;gap:6px}
+.dh-card .dh-bp,.dh-card .dh-bs,.dh-card .dh-bm,.dh-cc .dh-bp,.dh-cc .dh-bs,.sr-bc .dh-bp,.sr-bc .dh-bs{height:36px;padding:0 14px}
+/* hero: the panel sits right under the figure */
+.dh-row2{align-items:start}
+.dh-hero2__head{padding:20px 24px 16px}
+.dh-hero2__head--row{flex-direction:row;align-items:flex-start;justify-content:space-between;gap:16px}
+.dh-hero2__head--row>div{display:flex;flex-direction:column;gap:4px}
+.dh-hero2__fig small{margin-left:8px;font:400 14px/20px var(--ui);color:var(--colorScheme-onSurfaceVariant,#525252);letter-spacing:0}
+.dh-glass2{margin-top:0}
+.dh-fact{cursor:default}
+.dh-yb{height:100%}
+.dh-row2{align-items:stretch}
+/* BMR badge, as on Loans and the Dashboard */
+.dh-bmr{display:flex;flex-direction:column;align-items:center}
+.dh-bmr__b{position:relative;width:104px;height:120px;overflow:hidden}
+.dh-bmr__b>img:first-child{position:absolute;left:-40.88%;top:-36.93%;width:182.22%;height:172.4%;max-width:none}
+.dh-bmr__n{position:absolute;left:50%;top:31px;width:19.5px;height:26.1px;translate:-50% 0}
+.dh-bmr__w{position:absolute;left:0;right:0;top:66.7px;text-align:center;font:400 16px/24px var(--head);color:#fff}
+.dh-bmr__p{position:relative;margin-top:-16px;padding:4px 12px;border-radius:999px;background:#E4F2F0;color:#165550;font:500 14px/20px var(--ui)}
+.dh-yb__body{padding:12px 24px 8px}
+/* My business head: the same sky card as the hub (padding 8, no outer stroke) with the figures in a white panel */
+.pf-top{border:0;border-radius:20px;padding:8px;background:linear-gradient(rgba(255,255,255,.35),rgba(255,255,255,.35)),var(--gradients-skyHero,linear-gradient(180deg,#98C0FB 0%,#E6F0FF 49%,#FFFFFF 100%));background-size:100% 100%,100% 211%}
+.pf-top .pf-hero{background:none;padding:16px 16px 20px}
+.pf-top .pf-stband{border-top:0;border-radius:12px;background:#fff;box-shadow:0 1px 2px rgba(12,20,22,.03);padding:16px 20px}
+.bp-hd.bp-sky{border:0;padding:8px;gap:0;background:linear-gradient(rgba(255,255,255,.35),rgba(255,255,255,.35)),var(--gradients-skyHero,linear-gradient(180deg,#98C0FB 0%,#E6F0FF 49%,#FFFFFF 100%));background-size:100% 100%,100% 211%}
+.bp-hd.bp-sky .bp-idr{padding:16px 16px 20px}
+.bp-hd .bp-facts{margin:0;padding:16px 20px;border-top:0;border-radius:12px;background:#fff;box-shadow:0 1px 2px rgba(12,20,22,.03)}
+.bp-ctas .dh-bx{height:36px;padding:0 14px;gap:6px}
+
+/* profile ⋯ menu */
+.bp-mw{position:relative}
+.bp-menu{position:absolute;right:0;top:calc(100% + 8px);z-index:30;min-width:220px}
+
+.dh-sh2{height:auto;align-items:flex-end}
+.dh-sh2 h2{margin:0;font:300 20px/28px var(--head);color:var(--colorScheme-onSurface,#171717)}
+.dh-sub{display:flex;align-items:center;gap:6px;margin-top:4px;font:400 14px/20px var(--ui);color:var(--colorScheme-onSurfaceVariant,#525252)}
+.dh-sub img{width:16px;height:16px}
+.dh-va{color:var(--colorScheme-onSurface,#171717)}
+.dh-sec.dh-secc{gap:16px}
+
+/* Messages (Mallika, 23 Dec): the head of the other inner pages (round back button, title beside it), 24px under the top
+   bar and 24px to the chat; the page-wide 40px rhythm had pushed everything down */
+.dh-content.ms-content{gap:0}
+.ms-head.st-head{flex-direction:row;align-items:center;gap:12px;padding-top:24px}
+.ms-head.st-head h1{font:300 22px/28px var(--head);letter-spacing:0}
+.ms-cols{padding-top:24px}
+.sr-wrap{padding-top:0;margin-top:-16px}
+.dh-content>.bp-back{margin-top:-16px}
+.dh-content>.st-wrap{padding-top:0;margin-top:-16px}
 </style></head><body>
 <svg width="0" height="0" style="position:absolute" aria-hidden="true"><defs><linearGradient id="aiT1" x1="8.58" y1="0" x2="8.58" y2="8.44" gradientUnits="userSpaceOnUse"><stop stop-color="#2DD0BB"/><stop offset="1" stop-color="#077160"/></linearGradient><linearGradient id="aiB1" x1="2.67" y1="0" x2="8.44" y2="4.22" gradientUnits="userSpaceOnUse"><stop stop-color="#2F7FE0"/><stop offset="1" stop-color="#3858E5"/></linearGradient><linearGradient id="aiB2" x1="10.13" y1="12.8" x2="4.36" y2="8.58" gradientUnits="userSpaceOnUse"><stop stop-color="#2F7FE0"/><stop offset="1" stop-color="#3858E5"/></linearGradient><linearGradient id="aiT2" x1="4.22" y1="12.8" x2="4.22" y2="4.35" gradientUnits="userSpaceOnUse"><stop stop-color="#2DD0BB"/><stop offset="1" stop-color="#077160"/></linearGradient></defs></svg><div id="bar"><div class="brand">OPL · Take your business live <span>· v2</span></div>
 <select class="sel" id="jump" aria-label="Jump to screen">
@@ -2481,8 +2539,6 @@ Object.assign(IMG,{hTabD:'img/line/tab-discover.svg',hTabN:'img/line/tab-network
  jExp:'img/line/experience.svg',jEnt:'img/line/enterprise.svg',jInd:'img/line/industry.svg',bpExp:'img/line/experience.svg',bpEnt:'img/line/enterprise.svg',bpInd:'img/line/industry.svg',bpAct:'img/line/activity.svg',
  hLock:'img/line/lock-w.svg',hUserW:'img/line/user-plus-w.svg',hClock:'img/line/clock.svg',hChevB:'img/line/chev-r.svg',hFilt:'img/line/filter.svg',hSort:'img/line/sort.svg',
  hSrch:'img/line/search.svg',nwSrch:'img/line/search.svg',msSearch:'img/line/search.svg',hPin:'img/line/pin.svg',bpPin:'img/line/pin-subtle.svg',hSaveW:'img/line/bookmark.svg',hSaveC:'img/line/bookmark.svg',bpSave:'img/line/bookmark.svg',hSaved:'img/line/bookmark-on.svg'});
-/* BMR kept to connections: nothing shows in its place (Mallika, 22 Dec) */
-const BMR_PRIV='';
 /* requests waiting, the same number on every My network tab */
 /* Page head as on Loans and Subsidies (Shreya's desktop pattern): the page title over the tabs */
 const DH_TITLE='<h1 class="dh-ptitle">Discovery Hub</h1>';
@@ -2705,7 +2761,7 @@ function hubPage(first){
  const act=first?' data-act="openGate"':'';
  const rank=`<span class="dh-rk"><img src="${IMG.jRank}" style="inset:2.5%;width:95%;height:95%" alt=""><img src="${IMG.jRankStar}" style="left:5.5px;top:5.5px;width:7px;height:7px" alt=""><img src="${IMG.jRankRef}" style="left:2px;top:1px;width:14px;height:15px" alt=""></span>`;
  const logo=a=>a.img?`<span class="dh-lg"><img src="${IMG[a.img]}" alt=""></span>`:`<span class="dh-lg" style="background:${a.bg};color:${a.fg}">${a.i}</span>`;
- const badge=(k,plain)=>{if(!k||k==='priv')return BMR_PRIV;
+ const badge=(k,plain,priv)=>{if(!k||k==='priv'||priv)return'';
   const t={ex:['Excellent','#065F46',`<span class="dh-tgl" style="width:16.86px;height:19.5px"><img src="${IMG.jTier}" style="width:182.22%;height:172.4%;left:-40.88%;top:-36.93%" alt=""><img src="${IMG.jTier2}" style="left:6.1px;top:6.37px;width:4.76px;height:6.37px" alt=""></span>`],
    mod:['Moderate','#92400E',`<span class="dh-tgl" style="width:16.83px;height:20px"><img src="${IMG.hBmrMod}" style="width:102.88%;height:100%;left:-1.16%;top:0" alt=""><img src="${IMG.hD4}" style="left:6px;top:6.82px;width:4.74px;height:6.15px" alt=""></span>`],
    weak:['Weak','#991B1B',`<span class="dh-tgl" style="width:17px;height:20px"><img src="${IMG.hBmrWeak}" style="width:102.09%;height:100%;left:-1.04%;top:0" alt=""><img src="${IMG.hD10}" style="left:5px;top:7px;width:8.2px;height:5.33px" alt=""></span>`]}[k];
@@ -2715,17 +2771,17 @@ function hubPage(first){
  const open=c=>first?act:` data-act="bizOpen" data-v="${bizReg(c)}"`;
  const foot=c=>{if(first)return c.foot;const k=bizReg(c),st=bizSt(k,c),pop=S.mi==='hc'+k?' mi-pop':'';
   if(st==='sent')return`<span class="dh-bx${pop}"><img src="${IMG.hClock}" alt="">Request sent</span>`;
-  if(st==='conn')return`<span class="dh-bm${pop}" role="button" data-act="openChat" data-v="${c.n}">Message</span>`;
+  if(st==='conn')return`<span class="dh-bp${pop}" role="button" data-act="askQuote" data-v="${c.n}">Ask for quote</span>`;
   if(st==='req')return`<span class="dh-bs" role="button" data-act="hubIgnore" data-v="${k}">Ignore</span><span class="dh-bp" role="button" data-act="hubAccept" data-v="${k}">Accept</span>`;
   return`<span class="dh-bp" role="button" data-act="hubConnect" data-v="${k}"><img src="${IMG.hUserW}" alt="">Connect</span>`;};
  const bg=k=>`background-image:url(${IMG[k]})`;
  const sent=`<span class="dh-bx">${'<img src="'+IMG.hClock+'" alt="">'}Request sent</span>`;
  const big=c=>`<article class="dh-card dh-open"${open(c)}><div class="dh-cov${c.priv?' dh-priv':''}">${c.cov.map(k=>`<i style="${bg(k)}"></i>`).join('')}${c.priv?`<span class="dh-glass"><img src="${IMG.hLock}" alt="">Private account</span>`:'<span class="dh-pill">+12</span>'}${save(c)}</div>
-  <div class="dh-bd"><div class="dh-stk"><div class="dh-id"><div><b${c.to?` data-act="go" data-v="${c.to}" style="cursor:pointer"`:''}>${c.n}</b><span>${c.loc}</span></div>${badge(c.b,c.plain)}</div><div class="dh-hr"></div>
+  <div class="dh-bd"><div class="dh-stk"><div class="dh-id"><div><b${c.to?` data-act="go" data-v="${c.to}" style="cursor:pointer"`:''}>${c.n}</b><span>${c.loc}</span></div>${badge(c.b,c.plain,c.priv)}</div><div class="dh-hr"></div>
    <div class="dh-facts">${[['jExp','Experience',c.f[0]],['jEnt','Enterprise type',c.f[1]],['jInd','Industry',c.f[2]]].map(([i,k,v])=>`<div class="dh-fig"><span class="dh-fi"><img src="${IMG[i]}" alt=""></span><div><span>${k}</span><b title="${v}">${v}</b></div></div>`).join('')}</div><div class="dh-hr"></div></div>
    ${foot(c)}</div>
   <div class="dh-av"${c.to?` data-act="go" data-v="${c.to}" style="cursor:pointer"`:''}>${logo(c)}${rank}</div></article>`;
- const small=c=>`<article class="dh-cc dh-open${c.sh?' dh-shd':''}"${open(c)}><div class="dh-cid"><div class="dh-cl"><span class="dh-ca">${logo(c)}${rank}</span><div class="dh-nm"><b>${c.n}</b><span>${c.loc}</span></div></div>${badge(c.b,true)}</div>
+ const small=c=>`<article class="dh-cc dh-open${c.sh?' dh-shd':''}"${open(c)}><div class="dh-cid"><div class="dh-cl"><span class="dh-ca">${logo(c)}${rank}</span><div class="dh-nm"><b>${c.n}</b><span>${c.loc}</span></div></div>${badge(c.b,true,c.lock==='Private account')}</div>
   <div class="dh-hr"></div>
   <div class="dh-cf">${[['Experience',c.f[0]],['Enterprise type',c.f[1]],['Industry',c.f[2]]].map(([k,v])=>`<div><span>${k}</span><b title="${v}">${v}</b></div>`).join('')}</div>
   ${c.ph==='none'?`<div class="dh-empty">${I('box',16)}<span>No catalogue yet<i>Connect to ask what they sell</i></span></div>`:c.lock?`<div class="dh-ph dh-bl">${c.ph.map(k=>`<i style="${bg(k)}"></i>`).join('')}<span class="dh-dim"><img src="${IMG.hLock}" alt="">${c.lock}</span></div>`:`<div class="dh-ph">${c.ph.map(k=>`<i style="${bg(k)}"></i>`).join('')}<span class="dh-pill">+12</span></div>`}
@@ -2736,7 +2792,7 @@ function hubPage(first){
    foot:`<span class="dh-bp"${act}><img src="${IMG.hUserW}" alt="">Connect</span>`},
   {i:'SA',bg:'#FFF2E5',fg:'#99591A',n:'Shree Ambica Packaging',loc:'Vapi, Gujarat',b:'mod',plain:1,saved:1,cov:['hAmb1','hAmb2','hAmb3'],f:['06 years','Small','Corrugated packaging'],foot:sent},
   {i:'MS',bg:'#EBFAF0',fg:'#1A7340',n:'Megha Spinners',loc:'Coimbatore, Tamil Nadu',b:'weak',plain:1,saved:1,priv:1,cov:['hMeg1','hMeg2','jLoom'],f:['11 years','Small','Cotton and blended yarn'],foot:sent},
-  {i:'VH',bg:'#F7EDFF',fg:'#663399',n:'Vrundavan Handlooms',loc:'Varanasi, Uttar Pradesh',b:'ex',plain:1,cov:['hVr1','hVr2','hAmb1'],f:['08 years','Micro','Silk weaving and fabric'],foot:`<span class="dh-bm"${act}>Message</span>`},
+  {i:'VH',bg:'#F7EDFF',fg:'#663399',n:'Vrundavan Handlooms',loc:'Varanasi, Uttar Pradesh',b:'ex',plain:1,cov:['hVr1','hVr2','hAmb1'],f:['08 years','Micro','Silk weaving and fabric'],foot:`<span class="dh-bp"${act}>Ask for quote</span>`},
   {id:'ks',i:'KS',bg:'#FFF2E5',fg:'#99591A',n:'Kaveri Spinners',loc:'Coimbatore, Tamil Nadu',b:'mod',plain:1,cov:['pfP2','srB7','srB8'],f:['11 years','Small','Cotton yarn'],foot:`<span class="dh-bp"${act}><img src="${IMG.hUserW}" alt="">Connect</span>`},
   {id:'ck',i:'CK',bg:'#FFEDED',fg:'#B42318',n:'Cotton King Mills',loc:'Ahmedabad, Gujarat',b:'mod',plain:1,cov:['srHandloom','srB1','srB2'],f:['04 years','Small','Cotton fabric'],foot:`<span class="dh-bp"${act}><img src="${IMG.hUserW}" alt="">Connect</span>`}];
  const near=[
@@ -2750,36 +2806,39 @@ function hubPage(first){
  [...sugg,...near,...yarn].forEach(c=>{c.req=c.foot===sent;});HB_ALL=[...sugg,...near,...yarn];
  const F=first?{}:(S.hbF??{}),srt=first?'rel':(S.hbSort??'rel'),fx=l=>hbSorted(l.filter(c=>hbOk(c,F)),srt);
  const sg=fx(sugg),nr=fx(near),yn=fx(yarn),shown=sg.length+nr.length+yn.length,fade=S.mi==='hb'?' mi-fade':'';
- const head=(ic,t,sub,q)=>`<div class="dh-sh"><div class="dh-cl"><span class="dh-shi"><img src="${IMG[ic]}" alt=""></span><div><b>${t}</b><span>${sub}</span></div></div><span class="dh-link" role="button"${first?act:` data-act="srPick" data-v="biz|${q}"`}>View all<img src="${IMG.hChevB}" alt=""></span></div>`;
+ /* section heads as on Loans and Subsidies: title and count, a quiet line under it, View all in ink */
+ const head=(ic,t,sub,q,n)=>`<div class="dh-sh dh-sh2"><div><h2>${t}<span class="dh-cnt">${n}</span></h2><span class="dh-sub"><img src="${IMG[ic]}" alt="">${sub}</span></div><span class="dh-link dh-va" role="button"${first?act:` data-act="srPick" data-v="biz|${q}"`}>View all<img src="img/line/chev-r-ink.svg" alt=""></span></div>`;
  return`<div class="dh">${sidebar()}<main class="dh-main"><div class="dh-content">${topbar()}
   <div class="dh-head">${DH_TITLE}<div class="dh-tabs" role="tablist"><span class="dh-tab dh-on" role="tab" aria-selected="true"><img src="${IMG.hTabD}" alt="">Discover businesses</span><span class="dh-tab" role="tab" data-act="go" data-v="network"><img src="${IMG.hTabN}" alt="">My network${nwReqN()?`<em>${nwReqN()}</em>`:''}</span><span class="dh-tab" role="tab"${first?act:' data-act="go" data-v="mybiz"'}><img src="${IMG.hTabB}" alt="">My business</span><span class="dh-bl"></span></div>
 </div>
   ${dhHero(first,act)}
   <div class="dh-sugg${fade}">
-   <section class="dh-sec dh-lead"><div class="dh-shead"><h2>Suggested for you<span class="dh-cnt">${sg.length}</span></h2><span class="dh-link" role="button"${first?act:' data-act="srPick" data-v="biz|"'}>View all<img src="${IMG.hChevB}" alt=""></span></div>
+   <section class="dh-sec dh-lead"><div class="dh-shead"><h2>Suggested for you<span class="dh-cnt">${sg.length}</span></h2><span class="dh-link dh-va" role="button"${first?act:' data-act="srPick" data-v="biz|"'}>View all<img src="img/line/chev-r-ink.svg" alt=""></span></div>
     <div class="dh-tools">${qField('hbQ','Search for businesses or a product…')}<div class="dh-bt">${first?`<span class="dh-ob"${act}><img src="${IMG.hFilt}" alt="">Filters</span><span class="dh-ob"${act}><img src="${IMG.hSort}" alt="">Sort</span>`:hbButtons()}</div></div>
     ${hbActive(F,shown)}
     ${sg.length?`<div class="dh-g2 dh-g2to3">${sg.map(big).join('')}</div>`:''}</section>
-   ${nr.length?`<section class="dh-sec dh-secc">${head('hPin','In your city','Suppliers in Surat','Surat')}<div class="dh-g3">${nr.map(small).join('')}</div></section>`:''}
-   ${yn.length?`<section class="dh-sec dh-secc">${head('hCart','Because you buy cotton yarn','Yarn suppliers that weavers like you connect with','yarn')}<div class="dh-g3">${yn.map(small).join('')}</div></section>`:''}
+   ${nr.length?`<section class="dh-sec dh-secc">${head('bpPin','In your city','Suppliers in Surat','Surat',nr.length)}<div class="dh-g3">${nr.map(small).join('')}</div></section>`:''}
+   ${yn.length?`<section class="dh-sec dh-secc">${head('hCart','Because you buy cotton yarn','Yarn suppliers that weavers like you connect with','yarn',yn.length)}<div class="dh-g3">${yn.map(small).join('')}</div></section>`:''}
    ${shown?'':`<div class="hb-empty"><b>No businesses match these filters</b><span>Try removing a filter or two.</span><span class="dh-ob" role="button" data-act="hbClear" style="cursor:pointer">Clear filters</span></div>`}
   </div></div></main></div>${first?'':hbPopover()}`;}
 
-/* Hero (as Loans: sky card with a figure, a white panel of three facts and an AI question; a side card for your business) */
+/* Hero (Mallika, 22 Dec): about your business, before and after going live; the facts are details, not links. Beside it
+   the Bharat MSME Rank card, as on Loans and the Dashboard (screens/loan-application/desktop.js mineBmr) */
+const FH_IMG='../../screens/loan-application/img/';
 function dhHero(first,act){
- const fact=(ic,l,v)=>`<div class="dh-fact" role="button"${first?act:' data-act="go" data-v="mybiz"'}><span class="dh-fact__i"><img src="img/line/${ic}.svg" alt=""></span><div><span class="dh-fact__l">${l}</span><b class="dh-fact__v">${v}</b></div></div>`;
+ const fact=(ic,l,v)=>`<div class="dh-fact"><span class="dh-fact__i"><img src="img/line/${ic}.svg" alt=""></span><div><span class="dh-fact__l">${l}</span><b class="dh-fact__v">${v}</b></div></div>`;
  const ask=q=>`<span class="dh-ask" role="button"${first?act:' data-act="mitraAsk"'}><img src="${KIT_IMG}ai-mitra.svg" alt="">${q}</span>`;
- const side=first?`<div class="dh-yb__body"><span class="dh-yb__lg"><img src="${KIT_IMG}ratan-fabrics.svg" alt=""></span><b class="dh-yb__n">Ratan Fabrics Pvt. Ltd.</b><span class="dh-yb__st dh-yb__off">Not live yet</span><span class="dh-bp dh-yb__go" role="button" data-act="openGate">Go live<img src="img/line/chev-r.svg" alt="" style="filter:brightness(9)"></span></div>`
-  :`<div class="dh-yb__body"><span class="dh-yb__lg"><img src="${KIT_IMG}ratan-fabrics.svg" alt=""></span><b class="dh-yb__n">Ratan Fabrics Pvt. Ltd.</b><span class="dh-yb__st"><i></i>Live on Discovery Hub</span><span class="dh-ob dh-yb__btn" role="button" data-act="go" data-v="mybiz">View my business</span></div>`;
+ const st=typeof PF_STATS==='undefined'?[['Profile views','214'],['Catalogue views','96'],['Search appearances','1,340'],['Connections','48']]:PF_STATS;
+ const head=first
+  ?`<div class="dh-hero2__head dh-hero2__head--row"><div><span class="dh-hero2__lbl">Your business on Discovery Hub</span><b class="dh-hero2__fig">Not live yet</b></div><span class="dh-bp" role="button" data-act="openGate">Go live<img src="img/line/chev-r.svg" alt="" style="filter:brightness(9)"></span></div>`
+  :`<div class="dh-hero2__head"><span class="dh-hero2__lbl">Your business on Discovery Hub</span><b class="dh-hero2__fig">${st[0][1]} profile views<small>this month</small></b></div>`;
+ const facts=first
+  ?fact('f-enterprise','Enterprise type','Small')+fact('f-experience','Experience','09 years')+fact('f-pin','Locations on GST','3')
+  :fact('f-catalogue','Catalogue views',st[1][1])+fact('f-search','Seen in search',st[2][1])+fact('f-network','Connections',st[3][1]);
  return`<div class="dh-row2"><section class="dh-hero2"><span class="dh-sky2" aria-hidden="true"><span class="dh-drift"><i class="dh-cld dh-cld--a"></i><i class="dh-cld dh-cld--b"></i><i class="dh-cld dh-cld--a2"></i><i class="dh-cld dh-cld--b2"></i></span></span>
-  ${first
-   /* before going live: what going live unlocks (no counts we can't know yet) */
-   ?`<div class="dh-hero2__head"><span class="dh-hero2__lbl">Go live on Discovery Hub</span><b class="dh-hero2__fig">Get found by businesses like yours</b></div>
-  <div class="dh-glass2"><div class="dh-facts2">${fact('f-search','Show up in','Search')}${fact('f-connect','Message','Businesses')}${fact('f-catalogue','Share your','Catalogue')}</div>${ask('What happens when I go live?')}</div>`
-   /* live: the whole hub (no split by kind, OPL 19 Dec), and how your business is doing on it (My business stats) */
-   :`<div class="dh-hero2__head"><span class="dh-hero2__lbl">Find buyers, sellers and service providers</span><b class="dh-hero2__fig">400+ businesses in textiles</b></div>
-  <div class="dh-glass2"><span class="dh-glass2__h">Your business this month</span><div class="dh-facts2">${(typeof PF_STATS==='undefined'?[['Profile views','214'],['Catalogue views','96'],['Search appearances','1,340']]:PF_STATS).slice(0,3).map(([l,v],i)=>fact(['f-views','f-catalogue','f-search'][i],['Profile views','Catalogue views','Seen in search'][i],v)).join('')}</div>${ask('Who should I connect with first?')}</div>`}</section>
-  <aside class="dh-yb"><div class="dh-yb__head"><b>Your business</b><img src="img/line/info.svg" alt=""></div>${side}${ask(first?'What do buyers see on my profile?':'How do I get found by more buyers?')}</aside></div>`;}
+  ${head}<div class="dh-glass2"><div class="dh-facts2">${facts}</div>${ask(first?'What will buyers see on my profile?':'How can I get more enquiries?')}</div></section>
+  <aside class="dh-yb"><div class="dh-yb__head"><b>Bharat MSME Rank</b><img src="img/line/info.svg" alt=""></div>
+   <div class="dh-yb__body"><div class="dh-bmr" role="img" aria-label="BMR 1, excellent"><span class="dh-bmr__b"><img src="${FH_IMG}bmr/hex.webp" alt=""><img class="dh-bmr__n" src="${FH_IMG}bmr/1.svg" alt=""><span class="dh-bmr__w">BMR</span></span><span class="dh-bmr__p">Excellent</span></div></div>${ask('How can I improve it?')}</aside></div>`;}
 /* ---------- Discovery Hub filters and sort (filter sections follow search, Figma 517:11387) ---------- */
 let HB_ALL=[];
 const HB_SORT=[['rel','Relevance'],['bmr','Strongest BMR first'],['exp','Most experienced'],['new','Newest businesses']];
@@ -3282,7 +3341,7 @@ const PF_STATS=[['Profile views','214','+38 vs last month'],['Catalogue views','
 function pfEsc(s){return String(s).replace(/&/g,'&amp;').replace(/</g,'&lt;').replace(/>/g,'&gt;').replace(/"/g,'&quot;');}
 function pfTabs(){
  return`${DH_TITLE}<div class="dh-tabs pf-tabs" role="tablist"><span class="dh-tab" role="tab" data-act="pfTab" data-v="repeat"><img src="${IMG.hTabD}" alt="">Discover businesses</span><span class="dh-tab" role="tab" data-act="pfTab" data-v="network"><img src="${IMG.hTabN}" alt="">My network${nwReqN()?`<em>${nwReqN()}</em>`:''}</span><span class="dh-tab dh-on" role="tab" aria-selected="true" data-act="pfTab" data-v="mybiz"><img src="${IMG.hTabB}" alt="">My business</span><span class="dh-bl"></span></div>`;}
-function pfTier(g){return`<span class="pf-tier" style="gap:${g}px"><span class="pf-tg"><img src="${IMG.jTier}" style="width:182.22%;height:172.4%;left:-40.88%;top:-36.93%" alt=""><img src="${IMG.jTier2}" style="left:6.1px;top:6.37px;width:4.761px;height:6.372px" alt=""></span>Excellent</span>`;}
+function pfTier(g){return`<span class="pf-tier" style="gap:${g}px"><span class="pf-tg"><img src="${IMG.jTier}" style="width:182.22%;height:172.4%;left:-40.88%;top:-36.93%" alt=""><img src="${FH_IMG}bmr/1.svg" style="left:6.1px;top:6.37px;width:4.761px;height:6.372px" alt=""></span>Excellent</span>`;}
 function pfAvatar(ring){
  return`<span class="pf-av">${ring?'<span class="pf-ring"></span>':''}<img class="pf-lg" src="${IMG.hLogo}" alt="">${ring?`<span class="pf-rk"><img src="${IMG.pfRank}" class="pf-rk1" alt=""><img src="${IMG.pfRankStar}" class="pf-rk2" alt=""><img src="${IMG.pfRankRef}" class="pf-rk3" alt=""></span>`:''}</span>`;}
 function pfIdent(){return`<div class="pf-idl">${pfAvatar(1)}<div class="pf-nm"><div><b>Ratan Fabrics Pvt. Ltd.</b>${pfTier(4)}${S.unlisted?'<span class="pf-bdg pf-unl">Unlisted</span>':''}</div><span>Surat, Gujarat</span></div></div>`;}
@@ -3429,9 +3488,9 @@ const SR_PROD=[
 const SR_FB=[['Looking for','chk',[['Sellers',236],['Buyers',128],['Service providers',42]]],['Business activity','chk',[['Manufacturing',164],['Trading',112],['Services',42]]],['Location','states'],['Enterprise type','chip',['Micro','Small','Medium']],['BMR','chip',['Excellent','Moderate','Weak']],['Years in business','one',['1+','5+','10+']],['More','tog',['Has a catalogue','GST verified','Hide connected']]];
 const SR_FP=[['Category','chk',[['Fabric',112],['Yarn',46],['Garments',28]]],['Business activity','chk',[['Manufacturing',164],['Trading',112],['Services',42]]],['Location','states'],['Enterprise type','chip',['Micro','Small','Medium']],['BMR','chip',['Excellent','Moderate','Weak']],['Minimum order','one',['Any','≤ 500 m','≤ 1,000 m']],['More','tog',['GST verified','Sample available']]];
 const SR_F0={'Sellers':1,'Manufacturing':1,'Fabric':1};
-function srTier(k){if(!k||k==='priv')return BMR_PRIV;const t={weak:['Weak','#991B1B',`<span class="dh-tgl" style="width:17px;height:20px"><img src="${IMG.hBmrWeak}" style="width:102.09%;height:100%;left:-1.04%;top:0" alt=""><img src="${IMG.hD10}" style="left:5px;top:7px;width:8.2px;height:5.33px" alt=""></span>`],ex:['Excellent','#065F46',`<span class="dh-tgl" style="width:16.86px;height:19.5px"><img src="${IMG.jTier}" style="width:182.22%;height:172.4%;left:-40.88%;top:-36.93%" alt=""><img src="${IMG.jTier2}" style="left:6.1px;top:6.37px;width:4.76px;height:6.37px" alt=""></span>`],
+function srTier(k){if(!k||k==='priv')return'';const t={weak:['Weak','#991B1B',`<span class="dh-tgl" style="width:17px;height:20px"><img src="${IMG.hBmrWeak}" style="width:102.09%;height:100%;left:-1.04%;top:0" alt=""><img src="${IMG.hD10}" style="left:5px;top:7px;width:8.2px;height:5.33px" alt=""></span>`],ex:['Excellent','#065F46',`<span class="dh-tgl" style="width:16.86px;height:19.5px"><img src="${IMG.jTier}" style="width:182.22%;height:172.4%;left:-40.88%;top:-36.93%" alt=""><img src="${IMG.jTier2}" style="left:6.1px;top:6.37px;width:4.76px;height:6.37px" alt=""></span>`],
  mod:['Moderate','#92400E',`<span class="dh-tgl" style="width:16.83px;height:20px"><img src="${IMG.hBmrMod}" style="width:102.88%;height:100%;left:-1.16%;top:0" alt=""><img src="${IMG.hD4}" style="left:6px;top:6.82px;width:4.74px;height:6.15px" alt=""></span>`]}[k];
- return t?`<span class="dh-bdg" style="color:${t[1]}">${t[2]}${t[0]}</span>`:BMR_PRIV;}
+ return t?`<span class="dh-bdg" style="color:${t[1]}">${t[2]}${t[0]}</span>`:'';}
 function srShow(){if(S.screen==='search'){render();return;}S.srFrom=S.screen;go('search');}
 function srDD(q){q=(q||'').trim().toLowerCase();if(!q)return'';let h='';
  SR_SUGG.forEach(([g,it])=>{const m=it.filter(x=>x[0].toLowerCase().includes(q));if(m.length)h+=`<h6>${g}</h6>`+m.map(([t,c,tab])=>`<div class="sr-it" role="option" data-act="srPick" data-v="${tab}|${t}"><b>${pfEsc(t)}</b><span>${c}</span></div>`).join('');});
@@ -3452,9 +3511,9 @@ function srFilters(){const tab='biz',F=S.srF??SR_F0,st=S.srStates??[];
  return`<aside class="sr-flt" aria-label="Filters"><div class="sr-fh"><b>Filters</b><span class="sr-clr" role="button" data-act="srClear">Clear all</span></div>${(tab==='biz'?SR_FB:SR_FP).map(sec).join('')}</aside>`;}
 function srBizCard(c){const st=(S.srAct??{})[c.id],saved=(S.srSaved??{})[c.id];
  const photos=c.none?`<div class="dh-empty">${I('box',16)}<span>No catalogue yet<i>Connect to ask what they sell</i></span></div>`:`<div class="sr-ph${c.priv?' sr-priv':''}">${c.ph.map((k,i)=>`<i style="background-image:url(${IMG[k]})">${!c.priv&&i===3?'<span>+12</span>':''}</i>`).join('')}${c.priv?`<span class="dh-glass"><img src="${IMG.hLock}" alt="">Private account</span>`:''}</div>`;
- const act=st==='sent'?`<span class="dh-bx sr-bx"><img src="${IMG.hClock}" alt="">Request sent</span>`:st==='conn'?`<span class="dh-bs" role="button">Message</span>`:c.req&&!st?`<span class="dh-bs" role="button" data-act="srIgnore" data-v="${c.id}">Ignore</span><span class="dh-bp" role="button" data-act="srAccept" data-v="${c.id}">Accept</span>`:`<span class="dh-bp" role="button" data-act="srConnect" data-v="${c.id}"><img src="${IMG.hUserW}" alt="">Connect</span>`;
+ const act=st==='sent'?`<span class="dh-bx sr-bx"><img src="${IMG.hClock}" alt="">Request sent</span>`:st==='conn'?`<span class="dh-bp" role="button" data-act="askQuote" data-v="${c.n}">Ask for quote</span>`:c.req&&!st?`<span class="dh-bs" role="button" data-act="srIgnore" data-v="${c.id}">Ignore</span><span class="dh-bp" role="button" data-act="srAccept" data-v="${c.id}">Accept</span>`:`<span class="dh-bp" role="button" data-act="srConnect" data-v="${c.id}"><img src="${IMG.hUserW}" alt="">Connect</span>`;
  return`<article class="sr-bc dh-open" data-act="bizOpen" data-v="${bizReg(c)}"><div class="sr-bt"><span class="dh-ca"><span class="dh-lg" style="background:${c.bg};color:${c.fg}">${c.i}</span><span class="dh-rk"><img src="${IMG.jRank}" style="inset:2.5%;width:95%;height:95%" alt=""><img src="${IMG.jRankStar}" style="left:5.5px;top:5.5px;width:7px;height:7px" alt=""><img src="${IMG.jRankRef}" style="left:2px;top:1px;width:14px;height:15px" alt=""></span></span><span class="sr-sv${saved?' sr-on':''}${S.mi==='s'+c.id?' mi-pop':''}" role="button" aria-label="${saved?'Saved':'Save'}" aria-pressed="${!!saved}" data-act="srSave" data-v="${c.id}"><img src="${IMG[saved?'hSaved':'hSaveW']}" alt=""></span></div>
-  <div class="sr-bn"><div><b${c.to?` class="sr-nl" role="link" data-act="go" data-v="${c.to}"`:''}>${c.n}</b><span>${c.loc}</span></div>${srTier(c.t)}</div>
+  <div class="sr-bn"><div><b${c.to?` class="sr-nl" role="link" data-act="go" data-v="${c.to}"`:''}>${c.n}</b><span>${c.loc}</span></div>${c.priv?'':srTier(c.t)}</div>
   <div class="sr-bf">${[['Experience',c.f[0]],['Enterprise type',c.f[1]],['Industry',c.f[2]]].map(([k,v])=>`<div><span>${k}</span><b>${v}</b></div>`).join('')}</div>
   ${c.m?`<div class="sr-mt"><span>Sells</span>${c.m.map(t=>`<i>${srHi(t,S.srQ??'cotton')}</i>`).join('')}</div>`:''}
   ${photos}<div class="sr-ba${S.mi===c.id?' mi-in':''}">${act}</div></article>`;}
@@ -3479,7 +3538,7 @@ const BIZ={};
 function bizReg(c){const k=c.to||c.id||c.n.toLowerCase().replace(/&amp;/g,'and').replace(/[^a-z0-9]+/g,'-');BIZ[k]=c;return k;}
 function bizSt(k,c){const h=(S.hubAct??{})[k],r=(S.srAct??{})[k];
  if(h==='conn'||r==='conn')return'conn';if(h==='wd')return'none';if(h==='sent'||r==='sent'||(S.bpSent??{})[k])return'sent';if(h==='ign')return'none';
- const f=c&&c.foot||'';return/Request sent/.test(f)?'sent':/>Message</.test(f)?'conn':/>Accept</.test(f)||c&&c.req?'req':'none';}
+ const f=c&&c.foot||'';return/Request sent/.test(f)?'sent':/>Message<|>Ask for quote</.test(f)?'conn':/>Accept</.test(f)||c&&c.req?'req':'none';}
 function bpGuess(ind){const t=[
  [/viscose/i,[['Viscose filament yarn','HSN 5403 · Minimum order 100 kg'],['Viscose spun yarn, 30s','HSN 5510 · Minimum order 200 kg'],['Viscose-polyester blend yarn','HSN 5509 · Minimum order 200 kg'],['Dyed viscose yarn','HSN 5510 · Minimum order 100 kg']]],
  [/yarn/i,[['Cotton yarn, 30s','HSN 5205 · Minimum order 200 kg'],['Cotton yarn, 40s','HSN 5205 · Minimum order 200 kg'],['Combed cotton yarn, 60s','HSN 5205 · Minimum order 100 kg'],['Polyester-cotton blended yarn','HSN 5509 · Minimum order 300 kg']]],
@@ -3491,7 +3550,7 @@ function bpGuess(ind){const t=[
  const m=t.find(([r])=>r.test(ind));return m?m[1]:[['Cotton poplin, 40s','HSN 5208 · Minimum order 500 m'],['Cotton cambric','HSN 5208 · Minimum order 300 m'],['Grey cotton fabric','HSN 5209 · Minimum order 1,000 m'],['Cotton voile','HSN 5208 · Minimum order 300 m']];}
 function bpFrom(k,c){const ind=c.f[2],yrs=parseInt(c.f[0],10),ph=Array.isArray(c.ph)?c.ph:(c.cov||[]),base=bpGuess(ind);
  const named=(c.m||[]).map(n=>[n,base[0][1]]),list=[...named,...base.filter(b=>!named.some(n=>n[0]===b[0]))].slice(0,3);
- return{id:k,h:1000,generic:1,name:c.n,loc:c.loc,logo:c.img,initials:c.i,bg:c.bg,fg:c.fg,tier:c.b||c.t,st:bizSt(k,c),
+ return{id:k,h:1000,generic:1,name:c.n,loc:c.loc,logo:c.img,initials:c.i,bg:c.bg,fg:c.fg,tier:(c.priv||c.lock==='Private account')?'':(c.b||c.t),st:bizSt(k,c),
   facts:[['bpExp','Experience',c.f[0]],['bpEnt','Enterprise type',c.f[1]],['bpInd','Industry',ind],['bpAct','Activity type',/dye|print/i.test(ind)?'Job work':'Manufacturing']],
   catalogue:c.ph==='none'||c.none?null:{chips:['All'],items:list.map((x,i)=>[ph[i%ph.length],x[0],x[1],0])},priv:!!(c.priv||c.lock),
   about:`${c.f[1]} ${ind.charAt(0).toLowerCase()+ind.slice(1)} business in ${c.loc}, ${yrs} year${yrs===1?'':'s'} in the trade.`,
@@ -3500,7 +3559,7 @@ function pgBiz(){const c=BIZ[S.bpCur];return c?bpPage(bpFrom(S.bpCur,c)):pgBizSu
 function dhTier(k){const t={ex:['Excellent','#065F46',`<span class="dh-tgl" style="width:16.86px;height:19.5px"><img src="${IMG.jTier}" style="width:182.22%;height:172.4%;left:-40.88%;top:-36.93%" alt=""><img src="${IMG.jTier2}" style="left:6.1px;top:6.37px;width:4.76px;height:6.37px" alt=""></span>`],
    mod:['Moderate','#92400E',`<span class="dh-tgl" style="width:16.83px;height:20px"><img src="${IMG.hBmrMod}" style="width:102.88%;height:100%;left:-1.16%;top:0" alt=""><img src="${IMG.hD4}" style="left:6px;top:6.82px;width:4.74px;height:6.15px" alt=""></span>`],
    weak:['Weak','#991B1B',`<span class="dh-tgl" style="width:17px;height:20px"><img src="${IMG.hBmrWeak}" style="width:102.09%;height:100%;left:-1.04%;top:0" alt=""><img src="${IMG.hD10}" style="left:5px;top:7px;width:8.2px;height:5.33px" alt=""></span>`]}[k];
- return t?`<span class="dh-bdg" style="color:${t[1]}">${t[2]}${t[0]}</span>`:BMR_PRIV;}
+ return t?`<span class="dh-bdg" style="color:${t[1]}">${t[2]}${t[0]}</span>`:'';}
 const BP_SUNDAR={id:'sundar',h:1203,name:'Sundar Textiles Co.',loc:'Mumbai, Maharashtra',logo:'hLogo',
  facts:[['bpExp','Experience','09 years'],['bpEnt','Enterprise type','Micro'],['bpInd','Industry','Silk weaving'],['bpAct','Activity type','Manufacturing'],['bpPin','Sells in','Gujarat, Maharashtra +3']],
  catalogue:{count:'12 products',chips:['All','Silk sarees','Dupattas','Fabric by metre'],more:'View all 12 products',
@@ -3524,13 +3583,13 @@ function bpPage(d){
  const rank=`<span class="bp-rk"><img src="${IMG.bpRank}" style="left:.675px;top:.675px;width:25.65px;height:27px" alt=""><img src="${IMG.bpRankStar}" style="left:8.6px;top:8.33px;width:10.8px;height:10.8px" alt=""><img src="${IMG.bpRankRef}" style="left:2.916px;top:1.445px;width:21.737px;height:23.02px" alt=""></span>`;
  const logo=d.logo?`<span class="bp-lg"><img src="${IMG[d.logo]}" alt=""></span>`:`<span class="bp-lg bp-ini"${d.bg?` style="background:${d.bg};color:${d.fg}"`:''}>${d.initials}</span>`;
  const tier=d.generic?dhTier(d.tier):`<span class="dh-bdg" style="color:#065F46"><span class="dh-tgl" style="width:16.86px;height:19.5px"><img src="${IMG.jTier}" style="width:182.22%;height:172.4%;left:-40.88%;top:-36.93%" alt=""><img src="${IMG.jTier2}" style="left:6.1px;top:6.37px;width:4.76px;height:6.37px" alt=""></span>Excellent</span>`;
- const connect=st==='conn'?`<span class="dh-bp bp-cta" role="button" data-act="openChat" data-v="${d.name}">${I('chat',16)}Message</span>`:sent?`<span class="dh-bx"><img src="${IMG.hClock}" alt="">Request sent</span>`:`<span class="dh-bp bp-cta" data-act="bpConnect" data-v="${d.id}"><img src="${IMG.hUserW}" alt="">Connect</span>`;
+ const connect=st==='conn'?`<span class="dh-bs" role="button" data-act="openChat" data-v="${d.name}">Message</span><span class="dh-bp bp-cta" role="button" data-act="askQuote" data-v="${d.name}">Ask for quote</span>`:sent?`<span class="dh-bx"><img src="${IMG.hClock}" alt="">Request sent</span>`:`<span class="dh-bp bp-cta" data-act="bpConnect" data-v="${d.id}"><img src="${IMG.hUserW}" alt="">Connect</span>`;
  const clouds=`<img class="bp-cl pf-cl1" src="${IMG.cloud}" alt=""><img class="bp-cl pf-cl2" src="${IMG.cloud}" alt="">`;
  const header=`<section class="bp-hd bp-sky">${clouds}
   <div class="bp-idr"><div class="bp-av">${logo}${rank}</div>
    <div class="bp-nb"><div class="bp-nr"><h1>${d.name}</h1>${tier}${d.service?'<span class="bp-sp">Service provider</span>':''}</div><span>${d.loc}</span>
     <div class="bp-mut"><span class="bp-stk"><i><img src="${IMG.bpMut1}" alt=""></i><i class="bp-m2"><img src="${IMG.bpMut2}" alt=""></i><i><img src="${IMG.bpMut1}" alt=""></i></span>${d.mutual}</div></div>
-   <div class="bp-ctas">${connect}${d.service?'<span class="dh-ob" role="button">Ask for quote</span>':''}<span class="bp-ib" role="button" aria-label="${saved?'Saved':'Save'}" aria-pressed="${saved}" data-act="bpSave" data-v="${d.id}"><img src="${IMG[saved?'hSaved':'bpSave']}" alt=""></span><span class="bp-ib" role="button" aria-label="More"><img src="${IMG.bpMore}" alt=""></span></div></div>
+   <div class="bp-ctas">${connect}${d.service?'<span class="dh-ob" role="button">Ask for quote</span>':''}<span class="bp-ib" role="button" aria-label="${saved?'Saved':'Save'}" aria-pressed="${saved}" data-act="bpSave" data-v="${d.id}"><img src="${IMG[saved?'hSaved':'bpSave']}" alt=""></span><span class="bp-mw"><span class="bp-ib" role="button" aria-label="More" aria-haspopup="menu" aria-expanded="${S.menu==='bp'}" data-act="bpMenu"><img src="${IMG.bpMore}" alt=""></span>${S.menu==='bp'?`<div class="pop cmenu bp-menu" role="menu">${(S.bpCat??{})[d.id]?`<button class="crw" role="menuitem" disabled>${I('check',16)}Catalogue requested</button>`:`<button class="crw" role="menuitem" data-act="bpCat" data-v="${d.id}">${I('box',16)}Request catalogue</button>`}<button class="crw" role="menuitem" data-act="bpShare">${I('copy',16)}Share profile</button><button class="crw del" role="menuitem" data-act="bpReport">${I('info',16)}Report</button></div>`:''}</span></div></div>
   <div class="bp-hr"></div>
   <div class="dh-facts bp-facts">${d.facts.map(([i,k,v])=>`<div class="dh-fig"><span class="dh-fi"><img src="${IMG[i]}" alt=""></span><div><span>${k}</span><b>${v}</b></div></div>`).join('')}</div></section>`;
  let main;
@@ -3770,7 +3829,7 @@ function pgMessages(){
   :`<div class="ms-line ms-mine"><div class="ms-bub ms-outb"><p>${msEsc(m.x)}</p><span>${m.t}</span></div></div>`;
  const rank=`<span class="dh-rk"><img src="${IMG.jRank}" style="inset:2.5%;width:95%;height:95%" alt=""><img src="${IMG.jRankStar}" style="left:5.5px;top:5.5px;width:7px;height:7px" alt=""><img src="${IMG.jRankRef}" style="left:2px;top:1px;width:14px;height:15px" alt=""></span>`;
  return`<div class="dh ms-pg">${sidebar()}<main class="dh-main"><div class="dh-content ms-content">${topbar()}
- <div class="ms-head"><span class="ms-back" data-act="go" data-v="network" role="link">←  My network</span><h1>Messages</h1></div>
+ <div class="ms-head st-head"><span class="st-back" role="link" tabindex="0" aria-label="Back to My network" data-act="go" data-v="network"><img src="${IMG.bpBack}" alt=""></span><h1>Messages</h1></div>
  <div class="ms-cols"><div class="ms-chat">
   <div class="ms-list">
    <div class="ms-sw"><div class="ms-srch q-fld"><img src="${IMG.msSearch}" alt=""><input value="" placeholder="Search messages" autocomplete="off" aria-label="Search messages" oninput="msSearch(this)" onkeydown="if(event.key==='Escape'){this.value='';msSearch(this);}"></div></div>
@@ -3782,7 +3841,7 @@ function pgMessages(){
     <span class="ms-mw"><span class="ms-ib${S.menu==='ms'?' ms-ibon':''}" data-act="msMenu" role="button" aria-label="More options" aria-haspopup="menu" aria-expanded="${S.menu==='ms'}"><img src="${IMG.msMore}" alt=""></span>
     ${S.menu==='ms'?`<div class="pop cmenu ms-menu" role="menu"><button class="crw" role="menuitem" data-act="msReport">${I('info',16)}Report</button><button class="crw del" role="menuitem" data-act="msDel">${I('trash',16)}Delete chat</button></div>`:''}</span></div>
    <div class="ms-thread" id="msThread"><div class="ms-flow">
-    ${th?`<div class="ms-sysw"><span class="ms-sys">${th.sys}</span></div>${th.msgs.map(bub).join('')}`:''}
+    ${th?`<div class="ms-sysw"><span class="ms-sys">${th.sys}</span></div>${th.msgs.map(bub).join('')}`:cur.fresh?`<div class="ms-sysw"><span class="ms-sys">You’re connected · Today</span></div>`:`<div class="ms-sysw"><span class="ms-sys">Connected · ${cur.t}</span></div>${bub(/^You: /.test(cur.s)?{x:cur.s.replace(/^You: /,''),t:cur.t}:{in:1,x:cur.s.replace(/^“|…$/g,''),t:cur.t})}`}
     ${out.map(x=>x&&x.q?qtCard(x.q):x&&x.v?vbub(x.v,0,x.t):bub({x,t:'Just now'})).join('')}
    </div></div>
    ${msComp(cur,draft)}
@@ -3881,7 +3940,10 @@ const A={
  openGate(){S.screen='gate';render();},closeGate(){S.screen='hub';render();},
  intent(v){S.intent[v]=!S.intent[v];render();},
  startFlow(){const n=flow().find(x=>!S.done[x.k]);go(n?n.k:'live');},
- openChat(v){const n=(v||'').replace(/&amp;/g,'&'),c=MS_CONVS.find(x=>x.n===n);if(c){S.msSel=c.id;S.msDraft='';S.msRead={...(S.msRead??{}),[c.id]:1};}go('messages');},
+ openChat(v,draft){const n=(v||'').replace(/&amp;/g,'&');let c=MS_CONVS.find(x=>x.n.replace(/&amp;/g,'&')===n);
+  if(!c){const b=Object.values(BIZ).find(x=>x.n.replace(/&amp;/g,'&')===n)||{};c={id:'c-'+n.toLowerCase().replace(/[^a-z0-9]+/g,'-'),n,img:b.img,i:b.i||n.split(' ').map(w=>w[0]).slice(0,2).join(''),s:'You’re connected. Say hello.',t:'Now',fresh:1};MS_CONVS.unshift(c);}
+  S.msGone=(S.msGone??[]).filter(x=>x!==c.id);S.msSel=c.id;S.msDraft=draft||'';S.msRead={...(S.msRead??{}),[c.id]:1};go('messages');},
+ askQuote(v){const c=Object.values(BIZ).find(x=>x.n===v)||{};const what=c.f?c.f[2].toLowerCase():'your products';A.openChat(v,`Hi, could you share a quote for ${what}? Quantity and delivery to Surat.`);},
  go(v){if(v==='gate'){A.openGate();return;}if(v==='repeat')v=(S.live||['mybiz','mybizEdit','network','messages','search','biz','bizSundar','bizPatel'].includes(S.screen))?'repeat':(S.hubMode||'repeat');go(v);},
  back(){if(S.screen==='s3'&&S.s3v==='review'){S.s3v='entry';render();return;}go(prevOf(S.screen));},
  saveExit(){go('hub');toast(`${I('check',14,'color:#047857')}Saved. Pick up where you left off any time.`);render();},
@@ -3997,6 +4059,10 @@ Object.assign(A,{
   const n=hbCount(D),b=document.getElementById('hbShow');if(b){b.className=(n?'dh-bp':'st-dis')+' hb-show';b.textContent=n?`Show ${n} business${n===1?'':'es'}`:'No matches';}},
  hbDraftClear(){S.hbD={};render();},
  hbApply(){if(!hbCount(S.hbD??{}))return;S.hbF=Object.fromEntries(Object.entries(S.hbD??{}).filter(([,v])=>v));S.hbPop=null;S.hbD=null;mi('hb');render();},
+ bpMenu(){S.menu=S.menu==='bp'?null:'bp';render();},
+ bpCat(v){S.bpCat={...(S.bpCat??{}),[v]:1};S.menu=null;toast('Catalogue requested. They’ll get a message.');render();},
+ bpShare(){S.menu=null;toast('Profile link copied');render();},
+ bpReport(){S.menu=null;toast('Thanks. We’ll review this profile.');render();},
  mitraAsk(){toast('AI Mitra answers this in the chat');},
  hbSortSet(v){S.hbSort=v;S.hbPop=null;mi('hb');render();},
  hbRm(v){const F={...(S.hbF??{})};delete F[v];S.hbF=F;mi('hb');render();},

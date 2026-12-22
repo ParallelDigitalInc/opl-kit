@@ -50,7 +50,9 @@ mountPort({
        ran off the bottom with nothing to scroll; it now fills the height left, and the thread scrolls inside it */
     .ms-pg .ms-content { min-height: 0 !important; }
     .ms-pg .ms-cols { flex: 1 1 0 !important; min-height: 0 !important; display: flex !important; flex-direction: column !important; box-sizing: border-box; padding-bottom: 24px !important; }
-    .ms-pg .ms-chat { flex: 1 1 0 !important; height: auto !important; min-height: 0 !important; }`,
+    .ms-pg .ms-chat { flex: 1 1 0 !important; height: auto !important; min-height: 0 !important; }
+    /* the Messages dock sits left of AI Mitra's corner button (88px = the button and its 24px margin) */
+    .nw-dkw { transform: translateX(-72px); }`,
   watch: (doc) => doc.getElementById('app'),
   ready: async (w, doc) => {
     const tokens = doc.createElement('link'); tokens.rel = 'stylesheet'; tokens.href = new URL('css/tokens.css', KIT).href; doc.head.append(tokens);
@@ -63,9 +65,13 @@ mountPort({
     const app = document.getElementById('app'); const frame = app.querySelector('iframe');
     const lift = () => {
       const dk = doc.querySelector('.nw-dk'); const fh = frame?.clientHeight || 0;
-      if (!dk || !fh || !dk.getClientRects().length) { app.style.removeProperty('--mi-lift'); app.classList.remove('mi-dock-open'); return; }
+      // on Messages the corner is the chat's Send button: the button sits just above the composer there
+      if (doc.querySelector('.ms-pg')) { app.style.setProperty('--mi-lift', '104px'); app.classList.remove('mi-dock-open'); return; }
+      if (!dk || !fh || !dk.getClientRects().length) { app.style.setProperty('--mi-lift', '24px'); app.classList.remove('mi-dock-open'); return; }
+      // AI Mitra keeps its corner, as on every other page (Mallika, 23 Dec: "not aligned, out of place"); the Messages
+      // dock moves left to make room for it (css above), and the button only steps aside while the dock is open as a chat
       const above = fh - dk.getBoundingClientRect().top; // frame bottom to the dock's top
-      app.style.setProperty('--mi-lift', `${Math.max(24, Math.round(above + 16))}px`); app.classList.toggle('mi-dock-open', above > fh * 0.4);
+      app.style.setProperty('--mi-lift', '24px'); app.classList.toggle('mi-dock-open', above > fh * 0.4);
     };
     swap(); acct(); lift(); new w.MutationObserver(() => { swap(); acct(); lift(); }).observe(doc.getElementById('app'), { childList: true, subtree: true, attributes: true, attributeFilter: ['class'] });
     doc.addEventListener('transitionend', lift); doc.addEventListener('scroll', lift, { capture: true, passive: true }); // the dock sits on the page, so it moves as it scrolls w.addEventListener('resize', lift); addEventListener('resize', lift);
