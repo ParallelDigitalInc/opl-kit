@@ -744,3 +744,23 @@ html[data-present] .dob:not(.is-phone) .dob-sky__bg { width: 100%; }
   100% { opacity: 0; transform: translate(calc(var(--fx) * 4px), -14px) scale(.96); }
 }
 @media (prefers-reduced-motion: reduce) { .dob-show__p.is-on .dob-flt__main, .dob-show__p.is-on .dob-flt__f { animation: none; opacity: 1; } }
+
+/* ---------- Desktop (Mallika, 23 Dec): clear title, no step count, one mode button in one place ---------- */
+.dob-bar--dsk .dob-bar__step { color: var(--colorScheme-onSurfaceVariant); font-weight: 400; }
+.dob-bar--dsk .dob-bar__r { gap: var(--spacing-s8); }
+.dob:not(.is-phone) .dob-line i { background: var(--colorScheme-primary); }
+/* the button names the other way: "Fill with AI Mitra" on the form (soft blue), "Fill in manually" in the chat (plain) */
+.dob-modebtn { display: inline-flex; align-items: center; gap: var(--spacing-s6); height: 36px; padding: 0 var(--spacing-s16); border-radius: var(--radius-full); background: var(--colorScheme-surface); box-shadow: inset 0 0 0 1px var(--colorScheme-outlineVariant); font: var(--textTheme-labelLarge); font-weight: 500; color: var(--colorScheme-onSurface); transition: box-shadow var(--motion-fast) var(--motion-ease), background var(--motion-fast) var(--motion-ease); }
+.dob-modebtn:hover { box-shadow: inset 0 0 0 1px var(--colorScheme-outline); }
+.dob-modebtn.is-ai { background: var(--colorScheme-primaryContainer); box-shadow: none; color: var(--colorScheme-onPrimaryContainer); }
+.dob-modebtn.is-ai:hover { box-shadow: inset 0 0 0 1px var(--colorScheme-inversePrimary); }
+.dob-modebtn .dob-mark, .dob-modebtn .icon { width: 16px; height: 16px; }
+.dob-bar--dsk .dob-guide { left: auto; right: 0; translate: none; }
+.dob-bar--dsk .dob-guide::before { left: auto; right: var(--spacing-s48); translate: none; }
+/* ITR: a row card across the column on desktop */
+.dob-vrow { display: flex; align-items: center; gap: var(--spacing-s12); width: 100%; padding: var(--spacing-s12) var(--spacing-s16); border-radius: var(--radius-lg); background: var(--colorScheme-surface); box-shadow: inset 0 0 0 1px var(--colorScheme-outlineVariant); text-align: left; color: var(--colorScheme-onSurfaceVariant); }
+.dob-vrow:hover { box-shadow: inset 0 0 0 1px var(--colorScheme-outline); }
+.dob-vrow__i { flex: none; width: 40px; height: 40px; display: grid; place-items: center; border-radius: var(--radius-full); background: var(--colorScheme-primaryContainer); color: var(--colorScheme-primary); }
+.dob-vrow__tx { flex: 1; min-width: 0; display: flex; flex-direction: column; gap: var(--spacing-s2); }
+.dob-vrow__tx b { font: var(--textTheme-bodyMedium); font-weight: 500; color: var(--colorScheme-onSurface); }
+.dob-vrow__tx span { font: var(--textTheme-bodySmall); font-weight: 400; color: var(--colorScheme-onSurfaceVariant); }

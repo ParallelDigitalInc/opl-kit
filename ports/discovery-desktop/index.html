@@ -3,7 +3,9 @@
 <title>Take your business live · OPL prototype</title>
 <link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=Manrope:wght@400;500;600;700&family=Stack+Sans+Text:wght@300;400;500&display=swap" rel="stylesheet">
-<style>/*
+<style>@font-face{font-family:"Manrope";src:url("../../assets/fonts/manrope-latin.woff2") format("woff2");font-weight:200 800;font-display:swap}
+@font-face{font-family:"Stack Sans Text";src:url("../../assets/fonts/stack-sans-text-latin.woff2") format("woff2");font-weight:200 700;font-display:swap}
+/*
 VOICE: OPL's own product language. Calm, light, plain. This is a working prototype, not a poster.
 IDEA: the real MSME Hub screens, clickable end to end, with a prototype rail for notes and options.
 PICTURE: the product itself at 1440 wide, scaled to fit.
@@ -2524,6 +2526,88 @@ textarea,input{caret-color:var(--pri)}
 .sr-wrap{padding-top:0;margin-top:-16px}
 .dh-content>.bp-back{margin-top:-16px}
 .dh-content>.st-wrap{padding-top:0;margin-top:-16px}
+
+/* ---------- Top fold, short (Mallika, 23 Dec) ---------- */
+.dh-row3{display:grid;grid-template-columns:minmax(0,2fr) minmax(0,1fr);gap:24px;align-items:stretch}
+.dh-top3{padding:8px}
+.dh-top3__h{display:flex;flex-direction:column;gap:2px;padding:12px 16px 14px}
+.dh-top3__fig{font:300 24px/32px var(--head);color:var(--colorScheme-onSurface,#171717)}
+.dh-ai{flex-direction:row;align-items:center;flex-wrap:wrap;gap:8px;padding:10px 12px}
+.dh-ai__m{width:16px;height:16px;margin-left:4px}
+.dh-ai__l{font:500 14px/20px var(--ui);color:var(--colorScheme-onSurface,#171717);margin-right:4px}
+.dh-ai__c{height:32px;padding:0 12px;display:inline-flex;align-items:center;border-radius:999px;background:var(--colorScheme-surfaceContainerLow,#FAFAFA);box-shadow:inset 0 0 0 1px var(--colorScheme-outlineVariant,#E5E5E5);font:400 13px/18px var(--ui);color:var(--colorScheme-onSurfaceVariant,#525252);cursor:pointer;white-space:nowrap}
+.dh-ai__c:hover{color:var(--colorScheme-onSurface,#171717);box-shadow:inset 0 0 0 1px var(--colorScheme-outline,#D4D4D4)}
+.dh-pc{display:flex;flex-direction:column;justify-content:center;gap:10px;padding:16px 20px;border-radius:20px;background:#fff;box-shadow:inset 0 0 0 1px var(--colorScheme-outlineVariant,#E5E5E5),0 1px 2px rgba(12,20,22,.03)}
+.dh-pc__t{display:flex;flex-direction:column;gap:2px}
+.dh-pc__t b{font:300 18px/24px var(--head);color:var(--colorScheme-onSurface,#171717)}
+.dh-pc__t span{font:400 12px/16px var(--ui);color:var(--colorScheme-onSurfaceVariant,#525252)}
+.dh-pc__bar{display:grid;grid-auto-flow:column;gap:4px}
+.dh-pc__bar i{height:4px;border-radius:999px;background:var(--colorScheme-surfaceContainer,#F5F5F5)}
+.dh-pc__bar i.on{background:var(--appColors-success,#2F7A5C)}
+.dh-pc__go{align-self:flex-start;cursor:pointer}
+.dh-pc .dh-bp,.dh-pc .dh-ob{height:36px;padding:0 14px}
+.dh-pc__id{display:flex;align-items:center;gap:10px}
+.dh-pc__lg{width:36px;height:36px;border-radius:50%;overflow:hidden;flex:none;box-shadow:0 0 0 1px var(--colorScheme-outlineVariant,#E5E5E5)}.dh-pc__lg img{width:100%;height:100%;display:block}
+.dh-pc__id>div{display:flex;flex-direction:column;min-width:0}
+.dh-pc__id b{font:500 14px/20px var(--ui);color:var(--colorScheme-onSurface,#171717);white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.dh-pc__id span{display:flex;align-items:center;gap:6px;font:400 12px/16px var(--ui);color:var(--colorScheme-onSurfaceVariant,#525252)}
+.dh-pc__id span i{width:6px;height:6px;border-radius:50%;background:var(--appColors-success,#2F7A5C)}
+/* suggestions head: title left, search, filters and sort right */
+.dh-lead .dh-shead{gap:16px}
+.dh-lead .dh-tools{flex:1;justify-content:flex-end}
+.dh-lead .dh-tools .dh-fld{width:320px}
+/* ---------- Messages, less boxy (Mallika, 23 Dec): the list sits on the page, the open chat is one soft panel ---------- */
+.ms-chat{gap:24px;background:none;border:0;border-radius:0;box-shadow:none;overflow:visible}
+.ms-list{width:340px;border-right:0;padding:0;gap:2px}
+.ms-sw{padding:0 0 12px}
+.ms-open{border-radius:20px;overflow:hidden;background:#fff;box-shadow:inset 0 0 0 1px var(--colorScheme-outlineVariant,#E5E5E5),0 1px 2px rgba(12,20,22,.03)}
+.ms-ch{border-bottom:0;padding:16px 20px;background:#fff}
+.ms-thread{background-image:linear-gradient(180deg,#F3F8FF 0%,#fff 100%)}
+.ms-comp{border-top:0;padding:12px 16px 16px;background:#fff}
+.ms-row{padding:12px}
+.ms-row.ms-on{background:var(--colorScheme-primaryContainer,#EAF1FC);border-bottom:0}
+.ms-open{position:relative}
+.ms-open::after{content:"";position:absolute;inset:0;z-index:2;border-radius:inherit;box-shadow:inset 0 0 0 1px var(--colorScheme-outlineVariant,#E5E5E5);pointer-events:none}
+
+/* top fold, 23 Dec (2): metrics on one line, AI Mitra as tiles; the profile in the Subsidies refine card */
+.dh-top3__h{flex-direction:row;align-items:baseline;justify-content:space-between;flex-wrap:wrap;gap:4px 16px;padding:12px 16px 14px}
+.dh-top3__m{font:400 14px/20px var(--ui);color:var(--colorScheme-onSurfaceVariant,#525252)}
+.dh-top3__m b{font-weight:500;color:var(--colorScheme-onSurface,#171717)}
+.dh-top3__m i{font-style:normal;margin:0 8px;color:var(--appColors-onSurfaceSubtle,#737373)}
+.dh-aitile{cursor:pointer;padding:16px 20px}
+.dh-aitile .dh-fact__i{width:40px;height:40px;background:var(--colorScheme-primaryContainer,#EAF1FC)}
+.dh-aitile .dh-fact__i img{width:20px;height:20px}
+.dh-aitile .dh-fact__l{font:400 12px/16px var(--ui)}
+.dh-aitile__q{margin-top:2px;font:500 14px/20px var(--ui);color:var(--colorScheme-onSurface,#171717);display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical;overflow:hidden}
+.dh-aitile:hover .dh-aitile__q{text-decoration:underline;text-underline-offset:3px;text-decoration-thickness:1px}
+.dh-sref{position:relative;display:flex;align-items:center;gap:12px;padding:20px 16px 20px 24px;border-radius:20px;overflow:hidden;background:#fff;box-shadow:inset 0 0 0 1px var(--colorScheme-outlineVariant,#E5E5E5),0 1px 2px rgba(12,20,22,.03)}
+.dh-sref__txt{flex:1;min-width:0;display:flex;flex-direction:column;align-items:flex-start;gap:4px}
+.dh-sref__t{margin:0;font:300 18px/24px var(--head);color:var(--colorScheme-onSurface,#171717)}
+.dh-sref__s{margin:0 0 12px;font:400 14px/20px var(--ui);color:var(--colorScheme-onSurfaceVariant,#525252)}
+.dh-sref__art{flex:none;width:96px;height:auto}
+.dh-sref .dh-bp{cursor:pointer}
+@container dhhero (max-width:640px){.dh-aitile{padding:14px 12px;gap:8px}.dh-aitile .dh-fact__i{width:32px;height:32px}}
+.dh-top3__off{padding:2px 10px;border-radius:999px;background:var(--appColors-warningContainer,#FAF3E4);color:var(--appColors-onWarningContainer,#744B17);font:500 12px/18px var(--ui)}
+
+/* hero head as on Loans: the figure 30 Light, its words 16 Regular beside it; the period menu at the top right */
+.dh-hero2__head{padding:24px}
+.dh-hero2__head--row{align-items:flex-start}
+.dh-hero2__fig small{margin-left:8px;font:400 16px/24px var(--ui);color:var(--colorScheme-onSurfaceVariant,#525252)}
+.dh-row2>.dh-sref{align-self:stretch}
+.dh-row2>.dh-sref{flex-direction:column;align-items:stretch;justify-content:space-between;gap:12px;padding:20px 24px 24px}
+.dh-row2>.dh-sref .dh-sref__art{order:-1;width:120px}
+.dh-row2>.dh-sref .dh-sref__txt{align-items:stretch}
+.dh-row2>.dh-sref .dh-sref__t{font:300 20px/28px var(--head)}
+.dh-row2>.dh-sref .dh-bp{justify-content:center;height:40px}
+
+/* live, short: the profile card's short layout (art beside the text) sets the row height; the sky card matches it */
+.dh-row2.is-short>.dh-sref{flex-direction:row;align-items:center;gap:12px;padding:20px 16px 20px 24px}
+.dh-row2.is-short>.dh-sref .dh-sref__art{order:0;width:96px}
+.dh-row2.is-short>.dh-sref .dh-sref__txt{align-items:flex-start}
+.dh-row2.is-short>.dh-sref .dh-sref__t{font:300 18px/24px var(--head)}
+.dh-row2.is-short>.dh-sref .dh-bp{height:36px}
+.dh-row2.is-short .dh-hero2__head{padding:16px 16px 12px 24px}
+.dh-row2.is-short .dh-hero2{justify-content:space-between}
 </style></head><body>
 <svg width="0" height="0" style="position:absolute" aria-hidden="true"><defs><linearGradient id="aiT1" x1="8.58" y1="0" x2="8.58" y2="8.44" gradientUnits="userSpaceOnUse"><stop stop-color="#2DD0BB"/><stop offset="1" stop-color="#077160"/></linearGradient><linearGradient id="aiB1" x1="2.67" y1="0" x2="8.44" y2="4.22" gradientUnits="userSpaceOnUse"><stop stop-color="#2F7FE0"/><stop offset="1" stop-color="#3858E5"/></linearGradient><linearGradient id="aiB2" x1="10.13" y1="12.8" x2="4.36" y2="8.58" gradientUnits="userSpaceOnUse"><stop stop-color="#2F7FE0"/><stop offset="1" stop-color="#3858E5"/></linearGradient><linearGradient id="aiT2" x1="4.22" y1="12.8" x2="4.22" y2="4.35" gradientUnits="userSpaceOnUse"><stop stop-color="#2DD0BB"/><stop offset="1" stop-color="#077160"/></linearGradient></defs></svg><div id="bar"><div class="brand">OPL · Take your business live <span>· v2</span></div>
 <select class="sel" id="jump" aria-label="Jump to screen">
@@ -2539,11 +2623,9 @@ Object.assign(IMG,{hTabD:'img/line/tab-discover.svg',hTabN:'img/line/tab-network
  jExp:'img/line/experience.svg',jEnt:'img/line/enterprise.svg',jInd:'img/line/industry.svg',bpExp:'img/line/experience.svg',bpEnt:'img/line/enterprise.svg',bpInd:'img/line/industry.svg',bpAct:'img/line/activity.svg',
  hLock:'img/line/lock-w.svg',hUserW:'img/line/user-plus-w.svg',hClock:'img/line/clock.svg',hChevB:'img/line/chev-r.svg',hFilt:'img/line/filter.svg',hSort:'img/line/sort.svg',
  hSrch:'img/line/search.svg',nwSrch:'img/line/search.svg',msSearch:'img/line/search.svg',hPin:'img/line/pin.svg',bpPin:'img/line/pin-subtle.svg',hSaveW:'img/line/bookmark.svg',hSaveC:'img/line/bookmark.svg',bpSave:'img/line/bookmark.svg',hSaved:'img/line/bookmark-on.svg'});
-/* requests waiting, the same number on every My network tab */
 /* Page head as on Loans and Subsidies (Shreya's desktop pattern): the page title over the tabs */
 const DH_TITLE='<h1 class="dh-ptitle">Discovery Hub</h1>';
 const KIT_IMG='../../assets/img/';
-function nwReqN(){if(typeof NW_REQ==='undefined')return 2;return NW_REQ.filter(r=>!(S.nwGone??[]).includes(r.id)).length;}
 {
 /* ---------- icons ---------- */
 const P={arrowU:'<path d="M12 19V5M6 11l6-6 6 6"/>',arrowD:'<path d="M12 5v14M6 13l6 6 6-6"/>',
@@ -2813,8 +2895,8 @@ function hubPage(first){
 </div>
   ${dhHero(first,act)}
   <div class="dh-sugg${fade}">
-   <section class="dh-sec dh-lead"><div class="dh-shead"><h2>Suggested for you<span class="dh-cnt">${sg.length}</span></h2><span class="dh-link dh-va" role="button"${first?act:' data-act="srPick" data-v="biz|"'}>View all<img src="img/line/chev-r-ink.svg" alt=""></span></div>
-    <div class="dh-tools">${qField('hbQ','Search for businesses or a product…')}<div class="dh-bt">${first?`<span class="dh-ob"${act}><img src="${IMG.hFilt}" alt="">Filters</span><span class="dh-ob"${act}><img src="${IMG.hSort}" alt="">Sort</span>`:hbButtons()}</div></div>
+   <section class="dh-sec dh-lead"><div class="dh-shead"><h2>Suggested for you<span class="dh-cnt">${sg.length}</span></h2>
+    <div class="dh-tools">${qField('hbQ','Search for businesses or a product…')}<div class="dh-bt">${first?`<span class="dh-ob"${act}><img src="${IMG.hFilt}" alt="">Filters</span><span class="dh-ob"${act}><img src="${IMG.hSort}" alt="">Sort</span>`:hbButtons()}</div></div></div>
     ${hbActive(F,shown)}
     ${sg.length?`<div class="dh-g2 dh-g2to3">${sg.map(big).join('')}</div>`:''}</section>
    ${nr.length?`<section class="dh-sec dh-secc">${head('bpPin','In your city','Suppliers in Surat','Surat',nr.length)}<div class="dh-g3">${nr.map(small).join('')}</div></section>`:''}
@@ -2822,23 +2904,30 @@ function hubPage(first){
    ${shown?'':`<div class="hb-empty"><b>No businesses match these filters</b><span>Try removing a filter or two.</span><span class="dh-ob" role="button" data-act="hbClear" style="cursor:pointer">Clear filters</span></div>`}
   </div></div></main></div>${first?'':hbPopover()}`;}
 
-/* Hero (Mallika, 22 Dec): about your business, before and after going live; the facts are details, not links. Beside it
-   the Bharat MSME Rank card, as on Loans and the Dashboard (screens/loan-application/desktop.js mineBmr) */
+/* Top fold (Mallika, 23 Dec): the Loans hero again (sky card, label and figure, a white panel of facts, an AI question)
+   with the 22 Dec content; "Your business", the number large and its words small, and the period as a menu at the top
+   right (Last 7 / 30 / 90 days) in place of "this month". Beside it the Subsidies refine card for the profile. */
 const FH_IMG='../../screens/loan-application/img/';
+const DH_STEPS=[['s1','Business details'],['s2','Locations'],['s3','Products and services'],['s4','What you buy']];
 function dhHero(first,act){
  const fact=(ic,l,v)=>`<div class="dh-fact"><span class="dh-fact__i"><img src="img/line/${ic}.svg" alt=""></span><div><span class="dh-fact__l">${l}</span><b class="dh-fact__v">${v}</b></div></div>`;
  const ask=q=>`<span class="dh-ask" role="button"${first?act:' data-act="mitraAsk"'}><img src="${KIT_IMG}ai-mitra.svg" alt="">${q}</span>`;
- const st=typeof PF_STATS==='undefined'?[['Profile views','214'],['Catalogue views','96'],['Search appearances','1,340'],['Connections','48']]:PF_STATS;
+ const st=window.__PFSTATS||[['Profile views','214'],['Catalogue views','96'],['Search appearances','1,340']],[pv,cv,sv]=[st[0][1],st[1][1],st[2][1]];
  const head=first
-  ?`<div class="dh-hero2__head dh-hero2__head--row"><div><span class="dh-hero2__lbl">Your business on Discovery Hub</span><b class="dh-hero2__fig">Not live yet</b></div><span class="dh-bp" role="button" data-act="openGate">Go live<img src="img/line/chev-r.svg" alt="" style="filter:brightness(9)"></span></div>`
-  :`<div class="dh-hero2__head"><span class="dh-hero2__lbl">Your business on Discovery Hub</span><b class="dh-hero2__fig">${st[0][1]} profile views<small>this month</small></b></div>`;
+  ?`<div class="dh-hero2__head"><span class="dh-hero2__lbl">Your business</span><b class="dh-hero2__fig">Not live yet</b></div>`
+  :`<div class="dh-hero2__head"><span class="dh-hero2__lbl">Your business</span><b class="dh-hero2__fig">${pv}<small>profile views</small></b></div>`;
  const facts=first
   ?fact('f-enterprise','Enterprise type','Small')+fact('f-experience','Experience','09 years')+fact('f-pin','Locations on GST','3')
-  :fact('f-catalogue','Catalogue views',st[1][1])+fact('f-search','Seen in search',st[2][1])+fact('f-network','Connections',st[3][1]);
- return`<div class="dh-row2"><section class="dh-hero2"><span class="dh-sky2" aria-hidden="true"><span class="dh-drift"><i class="dh-cld dh-cld--a"></i><i class="dh-cld dh-cld--b"></i><i class="dh-cld dh-cld--a2"></i><i class="dh-cld dh-cld--b2"></i></span></span>
-  ${head}<div class="dh-glass2"><div class="dh-facts2">${facts}</div>${ask(first?'What will buyers see on my profile?':'How can I get more enquiries?')}</div></section>
-  <aside class="dh-yb"><div class="dh-yb__head"><b>Bharat MSME Rank</b><img src="img/line/info.svg" alt=""></div>
-   <div class="dh-yb__body"><div class="dh-bmr" role="img" aria-label="BMR 1, excellent"><span class="dh-bmr__b"><img src="${FH_IMG}bmr/hex.webp" alt=""><img class="dh-bmr__n" src="${FH_IMG}bmr/1.svg" alt=""><span class="dh-bmr__w">BMR</span></span><span class="dh-bmr__p">Excellent</span></div></div>${ask('How can I improve it?')}</aside></div>`;}
+  :fact('f-catalogue','Catalogue views',cv)+fact('f-search','Seen in search',sv)+fact('f-network','Connections','48');
+ const chip=(q,v)=>`<span class="dh-ai__c" role="button" ${v?`data-act="srPick" data-v="biz|${v}"`:'data-act="mitraAsk"'}>${q}</span>`;
+ /* live (Mallika, 23 Dec): AI Mitra alone in the white panel; the card keeps to the height of the profile card */
+ const aiRow=`<div class="dh-glass2 dh-ai"><img class="dh-ai__m" src="${KIT_IMG}ai-mitra.svg" alt=""><span class="dh-ai__l">Ask AI Mitra</span>${chip('How can I get more enquiries?')}${chip('Find yarn suppliers near me','yarn')}${chip('Businesses in Surat','Surat')}</div>`;
+ const done=DH_STEPS.filter(([k])=>S.done[k]).length,next=(DH_STEPS[done]||DH_STEPS[0])[0];
+ const side=first
+  ?`<section class="dh-sref"><div class="dh-sref__txt"><h2 class="dh-sref__t">Set up your profile</h2><p class="dh-sref__s">Unlock everything Discovery Hub can do, in about 4 minutes.</p><span class="dh-bp" role="button" data-act="go" data-v="${next}">${done?'Continue setup':'Start setup'}<img src="img/line/chev-r.svg" alt="" style="filter:brightness(9)"></span></div><img class="dh-sref__art" src="${FH_IMG}sub/refine.webp" alt=""></section>`
+  :`<section class="dh-sref"><div class="dh-sref__txt"><h2 class="dh-sref__t">Complete your profile</h2><p class="dh-sref__s">Buyers trust businesses with a complete profile.</p><span class="dh-bp" role="button" data-act="go" data-v="mybizEdit">Complete profile<img src="img/line/chev-r.svg" alt="" style="filter:brightness(9)"></span></div><img class="dh-sref__art" src="${FH_IMG}sub/refine.webp" alt=""></section>`;
+ return`<div class="dh-row2${first?'':' is-short'}"><section class="dh-hero2"><span class="dh-sky2" aria-hidden="true"><span class="dh-drift"><i class="dh-cld dh-cld--a"></i><i class="dh-cld dh-cld--b"></i><i class="dh-cld dh-cld--a2"></i><i class="dh-cld dh-cld--b2"></i></span></span>
+  ${head}${first?`<div class="dh-glass2"><div class="dh-facts2">${facts}</div>${ask('What will buyers see on my profile?')}</div>`:aiRow}</section>${side}</div>`;}
 /* ---------- Discovery Hub filters and sort (filter sections follow search, Figma 517:11387) ---------- */
 let HB_ALL=[];
 const HB_SORT=[['rel','Relevance'],['bmr','Strongest BMR first'],['exp','Most experienced'],['new','Newest businesses']];
@@ -3338,6 +3427,7 @@ function pfPopover(){if(!S.pfPop)return'';
   <div class="hb-foot"><span class="pf-gh" role="button" data-act="pfDraftClear">Clear all</span><span id="pfShow" class="${n?'dh-bp':'st-dis'} hb-show" role="button" data-act="pfApply">${n?`Show ${n} product${n===1?'':'s'}`:'No matches'}</span></div></div>`;}
 const PF_FACTS=[['bpExp','Experience','09 years'],['bpEnt','Enterprise type','Small'],['bpInd','Industry','Fabric weaving'],['bpAct','Activity type','Manufacturing'],['bpPin','Sells in','Gujarat, Maharashtra']];
 const PF_STATS=[['Profile views','214','+38 vs last month'],['Catalogue views','96','+12 vs last month'],['Search appearances','1,340','−60 vs last month',1],['Connections','48','+1 vs last month']];
+window.__PFSTATS=PF_STATS;
 function pfEsc(s){return String(s).replace(/&/g,'&amp;').replace(/</g,'&lt;').replace(/>/g,'&gt;').replace(/"/g,'&quot;');}
 function pfTabs(){
  return`${DH_TITLE}<div class="dh-tabs pf-tabs" role="tablist"><span class="dh-tab" role="tab" data-act="pfTab" data-v="repeat"><img src="${IMG.hTabD}" alt="">Discover businesses</span><span class="dh-tab" role="tab" data-act="pfTab" data-v="network"><img src="${IMG.hTabN}" alt="">My network${nwReqN()?`<em>${nwReqN()}</em>`:''}</span><span class="dh-tab dh-on" role="tab" aria-selected="true" data-act="pfTab" data-v="mybiz"><img src="${IMG.hTabB}" alt="">My business</span><span class="dh-bl"></span></div>`;}
@@ -3631,7 +3721,14 @@ const NW_CONN=[
  {n:'Desai &amp; Co.',s:'Chartered accountants · Surat',t:'Connected 3d ago',img:'nwAvDesai',rk:'s'}];
 const NW_REQ=[
  {id:'bharat',n:'Bharat Uniforms',s:'Uniform maker · Pune',img:'nwAvBharat',bg:1,rk:'s',note:'“Looking for a poplin supplier for school orders from April.”'},
- {id:'zenith',n:'Zenith Threads',s:'Embroidery threads · Ludhiana',img:'nwAvZenith',rk:'b'}];
+ {id:'zenith',n:'Zenith Threads',s:'Embroidery threads · Ludhiana',img:'nwAvZenith',rk:'b'},
+ {id:'kiranM',type:'message',n:'Kiran Dye House',s:'Job-work dyeing · Surat',i:'KD',rk:'s',note:'“Can you do reactive dyes on 60s cambric?”'},
+ {id:'shreejiC',type:'catalogue',n:'Shreeji Uniforms',s:'School uniforms · Vadodara',img:'nwAvShreeji',rk:'g'},
+ {id:'guptaB',type:'bmr',n:'Gupta Buttons &amp; Zips',s:'Trims and buttons · Delhi',i:'GB',rk:'g'}];
+/* what each kind of request asks for: the buttons say it (no kind tags, as on mobile) */
+window.__NWREQ=NW_REQ;
+function nwReqN(){return NW_REQ.filter(r=>!(S.nwGone??[]).includes(r.id)).length;}
+const NW_REQ_ACT={message:['Ignore','Reply'],catalogue:['Decline','Share catalogue'],bmr:['Decline','Share BMR']};
 /* dock conversations; u = unread count, on = online dot (2 = Figma's nudged position) */
 const NW_MSGS=[
  {n:'Aarav Ethnic Wear',m:'“We need cambric every month for our kurta…',t:'Now',u:1,img:'nwAvAarav',on:1},
@@ -3688,7 +3785,7 @@ function pgNetwork(){
   <span class="nw-more" role="button" aria-label="More"><img src="${IMG.nwMore}" width="16" height="16" alt=""></span></div>`;
  const req=r=>`<article class="nw-req"><div class="nw-rh">${nwAv(r,nwRank(r.rk))}<div class="nw-rn"><b>${r.n}</b><span>${r.s}</span></div></div>
   ${r.note?`<div class="nw-note">${r.note}</div>`:''}
-  <div class="nw-ra"><span class="dh-bs nw-ign" role="button" data-act="nwIgnore" data-v="${r.id}">Ignore</span><span class="dh-bp nw-acc" role="button" data-act="nwAccept" data-v="${r.id}">Accept</span></div></article>`;
+  <div class="nw-ra"><span class="dh-bs nw-ign" role="button" data-act="nwIgnore" data-v="${r.id}">${(NW_REQ_ACT[r.type]||['Ignore'])[0]}</span><span class="dh-bp nw-acc" role="button" data-act="nwAccept" data-v="${r.id}">${(NW_REQ_ACT[r.type]||[0,'Accept'])[1]}</span></div></article>`;
  return`<div class="nw-pg"><div class="dh">${sidebar()}<main class="dh-main"><div class="dh-content nw-ct">${topbar()}
   <div class="nw-head">
    ${DH_TITLE}<div class="dh-tabs nw-tabs" role="tablist"><span class="dh-tab" role="tab" data-act="go" data-v="repeat"><img src="${IMG.nwTabD}" alt="">Discover businesses</span><span class="dh-tab nw-on" role="tab" aria-selected="true"><img src="${IMG.nwTabN}" alt="">My network${nwReqN()?`<em>${nwReqN()}</em>`:''}</span><span class="dh-tab" role="tab" data-act="go" data-v="mybiz"><img src="${IMG.nwTabB}" alt="">My business</span><span class="dh-bl"></span></div></div>
@@ -4135,7 +4232,9 @@ Object.assign(A,{
  nwWithdraw(v){const c=BIZ[v],undo={h:{...(S.hubAct??{})},r:{...(S.srAct??{})},b:{...(S.bpSent??{})}};S.hubAct={...undo.h,[v]:'wd'};const r={...undo.r};delete r[v];S.srAct=r;const b={...undo.b};delete b[v];S.bpSent=b;toast(`Request to ${c?.n??'business'} withdrawn`,()=>{S.hubAct=undo.h;S.srAct=undo.r;S.bpSent=undo.b;});render();},
  nwDock(){S.nwDock=!(S.nwDock??true);render();},
  nwIgnore(v){S.nwGone=[...(S.nwGone??[]),v];render();},
- nwAccept(v){const r=NW_REQ.find(x=>x.id===v);S.nwGone=[...(S.nwGone??[]),v];toast(`Connected with ${r?r.n:'business'}`);render();}
+ nwAccept(v){const r=NW_REQ.find(x=>x.id===v)||{};S.nwGone=[...(S.nwGone??[]),v];const n=(r.n||'business').replace(/&amp;/g,'&');
+  if(r.type==='message'){A.openChat(r.n);return;}
+  toast(r.type==='catalogue'?`Catalogue shared with ${n}`:r.type==='bmr'?`BMR shared with ${n}`:`Connected with ${n}`);render();}
 });
 
 /* ---------- Messages actions ---------- */

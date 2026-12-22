@@ -126,8 +126,18 @@ const PANEL_OF = { udyam: 'schemes', 'udyam-otp': 'schemes', business: 'profile'
 const FORM = ['signin', 'otp', 'consent', 'udyam', 'udyam-otp', 'business', 'gst', 'itr', 'bank', 'accounts', 'address'];
 
 /* App bar: back + section · step on the left; actions on the right; a 3px line as the only divider */
+// Desktop (Mallika, 23 Dec): the bar says what this is ("Set up your account", then the section), no "Step n/6", and one
+// Manual | AI Mitra switch in the same place on every screen (it was a bar at the bottom of the form and a button at the
+// top of the chat). The tip points at the switch each time you change mode.
+const modeSwitch = (ai) => `<span class="dob-guidewrap">${ai ? `<button type="button" class="dob-modebtn" data-act="to-form">${icon('pen-2', 16)}Fill in manually</button>` : `<button type="button" class="dob-modebtn is-ai" data-act="to-ai">${mitraMark(16)}Fill with AI Mitra</button>`}${ai && S.guide ? `<span class="dob-guide" role="note"><span class="dob-guide__p">You’re filling this in with AI Mitra. Switch to the manual form here any time; your answers stay.</span>${btn('Got it', 'link', 'guide-ok')}</span>` : ''}</span>`;
 const appbar = (step, ai) => {
   const n = STEP[step];
+  if (!PHONE) return `<header class="dob-bar dob-bar--dsk" data-bar><div class="dob-bar__row">
+      <div class="dob-bar__l ${ai ? 'is-chat' : ''}">${ai ? '' : `<button type="button" class="iconbtn iconbtn--ghost iconbtn--sm" data-act="back" aria-label="Back">${icon('alt-arrow-left', 20)}</button>`}
+        <span class="dob-bar__name">${step === 'signin' || step === 'otp' ? 'Create your MSME47 account' : 'Set up your account'}</span>${n ? `<span class="dob-bar__dot" aria-hidden="true">·</span><span class="dob-bar__step">${esc(SECTION[n])}</span>` : ''}</div>
+      <div class="dob-bar__r">${modeSwitch(ai)}${n ? btn('Save and exit', 'secondary', 'save', { size: 'sm' }) : ''}</div>
+    </div><div class="dob-line" role="progressbar" aria-label="Onboarding progress" aria-valuemin="0" aria-valuemax="6" aria-valuenow="${n || 0}"><i style="--p:${(n || 0) / 6}"></i></div>
+  </header>`;
   return `<header class="dob-bar" data-bar><div class="dob-bar__row">
       <div class="dob-bar__l ${ai ? 'is-chat' : ''}">${ai ? '' : `<button type="button" class="iconbtn iconbtn--ghost iconbtn--sm" data-act="back" aria-label="Back">${icon('alt-arrow-left', 20)}</button>`}
         <span class="dob-bar__name">${n ? esc(SECTION[n]) : step === 'signin' && !PHONE ? 'Home' : ai || PHONE ? 'Sign in' : 'Back'}</span>${n && !PHONE ? `<span class="dob-bar__dot" aria-hidden="true">·</span><span class="dob-bar__step">Step ${n}/6</span>` : ''}</div>
@@ -198,7 +208,7 @@ function setSky(key) {
 }
 
 /* ---------------- Form screens ---------------- */
-const page = (body, o = {}) => `<section class="screen dob ${PHONE ? 'is-phone' : ''} ${o.cls || ''}">${status()}<div class="dob-left">${o.bar === false ? '' : appbar(S.route, false)}<div class="dob-col">${body}</div>${o.mitra === false ? '' : mitraBar(o.mitraLabel)}</div>${sky(PANEL_OF[S.route])}</section>`;
+const page = (body, o = {}) => `<section class="screen dob ${PHONE ? 'is-phone' : ''} ${o.cls || ''}">${status()}<div class="dob-left">${o.bar === false ? '' : appbar(S.route, false)}<div class="dob-col">${body}</div>${o.mitra === false || !PHONE ? '' : mitraBar(o.mitraLabel)}</div>${sky(PANEL_OF[S.route])}</section>`;
 const agreeRow = (act = 'agree') => `<button type="button" class="dob-agree" data-act="${act}" role="checkbox" aria-checked="${S.agree}">${tick(S.agree)}<span>I agree to the <a href="#signin" data-act="terms">Terms</a> and <a href="#signin" data-act="terms">Privacy policy</a></span></button>`;
 const phoneField = () => field('Mobile number', 'phone', S.phone ? `+91 ${S.phone}` : '', { size: 'lg', ph: '+91 00000 00000', mode: 'tel', suggest: [SAMPLE.phone, `+91 ${SAMPLE.phone}`, 'phone', 'Ankit Shah · saved on this device'] });
 const udyamField = () => field('Udyam registration number', 'udyam', S.udyam, { size: 'lg', ph: 'UDYAM-XX-00-0000000', suggest: [SAMPLE.udyam, SAMPLE.udyam, 'document-text', 'Ratan Fabrics · from your last visit'] });
@@ -271,7 +281,7 @@ const SCREENS = {
   itr: () => page(`${head('Upload your income tax returns', 'The JSON file from the income tax portal. Up to 3 years.')}
       ${S.itrs.length ? `<div class="dob-card dob-files">${S.itrs.map((f, i) => fileRow(ITR_YEARS[f.y][0], ITR_YEARS[f.y][1], 'itr-rm', i, f.st)).join('')}</div>` : ''}
       ${S.itrs.length < 3 ? drop('Choose files', 'or drag and drop JSON files here (up to 25 MB)', 'itr-add') : ''}
-      ${PHONE ? howTo() : ''}
+      ${howTo()}
       ${actions(skip() + primary('Continue', 'next', { busy: 500, disabled: !VALID.itr() }))}`),
   bank: () => page(`${head('Add your bank statements', 'The last 12 months show us your cash flow.')}
       <div class="dob-card dob-opts">${bankOpts()}</div>
@@ -292,7 +302,7 @@ const SCREENS = {
 };
 if (PHONE) Object.assign(SCREENS, PHONE_SCREENS);
 // The ITR how-to video (Figma frame 79), at the foot of the phone screen (Mallika, 22 Dec: it had gone missing)
-const howTo = () => `<button type="button" class="dob-video" data-act="video"><span class="dob-video__img"><img src="${asset('img/itr-video.jpg')}" alt="" width="340" height="106"></span><span class="dob-video__tx"><b>Watch how to upload JSON file</b><span>Watch a 40-sec how-to.</span></span></button>`;
+const howTo = () => !PHONE ? `<button type="button" class="dob-vrow" data-act="video"><span class="dob-vrow__i">${icon('play', 18)}</span><span class="dob-vrow__tx"><b>Watch how to upload the JSON file</b><span>40-second video, step by step</span></span>${icon('alt-arrow-right', 20)}</button>` : `<button type="button" class="dob-video" data-act="video"><span class="dob-video__img"><img src="${asset('img/itr-video.jpg')}" alt="" width="340" height="106"></span><span class="dob-video__tx"><b>Watch how to upload JSON file</b><span>Watch a 40-sec how-to.</span></span></button>`;
 const bizCard = (rise) => `<div class="dob-card dob-biz ${rise ? 'dob-rise' : ''}"><div class="dob-biz__top"><b>Ratan Fabrics Pvt. Ltd.</b><span>Surat, Gujarat</span></div>
     <dl class="dob-biz__grid">${DETAILS.map(([k, v], i) => `<div style="--d:${i}"><dt>${k}</dt><dd>${v}</dd></div>`).join('')}</dl></div>`;
 const bankOpts = () => [['aa', 'Fetch from Account Aggregator', 'Approve with an OTP. No passwords shared.'], ['pdf', 'Upload PDF statements', 'From net banking, the last 12 months for each account.']].map(([v, t, s]) => `<button type="button" class="dob-opt ${S.bank === v ? 'is-on' : ''}" data-act="bank" data-v="${v}" role="radio" aria-checked="${S.bank === v}">${radio(S.bank === v)}<span><b>${t}</b><span>${s}</span></span></button>`).join('');
@@ -747,7 +757,7 @@ async function reply(q, a) {
 }
 // Enter AI Mitra at a step. Joining from the form, the thread starts with what's already done
 function enterAi(s, { fromForm = false } = {}) {
-  if (!S.guided) { S.guide = true; S.guided = true; }
+  if (!S.guided || !PHONE) { S.guide = true; S.guided = true; }
   if (!S.thread.length) {
     const before = AI_ORDER.slice(0, AI_ORDER.indexOf(s)).filter((k) => !(k === 'accounts' && S.bank !== 'aa') && !(k === 'upload' && S.bank === 'aa') && !(k === 'gstVerify'));
     S.thread = before.flatMap((k) => SUMMARY[k]()).filter(([k]) => k === 'done');
@@ -893,8 +903,8 @@ app.addEventListener('click', (e) => {
     case 'save': toast('Saved. Pick up where you left off any time.'); break;
     case 'suggest': { const k = el.dataset.k; const v = el.dataset.v; const inp = app.querySelector(`[data-input="${k}"]`); if (inp) { inp.value = k === 'phone' ? `+91 ${v}` : v; inp.dispatchEvent(new Event('input', { bubbles: true })); inp.focus(); } el.closest('.dob-field')?.classList.remove('is-suggest'); break; }
     case 'resend': { const k = el.dataset.k; S[k] = ''; paintOtp(k); toast('New OTP sent'); const meta = el.closest('[data-resend]'); el.remove(); if (meta) { meta.querySelector('[data-count]').textContent = 'Resend OTP in 0:24'; } later(() => fillOtp(k, SAMPLE[k]), 1800); break; }
-    case 'to-ai': enterAi(FORM_TO_AI[S.route] || 'phone', { fromForm: !['welcome', 'signin', 'otp'].includes(S.route) }); break;
-    case 'to-form': { RUN += 1; const r = AI[S.ai]?.form || 'consent'; S.thread = []; S.route = r; stack.length = 0; stack.push(...FORM.slice(0, Math.max(0, FORM.indexOf(r)))); move(() => render()); break; }
+    case 'to-ai': if (S.route === 'ai') break; enterAi(FORM_TO_AI[S.route] || 'phone', { fromForm: !['welcome', 'signin', 'otp'].includes(S.route) }); break;
+    case 'to-form': { if (S.route !== 'ai') break; RUN += 1; const r = AI[S.ai]?.form || 'consent'; S.thread = []; S.route = r; stack.length = 0; stack.push(...FORM.slice(0, Math.max(0, FORM.indexOf(r)))); move(() => render()); break; }
     case 'guide-ok': S.guide = false; app.querySelector('.dob-guide')?.remove(); break;
     case 'tab': setTab(i); autoShow(); break;
     case 'story-next': setTab((S.tab + 1) % TABS.length); autoShow(); break;
