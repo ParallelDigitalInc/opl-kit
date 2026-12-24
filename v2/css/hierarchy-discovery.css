@@ -77,8 +77,8 @@
 [data-hier] .nw-reqs .nw-ign:hover { background: var(--colorScheme-surfaceContainerLow); color: var(--colorScheme-onSurface); }
 
 /* 11 · Selected tab line, same as the Loans tabs */
-[data-hier] .dh-tab.nw-on { position: relative; box-shadow: none; }
-[data-hier] .dh-tab.nw-on::after { content: ""; position: absolute; inset: auto 0 0; height: 1.5px; border-radius: var(--radius-full) var(--radius-full) 0 0; background: var(--colorScheme-onSurface); }
+[data-hier] .dh-tab:is(.nw-on, .dh-on) { position: relative; box-shadow: none; }
+[data-hier] .dh-tab:is(.nw-on, .dh-on)::after { content: ""; position: absolute; inset: auto 0 0; height: 1.5px; border-radius: var(--radius-full) var(--radius-full) 0 0; background: var(--colorScheme-onSurface); }
 
 /* 12 · My network's lists, after Airbnb's chips (Shreya, 23 Dec): a dark outline and faint grey mark the one on show, the rest stay light;
    search shares the row, as on Shopify, and drops below when there is no room */
@@ -243,4 +243,146 @@
 [data-hier] :is(.pf-lf, .st-foot) .pf-gh { background: none; }
 [data-hier] :is(.pf-lf, .st-foot) .pf-gh:hover { background: var(--colorScheme-surfaceContainerLow); }
 [data-hier] .st-foot [aria-disabled="true"] { cursor: default; }
-[data-hier] #app:has(> .st-foot) > .toast { margin-top: calc(-1 * (var(--spacing-s48) + var(--spacing-s16))); } /* messages clear the bar, so they never cover Cancel */
+
+/* 20 · My business (24 Dec): the "..." menus. The list lets its open menu out; the last row's opens upwards */
+[data-hier] .pf-mw { flex: none; }
+[data-hier] .pf-tr .pf-mw { width: 36px; }
+[data-hier] .pf-mw > button { padding: 0; border: 0; background: none; }
+[data-hier] .pf-mw > button:is(:hover, [aria-expanded="true"]) { background: var(--colorScheme-surfaceContainer); }
+[data-hier] .pf-mw .cmenu { top: 36px; }
+[data-hier] .pf-mw .pf-up { top: auto; bottom: 36px; }
+[data-hier] :is(.pf-tbl-list, .pf-clist):has(.cmenu) { overflow: visible; }
+[data-hier] .pf-tile:has(.cmenu) { position: relative; z-index: 5; }
+[data-hier] .pf-tnone button { display: flex; align-items: center; gap: var(--spacing-s6); border: 0; background: none; font: var(--textTheme-bodyMedium); color: inherit; cursor: pointer; }
+
+/* 21 · The type, spacing and cards of the other hubs, on every Discovery page (Shreya, 24 Dec) */
+/* the page scrolls inside its frame; the sidebar and top bar stay put, as in Finance Hub */
+[data-hier] #app .dh:not(.ms-pg) { height: 100vh; min-height: 0 !important; }
+[data-hier] #app .dh .dh-side { box-sizing: border-box; height: 100vh; overflow-y: auto; scrollbar-width: none; }
+[data-hier] #app .dh .dh-content { border-top-left-radius: var(--radius-lg); }
+[data-hier] #app .dh:not(.ms-pg) .dh-content { box-sizing: border-box; height: calc(100vh - var(--spacing-s8)); min-width: 0; overflow: hidden auto; scrollbar-width: thin; scrollbar-color: var(--colorScheme-outlineVariant) transparent; }
+[data-hier] #app .dh:not(.ms-pg) .dh-content > * { flex: none; }
+[data-hier] #app .dh .dh-top { position: sticky; top: 0; z-index: 35; flex: none; margin-inline: calc(-1 * var(--spacing-s32)); padding-inline: var(--spacing-s32); background: var(--colorScheme-surface); }
+[data-hier] .dh-top .dh-tgl { display: none; } /* did nothing when pressed */
+[data-hier] #app .nw-dkw { top: 0 !important; height: 100% !important; }
+[data-hier] #app > .pf-modal { top: 0 !important; bottom: 0; height: fit-content; margin-block: auto; }
+/* one grey for secondary text */
+[data-hier] #app .dh { --ink3: var(--colorScheme-onSurfaceVariant); }
+[data-hier] :is(.q-fld, .ms-srch, .pf-fld) input::placeholder { color: var(--colorScheme-onSurfaceVariant); }
+
+/* Search: the title says what you searched for, the field stays where it is on Discovery Hub, results start right below */
+[data-hier] .sr-hd { display: flex; align-items: flex-start; justify-content: space-between; gap: var(--spacing-s24); }
+[data-hier] .sr-hd > div:first-child { min-width: 0; }
+[data-hier] .sr-hd h1 { overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+[data-hier] .sr-hd p { margin: var(--spacing-s4) 0 0; font: var(--textTheme-bodyMedium); font-weight: 400; color: var(--colorScheme-onSurfaceVariant); }
+[data-hier] .sr-tl { flex: none; display: flex; align-items: center; gap: var(--spacing-s8); }
+[data-hier] .sr-tl .q-fld { box-sizing: border-box; width: 360px; height: 40px; margin: 0; }
+[data-hier] .sr-x { display: grid; place-items: center; width: 28px; height: 28px; margin-right: calc(-1 * var(--spacing-s8)); padding: 0; border: 0; border-radius: var(--radius-full); background: none; color: var(--colorScheme-onSurfaceVariant); cursor: pointer; }
+[data-hier] .sr-x:hover { background: var(--colorScheme-surfaceContainerLow); }
+[data-hier] .q-fld input:placeholder-shown + .sr-x { visibility: hidden; }
+[data-hier] .sr-tl .sr-sort { height: 40px; padding: 0 var(--spacing-s16); background: var(--colorScheme-surface); white-space: nowrap; cursor: pointer; }
+[data-hier] .sr-it .icon { flex: none; color: var(--colorScheme-onSurfaceVariant); }
+[data-hier] .sr-cols { gap: var(--spacing-s24); }
+[data-hier] .sr-g2 { gap: var(--spacing-s24); }
+[data-hier] .sr-flt { width: 256px; border: 0; box-shadow: var(--stroke-card), var(--elevation-level1); }
+[data-hier] .sr-clr { padding: 0; border: 0; background: none; font: var(--textTheme-bodyMedium); color: var(--colorScheme-secondary); }
+[data-hier] .sr-clr:hover { color: var(--colorScheme-secondary); }
+[data-hier] .sr-chip { font: var(--textTheme-bodyMedium); font-weight: 400; }
+[data-hier] .sr-ck em { font: var(--textTheme-bodyMedium); font-weight: 400; margin-left: auto; }
+
+/* Cards: 20 inside, names at 16, facts with room between them, one quiet button */
+[data-hier] :is(.dh-cc, .sr-bc) { padding: var(--spacing-s20); }
+[data-hier] .dh-bd { padding-inline: var(--spacing-s20); padding-bottom: var(--spacing-s20); }
+[data-hier] .sr-bn b { font: var(--textTheme-titleLarge); font-weight: 300; }
+[data-hier] .dh-g2to3 .dh-facts, [data-hier] .dh-cc .dh-cf { gap: var(--spacing-s20); }
+[data-hier] .sr-bc .dh-bp { background: var(--colorScheme-surfaceContainer); color: var(--colorScheme-onSurface); box-shadow: none; }
+[data-hier] .sr-bc .dh-bp:hover { background: var(--colorScheme-surfaceContainerHigh); filter: none; box-shadow: none; }
+[data-hier] .sr-bc .dh-bp img { filter: brightness(0); }
+[data-hier] .sr-ph { width: 100%; }
+[data-hier] .sr-ph i { flex: 1 1 0; width: auto; min-width: 0; }
+
+/* the kit's card everywhere: corner 20, a hairline and a light shadow, and lines that stop short of the edge */
+[data-hier] :is(.st-list, .st-card, .st-kv, .pf-clist, .pf-tbl-list, .bp-about, .bp-cov, .nw-req) { border: 0; border-radius: var(--radius-card); box-shadow: var(--stroke-card), var(--elevation-level1); }
+[data-hier] .nw-req { padding: var(--spacing-s20); }
+[data-hier] .nw-cols { gap: var(--spacing-s24); }
+[data-hier] .st-list > .st-row, [data-hier] .pf-clist > .pf-cr { position: relative; border-top: 0; }
+[data-hier] .st-list > .st-row + .st-row::before, [data-hier] .pf-clist > .pf-cr + .pf-cr::before { content: ""; position: absolute; top: 0; left: var(--spacing-s20); right: var(--spacing-s20); height: 1px; background: var(--colorScheme-outlineVariant); }
+[data-hier] .pf-tbl-list > :first-child { border-radius: var(--radius-card) var(--radius-card) 0 0; }
+[data-hier] .st-body { width: 720px; }
+[data-hier] .st-cols { gap: var(--spacing-s48); }
+
+/* a business's page: facts read as on My business, and contacts are plain text you can copy */
+[data-hier] .bp-facts .dh-fi { display: none; }
+[data-hier] .bp-ct u { text-decoration: none; }
+[data-hier] .bp-ct { padding: 0; }
+[data-hier] .dh-link { color: var(--colorScheme-secondary); }
+
+/* Messages */
+[data-hier] .ms-srch, [data-hier] .ms-srch input { font: var(--textTheme-bodyMedium); font-weight: 400; }
+[data-hier] .ms-bub span { color: var(--colorScheme-onSurfaceVariant); }
+[data-hier] .bp-about > .bp-blk + .bp-blk { border-top: 0; background: linear-gradient(var(--colorScheme-outlineVariant), var(--colorScheme-outlineVariant)) center top / calc(100% - 2 * var(--spacing-s20)) 1px no-repeat; }
+
+[data-hier] .cfm { scroll-margin: 88px 0 104px; } /* a contact form opens clear of the top bar and the Save bar */
+[data-hier] .ms-pg .ms-line.ms-mine { margin-right: var(--spacing-s32); } /* clear of AI Mitra, which sits above Send */
+/* messages sit at the bottom of the frame, and above the Save bar where there is one */
+[data-hier] #app:has(.dh) > .toast { top: auto !important; bottom: 28px !important; }
+[data-hier] #app:has(> .st-foot) > .toast { bottom: 88px !important; }
+
+/* 22 · Asking for a catalogue (24 Dec): the button sits on the locked part itself */
+[data-hier] .bp-main > .cat-ask { width: 100%; box-sizing: border-box; border: 0; border-radius: var(--radius-card); background: var(--colorScheme-surfaceContainerLow); }
+[data-hier] .cat-ask > .dh-bs { border: 0; margin-top: var(--spacing-s8); background: var(--colorScheme-surface); color: var(--colorScheme-onSurface); }
+[data-hier] .cat-ask > span { margin-bottom: 0; }
+[data-hier] .cat-ask > svg { color: var(--colorScheme-onSurfaceVariant); margin-bottom: var(--spacing-s4); }
+[data-hier] .bp-sh:has(.nw-st) { justify-content: flex-start; align-items: center; gap: var(--spacing-s12); }
+[data-hier] .ms-inb.ms-fb { background: var(--colorScheme-surface); border: 1px solid var(--colorScheme-outlineVariant); }
+[data-hier] #app:has(.nw-dkw) .dh:not(.ms-pg) .dh-content { padding-bottom: calc(var(--spacing-s48) * 2 + var(--spacing-s16)); } /* the end of the page clears the Messages bar */
+
+/* the dialogs: what you need, what they see, who has it, one product */
+[data-hier] .cat-d .cfm, [data-hier] .cat-pick { gap: var(--spacing-s12); }
+[data-hier] .cat-d .cpk { margin: 0 0 var(--spacing-s8); gap: var(--spacing-s8); }
+[data-hier] .cat-d .cpk .chip.sm { height: 32px; padding: 0 var(--spacing-s12); font: var(--textTheme-bodyMedium); font-weight: 400; color: var(--colorScheme-onSurface); }
+[data-hier] .cat-d .cpk .chip.sm.on { background: var(--colorScheme-secondaryContainer); border-color: transparent; }
+[data-hier] .cat-d .in { height: 44px; }
+[data-hier] .cat-d .qt-act { margin-top: var(--spacing-s8); }
+[data-hier] .cat-d .qt-act > button { height: 40px; }
+[data-hier] .cat-d .st-dis { color: var(--colorScheme-onSurfaceVariant); }
+[data-hier] .cat-who { display: flex; align-items: center; gap: var(--spacing-s12); }
+[data-hier] .cat-who > div { flex: 1; min-width: 0; }
+[data-hier] .cat-who > div > :is(b, span) { display: block; font: var(--textTheme-bodyMedium); font-weight: 400; color: var(--colorScheme-onSurfaceVariant); }
+[data-hier] .cat-who > div > b { font-weight: 500; color: var(--colorScheme-onSurface); }
+[data-hier] .cat-note { margin: calc(-1 * var(--spacing-s8)) 0 0; font: var(--textTheme-bodyMedium); font-weight: 400; color: var(--colorScheme-onSurfaceVariant); }
+[data-hier] .cat-pick { display: flex; flex-direction: column; margin-top: var(--spacing-s8); }
+[data-hier] .cat-ph { display: flex; justify-content: space-between; align-items: center; }
+[data-hier] .cat-ph b { font: var(--textTheme-bodyMedium); font-weight: 500; }
+/* pick by photo: the tick sits on the picture, one left out fades back */
+[data-hier] .cat-list { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: var(--spacing-s20) var(--spacing-s16); max-height: 400px; overflow-y: auto; margin: calc(-1 * var(--spacing-s4)); padding: var(--spacing-s4); }
+[data-hier] .cat-it { position: relative; display: flex; flex-direction: column; align-items: stretch; gap: var(--spacing-s8); border-radius: var(--radius-lg); }
+[data-hier] .cat-th { display: grid; place-items: center; height: 116px; border-radius: var(--radius-lg); background: var(--colorScheme-surfaceContainerLow) center / cover; font: var(--textTheme-bodyMedium); font-weight: 400; color: var(--colorScheme-onSurfaceVariant); transition: opacity var(--motion-base) var(--motion-ease); }
+[data-hier] .cat-it input:not(:checked) ~ .cat-th { opacity: .45; }
+[data-hier] .cat-it > i { position: absolute; top: var(--spacing-s8); right: var(--spacing-s8); width: 24px; height: 24px; border-radius: var(--radius-full); border-color: var(--colorScheme-outline); }
+[data-hier] .cat-it input:checked ~ i { background: var(--colorScheme-primary); border-color: var(--colorScheme-surface); color: var(--colorScheme-onPrimary); }
+[data-hier] .cat-it input:checked ~ i .i { stroke-dashoffset: 0; }
+[data-hier] .cat-it:hover > i { border-color: var(--colorScheme-primary); }
+[data-hier] .cat-it input:focus-visible ~ .cat-th { outline: 2px solid var(--colorScheme-primary); outline-offset: 2px; }
+[data-hier] .cat-tx { min-width: 0; }
+[data-hier] .cat-tx :is(b, small) { display: block; font: var(--textTheme-bodyMedium); font-weight: 400; color: var(--colorScheme-onSurfaceVariant); }
+[data-hier] .cat-tx b { font-weight: 500; color: var(--colorScheme-onSurface); }
+[data-hier] .modal.cat-d--w { width: 560px; }
+[data-hier] .cat-out { display: flex; flex-direction: column; gap: var(--spacing-s16); max-height: 360px; overflow-y: auto; margin: 0 calc(-1 * var(--spacing-s8)); padding: var(--spacing-s4) var(--spacing-s8); }
+[data-hier] .cat-hd { display: flex; gap: var(--spacing-s8); }
+[data-hier] .cat-img { display: block; height: 220px; border-radius: var(--radius-lg); background: center / cover; }
+[data-hier] .cat-dl { margin: 0; display: grid; grid-template-columns: repeat(3, auto); gap: var(--spacing-s16); justify-content: space-between; }
+[data-hier] .cat-dl :is(dt, dd) { margin: 0; font: var(--textTheme-bodyMedium); font-weight: 400; color: var(--colorScheme-onSurfaceVariant); }
+[data-hier] .cat-dl dd { font-weight: 500; color: var(--colorScheme-onSurface); }
+[data-hier] .bp-prod[data-act] { cursor: pointer; border-radius: var(--radius-lg); }
+[data-hier] .bp-prod[data-act] > i { transition: filter var(--motion-base) var(--motion-ease); }
+[data-hier] .bp-prod[data-act]:hover > i { filter: brightness(.94); }
+
+/* 23 · Messages and AI Mitra (Shreya, 24 Dec: "awkward positioning"): one row in the corner, the same height, on the same
+   line, 12px apart. The bar was fixed to the window's edge, so the round button beside it sat 16px higher. Opened, the chats
+   grow up from the same line and AI Mitra stays beside them (js: lift, screens/discovery-desktop/app.js) */
+[data-hier] .nw-dkw { left: auto; right: 96px; transform: none; box-sizing: border-box; padding-bottom: var(--spacing-s24); align-items: flex-end; }
+[data-hier] .nw-dk { width: 360px; box-sizing: border-box; border: 0; border-radius: var(--radius-card); box-shadow: var(--stroke-card), var(--elevation-level4); }
+[data-hier] .nw-dk.nw-shut { width: auto; border-radius: var(--radius-full); }
+[data-hier] .nw-dk.nw-shut .nw-dk-hd { height: 60px; box-sizing: border-box; padding: 0 var(--spacing-s12) 0 var(--spacing-s20); }
+[data-hier] .nw-dk.nw-shut .nw-sp { width: var(--spacing-s16); flex: none; }

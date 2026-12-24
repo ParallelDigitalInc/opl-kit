@@ -22,6 +22,8 @@ export const fresh = () => ({
     { id: 'rp', name: 'Rakesh Mohanlal Patel', role: 'Authorised signatory', pan: 'AGHPP9152M', dob: '21 Nov 1979', soc: 'OBC' }],
   me: { name: 'Ankit Shah', phone: '+91 98765 43210', email: 'ankit@ratanfabrics.in' },
   contacts: [],
+  // Settings: what to be told about, and whether WhatsApp gets it too
+  alerts: { due: true, match: true, wa: false },
   // No pictures here: the ISO and ZED samples Discovery Hub shows are drawn (screens/discovery-desktop/img)
   certs: [
     { id: 'iso', name: 'ISO 9001:2015', by: 'TNV Global', till: 'Valid till Mar 2027' },

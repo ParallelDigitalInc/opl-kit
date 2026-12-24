@@ -57,7 +57,7 @@ const RATIO = {
   roa: { name: 'Return on assets', sub: 'Profit for every ₹100 of what the business owns', good: 'up', lender: 'Shows how well machines, stock and money owed to you turn into profit.' },
   roce: { name: 'Return on capital', sub: 'Profit before interest and tax, for every ₹100 of owners’ money and loans', good: 'up', lender: 'If this is above your loan interest rate, borrowing more can pay for itself.' },
   inv: { name: 'Inventory days', sub: 'How long stock sits before it’s sold', good: 'down', lender: 'More days means more cash locked in stock.' },
-  deb: { name: 'Receivable days', sub: 'How long buyers take to pay you', good: 'down', lender: 'When this grows, cash gets tight even when sales are up.', ask: 'How can I get buyers to pay faster?' , bench: { at: 60, max: 120, note: 'Lenders like under 60 days' } },
+  deb: { name: 'Receivable days', sub: 'How long buyers take to pay you', good: 'down', lender: 'When this grows, cash gets tight even when sales are up.', ask: 'How much of my money is with buyers?', bench: { at: 60, max: 120, note: 'Lenders like under 60 days' } },
   cre: { name: 'Payable days', sub: 'How long you take to pay suppliers', good: null, lender: 'A little longer helps your cash. Much longer can strain suppliers, and lenders notice.' },
   ccc: { name: 'Cash cycle', sub: 'Days your cash is tied up, from paying suppliers to getting paid', good: 'down', lender: 'The shorter, the less working capital you need to borrow.', ask: 'How can I shorten my cash cycle?' },
   fat: { name: 'Fixed asset days', sub: 'Days of sales tied up in machines and buildings', good: 'down', lender: 'Fewer days means your machines earn more sales for what they cost.' },
@@ -146,7 +146,7 @@ const PRESETS = {
   'bank-stale': () => ({ route: 'bank', ...(GDUE ? { bdue: 'over' } : { stale: true }) }),
   'bank-ready': () => ({ route: 'bank', bdue: 'ready' }),
   'bank-update': () => ({ route: 'bank', ...(GDUE ? { sheet: 'bup', gu: bkNew() } : { stale: true, sheet: 'update' }) }),
-  'bank-pdf': () => ({ route: 'bank', ...(GDUE ? { sheet: 'bup', gu: { ...bkNew(), how: 'pdf' } } : {}) }),
+  'bank-pdf': () => ({ route: 'bank', ...(GDUE ? { sheet: 'bup', gu: { ...bkNew(), how: 'pdf', step: 'in' } } : {}) }),
   'bank-otp': () => ({ route: 'bank', ...(GDUE ? { sheet: 'bup', gu: { ...bkNew(), step: 'otp' } } : {}) }),
   'bank-done': () => ({ route: 'bank', ...(GDUE ? { sheet: 'bup', bin: true, gu: { ...bkNew(), step: 'done' } } : {}) }),
   'bank-fail': () => ({ route: 'bank', ...(GDUE ? { sheet: 'bup', gu: { ...bkNew(), step: 'fail' } } : {}) }),
@@ -163,7 +163,7 @@ const jump0 = () => {
   if (S.route === 'bmr' && S.stale) return 'bmr-stale';
   if (['analytics', 'bmr', 'swot'].includes(S.route)) return S.route;
   if (S.route === 'gst') return S.sheet ? (S.sheet === 'gadd' && (S.gu?.link ? { pick: 'gst-link', otp: 'gst-lotp', done: 'gst-linked', fail: 'gst-lfail' } : { otp: 'gst-gotp', done: 'gst-gone', fail: 'gst-gfail' })[S.gu?.step]) || `gst-${S.sheet}` : S.gtab === 'sales' ? (GDUE && S.gadd ? 'gst-added' : GDUE && S.gdue !== 'due' ? `gst-${S.gdue}` : 'gst') : `gst-${S.gtab}`;
-  if (S.route === 'bank' && S.sheet === 'bup') { const g = S.gu || {}; return g.link ? { found: 'bank-found', done: 'bank-linked' }[g.step] || 'bank-link' : { otp: 'bank-otp', done: 'bank-done', fail: 'bank-fail' }[g.step] || (g.how === 'pdf' ? 'bank-pdf' : 'bank-update'); }
+  if (S.route === 'bank' && S.sheet === 'bup') { const g = S.gu || {}; return g.link ? { found: 'bank-found', done: 'bank-linked' }[g.step] || 'bank-link' : { otp: 'bank-otp', done: 'bank-done', fail: 'bank-fail' }[g.step] || (g.step === 'in' && g.how === 'pdf' ? 'bank-pdf' : 'bank-update'); }
   if (S.route === 'bank' && GDUE && !S.sheet && S.ui !== 'loading') return S.bin ? 'bank-added' : { ready: 'bank-ready', over: 'bank-stale' }[S.bdue] || 'bank';
   if (S.route === 'itr' && GDUE && S.sheet === 'add' && S.gu) { const k = { get: 'itr-reading', done: 'itr-done', fail: 'itr-fail' }[S.gu.step]; if (k) return k; }
   if (S.route === 'itr' && GDUE && S.has && S.idue && !S.sheet) return `itr-${S.idue}`;
@@ -476,21 +476,24 @@ const BK12 = {
   nin: [36, 39, 37, 31, 35, 38, 38, 41, 39, 44, 46, 40], nout: [48, 51, 50, 44, 47, 51, 52, 55, 53, 58, 61, 54], top: [6.0, 6.6, 6.3, 5.1, 6.1, 6.4, 6.6, 7.0, 6.7, 7.3, 8.2, 7.6],
   got: [17, 19, 18, 16, 17, 19, ...CHQ.got], bad: [0, 0, 0, 0, 0, 0, ...CHQ.bounced], dep: [1.1, 1.3, 1.2, 1.0, 1.2, 1.3, ...CASH.dep], wd: [1.0, 1.1, 1.1, 1.2, 1.0, 1.1, ...CASH.wd],
 };
+// How far each month is from the same month last year, in % (Shreya, 24 Dec: "bring in some nuance of high or low amounts"). Credits
+// follow the 12% growth in sales, debits grew a little faster, so the balance fell 8%, as AI Mitra says. Stand-in, like the rest.
+const BK_LY = { inn: [11, 12, 12, 11, 12, 12, 12, 12, 11, 12, 13, 12], out: [11.8, 12.6, 12.4, 12, 12.7, 12.8, 12.8, 13, 11.8, 12.7, 13.9, 13], bal: [-7, -7, -8, -9, -8, -8, -8, -8, -7, -7, -8, -9] };
 const TOP_OF = { sbi: 1, bob: 0.42, hdfc: 0.08 }; // the largest payment in, account by account
 // from and to count into MONTHS (Dec 2025 to Nov 2026)
-// Grouped as OPL's own period menu (Shreya, 24 Dec): recent months, then each financial year with its quarters, and how many
-// months are in when some aren't. label is the chip and the row, sub sits at the row's right, long is the dates in full.
+// Two groups, each said one way (Shreya, 24 Dec: "poor data grouping"): recent spans with their dates, then the quarters, newest
+// first, as Q1 to Q4 ("people understand faster"). label is the row, sub sits beside it, chip is what the picker shows, long is the dates in full.
 const PERIODS = {
   3: { label: 'Last 3 months', sub: 'Sep to Nov', long: 'Sep to Nov 2026', from: 9, to: 12 }, 6: { label: 'Last 6 months', sub: 'Jun to Nov', long: 'Jun to Nov 2026', from: 6, to: 12 },
   12: { label: 'Last 12 months', sub: 'Dec 2025 to Nov 2026', long: 'Dec 2025 to Nov 2026', from: 0, to: 12 },
-  8: { label: 'FY 2026-27', row: 'Full year', of: 12, long: 'Apr to Nov 2026', from: 4, to: 12 }, 1: { label: 'Apr to Jun', sub: 'Quarter 1', long: 'Apr to Jun 2026', from: 4, to: 7 },
-  2: { label: 'Jul to Sep', sub: 'Quarter 2', long: 'Jul to Sep 2026', from: 7, to: 10 }, 10: { label: 'Oct to Dec', of: 3, long: 'Oct to Nov 2026', from: 10, to: 12 },
-  4: { label: 'Jan to Mar', sub: 'Quarter 4', long: 'Jan to Mar 2026', from: 1, to: 4 },
+  8: { label: 'FY 2026-27', sub: 'Apr to Nov', long: 'Apr to Nov 2026', from: 4, to: 12 }, 1: { label: 'Q1', sub: 'Apr to Jun', chip: 'Q1 · Apr to Jun', long: 'Apr to Jun 2026', from: 4, to: 7 },
+  2: { label: 'Q2', sub: 'Jul to Sep', chip: 'Q2 · Jul to Sep', long: 'Jul to Sep 2026', from: 7, to: 10 }, 10: { label: 'Q3', sub: 'Oct to Nov', chip: 'Q3 · Oct to Nov', long: 'Oct to Nov 2026', from: 10, to: 12 },
+  4: { label: 'Q4', sub: 'Jan to Mar, FY 2025-26', chip: 'Q4 · Jan to Mar', long: 'Jan to Mar 2026', from: 1, to: 4 },
 };
-const PER_G = [['Recent months', [3, 6, 12]], ['FY 2026-27', [8, 1, 2, 10]], ['FY 2025-26', [4]]];
+const PER_G = [['Recent', [3, 6, 12, 8]], ['Quarters', [10, 2, 1, 4]]];
 const perIn = (n) => PERIODS[n].to - PERIODS[n].from - (S.acct === 'bob' && bobDue() && PERIODS[n].to === 12 ? 1 : 0); // months this account has in it
 const PER_IDS = () => PER_G.flatMap(([, ids]) => ids).filter((n) => perIn(n) > 1 && (S.acct !== 'hdfc' || PERIODS[n].from > 5)); // HDFC Bank is read for 6 months only
-const perMenu = () => PER_G.map(([g, ids]) => [g, ids.filter((n) => PER_IDS().includes(n)).map((n) => [n, PERIODS[n].row || PERIODS[n].label, PERIODS[n].of ? `${perIn(n)} of ${PERIODS[n].of} months` : PERIODS[n].sub])]).filter(([, list]) => list.length);
+const perMenu = () => PER_G.map(([g, ids]) => [g, ids.filter((n) => PER_IDS().includes(n)).map((n) => [n, PERIODS[n].label, PERIODS[n].sub || ''])]).filter(([, list]) => list.length);
 const perLast = () => PERIODS[S.per].to - PERIODS[S.per].from - 1;
 const perSay = () => PERIODS[S.per].long;
 // whole numbers that still add up to their total
@@ -503,17 +506,21 @@ function bankView() {
   const inn = cut(BK12.inn); const out = cut(BK12.out); const bal = cut(BK12.bal);
   // each account's average is over the months it has
   const avg = sum(ids.map((id) => { const v = at.filter((i) => has(id, i)).map((i) => BK12.bal[i] * SHARE[id]); return sum(v) / v.length; }));
+  // the change from the same months last year, like for like: only the accounts and months that are in. HDFC Bank has no last year yet
+  const old = ids.filter((id) => id !== 'hdfc'); const both = (k) => [false, true].map((ly) => (id) => at.filter((i) => has(id, i)).map((i) => (BK12[k][i] / (ly ? 1 + BK_LY[k][i] / 100 : 1)) * SHARE[id]));
+  const [[i1, i0], [o1, o0]] = ['inn', 'out'].map((k) => both(k).map((f) => sum(old.flatMap(f)))); const [b1, b0] = both('bal').map((f) => sum(old.map((id) => sum(f(id)) / f(id).length)));
+  const vs = old.length ? { inn: pct(i1, i0), out: pct(o1, o0), net: pct(i1 - o1, i0 - o0), avg: pct(b1, b0) } : null;
   const whole = part ? bal.slice(0, -1) : bal; const span = `${months[0]}${from ? '' : ' 2025'} to ${months[months.length - 1]}`;
   const issued = ints(cut(BK12.got)); const bad = at.map((i) => (all || a.bounces ? BK12.bad[i] : 0)); const got = sum(issued); const bounced = sum(bad);
   const nin = ints(cut(BK12.nin)); const nout = ints(cut(BK12.nout)); const top = at.map((i) => Math.max(...ids.filter((id) => has(id, i)).map((id) => BK12.top[i] * TOP_OF[id])));
-  return { a, months, inn, out, bal, whole, avg, part, span, got, bounced, issued, bad, nin, nout, top, hi: cut(BK12.hi), lo: cut(BK12.lo), dep: cut(BK12.dep), wd: cut(BK12.wd), In: sum(inn), Out: sum(out) };
+  return { a, months, inn, out, bal, whole, avg, vs, part, span, got, bounced, issued, bad, nin, nout, top, hi: cut(BK12.hi), lo: cut(BK12.lo), dep: cut(BK12.dep), wd: cut(BK12.wd), In: sum(inn), Out: sum(out) };
 }
 // The figures under the page's charts, month by month: one table each, with a PDF to keep
 const peak = (arr, n, f = Math.max) => { const v = f(...arr.slice(0, n)); return [arr.indexOf(v), v]; };
 const perPay = (lakhs, n) => rupees(Math.round((lakhs * 1e5) / n / 10) * 10);
 const lakhS = (v) => (v < 0.1 ? rupees(Math.round(v * 1e3) * 100) : lakh(v)); // a small account's ₹2,400 is not ₹0.0 Lakh
 const BTAB = {
-  bmoney: (V) => ['Monthly cash flow', [['By month', ['Money in', 'Money out'], V.months.map((m, i) => [m, [lakh(V.inn[i]), lakh(V.out[i])]]), ['Total', [money(V.In), money(V.Out)]]],
+  bmoney: (V) => ['Monthly cash flow', [['By month', ['Money credited', 'Money debited'], V.months.map((m, i) => [m, [lakh(V.inn[i]), lakh(V.out[i])]]), ['Total', [money(V.In), money(V.Out)]]],
     ['Payments received', ['Number', 'Average', 'Largest'], V.months.map((m, i) => [m, [V.nin[i], perPay(V.inn[i], V.nin[i]), lakh(V.top[i])]]), ['Total', [sum(V.nin), perPay(V.In, sum(V.nin)), lakh(Math.max(...V.top))]]],
     ['Payments made', ['Number', 'Average'], V.months.map((m, i) => [m, [V.nout[i], perPay(V.out[i], V.nout[i])]]), ['Total', [sum(V.nout), perPay(V.Out, sum(V.nout))]]]]],
   bbal: (V) => ['Bank balance', [['By month', ['Highest', 'Average', 'Lowest'], V.months.map((m, i) => [m, [lakhS(V.hi[i]), lakhS(V.bal[i]), lakhS(V.lo[i])]])]]],
@@ -536,7 +543,7 @@ const wentCard = (V) => { const list = went(V); return `<span class="biz-split b
   ${rows(list.map(([l, v], i) => [`<i class="biz-dot biz-dot--w${i}"></i>${l}`, v >= 100 ? money(v) : lakhS(v)]))}`; };
 // AI Mitra's read: bounced cheques come first when there are any (Shreya, 24 Dec); if not, whether more came in than went out
 const bankRead = (V) => { const left = V.In - V.Out;
-  return V.bounced ? `${V.bounced} cheques bounced in November due to low balance.` : left >= 0 ? `${lakh(left)} more came in than went out.` : `${lakh(-left)} more went out than came in.`; };
+  return V.bounced ? `${V.bounced} cheques bounced in November due to low balance.` : left >= 0 ? `${lakh(left)} more was credited than debited.` : `${lakh(-left)} more was debited than credited.`; };
 const rows = (list) => `<ul class="biz-rows">${list.map(([l, v, cls = '']) => `<li class="${cls}"><span>${l}</span><b>${v}</b></li>`).join('')}</ul>`;
 function bankScreen() {
   const loading = S.ui === 'loading'; const V = bankView(); const left = V.In - V.Out; const p = PERIODS[S.per];
@@ -552,9 +559,10 @@ function bankScreen() {
         </div>`;
   const main = S.ui === 'error' ? errorBlock('your bank statements', 'retry') : `
       <div class="biz-head">
-        <p class="biz-head__l">Money in</p>
-        <span class="biz-head__picks"><button type="button" class="biz-head__pick" data-act="bank-acct" aria-haspopup="dialog" aria-label="Account: ${V.a.name}. Change"><span>${V.a.chip}</span>${icon('alt-arrow-down', 16)}</button><span class="biz-head__dot" aria-hidden="true"></span><button type="button" class="biz-head__pick" data-act="bank-per" aria-haspopup="dialog" aria-label="Period: ${p.long}. Change"><span>${p.label}</span>${icon('alt-arrow-down', 16)}</button></span>
+        <p class="biz-head__l">Money credited</p>
+        <span class="biz-head__picks"><button type="button" class="biz-head__pick" data-act="bank-acct" aria-haspopup="dialog" aria-label="Account: ${V.a.name}. Change"><span>${V.a.chip}</span>${icon('alt-arrow-down', 16)}</button><span class="biz-head__dot" aria-hidden="true"></span><button type="button" class="biz-head__pick" data-act="bank-per" aria-haspopup="dialog" aria-label="Period: ${p.long}. Change"><span>${p.chip || p.label}</span>${icon('alt-arrow-down', 16)}</button></span>
         <p class="biz-head__fig">${loading ? sk('200px', 40) : money(V.In)}</p>
+        ${loading || !V.vs ? '' : `<p class="biz-head__vs">${vsLast(V.vs.inn, 'last year')}</p>`}
         ${loading || S.stale ? '' : readOn(S.bin ? 'today' : READ_ON.bank, 'bank-update', 'Update your statements')}
       </div>
       <div class="section"><div class="biz-bubble">${loading ? sk('100%', 48) : `<p class="biz-insight biz-insight--lg">${read}</p>`}</div>
@@ -568,8 +576,8 @@ function bankScreen() {
         <div class="section">
           <h2 class="section__title">Monthly cash flow</h2>
           <div class="ccard biz-rec">
-            <div class="biz-figs biz-figs--3">${legend('', 'Money in', money(V.In))}${legend('', 'Money out', money(V.Out))}${legend('', 'Net cash flow', `${left >= 0 ? '+' : '−'}${lakh(Math.abs(left))}`)}</div>
-            ${areaChart('bank', V.months, V.inn, V.out, pick, ['Money in', 'Money out'], { tip: true, inset: 12 })}${chartKey(['a', 'Money in'], ['b', 'Money out'])}
+            <div class="biz-figs biz-figs--3">${legend('', 'Money credited', money(V.In))}${legend('', 'Money debited', money(V.Out))}${legend('', 'Net cash flow', `${left >= 0 ? '+' : '−'}${lakh(Math.abs(left))}`)}</div>
+            ${areaChart('bank', V.months, V.inn, V.out, pick, ['Money credited', 'Money debited'], { tip: true, inset: 12 })}${chartKey(['a', 'Money credited'], ['b', 'Money debited'])}
             ${btn('View monthly breakdown', 'bank-tab', { variant: 'secondary', block: true, attrs: { 'data-id': 'bmoney' } })}
           </div>
         </div>
@@ -623,7 +631,7 @@ const GFYS = {
     late: { 'Aug:Gujarat': [1, 50], 'Jun:Rajasthan': [5, 250], 'Dec:Rajasthan': [8, 400], 'Jan:Maharashtra': [2, 100] }, diff: { Mar: [18000, 'Gujarat'] } },
 };
 const GFYKEYS = Object.keys(GFYS);
-const QTR_OF = { Jun: 'Apr–Jun', Sep: 'Jul–Sep', Dec: 'Oct–Dec', Mar: 'Jan–Mar' };
+const QTR_OF = { Jun: 'Q1, Apr–Jun', Sep: 'Q2, Jul–Sep', Dec: 'Q3, Oct–Dec', Mar: 'Q4, Jan–Mar' };
 const nextM = (m) => FYM[(FYM.indexOf(m) + 1) % 12];
 const rupees = (n) => `₹${Math.round(n).toLocaleString('en-IN')}`;
 let MISS = 0; let PART = 0; let GAPM; let GAP; let GB; let GK; let GFIL; let GYR; let GROWTH; let GFY; let GT; let ITC; let FILINGS; let LATE_N; let FEES; let DIFF; let PAY; let SCORE; let LED;
@@ -839,15 +847,15 @@ function analyticsScreen() {
           ${areaChart('ag', FYM, GFY.sales, GFY.buys, S.pick.ag, ['Sales', 'Purchases'], { tip: true, inset: 12 })}${chartKey(['a', 'Sales'], ['b', 'Purchases'])}
           ${insight('Your top 5 buyers bring in 54% of sales. Most of what you buy comes from Gujarat.', 'sales')}</article>
         <article class="ccard biz-rec biz-rec--look">${recHead('Bank statements', 'Sep to Nov', 'open-bank')}<hr class="biz-rule">
-          <div class="biz-figs">${legend('', 'Money in', crore(sum(V.inn)))}${legend('', 'Money out', crore(sum(V.out)))}</div>
-          ${areaChart('ab', V.m, V.inn, V.out, S.pick.ab, ['Money in', 'Money out'], { tip: true, inset: 12 })}${chartKey(['a', 'Money in'], ['b', 'Money out'])}
-          ${insight(`${lakh(sum(V.inn) - sum(V.out))} more came in than went out.`)}
+          <div class="biz-figs">${legend('', 'Money credited', crore(sum(V.inn)))}${legend('', 'Money debited', crore(sum(V.out)))}</div>
+          ${areaChart('ab', V.m, V.inn, V.out, S.pick.ab, ['Money credited', 'Money debited'], { tip: true, inset: 12 })}${chartKey(['a', 'Money credited'], ['b', 'Money debited'])}
+          ${insight(`${lakh(sum(V.inn) - sum(V.out))} more was credited than debited.`)}
           ${look('wallet-2', '2 cheques bounced in Nov', 'look-cheques')}</article>
         <article class="ccard biz-rec">${recHead('Income Tax Returns', full(YEARS[0]), 'open-itr')}<hr class="biz-rule">
           <div class="biz-figs">${legend('', 'Revenue', crore(NOW.rev))}${legend('', 'Profit after tax', lakh(NOW.pat))}</div>
           <div class="biz-pat" role="img" aria-label="Profit after tax is ${Math.round((NOW.pat / NOW.rev) * 100)}% of revenue" style="--w:${Math.max(4, (NOW.pat / NOW.rev) * 100).toFixed(1)}%">
             <span class="biz-pat__track"><i></i></span><p class="biz-pat__k"><span>Revenue</span><span>Profit after tax</span></p></div></article>
-        <article class="ccard biz-rec biz-rec--look">${recHead('GST Sales vs Money In', '', 'open-gvb')}<hr class="biz-rule">
+        <article class="ccard biz-rec biz-rec--look">${recHead('GST sales vs money credited', '', 'open-gvb')}<hr class="biz-rule">
           <div class="biz-figs">${legend('', 'GST sales', crore(GVB.g))}${legend('', 'Bank deposits', crore(GVB.b))}</div>
           <div class="biz-gvb" role="img" aria-label="Bank deposits ${crore(GVB.b)}: GST sales ${crore(GVB.g)} and a ${lakh(gap)} difference">
             <p class="biz-gvb__k"><span class="is-a">GST sales</span><span class="is-gap">Difference</span></p>
@@ -950,6 +958,16 @@ function bullet(k, v, was) {
 }
 const closeX = () => `<button type="button" class="biz-x" data-act="close" aria-label="Close">${icon('close', 20)}</button>`;
 const SHEET_T = { bup: 'Update your statements', gstin: 'Select GSTIN', gfy: 'Select Financial Year', year: 'Select Financial Year', add: 'Your ITR', acct: 'Select bank account', per: 'Select period', update: 'Update your statements', gadd: 'Add your GST returns', cash: 'Cash transactions', bmoney: 'Monthly cash flow', bbal: 'Bank balance', bchq: 'Cheques', metrics: 'Key metrics', series: 'Show in the chart', buyers: 'Your buyers', suppliers: 'Your suppliers', trade: 'Where you trade', bytype: 'Credit by type', uncl: 'Unclaimed credit', rev: 'Reversals', howscore: 'How the score works', filing: 'Filing history', diffs: 'Monthly differences', pay: 'Payment breakdown' };
+// Every side panel ends with one question for AI Mitra (Shreya, 24 Dec): what an owner would ask their CA or banker about it.
+// The answers are in js/mitra.js. The ratio panel has its own
+const PANEL_ASK = {
+  uncl: 'Why can’t I claim the full credit?', bytype: 'Is my reverse charge credit fully claimed?', rev: 'How much reversed credit can I get back?',
+  lcr: 'Is my tax credit being used fully?', lcash: 'How much should I keep in my cash ledger?', pay: 'Why am I still paying GST in cash?',
+  buyers: 'How much do I depend on my top 5 buyers?', suppliers: 'Which supplier should I renegotiate with first?', trade: 'Is my business too dependent on Gujarat?',
+  howscore: 'What is holding my score back?', filing: 'What did late filing cost me?', get diffs() { return dsum() ? 'Can this mismatch bring a GST notice?' : 'What is holding my score back?'; },
+  rall: 'Which ratios will a lender check first?', pnl: 'Which costs grew faster than my sales?', bs: 'Is my borrowing at a safe level?',
+  bmoney: 'Where is most of my money going?', bbal: 'How much balance should I keep?', bchq: 'Will bounced cheques affect my loan application?', cash: 'Do cash deposits raise questions with lenders?',
+};
 const SHEETS = {
   gstin: () => `<div class="sheet__grab"></div>
     <div class="sheet__head sheet__head--stack biz-shead"><h2 class="sheet__title">Select GSTIN</h2>${closeX()}</div>
@@ -1006,7 +1024,7 @@ const SHEETS = {
       <li><button type="button" data-act="soon"><span class="itile">${icon('add-circle', 16)}</span><span class="grow"><b>Add bank account</b></span></button></li></ul>`,
   per: () => `<div class="sheet__grab"></div>
     <div class="sheet__head sheet__head--stack biz-shead"><h2 class="sheet__title">Select period</h2>${closeX()}</div>
-    <ul class="biz-pick biz-pick--per" role="radiogroup" aria-label="Period">${perMenu().map(([g, list]) => `<li class="biz-pick__g">${g}</li>${list.map(([n, l, r]) => `<li><button type="button" role="radio" aria-checked="${n === S.per}" data-act="pick-per" data-id="${n}"><span class="grow"><b>${l}</b></span><small>${r}</small><span class="biz-radio" aria-hidden="true"></span></button></li>`).join('')}`).join('')}</ul>`,
+    <ul class="biz-pick biz-pick--per" role="radiogroup" aria-label="Period">${perMenu().map(([g, list]) => `<li class="biz-pick__g">${g}</li>${list.map(([n, l, r]) => `<li><button type="button" role="radio" aria-checked="${n === S.per}" data-act="pick-per" data-id="${n}"><span class="grow"><b>${l}</b></span>${r ? `<small>${r}</small>` : ''}<span class="biz-radio" aria-hidden="true"></span></button></li>`).join('')}`).join('')}</ul>`,
   update: () => `<div class="sheet__grab"></div>
     <div class="sheet__head sheet__head--stack biz-shead"><h2 class="sheet__title">Update your statements</h2><p>${S.acct === 'all' ? 'SBI and Bank of Baroda' : ACCTS[S.acct].chip}, up to today. It takes about a minute.</p>${closeX()}</div>
     <ul class="biz-pick biz-pick--go">
@@ -1073,7 +1091,7 @@ function render(resetTimers = true) {
   const SCREEN = { itr: itrScreen, bank: bankScreen, gst: gstScreen, analytics: analyticsScreen, bmr: bmrScreen, swot: swotScreen };
   let html = desk ? desk.screen() : (SCREEN[S.route] || homeScreen)();
   if (keep) html = html.replace('class="screen', 'class="screen is-still');
-  const sh = desk ? (S.sheet ? desk.overlay(S.sheet) : '') : S.sheet ? `<div class="sheet-scrim ${prevSheet === S.sheet ? 'is-still' : ''}" data-act="scrim"><div class="sheet biz-sheet" role="dialog" aria-modal="true" aria-label="${S.sheet === 'ratio' ? RATIO[S.ratio].name : SHEET_T[S.sheet] || 'Sheet'}">${SHEETS[S.sheet]()}</div></div>` : '';
+  const sh = desk ? (S.sheet ? desk.overlay(S.sheet) : '') : S.sheet ? `<div class="sheet-scrim ${prevSheet === S.sheet ? 'is-still' : ''}" data-act="scrim"><div class="sheet biz-sheet" role="dialog" aria-modal="true" aria-label="${S.sheet === 'ratio' ? RATIO[S.ratio].name : SHEET_T[S.sheet] || 'Sheet'}">${SHEETS[S.sheet]()}${PANEL_ASK[S.sheet] ? ask(PANEL_ASK[S.sheet]) : ''}</div></div>` : '';
   app.innerHTML = html + sh;
   const scr = app.querySelector('.screen'); const nv = scr.querySelector('.fnav'); scr.after(...[scr.querySelector('.fnav-fade'), nv].filter(Boolean));
   if (scroll) app.querySelector('.body').scrollTop = scroll;
@@ -1215,7 +1233,7 @@ const GU_STEPS = {
 };
 /* ---------- Add a GSTIN: OPL's three steps (pick one on your PAN, OTP, fetch) in the dialog above. The OTP step is shared ---------- */
 const lkNew = (done = S.glink) => ({ link: true, st: gstOpen(done)[0]?.[0], step: 'pick', user: '', otp: '' });
-const LK_QS = [['Apr–Jun', '2025'], ['Jul–Sep', '2025'], ['Oct–Dec', '2025'], ['Jan–Mar', '2026']];
+const LK_QS = [['Q1', 'Apr–Jun'], ['Q2', 'Jul–Sep'], ['Q3', 'Oct–Dec'], ['Q4', 'Jan–Mar']];
 const lkSales = (st) => money(sum(GBASE.map((v) => Math.round(v * GSH[st] * 10) / 10)));
 // The same sheets: one a GSTIN (its state code and state) while you pick, then one a quarter as its returns come in
 const lkScene = (g) => { const inN = g.step === 'get' ? g.n : LK_QS.length;
@@ -1261,7 +1279,7 @@ function guDone(g) {
    aggregator (no aggregator is named: OPL, 19 Dec) or by PDF, one account at a time; ITR by file only, for one year, on your PAN ---------- */
 const skyBand = () => `<div class="bizd-scene__sky"><div class="dsk-hero__drift" style="${drift(100, 0)}">${'<span><img src="../dashboard/img/cloud-left.webp" alt=""><img src="../dashboard/img/cloud-right.webp" alt=""></span>'.repeat(3)}</div></div>`;
 // its: [top line, second line, in yet, stands out, bank logo]
-const scene = (g, its, cls = '') => `<div class="bizd-scene is-${g.step} is-link ${cls}" aria-hidden="true">${skyBand()}
+const scene = (g, its, cls = '') => `<div class="bizd-scene is-${g.step === 'in' ? 'pick' : g.step} is-link ${cls}" aria-hidden="true">${skyBand()}
     ${its.map(([a, b, on, up, logo], i) => `<span class="bizd-ret ${on ? 'is-in' : ''} ${up ? 'is-up' : ''}" data-m="${a}${b}" style="--o:${i - (its.length - 1) / 2}">${logo ? `<span class="bizd-ret__logo">${logo === '+' ? icon('add', 16) : `<img src="${FH(logo)}" alt="">`}</span>` : ''}<b>${a}</b><small>${b}</small>${on ? icon('check-circle-bold', 24) : ''}</span>`).join('')}
     ${g.step === 'otp' ? `<span class="bizd-scene__lock">${icon('lock-keyhole', 24)}</span>` : ''}</div>`;
 // The file, before and after it's picked. The prototype doesn't open the computer's own picker: it stands in a sample file
@@ -1272,19 +1290,23 @@ const doneRow = (title, sub, side) => `<li class="is-done">${icon('check-circle-
 const footNote = (text) => `<p class="bizd-foot__note">${icon('lock-keyhole-minimalistic', 16)}${text}</p>`;
 const retry = (act = 'gu-retry', label = 'Try again') => guFoot(btn(label, act, { attrs: { 'data-gufocus': '' } }), btn('Close', 'close', { variant: 'ghost' }));
 
-const BK_READ = ['Opening your November statement', 'Adding up money in and out'];
+const BK_READ = ['Opening your November statement', 'Adding up credits and debits'];
 const bkNew = (link = false) => ({ bank: true, link, how: 'aa', step: 'pick', phone: '98765 43210', otp: '', pw: '', file: false });
 const phoneOk = (v) => v.replace(/\D/g, '').length === 10;
 const bkScene = (g) => { const inN = g.step === 'done' || (g.step === 'get' && g.n >= guCount(g));
   if (g.link) { const found = ['found', 'get', 'done'].includes(g.step); return scene(g, [['SBI', '••4821', true, false, 'sbi.png'], ['BoB', '••0937', true, false, 'bob.png'], found ? ['HDFC', '••6897', inN, true, 'hdfc.svg'] : ['New', 'account', false, true, '+']], 'is-few'); }
   return scene(g, [['Aug', '2026', true], ['Sep', '2026', true], ['Oct', '2026', true], ['Nov', '2026', inN, true]].map((x) => [x[0], x[1], x[2], x[3], 'bob.png'])); };
 const BK_STEPS = {
+  // one thing at a time (Shreya, 24 Dec: "split into two steps"): how to add it, then the number or the file
   pick: (g) => `${g.link ? guHead('Add a bank account', 'We’ll read its last 6 months.') : guHead('Update Bank of Baroda', 'Add your November statement.')}
     <ul class="bizd-gu" role="radiogroup" aria-label="How to add it">${pickRow('bk-how', 'aa', g.how === 'aa', 'Fetch from Account Aggregator', '', '')}${pickRow('bk-how', 'pdf', g.how === 'pdf', g.link ? 'Upload PDF statements' : 'Upload PDF statement', '', '')}</ul>
-    ${g.how === 'aa' ? ui.textField({ label: g.link ? 'Mobile number linked to that account' : 'Mobile number linked to this account', value: g.phone, id: 'gu-phone', attrs: { 'data-gu': 'phone', inputmode: 'numeric', autocomplete: 'off' } })
-      : `<div class="bizd-filew">${fileBox(g, g.link ? 'Choose your statement' : 'Choose your November statement', g.link ? 'A PDF of the last 6 months' : 'The PDF for account ••0937', g.link ? 'HDFC_Jun-Nov-2026.pdf' : 'BoB_0937_Nov-2026.pdf')}
+    ${guFoot(btn('Continue', 'bk-in'), footNote('We can only read your statements.'))}`,
+  in: (g) => `${g.how === 'aa' ? `${guHead('Enter your mobile number', `Use the one linked to ${g.link ? 'the account you’re adding' : 'your Bank of Baroda account'}.`)}
+    ${ui.textField({ label: 'Mobile number', value: g.phone, id: 'gu-phone', attrs: { 'data-gu': 'phone', 'data-gufocus': '', inputmode: 'numeric', autocomplete: 'off' } })}`
+      : `${guHead('Upload your statement', 'Download the PDF from your bank’s website or app first.')}
+    <div class="bizd-filew">${fileBox(g, g.link ? 'Choose your statement' : 'Choose your November statement', g.link ? 'A PDF of the last 6 months' : 'The PDF for account ••0937', g.link ? 'HDFC_Jun-Nov-2026.pdf' : 'BoB_0937_Nov-2026.pdf')}
       ${g.file ? ui.textField({ label: 'PDF password, if it has one', type: 'password', value: g.pw, id: 'gu-pw', attrs: { 'data-gu': 'pw', autocomplete: 'off' } }) : ''}</div>`}
-    ${guFoot(g.how === 'aa' ? btn('Send OTP', 'gu-send', { disabled: !phoneOk(g.phone) }) : btn('Add statement', 'up-go', { disabled: !g.file }), footNote('We can only read your statements.'))}`,
+    ${guFoot(g.how === 'aa' ? btn('Send OTP', 'gu-send', { disabled: !phoneOk(g.phone) }) : btn('Add statement', 'up-go', { disabled: !g.file }), btn('Back', 'bk-back', { variant: 'ghost', iconLeft: 'alt-arrow-left' }))}`,
   otp: (g) => GU_STEPS.otp(g),
   found: () => `${guHead('We found your HDFC account', 'Add it to see its money with your other accounts.')}
     <ul class="bizd-gu" aria-label="Accounts on this number"><li class="is-new">${acctLogo('hdfc.svg')}<span class="bizd-gu__t"><b>HDFC Bank</b>••6897</span><span class="bizd-gu__n is-open">Not added</span></li>${doneRow('State Bank of India', '••4821', 'Added')}${doneRow('Bank of Baroda', '••0937', 'Added')}</ul>
@@ -1357,8 +1379,10 @@ const ACTS = {
   'lk-see': () => ACTS['pick-gstin']({ dataset: { id: S.gu.st } }),
   'gu-pick': (el) => { const st = el.dataset.id; if (st === S.gu.st) return; Object.assign(S.gu, { st, user: S.gu.link ? '' : GUSER[st] }); render(false); app.querySelector(`[data-act="gu-pick"][data-id="${st}"]`)?.focus({ preventScroll: true }); },
   'gu-send': (el) => { const g = S.gu; busy(el, 700, () => { if (S.gu !== g) return; guGo('otp', { otp: '', wait: 30 }); later(() => guTick(g), 1000); later(() => { if (S.gu === g && g.step === 'otp' && !g.otp && !g.err) guOtp(GU_OTP); }, 2600); }); },
-  'gu-back': () => guGo('pick', { otp: '' }),
-  'gu-retry': () => guGo('pick', { file: false, pw: '', otp: '' }),
+  'gu-back': () => guGo(S.gu.bank ? 'in' : 'pick', { otp: '' }),
+  'gu-retry': () => guGo(S.gu.bank ? 'in' : 'pick', { file: false, pw: '', otp: '' }),
+  'bk-in': () => guGo('in'),
+  'bk-back': () => { guGo('pick', { file: false, pw: '' }); app.querySelector('[data-act="bk-how"][aria-checked="true"]')?.focus({ preventScroll: true }); },
   'bk-how': (el) => { const how = el.dataset.id; if (how !== S.gu.how) { S.gu.how = how; render(false); } app.querySelector(`[data-act="bk-how"][data-id="${how}"]`)?.focus({ preventScroll: true }); },
   'bk-add': () => { S.gu.step = 'get'; guFetch(); },
   'bk-see': () => ACTS['pick-acct']({ dataset: { id: 'hdfc' } }),
@@ -1415,6 +1439,7 @@ const ACTS = {
   close: () => closeSheet(),
   'add-go': (el) => busy(el, 400, () => { S.add = el.dataset.id; S.reading = 0; render(false); }),
 };
+document.addEventListener('opl:asked', () => { if (S.sheet) closeSheet(); }); // js/shell.js: a side panel makes way for AI Mitra's answer
 app.addEventListener('click', (e) => {
   const el = e.target.closest('[data-act]'); if (!el || !app.contains(el)) return;
   const fn = ACTS[el.dataset.act]; if (!fn) return; e.preventDefault(); e.stopPropagation(); fn(el, e);
@@ -1478,7 +1503,7 @@ if (DESK) {
   desk = (await import('./desktop.js')).mount({
     app, icon, ui, asset, FH, DB, reduced, STILL, render, toast, openSheet, closeSheet, go, busy,
     book, YEARS, prevOf, short, full, lakh, crore, money, moneyShort, pct, rupees, sum,
-    RATIO, RGROUPS, fmtR, sameR, PNL, BS, stmList, NOW, PREV, GST, BANK, MONTHS, QTR, GVB, BAL, CHQ, CASH, ACCTS, PERIODS, perMenu, perSay, bankView, bankRead, peak, wentCard, lakhS, FULLM, BTAB,
+    RATIO, RGROUPS, fmtR, sameR, PNL, BS, stmList, NOW, PREV, GST, BANK, MONTHS, QTR, GVB, BAL, CHQ, CASH, ACCTS, PERIODS, perMenu, perSay, bankView, bankRead, peak, wentCard, lakhS, FULLM, BTAB, PANEL_ASK,
     FYM, GSTINS, GFYS, GFYKEYS, METRICS, SERIES, BUYERS, SUPPLIERS, TRADE, gfyLabel, gstinLabel, lateOf, compRead, dsum, yrOf, peakM, FULLM, unclQ,
     bobDue, bankSum, READ_ON, gstDue, novDue, gstLeft, gstOpen, BMR_GST, BMR_SRC, SWOT, SHEETS, SHEET_T, RECS, heroRead,
     areaChart, monthBars, donut, kv, legend, insight, look, vsLast, trend, rows, shareRows, tag, btn, sk, bmrBig, bullet,

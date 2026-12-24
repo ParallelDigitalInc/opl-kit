@@ -40,7 +40,9 @@ export const HUBS = [
   // Desktop: the go-live v2 prototype (15 Dec), with My network, Messages and My business (ported: ports/discovery-desktop)
   { id: 'discovery', label: 'Discovery Hub', icon: 'users-group-rounded', path: 'screens/discovery-hub/', dpath: 'screens/discovery-desktop/', views: ['mobile', 'desktop'], nav: 'grow', side: 'Discovery Hub' },
   // The business's own facts for the whole platform, opened from the account menu (js/account.js) in every desktop hub (24 Dec)
-  { id: 'profile', label: 'Business profile', icon: 'buildings', path: 'screens/business-profile/', views: ['desktop'], ahead: false },
+  { id: 'profile', label: 'Business profile', icon: 'buildings', path: 'screens/business-profile/', views: ['desktop'], ahead: false,
+    // Settings is a page of its own there (24 Dec). Clearer sizes only: without them the sidebar row still says it's outside the prototype
+    sides: globalThis.document?.documentElement.dataset.hier ? { Settings: 'settings' } : {} },
 ];
 
 export const ready = (h) => !!(h.path || h.url);

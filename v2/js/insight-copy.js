@@ -15,7 +15,7 @@ export function sales({ fy, total }) { // total: the year's sales for the GSTIN 
     txt: `You sold <b>${money(total)}</b> in ${full(fy)}, up <b>${money(total - was)}</b> on the year before. But <b>${money(total * share / 100)}</b> of it came from just 5 of your 43 buyers.`,
     table: { cols: ['Buyer', 'Share', 'Sales'], rows: top.map(([n, p]) => [n, `${p}%`, money(total * p / 100)]), foot: ['Top 5 buyers', `${share}%`, money(total * share / 100)] },
     next: `If ${top[0][0]} buys less next year, you feel it straight away. Two things help:${list(['Agree a yearly order plan with your 5 big buyers', 'Offer more of your range to your smaller buyers'])}`,
-    fu: ['How can I grow my sales?', 'How can I get buyers to pay faster?'] };
+    fu: ['How can I grow my sales?', 'How much of my money is with buyers?'] };
 }
 
 const CQ = [['Apr to Jun', 3.4, 0.6], ['Jul to Sep', 3.9, 1.0], ['Oct to Dec', 3.6, 0.5], ['Jan to Mar', 4.4, 1.1]]; // the GST page's quarters
@@ -63,7 +63,7 @@ export function bounces({ n, wrote }) {
   return { title: 'Bank statements', icon: 'buildings', think: 'Checking the cheques you wrote', done: 'Read your bank statements',
     txt: `You wrote <b>${wrote} cheques</b> since June and <b>${n} bounced</b>, both in November. Your SBI account ••4821 didn’t have enough money on the days they came in.`,
     next: `If either one is still unpaid, send the money by bank transfer. Lenders look at bounced cheques, so it helps to:${list(['Keep the money in the account until the cheque clears', 'Date your cheques for after your buyers pay you'])}`,
-    fu: ['Why is my balance down?', 'How can I get buyers to pay faster?'] };
+    fu: ['Why is my balance down?', 'How much of my money is with buyers?'] };
 }
 
 export function rank({ n, late }) {
@@ -79,7 +79,7 @@ export function dip() {
   return { title: 'Sales', icon: 'money-bag-rupee', think: 'Comparing your sales by month', done: 'Read your GST returns',
     txt: `You sold <b>${lakh(GBASE[11])}</b> in March, your lowest month of FY 2025-26. An average month is <b>${lakh(avg)}</b>.`,
     table: { cols: ['Month', '', 'Sales'], rows: [['January', '', lakh(GBASE[9])], ['February', '', lakh(GBASE[10])], ['March', '', lakh(GBASE[11])]] },
-    next: `Your EMIs and wages stay the same in a slow month, so it helps to:${list(['Collect January and February payments before March', 'Hold big purchases until April'])}`, fu: ['How can I get buyers to pay faster?', 'How can I grow my sales?'] };
+    next: `Your EMIs and wages stay the same in a slow month, so it helps to:${list(['Collect January and February payments before March', 'Hold big purchases until April'])}`, fu: ['How much of my money is with buyers?', 'How can I grow my sales?'] };
 }
 export const paid = () => ({ title: 'Payments', icon: 'buildings', think: 'Checking your payments in November', done: 'Read your bank statements',
   txt: 'Your biggest payment in November was <b>₹18 Lakh</b> to Shah Yarns. They’re also your biggest supplier, at 24% of what you buy.',
@@ -90,4 +90,4 @@ export const slower = () => ({ title: 'Bank balance', icon: 'wallet-money', thin
 export const lift = ({ pay, owed, limit, from, to, rank: r }) => ({ title: 'Bureau rank', icon: 'round-graph', think: 'Checking your cash credit use', done: 'Read your bureau report',
   txt: `You’ve drawn <b>${owed}</b> of your ${limit} cash credit limit. That’s ${from}%, and lenders like to see it under ${to}%.`,
   table: { cols: ['Cash credit', '', ''], rows: [['Drawn now', `${from}%`, owed], ['Pay back', '', pay]], foot: ['After that', `${to}%`, ''] },
-  next: `Pay <b>${pay}</b> back when your buyers pay you, even in parts. CIBIL updates your rank every month, and lower use is the quickest way to rank ${r}.`, fu: ['Can I lower my EMI?', 'How can I get buyers to pay faster?'] });
+  next: `Pay <b>${pay}</b> back when your buyers pay you, even in parts. CIBIL updates your rank every month, and lower use is the quickest way to rank ${r}.`, fu: ['Can I lower my EMI?', 'How much of my money is with buyers?'] });

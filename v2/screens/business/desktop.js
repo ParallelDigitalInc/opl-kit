@@ -138,12 +138,21 @@ const POPS = {
   per: () => ctx.perMenu().flatMap(([g, list]) => [['@g', g], ...list.map(([n, l, r]) => [n, l, r, n === ctx.S.per, 'pick-per'])]),
   series: () => Object.entries(ctx.SERIES).map(([k, [l]]) => [k, l, '', k === ctx.S.series, 'pick-series']),
 };
+// Clearer sizes: one line a choice, its number or dates beside it and nothing the page already says (Shreya, 24 Dec: "so cluttered")
+const LINE = {
+  gstin: ([v, , s]) => (v === 'all' ? '' : s.split(' · ')[0]),
+  gfy: ([, , s]) => (s.includes('added') ? '8 of 12 months' : ''),
+  year: ([v, , s]) => (s.includes('Not added') ? s : s.replace('Filed on', 'Filed')),
+  acct: ([v]) => (v === 'all' ? '' : ctx.ACCTS[v].sub.replace(/^\D+(?=••)/, '')),
+};
+// each bank by its logo (Shreya, 24 Dec), the same files as the Add statement dialog
+const bankMark = (v) => { const g = ctx.ACCTS[v].logo; return `<span class="bizd-pop__logo" aria-hidden="true">${g ? `<img src="../loan-application/img/${g}" alt="">` : ic('buildings', 20)}</span>`; };
+const popRows = (id) => (GX && LINE[id] ? POPS[id]().map((x) => [x[0], x[1], LINE[id](x), x[3], x[4]]) : POPS[id]());
 const POP_LABEL = { gstin: 'GSTIN', gfy: 'Financial year', year: 'Financial year', acct: 'Bank account', per: 'Period', series: 'Show in the chart' };
-// A menu ends with the way to add what it doesn't have yet: the year's missing returns, Bank of Baroda's November. (Add
-// GSTIN and Add account are buttons beside their menus, as on OPL's pages)
-const popAdd = (id) => { const [t, act] = id === 'acct' ? (!GX ? ['Add bank account', 'soon'] : ctx.bobDue() ? ['Add November statement', 'bank-update'] : []) : GX && id === 'gfy' && ctx.gstDue() ? ['Add missing returns', 'gst-add'] : [];
+// Adding is never in a menu on Clearer sizes: Add GSTIN and Add account sit beside it, and the line under the page's lead adds what's missing
+const popAdd = (id) => { const [t, act] = !GX && id === 'acct' ? ['Add bank account', 'soon'] : [];
   return t ? `<button type="button" class="dsk-pop__opt bizd-pop__opt bizd-pop__add" data-act="${act}"><span class="bizd-pop__t"><span>${ic('add-circle')}${t}</span></span></button>` : ''; };
-const pop = (id) => `<div class="dsk-pop bizd-pop ${id === 'per' ? 'bizd-pop--per' : ''}" role="listbox" aria-label="${POP_LABEL[id]}">${POPS[id]().map(([v, l, s, on, act]) => v === '@g' ? `<p class="bizd-pop__g" role="presentation">${l}</p>` : `<button type="button" role="option" class="dsk-pop__opt bizd-pop__opt" data-act="${act}" data-id="${v}" aria-selected="${on}"><span class="bizd-pop__t"><span>${l}</span>${s ? `<small>${s}</small>` : ''}</span>${on ? ic('check-circle-bold') : ''}</button>`).join('')}${popAdd(id)}</div>`;
+const pop = (id) => `<div class="dsk-pop bizd-pop ${id === 'per' ? 'bizd-pop--per' : ''}" role="listbox" aria-label="${POP_LABEL[id]}">${popRows(id).map(([v, l, s, on, act]) => v === '@g' ? `<p class="bizd-pop__g" role="presentation">${l}</p>` : `<button type="button" role="option" class="dsk-pop__opt bizd-pop__opt" data-act="${act}" data-id="${v}" aria-selected="${on}"><span class="bizd-pop__t"><span>${GX && id === 'acct' ? bankMark(v) : ''}${l}</span>${s ? `<small>${s}</small>` : ''}</span>${on ? ic(GX ? 'unread' : 'check-circle-bold') : ''}</button>`).join('')}${popAdd(id)}</div>`;
 /* Key metrics, OPL's own way (their GST Analysis, Sales Overview → Filter): a small menu under the button, each tick shows
    or hides the figure at once, no limit and no Save. One always stays on, so the card is never empty. */
 let popStill = false; // ticking keeps the menu open, so it doesn't play its entrance again
@@ -181,8 +190,8 @@ const vzDumbbell = (was, now, wasL, nowL, fmt) => { const hi = Math.max(was, now
 const vzBars = (rows, note = '') => { const hi = Math.max(...rows.map((r) => r[1]));
   return `<div class="bizd-vz"><ul class="bizd-vz__bars" role="img" aria-label="${rows.map(([l, v, , t]) => `${l} ${t}`).join(', ')}">${rows.map(([l, v, c, t]) => `<li><span class="bizd-vz__bl">${l}</span><span class="bizd-vz__bt"><i class="${c}" style="--w:${((v / hi) * 100).toFixed(1)}%" title="${l}: ${t}"></i></span><b>${t}</b></li>`).join('')}</ul>${note ? `<p class="bizd-vz__k">${note}</p>` : ''}</div>`; };
 const vzPairs = (months, a, b) => { const hi = Math.max(...a, ...b);
-  return `<div class="bizd-vz"><ul class="bizd-vz__pairs" role="img" aria-label="${months.map((m, i) => `${m}: in ${ctx.lakh(a[i])}, out ${ctx.lakh(b[i])}`).join('; ')}">${months.map((m, i) => `<li><span class="bizd-vz__pc"><i class="is-a" style="--h:${((a[i] / hi) * 100).toFixed(1)}%" title="${m} money in: ${ctx.lakh(a[i])}"></i><i class="is-b" style="--h:${((b[i] / hi) * 100).toFixed(1)}%" title="${m} money out: ${ctx.lakh(b[i])}"></i></span><span>${m}</span></li>`).join('')}</ul>
-    <p class="bizd-vz__k"><span><i class="is-a"></i>Money in</span><span><i class="is-b"></i>Money out</span></p></div>`; };
+  return `<div class="bizd-vz"><ul class="bizd-vz__pairs" role="img" aria-label="${months.map((m, i) => `${m}: in ${ctx.lakh(a[i])}, out ${ctx.lakh(b[i])}`).join('; ')}">${months.map((m, i) => `<li><span class="bizd-vz__pc"><i class="is-a" style="--h:${((a[i] / hi) * 100).toFixed(1)}%" title="${m} money credited: ${ctx.lakh(a[i])}"></i><i class="is-b" style="--h:${((b[i] / hi) * 100).toFixed(1)}%" title="${m} money debited: ${ctx.lakh(b[i])}"></i></span><span>${m}</span></li>`).join('')}</ul>
+    <p class="bizd-vz__k"><span><i class="is-a"></i>Money credited</span><span><i class="is-b"></i>Money debited</span></p></div>`; };
 const vzScale = (at) => `<div class="bizd-vz" role="img" aria-label="Rank ${at} on a scale of 1 to 10, where 1 is best. Ranks 1 to 3 can get loans without collateral"><ol class="bizd-vz__scale">${Array.from({ length: 10 }, (_, k) => `<li class="${k < 3 ? 'is-band' : ''} ${k + 1 === at ? 'is-you' : ''}" title="Rank ${k + 1}${k < 3 ? ', collateral-free' : ''}">${k + 1 === at ? '<b>You</b>' : ''}<span>${k + 1}</span></li>`).join('')}</ol>
     <p class="bizd-vz__k"><span><i class="is-band"></i>Collateral-free, ranks 1 to 3</span><span>1 is the best rank</span></p></div>`;
 // A small line over the years (Shreya, 20 Dec: the turnover card "can be line chart"): one series as a 2px line with dots,
@@ -212,7 +221,7 @@ const RECORDS = () => {
       [`${ctx.crore(G.GT.sales)} turnover reported`, 'ok', 'It matches your income tax return, which gives lenders a clear picture of your size.', ['Sales breakdown', 'gst-sheet', null, { 'data-id': 'trade' }],
         vzLine([...ctx.YEARS].reverse().map(ctx.short), [...ctx.YEARS].reverse().map((y) => ctx.book(y).rev), [...ctx.YEARS].reverse().map((y) => (ctx.GFYS[y] ? 418 * ctx.GFYS[y].k : null)), 'ITR turnover', 'GST sales', ctx.moneyShort)]] },
     { id: 'bank', title: 'Bank statements', open: 'open-bank', fresh: GX ? (ctx.bobDue() ? ['Bank of Baroda’s November isn’t in yet', 'Add statement', 'bank-update'] : ['Updated today']) : S.stale ? ['Last shared 8 months ago', 'Update', 'bank-update'] : [`Updated ${ctx.READ_ON.bank}`], cards: [
-      ['More in than out, 6 months running', 'ok', 'More money came into your bank than went out, every month from June to November.', ['Money in and out', 'open-bank'], vzPairs(ctx.BANK.months, ctx.bankSum(ctx.BANK.inn), ctx.bankSum(ctx.BANK.out))],
+      ['More in than out, 6 months running', 'ok', 'More money came into your bank than went out, every month from June to November.', ['Credits and debits', 'open-bank'], vzPairs(ctx.BANK.months, ctx.bankSum(ctx.BANK.inn), ctx.bankSum(ctx.BANK.out))],
       [`${ctx.lakh(ctx.QTR.inn - ctx.QTR.out)} net cash flow`, 'ok', `From September to November, across ${ctx.S.blink.length ? 'all your accounts' : 'your SBI and Bank of Baroda accounts'}.`, ['Cash by month', 'bank-cash'],
         vzBars([['In', ctx.QTR.inn, 'is-a', ctx.moneyShort(ctx.QTR.inn)], ['Out', ctx.QTR.out, 'is-b', ctx.moneyShort(ctx.QTR.out)]])]] },
     { id: 'itr', title: 'Income tax returns', open: 'open-itr', fresh: GX ? (S.idue ? ['Your FY 2025-26 return isn’t in yet', 'Add return', 'add-open'] : [S.iup.has(ctx.YEARS[0]) ? 'Updated today' : `Updated ${N.filed}`]) : [`ITR-6 filed ${N.filed}`], cards: [
@@ -322,7 +331,7 @@ function gfyPick() {
   const S = ctx.S; const n = 12 - ctx.G.MISS; if (n === 12) return chipPick('gfy', 'Financial year', ctx.gfyLabel());
   if (S.gtoast === undefined) S.gtoast = !store.get();
   const open = S.dpop === 'gfy';
-  return `<div class="dsk-popwrap"><button type="button" class="chip bizd-chip is-due" data-dact="pop" data-id="gfy" aria-haspopup="listbox" aria-expanded="${open}" aria-label="Financial year: ${ctx.gfyLabel()}, ${n} of 12 months added. Change"><span>${ctx.gfyLabel()}</span><span class="bizd-chip__n">${n}/12</span>${ic('alt-arrow-down')}</button>${open ? pop('gfy') : S.gtoast && !S.sheet ? dueToast() : ''}</div>`;
+  return `<div class="dsk-popwrap"><button type="button" class="chip bizd-chip is-due" data-dact="pop" data-id="gfy" aria-haspopup="listbox" aria-expanded="${open}" aria-label="Financial year: ${ctx.gfyLabel()}, ${n} of 12 months added. Change"><span>${ctx.gfyLabel()}</span><span class="bizd-chip__n">${n}/12</span>${ic('alt-arrow-down')}</button>${open ? pop('gfy') : S.gtoast && !S.sheet && !S.dpop ? dueToast() : ''}</div>`;
 }
 const gMeta = () => (!GX || L() ? '' : !ctx.gstDue() ? `${ic('check-circle', 16)}All returns up to date · Updated today` : 'Updated 10 Dec 2026');
 // The line's colour says how late the update is (Nehal, 21 Dec): neutral while it's new (Shreya, 24 Dec: green reads as already uploaded), amber after 2 days, red after 7.
@@ -451,7 +460,7 @@ function lateTable() {
   const { rupees } = ctx; const late = ctx.G.FILINGS.filter((f) => f.late);
   if (!late.length) return '<p class="bizd-lt__none">Every return was filed on time.</p>';
   return `<table class="bizd-stm bizd-lt"><caption class="sr-only">Returns filed late</caption><thead><tr><th scope="col">Return</th><th scope="col">Due</th><th scope="col">Filed</th><th scope="col">Late fee</th></tr></thead>
-    <tbody>${late.map((f) => `<tr><th scope="row"><b>${f.st}</b><small>${f.period.length > 3 ? f.period.replace('–', ' to ') : ctx.FULLM[f.m]}</small></th><td>${f.due}</td><td>${f.filed}<small class="is-watch">${daysLate(f.late)}</small></td><td>${rupees(f.fee)}</td></tr>`).join('')}</tbody></table>`;
+    <tbody>${late.map((f) => `<tr><th scope="row"><b>${f.st}</b><small>${f.period.length > 3 ? f.period.replace('–', ' to ').replace(', ', ' · ') : ctx.FULLM[f.m]}</small></th><td>${f.due}</td><td>${f.filed}<small class="is-watch">${daysLate(f.late)}</small></td><td>${rupees(f.fee)}</td></tr>`).join('')}</tbody></table>`;
 }
 function scoreRows() {
   const G = ctx.G; const F = ctx.GFYS[G.GYR]; const rows = ctx.GSTINS.filter(([st]) => G.GFIL === 'all' || st === G.GFIL).sort((x, y) => F.scores[x[0]] - F.scores[y[0]]);
@@ -465,7 +474,7 @@ const gMove = (rows) => `<table class="bizd-stm bizd-gmv"><tbody>${rows.map(([op
 const LEDN = { lcr: ['Credit ledger', 'cr', 'Credit claimed', 'Used and reversed'], lcash: ['Cash ledger', 'cash', 'Money added', 'Used for tax, interest and fees'] };
 const gPanel = (title, inner) => `<section class="dsk-card bizd-gpan"><h3 class="bizd-gpan__t">${title}</h3>${inner}</section>`;
 const gDl = (id) => ctx.btn('Download PDF', 'dl', { variant: 'secondary', iconLeft: 'download-minimalistic', attrs: { 'data-id': id } });
-const QTRS = ['Apr to Jun', 'Jul to Sep', 'Oct to Dec', 'Jan to Mar'];
+const QTRS = ['Q1 · Apr to Jun', 'Q2 · Jul to Sep', 'Q3 · Oct to Dec', 'Q4 · Jan to Mar'];
 function ledSheet(id) {
   const { rupees } = ctx; const [t, k, inn] = LEDN[id]; const l = ctx.G.LED[k];
   return `<div class="sheet__head"><h2 class="sheet__title">${t}</h2><p>${ctx.gfyLabel()} · ${ctx.gstinLabel()}</p></div>
@@ -582,8 +591,8 @@ function itrRatios(B, P) {
 const DL = [['itr', 'Full return (ITR-6)', 'As filed, with your computation'], ['pnl', 'Profit and loss', 'Revenue, expenses and net profit'], ['bs', 'Balance sheet', 'Assets, liabilities and net worth']];
 const dlMenu = () => { const S = ctx.S; const on = S.dpop === 'dl';
   return `<div class="dsk-popwrap">${ctx.ui.button({ label: 'Download', size: 'sm', variant: 'secondary', iconLeft: 'download-minimalistic', iconRight: 'alt-arrow-down', attrs: { 'data-dact': 'pop', 'data-id': 'dl', 'aria-haspopup': 'menu', 'aria-expanded': String(on) } })}
-    ${on ? `<div class="dsk-pop bizd-pop bizd-pop--dl" role="menu" aria-label="Download, ${ctx.full(S.fy)}">${DL.map(([id, l, sub]) => `<button type="button" role="menuitem" class="dsk-pop__opt bizd-pop__opt" data-act="dl" data-id="${id}"><span class="bizd-pop__i">${ic('document-text')}</span><span class="bizd-pop__t"><span>${l}</span><small>${sub}</small></span></button>`).join('')}
-      <p class="bizd-pop__foot">PDF files for ${ctx.full(S.fy)} · PAN ••••••689H</p></div>` : ''}</div>`; };
+    ${on ? `<div class="dsk-pop bizd-pop bizd-pop--dl" role="menu" aria-label="Download, ${ctx.full(S.fy)}">${DL.map(([id, l, sub]) => (GX ? `<button type="button" role="menuitem" class="dsk-pop__opt bizd-pop__opt" data-act="dl" data-id="${id}"><span class="bizd-pop__t"><span>${l}</span></span></button>` : `<button type="button" role="menuitem" class="dsk-pop__opt bizd-pop__opt" data-act="dl" data-id="${id}"><span class="bizd-pop__i">${ic('document-text')}</span><span class="bizd-pop__t"><span>${l}</span><small>${sub}</small></span></button>`)).join('')}
+      ${GX ? '' : `<p class="bizd-pop__foot">PDF files for ${ctx.full(S.fy)} · PAN ••••••689H</p>`}</div>` : ''}</div>`; };
 /* ---------- Income tax returns, Clearer sizes: Shreya's frame 2154:57607 (24 Dec) ----------
    One page, three stops: Overview, Lender view (was the Ratios tab) and Statements; the tabs glide to a stop, as on BMR
    insights. "Of every ₹100 of sales" is gone (Shreya: not relatable, confusing): the card shows the ₹ and the share.
@@ -705,7 +714,7 @@ function bankX() {
   const { lakh, money, sum } = ctx; const S = ctx.S; const V = ctx.bankView(); const left = V.In - V.Out; const p = ctx.PERIODS[S.per]; const n = V.months.length;
   const pick = Math.min(S.pick.bank, n - 1); const many = n > 6 ? 'is-many' : '';
   const [hiAt, hi] = ctx.peak(V.hi, n); const [loAt, lo] = ctx.peak(V.lo, n, Math.min);
-  const right = `${!S.blink.length ? ctx.btn('Add account', 'bank-link', { size: 'sm', variant: 'ghost', iconLeft: 'add' }) : ''}${chipPick('acct', 'Account', V.a.chip)}${chipPick('per', 'Period', p.label)}`;
+  const right = `${!S.blink.length ? ctx.btn('Add account', 'bank-link', { size: 'sm', variant: 'ghost', iconLeft: 'add' }) : ''}${chipPick('acct', 'Account', V.a.chip)}${chipPick('per', 'Period', p.chip || p.label)}`;
   const late = ctx.bobDue() && ['all', 'bob'].includes(S.acct);
   const more = (id) => gBtn('View monthly breakdown', 'bank-tab', { 'data-id': id });
   // the card says what went wrong when something did: its title is the news, not the record's name
@@ -715,9 +724,11 @@ function bankX() {
         ${ctx.rows([...(V.bounced ? [['<i class="biz-dot biz-dot--bad"></i>Insufficient funds', V.bounced], ['<i class="biz-dot biz-dot--off"></i>Technical issue', 'None']] : []), ['<i class="biz-dot biz-dot--ok"></i>Cleared', V.got - V.bounced]])}
         ${mitraRow(V.bounced ? 'Why did my cheques bounce?' : 'How can I avoid bounces?')}`, 'bizd-chq', 'id="bank-chq"');
   const chart = card(`${cardHead('Monthly cash flow', `${V.span} 2026`, gLink('View breakdown', 'bank-tab', 'data-id="bmoney"'))}
-      ${ctx.areaChart('bankd', V.months, V.inn, V.out, pick, ['Money in', 'Money out'], { tip: true, inset: 40, w: 750, h: 244 })}
-      ${vzKey(['is-a', 'Money in'], ['is-b', 'Money out'])}`, 'bizd-chartcard');
-  // beside Money in: what the money out was for
+      ${ctx.areaChart('bankd', V.months, V.inn, V.out, pick, ['Money credited', 'Money debited'], { tip: true, inset: 40, w: 750, h: 244 })}
+      ${vzKey(['is-a', 'Money credited'], ['is-b', 'Money debited'])}`, 'bizd-chartcard');
+  // high or low against the same months last year, as on ITR; debits are amber when they grew faster than credits
+  const vs = (k, good = V.vs?.[k] >= 0) => (V.vs && !L() ? gVs(V.vs[k], 'last year', { good, bare: k !== 'inn' }) : '');
+  // beside Money credited: what the money debited was for
   const spent = `<section class="dsk-cmr bizd-side" aria-labelledby="bizd-went-t">
       <header class="dsk-cmr__head"><h2 class="dsk-cmr__title" id="bizd-went-t">Expenses</h2></header>
       <div class="bizd-side__body">${L() ? `${sk('100%', 8)}${sk('100%', 140)}` : `
@@ -741,8 +752,8 @@ function bankX() {
   const band = !late || L() ? '' : lateBand(S.bdue, S.bdue === 'over' ? lateSay('over', 'bank', 'Bank of Baroda', 'Add your November 2026 statement', 'to bring your cash flow up to date') : lateSay(S.bdue, 'bank', '', 'Add your November 2026 Bank of Baroda statement', 'to bring your cash flow up to date'), 'Add statement', 'bank-update');
   const meta = L() ? '' : late ? (S.acct === 'bob' ? `Updated ${ctx.READ_ON.bob}` : `Updated ${ctx.READ_ON.bank}`) : `${ic('check-circle', 16)}${S.acct === 'all' ? 'All accounts up to date' : 'Up to date'} · Updated ${S.bin || S.acct === 'hdfc' ? 'today' : ctx.READ_ON.bank}`;
   return `${head('Bank statement analysis', meta, right)}${S.ui === 'error' ? stateErr('your bank statements') : `
-    <div class="dsk-row">${hero({ id: 'bizd-bank-t', label: 'Money in', fig: money(V.In), read: ctx.bankRead(V),
-      facts: [['card', 'Money out', money(V.Out)], ['hand-money', 'Net cash flow', `${left >= 0 ? '+' : '−'}${lakh(Math.abs(left))}`], ['wallet-money', 'Average balance', lakh(V.avg)]], ask: 'Why is my balance down?' })}${spent}</div>${band}
+    <div class="dsk-row">${hero({ id: 'bizd-bank-t', label: 'Money credited', fig: money(V.In), figX: vs('inn'), read: ctx.bankRead(V),
+      facts: [['card', 'Money debited', `${money(V.Out)}${vs('out', V.vs?.out <= V.vs?.inn)}`], ['hand-money', 'Net cash flow', `${left >= 0 ? '+' : '−'}${lakh(Math.abs(left))}${vs('net')}`], ['wallet-money', 'Average balance', `${lakh(V.avg)}${vs('avg')}`]], ask: 'Why is my balance down?' })}${spent}</div>${band}
     ${L() ? sec('bizd-io-t', 'Transactions', skCard()) : `${sec('bizd-io-t', 'Transactions', `<div class="bizd-io">${chart}${chq}</div>`)}
     ${sec('bizd-bc-t', 'Balance and cash', `<div class="bizd-g2">${balance}${cash}</div>`)}`}`}`;
 }
@@ -752,7 +763,7 @@ function bankPage() {
   const read = `${left >= 0 ? `${lakh(left)} more came in than went out.` : `${lakh(-left)} more went out than came in.`}${V.bounced ? ` ${V.bounced} of your cheques bounced in November.` : ''}`;
   const pick = Math.min(S.pick.bank, V.months.length - 1);
   const balHi = Math.max(...V.whole); const balLo = Math.min(...V.whole); const avg = V.avg;
-  const right = `${GX && !S.blink.length ? ctx.btn('Add account', 'bank-link', { size: 'sm', variant: 'ghost', iconLeft: 'add' }) : ''}${chipPick('acct', 'Account', V.a.chip)}${chipPick('per', 'Period', p.label)}`;
+  const right = `${GX && !S.blink.length ? ctx.btn('Add account', 'bank-link', { size: 'sm', variant: 'ghost', iconLeft: 'add' }) : ''}${chipPick('acct', 'Account', V.a.chip)}${chipPick('per', 'Period', p.chip || p.label)}`;
   const late = ctx.bobDue() && ['all', 'bob'].includes(S.acct);
   const chq = `<section class="dsk-cmr bizd-side" id="bank-chq" aria-labelledby="bizd-chq-t">
       <header class="dsk-cmr__head"><h2 class="dsk-cmr__title" id="bizd-chq-t">Cheques issued</h2><p class="dsk-cmr__date">${V.span}</p></header>
@@ -808,9 +819,9 @@ function analyticsPage() {
       ${ctx.insight('Your top 5 buyers bring in 54% of sales. Most of what you buy comes from Gujarat.', 'sales')}
       ${G.LATE_N ? ctx.look('alarm', `${G.LATE_N} returns filed late this year`, 'look-late') : ''}`, 'bizd-an');
   const bank = card(`${cardHead('Bank statements', `Sep to Nov 2026${ctx.bobDue() ? ' · <span class="bizd-pop__due">November is missing Bank of Baroda</span>' : ''}`, open('Bank statements', 'open-bank'))}
-      <div class="biz-figs">${ctx.legend('', 'Money in', crore(sum(V.inn)))}${ctx.legend('', 'Money out', crore(sum(V.out)))}</div>
-      ${ctx.areaChart('ab', V.m, V.inn, V.out, S.pick.ab, ['Money in', 'Money out'], { tip: true, inset: 40, w: 560, h: 200 })}
-      ${vzKey(['is-a', 'Money in'], ['is-b', 'Money out'])}
+      <div class="biz-figs">${ctx.legend('', 'Money credited', crore(sum(V.inn)))}${ctx.legend('', 'Money debited', crore(sum(V.out)))}</div>
+      ${ctx.areaChart('ab', V.m, V.inn, V.out, S.pick.ab, ['Money credited', 'Money debited'], { tip: true, inset: 40, w: 560, h: 200 })}
+      ${vzKey(['is-a', 'Money credited'], ['is-b', 'Money debited'])}
       ${ctx.insight(`${lakh(sum(V.inn) - sum(V.out))} more came in than went out.`, 'bank3')}
       ${ctx.look('wallet-2', '2 of your cheques bounced in November', 'look-cheques')}`, 'bizd-an');
   const kept = (NOW.pat / NOW.rev) * 100;
@@ -881,6 +892,8 @@ function overlay(id) {
   f.querySelectorAll('.lov-ask').forEach((n) => { const x = document.createElement('template'); x.innerHTML = mitraRow(n.textContent.trim()); n.replaceWith(x.content); });
   const ft = f.querySelector('.bizd-foot'); ft?.remove(); // a short task's one button, under its content
   const sky = f.querySelector('.bizd-scene'); sky?.remove();
+  // the panel's question for AI Mitra: right under what it's about, and kept in view when the panel is long
+  const q = GX && (id === 'ratio' ? f.querySelector('.dsk-ask')?.dataset.ask : ctx.PANEL_ASK[id]); if (q) f.querySelector('.dsk-ask')?.remove();
   const body = [...f.childNodes].map((n) => n.outerHTML ?? n.textContent).join('').trim();
   const still = shownSheet === id ? 'is-still' : '';
   const reading = (id === 'add' && ctx.S.add) || ctx.S.gu?.step === 'get'; // no ✕ while a return is being read
@@ -891,7 +904,7 @@ function overlay(id) {
   </div></div>`;
   return `<div class="sheet-scrim dsk-scrim dsk-scrim--drawer ${still}" data-act="scrim"><div class="sheet dsk-modal dsk-modal--drawer bizd-drawer bizd-drawer--${id}" role="dialog" aria-modal="true" tabindex="-1" aria-labelledby="dsk-modal-t">
     <div class="dsk-modal__head">${id === 'ratio' && ctx.S.rfrom ? ctx.ui.iconButton({ name: 'arrow-left', label: 'All ratios', attrs: { 'data-dact': 'stm', 'data-id': 'rall' } }) : ''}${hd}${reading ? '' : ctx.ui.iconButton({ name: 'close', label: 'Close', attrs: { 'data-act': 'close' } })}</div>
-    <div class="dsk-modal__body">${body}</div>
+    <div class="dsk-modal__body">${body}${q ? `<div class="bizd-drawer__ask">${mitraRow(q)}</div>` : ''}</div>
   </div></div>`;
 }
 // The month sheets travel: each render redraws them, so they start from where they last stood
@@ -915,7 +928,7 @@ function after(fresh) {
   shownSheet = ctx.S.sheet || null; moveSheets(m);
   // Where you stand opened from one row: the drawer starts at that quadrant
   if (m && ctx.S.sheet === 'swot' && ctx.S.swotAt != null) { m.querySelector(`#swot-${ctx.S.swotAt}`)?.scrollIntoView({ block: 'start' }); ctx.S.swotAt = null; }
-  if (ctx.S.dpop && popByKey) ctx.app.querySelector('.dsk-pop [aria-selected="true"], .dsk-pop button')?.focus({ preventScroll: true });
+  if (ctx.S.dpop && popByKey) (ctx.app.querySelector('.dsk-pop [aria-selected="true"]') || ctx.app.querySelector('.dsk-pop button'))?.focus({ preventScroll: true });
   popByKey = false;
 }
 

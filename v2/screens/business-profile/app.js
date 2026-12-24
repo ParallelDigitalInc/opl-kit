@@ -10,7 +10,7 @@
 //     Its description isn't repeated here (Shreya, 24 Dec: it felt odd); "Places of business" is theirs too, GST's own term.
 // Facts are in js/business.js: onboarding's (screens/onboarding/app.js) and the books (js/books.js). PAN and GSTINs are masked, as there
 // (OPL, 19 Dec: PII was visible); Show numbers reveals them.
-import { button, iconButton, textField, avatar, badge, toggle, esc } from '../../js/ui.js';
+import { check, button, iconButton, textField, avatar, badge, toggle, esc } from '../../js/ui.js';
 import { icon } from '../../js/icons.js';
 import { toast } from '../../js/core.js';
 import { openHub, presPanel } from '../../js/port.js';
@@ -37,7 +37,7 @@ const NAV = [
   ['Get financing', [['banknote-2', 'Loans'], ['hand-stars', 'Subsidies'], ['pie-chart', 'Equity'], ['shield-star', 'Insurance']]],
   ['Grow business', [['shop-2', 'Discovery Hub'], ['feed', 'News']]],
 ];
-const navItem = ([i, label]) => `<button type="button" class="dsk-nav__item" data-act="side" data-side="${label}">${icon(i, 18)}<span class="dsk-nav__txt">${label}</span></button>`;
+const navItem = ([i, label]) => `<button type="button" class="dsk-nav__item" data-act="side" data-side="${label}"${label === 'Settings' && S.tab === 'settings' ? ' aria-current="page"' : ''}>${icon(i, 18)}<span class="dsk-nav__txt">${label}</span></button>`;
 const navToggle = () => iconButton({ name: 'sidebar-minimalistic', size: 'sm', className: 'dsk-navtog', label: S.nav ? 'Show sidebar' : 'Hide sidebar', attrs: { 'data-act': 'nav' } });
 const sidebar = () => `<aside class="dsk-nav" aria-label="Main">
     <div class="dsk-nav__head"><span class="dsk-brand" role="img" aria-label="MSME47"><span class="dsk-brand__mark" aria-hidden="true">47</span><span class="dsk-brand__name" aria-hidden="true">MSME47</span></span>${S.nav ? '' : navToggle()}</div>
@@ -59,7 +59,7 @@ const topbar = () => `<header class="dsk-top">
 
 /* Search window, Finance Hub's: this page's sections and the other pages */
 const PAGES = () => [...TABS.map(([id, l]) => ['Business profile', l, () => go(id)]),
-  ['Pages', 'Dashboard', () => openHub('home')], ['Pages', 'Loans', () => openHub('finance', 'home')], ['Pages', 'Subsidies', () => openHub('finance', 'subsidies')], ['Pages', 'My business, Discovery Hub', () => openHub('discovery', 'mybiz')]];
+  ['Pages', 'Settings', () => go('settings')], ['Pages', 'Dashboard', () => openHub('home')], ['Pages', 'Loans', () => openHub('finance', 'home')], ['Pages', 'Subsidies', () => openHub('finance', 'subsidies')], ['Pages', 'My business, Discovery Hub', () => openHub('discovery', 'mybiz')]];
 const palHits = () => PAGES().filter(([, l]) => l.toLowerCase().includes(S.pal.q.trim().toLowerCase()));
 const palList = () => { let last = ''; const r = palHits(); return r.length ? r.map(([g, l], k) => { const h = g === last ? '' : `<p class="dsk-pal__group">${g}</p>`; last = g; return `${h}<button type="button" class="dsk-pal__row" role="option" id="pal-${k}" data-act="pal-go" data-id="${k}" aria-selected="${k === S.pal.i}"><span class="dsk-pal__t"><span class="dsk-pal__name">${l}</span></span></button>`; }).join('') : `<div class="dsk-pal__empty"><p>No matches for “${esc(S.pal.q)}”</p><span>Try a page or a part of your profile.</span></div>`; };
 const palette = () => `<div class="dsk-pal-scrim" data-act="pal-close"><div class="dsk-pal" role="dialog" aria-modal="true" aria-label="Search">
@@ -105,6 +105,14 @@ PANEL.privacy = () => {
     + sec('Who can see each section', '', list(privacy.SECTIONS.map(who)), p.priv ? 'Your account is private, so these don’t apply right now.' : 'Connections are the businesses in your network.')
     + sec('Blocked businesses', '', left.length ? list(left.map(([n, s, img]) => row({ lead: avatar({ name: n, src: `../../ports/discovery-desktop/img/${img}.svg` }), t: n, s, end: button({ label: 'Unblock', variant: 'secondary', size: 'sm', attrs: { 'data-act': 'unblock', 'data-id': n, 'aria-label': `Unblock ${n}` } }) }))) : '<div class="dsk-card bp-none"><p>You haven’t blocked anyone</p></div>', 'They can’t see your profile or catalogue, or message you.');
 };
+// Settings (24 Dec): only what an owner can really choose. OPL's list also had a weekly digest, sharing with lenders, credit report
+// refresh, applying to schemes for you, and layout density; Shreya left those out
+const alertRow = (k, t, s, off) => row({ t, s, end: toggle({ checked: D.alerts[k] && !off, disabled: off, attrs: { 'data-alert': k, 'aria-label': t } }) });
+PANEL.settings = () => { const none = !D.alerts.due && !D.alerts.match;
+  return sec('Alerts', '', list([alertRow('due', 'Due dates', 'Loan EMIs, GST returns and income tax returns, before they’re due'),
+      alertRow('match', 'New matches', 'When a new loan or subsidy fits your business'),
+      alertRow('wa', 'Send them on WhatsApp too', none ? 'Turn on an alert first' : `To ${esc(D.me.phone)}`, none)]), 'You’ll find these under the bell on every page.')
+    + sec('Language', '', `<div class="dsk-card bp-list bp-langs" role="radiogroup" aria-label="Language">${check({ type: 'radio', name: 'lang', value: 'en', label: 'English', checked: true })}${check({ type: 'radio', name: 'lang', value: 'hi', label: 'हिंदी (Hindi)' })}</div>`); };
 const bin = (from, x) => iconButton({ name: 'trash-bin-minimalistic', label: `Delete ${x.name}`, size: 'sm', attrs: { 'data-act': 'del', 'data-from': from, 'data-id': x.id } });
 const TABS = [['overview', 'Overview'], ['registration', 'Registration'], ['industry', 'Industry'], ['people', 'Key people'], ['contact', 'Contact details'], ['certificates', 'Certificates'], ['privacy', 'Privacy and visibility']];
 
@@ -145,7 +153,7 @@ const hero = () => `<section class="dsk-hero bp-hero" aria-labelledby="bp-name">
 const page = () => `<section class="screen dsk bp ${S.nav ? 'is-collapsed' : ''}">
     ${sidebar()}
     <div class="dsk-main body">${topbar()}
-      <div class="dsk-page bp-page">
+      ${S.tab === 'settings' ? `<div class="dsk-page bp-page"><h1 class="dsk-head__title bp-title">Settings</h1><div class="bp-body">${PANEL.settings()}</div></div>` : `<div class="dsk-page bp-page">
         <h1 class="dsk-head__title bp-title">Business profile</h1>
         ${hero()}
         <div class="bp-cols">
@@ -154,7 +162,7 @@ const page = () => `<section class="screen dsk bp ${S.nav ? 'is-collapsed' : ''}
             ${PANEL[S.tab]()}
           </div>
         </div>
-      </div>
+      </div>`}
     </div>
     ${S.sheet ? drawer() : ''}${S.pal ? palette() : ''}
   </section>`;
@@ -178,14 +186,15 @@ const mark = () => document.querySelectorAll('.pres [data-jump]').forEach((a) =>
 function fromHash() {
   const h = location.hash.slice(1) || 'overview'; const [t, sub] = h === 'menu' ? ['overview'] : h.split('-');
   if (!PANEL[t]) return; S.tab = t; S.pal = null; step = h;
-  S.sheet = sub === 'edit' ? (t === 'people' ? { id: 'person', of: 'as' } : { id: 'own' }) : null;
+  document.title = `${t === 'settings' ? 'Settings' : 'Business profile'} · OPL prototype`;
+  S.sheet = sub === 'add' && t === 'people' ? { id: 'person' } : sub === 'edit' ? (t === 'people' ? { id: 'person', of: 'as' } : { id: 'own' }) : null;
   render(true); import('../../js/account.js').then((m) => { m.close(); if (h === 'menu') m.toggle(app.querySelector('.dsk-acct')); });
 }
 
 /* ---------------- Actions ---------------- */
 const values = (f) => Object.fromEntries([...f.querySelectorAll('[name]:not(:disabled)')].map((n) => [n.name, n.value]));
 const ACT = {
-  side: (el) => { const l = el.dataset.side; if (l === 'Loans') openHub('finance', 'home'); else if (l === 'Subsidies') openHub('finance', 'subsidies'); else if (l === 'Help & Support') later('Help is'); else if (l === 'Settings') later('Settings are'); },
+  side: (el) => { const l = el.dataset.side; if (l === 'Loans') openHub('finance', 'home'); else if (l === 'Subsidies') openHub('finance', 'subsidies'); else if (l === 'Help & Support') later('Help is'); else if (l === 'Settings') { step = 'settings'; go('settings'); } },
   nav: () => { S.nav = !S.nav; render(); app.querySelector('.dsk-navtog')?.focus(); },
   later: (el) => later(el.dataset.what),
   messages: () => openHub('discovery', 'messages'),
@@ -220,6 +229,9 @@ app.addEventListener('input', (e) => {
   const box = e.target.closest('.field'); if (box?.classList.contains('is-error')) { box.classList.remove('is-error'); box.querySelector('.field__help')?.remove(); e.target.removeAttribute('aria-invalid'); }
 });
 app.addEventListener('change', (e) => {
+  const a = e.target.dataset.alert;
+  if (a) { D.alerts = { ...D.alerts, [a]: e.target.checked }; keep(); render(); app.querySelector(`[data-alert="${a}"]`)?.focus({ preventScroll: true }); toast('Changes saved'); return; }
+  if (e.target.name === 'lang') { app.querySelector('[name="lang"][value="en"]').checked = true; later('Hindi is'); return; }
   const k = e.target.dataset.flip; const w = e.target.dataset.who; if (!k && !w) return; const p = privacy.read();
   if (w) { privacy.write({ ...p, vis: { ...p.vis, [w]: e.target.value } }); toast('Changes saved'); return; }
   privacy.write({ ...p, [k]: e.target.checked }); render(); app.querySelector(`[data-flip="${k}"]`)?.focus({ preventScroll: true });

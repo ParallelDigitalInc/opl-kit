@@ -5,6 +5,7 @@
 //   About your business: reads as text, with Edit; Save and Cancel while you write
 //   Certificates: the files you choose really upload, with progress; Edit and Delete beside each
 //   Messages: + attaches a photo, a document or your catalogue
+//   My business: the "..." menus edit and delete products and certificates; Add product opens the same form
 //   My network: a Requests tab for the full list; accepting a request adds the business to your connections
 //   Facts: the ones on Business profile (js/business.js); contacts and certificates are the same lists in both places
 (() => {
@@ -51,7 +52,7 @@
   const contactsBox = () => `<div class="obox"><div class="clist">${S.contacts.map((p, i) => (S.cOpen === i ? `<div class="ct ct--form">${contactForm(i)}</div>` : `<div class="ct"><span class="av">${esc(p.n.split(' ').map((x) => x[0]).join('').slice(0, 2).toUpperCase())}</span><div class="ctx"><div class="ctn"><b>${esc(p.n)}</b>${p.role ? `<span class="bdg">${esc(p.role)}</span>` : ''}</div><div class="ctp">${esc(p.ph)}${p.lock ? `<span class="ok" aria-label="Verified">${I('check', 12)}</span>` : ''}</div>${p.em ? `<div class="cte">${esc(p.em)}</div>` : ''}</div>
       <button class="ibtn gi" data-act="cEdit" data-v="${i}" aria-label="Edit ${esc(p.n)}">${I('edit', 15)}</button>${p.lock ? '' : `<button class="ibtn gi rm" data-act="rmContact" data-v="${i}" aria-label="Delete ${esc(p.n)}">${I('trash', 15)}</button>`}</div>`)).join('')}</div>
       ${S.cOpen === 'new' ? contactForm('new') : S.cOpen != null ? '' : `<button class="dash" data-act="cform">${I('userplus', 16)}Add another contact</button>`}</div>`;
-  const openForm = (i) => { S.cOpen = i; S.cbad = null; S.cdraft = i === 'new' ? {} : { ...S.contacts[i] }; render(); focusOn('cn', i !== 'new'); };
+  const openForm = (i) => { S.cOpen = i; S.cbad = null; S.cdraft = i === 'new' ? {} : { ...S.contacts[i] }; render(); focusOn('cn', i !== 'new'); document.querySelector('.cfm')?.scrollIntoView({ block: 'nearest' }); };
   const shutForm = () => { const i = S.cOpen; S.cOpen = null; S.cbad = null; render(); document.querySelector(i === 'new' ? '[data-act="cform"]' : `[data-act="cEdit"][data-v="${i}"]`)?.focus({ preventScroll: true }); };
   Object.assign(A, {
     cform: () => openForm('new'), cEdit: (v) => openForm(+v), cformX: shutForm,
@@ -116,7 +117,7 @@
     certPick(v) { const e = document.getElementById('certNm'); if (!e) return; e.value = v; app.querySelectorAll('.cpk .chip').forEach((b) => b.classList.toggle('on', b.dataset.v === v)); e.focus({ preventScroll: true }); },
     certSave(v) { const x = S.certs[+v]; const n = document.getElementById('certNm')?.value.trim(); if (x && n) x.n = n; S.certEd = null; S.certNew = false; keepCerts(); toast('Changes saved'); render(); },
   });
-  certDlg = () => { const x = S.certs[S.certEd]; if (!['s1', 'mybizEdit'].includes(S.screen) || S.certEd == null || !x) return ''; const nw = S.certNew;
+  certDlg = () => { const x = S.certs[S.certEd]; if (!['s1', 'mybizEdit', 'mybiz'].includes(S.screen) || S.certEd == null || !x) return ''; const nw = S.certNew;
     return `<div class="scrim cn-scrim"><div class="modal qt cn-dlg" role="dialog" aria-modal="true" aria-labelledby="cnT">
       <div class="qt-hd"><b id="cnT">${nw ? 'Name this document' : 'Edit document'}</b><button class="qt-x" data-act="certX" aria-label="Close">${I('x', 18)}</button></div>
       <div class="cn-file"><span class="cft ${x.t === 'PDF' ? 'pdf' : ''}">${x.t}</span><div><b>${esc(x.f || x.n)}</b><small>${esc(x.f ? x.sz : certLine(x))}</small></div>${nw ? `<span class="cn-ok">${I('check', 14)}Uploaded</span>` : ''}</div>
@@ -128,6 +129,52 @@
   const wasCert = pfCert; pfCert = (c, i) => { let h = wasCert(c, i); if (!c[5]) h = h.replace(/<img src="undefined" alt="">/, `<span class="pf-cdoc">${icon('document-text', 24)}</span>`);
     if (S.screen !== 'mybizEdit') return h; const k = S.certs.findIndex((x) => x.id === c[6]); return h.replace(/<span class="pf-ib pf-tmore"[\s\S]*?<\/span>/, tools(S.certs[k], k)); };
   const wasLB = pfCertLB; pfCertLB = () => (PF_CERTS[S.pfCert]?.[5] ? wasLB() : wasLB().replace(/<img class="pf-lbi"[^>]*>/, `<div class="pf-lbdoc">${icon('document-text', 24)}<p>The document opens here</p></div>`));
+
+  /* ---------- My business: the "..." menus, and adding or editing a product ---------- */
+  // Edit and Delete only: showing and hiding a product is the switch beside it (Mobbin: Wix, Airwallex, Whop)
+  const MORE = /<span class="pf-(?:ib pf-tmore|c4 pf-ib)"[^>]*><img[^>]*><\/span>/;
+  const more = (k, i, name, up) => { const id = `pm:${k}${i}`; const on = S.menu === id;
+    return `<span class="pmw pf-mw"><button type="button" class="pf-ib pf-tmore" data-act="pmMenu" data-v="${id}" aria-label="More for ${name}" aria-haspopup="menu" aria-expanded="${on}"><img src="${IMG.pfMore}" alt=""></button>${on ? `<div class="pop cmenu${up ? ' pf-up' : ''}" role="menu" aria-label="${name}"><button type="button" class="crw" role="menuitem" data-act="pmEdit" data-v="${k}${i}">${I('edit', 16)}Edit</button><button type="button" class="crw del" role="menuitem" data-act="pmDel" data-v="${k}${i}">${I('trash', 16)}Delete</button></div>` : ''}</span>`; };
+  const pmBtn = (id) => document.querySelector(`.pf-mw [data-v="pm:${id}"]`);
+  const visNow = () => PF_PRODS.map((_, i) => (S.pfVis ?? [1, 1, 1, 1, 1, 0])[i] ?? 1);
+  const pmShut = () => { S.menu = null; document.querySelector('.pf-mw .cmenu')?.remove(); document.querySelector('.pf-mw [aria-expanded="true"]')?.setAttribute('aria-expanded', 'false'); };
+  const isPm = () => S.screen === 'mybiz' && String(S.menu || '').startsWith('pm:');
+  // the product form of step 3, saying what is true here: the business is live, and the photo is your own file
+  const prodForm = () => (S.sheet?.mine ? sheet().replace('Buyers see this on your listing once you go live.', 'Buyers see this in your catalogue.').replace('Changes show on your listing right away.', 'Buyers see your changes right away.')
+    .replace(/(Buyers ask about products with photos first\.) In the prototype this adds a sample photo\./, '$1 PNG or JPG, up to 5 MB.').replace('class="add" data-act="shPhoto"', 'class="add" aria-label="Add a photo" data-act="shPhoto"') : '');
+  const mineSheet = (i) => { const p = PF_PRODS[i]; S.menu = null; S.sheet = { mine: true, i, mode: p ? 'edit' : 'add', d: p ? { n: plain(p[1]), p: '', u: 'm', moq: p[3], d: p[5] || '', hsn: (/HSN (\d[\d ]*)/.exec(p[2])?.[1] || '').trim(), ph: p[0], pos: 'center' } : { n: '', p: '', u: 'm', moq: '', d: '', hsn: '', ph: null, pos: 'center' } }; render(); };
+  const mineShut = () => { const { i } = S.sheet; S.sheet = null; render(); (PF_PRODS[i] ? pmBtn(`p${i}`) : document.querySelector('[data-act="pmAdd"]'))?.focus({ preventScroll: true }); };
+  const wasCertHere = pfCert; pfCert = (c, i) => { const h = wasCertHere(c, i); if (S.screen !== 'mybiz') return h; const k = S.certs.findIndex((x) => x.id === c[6]); return h.replace(MORE, () => more('c', k, c[0], i && i === PF_CERTS.length - 1)); };
+  const wasShelf = VIEW.mybiz; VIEW.mybiz = () => { S.pfVis = visNow();
+    let h = wasShelf().replace(stAdd('Add product'), () => stAdd('Add product', 'pmAdd')).replace(/data-pi="(\d+)"[\s\S]*?<span class="pf-(?:ib pf-tmore|c4 pf-ib)"[^>]*><img[^>]*><\/span>/g, (m, i) => m.replace(MORE, () => more('p', i, PF_PRODS[i][1]))
+      .replace(/<span>(<svg[\s\S]*?<\/svg>)Add photo<\/span>/, (_, cam) => `<button type="button" data-act="pmEdit" data-v="p${i}">${cam}Add photo</button>`));
+    if (!PF_PRODS.length) h = h.replace(/(<div id="pfEmpty"[^>]*>)[\s\S]*?<\/div>/, '$1<b>No products yet</b><span>Add what you sell, so buyers can find you.</span></div>');
+    return h + prodForm(); };
+  const wasShut = A.sheetClose; const wasSheetSave = A.sheetSave; const wasPhoto = A.shPhoto;
+  Object.assign(A, {
+    pmMenu(v) { if (S.menu === v) { S.menu = null; render(); return; } S.menu = v; render(); document.querySelector('.pf-mw .cmenu button')?.focus({ preventScroll: true, focusVisible: false }); },
+    pmAdd: () => mineSheet(null),
+    pmEdit(v) { const i = +v.slice(1); if (v[0] === 'p') mineSheet(i); else { S.menu = null; A.certEdit(i); } },
+    pmDel(v) { const i = +v.slice(1); S.menu = null; if (v[0] === 'c') { A.certRm(i); return; }
+      const [p] = PF_PRODS.splice(i, 1); const [on] = S.pfVis.splice(i, 1);
+      toast(`${p[1]} deleted`, () => { PF_PRODS.splice(i, 0, p); S.pfVis.splice(i, 0, on); }); render(); },
+    sheetClose: () => (S.sheet?.mine ? mineShut() : wasShut()),
+    shPhoto: () => (S.sheet?.mine ? choose('image/png,image/jpeg', false, (list) => { const [f] = fits(list, /\.(png|jpe?g)$/i, 'PNG or JPG'); if (f && S.sheet) { const k = `up${Date.now()}`; IMG[k] = URL.createObjectURL(f); S.sheet.d.ph = k; } if (list.length) render(); }) : wasPhoto()),
+    sheetSave() { const s = S.sheet; if (!s?.mine) { wasSheetSave(); return; } const d = s.d; if (!d.n.trim()) { shErr(); return; } moqSync();
+      const hsn = String(d.hsn || '').trim(); const old = PF_PRODS[s.i]; const p = [d.ph, esc(d.n.trim()), [hsn ? `HSN ${esc(hsn)}` : 'HSN not set', d.ph ? '' : 'No photo'].filter(Boolean).join(' · '), esc(d.moq || '') || 'Not set', old ? old[4] : '0', d.d];
+      if (old) PF_PRODS[s.i] = p; else { s.i = PF_PRODS.push(p) - 1; S.pfVis.push(1); S.pfQ = ''; S.pfF = {}; } // a new one shows, whatever was searched or filtered
+      toast(old ? 'Changes saved' : `${p[1]} added`); mineShut(); if (!old) document.querySelector(`[data-pi="${s.i}"]`)?.scrollIntoView({ block: 'center' }); },
+  });
+  document.addEventListener('pointerdown', (e) => { if (isPm() && !e.target.closest('.pf-mw')) pmShut(); }, true);
+  window.addEventListener('blur', () => { if (isPm()) pmShut(); });
+  document.addEventListener('keydown', (e) => {
+    const stop = () => { e.preventDefault(); e.stopPropagation(); };
+    if (S.sheet?.mine) { const els = [...document.querySelectorAll('.sheet :is(button, input, select)')]; const at = els.indexOf(document.activeElement);
+      if (e.key === 'Escape') { stop(); mineShut(); } else if (e.key === 'Tab' && (e.shiftKey ? at <= 0 : at === els.length - 1)) { stop(); els.at(e.shiftKey ? -1 : 0).focus(); } else if (e.key === 'Enter' && e.target.matches('.sheet input') && !e.isComposing) { stop(); A.sheetSave(); } return; }
+    if (!isPm()) return; const rows = [...document.querySelectorAll('.pf-mw .cmenu button')]; const at = rows.indexOf(document.activeElement);
+    if (e.key === 'Escape') { stop(); const b = pmBtn(S.menu.slice(3)); pmShut(); b?.focus(); } else if (e.key === 'Tab') pmShut();
+    else if (e.key === 'ArrowDown' || e.key === 'ArrowUp') { stop(); rows[(at + (e.key === 'ArrowDown' ? 1 : -1) + rows.length) % rows.length].focus(); }
+  }, true);
 
   /* ---------- The steps and Edit profile, with those parts ---------- */
   VIEW.s1 = () => shell('s1', 'Business details', '', `<div class="pbody"><div class="form">
@@ -153,8 +200,84 @@
   const step = (k) => (FROM[k] ? [[FROM[k], 'go', k]] : []);
   const HEAD = /<div class="(?:ms-head )?st-head">[\s\S]*?<\/h1><\/div>/;
   const top = (h, items) => h.replace(HEAD, () => `<div class="dh-ihead">${crumbs(items)}<h1>${items.at(-1)[0]}</h1></div>`);
-  const wasSearch = VIEW.search; VIEW.search = () => top(wasSearch(), [HOME, ...step(S.srFrom), ['Search results']]);
-  const wasBiz = bpPage; bpPage = (d) => wasBiz(d).replace(/<div class="bp-back"[\s\S]*?<\/div>/, () => crumbs([HOME, ...step(S.bpFrom), [d.name]]));
+
+  /* ---------- Search (Shreya, 24 Dec: "logically I don't think search works like this") ---------- */
+  // As in Whop, Braintrust and Fiverr: the field stays where you typed, the title says what you searched for, and the
+  // results start under it. Every filter filters, and every number counts the businesses you would get.
+  SR_BIZ.push({ id: 'pr', n: 'Patel Roadlines', loc: 'Surat, Gujarat', i: 'PR', bg: '#EDF2FF', fg: '#334D99', t: 'mod', f: ['14 years', 'Small', 'Road transport'], none: 1, to: 'bizPatel' });
+  const ROLE = { st: ['Sellers', 'Buyers'], ck: ['Sellers', 'Buyers'], 'vrundavan-handlooms': ['Sellers', 'Buyers'], 'navkar-trims': ['Sellers', 'Buyers'], 'laxmi-dye-house': ['Service providers'], pr: ['Service providers'] };
+  const DOES = { oc: 'Trading', 'navkar-trims': 'Trading', 'laxmi-dye-house': 'Services', pr: 'Services' };
+  const NO_GST = ['oc', 'navrang-fibres'];
+  const HSN = [[/cotton fabric|poplin|cambric|voile/i, '5208', 'Woven cotton fabric'], [/yarn|cotspin/i, '5205', 'Cotton yarn'], [/silk/i, '5007', 'Silk fabric'], [/box|packag/i, '4819', 'Boxes and cartons'], [/button/i, '9606', 'Buttons'], [/ginning/i, '5201', 'Raw cotton']];
+  const sells = (c) => [c.f[2], ...(c.m || [])].join(' ');
+  const hay = (c) => [c.n, c.loc, sells(c), ...HSN.filter(([r]) => r.test(sells(c))).map((h) => `${h[1]} ${h[2]}`), DOES[c.id] === 'Services' ? 'service' : '', c.id === 'pr' ? 'transporter logistics' : ''].join(' ').toLowerCase();
+  const words = (q) => q.toLowerCase().split(/[\s,·]+/).filter((w) => w && !['in', 'of', 'for', 'and', 'the', 'from'].includes(w)).map((w) => (w.length > 4 ? w.replace(/s$/, '') : w));
+  const found = (q) => { const w = words(q); return srPool().filter((c) => { const h = hay(c); return w.every((x) => h.includes(x)); }); };
+  const YRS = ['1+', '5+', '10+'];
+  const FACETS = [
+    ['Looking for', 'chk', ['Sellers', 'Buyers', 'Service providers'], (c) => ROLE[c.id] || ['Sellers']],
+    ['Business activity', 'chk', ['Manufacturing', 'Trading', 'Services'], (c) => [DOES[c.id] || 'Manufacturing']],
+    ['Location', 'chk', () => [...new Set(srPool().map((c) => hbState(c.loc)))].sort(), (c) => [hbState(c.loc)]],
+    ['Enterprise type', 'chip', ['Micro', 'Small', 'Medium'], (c) => [c.f[1]]],
+    ['BMR', 'chip', ['Excellent', 'Moderate', 'Weak'], (c) => Object.keys(SR_TIER).filter((k) => SR_TIER[k] === c.t && !c.priv)],
+    ['Years in business', 'one', YRS, (c) => YRS.filter((y) => parseInt(c.f[0], 10) >= parseInt(y, 10))],
+    ['More', 'tog', ['Has a catalogue', 'GST verified', 'Hide connected'], (c) => [!c.none && (!c.priv || S.catReq?.[bizReg(c)]?.st === 'shared') && 'Has a catalogue', !NO_GST.includes(c.id) && 'GST verified', bizSt(bizReg(c), c) !== 'conn' && 'Hide connected'].filter(Boolean)],
+  ];
+  const opts = (f) => (typeof f[2] === 'function' ? f[2]() : f[2]);
+  const passes = (c, F, but) => FACETS.every((f) => { if (f === but) return true; const on = opts(f).filter((o) => F[o]); if (!on.length) return true; const has = f[3](c); return f[1] === 'tog' ? on.every((o) => has.includes(o)) : on.some((o) => has.includes(o)); });
+  const query = () => (S.srQ ?? 'cotton').trim();
+  srResults = () => { const F = S.srF ?? {}; return hbSorted(found(query()).filter((c) => passes(c, F)).map((c) => ({ ...c, b: c.t })), S.srSort ?? 'rel'); };
+  srFilters = () => { const F = S.srF ?? {}; const all = found(query()); const any = Object.values(F).some(Boolean);
+    const sec = (f) => { const [t, k] = f; const left = all.filter((c) => passes(c, F, k === 'tog' ? null : f));
+      const list = opts(f).map((o) => [o, left.filter((c) => f[3](c).includes(o)).length]).filter(([o, n]) => n || F[o] || k === 'tog'); if (!list.length) return '';
+      const b = k === 'chk' ? list.map(([o, n]) => `<label class="sr-ck"><input type="checkbox"${F[o] ? ' checked' : ''} data-act="srF" data-v="${o}"><i>${I('check', 12)}</i>${o}<em>${n}</em></label>`).join('')
+        : k === 'tog' ? list.map(([o]) => `<div class="sr-tg">${o}<img class="pf-sw" src="${F[o] ? IMG.pfTogOn : IMG.pfTogOff}" alt="" role="switch" aria-checked="${!!F[o]}" aria-label="${o}" data-act="srF" data-v="${o}"></div>`).join('')
+          : `<div class="sr-chips">${list.map(([o]) => `<button type="button" class="sr-chip${F[o] ? ' sr-on' : ''}" aria-pressed="${!!F[o]}" data-act="srF" data-v="${o}">${o}</button>`).join('')}</div>`;
+      return `<div class="sr-fs" role="group" aria-label="${t}"><b>${t}</b>${b}</div>`; };
+    return `<aside class="sr-flt" aria-label="Filters"><div class="sr-fh"><b>Filters</b>${any ? '<button type="button" class="sr-clr" data-act="srClear">Clear all</button>' : ''}</div>${FACETS.map(sec).join('')}</aside>`; };
+  // suggestions: products, businesses, HSN codes and places, each with what it would really find
+  const many = (n) => `${n} ${n === 1 ? 'business' : 'businesses'}`;
+  srDD = (raw) => { const q = (raw || '').trim(); if (!q) return ''; const w = words(q); const hit = (t) => w.every((x) => t.toLowerCase().includes(x)); const pool = srPool();
+    const row = (act, v, t, n) => `<div class="sr-it" role="option" data-act="${act}" data-v="${v}"><b>${t}</b><span>${n}</span></div>`;
+    const part = (h, list) => (list.length ? `<h6>${h}</h6>${list.join('')}` : '');
+    const things = [...new Set(pool.flatMap((c) => [...(c.m || []), c.f[2]]).map((t) => t.replace(/, .*$/, '')))].filter(hit).slice(0, 4);
+    const cities = [...new Set(pool.map((c) => c.loc))].filter(hit).slice(0, 2);
+    return `<div class="sr-it" role="option" data-act="srPick" data-v="biz|${esc(q)}">${icon('magnifer', 16)}<b>Search for “${esc(q)}”</b></div>`
+      + part('Products and services', things.map((t) => row('srPick', `biz|${t}`, t, many(found(t).length))))
+      + part('Businesses', pool.filter((c) => hit(c.n)).slice(0, 3).map((c) => row('bizOpen', bizReg(c), c.n, c.loc)))
+      + part('HSN codes', HSN.filter((h) => hit(`${h[1]} ${h[2]}`)).slice(0, 2).map((h) => row('srPick', `biz|${h[1]}`, `${h[1]} · ${h[2]}`, many(found(h[1]).length))))
+      + part('Places', cities.map((t) => row('srPick', `biz|${t}`, t, many(found(t).length)))); };
+  const lookUp = (q) => { S.srDraft = null; S.srTyping = false; if (!q) { A.go('repeat'); return; } if (q !== S.srQ) S.srF = {}; S.srQ = q; srShow(); };
+  Object.assign(A, {
+    srRun: () => lookUp((S.srDraft ?? S.srQ ?? '').trim()),
+    srPick: (v) => lookUp(v.split('|').slice(1).join('|').trim()), // what you picked, not the letters typed so far
+    srF(v) { const F = { ...(S.srF ?? {}) }; const was = F[v]; if (YRS.includes(v)) YRS.forEach((y) => delete F[y]); if (was) delete F[v]; else F[v] = 1; S.srF = F; render(); document.querySelector(`[data-act="srF"][data-v="${v}"]`)?.focus({ preventScroll: true }); },
+    srClear() { S.srF = {}; render(); },
+    srEmpty() { const i = document.getElementById('srIn'); i.value = ''; i.focus(); qInput(i); },
+  });
+  const wasKey = window.qKey; window.qKey = (e, el) => { if (e.key === 'Enter' && el.id === 'srIn' && !el.value.trim()) { e.preventDefault(); lookUp(''); return; } if (e.key === 'Escape' && el.id === 'srIn') { el.value = query(); S.srDraft = null; el.blur(); return; } wasKey(e, el); }; // the fields' own handlers look it up on the window
+  const years = (h) => h.replace(/\b0(\d years?)\b/g, '$1').replace(/\b1 years\b/g, '1 year');
+  const wasCard = srBizCard; srBizCard = (c) => years(wasCard(c)).replace('<span>+12</span>', '');
+  VIEW.search = () => { const q = query(); const R = srResults(); const n = R.length; const sr = S.srSort ?? 'rel'; const on = S.srSortOpen; const some = Object.values(S.srF ?? {}).some(Boolean);
+    const box = qField('srIn', 'Search for businesses or a product').replace('<input ', `<input value="${esc(S.srDraft ?? q)}" `).replace('<div id="srInDD"', `<button type="button" class="sr-x" aria-label="Clear search" data-act="srEmpty" onmousedown="event.preventDefault()">${icon('close', 16)}</button><div id="srInDD"`);
+    const sort = `<span class="sr-sortw"><button type="button" class="sr-sort${on ? ' sr-open' : ''}" aria-haspopup="menu" aria-expanded="${!!on}" data-act="srSortOpen">Sort: ${HB_SORT.find((x) => x[0] === sr)[1]}${I('chevD', 16)}</button>${on ? `<span class="hb-scrim sr-scrim" data-act="srSortOpen"></span><span class="sr-menu" role="menu">${HB_SORT.map(([k, l]) => `<span class="hb-mi${k === sr ? ' hb-sel' : ''}" role="menuitemradio" aria-checked="${k === sr}" data-act="srSortSet" data-v="${k}">${l}${k === sr ? I('check', 16) : ''}</span>`).join('')}</span>` : ''}</span>`;
+    const none = `<div class="hb-empty"><b>${some ? 'No businesses match these filters' : `Nothing found for “${esc(q)}”`}</b><span>${some ? 'Remove a filter or two to see more.' : 'Check the spelling, or try a product, a city or an HSN code.'}</span>${some ? '<button type="button" class="dh-ob" data-act="srClear">Clear filters</button>' : '<button type="button" class="dh-ob" data-act="go" data-v="repeat">Back to Discovery Hub</button>'}</div>`;
+    const bare = !found(q).length;
+    return pfPage(`<div class="sr-wrap"><div class="dh-ihead">${crumbs([HOME, ...step(S.srFrom), ['Search results']])}<div class="sr-hd"><div><h1>Results for “${esc(q)}”</h1><p role="status">${many(n)}</p></div><div class="sr-tl">${box}${n > 1 ? sort : ''}</div></div></div>
+      ${bare ? none : `<div class="sr-cols">${srFilters()}<div class="sr-res">${n ? `<div class="sr-g2">${R.map(srBizCard).join('')}</div>` : none}</div></div>`}</div>`); };
+
+  /* ---------- The page scrolls inside its frame, as in every other hub ---------- */
+  // the sidebar and top bar stay put; render() rebuilds the page, so it goes back to where you were on it
+  const seen = new ResizeObserver(() => placeStFoot()); // the bar follows the form when it grows, or when styles arrive late
+  let at = ''; const wasRender = render; render = () => { const box = () => document.querySelector('#app > .dh .dh-content');
+    const now = [S.screen, S.bpCur, S.stTab, S.nwSeg, S.srQ].join(); const y = now === at ? box()?.scrollTop || 0 : 0; at = now; wasRender();
+    const b = box(); if (b) { b.scrollTop = y; b.addEventListener('scroll', placeStFoot, { passive: true }); placeStFoot(); }
+    seen.disconnect(); const st = document.querySelector('.st-body'); if (st) seen.observe(st); };
+  placeStFoot = () => { const f = document.querySelector('#app > .st-foot'); const b = document.querySelector('.st-body'); if (!f || !b) return;
+    const app = document.getElementById('app'); const k = +document.getElementById('stage').dataset.s || 1; const a = app.getBoundingClientRect(); const r = b.getBoundingClientRect();
+    const natural = (r.bottom - a.top) / k - 80; const pinned = a.height / k - f.offsetHeight;
+    f.style.left = `${(r.left - a.left) / k - 20}px`; f.style.width = `${b.offsetWidth + 40}px`; f.style.top = `${Math.round(Math.min(natural, pinned))}px`; f.classList.toggle('st-pinned', pinned < natural); };
+  const wasBiz = bpPage; bpPage = (d) => years(wasBiz(d)).replace(/<span class="bp-ci">[\s\S]*?<\/span>/g, '').replace(/<div class="bp-back"[\s\S]*?<\/div>/, () => crumbs([HOME, ...step(S.bpFrom), [d.name]]));
 
   /* ---------- Edit profile: the logo, and Save at the right ---------- */
   // laid out as its neighbours are, a label and then the field (Mobbin: The Leap, Uxcel, Wix)
@@ -192,23 +315,27 @@
     return h; };
   Object.assign(A, {
     nwIgnore(v) { const r = NW_REQ.find((x) => x.id === v); const was = S.nwGone ?? []; S.nwGone = [...was, v]; toast(`${(NW_REQ_ACT[r.type] || ['Ignore'])[0] === 'Ignore' ? 'Ignored' : 'Declined'} the request from ${r.n}`, () => { S.nwGone = was; }); render(); },
-    nwAccept(v) { const r = NW_REQ.find((x) => x.id === v); const was = S.nwGone ?? []; S.nwGone = [...was, v]; let row = null;
-      if (!NW_CONN.some((c) => plain(c.n) === plain(r.n))) { row = { n: r.n, s: r.s, t: 'Connected just now', img: r.img, i: r.i, bg: r.bg, rk: r.rk }; NW_CONN.unshift(row); }
+    nwAccept(v) { const r = NW_REQ.find((x) => x.id === v); if (r.type === 'catalogue') { askedMine(v); return; } const was = S.nwGone ?? []; S.nwGone = [...was, v]; let row = null;
+      if (r.type !== 'bmr' && !NW_CONN.some((c) => plain(c.n) === plain(r.n))) { // sharing something is not connecting
+        row = { n: r.n, s: r.s, t: 'Connected just now', img: r.img, i: r.i, bg: r.bg, rk: r.rk }; NW_CONN.unshift(row); }
       if (r.type === 'message') { A.openChat(r.n); return; }
-      toast(r.type === 'catalogue' ? `Catalogue shared with ${r.n}` : r.type === 'bmr' ? `BMR shared with ${r.n}` : `Connected with ${r.n}`, row ? () => { S.nwGone = was; NW_CONN.splice(NW_CONN.indexOf(row), 1); } : null); render(); },
+      toast(r.type === 'bmr' ? `BMR shared with ${r.n}` : `Connected with ${r.n}`, row ? () => { S.nwGone = was; NW_CONN.splice(NW_CONN.indexOf(row), 1); } : null); render(); },
   });
 
   /* ---------- Messages: the + button ---------- */
-  const catalogue = () => ({ kind: 'catalogue', name: 'Ratan Fabrics catalogue', sub: `${PF_PRODS.length} products` });
-  const pics = PF_PRODS.map((p) => IMG[p[0]]).filter(Boolean).slice(0, 3);
+  const catalogue = () => ({ kind: 'catalogue', name: 'Ratan Fabrics catalogue', sub: nProds(ownList().length) });
+  const pics = (f) => { const has = (S.catOut ?? []).find((x) => x.id === f.to)?.items; return ownList().filter((p) => !has || has.includes(plain(p[1]))).map((p) => IMG[p[0]]).filter(Boolean).slice(0, 3); };
+  const sees = (id) => { const x = (S.catOut ?? []).find((o) => o.id === id); return x ? nProds(x.items.length) : 'No longer shared'; };
   const attIcon = (f) => (f.kind === 'photo' ? `<img src="${f.url}" alt="">` : `<span class="ms-fi">${icon(f.kind === 'catalogue' ? 'shop-2' : 'document-text', 20)}</span>`);
   const wasComp = msComp; msComp = (cur, draft) => { let h = wasComp(cur, draft); const list = S.msAtt ?? []; const open = S.menu === 'att';
     h = h.replace('<span class="ms-plus">+</span>', `<span class="ms-pw"><button class="ms-plus" data-act="msPlus" aria-label="Add a photo, document or your catalogue" aria-haspopup="menu" aria-expanded="${open}">${icon('add', 20)}</button>${open ? `<div class="pop cmenu ms-menu ms-attm" role="menu">${[['photo', 'gallery', 'Photo'], ['doc', 'document-text', 'Document'], ['catalogue', 'shop-2', 'Your catalogue']].map(([k, i, l]) => `<button class="crw" role="menuitem" data-act="msAttach" data-v="${k}">${icon(i, 18)}${l}</button>`).join('')}</div>` : ''}</span>`);
     return list.length && h.includes('ms-plus') ? `<div class="ms-tray" aria-label="Ready to send">${list.map((f, i) => `<div class="ms-att">${attIcon(f)}<div><b>${esc(f.name)}</b><span>${f.sub}</span></div><button class="ibtn gi" data-act="msAttX" data-v="${i}" aria-label="Remove ${esc(f.name)}">${I('x', 16)}</button></div>`).join('')}</div>${h}` : h; };
   const wasVoice = vbub; vbub = (v, inc, t) => { const f = v.f; if (!f) return wasVoice(v, inc, t);
-    const body = f.kind === 'photo' ? `<img class="ms-pic" src="${f.url}" alt="${esc(f.name)}">` : f.kind === 'catalogue' ? `<div class="ms-cat">${pics.map((p) => `<i style="background-image:url(${p})"></i>`).join('')}</div><div class="ms-doc"><div><b>${f.name}</b><span>${f.sub}</span></div><span class="dh-bs" role="button" data-act="go" data-v="mybiz">View</span></div>` : `<div class="ms-doc">${attIcon(f)}<div><b>${esc(f.name)}</b><span>${f.sub}</span></div></div>`;
+    if (f.kind === 'note') return `<div class="ms-line"><div class="ms-bub ms-inb"><p>${esc(f.x)}</p><span>${t}</span></div></div>`;
+    if (f.kind === 'theirs') return `<div class="ms-line"><div class="ms-bub ms-inb ms-fb"><div class="ms-cat">${f.ph.map((k) => `<i style="background-image:url(${IMG[k]})"></i>`).join('')}</div><div class="ms-doc"><div><b>${f.name}</b><span>${f.sub}</span></div><span class="dh-bs" role="button" data-act="bizOpen" data-v="${f.biz}" aria-label="View ${f.name}">View</span></div><span>${t}</span></div></div>`;
+    const body = f.kind === 'photo' ? `<img class="ms-pic" src="${f.url}" alt="${esc(f.name)}">` : f.kind === 'catalogue' ? `<div class="ms-cat">${pics(f).map((p) => `<i style="background-image:url(${p})"></i>`).join('')}</div><div class="ms-doc"><div><b>${f.name}</b><span>${f.to ? sees(f.to) : f.sub}</span></div><span class="dh-bs" role="button" data-act="go" data-v="mybiz">View</span></div>` : `<div class="ms-doc">${attIcon(f)}<div><b>${esc(f.name)}</b><span>${f.sub}</span></div></div>`;
     return `<div class="ms-line ms-mine"><div class="ms-bub ms-outb ms-fb">${body}<span>${t}</span></div></div>`; };
-  const wasMsgs = VIEW.messages; VIEW.messages = () => top(wasMsgs(), [HOME, ['My network', 'go', 'network'], ['Messages']]).replace(/You: Voice message · NaN:NaN/g, 'You: Sent an attachment'); // the list only knows voice notes
+  const wasMsgs = VIEW.messages; VIEW.messages = () => top(wasMsgs(), [HOME, ['My network', 'go', 'network'], ['Messages']]).replace(/You: Voice message · NaN:NaN/g, 'You: Sent an attachment').replace(/You: Voice message · -1:-1/g, 'You: Shared your catalogue').replace(/You: Voice message · -1:-2/g, 'Shared their catalogue').replace('You’re connected · Today', (LONE[S.msSel] || 'You’re connected') + ' · Today'); // the list only knows voice notes
   const attach = (f) => { S.msAtt = [...(S.msAtt ?? []), ...f]; render(); msAfter(true); };
   const wasSel = A.msSel; const wasSend = A.msSend;
   Object.assign(A, {
@@ -219,6 +346,144 @@
     msSel(v) { if (v !== (S.msSel ?? 'aarav')) S.msAtt = []; wasSel(v); },
     msSend() { const list = S.msAtt ?? []; if (list.length) { const sel = S.msSel ?? 'aarav'; const o = { ...(S.msOut ?? {}) }; o[sel] = [...(o[sel] || []), ...list.map((f, i) => ({ v: { id: `a${Date.now()}${i}`, dur: NaN, f }, t: 'Just now' }))]; S.msOut = o; S.msAtt = []; if (!(document.getElementById('msIn')?.value || '').trim()) { render(); msAfter(true); return; } } wasSend(); },
   });
+
+  /* ---------- Asking for a catalogue (24 Dec, reworked the same day: Shreya, "half assed flow") ----------
+     Asking: a short dialog says what you need (Faire, Fiverr), so the owner has a reason to answer.
+     Answering: the owner reads that, picks the products to show, and can change or stop it later (Wrike, Semrush: "Shared with").
+     After: a shared product opens, and asks for a quote. If they decline, you are told, and shown who else sells it.
+     A request is { st: 'sent' | 'shared' | 'no', need, qty }. The business's page, its cards, My network → Sent and Messages
+     all read the same S.catReq; the businesses that have yours are in S.catOut. */
+  MS_CONVS.filter((c) => c.n === 'Sangam Cotspin').forEach((c) => { c.n = 'Sagar Yarns'; c.i = 'SY'; }); // you aren't connected with Sangam yet, so there is no old chat
+  // the one asking for yours isn't a connection (Shreeji Uniforms, there before, already is one and sees it)
+  Object.assign(NW_REQ.find((r) => r.type === 'catalogue'), { n: 'Vidya Uniforms', s: 'School uniforms · Nashik', i: 'VU', img: null, rk: 's', note: '“We need cotton poplin for school uniforms, about 2,000 m a month.”' });
+  // sample photos that show the product: these were cardboard boxes and sewing thread
+  [['Cotton poplin 60s', 'f2'], ['Uniform check shirting', 'shirts'], ['Cambric 40s', 'srTwill'], ['Grey cotton fabric', 'hSa1'], ['Printed rayon', 'rolls']].forEach(([n, ph]) => { const p = PF_PRODS.find((x) => x[1] === n); if (p) p[0] = ph; });
+  const YARN = ['g_yarn', 'jSpool', 'jTeal'];
+  SR_BIZ.filter((c) => /yarn/i.test(c.f[2]) && c.ph).forEach((c) => { c.ph = [...YARN, 'hSa1']; }); // yarn makers showed carrier bags and food boxes
+  const LONE = {}; // chats that only exist because a catalogue was shared
+  const ON_REQ = ['sangam-cotspin']; // its card says "Catalogue on request"; the others are private accounts
+  const reqOf = (k) => (S.catReq ?? {})[k] || {};
+  const catOf = (k) => reqOf(k).st;
+  const setCat = (k, st, o = {}) => { S.catReq = { ...(S.catReq ?? {}), [k]: { ...reqOf(k), ...o, st } }; };
+  const bizOf = (k) => { if (!BIZ[k]) { hubPage(false); SR_BIZ.forEach(bizReg); } const b = BIZ[k]; if (b && /spinners|cotspin/i.test(b.n)) { if (Array.isArray(b.ph)) b.ph = YARN; else if (b.cov) b.cov = YARN; } return b; };
+  const pageOf = (k) => (k === 'sundar' ? BP_SUNDAR : bpFrom(k, bizOf(k)));
+  const low = (t) => t.charAt(0).toLowerCase() + t.slice(1);
+  const wants = (r) => esc([low(r.need || ''), r.qty].filter(Boolean).join(', '));
+  const nProds = (n) => `${n} product${n === 1 ? '' : 's'}`;
+  const tell = (text, act, v) => { toast(`${text} <button class="link" data-act="${act}" data-v="${esc(plain(v))}">View</button>`); clearTimeout(tt); tt = setTimeout(() => { S.toast = null; render(); }, 5000); };
+  const chatOf = (n, why, who = {}) => { let c = MS_CONVS.find((x) => plain(x.n) === plain(n));
+    if (!c) { const b = Object.values(BIZ).find((x) => plain(x.n) === plain(n)) || who; c = { id: `c-${plain(n).toLowerCase().replace(/[^a-z0-9]+/g, '-')}`, n: plain(n), img: b.img, i: b.i, s: '', t: 'Now', fresh: 1 }; MS_CONVS.unshift(c); LONE[c.id] = why; }
+    MS_CONVS.unshift(...MS_CONVS.splice(MS_CONVS.indexOf(c), 1)); S.msGone = (S.msGone ?? []).filter((x) => x !== c.id); return c; };
+  const post = (c, f, dur) => { const o = { ...(S.msOut ?? {}) }; o[c.id] = [...(o[c.id] || []), { v: { id: `k${Date.now()}${(o[c.id] || []).length}`, dur, f }, t: 'Just now' }]; S.msOut = o; };
+  const say = (c, x, theirs) => { S.msOut = { ...(S.msOut ?? {}), [c.id]: [...(S.msOut?.[c.id] || []), theirs ? { v: { id: `n${Date.now()}`, dur: -2, f: { kind: 'note', x } }, t: 'Just now' } : x] }; };
+  const ownList = () => PF_PRODS.filter((_, i) => visNow()[i]); // hidden products stay hidden here too
+
+  /* the dialogs: ask, share, who has it, one product */
+  const shut = (sel) => { S.catDlg = null; render(); if (sel) document.querySelector(sel)?.focus({ preventScroll: true }); };
+  const openDlg = (d) => { S.menu = null; S.toast = null; const a = document.activeElement?.closest?.('[data-act]'); d.scr = S.screen; d.back = a ? `[data-act="${a.dataset.act}"][data-v="${CSS.escape(a.dataset.v || '')}"]` : ''; S.catDlg = d; render(); (document.querySelector('.cat-d .in') || document.querySelector('.cat-d input') || document.querySelector('.cat-d .qt-act .dh-bs') || document.querySelector('.cat-d .qt-x'))?.focus({ preventScroll: true, focusVisible: false }); };
+  const whoRow = (c, sub, end = '') => `<div class="cat-who">${nwAv(c, c.rk || c.b || c.t ? nwRank(c.rk || { ex: 'g', mod: 's', weak: 'b' }[c.b || c.t] || 's') : '')}<div><b>${c.n}</b><span>${sub}</span></div>${end}</div>`;
+  const frame = (title, body, foot, wide) => `<div class="scrim qt-scrim"><div class="modal qt cat-d${wide ? ' cat-d--w' : ''}" role="dialog" aria-modal="true" aria-labelledby="catT"><div class="qt-hd"><b id="catT">${title}</b><button type="button" class="qt-x" data-act="catX" aria-label="Close">${I('x', 18)}</button></div>${body}${foot ? `<div class="qt-act">${foot}</div>` : ''}</div></div>`;
+  const cBtn = (label, act = 'catX', v = '') => `<button type="button" class="dh-bs" data-act="${act}" data-v="${v}">${label}</button>`;
+  const field = (id, label, v, hint, bad) => `<label class="cfm__f"><span>${label}</span><input class="in" id="${id}" value="${esc(v || '')}" placeholder="${hint}" maxlength="80" autocomplete="off"${bad ? ' aria-invalid="true"' : ''}>${bad ? `<small class="cfm__bad" role="alert">${bad}</small>` : ''}</label>`;
+  const DLG = {
+    ask(d) { const c = bizOf(d.k); return frame(`Request ${c.n}’s catalogue`, `<div class="cfm">${field('catNeed', 'What are you looking for?', d.need, 'For example, cotton yarn 40s', d.bad)}
+      <div class="cpk" role="group" aria-label="Suggestions">${bpGuess(c.f[2]).slice(0, 3).map(([n]) => `<button type="button" class="chip sm${d.need === n ? ' on' : ''}" aria-pressed="${d.need === n}" data-act="catPick" data-v="${esc(n)}">${n}</button>`).join('')}</div>
+      ${field('catQty', 'How much do you need? (optional)', d.qty, 'For example, 500 kg a month')}</div>
+      <p class="qt-p">They’ll see your business profile with this request.</p>`, `${cBtn('Cancel')}<button type="button" class="dh-bp" data-act="catSend">Send request</button>`); },
+    share(d) { const n = d.on.length; const list = ownList(); const all = n === list.length; const r = d.who; // photos to pick from, as Monarch and Squarespace do (24 Dec)
+      return frame(d.edit ? `What ${r.n} sees` : `Share your catalogue with ${r.n}`, `${r.note && !d.edit ? `<p class="cat-note">${r.note}</p>` : ''}
+      <div class="cat-pick"><div class="cat-ph"><b>Choose what they see</b><button type="button" class="link" data-act="catAll">${all ? 'Clear all' : 'Select all'}</button></div>
+      <div class="cat-list">${list.map((p) => `<label class="sr-ck cat-it"><input type="checkbox" data-cat-on="${esc(plain(p[1]))}"${d.on.includes(plain(p[1])) ? ' checked' : ''}><span class="cat-th"${p[0] ? ` style="background-image:url(${IMG[p[0]]})"` : ''}>${p[0] ? '' : 'No photo'}</span><i>${I('check', 14)}</i><span class="cat-tx"><b>${p[1]}</b><small>Minimum order ${p[3]}</small></span></label>`).join('')}</div></div>`,
+      `${cBtn('Cancel')}<button type="button" class="${n ? 'dh-bp' : 'st-dis'}" data-act="catShare" aria-disabled="${!n}">${d.edit ? 'Save' : n ? `Share ${nProds(n)}` : 'Choose a product'}</button>`, 1); },
+    who() { const list = S.catOut ?? []; const v = S.vis.catalogue;
+      return frame('Who has your catalogue', `<div class="cat-out">${list.map((r) => whoRow(r, `${nProds(r.items.length)} · Shared today`, `${cBtn('Change', 'catEdit', r.id)}${cBtn('Stop sharing', 'catStop', r.id)}`)).join('')}</div>
+      <p class="qt-p">${v === 'public' ? 'Everyone on Discovery Hub can see your catalogue too.' : v === 'none' ? 'No one else can see it.' : 'Your connections can always see it.'} <button type="button" class="link" data-act="stOpen" data-v="privacy">Privacy and visibility</button></p>`, '', 1); },
+    prod(d) { const p = pageOf(d.k); const x = p.catalogue.items.find((i) => i[1] === d.n); const can = catOf(d.k) === 'shared' || p.st === 'conn'; const [hsn, moq] = x[2].split(' · ');
+      const sent = p.st === 'sent' || !!(S.bpSent ?? {})[d.k];
+      return frame(x[1], `<span class="cat-img" style="background-image:url(${IMG[x[0]]})" role="img" aria-label="${esc(x[1])}"></span><dl class="cat-dl"><div><dt>Minimum order</dt><dd>${moq.replace('Minimum order ', '')}</dd></div><div><dt>${/^HSN/.test(hsn) ? 'HSN code' : 'Type'}</dt><dd>${hsn.replace('HSN ', '')}</dd></div><div><dt>Sold by</dt><dd>${p.name}</dd></div></dl>
+      ${can ? `<div class="cfm">${field('catQty', 'How much do you need? (optional)', d.qty, 'For example, 500 kg a month')}</div>` : `<p class="qt-p">${sent ? `You can ask for a quote once ${p.name} accepts your request.` : `Connect with ${p.name} to ask for a quote.`}</p>`}`,
+      `${cBtn(can || !sent ? 'Cancel' : 'Close')}${can ? '<button type="button" class="dh-bp" data-act="catQuote">Ask for quote</button>' : sent ? '' : '<button type="button" class="dh-bp" data-act="catConn">Connect</button>'}`); },
+  };
+  const wasDlg = certDlg; certDlg = () => { if (S.catDlg && S.catDlg.scr !== S.screen) S.catDlg = null; return wasDlg() + (S.catDlg ? DLG[S.catDlg.t](S.catDlg) : ''); };
+  document.addEventListener('input', (e) => { const d = S.catDlg; if (!d) return; const { id } = e.target;
+    if (id === 'catQty') d.qty = e.target.value;
+    if (id === 'catNeed') { d.need = e.target.value; if (d.bad) { d.bad = null; e.target.removeAttribute('aria-invalid'); e.target.parentNode.querySelector('.cfm__bad')?.remove(); } document.querySelectorAll('.cat-d .chip').forEach((b) => { b.classList.toggle('on', b.dataset.v === d.need); b.setAttribute('aria-pressed', b.dataset.v === d.need); }); }
+    const n = e.target.dataset?.catOn; if (n) { d.on = e.target.checked ? [...d.on, n] : d.on.filter((x) => x !== n); const y = document.querySelector('.cat-list').scrollTop; render(); document.querySelector('.cat-list').scrollTop = y; document.querySelector(`[data-cat-on="${CSS.escape(n)}"]`)?.focus({ preventScroll: true, focusVisible: false }); } });
+  document.addEventListener('keydown', (e) => { if (!S.catDlg) return; const stop = () => { e.preventDefault(); e.stopPropagation(); };
+    if (e.key === 'Escape') { stop(); A.catX(); return; }
+    if (e.key === 'Enter' && e.target.matches?.('.cat-d .in') && !e.isComposing) { stop(); document.querySelector('.cat-d .qt-act .dh-bp')?.click(); return; }
+    if (e.key !== 'Tab') return; const els = [...document.querySelectorAll('.cat-d :is(button, input)')]; const at = els.indexOf(document.activeElement);
+    if (e.shiftKey ? at <= 0 : at === els.length - 1 || at < 0) { stop(); els.at(e.shiftKey ? -1 : 0).focus(); } }, true);
+  document.addEventListener('pointerdown', (e) => { if (S.catDlg && e.target.matches?.('.scrim')) A.catX(); });
+
+  /* a business's page: the locked part says where the request stands; the products open */
+  const wasPage = bpPage; bpPage = (d) => { const st = catOf(d.id); const r = reqOf(d.id); const open = d.priv && (st === 'shared' || d.st === 'conn');
+    let h = wasPage(open ? { ...d, priv: false } : d).replace(/<button class="crw" role="menuitem"[^>]*>(?:(?!<\/button>)[\s\S])*?(?:Request catalogue|Catalogue requested)<\/button>/, '')
+      .replace(/<div class="bp-prod">(<i [^>]*><\/i><div class="bp-t"><b>)(.*?)<\/b>/g, (_, a, n) => `<div class="bp-prod" role="button" aria-label="${n}" data-act="catProd" data-v="${d.id}|${n}">${a}${n}</b>`);
+    if (open && st === 'shared') return h.replace('<h2>Catalogue</h2>', '<h2>Catalogue</h2><span class="nw-st">Shared with you</span>');
+    if (!d.priv || open) return h;
+    const [ic, t, p, btn] = st === 'sent' ? ['clock-circle', 'Catalogue requested', `${r.need ? `You asked for ${wants(r)}. ` : ''}We’ll tell you when they reply.`, ['catBack', 'Withdraw request']]
+      : st === 'no' ? ['shop-2', 'They didn’t share it this time', `Other sellers may have ${r.need ? wants({ need: r.need }) : low(bizOf(d.id).f[2])}.`, ['catElse', 'See other sellers']]
+      : ['lock-keyhole', ON_REQ.includes(d.id) ? 'Catalogue on request' : 'Catalogue is private', `Tell ${d.name} what you need, and they can share it with you.`, ['catAsk', 'Request catalogue']];
+    return h.replace(/<div class="hb-empty bp-emp">[\s\S]*?<\/div>/, `<div class="hb-empty bp-emp cat-ask">${icon(ic, 24)}<b>${t}</b><span>${p}</span><button type="button" class="dh-bs" data-act="${btn[0]}" data-v="${d.id}">${btn[1]}</button></div>`); };
+
+  // cards: the lock says where the request stands, and goes once the catalogue is shared
+  const cardCat = (h) => h.replace(/<article [\s\S]*?<\/article>/g, (a) => { const k = a.match(/data-act="bizOpen" data-v="([^"]+)"/)?.[1]; const st = catOf(k);
+    if (ON_REQ.includes(k)) a = a.replace('Private account', 'Catalogue on request');
+    if (st === 'sent') return a.replace(/Private account|Catalogue on request/, 'Catalogue requested');
+    return st === 'shared' ? a.replace(/<span class="(?:dh-glass|dh-dim)">[\s\S]*?<\/span>/, '').replace(/ (?:dh-priv|sr-priv)"/, '"').replace('class="dh-ph dh-bl"', 'class="dh-ph"') : a; });
+  ['repeat', 'search'].forEach((k) => { const was = VIEW[k]; VIEW[k] = () => { bizOf('sangam-cotspin'); bizOf('megha-spinners'); return cardCat(was()); }; });
+
+  const wasSent = VIEW.network; VIEW.network = () => { bizOf(''); let h = wasSent(); const mine = Object.keys(S.catReq ?? {}).filter((k) => catOf(k) === 'sent' && BIZ[k]); if (!mine.length) return h;
+    h = h.replace(/(data-v="sent" data-c=")(\d+)/, (_, a, n) => a + (+n + mine.length)); if (S.nwSeg !== 'sent') return h;
+    const rows = mine.map((k) => { const c = BIZ[k]; const r = reqOf(k); return `<div class="nw-row nw-open" data-act="bizOpen" data-v="${k}" data-n="${plain(c.n).toLowerCase()}">${nwAv(c, nwRank({ ex: 'g', mod: 's', weak: 'b' }[c.b || c.t] || 's'))}<div class="nw-tx"><b>${c.n}</b><span>${r.need ? `You asked for ${wants(r)}` : `${c.f[2]} · ${c.loc.split(',')[0]}`}</span></div><span class="nw-st">Catalogue request</span><span class="dh-bs nw-msg" role="button" data-act="catBack" data-v="${k}" aria-label="Withdraw the catalogue request to ${c.n}">Withdraw</span></div>`; }).join('');
+    return h.replace(/<div class="nw-list[^"]*">/, (m) => m + rows).replace(/(<div id="nwEmpty" class="hb-empty nw-emp")>/, '$1 hidden>'); };
+  // My business: who has it, beside Add product, once someone does
+  const wasOwn = VIEW.mybiz; VIEW.mybiz = () => { const n = (S.catOut ?? []).length; const h = wasOwn(); return n ? h.replace(stAdd('Add product', 'pmAdd'), (b) => `<span class="cat-hd"><button type="button" class="dh-bs" data-act="catWho">Shared with ${n} business${n > 1 ? 'es' : ''}</button>${b}</span>`) : h; };
+
+  const wasDock = nwDock; nwDock = () => wasDock().replace(/<em>\d+<\/em>/, () => { const n = 3 + NW_MSGS.filter((m) => m.cat && m.u).length; return `<em>${n}</em>`; });
+  const wasOpen = A.openChat; const wasPick = A.msSel; const seen1 = (n) => NW_MSGS.forEach((m) => { if (m.cat && plain(m.n) === plain(n)) m.u = 0; });
+  Object.assign(A, {
+    catX() { shut(S.catDlg?.back); },
+    catAsk(k) { bizOf(k); openDlg({ t: 'ask', k, need: S.bpFrom === 'search' && query() ? query().charAt(0).toUpperCase() + query().slice(1) : '', qty: '' }); }, // from search, it starts with what you searched for
+    catPick(v) { S.catDlg.need = v; S.catDlg.bad = null; render(); focusOn('catQty'); },
+    catSend() { const d = S.catDlg; const need = d.need.trim(); if (!need) { d.bad = 'Tell them what you’re looking for'; render(); focusOn('catNeed'); return; }
+      setCat(d.k, 'sent', { need, qty: (d.qty || '').trim() }); S.catDlg = null; tell('Request sent', 'catSent', d.k); render(); document.querySelector('.cat-ask button')?.focus({ preventScroll: true }); },
+    catSent() { S.toast = null; S.nwSeg = 'sent'; go('network'); },
+    catBack(k) { setCat(k, ''); toast(`Catalogue request to ${bizOf(k).n} withdrawn`, () => setCat(k, 'sent')); render(); document.querySelector('.cat-ask button')?.focus({ preventScroll: true }); },
+    catElse(k) { S.toast = null; const need = (reqOf(k).need || '').replace(/[,(]?\s*\d.*$/, '').trim(); const trade = bizOf(k).f[2].split(' ').at(-1); lookUp(need && found(need).some((c) => plain(c.n) !== plain(BIZ[k].n)) ? need : trade); },
+    catOpen(k) { S.toast = null; A.bizOpen(k); },
+    // their answer (presenter panel): the page opens up and it arrives in Messages, or you are told they said no
+    catGot(k) { const b = bizOf(k); const r = reqOf(k); setCat(k, 'shared'); const d = bpFrom(k, b); const n = plain(b.n); const c = chatOf(n, 'You asked for their catalogue');
+      if (!(S.msOut?.[c.id] || []).some((m) => m.v?.f?.kind === 'theirs')) { if (r.need) say(c, `Hi, we’re looking for ${[low(r.need), r.qty].filter(Boolean).join(', ')}. Could you share your catalogue?`); post(c, { kind: 'theirs', biz: k, name: `${b.n} catalogue`, sub: nProds(d.catalogue.items.length), ph: d.catalogue.items.map((i) => i[0]) }, -2); }
+      c.u = 1; S.msRead = { ...(S.msRead ?? {}), [c.id]: 0 };
+      const at = NW_MSGS.findIndex((m) => plain(m.n) === n); if (at >= 0) NW_MSGS.splice(at, 1); NW_MSGS.unshift({ n: b.n, m: 'Shared their catalogue', t: 'Now', u: 1, i: b.i, img: b.img, cat: 1 });
+      tell(`${b.n} shared their catalogue`, 'openChat', n); render(); },
+    catNo(k) { const b = bizOf(k); setCat(k, 'no'); if (S.screen !== 'biz' || S.bpCur !== k) tell(`${b.n} didn’t share their catalogue`, 'catOpen', k); render(); }, // on their page, the page says it
+    // yours: choose what they see, then change it or stop
+    catShare() { const d = S.catDlg; if (!d.on.length) return; const items = ownList().map((p) => plain(p[1])).filter((n) => d.on.includes(n)); const r = d.who; S.catDlg = null;
+      if (d.edit) { S.catOut = S.catOut.map((x) => (x.id === r.id ? { ...x, items } : x)); openDlg({ t: 'who' }); toast(`${r.n} now sees ${nProds(items.length)}`); render(); return; }
+      S.nwGone = [...(S.nwGone ?? []), r.id]; S.catOut = [...(S.catOut ?? []).filter((x) => x.id !== r.id), { ...r, items }];
+      const c = chatOf(r.n, 'They asked for your catalogue', r); if (r.note) say(c, r.note.replace(/[“”]/g, ''), 1); post(c, { ...catalogue(), to: r.id }, -1); tell(`Catalogue shared with ${r.n}`, 'openChat', r.n); render(); },
+    catAll() { const d = S.catDlg; const all = ownList().map((p) => plain(p[1])); d.on = d.on.length === all.length ? [] : all; render(); document.querySelector('[data-act="catAll"]')?.focus({ preventScroll: true, focusVisible: false }); },
+    catWho() { openDlg({ t: 'who' }); },
+    catEdit(id) { const r = S.catOut.find((x) => x.id === id); openDlg({ t: 'share', who: r, on: [...r.items], edit: 1 }); },
+    catStop(id) { const was = S.catOut; const r = was.find((x) => x.id === id); S.catOut = was.filter((x) => x.id !== id); if (!S.catOut.length) S.catDlg = null; toast(`${r.n} can’t see your catalogue any more`, () => { S.catOut = was; }); render(); },
+    // a product: ask for a quote on that one
+    catProd(v) { const [k, n] = v.split('|'); const p = pageOf(k).catalogue.items.find((i) => plain(i[1]) === plain(n)); openDlg({ t: 'prod', k, n: p[1], qty: plain(reqOf(k).need || '') === plain(p[1]) ? reqOf(k).qty : '' }); },
+    catQuote() { const d = S.catDlg; S.catDlg = null; const q = (d.qty || '').trim(); A.openChat(pageOf(d.k).name, `Hi, could you share a quote for ${low(plain(d.n))}? ${q ? `We need ${q}, delivered to Surat.` : 'We’d need it delivered to Surat.'}`); },
+    catConn() { const { k } = S.catDlg; S.catDlg = null; A.bpConnect(k); render(); },
+    openChat(v, draft) { /* a click passes the button second */ seen1(v); S.toast = null; wasOpen(v, typeof draft === 'string' ? draft : ''); msAfter(); },
+    msSel(v) { seen1(MS_CONVS.find((c) => c.id === v)?.n ?? ''); wasPick(v); },
+  });
+  const askedMine = (id) => openDlg({ t: 'share', who: NW_REQ.find((x) => x.id === id), on: ownList().map((p) => plain(p[1])) });
+  // the presenter panel's steps
+  window.catStep = (n) => { const k = ON_REQ[0]; const mine = NW_REQ.find((r) => r.type === 'catalogue'); const eg = { need: 'Cotton yarn, 40s', qty: '500 kg a month' }; bizOf(k); S.toast = null; S.catDlg = null;
+    if (n === 'catMine') { S.nwGone = (S.nwGone ?? []).filter((x) => x !== mine.id); S.nwSeg = 'req'; go('network'); return; }
+    if (n === 'catWho') { if (!(S.catOut ?? []).length) S.catOut = [{ ...mine, items: ownList().slice(0, 3).map((p) => plain(p[1])) }]; S.nwGone = [...(S.nwGone ?? []), mine.id]; go('mybiz'); A.catWho(); return; }
+    if (n === 'catAsk') setCat(k, '', { need: '', qty: '' }); else setCat(k, 'sent', eg);
+    if (n === 'catSent') { S.nwSeg = 'sent'; go('network'); return; }
+    A.bizOpen(k); if (n === 'catGot') A.catGot(k); if (n === 'catNo') A.catNo(k); };
 
   readContacts(); readCerts(); showCerts();
 })();

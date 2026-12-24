@@ -250,6 +250,7 @@ html[data-hier="sizes"] .bizd-bubble::before {
 .is-found .bizd-ret.is-up { --_up: 14px; z-index: 1; }
 .bizd-ret__logo { position: absolute; left: var(--spacing-s8); top: var(--spacing-s8); width: 24px; height: 24px; display: grid; place-items: center; border-radius: var(--radius-sm); background: var(--colorScheme-surface); color: var(--colorScheme-primary); }
 .bizd-ret__logo img { width: 16px; height: 16px; object-fit: contain; }
+.is-otp .bizd-ret > .bizd-ret__logo { opacity: 1; } /* it covers the paper's own mark */
 .bizd-ret__logo .icon { position: static; background: none; color: inherit; }
 .bizd-gu .is-new { min-height: 48px; display: flex; align-items: center; gap: var(--spacing-s12); padding: 0 var(--spacing-s12); border-radius: var(--radius-md); background: var(--appColors-infoContainer); }
 .bizd-gu__logo { width: 20px; height: 20px; }

@@ -102,13 +102,14 @@ if (html.dataset.view === 'desktop' && html.dataset.hier) {
 // Not on Onboarding, which runs its own AI Mitra conversation.
 // Versioned (20 Dec): Pages lets browsers keep files 10 minutes, so a new shell met an old mitra.js and the phone sheet
 // opened on desktop. Bump MITRA_V whenever js/mitra.js or css/mitra.css changes; mitra.js passes it on to its CSS.
-const MITRA_V = '24dec-3';
+const MITRA_V = '24dec-4';
 const mitra = () => import(`./mitra.js?v=${MITRA_V}`);
 const askOf = (el) => el.dataset.ask || (el.getAttribute('aria-label') || '').match(/^Ask AI Mitra: (.+)$/)?.[1];
 window.addEventListener('click', (e) => {
   const el = e.target.closest?.('#app [data-act="mitra"]');
   if (!el || (html.dataset.view === 'desktop' && !deskMitra)) return;
   e.preventDefault(); e.stopImmediatePropagation();
+  if (el.closest('.bizd-drawer, .biz-sheet')) document.dispatchEvent(new Event('opl:asked')); // asked from a side panel: the page closes it, so the answer isn't behind it
   mitra().then((m) => (el.classList.contains('mi-launch') && m.isOpen() ? m.close() : m.open(document.getElementById('app'), { ask: askOf(el) })));
 }, true);
 const deskMitra = html.dataset.view === 'desktop' && !!cur && cur.panel !== false && cur.id !== 'onboarding' && cur.id !== 'landing'; // the landing page has its own Ask AI Mitra buttons

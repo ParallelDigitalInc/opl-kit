@@ -39,7 +39,7 @@ const GO = {
   add: () => openHub('onboarding', '', 'desktop'),
   logout: () => openHub('landing', '', 'desktop'),
   switch: () => toast('Switching business is outside this prototype'),
-  settings: () => toast('Settings are outside this prototype'),
+  settings: () => (/\/business-profile\//.test(location.pathname) ? (location.hash = 'settings') : openHub('profile', 'settings', 'desktop')),
 };
 
 export function close(back = false) {

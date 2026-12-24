@@ -82,17 +82,31 @@
 .biz-btab tr > :first-child { padding-left: 0; text-align: left; }
 .biz-btab tbody tr { box-shadow: inset 0 1px 0 var(--appColors-outlineSubtle); }
 .biz-btab .is-tot > * { font-weight: 500; }
-/* the period menu: one line a period, grouped, its dates or months at the right */
-.bizd-pop--per { width: 320px; }
-.bizd-pop__g { padding: var(--spacing-s12) var(--spacing-s12) var(--spacing-s4); font: var(--textTheme-bodySmall); font-weight: 500; color: var(--colorScheme-onSurfaceVariant); }
-.bizd-pop__g:first-child { padding-top: var(--spacing-s8); }
-.bizd-pop--per .bizd-pop__opt { position: relative; min-height: 40px; padding-right: var(--spacing-s40); }
-.bizd-pop--per .bizd-pop__t { flex: 1 1 auto; flex-direction: row; align-items: center; justify-content: space-between; gap: var(--spacing-s12); }
-.bizd-pop--per .bizd-pop__t small { font: var(--textTheme-bodyMedium); font-weight: 400; white-space: nowrap; }
-.bizd-pop--per .bizd-pop__opt > .icon { position: absolute; right: var(--spacing-s12); }
+/* A side panel's question for AI Mitra: under the content, and still in view when the content is longer than the panel */
+.bizd-drawer .dsk-modal__body > .bizd-drawer__ask { flex: none; position: sticky; bottom: calc(0px - var(--spacing-s24)); z-index: 2; padding: var(--spacing-s4) 0 var(--spacing-s12); background: var(--colorScheme-surface); }
+.bizd-drawer__ask::before { content: ""; position: absolute; inset: auto 0 100%; height: var(--spacing-s24); background: linear-gradient(to top, var(--colorScheme-surface), transparent); pointer-events: none; }
+.bizd-drawer .bizd-drawer__ask .dsk-ask { padding: var(--spacing-s10) var(--spacing-s12); }
+/* Every page menu: names in one column, their number or dates in the next, right beside them, and a plain tick at the end */
+.is-gstx .bizd-pop { width: max-content; min-width: 240px; padding: var(--spacing-s8); row-gap: var(--spacing-s2); }
+.is-gstx .bizd-pop:not(.bizd-mpop) { display: grid; grid-template-columns: auto 1fr var(--spacing-s32); column-gap: var(--spacing-s16); }
+.is-gstx .bizd-pop.bizd-pop--dl { grid-template-columns: 1fr; min-width: 208px; }
+.is-gstx .bizd-pop.bizd-mpop { min-width: 208px; }
+.is-gstx .bizd-pop :is(.bizd-pop__opt, .dsk-pop__opt) { min-height: 40px; padding-block: 0; border-radius: var(--radius-md); }
+.is-gstx .bizd-pop .bizd-pop__opt { display: grid; grid-template-columns: subgrid; grid-column: 1 / -1; }
+.is-gstx .bizd-pop__t { display: contents; }
+.is-gstx .bizd-pop__t > * { white-space: nowrap; }
+.is-gstx .bizd-pop__t small { font: var(--textTheme-bodyMedium); font-weight: 400; font-variant-numeric: tabular-nums; }
+.is-gstx .bizd-pop .dsk-pop__opt[aria-selected="true"] { background: var(--colorScheme-surfaceContainer); }
+.is-gstx .bizd-pop .bizd-pop__opt > .icon { grid-column: 3; margin: 0; }
+.bizd-pop__logo { flex: none; width: 20px; height: 20px; display: grid; place-items: center; }
+.bizd-pop__logo img { width: 100%; height: 100%; object-fit: contain; }
+.is-gstx .bizd-pop__logo .icon { margin: 0; color: var(--colorScheme-onSurfaceVariant); }
+.bizd-pop__g { grid-column: 1 / -1; padding: var(--spacing-s20) var(--spacing-s12) var(--spacing-s4); font: var(--textTheme-bodySmall); font-weight: 500; color: var(--colorScheme-onSurfaceVariant); }
+.bizd-pop__g:first-child { padding-top: var(--spacing-s4); }
 .biz-pick--per button { min-height: 48px; }
 .biz-pick--per small { margin: 0; font: var(--textTheme-bodyMedium); font-weight: 400; }
-.biz-pick--per .biz-pick__g + li { box-shadow: none; }
+.biz-pick .biz-pick__g + li { box-shadow: none; }
+.biz-pick li + .biz-pick__g { padding-top: var(--spacing-s24); }
 .is-gstx .bizd-band--due p { font-weight: 400; color: var(--colorScheme-onSurface); }
 .is-gstx .bizd-band--due p b { font-weight: 500; }
 .is-bankx .bizd-side .dsk-cmr__title { white-space: normal; }
@@ -102,3 +116,7 @@
 .biz-went i.is-w2, .biz-dot--w2 { background: color-mix(in srgb, var(--biz-s1) 45%, var(--colorScheme-surface)); }
 .biz-went i.is-w3, .biz-dot--w3 { background: color-mix(in srgb, var(--biz-s1) 25%, var(--colorScheme-surface)); }
 .biz-went i:last-child, .biz-rows li:last-child > span > :is(.biz-dot--w3, .biz-dot--w4) { background: var(--colorScheme-outlineVariant); }
+/* Bank's figures carry their change from last year, always on the line under the figure */
+.is-bankx .bizd-hero .dsk-fact .dsk-fact__val { display: flex; flex-direction: column; align-items: flex-start; gap: var(--spacing-s4); overflow: visible; }
+.is-bankx .bizd-hero__x { display: flex; align-items: center; gap: var(--spacing-s6); margin-top: var(--spacing-s4); }
+.biz-head__vs { margin-top: var(--spacing-s4); }

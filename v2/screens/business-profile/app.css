@@ -85,6 +85,12 @@
 .bp-pick select { appearance: none; -webkit-appearance: none; cursor: pointer; }
 .bp-pick .icon { position: absolute; right: var(--spacing-s16); pointer-events: none; color: var(--colorScheme-onSurfaceVariant); }
 
+/* Settings: the two languages, one under the other */
+.bp-langs { display: flex; flex-direction: column; }
+.bp-langs .check { min-height: 56px; }
+.bp-langs .check + .check { box-shadow: inset 0 1px 0 var(--appColors-outlineSubtle); }
+.bp-langs .check:has(:focus-visible) { outline: none; }
+
 @container dsk-main (max-width: 960px) {
   .bp-cols { grid-template-columns: 180px minmax(0, 1fr); gap: var(--spacing-s24); }
   .bp-hero__facts > div { padding-inline: var(--spacing-s16); }

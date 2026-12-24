@@ -51,12 +51,9 @@ function listChips(doc) {
 }
 // My network opens on the sky, like the landing and My business (Shreya, 24 Dec: "looks so boring right now"): how many
 // businesses you're connected with, and whose they are. Both are read off the Connections list, so they always match it.
-let faces = '';
 function netSky(doc) {
   const cols = doc.querySelector('.nw-cols'); const chip = cols?.querySelector('.nw-sg[data-v="conn"]'); if (!chip) return;
-  if (chip.classList.contains('nw-sgon') && !cols.querySelector('.nw-fld input')?.value) {
-    faces = [...cols.querySelectorAll('.nw-row .nw-av')].slice(0, 5).map((a) => { const c = a.cloneNode(true); c.querySelector('.nw-rk')?.remove(); return c.outerHTML; }).join('');
-  }
+  const faces = doc.defaultView.oplRun('NW_CONN.slice(0, 5).map((c) => nwAv(c)).join("")'); // whichever list is open
   let sky = doc.querySelector('.nw-sky');
   if (!sky) { cols.insertAdjacentHTML('beforebegin', '<section class="nw-sky" aria-label="Your network"><div><p class="nw-sky__l">Your network</p><p class="nw-sky__n"></p></div><div class="nw-sky__f" aria-hidden="true"></div></section>'); sky = doc.querySelector('.nw-sky'); }
   const n = +chip.dataset.c; setText(sky.querySelector('.nw-sky__n'), `${n} ${n === 1 ? 'connection' : 'connections'}`);
@@ -85,14 +82,15 @@ function sharePrivacy(w, doc) {
 }
 function tidy(doc) {
   listChips(doc); netSky(doc);
-  const row = doc.querySelector('.dh-row2'); doc.documentElement.toggleAttribute('data-landing', !!row); if (!row) return;
+  // the badges' pictures carried a hard shadow, cut off at its edge: a black dashed line. The same pictures without it
+  const badge = { c464f3f283: 'gold', fe61ef8b13: 'fe61ef8b13', '1d64ed9108': '1d64ed9108', '462cf33c5b': '462cf33c5b', 'c23bed6230': 'c23bed6230', 'cc43b0d9b5': 'cc43b0d9b5' };
+  doc.querySelectorAll(':is(.dh-rk, .bp-rk, .nw-rk, .pf-rk) img').forEach((i) => { const k = badge[/([0-9a-f]+)\.svg$/.exec(i.src)?.[1]]; if (k && !i.src.includes('badge-')) i.src = new URL(`screens/discovery-desktop/img/badge-${k}.svg`, KIT).href; });
+  const top = doc.querySelector('.dh-top #tbQ'); if (top && top.placeholder !== 'Search') top.placeholder = 'Search'; // as in the other hubs
+  const row = doc.querySelector('.dh-row2'); doc.documentElement.toggleAttribute('data-landing', !!row);
+  if (!row) { if (/^(network|messages|search|biz|mybiz)/.test(doc.defaultView.oplRun('S.screen'))) doc.documentElement.removeAttribute('data-first'); return; } // these are only there once you're live
   const first = doc.defaultView.oplRun('S.screen') !== 'repeat'; // asked of the prototype, not read off the row's looks, which Mallika's newer top section changes
   doc.documentElement.toggleAttribute('data-first', first);
   doc.querySelectorAll('.dh-fig b, .dh-cf b, .dh-fact__v').forEach((b) => { const v = b.textContent.replace(/^0(\d years?)/, '$1').replace(/^1 years$/, '1 year'); setText(b, v); if (b.title && b.title !== v) b.title = v; });
-  const top = doc.querySelector('.dh-top #tbQ'); if (top && top.placeholder !== 'Search') top.placeholder = 'Search'; // as in the other hubs
-  // the gold badge's picture carried a hard shadow, cut off at its edge: a black dashed line. The same picture without it
-  const gold = new URL('screens/discovery-desktop/img/badge-gold.svg', KIT).href;
-  doc.querySelectorAll('.dh-rk img[src$="c464f3f283.svg"]').forEach((i) => { i.src = gold; });
   const ask = row.querySelector('.dh-ai__c'); if (ask) setText(ask, 'How can I get more enquiries?');
   if (!first) return;
   const connect = [...doc.querySelectorAll('.dh-card .dh-bp, .dh-cc .dh-bp')].find((b) => b.textContent.trim() === 'Connect');
@@ -141,16 +139,19 @@ mountPort({
     // height (Shreya, 20 Dec: the button landed on the dock); while the dock is open as a chat, the button steps aside
     const app = document.getElementById('app'); const frame = app.querySelector('iframe');
     const lift = () => {
+      if (HIER && doc.querySelector('.scrim')) { app.classList.add('mi-dock-open'); return; } // a dialog has the page: the button waits (24 Dec)
       const dk = doc.querySelector('.nw-dk'); const fh = frame?.clientHeight || 0;
       // on Messages the corner is the chat's Send button: the button sits just above the composer there
       if (doc.querySelector('.ms-pg')) { app.style.setProperty('--mi-lift', '104px'); app.classList.remove('mi-dock-open'); return; }
       // the go-live steps keep Continue and Go live in a bar along the bottom: the button sits just above it (24 Dec)
       if (doc.querySelector('.ob .pfoot')) { app.style.setProperty('--mi-lift', '88px'); app.classList.remove('mi-dock-open'); return; }
+      // the product form keeps Cancel and Save in a bar along the bottom, and so does Edit profile: the button sits just above it (24 Dec)
+      if (HIER && doc.querySelector('.sheet, #app > .st-foot')) { app.style.setProperty('--mi-lift', '88px'); app.classList.remove('mi-dock-open'); return; }
       if (!dk || !fh || !dk.getClientRects().length) { app.style.setProperty('--mi-lift', '24px'); app.classList.remove('mi-dock-open'); return; }
       // AI Mitra keeps its corner, as on every other page (Mallika, 23 Dec: "not aligned, out of place"); the Messages
       // dock moves left to make room for it (css above), and the button only steps aside while the dock is open as a chat
       const above = fh - dk.getBoundingClientRect().top; // frame bottom to the dock's top
-      app.style.setProperty('--mi-lift', '24px'); app.classList.toggle('mi-dock-open', above > fh * 0.4);
+      app.style.setProperty('--mi-lift', '24px'); app.classList.toggle('mi-dock-open', !HIER && above > fh * 0.4); // in Clearer sizes the two sit on one line, so it stays
     };
     // a few dialogs set their type size inline: clear it, so css/hierarchy-discovery.css sizes them like the rest (24 Dec)
     const INLINE = '#skT, .modal .h, .modal .link, .modal label.card span > span, .modal button.card span > span, .modal :is(div, small)[style*="font-size:11"], .modal div[style*="font-size:12.5"]';
@@ -163,6 +164,9 @@ mountPort({
   current: (w, doc) => sel(doc).value || null,
   // privacy: Edit profile on its Privacy and visibility part, the same choices as on Business profile (24 Dec)
   jump: (w, doc, step) => {
+    if (step.startsWith('cat')) { // asking for a catalogue (opl.js, Clearer sizes only; on a direct link it may still be loading)
+      const go = () => (w.catStep ? w.catStep(step) : setTimeout(go, 100)); if (HIER) go(); return;
+    }
     const s = sel(doc); s.value = step === 'privacy' ? 'mybizEdit' : step; s.dispatchEvent(new Event('change'));
     if (step === 'privacy') doc.querySelector('[data-act="stTab"][data-v="privacy"]')?.click();
   },
