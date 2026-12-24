@@ -25,11 +25,8 @@ const spotKey = (u) => `opl-spot:${new URL(u, location.href).pathname}`;
 const keepSpot = () => { if (cur && location.hash.length > 1) tab.set(spotKey(location.href), location.hash.slice(1)); };
 addEventListener('pagehide', keepSpot);
 const isPortUrl = (u) => PORTS.some((p) => new URL(u).pathname.startsWith(new URL(p, ROOT).pathname));
-const go = (h, hash) => {
-  keepSpot();
-  const u = hubUrl(h, ROOT, view);
-  location.href = hash ? hubUrl(h, ROOT, view, hash) : isPortUrl(u) ? hubUrl(h, ROOT, view, tab.get(spotKey(u)) || '') : u;
-};
+const addressOf = (h, hash) => { const u = hubUrl(h, ROOT, view); return hash ? hubUrl(h, ROOT, view, hash) : isPortUrl(u) ? hubUrl(h, ROOT, view, tab.get(spotKey(u)) || '') : u; };
+const go = (h, hash) => { keepSpot(); location.href = addressOf(h, hash); };
 // Only when you came without a screen in the address: the hub itself writes its home screen into the hash on load, so
 // the address you navigated to decides, not the one on show now
 const cameWithScreen = () => { const n = performance.getEntriesByType('navigation')[0]; return !!(n && new URL(n.name).hash.length > 1); };
@@ -191,24 +188,26 @@ window.addEventListener('keydown', (e) => {
 });
 
 /* ---------- The other hubs, ready in the background so changing hub is instant ----------
-   Chrome builds each hub the footer or menu can open (in the view it would open in) while this one is idle, so the
-   switch shows a finished screen at once. Elsewhere the files are fetched ahead. */
+   The files are fetched once this hub has settled. Point at a hub in the footer, sidebar or menu and Chrome builds that one. */
 const idle = window.requestIdleCallback || ((f) => setTimeout(f, 1200));
-if (!document.prerendering) idle(() => {
+const settled = (f) => { const later = () => setTimeout(() => idle(f), 1500); if (document.readyState === 'complete') later(); else addEventListener('load', later, { once: true }); };
+if (!document.prerendering) settled(() => {
   if (document.querySelector('#app [data-act="mitra"]')) mitra(); // ready before the first tap
   const isPort = isPortUrl;
   const next = HUBS.filter((h) => h.path && h !== cur && h.panel !== false && h.ahead !== false).map((h) => hubUrl(h, ROOT, view));
-  if (HTMLScriptElement.supports?.('speculationrules')) {
-    const r = document.createElement('script'); r.type = 'speculationrules';
-    // a ported prototype is built at the screen you'd come back to (go() opens it there), so the two addresses match
-    const urls = next.map((u) => (isPort(u) && tab.get(spotKey(u)) ? `${u}#${tab.get(spotKey(u))}` : u));
-    r.textContent = JSON.stringify({ prerender: [{ source: 'list', urls, eagerness: 'immediate' }] });
-    document.head.append(r);
-  }
   // and the files themselves, for browsers (or settings) that don't build pages ahead (a port: its page only)
   next.forEach((u) => (isPort(u) ? [''] : ['', 'app.css', /\/onboarding\//.test(u) ? 'flow.js' : 'app.js']).forEach((f) => {
     const l = document.createElement('link'); l.rel = 'prefetch'; l.href = new URL(f, u).href; document.head.append(l);
   }));
 });
+const built = new Set();
+const buildAhead = (e) => {
+  const el = e.target.closest?.('.dsk-nav__item[data-side], nav[data-nav="main"] [data-to], .shell-menu__row[href]'); if (!el || !HTMLScriptElement.supports?.('speculationrules')) return;
+  const { side, to } = el.dataset; const h = HUBS.find((x) => (side ? x.side === side || x.sides?.[side] : to ? x.nav === to : el.href === hubUrl(x, ROOT, view)));
+  if (!h || !ready(h) || h === cur || h.panel === false || h.ahead === false) return;
+  const url = el.href || addressOf(h, side && h.sides?.[side]); if (built.has(url)) return; built.add(url);
+  const r = document.createElement('script'); r.type = 'speculationrules'; r.textContent = JSON.stringify({ prerender: [{ source: 'list', urls: [url], eagerness: 'immediate' }] }); document.head.append(r);
+};
+['pointerover', 'pointerdown', 'focusin'].forEach((t) => addEventListener(t, buildAhead, { capture: true, passive: true }));
 // A hub readied in the background was built before you arrived: catch it up with what the presenter changed since
 addEventListener('pagereveal', () => { setPresent(tab.get('opl-present') === '1', { save: false, announce: false }); });

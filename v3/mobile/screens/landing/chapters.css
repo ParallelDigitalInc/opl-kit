@@ -6,7 +6,7 @@
 .lp .bmp .bmp__stage { border-color: transparent; box-shadow: none; }
 
 .lp .dsec { position: relative; isolation: isolate; margin-top: clamp(24px, 6.1vw, 88px); color: var(--colorScheme-onPrimary); } /* lint-ignore */ /* 120 with the panel above it */
-.lp .dsec::before { content: ""; position: absolute; z-index: -1; inset: 0 var(--spacing-s24); border-radius: var(--ch-r); background: linear-gradient(180deg, #9CC6E4 0, #8FB7DD 130px, #8AB2DA 270px, #EAF5FF 640px) 0 0 / 100% 100% no-repeat, url(img/hero2/sky.jpg) 50% 0 / 100% 136% no-repeat; background-blend-mode: multiply; } /* lint-ignore */
+.lp .dsec::before { content: ""; position: absolute; z-index: -1; inset: 0 var(--spacing-s24); border-radius: var(--ch-r); background: linear-gradient(180deg, #9CC6E4 0, #8FB7DD 130px, #8AB2DA 270px, #EAF5FF 640px) 0 0 / 100% 100% no-repeat, url(img/hero2/sky.webp) 50% 0 / 100% 136% no-repeat; background-blend-mode: multiply; } /* lint-ignore */
 /* the photo fades to white at its foot, so it runs past the edge; no background colour here, it would multiply into the photo and turn it navy */
 .lp .dsec :is(.dsec__title, .dsec__lead) { color: inherit; }
 .lp .dsec .bmp__card { color: var(--colorScheme-onSurface); }

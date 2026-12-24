@@ -10,7 +10,7 @@ const reduced = matchMedia('(prefers-reduced-motion: reduce)').matches;
 const esc = ui.esc;
 const asset = (p) => new URL(p, import.meta.url).href;
 const FH = (p) => asset(`../loan-application/img/${p}`);
-const DH = (n) => asset(`../discovery-hub/img/p/${String(n).padStart(2, '0')}.jpg`);
+const DH = (n) => asset(`../discovery-hub/img/p/${String(n).padStart(2, '0')}.webp`);
 const hub = (h, hash) => `${asset(`../${h}/`)}#${hash}`;
 
 /* ---------------- Data ---------------- */
@@ -22,9 +22,9 @@ const TODOS = [
   { id: 'gstr1', day: '11', mon: 'Jan', title: 'File GSTR-1', sub: 'Filing late adds a fine for every day', due: 'In 30 days' },
 ];
 const GLANCE = [
-  { tone: 'blue', art: 'rupee-coin.png', tag: 'Revenue', figs: [['₹4.2 Crore', '', ['up', '12%']]], sub: 'Last 12 months · from GST returns', insight: 'Your sales usually dip in March. Plan your cash ahead.', cta: 'See monthly sales' },
-  { tone: 'amber', art: 'bank.png', tag: 'Bank summary', figs: [['₹42 Lakh', 'Received'], ['₹39 Lakh', 'Paid']], insight: 'Your biggest payment in November was ₹18 Lakh, to Shah Yarns.', cta: 'See payments' },
-  { tone: 'green', art: 'piggy.png', tag: 'Average balance', figs: [['₹6.1 Lakh', '', ['down', '8%']]], sub: 'Last 6 months · from bank statements', insight: 'Sales are up but cash is down. Buyers may be paying you later.', cta: 'See monthly balance' },
+  { tone: 'blue', art: 'rupee-coin.webp', tag: 'Revenue', figs: [['₹4.2 Crore', '', ['up', '12%']]], sub: 'Last 12 months · from GST returns', insight: 'Your sales usually dip in March. Plan your cash ahead.', cta: 'See monthly sales' },
+  { tone: 'amber', art: 'bank.webp', tag: 'Bank summary', figs: [['₹42 Lakh', 'Received'], ['₹39 Lakh', 'Paid']], insight: 'Your biggest payment in November was ₹18 Lakh, to Shah Yarns.', cta: 'See payments' },
+  { tone: 'green', art: 'piggy.webp', tag: 'Average balance', figs: [['₹6.1 Lakh', '', ['down', '8%']]], sub: 'Last 6 months · from bank statements', insight: 'Sales are up but cash is down. Buyers may be paying you later.', cta: 'See monthly balance' },
 ];
 // Discovery Hub's businesses (screens/discovery-hub, B): the first is its demo profile
 const NET = [
@@ -33,8 +33,8 @@ const NET = [
 ];
 const OG = (f) => asset(`img/orig/${f}`);
 const NET_M = [
-  { id: 'vijay', name: 'Vijay Shirts', loc: 'Kolkata, India', exp: '9+ years', sector: 'Textile - Shirts', logoSrc: OG('logo-vijay.png'), photos: [OG('p1.jpg'), OG('p2.jpg'), OG('p3.jpg')], more: 4, note: 'Buys cotton poplin regularly. Their unit is 40 km from yours.' },
-  { id: 'cheapjack', name: 'Cheap Jack', loc: 'Hyderabad, India', exp: '9+ years', sector: 'Textile - Shirts', logoSrc: OG('logo-cheapjack.png'), photos: [OG('p4.jpg'), OG('p5.jpg'), OG('p6.jpg')], more: 4, note: 'Buys cotton poplin regularly. Their unit is 40 km from yours.' },
+  { id: 'vijay', name: 'Vijay Shirts', loc: 'Kolkata, India', exp: '9+ years', sector: 'Textile - Shirts', logoSrc: OG('logo-vijay.webp'), photos: [OG('p1.webp'), OG('p2.webp'), OG('p3.webp')], more: 4, note: 'Buys cotton poplin regularly. Their unit is 40 km from yours.' },
+  { id: 'cheapjack', name: 'Cheap Jack', loc: 'Hyderabad, India', exp: '9+ years', sector: 'Textile - Shirts', logoSrc: OG('logo-cheapjack.webp'), photos: [OG('p4.webp'), OG('p5.webp'), OG('p6.webp')], more: 4, note: 'Buys cotton poplin regularly. Their unit is 40 km from yours.' },
 ];
 const RECORDS = [['bill-list', 'GST returns', '3 of 28 returns filed late this year', false], ['buildings', 'Bank statements', 'More money in than out, 6 months running', true], ['document-text', 'Income tax returns', 'Filed on time', true], ['round-graph', 'Credit bureau report', 'Every EMI paid on time', true]];
 
@@ -119,14 +119,14 @@ const money = () => `<section class="db-money">
       <article class="db-fin">
         <span class="db-kind">${icon('wallet-2', 16)}Subsidies</span>
         <div class="db-fin__amt"><small>Get assistance up to</small><b>₹2.58 Crore</b></div>
-        ${logoStack([FH('sub/logo-msme.png'), asset('img/logo-gsem.png'), FH('sub/logo-agujarat.png'), FH('sidbi.png')], 6)}
+        ${logoStack([FH('sub/logo-msme.webp'), asset('img/logo-gsem.webp'), FH('sub/logo-agujarat.webp'), FH('sidbi.webp')], 6)}
         <p class="db-fin__proof">800+ businesses found subsidies through MSME47</p>
         ${btn('See all subsidies', 'to-finance', { iconRight: 'alt-arrow-right', block: true, attrs: { 'data-id': 'subsidies' } })}
       </article>
       <article class="db-fin">
         <span class="db-kind">${icon('wallet-2', 16)}Loans</span>
         <div class="db-fin__amt"><small>Borrow up to</small><b>₹50 Lakh</b></div>
-        ${logoStack([FH('sidbi.png'), FH('hdfc.svg'), FH('bob.png'), FH('sbi.png')], 1)}
+        ${logoStack([FH('sidbi.webp'), FH('hdfc.svg'), FH('bob.webp'), FH('sbi.webp')], 1)}
         <p class="db-fin__proof">1,200+ businesses applied for loans through MSME47</p>
         ${btn('See all offers', 'to-finance', { iconRight: 'alt-arrow-right', block: true, attrs: { 'data-id': 'offers' } })}
       </article>
@@ -142,14 +142,14 @@ const netCard = (b) => `<article class="db-net" role="link" tabindex="0" data-ac
 const network = () => `<section class="db-sec">
     <p class="db-kicker">Your network</p>
     <h2 class="db-lead">1,240 textile businesses in Gujarat are on MSME47</h2>
-    <div class="db-peers"><span>${[OG('logo-vijay.png'), OG('logo-cheapjack.png'), DH(17), DH(11)].map((u) => `<img src="${u}" alt="">`).join('')}</span><p>14 could be buyers or suppliers for you</p></div>
+    <div class="db-peers"><span>${[OG('logo-vijay.webp'), OG('logo-cheapjack.webp'), DH(17), DH(11)].map((u) => `<img src="${u}" alt="">`).join('')}</span><p>14 could be buyers or suppliers for you</p></div>
   </section>
   <div class="db-rail db-rail--net">${NET_M.map(netCard).join('')}</div>`;
 
 const SCREENS = {
   home: () => `<section class="screen db-home ${S.entered ? '' : 'is-entering'}">
     ${sky()}${status()}
-    <header class="hdr on-sky"><div class="grow" style="min-width:0"><h1 class="hdr__title">Welcome!</h1></div>${hbtn('bell', 'Notifications')}${hbtn('headphones-round', 'Talk to an expert')}<button type="button" class="hdr__avatar" data-act="soon" aria-label="Your profile"><img src="${OG('avatar.png')}" alt=""></button></header>
+    <header class="hdr on-sky"><div class="grow" style="min-width:0"><h1 class="hdr__title">Welcome!</h1></div>${hbtn('bell', 'Notifications')}${hbtn('headphones-round', 'Talk to an expert')}<button type="button" class="hdr__avatar" data-act="soon" aria-label="Your profile"><img src="${OG('avatar.webp')}" alt=""></button></header>
     <div class="body on-sky">
       ${hero()}
       <section class="db-sec"><h2 class="db-h">Business at a glance</h2></section>

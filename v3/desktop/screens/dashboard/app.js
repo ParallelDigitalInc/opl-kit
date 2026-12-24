@@ -10,7 +10,7 @@ const reduced = matchMedia('(prefers-reduced-motion: reduce)').matches;
 const esc = ui.esc;
 const asset = (p) => new URL(p, import.meta.url).href;
 const FH = (p) => asset(`../loan-application/img/${p}`);
-const DH = (n) => asset(`../discovery-desktop/img/hub/p/${String(n).padStart(2, '0')}.jpg`);
+const DH = (n) => asset(`../discovery-desktop/img/hub/p/${String(n).padStart(2, '0')}.webp`);
 let desk = null; // the desktop renderer, mounted at the end of this file
 // Other hubs in the same link, in the view on screen (Finance Hub has both views; Discovery's desktop is its own page)
 const hub = (h, hash) => `${asset(`../${h}/`)}#${hash}`;

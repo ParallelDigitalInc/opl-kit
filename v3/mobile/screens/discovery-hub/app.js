@@ -8,7 +8,7 @@ const reduced = matchMedia('(prefers-reduced-motion: reduce)').matches;
 const esc = ui.esc;
 // Resolved from this module, so the page works wherever its HTML is served from.
 const asset = (p) => new URL(p, import.meta.url).href;
-const P = (n) => asset(`img/p/${String(n).padStart(2, '0')}.jpg`);
+const P = (n) => asset(`img/p/${String(n).padStart(2, '0')}.webp`);
 const RANK = asset('img/rank.svg');
 const RANKS = [RANK, asset('img/rank-silver.svg'), asset('img/rank-bronze.svg')];
 const BMR_IMG = { Excellent: asset('img/bmr2.svg'), Moderate: asset('img/bmr4.svg') };

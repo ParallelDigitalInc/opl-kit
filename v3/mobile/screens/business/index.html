@@ -22,6 +22,14 @@
   <!-- Which hierarchy version this tab is on (Clearer sizes redraws the GST pages; the others here stay as they are) -->
   <script type="module" src="app.js" blocking="render"></script>
   <script type="module" src="../../js/shell.js" blocking="render"></script>
+  <!-- The scripts app.js and shell.js bring in, fetched together -->
+  <link rel="modulepreload" href="../../js/ui.js">
+  <link rel="modulepreload" href="../../js/icons.js">
+  <link rel="modulepreload" href="../../js/insight.js">
+  <link rel="modulepreload" href="../../js/insight-copy.js">
+  <link rel="modulepreload" href="../../js/books.js">
+  <link rel="modulepreload" href="../../js/core.js">
+  <link rel="modulepreload" href="../../js/hubs.js">
 </head>
 <body>
   <div class="stage">

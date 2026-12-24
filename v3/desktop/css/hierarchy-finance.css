@@ -82,10 +82,10 @@
   [data-hier] .dsk-cmp__vtop { flex-wrap: wrap; gap: var(--spacing-s4) var(--spacing-s8); }
 }
 
-[data-hier] .dsk-page .dsk-shero .dsk-fact + .dsk-fact { box-shadow: inset 1px 0 0 var(--appColors-outlineSubtle); }
+[data-hier] .dsk-page :is(.dsk-shero, .dsk-lhero) .dsk-fact + .dsk-fact { box-shadow: inset 1px 0 0 var(--appColors-outlineSubtle); }
 [data-hier] .dsk-page .dsk-shero .dsk-hero__glass { margin-top: 0; }
-[data-hier] .dsk-page .dsk-shero .dsk-hero__glass > .dsk-ask { margin: 0; padding: var(--spacing-s12) var(--spacing-s24); border-radius: 0 0 var(--radius-md) var(--radius-md); box-shadow: inset 0 1px 0 var(--appColors-outlineSubtle); }
-[data-hier] .dsk-page .dsk-shero .dsk-hero__glass > .dsk-ask:focus-visible { box-shadow: inset 0 0 0 2px var(--colorScheme-primary); }
+[data-hier] .dsk-page :is(.dsk-shero, .dsk-lhero) .dsk-hero__glass > .dsk-ask { margin: 0; padding: var(--spacing-s12) var(--spacing-s24); border-radius: 0 0 var(--radius-md) var(--radius-md); box-shadow: inset 0 1px 0 var(--appColors-outlineSubtle); }
+[data-hier] .dsk-page :is(.dsk-shero, .dsk-lhero) .dsk-hero__glass > .dsk-ask:focus-visible { box-shadow: inset 0 0 0 2px var(--colorScheme-primary); }
 [data-hier] .dsk-shero .dsk-hero__head { margin-block: auto; padding: var(--spacing-s20) var(--spacing-s24); }
 /* Refine your matches, beside it: a smaller picture and even gaps (16 picture to title, 4 to its line, 20 to the button), so
    the card is no taller than its content needs and the blue card beside it closes up too */

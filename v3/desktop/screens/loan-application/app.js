@@ -17,11 +17,11 @@ const lakh = (n) => `₹${+(n / 1e5).toFixed(2)} Lakh`;
 const emiOf = (p, rate, months) => { const r = rate / 1200; const f = (1 + r) ** months; return (p * r * f) / (f - 1); };
 
 const L = {
-  sidbi: { name: 'SIDBI', type: 'Working capital term loan', img: 'sidbi.png', upto: 48e5, rate: 8.9, apr: 9.24, fee: 0.5, tenure: 36, collateral: 'Not needed', cover: 'CGTMSE cover', days: '5–7 days', badge: ['Lowest interest', 'success'] },
+  sidbi: { name: 'SIDBI', type: 'Working capital term loan', img: 'sidbi.webp', upto: 48e5, rate: 8.9, apr: 9.24, fee: 0.5, tenure: 36, collateral: 'Not needed', cover: 'CGTMSE cover', days: '5–7 days', badge: ['Lowest interest', 'success'] },
   citi: { name: 'HDFC Bank', type: 'Working capital loan', img: 'hdfc.svg', upto: 50e5, rate: 9.45, apr: 10.54, fee: 1.5, tenure: 36, collateral: 'Not needed', cover: 'CGTMSE cover', days: '3–4 days', badge: ['Collateral-free', 'success'] },
-  bob: { name: 'Bank of Baroda', type: 'Term loan', img: 'bob.png', upto: 50e5, rate: 9.8, apr: 10.45, fee: 1, tenure: 36, collateral: 'Needed', cover: 'Property or FD', days: '7–10 days', badge: ['Needs collateral', 'warning'] },
-  sbi: { name: 'State Bank of India', type: 'Working capital loan', img: 'sbi.png', upto: 30e5, rate: 10.1, apr: 10.8, fee: 1, tenure: 36, collateral: 'Not needed', cover: 'CGTMSE cover', days: '5–7 days' },
-  hsbc: { name: 'HSBC', type: 'Business loan', img: 'hsbc.png', upto: 20e5, rate: 11.25, apr: 12.6, fee: 2, tenure: 36, collateral: 'Not needed', cover: 'Unsecured', days: '2–3 days' },
+  bob: { name: 'Bank of Baroda', type: 'Term loan', img: 'bob.webp', upto: 50e5, rate: 9.8, apr: 10.45, fee: 1, tenure: 36, collateral: 'Needed', cover: 'Property or FD', days: '7–10 days', badge: ['Needs collateral', 'warning'] },
+  sbi: { name: 'State Bank of India', type: 'Working capital loan', img: 'sbi.webp', upto: 30e5, rate: 10.1, apr: 10.8, fee: 1, tenure: 36, collateral: 'Not needed', cover: 'CGTMSE cover', days: '5–7 days' },
+  hsbc: { name: 'HSBC', type: 'Business loan', img: 'hsbc.webp', upto: 20e5, rate: 11.25, apr: 12.6, fee: 2, tenure: 36, collateral: 'Not needed', cover: 'Unsecured', days: '2–3 days' },
 };
 for (const l of Object.values(L)) l.emi = emiOf(l.upto, l.rate, l.tenure);
 const PICKS = ['sidbi', 'citi', 'bob'];
@@ -156,7 +156,7 @@ function busy(el, ms, then) { // button loading state, then continue
 // Presenter jump links (#route) set up the state each step needs.
 const PRESETS = {
   loans: () => { S.compare = new Set(); if (!S.trackReady) PRESETS.track(); }, // a returning user: applications in progress
-  offers: () => { S.compare = new Set(); S.need = null; },
+  offers: () => { S.compare = new Set(); S.need = null; if (S.factCat) { S.cats.clear(); S.factCat = null; S.dsort = 'rate'; } }, // the full page, not the list a hero fact opened
   'your-amount': () => { S.compare = new Set(); S.need = 25e5; return ['offers', null]; },
   compare: () => { S.compare = new Set(['citi', 'sidbi']); S.picked = new Set(['citi', 'sidbi']); },
   amount: () => { S.compare = new Set(); S.need = null; S.amtFor = 'apply'; S.applyTo = ['citi']; startAmount(); return ['offers', 'amount']; },
@@ -283,7 +283,7 @@ function compareTray() {
 const KEY = [1, 2, 3];
 
 /* Detail timeline: all five stages, done → current → upcoming */
-const waSwitch = () => `<label class="switch wa"><img class="wa__logo" src="../../assets/img/whatsapp.png" width="24" height="24" alt=""><span class="wa__t">Get WhatsApp updates</span><input type="checkbox" role="switch" checked data-act="wa"><span class="switch__track"></span></label>`;
+const waSwitch = () => `<label class="switch wa"><img class="wa__logo" src="../../assets/img/whatsapp.webp" width="24" height="24" alt=""><span class="wa__t">Get WhatsApp updates</span><input type="checkbox" role="switch" checked data-act="wa"><span class="switch__track"></span></label>`;
 const figPanel = (label, value, cells, foot = '') => `<section class="ccard figcard"><div class="skypanel"><p class="lbl">${label}</p><p class="fig--xl">${value}</p></div>
   <div class="figgrid">${cells.map(([l, v]) => `<div><p class="lbl">${l}</p><p class="fig">${v}</p></div>`).join('')}</div>${foot ? `<div class="figcard__foot">${foot}</div>` : ''}</section>`;
 const offline = () => (S.ui === 'offline' ? `<div class="section">${ui.banner({ tone: 'warning', title: 'You’re offline', body: 'Showing what we had at 9:41 am. We’ll refresh when you’re back online.' })}</div>` : '');
@@ -303,7 +303,7 @@ function lenderRow(id, n) {
 const lenderRows = (n) => S.applyTo.map((id) => lenderRow(id, n)).join('');
 const PILE_DX = [0, -7, 6, -4];
 const pileCount = (n) => Math.min(8, Math.max(1, Math.ceil(n / 10e5)));
-const pileB = (i, cls = '') => `<span class="amt-pile__b ${cls}" style="--i:${i};--dx:${PILE_DX[i % 4]}px;--d:${i * 90}ms"><img src="img/money/bundle.png" alt=""></span>`;
+const pileB = (i, cls = '') => `<span class="amt-pile__b ${cls}" style="--i:${i};--dx:${PILE_DX[i % 4]}px;--d:${i * 90}ms"><img src="img/money/bundle.webp" alt=""></span>`;
 const amtPile = (n) => `<div class="amt-pile" aria-hidden="true" style="--h:${30 + (pileCount(amtMax()) - 1) * 12 + 36}px"><img class="amt-pile__pod" src="img/money/podium.webp" alt="">${Array.from({ length: pileCount(n) }, (_, i) => pileB(i)).join('')}</div>`;
 function paintPile(n) {
   const pile = app.querySelector('.amt-pile'); if (!pile) return; const k = pileCount(n);
@@ -460,24 +460,24 @@ SHEETS.withdraw = () => { const who = S.withdrawWho || 'citi'; return `<div clas
   ${ui.button({ label: 'Withdraw application', variant: 'destructive', size: 'md', attrs: { 'data-act': 'confirm-withdraw' } })}${ui.button({ label: 'Keep application', variant: 'link', attrs: { 'data-act': 'close-sheet' } })}`; };
 
 const CENTRAL = [
-  { id: 'lean', name: 'MSME Competitive Lean Scheme', gov: 'Central', upto: 0, pct: '90%', pctOf: 'of consultancy cost', photo: 'photo-lean.jpg', logo: 'logo-mcls.png', key: true },
-  { id: 'zed', name: 'ZED Certification Scheme', gov: 'Central', upto: 5e5, photo: 'photo-zed.jpg', logo: 'logo-zed.png' },
-  { id: 'pmegp', photo: 'photo-pmegp.jpg', name: 'PMEGP · Employment Generation Programme', gov: 'Central', upto: 17.5e5, logo: 'logo-pmegp.png' }, // stand-in figure
-  { id: 'clcss', photo: 'photo-clcss.jpg', name: 'Credit Linked Capital Subsidy', gov: 'Central', upto: 15e5, logo: 'logo-clcss.png' }, // stand-in figure
-  { id: 'ramp', photo: 'photo-ramp.jpg', name: 'RAMP Technology Upgradation Support', gov: 'Central', upto: 10e5, logo: 'logo-ramp.png' }, // stand-in figure
-  { id: 'mas', photo: 'photo-mas.jpg', name: 'Marketing Assistance Scheme', gov: 'Central', upto: 3e5, logo: 'logo-msme.png' }, // stand-in figure
+  { id: 'lean', name: 'MSME Competitive Lean Scheme', gov: 'Central', upto: 0, pct: '90%', pctOf: 'of consultancy cost', photo: 'photo-lean.webp', logo: 'logo-mcls.webp', key: true },
+  { id: 'zed', name: 'ZED Certification Scheme', gov: 'Central', upto: 5e5, photo: 'photo-zed.webp', logo: 'logo-zed.webp' },
+  { id: 'pmegp', photo: 'photo-pmegp.webp', name: 'PMEGP · Employment Generation Programme', gov: 'Central', upto: 17.5e5, logo: 'logo-pmegp.webp' }, // stand-in figure
+  { id: 'clcss', photo: 'photo-clcss.webp', name: 'Credit Linked Capital Subsidy', gov: 'Central', upto: 15e5, logo: 'logo-clcss.webp' }, // stand-in figure
+  { id: 'ramp', photo: 'photo-ramp.webp', name: 'RAMP Technology Upgradation Support', gov: 'Central', upto: 10e5, logo: 'logo-ramp.webp' }, // stand-in figure
+  { id: 'mas', photo: 'photo-mas.webp', name: 'Marketing Assistance Scheme', gov: 'Central', upto: 3e5, logo: 'logo-msme.webp' }, // stand-in figure
 ];
 const STATES = {
   Gujarat: { gstin: '24AAB•••1Z5', primary: true, schemes: [
-    { id: 'textile', name: 'Gujarat Textile Policy 2024', gov: 'State', upto: 1.2e7, photo: 'photo-textile.jpg', logo: 'logo-gujarat.png', key: true },
-    { id: 'agujarat', photo: 'photo-agujarat.jpg', name: 'Aatmanirbhar Gujarat Scheme', gov: 'State', upto: 8e6, logo: 'logo-agujarat.png', key: true }, // stand-in figure
-    { id: 'gsolar', photo: 'photo-gsolar.jpg', name: 'Gujarat Solar Power Policy 2021', gov: 'State', upto: 25e5, logo: 'logo-gujarat.png', portal: false } ] }, // stand-in figure
+    { id: 'textile', name: 'Gujarat Textile Policy 2024', gov: 'State', upto: 1.2e7, photo: 'photo-textile.webp', logo: 'logo-gujarat.webp', key: true },
+    { id: 'agujarat', photo: 'photo-agujarat.webp', name: 'Aatmanirbhar Gujarat Scheme', gov: 'State', upto: 8e6, logo: 'logo-agujarat.webp', key: true }, // stand-in figure
+    { id: 'gsolar', photo: 'photo-gsolar.webp', name: 'Gujarat Solar Power Policy 2021', gov: 'State', upto: 25e5, logo: 'logo-gujarat.webp', portal: false } ] }, // stand-in figure
   Maharashtra: { gstin: '27AAB•••1Z3', schemes: [ // stand-in unit, schemes and figures
-    { id: 'mhpsi', name: 'Maharashtra Package Scheme of Incentives 2019', gov: 'State', upto: 1e7, photo: 'photo-mhpsi.jpg', initials: 'MH', key: true },
-    { id: 'mhtex', photo: 'photo-mhtex.jpg', name: 'Maharashtra Textile Policy 2023', gov: 'State', upto: 6e6, initials: 'MH', key: true } ] },
+    { id: 'mhpsi', name: 'Maharashtra Package Scheme of Incentives 2019', gov: 'State', upto: 1e7, photo: 'photo-mhpsi.webp', initials: 'MH', key: true },
+    { id: 'mhtex', photo: 'photo-mhtex.webp', name: 'Maharashtra Textile Policy 2023', gov: 'State', upto: 6e6, initials: 'MH', key: true } ] },
   Rajasthan: { gstin: '08AAB•••1Z9', schemes: [ // stand-in unit, schemes and figures
-    { id: 'rips', name: 'Rajasthan Investment Promotion Scheme 2024', gov: 'State', upto: 9e6, photo: 'photo-rips.jpg', initials: 'RJ', key: true },
-    { id: 'rjmsme', photo: 'photo-rjmsme.jpg', name: 'Rajasthan MSME Policy 2022', gov: 'State', upto: 2e6, initials: 'RJ', key: true } ] },
+    { id: 'rips', name: 'Rajasthan Investment Promotion Scheme 2024', gov: 'State', upto: 9e6, photo: 'photo-rips.webp', initials: 'RJ', key: true },
+    { id: 'rjmsme', photo: 'photo-rjmsme.webp', name: 'Rajasthan MSME Policy 2022', gov: 'State', upto: 2e6, initials: 'RJ', key: true } ] },
 };
 const allFor = (st) => [...CENTRAL, ...(STATES[st] ? STATES[st].schemes : [])]; // a state with no data yet: central schemes only
 const IN_STATES = ['Andaman and Nicobar Islands', 'Andhra Pradesh', 'Arunachal Pradesh', 'Assam', 'Bihar', 'Chandigarh', 'Chhattisgarh', 'Dadra and Nagar Haveli and Daman and Diu', 'Delhi', 'Goa', 'Gujarat', 'Haryana', 'Himachal Pradesh', 'Jammu and Kashmir', 'Jharkhand', 'Karnataka', 'Kerala', 'Ladakh', 'Lakshadweep', 'Madhya Pradesh', 'Maharashtra', 'Manipur', 'Meghalaya', 'Mizoram', 'Nagaland', 'Odisha', 'Puducherry', 'Punjab', 'Rajasthan', 'Sikkim', 'Tamil Nadu', 'Telangana', 'Tripura', 'Uttar Pradesh', 'Uttarakhand', 'West Bengal'];
@@ -521,7 +521,7 @@ const KEY_TAG = 'Key scheme';
 // One list everywhere: the key schemes lead, then the rest by amount. Refined, the strongest matches lead instead.
 const subOrder = (m) => [...m.keys, ...[...m.others].sort((a, b) => b.upto - a.upto)];
 const subCard = (s, i = 0) => `<article class="scard" style="--i:${i}" role="button" tabindex="0" data-act="sub-scheme" data-id="${s.id}" aria-label="${s.name}, ${s.gov.toLowerCase()} scheme${s.key ? `, ${KEY_TAG.toLowerCase()}` : ''}, assistance up to ${s.pct ? `${s.pct} ${s.pctOf}` : crore(s.upto)}">
-    <div class="scard__media"><img class="scard__photo ${s.mirror || !s.photo ? 'is-mirror' : ''}" src="img/sub/${s.photo || (s.gov.startsWith('State') ? 'photo-textile.jpg' : 'photo-lean.jpg')}" alt=""><span class="scard__gov">${s.gov}</span>${s.key ? `<span class="scard__gov scard__key">${KEY_TAG}</span>` : ''}</div>
+    <div class="scard__media"><img class="scard__photo ${s.mirror || !s.photo ? 'is-mirror' : ''}" src="img/sub/${s.photo || (s.gov.startsWith('State') ? 'photo-textile.webp' : 'photo-lean.webp')}" alt=""><span class="scard__gov">${s.gov}</span>${s.key ? `<span class="scard__gov scard__key">${KEY_TAG}</span>` : ''}</div>
     <div class="scard__body">${schemeLogo(s, 'scard__logo')}<h3 class="scard__name">${s.name}</h3></div>
     <div class="scard__foot"><div><p class="scard__lbl">Assistance up to</p><p class="scard__fig">${amtFig(s)}</p></div><span class="scard__go" aria-hidden="true">${icon('alt-arrow-right', 20)}</span></div>
   </article>`;
@@ -901,9 +901,9 @@ const UNPLACED = { amt: 36800, on: '3 Dec' };
 
 const BUREAU = { rank: 2, age: '9 months old', asOn: '25 Mar 2026', dpdOld: 'Feb 2026', fresh: '12 Dec 2026', dpdNew: 'Nov 2026', next: '1 Jan 2027' };
 const ACCTS = ['SBI ••4521', 'HDFC ••0098', 'Other account or cash'];
-const LENDER_DB = [['State Bank of India', 'Public sector bank', 'sbi.png', 'sbi'], ['HDFC Bank', 'Private bank', 'hdfc.svg', ''],
-  ['SIDBI', 'Development bank', 'sidbi.png', 'small industries'], ['Bank of Baroda', 'Public sector bank', 'bob.png', 'bob'],
-  ['Punjab National Bank', 'Public sector bank', 'pnb.png', 'pnb'], ['Indian Bank', 'Public sector bank', '', ''], ['HSBC', 'Private bank', 'hsbc.png', 'hongkong'],
+const LENDER_DB = [['State Bank of India', 'Public sector bank', 'sbi.webp', 'sbi'], ['HDFC Bank', 'Private bank', 'hdfc.svg', ''],
+  ['SIDBI', 'Development bank', 'sidbi.webp', 'small industries'], ['Bank of Baroda', 'Public sector bank', 'bob.webp', 'bob'],
+  ['Punjab National Bank', 'Public sector bank', 'pnb.webp', 'pnb'], ['Indian Bank', 'Public sector bank', '', ''], ['HSBC', 'Private bank', 'hsbc.webp', 'hongkong'],
   ['NABARD', 'Development bank', '', 'national bank for agriculture'], ['SBI Card', 'Credit card company', '', 'sbi card']];
 const ACCT_BANK = { SBI: 'State Bank of India', HDFC: 'HDFC Bank' };
 const acctMark = (a) => { const bank = ACCT_BANK[a.split(' ')[0]]; return bank ? lenderMark(bank) : `<span class="dp-acct__cash">${icon('wallet-money', 16)}</span>`; };

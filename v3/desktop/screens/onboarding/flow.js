@@ -46,13 +46,13 @@ const RECORDS = [
   ['bank', 'Bank statements', 'Through Account Aggregator or PDF'],
   ['credit', 'Credit bureau', 'Loans and repayment history'],
 ];
-const REC = (k) => asset(`img/rec/${k}.png`);
+const REC = (k) => asset(`img/rec/${k}.webp`);
 const REC_ICON = { udyam: 'shop-2', pan: 'card', gst: 'bill-list', itr: 'money-bag-rupee', bank: 'banknote-2', credit: 'chart-2' };
 const DETAILS = [['PAN', maskPan('AABCR1234F')], ['Constitution', 'Private Limited'], ['Incorporated', '12 Mar 2016'], ['Enterprise type', 'Manufacturing'], ['Owner', 'Ankit Shah'], ['Udyam number', SAMPLE.udyam]];
 const GSTINS = [['24AABCR1234F1Z5', 'Gujarat'], ['27AABCR1234F1Z3', 'Maharashtra'], ['08AABCR1234F1Z9', 'Rajasthan'], ['09AABCR1234F1Z7', 'Uttar Pradesh'], ['33AABCR1234F1Z1', 'Tamil Nadu']];
 const GST_USER = ['ratanfabrics_gj', 'ratanfabrics_mh', 'ratanfabrics_rj', 'ratanfabrics_up', 'ratanfabrics_tn'];
 const ACCOUNTS = [['sbi', 'SBI', '4821', 'Current account'], ['bob', 'Bank of Baroda', '0937', 'Current account'], ['sbi', 'SBI', '1150', 'Cash credit']];
-const LOGO = (k) => asset(`../loan-application/img/${k}.png`);
+const LOGO = (k) => asset(`../loan-application/img/${k}.webp`);
 const ITR_YEARS = [['AY 2026-27', 'itr_2026-27.json'], ['AY 2025-26', 'itr_2025-26.json'], ['AY 2024-25', 'itr_2024-25.json']];
 const STATEMENTS = [['SBI ••4821', 'statement_sbi.pdf'], ['Bank of Baroda ••0937', 'statement_bob.pdf'], ['SBI ••1150', 'statement_sbi_cc.pdf'], ['HDFC Bank ••2207', 'statement_hdfc.pdf']];
 // a PDF is for an account you haven't ticked on Account Aggregator (statements 0–2 are its three accounts; HDFC Bank isn't on it)
@@ -238,7 +238,7 @@ const building = () => `<section class="screen dob dob-build  ${S.build >= 6 ? '
     <div class="dob-fog" aria-hidden="true"><i class="dob-fog__deep"></i><i class="dob-fog__veil"></i>${FOG.map(([k, kind, seed]) => `<img class="dob-fog__c dob-fog__c--${k}" data-cloud="${kind}" data-seed="${seed}" alt="">`).join('')}</div>
     <i class="dob-out" aria-hidden="true"></i>
     <div class="dob-orbit"><svg class="dob-wires" aria-hidden="true"></svg>${BUILD.map(([k, t], i) => `<div class="dob-chip dob-chip--${i} ${chipState(i, S.build)}" style="--i:${i}"><img src="${REC(k)}" alt="" width="40" height="40"><span><b>${t}</b>${statOf(i, S.build)}</span></div>`).join('')}
-      <div class="dob-shield" aria-hidden="true"><img class="dob-shield__mono" src="${BMR('d_badge.png')}" alt=""><img class="dob-shield__col" src="${BMR('d_badge.png')}" alt=""></div>
+      <div class="dob-shield" aria-hidden="true"><img class="dob-shield__mono" src="${BMR('d_badge.webp')}" alt=""><img class="dob-shield__col" src="${BMR('d_badge.webp')}" alt=""></div>
       <div class="dob-rank" aria-hidden="true"><canvas class="dob-rank__canvas"></canvas>${`<img class="dob-rank__poster" src="${asset('../landing/img/bmr3d/poster.webp')}" alt="">`}</div></div>
     <div class="dob-build__tx">${S.build >= 6 ? '' : `<h1 class="dob-title">Building your Bharat MSME Rank</h1><p class="dob-sub" aria-live="polite">${readingOf(S.build)}</p>${btn('Go to dashboard', 'outline', 'dash')}`}</div>
     <button type="button" class="dob-ask" data-act="ask">${mitraMark(20)}<span>Ask AI Mitra</span></button></section>`;
@@ -950,5 +950,5 @@ document.addEventListener('click', (e) => { const a = e.target.closest('a[data-j
   document.addEventListener('keydown', (e) => { if (e.shiftKey && e.key === 'P' && !e.target.closest?.('input, textarea, [contenteditable]')) set(!document.documentElement.hasAttribute('data-pres-hidden')); });
 })();
 
-const mitra = mitraFirst({ asset, ready: readyDashboard, app, state: () => S, SAMPLE, RECORDS, REC_ICON, DETAILS, SNAGS, FAQ, digits, fmtPhone, maskPhone, UDYAM_RE, esc, mitraMark, agreeRow, appbar, reduced, syncHash, toHome, done: toDashboard, dash: () => { location.href = `${asset('../dashboard/')}?layout=sizes#home`; }, BADGE: BMR('d_badge.png'), toast, GSTINS, GST_USER, ACCOUNTS, ITR_YEARS, STATEMENTS, ADDRS, maskGstin, TICK, LOGO, IMG });
+const mitra = mitraFirst({ asset, ready: readyDashboard, app, state: () => S, SAMPLE, RECORDS, REC_ICON, DETAILS, SNAGS, FAQ, digits, fmtPhone, maskPhone, UDYAM_RE, esc, mitraMark, agreeRow, appbar, reduced, syncHash, toHome, done: toDashboard, dash: () => { location.href = `${asset('../dashboard/')}?layout=sizes#home`; }, BADGE: BMR('d_badge.webp'), toast, GSTINS, GST_USER, ACCOUNTS, ITR_YEARS, STATEMENTS, ADDRS, maskGstin, TICK, LOGO, IMG });
 if (location.hash && location.hash.length > 1) fromHash(); else enterAi('phone');

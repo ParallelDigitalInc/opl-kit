@@ -17,6 +17,15 @@
   <script src="../../js/boot.js"></script>
   <script type="module" src="app.js" blocking="render"></script>
   <script type="module" src="../../js/shell.js" blocking="render"></script>
+  <!-- The scripts app.js and shell.js bring in, fetched together -->
+  <link rel="modulepreload" href="../../js/ui.js">
+  <link rel="modulepreload" href="../../js/icons.js">
+  <link rel="modulepreload" href="../../js/core.js">
+  <link rel="modulepreload" href="../../js/port.js">
+  <link rel="modulepreload" href="../../js/hubs.js">
+  <link rel="modulepreload" href="../../js/privacy.js">
+  <link rel="modulepreload" href="../../js/business.js">
+  <link rel="modulepreload" href="../../js/books.js">
 </head>
 <body>
   <div class="stage">

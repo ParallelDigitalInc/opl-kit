@@ -938,7 +938,7 @@ img.logo { background: var(--colorScheme-surface); outline: 1px solid var(--colo
 .est:not(.is-still) .epile__b { animation: epile-drop 600ms var(--d) both; }
 .est:not(.is-still) .epile__b:last-of-type::after { content: ""; position: absolute; inset: 0; pointer-events: none;
   background: linear-gradient(105deg, transparent 38%, color-mix(in srgb, var(--colorScheme-surface) 70%, transparent) 50%, transparent 62%) 160% 0 / 260% 100% no-repeat;
-  -webkit-mask: url(img/money/bundle.png) center / 100% 100% no-repeat; mask: url(img/money/bundle.png) center / 100% 100% no-repeat;
+  -webkit-mask: url(img/money/bundle.webp) center / 100% 100% no-repeat; mask: url(img/money/bundle.webp) center / 100% 100% no-repeat;
   animation: epile-shine 900ms var(--motion-ease) calc(var(--d) + 900ms) both; }
 .est .epile.is-rest .epile__b, .est .epile.is-rest .epile__pod { animation: none; }
 .est .epile.is-tap .epile__b:last-of-type { animation: sart-hop 640ms var(--motion-ease) both; }

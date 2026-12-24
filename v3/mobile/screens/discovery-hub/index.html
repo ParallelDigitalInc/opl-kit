@@ -20,6 +20,11 @@
   <!-- The hub draws before its first paint (render-blocking modules must sit in <head>), so a switch never shows an empty phone -->
   <script type="module" src="app.js" blocking="render"></script>
   <script type="module" src="../../js/shell.js" blocking="render"></script>
+  <!-- The scripts app.js and shell.js bring in, fetched together -->
+  <link rel="modulepreload" href="../../js/ui.js">
+  <link rel="modulepreload" href="../../js/icons.js">
+  <link rel="modulepreload" href="../../js/core.js">
+  <link rel="modulepreload" href="../../js/hubs.js">
 </head>
 <body>
   <div class="stage">

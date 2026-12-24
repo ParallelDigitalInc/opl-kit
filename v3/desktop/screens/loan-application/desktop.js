@@ -113,17 +113,23 @@ function page(route, body, { title = section(route) === 'loans' ? 'Loans' : 'Sub
 
 const CATS = [['Collateral-free', (l) => l.collateral === 'Not needed'], ['Working capital', (l) => /working capital/i.test(l.type)], ['Term loan', (l) => /term loan/i.test(l.type)], ['Fee under 1%', (l) => l.fee < 1]];
 const days = (l) => parseInt(l.days, 10);
+const daysMax = (l) => parseInt(l.days.split('–').pop(), 10);
+const FACT_CATS = [['Interest under 10%', (l) => l.rate < 10], ['Money in 4 days', (l) => daysMax(l) <= 4]];
+const FACT_TO = { fee: 'Fee under 1%', rate: FACT_CATS[0][0], speed: FACT_CATS[1][0] };
+const dropFact = () => { const { S } = ctx; if (!S.factCat) return; S.cats.delete(S.factCat); S.factCat = null; S.dsort = 'rate'; };
+const fromFact = () => !!ctx.S.factCat; // the page is then the filtered list alone, as on Subsidies: Top 3 picks aren't filtered, so they wait for the full page // View all and the tabs show every offer again
+const factChip = () => FACT_CATS.filter(([l]) => ctx.S.cats.has(l)).map(([l]) => `<button type="button" class="chip is-selected lbar__ben" data-act="cat" data-id="${l}" aria-label="${l}. Remove this filter"><span>${l}</span>${ic('close')}</button>`).join('');
 const SORTS = [['rate', 'Lowest interest', (a, b) => a.rate - b.rate], ['amount', 'Highest amount', (a, b) => b.upto - a.upto], ['fee', 'Lowest fee', (a, b) => a.fee - b.fee], ['speed', 'Fastest money', (a, b) => days(a) - days(b)]];
 const sortOf = () => SORTS.find(([k]) => k === (ctx.S.dsort || 'rate'));
 function matches() {
   const { L, ALL, S } = ctx;
-  const on = CATS.filter(([label]) => S.cats.has(label));
+  const on = [...CATS, ...FACT_CATS].filter(([label]) => S.cats.has(label));
   return ALL.filter((id) => on.every(([, f]) => f(L[id]))).sort((a, b) => sortOf()[2](L[a], L[b]));
 }
 
 const HERO = { get amount() { return `Up to ${ctx.lakh(Math.max(...ctx.ALL.map((id) => ctx.L[id].upto)))}`; },
   get facts() { const v = ctx.ALL.map((id) => ctx.L[id]); const days = v.map((l) => l.days).sort((x, y) => parseInt(x, 10) - parseInt(y, 10))[0];
-    return [['banknote', 'Processing fee', `From ${Math.min(...v.map((l) => l.fee))}%`], ['sale', 'Lowest interest', `From ${Math.min(...v.map((l) => l.rate)).toFixed(2)}%`], ['bolt', 'Fastest money', `In ${days.replace('–', ' to ')}`]]; } };
+    return [['fee', 'banknote', 'Processing fee', `From ${Math.min(...v.map((l) => l.fee))}%`], ['rate', 'sale', 'Lowest interest', `From ${Math.min(...v.map((l) => l.rate)).toFixed(2)}%`], ['speed', 'bolt', 'Fastest money', `In ${days.replace('–', ' to ')}`]]; } };
 const card = (id) => ctx.offerCard(id);
 const pickCard = (id) => card(id)
   .replace('class="lcard ', 'class="lcard dsk-pick ')
@@ -137,11 +143,11 @@ const skCard = () => `<article class="lcard dsk-skcard" aria-hidden="true">${ctx
 const T0 = performance.now();
 const drift = (period, p0) => `animation-delay:-${((p0 * period + (performance.now() - T0) / 1000) % period).toFixed(2)}s`;
 function hero() {
-  return `<section class="dsk-hero" aria-labelledby="dsk-hero-t">
+  return `<section class="dsk-hero dsk-lhero" aria-labelledby="dsk-hero-t">
     <div class="dsk-hero__sky" aria-hidden="true"><div class="dsk-hero__drift" style="${drift(100, 0)}"><i class="dsk-hero__cloud dsk-hero__cloud--a"></i><i class="dsk-hero__cloud dsk-hero__cloud--b"></i><i class="dsk-hero__cloud dsk-hero__cloud--a2"></i><i class="dsk-hero__cloud dsk-hero__cloud--b2"></i></div></div>
     <div class="dsk-hero__head"><p class="dsk-hero__lbl" id="dsk-hero-t">Get a loan</p><p class="dsk-hero__fig">${loading() ? ctx.sk('200px', 36) : HERO.amount}</p></div>
     <div class="dsk-hero__glass">
-      <div class="dsk-hero__facts">${HERO.facts.map(([icn, l, v]) => `<div class="dsk-fact"><span class="dsk-fact__icon">${ic(icn, 24)}</span><div><p class="dsk-fact__lbl">${l}</p><p class="dsk-fact__val">${loading() ? ctx.sk('96px', 20) : v}</p></div></div>`).join('')}</div>
+      <div class="dsk-hero__facts">${HERO.facts.map(([k, icn, l, v]) => `<button type="button" class="dsk-fact dsk-sben" data-dact="fact" data-id="${k}" aria-label="${l}, ${v.toLowerCase()}. See these loan offers"><span class="dsk-fact__icon">${ic(icn, 24)}</span><div><p class="dsk-fact__lbl">${l}</p><p class="dsk-fact__val">${loading() ? ctx.sk('96px', 20) : v}</p></div>${ic('alt-arrow-right', 20)}</button>`).join('')}</div>
       ${mitraRow('How do working capital loans work?')}
     </div>
   </section>`;
@@ -174,7 +180,7 @@ function popover(kind) {
 function filterRow(lead = '') { // quick filters left (an amount chip leads on Loan offers), Filters then Sort right
   const { S } = ctx; const n = S.cats.size;
   return `<div class="dsk-filters">
-      <div class="dsk-filters__chips">${lead}${CATS.map(([l]) => ctx.ui.chip({ label: l, selected: S.cats.has(l), attrs: { 'data-act': 'cat', 'data-id': l } })).join('')}</div>
+      <div class="dsk-filters__chips">${lead}${factChip()}${CATS.map(([l]) => ctx.ui.chip({ label: l, selected: S.cats.has(l), attrs: { 'data-act': 'cat', 'data-id': l } })).join('')}</div>
       <div class="dsk-filters__menus">
         
         <div class="dsk-popwrap"><button type="button" class="chip" data-dact="pop" data-id="sort" aria-haspopup="listbox" aria-expanded="${S.dpop === 'sort'}">${ic('sort')}<span><span class="dsk-dim">Sort by</span> <b>${sortOf()[1]}</b></span>${ic('alt-arrow-down')}</button>${S.dpop === 'sort' ? popover('sort') : ''}</div>
@@ -501,7 +507,7 @@ function neslOverlay() {
     ? `<div class="dsk-portal__wait">${ic('lock-keyhole-minimalistic', 24)}<p class="dsk-portal__t">Taking you to NeSL</p><p class="dsk-portal__s">You’ll sign on NeSL’s secure site, then come back here. We never ask for your OTP.</p></div>`
     : r === 'confirming'
       ? `<div class="dsk-portal__wait">${ic('pen-2', 24)}<p class="dsk-portal__t">Confirming your signature</p><p class="dsk-portal__s">Checking with NeSL. This takes a few seconds. Don’t close this tab.</p></div>`
-      : `<button type="button" class="dsk-portal__shot" data-dact="nesl-step" aria-label="Continue on NeSL (prototype), step ${step + 1} of 4"><img src="img/desktop/nesl-${step + 1}.jpg" alt="NeSL portal, step ${step + 1} of 4" width="1054" height="515"></button><p class="dsk-portal__hint">NeSL portal · click to continue (${step + 1}/4)</p>`;
+      : `<button type="button" class="dsk-portal__shot" data-dact="nesl-step" aria-label="Continue on NeSL (prototype), step ${step + 1} of 4"><img src="img/desktop/nesl-${step + 1}.webp" alt="NeSL portal, step ${step + 1} of 4" width="1054" height="515"></button><p class="dsk-portal__hint">NeSL portal · click to continue (${step + 1}/4)</p>`;
   return `<div class="dsk-portal-scrim"><div class="dsk-portal" role="dialog" aria-modal="true" aria-label="NeSL signing">${inner}</div></div>`;
 }
 // over the page of the lender whose KFS you accepted (HDFC Bank, or SIDBI instead)
@@ -586,7 +592,7 @@ D.subsidies = () => {
   if (S.ui === 'empty') return page('subsidies', `<div class="state dsk-state"><span class="state__icon">${ic('document-text', 28)}</span><h2>No schemes match yet</h2><p>Answer a few questions about your business and we’ll match the schemes you can use.</p>${ctx.ui.button({ label: 'Refine your matches', attrs: { 'data-act': 'sub-refine' } })}</div>`);
   const n = SUB.schemes.length;
   // Refined to nothing (a trading unit): why, the answers, Edit answers; Explore stays below
-  if (S.refine && !n && !loading()) return page('subsidies', `<div class="state dsk-state"><img class="dsk-state__art" src="img/sub/listing-unit.png" alt=""><h2 aria-live="polite">No schemes match your answers</h2><p>${ctx.refNoneMsg()}</p>${ctx.ui.button({ label: 'Edit answers', attrs: { 'data-act': 'sub-refine' } })}${ctx.ui.button({ label: 'Explore for a new unit', variant: 'link', className: 'btn--link-dark', attrs: { 'data-act': 'sub-explore' } })}</div>`);
+  if (S.refine && !n && !loading()) return page('subsidies', `<div class="state dsk-state"><img class="dsk-state__art" src="img/sub/listing-unit.webp" alt=""><h2 aria-live="polite">No schemes match your answers</h2><p>${ctx.refNoneMsg()}</p>${ctx.ui.button({ label: 'Edit answers', attrs: { 'data-act': 'sub-refine' } })}${ctx.ui.button({ label: 'Explore for a new unit', variant: 'link', className: 'btn--link-dark', attrs: { 'data-act': 'sub-explore' } })}</div>`);
   return page('subsidies', `<div class="dsk-row dsk-row--sub">${subHero()}${subRefineCard()}</div>${subAllSec()}`);
 };
 const SUB_HOME = 6;
@@ -615,7 +621,7 @@ D['sub-list'] = () => {
   const right = `<p class="lstat__n ${moved ? 'is-changed' : ''}" aria-live="polite">${loading() ? ctx.sk('96px', 18) : `${n} ${n === 1 ? 'match' : 'matches'}`}</p>${f.mine ? `<button type="button" class="lstat__loc" data-act="sub-basis" aria-label="${ctx.unitPlace(f)}. What these matches are based on">${ic('map-point')}<span>${ctx.unitPlace(f)}</span></button>` : ''}`;
   let body;
   if (S.ui === 'error') body = subErr();
-  else if (!m.all.length && !loading()) body = `${f.mine ? '' : critCard(f, ch)}<div class="state dsk-state"><img class="dsk-state__art" src="img/sub/listing-unit.png" alt=""><h2 aria-live="polite">No subsidies match these answers</h2><p>Try another activity or enterprise size.</p>${ui.button({ label: 'Change answers', variant: 'secondary', attrs: { 'data-act': 'crit-all' } })}</div>`;
+  else if (!m.all.length && !loading()) body = `${f.mine ? '' : critCard(f, ch)}<div class="state dsk-state"><img class="dsk-state__art" src="img/sub/listing-unit.webp" alt=""><h2 aria-live="polite">No subsidies match these answers</h2><p>Try another activity or enterprise size.</p>${ui.button({ label: 'Change answers', variant: 'secondary', attrs: { 'data-act': 'crit-all' } })}</div>`;
   else body = `${f.mine ? '' : critCard(f, ch)}<div class="dsk-sbar" role="toolbar" aria-label="Filter subsidies"><div class="dsk-sbar__l">${left}</div><div class="dsk-sbar__r">${right}</div></div>
     <div class="dsk-slist">${loading() ? `<div class="dsk-grid3">${ctx.subCardSk().repeat(6)}</div>` : n ? subGrid(list, moved) : ''}
     ${!n && !loading() ? `<p class="dsk-snone">${ctx.noneLine()}</p>` : ''}
@@ -639,7 +645,7 @@ function subDetail(overlay = '') {
   const hero = `<div class="dsk-sdwrap"><section class="dsk-hero dsk-sdhero" aria-label="Assistance">
     <div class="dsk-hero__sky" aria-hidden="true"><div class="dsk-hero__drift" style="${drift(100, 0)}"><i class="dsk-hero__cloud dsk-hero__cloud--a"></i><i class="dsk-hero__cloud dsk-hero__cloud--b"></i><i class="dsk-hero__cloud dsk-hero__cloud--a2"></i><i class="dsk-hero__cloud dsk-hero__cloud--b2"></i></div></div>
     <div class="dsk-sdhero__top"><div class="dsk-hero__head"><button type="button" class="dsk-hero__lbl dsk-sdhero__lbl" aria-describedby="dsk-upto-tip">Assistance up to ${ic('info-circle')}</button><p class="dsk-hero__fig">${ctx.amtFig(x)}</p>${cta ? `<div class="dsk-sdhero__cta">${cta}</div>` : ''}</div>
-      <div class="sart dsk-sart" data-act="sub-art" aria-hidden="true"><img class="sart__podium" src="img/sub/detail-art-podium.webp" alt=""><img class="sart__cash" src="img/sub/detail-art-cash.webp" alt=""><img class="sart__coins" src="img/sub/detail-art-coins.png" alt=""></div></div>
+      <div class="sart dsk-sart" data-act="sub-art" aria-hidden="true"><img class="sart__podium" src="img/sub/detail-art-podium.webp" alt=""><img class="sart__cash" src="img/sub/detail-art-cash.webp" alt=""><img class="sart__coins" src="img/sub/detail-art-coins.webp" alt=""></div></div>
     ${d ? `<div class="dsk-hero__glass"><div class="dsk-speriod"><span class="dsk-fact__icon">${ic('calendar', 20)}</span><div><p class="dsk-fact__lbl">Operating period</p><p class="dsk-speriod__v">${d.until ? `${d.since} – ${d.until}` : `Since ${d.since}`}</p></div>${d.until ? '' : ctx.tag(['Ongoing scheme', 'success'])}</div></div>` : ''}
   </section><span class="dsk-tip" role="tooltip" id="dsk-upto-tip">The most this scheme can give a unit, across all its benefits. What you get depends on your investment, your unit's location and the department's approval.</span></div>`;
   const main4 = list.slice(0, 4), rest = list.slice(4); const long = list.length > ctx.LONG_LIST;
@@ -670,7 +676,7 @@ D['sub-estimate'] = () => {
       <div class="dsk-modal__head"><div class="dsk-modal__titles"><h2 class="dsk-modal__title" id="dsk-edrawer-t">Your estimate</h2><p>${x.name}</p></div>${ctx.ui.iconButton({ name: 'close', label: 'Close', attrs: { 'data-act': 'back' } })}</div>
       <div class="dsk-edrawer__body">
         <div class="dsk-ehero">${sky()}
-          <div class="epile" data-act="est-pile" aria-hidden="true" style="--thud:${thud};--step:${step}px;--h:${Math.max(152, 91 + (n - 1) * step)}px"><img class="epile__pod" src="img/money/podium.webp" alt="">${got.map((w, i) => `<span class="epile__b" style="--i:${i};--dx:${DX[i]}px;--d:${land(i) - 300}ms"><img src="img/money/bundle.png" alt=""></span>`).join('')}</div>
+          <div class="epile" data-act="est-pile" aria-hidden="true" style="--thud:${thud};--step:${step}px;--h:${Math.max(152, 91 + (n - 1) * step)}px"><img class="epile__pod" src="img/money/podium.webp" alt="">${got.map((w, i) => `<span class="epile__b" style="--i:${i};--dx:${DX[i]}px;--d:${land(i) - 300}ms"><img src="img/money/bundle.webp" alt=""></span>`).join('')}</div>
           <p class="dsk-ehero__lbl">You could get</p>
           <p class="dsk-ehero__fig" data-est-steps="${cum.join(',')}" data-est-at="${got.map((_, i) => land(i)).join(',')}">${crore(r.total)}</p>
           <p class="dsk-ehero__ctx">From ${n} benefit${n === 1 ? '' : 's'}</p>
@@ -798,7 +804,7 @@ D.offers = () => {
     : ids.map(offerRow).join('');
   const body = S.ui === 'error'
     ? `<div class="state dsk-state"><span class="state__icon state__icon--err">${ic('danger-circle', 28)}</span><h2>Couldn’t load loan offers</h2><p>Check your connection and try again.</p>${ctx.ui.button({ label: 'Try again', variant: 'secondary', attrs: { 'data-act': 'retry' } })}</div>`
-    : `${S.ui === 'empty' ? '' : `<section class="dsk-sec" aria-labelledby="dsk-picks-t">
+    : `${S.ui === 'empty' || fromFact() ? '' : `<section class="dsk-sec" aria-labelledby="dsk-picks-t">
         <div class="dsk-sec__head"><h2 class="dsk-sec__title" id="dsk-picks-t">Top 3 picks</h2></div>
         <div class="dsk-grid3">${loading() ? skCard() + skCard() + skCard() : PICKS.map((id) => pickCard(id)).join('')}</div>
       </section>`}
@@ -817,7 +823,7 @@ function onClick(e) {
   if (tab) {
     const id = tab.dataset.tab;
     if (id === 'overview') { if (!OVERVIEW.includes(ctx.S.route)) ctx.go('loans'); }
-    else if (id === 'offers') ctx.go('offers');
+    else if (id === 'offers') { dropFact(); ctx.go('offers'); }
     else if (id === 'track') ctx.go('track');
     else if (id === 'compare') { if (ctx.S.route !== 'compare') { S.picked = new Set(S.compare); ctx.go('compare'); } }
     else if (id === 'loans') { if (ctx.S.route !== 'mine') ctx.go('mine'); }
@@ -846,6 +852,7 @@ function onClick(e) {
   else if (act === 'pop') { S.dpop = S.dpop === id ? null : id; ctx.render(false); }
   else if (act === 'sort') { S.dsort = id; S.dpop = null; ctx.render(false); }
   else if (act === 'cats-clear') { S.cats.clear(); ctx.render(false); }
+  else if (act === 'fact') { S.cats.clear(); S.factCat = FACT_TO[id]; S.cats.add(S.factCat); S.dsort = id; ctx.go('offers'); }
 }
 function onGlobalKey(e) { // ⌘K / Ctrl K opens search from anywhere on the desktop view
   if ((e.metaKey || e.ctrlKey) && e.key.toLowerCase() === 'k') { e.preventDefault(); if (ctx.S.dskPal) palClose(); else palOpen(); }
@@ -891,6 +898,7 @@ export function mount(c) {
   });
   const _cmp = ctx.PRESETS.compare; ctx.PRESETS.compare = () => { ctx.S.dDrawer = false; return _cmp(); };
   document.querySelectorAll('[data-deskonly]').forEach((a) => { a.hidden = false; });
+  ctx.app.addEventListener('click', (e) => { if (e.target.closest('[data-act="nav"][data-to="offers"]')) dropFact(); }, true); // View all shows every offer; first, so the shared nav opens the full page
   ctx.app.addEventListener('click', onClick);
   ctx.app.addEventListener('keydown', onKey);
   ctx.app.addEventListener('input', (e) => {

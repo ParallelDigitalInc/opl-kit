@@ -31,7 +31,7 @@ const countTo = (el, from, to, fmt, ms = 450) => { // on the way it moves in who
     const amtText = (v) => (v < 1e5 ? 'Under ₹1 Lakh' : money(v >= 1e7 ? v : Math.round(v / 1e5) * 1e5));
     // the hub's money pile (screens/loan-application/app.js: pileCount, pileB, paintPile)
     const pile = $('[data-pile]', form); const DX = [0, -7, 6, -4]; let pileTimer = 0, seen = false;
-    const pileB = (i, cls = '') => `<span class="amt-pile__b ${cls}" style="--i:${i};--dx:${DX[i % 4]}px"><img src="../loan-application/img/money/bundle.png" alt=""></span>`;
+    const pileB = (i, cls = '') => `<span class="amt-pile__b ${cls}" style="--i:${i};--dx:${DX[i % 4]}px"><img src="../loan-application/img/money/bundle.webp" alt=""></span>`;
     const paintPile = (v) => { const k = Math.min(5, Math.max(v < 1e5 ? 0 : 1, Math.ceil(v / 10e5)));
       let have = $$('.amt-pile__b:not(.is-leaving)', pile);
       while (have.length < k) { pile.insertAdjacentHTML('beforeend', pileB(have.length, reduce ? '' : 'is-drop')); have = $$('.amt-pile__b:not(.is-leaving)', pile); }
@@ -72,24 +72,24 @@ const countTo = (el, from, to, fmt, ms = 450) => { // on the way it moves in who
   if (root) {
     const IMG = '../loan-application/img/sub/';
     const CENTRAL = [
-      { id: 'lean', name: 'MSME Competitive Lean Scheme', gov: 'Central', upto: 0, pct: '90%', pctOf: 'of consultancy cost', photo: 'photo-lean.jpg', key: true },
-      { id: 'zed', name: 'ZED Certification Scheme', gov: 'Central', upto: 5e5, photo: 'photo-zed.jpg', key: true },
-      { id: 'pmegp', name: 'PMEGP · Employment Generation Programme', gov: 'Central', upto: 17.5e5, photo: 'photo-pmegp.jpg' },
-      { id: 'clcss', name: 'Credit Linked Capital Subsidy', gov: 'Central', upto: 15e5, photo: 'photo-clcss.jpg' },
-      { id: 'ramp', name: 'RAMP Technology Upgradation Support', gov: 'Central', upto: 10e5, photo: 'photo-ramp.jpg' },
-      { id: 'mas', name: 'Marketing Assistance Scheme', gov: 'Central', upto: 3e5, photo: 'photo-mas.jpg' },
+      { id: 'lean', name: 'MSME Competitive Lean Scheme', gov: 'Central', upto: 0, pct: '90%', pctOf: 'of consultancy cost', photo: 'photo-lean.webp', key: true },
+      { id: 'zed', name: 'ZED Certification Scheme', gov: 'Central', upto: 5e5, photo: 'photo-zed.webp', key: true },
+      { id: 'pmegp', name: 'PMEGP · Employment Generation Programme', gov: 'Central', upto: 17.5e5, photo: 'photo-pmegp.webp' },
+      { id: 'clcss', name: 'Credit Linked Capital Subsidy', gov: 'Central', upto: 15e5, photo: 'photo-clcss.webp' },
+      { id: 'ramp', name: 'RAMP Technology Upgradation Support', gov: 'Central', upto: 10e5, photo: 'photo-ramp.webp' },
+      { id: 'mas', name: 'Marketing Assistance Scheme', gov: 'Central', upto: 3e5, photo: 'photo-mas.webp' },
     ];
     const STATES = {
       Gujarat: [
-        { id: 'textile', name: 'Gujarat Textile Policy 2024', gov: 'State', upto: 1.2e7, photo: 'photo-textile.jpg', key: true },
-        { id: 'agujarat', name: 'Aatmanirbhar Gujarat Scheme', gov: 'State', upto: 8e6, photo: 'photo-agujarat.jpg' },
-        { id: 'gsolar', name: 'Gujarat Solar Power Policy 2021', gov: 'State', upto: 25e5, photo: 'photo-gsolar.jpg' }],
+        { id: 'textile', name: 'Gujarat Textile Policy 2024', gov: 'State', upto: 1.2e7, photo: 'photo-textile.webp', key: true },
+        { id: 'agujarat', name: 'Aatmanirbhar Gujarat Scheme', gov: 'State', upto: 8e6, photo: 'photo-agujarat.webp' },
+        { id: 'gsolar', name: 'Gujarat Solar Power Policy 2021', gov: 'State', upto: 25e5, photo: 'photo-gsolar.webp' }],
       Maharashtra: [
-        { id: 'mhpsi', name: 'Maharashtra Package Scheme of Incentives 2019', gov: 'State', upto: 1e7, photo: 'photo-mhpsi.jpg', key: true },
-        { id: 'mhtex', name: 'Maharashtra Textile Policy 2023', gov: 'State', upto: 6e6, photo: 'photo-mhtex.jpg' }],
+        { id: 'mhpsi', name: 'Maharashtra Package Scheme of Incentives 2019', gov: 'State', upto: 1e7, photo: 'photo-mhpsi.webp', key: true },
+        { id: 'mhtex', name: 'Maharashtra Textile Policy 2023', gov: 'State', upto: 6e6, photo: 'photo-mhtex.webp' }],
       Rajasthan: [
-        { id: 'rips', name: 'Rajasthan Investment Promotion Scheme 2024', gov: 'State', upto: 9e6, photo: 'photo-rips.jpg', key: true },
-        { id: 'rjmsme', name: 'Rajasthan MSME Policy 2022', gov: 'State', upto: 2e6, photo: 'photo-rjmsme.jpg' }],
+        { id: 'rips', name: 'Rajasthan Investment Promotion Scheme 2024', gov: 'State', upto: 9e6, photo: 'photo-rips.webp', key: true },
+        { id: 'rjmsme', name: 'Rajasthan MSME Policy 2022', gov: 'State', upto: 2e6, photo: 'photo-rjmsme.webp' }],
     };
     const TYPES = { lean: ['Other benefits'], zed: ['Other benefits'], pmegp: ['Capital'], clcss: ['Capital'], ramp: ['Other benefits'], mas: ['Other benefits'],
       textile: ['Capital', 'Interest', 'Other benefits'], agujarat: ['Capital', 'Interest', 'Other benefits'], gsolar: ['Capital'],

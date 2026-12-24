@@ -608,8 +608,8 @@ $$('[data-fr]').forEach((sec) => {
   const swap = $('[data-tile="swap"] .scard');
   if (swap && !reduce) {
     const S = [
-      ['photo-lean.jpg', 'MSME Competitive Lean Scheme', '₹2.4 Lakh'],
-      ['photo-zed.jpg', 'ZED Certification Scheme', '₹5 Lakh'],
+      ['photo-lean.webp', 'MSME Competitive Lean Scheme', '₹2.4 Lakh'],
+      ['photo-zed.webp', 'ZED Certification Scheme', '₹5 Lakh'],
     ];
     let i = 0, every;
     const flip = () => {

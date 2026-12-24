@@ -40,12 +40,12 @@ const RECORDS = [
   ['bank', 'Bank statements', 'Through Account Aggregator or PDF'],
   ['credit', 'Credit bureau', 'Loans and repayment history'],
 ];
-const REC = (k) => asset(`img/rec/${k}.png`);
+const REC = (k) => asset(`img/rec/${k}.webp`);
 const DETAILS = [['PAN', maskPan('AABCR1234F')], ['Constitution', 'Private Limited'], ['Incorporated', '12 Mar 2016'], ['Enterprise type', 'Manufacturing'], ['Owner', 'Ankit Shah'], ['Udyam number', SAMPLE.udyam]];
 const GSTINS = [['24AABCR1234F1Z5', 'Gujarat'], ['27AABCR1234F1Z3', 'Maharashtra'], ['08AABCR1234F1Z9', 'Rajasthan'], ['09AABCR1234F1Z7', 'Uttar Pradesh'], ['33AABCR1234F1Z1', 'Tamil Nadu']];
 const GST_USER = ['ratanfabrics_gj', 'ratanfabrics_mh', 'ratanfabrics_rj', 'ratanfabrics_up', 'ratanfabrics_tn'];
 const ACCOUNTS = [['sbi', 'SBI', '4821', 'Current account'], ['bob', 'Bank of Baroda', '0937', 'Current account'], ['sbi', 'SBI', '1150', 'Cash credit']];
-const LOGO = (k) => asset(`../loan-application/img/${k}.png`);
+const LOGO = (k) => asset(`../loan-application/img/${k}.webp`);
 const ITR_YEARS = [['AY 2026-27', 'itr_2026-27.json'], ['AY 2025-26', 'itr_2025-26.json'], ['AY 2024-25', 'itr_2024-25.json']];
 const STATEMENTS = [['SBI ••4821', 'statement_sbi.pdf'], ['Bank of Baroda ••0937', 'statement_bob.pdf'], ['SBI ••1150', 'statement_sbi_cc.pdf'], ['HDFC Bank ••2207', 'statement_hdfc.pdf']];
 // a PDF is for an account you haven't ticked on Account Aggregator (statements 0–2 are its three accounts; HDFC Bank isn't on it)
@@ -240,7 +240,7 @@ const SCREENS = {
   building: () => (building()),
 };
 Object.assign(SCREENS, PHONE_SCREENS);
-const howTo = () => `<button type="button" class="dob-video" data-act="video"><span class="dob-video__img"><img src="${asset('img/itr-video.jpg')}" alt="" width="340" height="106"></span><span class="dob-video__tx"><b>Watch how to upload JSON file</b><span>Watch a 40-sec how-to.</span></span></button>`;
+const howTo = () => `<button type="button" class="dob-video" data-act="video"><span class="dob-video__img"><img src="${asset('img/itr-video.webp')}" alt="" width="340" height="106"></span><span class="dob-video__tx"><b>Watch how to upload JSON file</b><span>Watch a 40-sec how-to.</span></span></button>`;
 const bizCard = (rise) => `<div class="dob-card dob-biz ${rise ? 'dob-rise' : ''}"><div class="dob-biz__top"><b>Ratan Fabrics Pvt. Ltd.</b><span>Surat, Gujarat</span></div>
     <dl class="dob-biz__grid">${DETAILS.map(([k, v], i) => `<div style="--d:${i}"><dt>${k}</dt><dd>${v}</dd></div>`).join('')}</dl></div>`;
 const bankOpts = () => [['aa', 'Fetch from Account Aggregator', 'Approve with an OTP. No passwords shared.'], ['pdf', 'Upload PDF statements', 'From net banking, the last 12 months for each account.']].map(([v, t, s]) => `<button type="button" class="dob-opt ${S.bank === v ? 'is-on' : ''}" data-act="bank" data-v="${v}" role="radio" aria-checked="${S.bank === v}">${radio(S.bank === v)}<span><b>${t}</b><span>${s}</span></span></button>`).join('');
@@ -274,7 +274,7 @@ const building = () => `<section class="screen dob dob-build is-phone ${S.build 
     <div class="dob-fog" aria-hidden="true"><i class="dob-fog__deep"></i><i class="dob-fog__veil"></i>${FOG.map(([k, kind, seed]) => `<img class="dob-fog__c dob-fog__c--${k}" data-cloud="${kind}" data-seed="${seed}" alt="">`).join('')}</div>
     <i class="dob-out" aria-hidden="true"></i>
     <div class="dob-orbit"><svg class="dob-wires" aria-hidden="true"></svg>${BUILD.map(([k, t], i) => `<div class="dob-chip dob-chip--${i} ${chipState(i, S.build)}" style="--i:${i}"><img src="${REC(k)}" alt="" width="40" height="40"><span><b>${k === 'bank' ? 'Bank' : t}</b>${statOf(i, S.build)}</span></div>`).join('')}
-      <div class="dob-shield" aria-hidden="true"><img class="dob-shield__mono" src="${BMR('d_badge.png')}" alt=""><img class="dob-shield__col" src="${BMR('d_badge.png')}" alt=""></div>
+      <div class="dob-shield" aria-hidden="true"><img class="dob-shield__mono" src="${BMR('d_badge.webp')}" alt=""><img class="dob-shield__col" src="${BMR('d_badge.webp')}" alt=""></div>
       <div class="dob-rank" aria-hidden="true"><canvas class="dob-rank__canvas"></canvas></div></div>
     <div class="dob-build__tx">${S.build >= 6 ? '' : `<h1 class="dob-title">Building your Bharat MSME Rank</h1><p class="dob-sub" aria-live="polite">${readingOf(S.build)}</p>${btn('Go to dashboard', 'outline', 'dash')}`}</div>
     <button type="button" class="dob-ask" data-act="ask">${mitraMark(20)}<span>Ask AI Mitra</span></button></section>`;

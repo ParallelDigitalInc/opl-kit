@@ -71,14 +71,14 @@
   const REACH = '50,000+ MSMEs';
   const FIND = `Get discovered by ${REACH}`;
   // a picture, not buttons: read by no one, clicked by no one
-  const float = ([k, pic, label, icon]) => `<span class="dh-float dh-float--${k}"><img src="${first}${pic}.png" alt="">${label}<i style="mask-image:url(${kit}assets/icons/${icon}.svg)"></i></span>`;
+  const float = ([k, pic, label, icon]) => `<span class="dh-float dh-float--${k}"><img src="${first}${pic}.webp" alt="">${label}<i style="mask-image:url(${kit}assets/icons/${icon}.svg)"></i></span>`;
   const first = `${kit}screens/discovery-desktop/img/first/`;
   const FLOATS = [['quote', 'quote', 'Send Quotation', 'plain'], ['connect', 'connect', 'Connect', 'user-plus-broken'], ['bmr', 'bmr', 'Request BMR', 'radar'], ['cat', 'catalogue', 'Request Catalog', 'gallery']];
   let floatT0; // the page is drawn again on every action: the pills carry on from where they were instead of arriving again
   const floatAt = () => { floatT0 ??= performance.now(); return Math.round(performance.now() - floatT0); };
   const firstTop = () => { const [cta, act] = liveCta(); const add = !liveReady() ? null : !S.done.s3 ? ['s3', 'sell'] : !S.done.s4 ? ['s4', 'buy'] : null;
     const [t, why] = liveReady() ? ['You’re ready to go live', 'Your details are confirmed. Buyers can find you as soon as you do.'] : [FIND, 'Add the product/services you offer and buy to connect with relevant buyers/suppliers'];
-    return `<div class="dh-row2 dh-row2--one"><section class="dh-first" aria-labelledby="dhFirst"><img class="dh-first__faces" src="${first}faces.png" alt=""><h2 id="dhFirst">${t}</h2><p>${why}</p><button type="button" class="dh-bp" data-act="${act}">${cta}${chev}</button>${add ? `<button type="button" class="dh-first__l" data-act="go" data-v="${add[0]}">Add what you ${add[1]}</button>` : ''}
+    return `<div class="dh-row2 dh-row2--one"><section class="dh-first" aria-labelledby="dhFirst"><img class="dh-first__faces" src="${first}faces.webp" alt=""><h2 id="dhFirst">${t}</h2><p>${why}</p><button type="button" class="dh-bp" data-act="${act}">${cta}${chev}</button>${add ? `<button type="button" class="dh-first__l" data-act="go" data-v="${add[0]}">Add what you ${add[1]}</button>` : ''}
       <div class="dh-first__floats" style="--at:${floatAt()}ms" aria-hidden="true">${FLOATS.map(float).join('')}</div></section></div>`; };
   // after going live the card beside the figure names the one thing missing, not "Complete your profile"
   const nextTop = (h) => { const i = PF_PRODS.findIndex((x) => !x[0]); const nm = i < 0 ? '' : PF_PRODS[i][1];
@@ -437,8 +437,8 @@
   const field = (id, label, v, hint, bad) => `<label class="cfm__f"><span>${label}</span><input class="in" id="${id}" value="${esc(v || '')}" placeholder="${hint}" maxlength="80" autocomplete="off"${bad ? ' aria-invalid="true"' : ''}>${bad ? `<small class="cfm__bad" role="alert">${bad}</small>` : ''}</label>`;
   const ofs = (n) => (/s$/i.test(n) ? `${n}’` : `${n}’s`); // Megha Spinners’ catalogue, Sangam Cotspin’s catalogue
   const HUB = '../../screens/discovery-desktop/img/hub/p/', LOAN = '../../screens/loan-application/img/sub/';
-  const sugg = (trade) => (/yarn/i.test(trade) && !/viscose/i.test(trade) ? [['Cotton yarn, 30s', IMG.g_yarn], ['Cotton yarn, 40s', IMG.g_yarn, 'close'], ['Dyed cotton yarn', `${HUB}52.jpg`], ['Dyed blended yarn', `${LOAN}photo-textile.jpg`], ['Multi-ply cotton yarn', `${HUB}13.jpg`], ['Sewing thread', IMG.f3]]
-    : /dye|print/i.test(trade) ? [['Fabric dyeing', IMG.f2], ['Yarn dyeing', `${HUB}52.jpg`], ['Block printing', `${LOAN}photo-rjmsme.jpg`], ['Printed cotton', IMG.rolls], ['Dyed fabric rolls', IMG.f1], ['Fabric finishing', IMG.srTwill]]
+  const sugg = (trade) => (/yarn/i.test(trade) && !/viscose/i.test(trade) ? [['Cotton yarn, 30s', IMG.g_yarn], ['Cotton yarn, 40s', IMG.g_yarn, 'close'], ['Dyed cotton yarn', `${HUB}52.webp`], ['Dyed blended yarn', `${LOAN}photo-textile.webp`], ['Multi-ply cotton yarn', `${HUB}13.webp`], ['Sewing thread', IMG.f3]]
+    : /dye|print/i.test(trade) ? [['Fabric dyeing', IMG.f2], ['Yarn dyeing', `${HUB}52.webp`], ['Block printing', `${LOAN}photo-rjmsme.webp`], ['Printed cotton', IMG.rolls], ['Dyed fabric rolls', IMG.f1], ['Fabric finishing', IMG.srTwill]]
     : bpGuess(trade).map(([n]) => [n]));
   const parts = (t) => t.toLowerCase().split(/[^a-z0-9]+/).filter(Boolean);
   const sgFits = (n, need) => { const w = parts(need); return w.every((x) => parts(n).some((y) => y.startsWith(x))); };

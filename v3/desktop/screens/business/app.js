@@ -372,8 +372,8 @@ function itrScreen() {
 const CASH = { dep: [1.2, 1.4, 1.1, 1.5, 1.6, 1.3], wd: [1.0, 1.1, 1.0, 1.2, 1.4, 1.2] };
 const ACCTS = {
   all: { name: 'All accounts', sub: 'SBI and Bank of Baroda together', chip: 'All accounts' },
-  sbi: { name: 'State Bank of India', sub: 'Current account ••4821', chip: 'SBI ••4821', logo: 'sbi.png', bounces: true },
-  bob: { name: 'Bank of Baroda', sub: 'Current account ••0937', chip: 'BoB ••0937', logo: 'bob.png' },
+  sbi: { name: 'State Bank of India', sub: 'Current account ••4821', chip: 'SBI ••4821', logo: 'sbi.webp', bounces: true },
+  bob: { name: 'Bank of Baroda', sub: 'Current account ••0937', chip: 'BoB ••0937', logo: 'bob.webp' },
 };
 const HDFC = { name: 'HDFC Bank', sub: 'Current account ••6897', chip: 'HDFC ••6897', logo: 'hdfc.svg' }; // the one Add account finds
 function syncBank() {
@@ -1246,8 +1246,8 @@ const bkNames = (g) => g.ids.map((id) => ACCTS[id].name).join(' and ');
 const phoneOk = (v) => v.replace(/\D/g, '').length === 10;
 const bkScene = (g) => { const inN = g.step === 'done' || (g.step === 'get' && g.n >= guCount(g));
   if (g.old) return scene(g, LK_QS.map(([a, b], i) => { const has = i === 3 && !g.ids.includes('hdfc'); return [a, b, has || inN, !has]; }));
-  if (g.link) { const found = ['found', 'get', 'done'].includes(g.step); return scene(g, [['SBI', '••4821', true, false, 'sbi.png'], ['BoB', '••0937', true, false, 'bob.png'], found ? ['HDFC', '••6897', inN, true, 'hdfc.svg'] : ['New', 'account', false, true, '+']], 'is-few'); }
-  return scene(g, [['Aug', '2026', true], ['Sep', '2026', true], ['Oct', '2026', true], ['Nov', '2026', inN, true]].map((x) => [x[0], x[1], x[2], x[3], 'bob.png'])); };
+  if (g.link) { const found = ['found', 'get', 'done'].includes(g.step); return scene(g, [['SBI', '••4821', true, false, 'sbi.webp'], ['BoB', '••0937', true, false, 'bob.webp'], found ? ['HDFC', '••6897', inN, true, 'hdfc.svg'] : ['New', 'account', false, true, '+']], 'is-few'); }
+  return scene(g, [['Aug', '2026', true], ['Sep', '2026', true], ['Oct', '2026', true], ['Nov', '2026', inN, true]].map((x) => [x[0], x[1], x[2], x[3], 'bob.webp'])); };
 const BK_STEPS = {
   pick: (g) => `${g.link ? guHead('Add a bank account', 'We’ll read its last 6 months.') : g.old ? guHead('Add older statements', `${bkNames(g)}, ${g.range}.`) : guHead('Update Bank of Baroda', 'Add your November statement.')}
     <ul class="bizd-gu" role="radiogroup" aria-label="How to add it">${pickRow('bk-how', 'aa', g.how === 'aa', 'Fetch from Account Aggregator', '', '')}${pickRow('bk-how', 'pdf', g.how === 'pdf', g.link || g.old ? 'Upload PDF statements' : 'Upload PDF statement', '', '')}</ul>

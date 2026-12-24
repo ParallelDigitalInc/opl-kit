@@ -364,8 +364,8 @@ function itrScreen() {
 const CASH = { dep: [1.2, 1.4, 1.1, 1.5, 1.6, 1.3], wd: [1.0, 1.1, 1.0, 1.2, 1.4, 1.2] };
 const ACCTS = {
   all: { name: 'All accounts', sub: 'SBI and Bank of Baroda together', chip: 'All accounts' },
-  sbi: { name: 'State Bank of India', sub: 'Current account ••4821', chip: 'SBI ••4821', logo: 'sbi.png', bounces: true },
-  bob: { name: 'Bank of Baroda', sub: 'Current account ••0937', chip: 'BoB ••0937', logo: 'bob.png' },
+  sbi: { name: 'State Bank of India', sub: 'Current account ••4821', chip: 'SBI ••4821', logo: 'sbi.webp', bounces: true },
+  bob: { name: 'Bank of Baroda', sub: 'Current account ••0937', chip: 'BoB ••0937', logo: 'bob.webp' },
 };
 const HDFC = { name: 'HDFC Bank', sub: 'Current account ••6897', chip: 'HDFC ••6897', logo: 'hdfc.svg' }; // the one Add account finds
 function syncBank() {

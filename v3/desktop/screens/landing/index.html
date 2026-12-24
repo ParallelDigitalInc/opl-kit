@@ -39,6 +39,11 @@
 })();
 </script>
 <script type="importmap">{ "imports": { "three": "./vendor/three/three.module.min.js" } }</script>
+  <!-- The scripts app.js and shell.js bring in, fetched together -->
+  <link rel="modulepreload" href="../../js/icons.js">
+  <link rel="modulepreload" href="sky.js">
+  <link rel="modulepreload" href="bmr.js">
+  <link rel="modulepreload" href="bmr3d.js">
 </head>
 <body class="lp">
 <a class="lp-skip" href="#main">Skip to content</a>
@@ -83,7 +88,7 @@
 
 <section class="lp-hero" id="top" data-enter>
   <div class="hs" aria-hidden="true">
-    <img class="hs-sky" data-depth="0.12" src="img/hero2/sky.jpg" width="1024" height="683" alt="" fetchpriority="high">
+    <img class="hs-sky" data-depth="0.12" src="img/hero2/sky.webp" width="1024" height="683" alt="" fetchpriority="high">
     <i class="hs-deep"></i><i class="hs-fade"></i>
   </div>
 
@@ -141,7 +146,7 @@
                     </section>
                     <section class="dk-bmr">
                       <div class="dk-bmr__head"><p>Bharat MSME Rank <i data-icon="info-circle" data-size="16"></i></p><span>Updated every month</span></div>
-                      <div class="dk-bmr__mid"><span class="dk-badge"><img class="dk-badge__art" src="img/hero2/bmr-badge.png" alt=""><img class="dk-badge__n" src="img/hero2/bmr-1.svg" alt=""><span class="dk-badge__t">BMR</span></span><span class="dk-bmr__pill">Excellent</span></div>
+                      <div class="dk-bmr__mid"><span class="dk-badge"><img class="dk-badge__art" src="img/hero2/bmr-badge.webp" alt=""><img class="dk-badge__n" src="img/hero2/bmr-1.svg" alt=""><span class="dk-badge__t">BMR</span></span><span class="dk-bmr__pill">Excellent</span></div>
                       <p class="dk-ask"><img src="../../assets/img/ai-mitra.svg" width="16" height="16" alt="">How can I improve my BMR?<i data-icon="alt-arrow-right" data-size="16"></i></p>
                     </section>
                   </div>
@@ -150,17 +155,17 @@
                       <p class="dk-h">Finance your business</p>
                       <div class="dk-fin__grid">
                         <article class="dk-card">
-                          <img class="dk-card__art" src="img/hero2/fin-subsidies.png" width="50" height="40" alt="">
+                          <img class="dk-card__art" src="img/hero2/fin-subsidies.webp" width="50" height="40" alt="">
                           <p class="dk-card__t">Subsidies</p>
                           <p class="dk-card__k">Get assistance up to</p><p class="dk-card__v">₹2 Crore</p>
-                          <p class="dk-logos"><span class="dk-st"><span><img src="img/hero2/gov-1.png" alt=""></span><span><img src="img/hero2/gov-2.png" alt=""></span><span><img src="img/hero2/gov-3.png" alt=""></span></span>10 official government subsidies</p>
+                          <p class="dk-logos"><span class="dk-st"><span><img src="img/hero2/gov-1.webp" alt=""></span><span><img src="img/hero2/gov-2.webp" alt=""></span><span><img src="img/hero2/gov-3.webp" alt=""></span></span>10 official government subsidies</p>
                           <span class="dk-btn">See all subsidies<i data-icon="alt-arrow-right" data-size="16"></i></span>
                         </article>
                         <article class="dk-card">
-                          <img class="dk-card__art" src="img/hero2/fin-loans.png" width="48" height="40" alt="">
+                          <img class="dk-card__art" src="img/hero2/fin-loans.webp" width="48" height="40" alt="">
                           <p class="dk-card__t">Loans</p>
                           <p class="dk-card__k">Borrow up to</p><p class="dk-card__v">₹5 Crore</p>
-                          <p class="dk-logos"><span class="dk-st"><span><img src="img/hero2/lender-1.png" alt=""></span><span class="dk-st__svg"><img src="img/hero2/lender-2-bg.svg" alt=""><img class="m" src="img/hero2/lender-2-mark.svg" alt=""></span><span><img src="img/hero2/lender-3.png" alt=""></span><span><img src="img/hero2/lender-4.png" alt=""></span></span>Public &amp; Private Sector Banks</p>
+                          <p class="dk-logos"><span class="dk-st"><span><img src="img/hero2/lender-1.webp" alt=""></span><span class="dk-st__svg"><img src="img/hero2/lender-2-bg.svg" alt=""><img class="m" src="img/hero2/lender-2-mark.svg" alt=""></span><span><img src="img/hero2/lender-3.webp" alt=""></span><span><img src="img/hero2/lender-4.webp" alt=""></span></span>Public &amp; Private Sector Banks</p>
                           <span class="dk-btn">See all offers<i data-icon="alt-arrow-right" data-size="16"></i></span>
                         </article>
                       </div>
@@ -188,7 +193,7 @@
         <!-- the four cards, placed as in her frame (1440 design space); drawn at their own size and zoomed to hers -->
         <article class="hx-loan hb hb--loan">
           <div class="hx-loan__top">
-            <div class="hx-loan__row"><span class="hx-lenders" aria-hidden="true"><span class="hx-bk"><img src="../loan-application/img/sbi.png" alt=""></span><span class="hx-bk"><img src="../loan-application/img/pnb.png" alt=""></span><span class="hx-bk"><img src="../loan-application/img/hdfc.svg" alt=""></span><span class="hx-bk"><img src="../loan-application/img/hsbc.png" alt=""></span></span><span class="hx-tag">Collateral Free</span></div>
+            <div class="hx-loan__row"><span class="hx-lenders" aria-hidden="true"><span class="hx-bk"><img src="../loan-application/img/sbi.webp" alt=""></span><span class="hx-bk"><img src="../loan-application/img/pnb.webp" alt=""></span><span class="hx-bk"><img src="../loan-application/img/hdfc.svg" alt=""></span><span class="hx-bk"><img src="../loan-application/img/hsbc.webp" alt=""></span></span><span class="hx-tag">Collateral Free</span></div>
             <div class="hx-loan__name"><p>MSME Loans</p><p>Offers from many kinds of lenders</p></div>
           </div>
           <ul class="hx-loan__types" aria-label="Lenders on MSME47">
@@ -198,10 +203,10 @@
         </article>
 
         <article class="hb hb--biz">
-          <div class="hb-biz__cover"><img src="img/hero2/biz-1.jpg" alt=""><img src="img/hero2/biz-2.jpg" alt=""><img src="img/hero2/biz-3.jpg" alt=""><span class="hb-biz__more">+12</span><span class="hb-biz__save"><i data-icon="bookmark" data-size="16"></i></span></div>
-          <span class="hb-biz__av"><img src="img/hero2/biz-logo.png" alt=""><span class="hb-biz__rank"><img src="img/hero2/rank-hex.svg" alt=""></span></span>
+          <div class="hb-biz__cover"><img src="img/hero2/biz-1.webp" alt=""><img src="img/hero2/biz-2.webp" alt=""><img src="img/hero2/biz-3.webp" alt=""><span class="hb-biz__more">+12</span><span class="hb-biz__save"><i data-icon="bookmark" data-size="16"></i></span></div>
+          <span class="hb-biz__av"><img src="img/hero2/biz-logo.webp" alt=""><span class="hb-biz__rank"><img src="img/hero2/rank-hex.svg" alt=""></span></span>
           <div class="hb-biz__body">
-            <div class="hb-biz__id"><div><b>Sundar Textiles Co.</b><span>Mumbai, Maharashtra</span></div><span class="hb-biz__bmr"><span class="hb-biz__hex"><img src="img/hero2/bmr-badge.png" alt=""><img class="n" src="img/hero2/bmr-chip-2.svg" alt=""></span>Excellent</span></div>
+            <div class="hb-biz__id"><div><b>Sundar Textiles Co.</b><span>Mumbai, Maharashtra</span></div><span class="hb-biz__bmr"><span class="hb-biz__hex"><img src="img/hero2/bmr-badge.webp" alt=""><img class="n" src="img/hero2/bmr-chip-2.svg" alt=""></span>Excellent</span></div>
             <i class="hb-biz__hr"></i>
             <div class="hb-biz__facts"><div><span>Enterprise type</span><b>Micro</b></div><div><span>Sector</span><b>Silk weaving</b></div></div>
             <span class="hb-biz__btn"><i data-icon="user-plus" data-size="16"></i>Connect</span>
@@ -209,9 +214,9 @@
         </article>
 
         <article class="hx-sub hb hb--sub">
-          <div class="hx-sub__photo"><img src="img/hero2/sub-photo.jpg" alt=""></div>
+          <div class="hx-sub__photo"><img src="img/hero2/sub-photo.webp" alt=""></div>
           <div class="hx-sub__body">
-            <span class="hx-sub__logo"><img class="hx-sub__logo-bg" src="../loan-application/img/sub/logo-mcls.png" alt=""></span>
+            <span class="hx-sub__logo"><img class="hx-sub__logo-bg" src="../loan-application/img/sub/logo-mcls.webp" alt=""></span>
             <p class="hx-sub__name">MSME Competitive Lean Scheme</p>
           </div>
           <div class="hx-sub__foot">
@@ -245,13 +250,13 @@
             <div class="hx-head__acts">
               <span class="hx-ib"><img src="img/hero/bell.svg" width="20" height="20" alt=""></span>
               <span class="hx-ib"><img src="img/hero/headphones.svg" width="20" height="20" alt=""></span>
-              <span class="hx-av"><img class="hx-av__bg" src="img/hero/avatar-bg.jpg" alt=""><img class="hx-av__me" src="img/hero/avatar.png" alt=""></span>
+              <span class="hx-av"><img class="hx-av__bg" src="img/hero/avatar-bg.webp" alt=""><img class="hx-av__me" src="img/hero/avatar.webp" alt=""></span>
             </div>
           </div>
           <div class="hx-body">
             <div class="hx-rank">
               <div class="hx-badge">
-                <span class="hx-badge__art"><img src="img/hero/badge.png" alt=""></span>
+                <span class="hx-badge__art"><img src="img/hero/badge.webp" alt=""></span>
                 <img class="hx-badge__n" src="img/hero/badge-2.svg" alt="">
                 <span class="hx-badge__t">BMR</span>
               </div>
@@ -262,13 +267,13 @@
               <p class="hx-glance__h">Business at a glance</p>
               <div class="hx-glance__row">
                 <div class="hx-g hx-g--rev">
-                  <div class="hx-g__art"><img src="img/hero/revenue.png" alt=""></div>
+                  <div class="hx-g__art"><img src="img/hero/revenue.webp" alt=""></div>
                   <p class="hx-g__l">Revenue</p>
                   <div class="hx-g__v"><span>₹4.2 crore</span><span class="hx-delta hx-delta--up"><img src="img/hero/arrow-up-teal.svg" alt="">12%</span></div>
                   <span class="hx-g__btn">See monthly sales</span>
                 </div>
                 <div class="hx-g hx-g--bank">
-                  <div class="hx-g__art hx-g__art--bank"><img class="hx-bank__base" src="img/hero/bank-base.svg" alt=""><img class="hx-bank__b" src="img/hero/bank.png" alt=""></div>
+                  <div class="hx-g__art hx-g__art--bank"><img class="hx-bank__base" src="img/hero/bank-base.svg" alt=""><img class="hx-bank__b" src="img/hero/bank.webp" alt=""></div>
                   <p class="hx-g__l">Bank Summary</p>
                   <div class="hx-g__v"><span>₹1.2 crore</span><span class="hx-delta hx-delta--down"><img src="img/hero/arrow-down-red.svg" alt="">-6%</span></div>
                   <span class="hx-g__btn">See Bank Summary</span>
@@ -293,11 +298,11 @@
   <div class="lp-wrap lp-who__in">
     <h2 class="who-h" id="who-h"><span class="who-h__sr">Made for manufacturers, traders, service providers, exporters and startups</span><span class="who-h__v" aria-hidden="true"><span>Made for</span> <span class="who-w"><span class="is-on">Manufacturers</span><span>Traders</span><span>Service providers</span><span>Exporters</span><span>Startups</span></span></span></h2>
     <div class="who-row">
-      <button type="button" class="who-p"><img src="img/sme-garments.jpg" width="1280" height="720" alt="Rows of garment workers stitching shirts on a factory floor" loading="lazy" decoding="async"></button>
-      <button type="button" class="who-p"><img src="img/sme-trader.jpg" width="1280" height="720" alt="A trader checking stock on a tablet in his warehouse while a colleague scans boxes" loading="lazy" decoding="async"></button>
-      <button type="button" class="who-p"><img src="img/sme-services.jpg" width="1280" height="720" alt="Technicians running samples in a diagnostics lab" loading="lazy" decoding="async"></button>
-      <button type="button" class="who-p"><img src="img/sme-exporter.jpg" width="1280" height="720" alt="A forklift loading packed cartons into a shipping container while a colleague checks the list" loading="lazy" decoding="async"></button>
-      <button type="button" class="who-p"><img src="img/sme-startup.jpg" width="1280" height="720" alt="An agri-tech team showing a farmer soil readings on a tablet in his field, a drone beside them" loading="lazy" decoding="async"></button>
+      <button type="button" class="who-p"><img src="img/sme-garments.webp" width="1280" height="720" alt="Rows of garment workers stitching shirts on a factory floor" loading="lazy" decoding="async"></button>
+      <button type="button" class="who-p"><img src="img/sme-trader.webp" width="1280" height="720" alt="A trader checking stock on a tablet in his warehouse while a colleague scans boxes" loading="lazy" decoding="async"></button>
+      <button type="button" class="who-p"><img src="img/sme-services.webp" width="1280" height="720" alt="Technicians running samples in a diagnostics lab" loading="lazy" decoding="async"></button>
+      <button type="button" class="who-p"><img src="img/sme-exporter.webp" width="1280" height="720" alt="A forklift loading packed cartons into a shipping container while a colleague checks the list" loading="lazy" decoding="async"></button>
+      <button type="button" class="who-p"><img src="img/sme-startup.webp" width="1280" height="720" alt="An agri-tech team showing a farmer soil readings on a tablet in his field, a drone beside them" loading="lazy" decoding="async"></button>
     </div>
   </div>
 </section>
@@ -430,7 +435,7 @@
             <h3 class="lchk__t" id="lchk-h">Safe borrowing limit</h3>
             <p class="amt__fig" aria-live="polite" aria-atomic="true"><span data-o="amt">₹61 Lakh</span></p>
             <p class="amt__elig" data-o="rate">Interest 9.5–11.5% p.a.</p>
-            <p class="lchk__lenders"><span class="lchk__logos" aria-hidden="true"><img src="../loan-application/img/sbi.png" alt=""><img src="../loan-application/img/pnb.png" alt=""><img src="../loan-application/img/hdfc.svg" alt=""><img src="../loan-application/img/hsbc.png" alt=""><span class="lchk__more">+5</span></span><span>Offers from Private &amp; Public Banks &amp; NBFCs</span></p>
+            <p class="lchk__lenders"><span class="lchk__logos" aria-hidden="true"><img src="../loan-application/img/sbi.webp" alt=""><img src="../loan-application/img/pnb.webp" alt=""><img src="../loan-application/img/hdfc.svg" alt=""><img src="../loan-application/img/hsbc.webp" alt=""><span class="lchk__more">+5</span></span><span>Offers from Private &amp; Public Banks &amp; NBFCs</span></p>
           </div>
           <div class="lchk__form">
           <div class="lchk__f">
@@ -592,7 +597,7 @@
 </main>
 
 <div class="end">
-<img class="end__sky" src="img/hero2/sky.jpg" width="1024" height="683" alt="" loading="lazy" decoding="async"><i class="end__deep"></i><i class="end__dawn"></i>
+<img class="end__sky" src="img/hero2/sky.webp" width="1024" height="683" alt="" loading="lazy" decoding="async"><i class="end__deep"></i><i class="end__dawn"></i>
 <section class="lp-close" id="start">
   <div class="lp-wrap cfan">
     <div class="cfan__copy">

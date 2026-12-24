@@ -182,7 +182,7 @@ const DO = [
 const mark = (file, x, y, size, crop) => `<svg x="${x}" y="${y}" width="${size}" height="${size}" viewBox="${crop}"><image href="${ctx.FH(file)}" width="144" height="144"/></svg>`;
 const doRow = (t) => `<li class="dbd-do" data-act="${t.act}" data-id="${t.id}">
     <svg class="dbd-doc dbd-doc--sm" width="36" height="44" viewBox="0 0 36 44" aria-hidden="true"><path class="dbd-doc__p" d="M5 .5h18.5l12 12V39a4.500 4.500 0 0 1-4.500 4.500H5A4.500 4.500 0 0 1 .5 39V5A4.500 4.500 0 0 1 5 .5Z"/><path class="dbd-doc__fold" d="M23.500 .5v8a4 4 0 0 0 4 4h8Z"/>
-      ${t.doc === 'gst' ? '<text class="dbd-doc__w" x="18" y="27.500" text-anchor="middle">GST</text>' : mark('bob.png', 10, 14, 16, '26 26 92 92')}<path class="dbd-doc__l" d="M8 36h20"/></svg>
+      ${t.doc === 'gst' ? '<text class="dbd-doc__w" x="18" y="27.500" text-anchor="middle">GST</text>' : mark('bob.webp', 10, 14, 16, '26 26 92 92')}<path class="dbd-doc__l" d="M8 36h20"/></svg>
     <span class="dbd-do__tx"><b class="dbd-do__t">${t.title}</b><span class="dbd-do__when">${t.when}</span></span>
     ${ctx.btn(t.cta, t.act, { size: 'sm', variant: 'secondary', attrs: { 'data-id': t.id, 'aria-label': `${t.cta} ${t.title}` } })}
   </li>`;
@@ -198,8 +198,8 @@ const todos = () => { const left = 0; return `<section class="dsk-sec dbd-todos"
   </section>`; };
 
 const FIN = () => [
-  { name: 'Subsidies', lbl: 'Get assistance up to', amt: '₹2.58 Crore', art: 'banner-bank.png', artW: 50, trust: '10 official government subsidies', logos: ['img/logo-gsem.png', ctx.FH('sub/logo-msme.png'), ctx.FH('sub/logo-agujarat.png')], more: 7, cta: 'See all subsidies', id: 'subsidies' },
-  { name: 'Loans', lbl: 'Borrow up to', amt: '₹50 Lakh', art: 'banner-cash.png', artW: 48, trust: 'Public & Private Sector Banks', logos: [ctx.FH('sidbi.png'), ctx.FH('hdfc.svg'), ctx.FH('bob.png'), ctx.FH('sbi.png')], more: 1, cta: 'See all offers', id: 'offers' },
+  { name: 'Subsidies', lbl: 'Get assistance up to', amt: '₹2.58 Crore', art: 'banner-bank.webp', artW: 50, trust: '10 official government subsidies', logos: ['img/logo-gsem.webp', ctx.FH('sub/logo-msme.webp'), ctx.FH('sub/logo-agujarat.webp')], more: 7, cta: 'See all subsidies', id: 'subsidies' },
+  { name: 'Loans', lbl: 'Borrow up to', amt: '₹50 Lakh', art: 'banner-cash.webp', artW: 48, trust: 'Public & Private Sector Banks', logos: [ctx.FH('sidbi.webp'), ctx.FH('hdfc.svg'), ctx.FH('bob.webp'), ctx.FH('sbi.webp')], more: 1, cta: 'See all offers', id: 'offers' },
 ];
 const finCard = (f) => `<article class="dsk-card dbd-fin"${` data-act="to-finance" data-id="${f.id}"`}>
     <img class="dbd-fin__art" src="img/${f.art}" width="${f.artW}" height="40" alt="">
