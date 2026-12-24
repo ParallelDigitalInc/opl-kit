@@ -1,0 +1,265 @@
+/* MSME47 landing · From Business Health to Business Growth (Shreya's Figma 82:13398, 20 Dec)
+   The chapter title at 80, its links as grey pills; then one tinted card per feature (Loans teal, Subsidies blue, Buyers and
+   suppliers violet, Dashboard grey) with a hairline and a 24 radius, the words on the left (heading 46/50 with its key word
+   in the card's colour) and the product on the right. Loans and Subsidies carry the two checkers (checkers.js), drawn in
+   the hubs' own parts: the Finance Hub's slider and "Safe borrowing limit"; the Subsidies hub's Refine sheet (question N of
+   M, a segmented bar, full-width choices), its "Assistance up to" figure and its benefit pills. Loads after sections.css. */
+
+/* ---------- chapter ---------- */
+.lp-chapter { padding-bottom: var(--spacing-s32); }
+.lp-chapter__title { font-size: clamp(40px, 5.6vw, 80px); line-height: 1.04; letter-spacing: -0.024em; } /* lint-ignore */
+.lp-chapter__title span:first-child { color: var(--colorScheme-onSurfaceVariant); opacity: 1; }
+/* chapter pills (Shreya, 21 Dec): white, with a soft primary overlay and a primaryContainer ring instead of grey */
+.lp-chapter__nav a { background: linear-gradient(180deg, color-mix(in srgb, var(--colorScheme-primaryContainer) 55%, transparent), color-mix(in srgb, var(--colorScheme-primaryContainer) 20%, transparent)), var(--colorScheme-surface); color: var(--colorScheme-onSurface); box-shadow: inset 0 0 0 1px var(--colorScheme-primaryContainer), var(--elevation-level1); }
+.lp-chapter__nav a:hover { background: var(--colorScheme-surface); box-shadow: inset 0 0 0 1px var(--colorScheme-primaryContainer), var(--elevation-level3); }
+
+/* ---------- the four cards ---------- */
+.fr { padding-block: var(--spacing-s32); }
+.fr--loans { --fr-bg: var(--colorScheme-tertiaryContainer); --fr-key: var(--appColors-success); }
+.fr--subs { --fr-bg: var(--colorScheme-primaryContainer); --fr-key: var(--colorScheme-onPrimaryContainer); }
+.fr--market { --fr-bg: var(--appColors-highlightContainer); --fr-key: var(--appColors-highlight); }
+.fr--dash { --fr-bg: var(--colorScheme-surfaceContainerLow); --fr-key: var(--colorScheme-onSurface); }
+.fr .fr__panel, .fr--market .fr__panel, .fr--subs .fr__panel, .fr--dash .fr__panel {
+  display: grid; grid-template-columns: minmax(0, 529fr) minmax(0, 472fr); grid-template-areas: "head snip" "steps snip";
+  align-content: center; column-gap: clamp(32px, 4.4vw, 64px); row-gap: calc(var(--spacing-s32) * 2);
+  max-width: 1129px; min-height: 562px; margin-inline: auto; padding: var(--spacing-s32) 0 var(--spacing-s32) clamp(24px, 4.4vw, 64px);
+  overflow: hidden; border: 1px solid var(--colorScheme-outlineVariant); border-radius: var(--radius-xxl);
+  background: linear-gradient(color-mix(in srgb, var(--colorScheme-surface) 20%, transparent), color-mix(in srgb, var(--colorScheme-surface) 20%, transparent)), var(--fr-bg);
+  box-shadow: none; }
+.fr--market .fr__panel { grid-template-areas: "head snip"; }
+.fr--live .fr__panel { padding-block: 0; } /* the product cards' stage is the card's full height, as in her frame */
+.fr--live .fr__cards { height: 560px; }
+.fr .fr__head { grid-area: head; display: flex; flex-direction: column; gap: var(--spacing-s16); align-self: end; }
+.fr .fr__title { max-width: none; margin: 0; font: 300 clamp(30px, 3.2vw, 46px)/1.087 var(--font-display); letter-spacing: -0.009em; color: var(--colorScheme-onSurface); text-wrap: balance; } /* lint-ignore */
+.fr__key { color: var(--fr-key); }
+.fr .fr__lead { max-width: 46ch; margin: 0; }
+.fr .fr__steps, .fr .fr__stats { grid-area: steps; align-self: start; }
+.fr .fr__steps { grid-template-columns: minmax(0, 1fr); max-width: 480px; }
+.fr .fr__stats { grid-template-columns: repeat(4, auto); justify-content: start; gap: var(--spacing-s24); }
+.fr .fr__snip, .fr__check { grid-area: snip; }
+.fr .fr__snip { align-self: center; }
+
+/* ---------- checkers: one white card in the right column ---------- */
+.fr__check { display: grid; place-items: center; padding-right: clamp(24px, 4vw, 56px); } /* right edge in line with the Buyers and Dashboard cards */
+.chk { width: min(100%, 400px); padding: var(--spacing-s24); border-radius: var(--radius-xl); background: var(--colorScheme-surface);
+  box-shadow: 0 1px 3px rgba(12, 20, 22, .04), 0 8px 24px -6px rgba(12, 20, 22, .08); text-align: left; } /* lint-ignore */ /* her frame's card shadow */
+.chk__t { margin: 0 0 var(--spacing-s20); font: 300 20px/28px var(--font-display); color: var(--colorScheme-onSurface); } /* lint-ignore */
+.chk__lbl { margin: 0; font: var(--textTheme-bodyMedium); color: var(--colorScheme-onSurfaceVariant); }
+.chk__fig { margin: var(--spacing-s4) 0 0; font: 300 32px/40px var(--font-display); letter-spacing: -0.01em; color: var(--colorScheme-onSurface); font-variant-numeric: tabular-nums; outline: none; } /* lint-ignore */
+.chk__foot { margin: var(--spacing-s12) 0 0; font: var(--textTheme-bodySmall); font-weight: 400; color: var(--colorScheme-onSurfaceVariant); text-align: center; }
+.chk .btn .icon { flex: none; }
+
+/* the Finance Hub's slider (screens/loan-application/app.css, .range) */
+.chk .range { -webkit-appearance: none; appearance: none; display: block; width: 100%; height: 28px; margin: 0; background: transparent; cursor: pointer; touch-action: pan-y; }
+.chk .range::-webkit-slider-runnable-track { height: 8px; border-radius: var(--radius-full); background: linear-gradient(90deg, var(--colorScheme-primary) var(--p, 0%), var(--colorScheme-surfaceContainer) var(--p, 0%)); }
+.chk .range::-moz-range-track { height: 8px; border-radius: var(--radius-full); background: var(--colorScheme-surfaceContainer); }
+.chk .range::-moz-range-progress { height: 8px; border-radius: var(--radius-full); background: var(--colorScheme-primary); }
+.chk .range::-webkit-slider-thumb { -webkit-appearance: none; appearance: none; width: 28px; height: 28px; margin-top: -10px; border-radius: var(--radius-full); background: var(--colorScheme-surface); box-shadow: inset 0 0 0 1px var(--colorScheme-outlineVariant), var(--elevation-level2); transition: transform var(--motion-fast) var(--motion-ease); }
+.chk .range::-moz-range-thumb { width: 28px; height: 28px; border: 0; border-radius: var(--radius-full); background: var(--colorScheme-surface); box-shadow: inset 0 0 0 1px var(--colorScheme-outlineVariant), var(--elevation-level2); }
+.chk .range:active::-webkit-slider-thumb { transform: scale(1.1); }
+.chk .range:focus-visible { outline: none; }
+.chk .range:focus-visible::-webkit-slider-thumb { box-shadow: var(--focusRing), var(--elevation-level2); }
+.chk .range:focus-visible::-moz-range-thumb { box-shadow: var(--focusRing), var(--elevation-level2); }
+.range__ends { display: flex; justify-content: space-between; font: var(--textTheme-bodySmall); font-weight: 400; color: var(--colorScheme-onSurfaceVariant); }
+
+/* loans (21 Dec): the Finance Hub's amount sheet repurposed (screens/loan-application/app.css: .sheet__sky, .amt-pile, .amt__fig,
+   .amt__elig, .range__ends): a sky at the top, the podium with one money bundle per ₹10 Lakh, the figure on its hairline,
+   the rate under it, then the three answers */
+.lchk { position: relative; display: flex; flex-direction: column; overflow: hidden; isolation: isolate; }
+.lchk__sky { position: absolute; left: 0; right: 0; top: 0; height: 140px; z-index: -1; pointer-events: none;
+  background: linear-gradient(color-mix(in srgb, var(--colorScheme-surface) 35%, transparent), color-mix(in srgb, var(--colorScheme-surface) 35%, transparent)), var(--gradients-skyHero) top / 100% 70% no-repeat, var(--colorScheme-surface); }
+.amt-pile { position: relative; width: 120px; height: 104px; margin: 0 auto; flex: none; } /* 21 Dec: a smaller pile, five bundles at most (Shreya: "reduce a few bundles"); tall enough for five, so the card never jumps */
+.amt-pile img { display: block; width: 100%; height: auto; pointer-events: none; user-select: none; -webkit-user-drag: none; }
+.amt-pile__pod { position: absolute; left: calc(50% - 60px); bottom: 0; width: 120px !important; }
+.amt-pile__b { position: absolute; left: calc(50% - 32px + var(--dx)); bottom: calc(24px + var(--i) * 10px); width: 64px; transform-origin: 50% 100%; }
+.amt-pile__b.is-drop { animation: lchk-drop 380ms both; }
+.amt-pile__b.is-leaving { animation: lchk-lift 260ms var(--lp-ease-out) both; }
+@keyframes lchk-drop {
+  0% { opacity: 0; transform: translateY(-36px); animation-timing-function: cubic-bezier(.55, 0, 1, .45); }
+  60% { opacity: 1; transform: translateY(0) scale(1.04, .92); animation-timing-function: cubic-bezier(0, 0, .2, 1); }
+  100% { opacity: 1; transform: none; } }
+@keyframes lchk-lift { to { opacity: 0; transform: translateY(-28px) scale(.96); } }
+.lchk__head { display: flex; flex-direction: column; align-items: center; gap: var(--spacing-s2); margin: var(--spacing-s4) 0 var(--spacing-s20); text-align: center; }
+.lchk__t { margin: 0; font: var(--textTheme-bodyMedium); color: var(--colorScheme-onSurfaceVariant); }
+.amt__fig { margin: 0;
+  font: var(--textTheme-displayLarge); font-weight: 300; color: var(--colorScheme-onSurface); font-variant-numeric: tabular-nums; white-space: nowrap; }
+.amt__elig { margin: var(--spacing-s2) 0 0; font: var(--textTheme-bodySmall); font-weight: 400; color: var(--colorScheme-onSurfaceVariant); }
+/* 21 Dec (Shreya: "improve hierarchy", then "getting messier"): the figure leads; no lines and no slider end labels, only
+   space. Each field: the question in grey and its answer in ink, both 14; the year choices 40 tall, Regular, Medium when
+   picked; 16 between fields. */
+
+.lchk__f { margin: 0 0 var(--spacing-s16); padding: 0; border: 0; min-width: 0; }
+.lchk__row, .lchk legend { display: flex; justify-content: space-between; align-items: baseline; gap: var(--spacing-s12); width: 100%; margin-bottom: var(--spacing-s4); padding: 0; font: var(--textTheme-bodyMedium); font-weight: 400; color: var(--colorScheme-onSurfaceVariant); }
+.lchk__row output { font: var(--textTheme-bodyMedium); color: var(--colorScheme-onSurface); font-variant-numeric: tabular-nums; }
+.lchk legend { margin-bottom: var(--spacing-s8); }
+.lchk__seg { display: flex; gap: var(--spacing-s8); } /* each pill sizes to its words, then the row shares what is left (21 Dec) */
+.lchk__seg button { flex: 1 1 auto; min-height: 40px; padding: 0 var(--spacing-s16); white-space: nowrap; border: 0; border-radius: var(--radius-full); background: var(--colorScheme-surface); box-shadow: inset 0 0 0 1px var(--colorScheme-outlineVariant);
+  font: var(--textTheme-bodyMedium); font-weight: 400; color: var(--colorScheme-onSurface); cursor: pointer; transition: background var(--motion-fast) var(--motion-ease), box-shadow var(--motion-fast) var(--motion-ease), transform var(--motion-fast) var(--motion-ease); }
+.lchk__seg button:hover { box-shadow: inset 0 0 0 1px var(--colorScheme-outline); }
+.lchk__seg button:active { transform: scale(.97); }
+.lchk__seg button.is-on { background: var(--colorScheme-primaryContainer); box-shadow: inset 0 0 0 1.5px var(--colorScheme-primary); font-weight: 500; }
+.lchk__seg button:focus-visible { outline: none; box-shadow: var(--focusRing); }
+.lchk .btn { margin-top: var(--spacing-s8); }
+@media (prefers-reduced-motion: reduce) { .amt-pile__b { animation: none !important; } }
+/* the lender chips: the hub's .logo-pair at 28, each ring white so they overlap cleanly, then a +6 in the same circle */
+.lchk__lenders { margin: var(--spacing-s8) 0 0; display: flex; align-items: center; gap: var(--spacing-s8); font: var(--textTheme-bodySmall); font-weight: 400; color: var(--colorScheme-onSurfaceVariant); } /* the banks' logos, then the line (20 Dec) */
+.lchk__logos { display: inline-flex; align-items: center; }
+.lchk__logos > * { width: 28px; height: 28px; border-radius: var(--radius-full); box-shadow: 0 0 0 2px var(--colorScheme-surface); }
+.lchk__logos > * + * { margin-left: calc(-1 * var(--spacing-s8)); }
+.lchk__logos img { object-fit: cover; background: var(--colorScheme-surface); outline: 1px solid var(--colorScheme-outlineVariant); outline-offset: -1px; }
+.lchk__more { display: grid; place-items: center; background: var(--colorScheme-surfaceContainer); font: var(--textTheme-bodySmall); color: var(--colorScheme-onSurface); }
+
+
+/* subsidies (21 Dec): her money bag on the sky, its figure, the match count and tiny scheme photos, then the four answers
+   in the loan card's rhythm (question grey, answer ink, 14; the same 40px choices; selects as the hub's pill fields) */
+.schk { position: relative; display: flex; flex-direction: column; overflow: hidden; isolation: isolate; }
+.schk__sky { position: absolute; left: 0; right: 0; top: 0; height: 120px; z-index: -1; pointer-events: none;
+  background: linear-gradient(color-mix(in srgb, var(--colorScheme-surface) 35%, transparent), color-mix(in srgb, var(--colorScheme-surface) 35%, transparent)), var(--gradients-skyHero) top / 100% 70% no-repeat, var(--colorScheme-surface); }
+.schk__art { display: block; width: 136px; height: auto; margin: calc(-1 * var(--spacing-s4)) auto var(--spacing-s8); } /* her money bag (21 Dec), about the loan card's pile in size */
+.schk__head { display: flex; flex-direction: column; align-items: center; gap: var(--spacing-s2); margin: 0 0 var(--spacing-s16); text-align: center; }
+.schk__head.is-none .schk__t { display: none; } /* no figure, so no "Assistance up to" over the message */
+.schk__t { margin: 0; font: var(--textTheme-bodyMedium); color: var(--colorScheme-onSurfaceVariant); }
+.schk__fig { margin: 0; font: var(--textTheme-displayLarge); font-weight: 300; color: var(--colorScheme-onSurface); font-variant-numeric: tabular-nums; white-space: nowrap; }
+.schk__fig.is-none { font: 300 24px/32px var(--font-display); } /* lint-ignore */
+.schk__n { margin: var(--spacing-s2) 0 0; font: var(--textTheme-bodySmall); font-weight: 400; color: var(--colorScheme-onSurfaceVariant); }
+/* the peek: the strongest match as the hub's scheme card in a row (scard: photo, the government tag, name in the display face,
+   "Assistance up to" and its figure), two more stacked behind, then the rest locked */
+.speek { position: relative; margin: var(--spacing-s8) 0 var(--spacing-s16); } /* the card's one visual, on the sky */
+.speek:empty { display: none; }
+.speek__deck { position: relative; padding-bottom: var(--spacing-s12); }
+.speek__deck::before, .speek__deck::after { content: ""; position: absolute; left: var(--spacing-s12); right: var(--spacing-s12); bottom: var(--spacing-s6); height: 24px; border-radius: var(--radius-lg); background: var(--colorScheme-surface); box-shadow: inset 0 0 0 1px var(--colorScheme-outlineVariant); z-index: -1; }
+.speek__deck::after { left: var(--spacing-s24); right: var(--spacing-s24); bottom: 0; opacity: .7; }
+.speek__deck.is-one { padding-bottom: 0; }
+.speek__deck.is-one::before, .speek__deck.is-one::after { display: none; }
+.speek__deck { isolation: isolate; }
+.speek__card { position: relative; display: flex; align-items: center; gap: var(--spacing-s12); padding: var(--spacing-s8) var(--spacing-s12) var(--spacing-s8) var(--spacing-s8); border-radius: var(--radius-lg); background: var(--colorScheme-surface);
+  box-shadow: inset 0 0 0 1px var(--colorScheme-outlineVariant), var(--shadow-card); text-align: left; animation: speek-in 360ms var(--lp-ease-out) both; }
+.speek__ph { flex: none; width: 56px; height: 56px; border-radius: var(--radius-md); object-fit: cover; }
+.speek__t { display: flex; flex-direction: column; gap: var(--spacing-s2); flex: 1 1 auto; min-width: 0; }
+.speek__gov { font: var(--textTheme-bodySmall); font-weight: 400; color: var(--colorScheme-onSurfaceVariant); }
+.speek__name { overflow: hidden; font: 300 15px/20px var(--font-display); color: var(--colorScheme-onSurface); text-overflow: ellipsis; white-space: nowrap; } /* lint-ignore */
+.speek__fig { font: var(--textTheme-bodyMedium); color: var(--colorScheme-onSurface); white-space: nowrap; }
+.speek__fig span { font-weight: 400; color: var(--colorScheme-onSurfaceVariant); }
+.speek__lock { display: flex; align-items: center; justify-content: center; gap: var(--spacing-s6); margin: var(--spacing-s8) 0 0; font: var(--textTheme-bodySmall); font-weight: 400; color: var(--colorScheme-onSurfaceVariant); }
+.speek__lock .icon { color: var(--colorScheme-onSurfaceVariant); }
+@keyframes speek-in { from { opacity: 0; translate: 0 var(--spacing-s6); } }
+@media (prefers-reduced-motion: reduce) { .speek__card { animation: none; } }
+.schk__f { margin: 0 0 var(--spacing-s12); padding: 0; border: 0; min-width: 0; }
+.schk__f[hidden] { display: none; }
+.schk__l { display: block; margin: 0 0 var(--spacing-s6); padding: 0; font: var(--textTheme-bodyMedium); font-weight: 400; color: var(--colorScheme-onSurfaceVariant); }
+.schk__sel { position: relative; }
+.schk__sel select { -webkit-appearance: none; appearance: none; width: 100%; height: 40px; padding: 0 var(--spacing-s40) 0 var(--spacing-s16); border: 0; border-radius: var(--radius-full); background: var(--colorScheme-surface); box-shadow: inset 0 0 0 1px var(--colorScheme-outlineVariant);
+  font: var(--textTheme-bodyMedium); color: var(--colorScheme-onSurface); cursor: pointer; }
+.schk__sel select:hover { box-shadow: inset 0 0 0 1px var(--colorScheme-outline); }
+.schk__sel select:focus-visible { outline: none; box-shadow: inset 0 0 0 1.5px var(--colorScheme-primary), var(--focusRing); }
+.schk__sel .icon { position: absolute; right: var(--spacing-s12); top: 50%; translate: 0 -50%; pointer-events: none; color: var(--colorScheme-onSurfaceVariant); }
+.schk .btn { margin-top: var(--spacing-s8); }
+.schk .btn.is-off { pointer-events: none; opacity: .4; }
+
+/* buyers and suppliers (21 Dec): the heading on the left, the desktop hub's go-live animation on the right (journey.css) */
+.fr--market .fr__head { align-self: center; }
+.fr--market .fr__check { padding-block: var(--spacing-s24); }
+
+/* the Dashboard section (21 Dec): OPL's title and lead over the BMR section's three cards, each holding a Business analytics
+   hub card; the captions are OPL's lines */
+.dsec__head { display: flex; flex-direction: column; align-items: flex-start; gap: var(--spacing-s16); max-width: 720px; }
+.dsec__title { margin: 0; font-size: clamp(32px, 3.4vw, 48px); line-height: 1.125; letter-spacing: -0.02em; } /* lint-ignore */
+.dsec__lead { max-width: 52ch; margin: 0; }
+.dsec__t { white-space: normal; text-wrap: balance; }
+.dsec__snip .fr-snip__part { overflow: hidden; border-radius: var(--radius-lg); box-shadow: var(--shadow-card); }
+
+/* AI Mitra in each product section (21 Dec): the product's own Ask AI Mitra card (Finance Hub's .lov-ask,
+   screens/loan-application/app.css): glass, a primaryContainer ring, Mitra's glow at under half strength; the mark arrives
+   in mono and fills with colour once the row is on screen (checkers.js), no shine */
+.mask { position: relative; isolation: isolate; overflow: hidden; display: inline-flex; align-items: center; gap: var(--spacing-s10); max-width: 100%; min-height: 48px; margin-top: var(--spacing-s4);
+  padding: var(--spacing-s8) var(--spacing-s16); border-radius: var(--radius-lg); background: var(--colorScheme-surface); text-decoration: none; text-align: left;
+  backdrop-filter: blur(var(--blur-aiMitra)); -webkit-backdrop-filter: blur(var(--blur-aiMitra));
+  box-shadow: inset 0 0 0 1px var(--colorScheme-surface), 0 0 0 1px var(--colorScheme-primaryContainer), var(--shadow-chip);
+  font: var(--textTheme-bodyMedium); font-weight: 400; color: var(--colorScheme-onSurface); transition: transform 160ms var(--motion-ease); }
+.mask::before { content: ""; position: absolute; inset: 0; z-index: -1; border-radius: inherit; pointer-events: none; opacity: 0; transition: opacity 700ms var(--motion-ease);
+  background: var(--gradients-glassSheen), var(--gradients-aiGlow); background-size: 100% 100%, 180% 260%; background-position: 0 0, 100% 50%; background-repeat: no-repeat; }
+.mask.is-in::before { opacity: .45; }
+.mask:active { transform: scale(.98); }
+.mask:focus-visible { outline: none; box-shadow: inset 0 0 0 1px var(--colorScheme-surface), 0 0 0 1px var(--colorScheme-primaryContainer), var(--focusRing); }
+.mask__mark { flex: none; width: 18px; height: 18px; filter: grayscale(1); opacity: .5; transition: filter 700ms var(--motion-ease), opacity 700ms var(--motion-ease); }
+.mask.is-in .mask__mark { filter: none; opacity: 1; }
+.mask__q { min-width: 0; }
+.mask > .icon { flex: none; color: var(--colorScheme-onPrimaryContainer); transition: transform var(--motion-fast) var(--motion-ease); }
+/* on the tinted product cards (Loans, Subsidies, Buyers and suppliers) the row stays plain white: no glow (Shreya, 21 Dec) */
+.fr .mask::before, .fr .mask.is-in::before { display: none; }
+.fr .mask { background: var(--colorScheme-surface); backdrop-filter: none; -webkit-backdrop-filter: none; }
+@media (hover: hover) { .mask:hover > .icon { transform: translateX(2px); } }
+@media (prefers-reduced-motion: reduce) { .mask, .mask::before, .mask__mark, .mask > .icon { transition: none; } }
+
+/* ---------- tablet and phone: one column, the card under the words ---------- */
+@media (max-width: 1080px) {
+  .fr .fr__panel, .fr--market .fr__panel, .fr--subs .fr__panel, .fr--dash .fr__panel { grid-template-columns: minmax(0, 1fr); grid-template-areas: "head" "steps" "snip"; row-gap: var(--spacing-s32); min-height: 0; padding: var(--spacing-s40) clamp(16px, 4vw, 40px); }
+  .fr--market .fr__panel { grid-template-areas: "head" "snip"; }
+  .fr--live .fr__panel { padding-bottom: 0; }
+  .fr--live .fr__cards { height: 500px; }
+  .fr__check { padding-right: 0; }
+  .fr__title br { display: none; }
+}
+@media (max-width: 720px) {
+  .lp-chapter__title { font-size: 34px; line-height: 1.1; } /* lint-ignore */ /* two lines on a phone */
+  .fr { padding-block: var(--spacing-s12); }
+  .fr .fr__panel, .fr--market .fr__panel, .fr--subs .fr__panel, .fr--dash .fr__panel { padding: var(--spacing-s32) var(--spacing-s16) var(--spacing-s16); border-radius: var(--radius-xl); }
+  .fr .fr__title { font-size: 30px; line-height: 36px; } /* lint-ignore */
+  .fr .fr__stats { grid-template-columns: repeat(2, auto); gap: var(--spacing-s16) var(--spacing-s32); }
+  .chk { padding: var(--spacing-s20) var(--spacing-s16); }
+  .lchk__seg button { padding: 0 var(--spacing-s10); }
+  .lchk__seg button { font: var(--textTheme-bodySmall); }
+}
+.fr .fr__title--nb { text-wrap: wrap; }
+/* SWOT card (Dashboard step 2): the snapshot keeps each point's measured box, which can cut a line at the card's edge in the
+   landing's font metrics; let the points wrap and show their numbers as the hub does */
+[data-dsec-snip="dash-swot-m"] ol { list-style: decimal outside !important; padding-left: var(--spacing-s20) !important; }
+[data-dsec-snip="dash-swot-m"] li { display: list-item !important; width: auto !important; height: auto !important; min-width: 0 !important; }
+[data-dsec-snip="dash-swot-m"] li::marker { color: var(--colorScheme-onSurfaceVariant); }
+[data-dsec-snip="dash-swot-m"] ol { width: auto !important; max-width: 100%; }
+[data-dsec-snip="dash-swot-m"] li { white-space: normal !important; overflow-wrap: anywhere; }
+[data-dsec-snip="dash-swot-m"] article { height: auto !important; }
+
+/* Shreya's SWOT board (21 Dec, "had this for swot"): the BMR insights board, laid out as in her frame, four notes a zone in
+   two columns, so it reads at the card's size */
+[data-dsec-snip="dash-swot-d"] .fr-snip__part > div { width: auto !important; grid-template-columns: auto auto !important; }
+[data-dsec-snip="dash-swot-d"] .fr-snip__part > div > div, [data-dsec-snip="dash-swot-d"] .fr-snip__part > div > div > p, [data-dsec-snip="dash-swot-d"] ul { width: auto !important; }
+[data-dsec-snip="dash-swot-d"] ul { grid-template-columns: repeat(2, 158px) !important; }
+[data-dsec-snip="dash-swot-d"] li:nth-child(n+5) { display: none !important; }
+[data-dsec-snip="dash-swot-d"] button > span:first-child { white-space: normal !important; }
+[data-dsec-snip="dash-swot-d"] .fr-snip__part > div > span { left: 50% !important; right: auto !important; translate: none !important; transform: translateX(-50%) !important; }
+[data-dsec-snip="dash-swot-d"] .fr-snip__part > div > div:last-child { width: auto !important; left: 50% !important; top: 50% !important; right: auto !important; bottom: auto !important; translate: none !important; transform: translate(-50%, -50%) !important; }
+
+/* Subsidies, locked state (21 Dec, OPL's old prototype): under the strongest match, the next two as the same scheme card,
+   their photo blurred and their words as soft bars, the second fainter; the lock line sits under them */
+.speek__locked { display: grid; gap: var(--spacing-s6); margin-top: var(--spacing-s6); }
+.speek__card--lock { padding-block: var(--spacing-s6); background: var(--colorScheme-surface); box-shadow: inset 0 0 0 1px var(--colorScheme-outlineVariant); }
+.speek__card--lock + .speek__card--lock { opacity: .55; }
+.speek__card--lock .speek__ph { width: 32px; height: 32px; filter: blur(3px) saturate(.6); }
+.speek__card--lock .speek__t { gap: var(--spacing-s6); }
+.speek__card--lock .speek__t i { display: block; height: 8px; width: 70%; border-radius: var(--radius-full); background: var(--colorScheme-surfaceContainerHigh); }
+.speek__card--lock .speek__t i + i { width: 42%; }
+.speek__locked .speek__lock { margin: var(--spacing-s4) 0 0; color: var(--colorScheme-onSurfaceVariant); }
+
+/* Subsidies, one question at a time (21 Dec): Back and a segmented progress bar; the question reads as the step's title */
+.schk__prog { display: flex; align-items: center; gap: var(--spacing-s8); min-height: 40px; margin: 0 0 var(--spacing-s12); }
+.schk__back { flex: none; display: grid; place-items: center; width: 40px; height: 40px; margin-left: calc(-1 * var(--spacing-s8)); border: 0; border-radius: var(--radius-full); background: transparent; color: var(--colorScheme-onSurface); cursor: pointer; transition: background-color var(--motion-fast) var(--motion-ease); }
+.schk__back:hover { background: var(--colorScheme-surfaceContainer); }
+.schk__back:focus-visible { outline: none; box-shadow: var(--focusRing); }
+.schk__back.is-off { visibility: hidden; } /* keeps its space, so the bar never shifts */
+.schk__bar { flex: 1; display: flex; gap: var(--spacing-s4); }
+.schk__bar i { flex: 1; height: 4px; border-radius: var(--radius-full); background: var(--colorScheme-surfaceContainerHigh); transition: background-color 300ms var(--motion-ease); }
+.schk__bar i.is-on { background: var(--colorScheme-primary); }
+.schk__bar i.is-at { background: color-mix(in srgb, var(--colorScheme-primary) 35%, var(--colorScheme-surfaceContainerHigh)); }
+.schk .schk__f > .schk__l { margin-bottom: var(--spacing-s12); font: 300 20px/28px var(--font-display); color: var(--colorScheme-onSurface); } /* lint-ignore */
+.schk .schk__f:not([hidden]) { animation: schk-in 240ms var(--motion-ease) both; }
+@keyframes schk-in { from { opacity: 0; transform: translateY(6px); } }
+.schk [data-next][hidden], .schk [data-o="go"][hidden], .schk .speek[hidden] { display: none; }
+@media (prefers-reduced-motion: reduce) { .schk .schk__f:not([hidden]) { animation: none; } .schk__bar i, .schk__back { transition: none; } }
+
+/* 21 Dec: scheme logos in the peek. Round logos, as OPL draws them; the locked rows keep the logo clear, the words as bars,
+   and a lock at the end */
+.speek__logo { flex: none; width: 56px; height: 56px; border-radius: var(--radius-full); object-fit: cover; box-shadow: inset 0 0 0 1px var(--colorScheme-outlineVariant); }
+.speek__card--lock .speek__logo { width: 36px; height: 36px; }
+.speek__card--lock + .speek__card--lock { opacity: .7; }
+.speek__card--lock > .icon { flex: none; color: var(--colorScheme-onSurfaceVariant); }

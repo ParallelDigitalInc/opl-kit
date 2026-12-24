@@ -1,0 +1,17 @@
+/* Phone hygiene for Finance Hub and Discovery Hub (24 Dec): nothing people read is under 12, titles keep one weight, and
+   names wrap instead of being cut. The phone keeps its own layouts and figures; the desktop is not touched. The footer's
+   labels stay as they are, because the Dashboard's footer is the same one. */
+html:not([data-view="desktop"]) :is(.tag, .scard__gov, .cgauge__min, .cgauge__max, .cfc__st, .cfc__imp, .cins__top, .emi-date span, .mine-date span, .dp-tile--date span, .chip .chip__count, .tab__count,
+  .dh-tag, .dh-badge, .dh-badgecount, .dh-notlive, .dh-prod__n, .dh-pd__count, .dh-prod__none, .dh-fbtn__n, .dh-hbadge__n) { font: var(--textTheme-bodySmall); font-weight: 500; }
+html:not([data-view="desktop"]) :is(.cell small, .cfc__foot span, .ml-ring__c small, .dp-gauge__s, .nesl__hint, .counter) { font: var(--textTheme-bodySmall); font-weight: 400; }
+html:not([data-view="desktop"]) .page :is(td, th, p, .page__head span) { font: var(--textTheme-bodySmall); }
+html:not([data-view="desktop"]) :is(.hcard__txt b, .home-help__txt h3) { font-weight: 300; }
+/* names wrap */
+html:not([data-view="desktop"]) :is(.dh-prow__t b, .dh-qcard__t b, .dh-ccard__t > span, .ml-entry__kn) { white-space: normal; overflow: visible; }
+html:not([data-view="desktop"]) .dh-ccard__t > span { overflow-wrap: anywhere; }
+html:not([data-view="desktop"]) .hcard__txt b { white-space: normal; text-wrap: balance; }
+html:not([data-view="desktop"]) .sdet__name { white-space: normal; text-wrap: balance; }
+html:not([data-view="desktop"]) .dh-field:has(> .dh-field__val.grow) { height: auto; min-height: 44px; padding-block: var(--spacing-s8); }
+html:not([data-view="desktop"]) .dh-field__val.grow { white-space: normal; text-wrap: balance; }
+html:not([data-view="desktop"]) .dh-prod__tt { overflow-wrap: anywhere; }
+html:not([data-view="desktop"]) .ctable .cell { min-height: 72px; } /* labels and values keep one height, so the rows stay in line */

@@ -1,0 +1,67 @@
+/* The hero to Shreya's frame (Figma playground 8, 99:1441, 23 Dec): a real sky that fades to white, white words, a menu with
+   no pill, the dashboard facing front. Kept from ours: the current dashboard, the four cards, the rotating button.
+   Loaded last, by index.html only; take the link out and the earlier hero is back (its markup is in index.html's history).
+   The photo is 1024 wide from Figma and stretched to the frame, as drawn there. */
+
+/* ---------- sky: the photo, a deeper blue behind the words (white text needs it), white by the foot ---------- */
+.lp .lp-hero { background: var(--colorScheme-surface); }
+.lp .hs-sky { position: absolute; inset: 0; width: 100%; height: 100%; max-width: none; object-fit: fill; }
+.lp .hs-deep { position: absolute; inset: 0; mix-blend-mode: multiply; background: linear-gradient(180deg, #9CC6E4 0, #94BEE0 120px, #84ACD4 250px, #79A2CD 390px, #C4DAEE 520px, #FFFFFF 700px); } /* lint-ignore */
+.lp .hs-fade { position: absolute; inset: 0; background: linear-gradient(180deg, color-mix(in srgb, var(--colorScheme-surface) 0%, transparent) 56%, var(--colorScheme-surface) 90%); }
+
+/* ---------- logo: MSME, then 47 in the dark tile ---------- */
+.lp .lp-logo { gap: 3px; font: 400 24px/24px var(--font-display); letter-spacing: -0.01em; } /* lint-ignore */
+.lp .lp-logo__mark { width: auto; height: 24px; padding-inline: 3px 4px; border-radius: 3px; background: var(--colorScheme-secondary); font: 400 18px/24px var(--font-display); letter-spacing: -0.08em; } /* lint-ignore */
+
+/* ---------- menu: straight on the sky; blurred glass once the page moves under it (Shreya, 23 Dec: "bg blur instead",
+   "full white logo based on accessibility"). Over the sky (.is-sky, landing.js): blue glass, white words, all-white logo.
+   Over anything lighter: light glass, dark words, the dark tile ---------- */
+.lp .lp-nav { inset: 0 0 auto; padding: 0; transition: background-color var(--motion-base) var(--motion-ease), box-shadow var(--motion-base) var(--motion-ease); }
+.lp .lp-nav .lp-nav__bar.glass-nav { width: 100%; min-height: 80px; padding: var(--spacing-s16) var(--spacing-s32); border: 0; border-radius: 0; background: none; box-shadow: none; backdrop-filter: none; -webkit-backdrop-filter: none; }
+.lp .lp-nav .lp-nav__bar.glass-nav { transition: background-color var(--motion-slow) var(--motion-ease); }
+.lp .lp-nav.is-scrolled .lp-nav__bar.glass-nav { background: color-mix(in srgb, var(--colorScheme-surface) 78%, transparent); backdrop-filter: blur(20px) saturate(1.4); -webkit-backdrop-filter: blur(20px) saturate(1.4); } /* lint-ignore */
+.lp .lp-nav.is-scrolled.is-sky .lp-nav__bar.glass-nav { background: color-mix(in srgb, #1B57AD 62%, transparent); } /* lint-ignore */
+.lp .lp-nav.is-scrolled:not(.is-sky) .lp-nav__links a { color: var(--colorScheme-onSurface); }
+.lp .lp-nav :is(.lp-logo, .lp-logo__mark, .lp-nav__links a, .lp-nav__login, .lp-nav__menu) { transition: color var(--motion-slow) var(--motion-ease), background-color var(--motion-slow) var(--motion-ease); }
+.lp .lp-nav.is-scrolled.is-sky .lp-logo__mark { background: var(--colorScheme-surface); color: #1B57AD; } /* lint-ignore */
+.lp .lp-nav.is-scrolled .lp-nav__bar.glass-nav { min-height: 64px; padding-block: var(--spacing-s8); }
+.lp .lp-nav__links a { font-weight: 500; }
+.lp .lp-nav:is(.is-sky, :not(.is-scrolled)) :is(.lp-logo, .lp-nav__links a, .lp-nav__login, .lp-nav__menu) { color: var(--colorScheme-onPrimary); }
+.lp .lp-nav:is(.is-sky, :not(.is-scrolled)) :is(.lp-nav__links a, .lp-nav__login, .lp-nav__menu):hover { background: color-mix(in srgb, var(--colorScheme-onPrimary) 16%, transparent); }
+.lp .lp-nav:is(.is-sky, :not(.is-scrolled)) .lp-nav__login:hover::after { background: none; }
+.lp .lp-nav:is(.is-sky, :not(.is-scrolled)) a:focus-visible, .lp .lp-nav:is(.is-sky, :not(.is-scrolled)) button:focus-visible { outline: 2px solid var(--colorScheme-onPrimary); outline-offset: 2px; }
+.lp .lp-nav__end .btn { height: 40px; }
+
+/* ---------- words and button ---------- */
+.lp .lp-hero__center { gap: var(--spacing-s24); }
+.lp :is(.hx-h1, .hx-lead, .hx-lead b) { color: var(--colorScheme-onPrimary); }
+.lp .hx-lead b { font-weight: inherit; }
+.lp .hx-pill { height: 56px; margin-top: var(--spacing-s16); padding-inline: var(--spacing-s16); }
+.lp .hx-pill__ic { color: var(--colorScheme-secondary); }
+
+/* ---------- dashboard and cards: facing front, the cards on its two sides ---------- */
+.lp .hx-lift { transform: none; will-change: auto; }
+.lp .hx-stage { height: 780px; }
+/* the four cards lap well over the window, at their sizes in hero.css (Shreya, 23 Dec: "we had that overlap thing earlier");
+   three are nudged so no edge cuts through a menu row or the View All button now that the window is flat */
+.lp .hb--loan { top: 134px; } /* lint-ignore */
+.lp .hb--biz { top: 455px; } /* lint-ignore */
+.lp .hb--gst { left: 1110px; } /* lint-ignore */
+@media (min-width: 1081px) {
+  .lp .lp-hero { padding-top: 152px; padding-bottom: var(--spacing-s48); } /* lint-ignore */
+  .lp .hx { margin-top: 96px; } /* lint-ignore */
+}
+/* a shorter hero squeezes the bright clouds up behind the words, so the sky is a step deeper there */
+@media (max-width: 1280px) { .lp .hs-deep { background: linear-gradient(180deg, #9CC6E4 0, #8AB4DA 110px, #76A0CC 230px, #6791C0 380px, #C4DAEE 500px, #FFFFFF 680px); } } /* lint-ignore */
+@media (max-width: 1080px) { .lp .hx-stage { height: 621px; } .lp .lp-hero { padding-top: 136px; } } /* lint-ignore */
+@media (max-width: 720px) {
+  .lp .lp-nav .lp-nav__bar.glass-nav { min-height: 64px; padding: var(--spacing-s8) var(--spacing-s16); }
+  .lp .lp-menu { width: calc(100% - 2 * var(--spacing-s16)); }
+  .lp .lp-hero { padding-top: 104px; } /* lint-ignore */
+  .lp .lp-hero__center { gap: var(--spacing-s20); }
+  .lp .hx-pill { height: auto; margin-top: var(--spacing-s4); }
+  /* the app screen gets its own pale ground, so its dark words never sit on the deeper sky */
+  .lp .hx-dash { background: linear-gradient(180deg, color-mix(in srgb, var(--colorScheme-primary) 20%, var(--colorScheme-surface)) 0%, var(--colorScheme-surface) 60%); }
+  .lp .hs-deep { background: linear-gradient(180deg, #94BEE0 0, #7AA4D0 120px, #6C96C5 340px, #C4DAEE 480px, #FFFFFF 620px); } /* lint-ignore */
+  .lp .hs-sky { object-fit: cover; object-position: 62% 0; }
+}

@@ -1,0 +1,210 @@
+/* Landing page type scale (approved by Shreya, 23 Dec): one size per job, fixed steps so no width lands between two sizes.
+   Loaded last, by index.html only; the About page keeps landing.css as it was.
+     job                                                                     desktop  mobile (860 and under)
+     the hero, the MSME47 name                                                  64       36 (three lines)
+     section titles: BMR, Business Growth, trust, FAQ, closing                  48       32
+     Made for, the features, the MSME47 story, the trust figures                     40       28
+     card titles, MSME47 tagline, Subsidies figures       24       20
+     the line under a title                                                     18       16
+     body 16 · labels 14 · legal 12 at every width. Figures inside a product card: 32 / 24, never a title's size
+   861 to 1199 takes a middle step for the top three. Colour carries no level: titles are ink, the rank's name alone is blue */
+.lp {
+  --mkt-hero: 300 64px/1.1 var(--font-display);
+  --mkt-h2: 300 48px/1.125 var(--font-display);
+  --mkt-h2s: 300 40px/1.15 var(--font-display);
+  --mkt-fig: 300 32px/40px var(--font-display);
+  --mkt-h3: 300 24px/32px var(--font-display);
+  --mkt-lead: 400 18px/1.55 var(--font-ui);
+  --mkt-body: 400 16px/24px var(--font-ui);
+}
+@media (max-width: 1199px) { .lp { --mkt-hero: 300 48px/1.1 var(--font-display); --mkt-h2: 300 40px/1.15 var(--font-display); --mkt-h2s: 300 32px/1.2 var(--font-display); } }
+@media (max-width: 860px) {
+  .lp { --mkt-hero: 300 36px/1.1 var(--font-display); --mkt-h2: 300 32px/1.15 var(--font-display); --mkt-h2s: 300 28px/1.2 var(--font-display); --mkt-fig: 300 24px/32px var(--font-display); --mkt-h3: 300 20px/28px var(--font-display); --mkt-lead: 400 16px/1.55 var(--font-ui); }
+}
+.lp .hx-h1 { font: var(--mkt-hero); } /* lint-ignore */
+.lp .hx-lead { font: var(--mkt-lead); } /* lint-ignore */
+.lp .hx-pill { font-size: 16px; line-height: 24px; } /* lint-ignore */
+.lp :is(.amt__fig, .schk__fig, .schk__fig.is-none) { font: var(--mkt-fig); } /* lint-ignore */
+.lp .fr__stats dt { font: var(--mkt-h3); } /* lint-ignore */
+.lp :is(.bmp__title, .lp-chapter__title, .lp-faq__side .lp-h2) { font: var(--mkt-h2); letter-spacing: -0.02em; } /* lint-ignore */
+.lp :is(.fr .fr__title, .dsec__title) { font: var(--mkt-h2s); letter-spacing: -0.015em; } /* lint-ignore */
+.lp .fr__key { color: inherit; }
+.lp .lp-chapter__title span:first-child { color: inherit; }
+
+/* who it is for (Shreya's sketch, 23 Dec): "Made for" and the word for the open photo, centred like the hero and the story around it */
+.lp .lp-who__in { display: flex; flex-direction: column; align-items: stretch; gap: var(--spacing-s32); }
+.who-h { position: relative; margin: 0; font: var(--mkt-h2s); letter-spacing: -0.015em; color: var(--colorScheme-onSurface); } /* lint-ignore */
+.who-h__sr { position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%); white-space: nowrap; }
+.who-h__v { display: grid; justify-items: center; }
+/* the words share one line and roll upwards through it, from its middle letters outwards; the old one leaves as the new one arrives */
+/* the word has its own line and each word its own centre, so nothing slides sideways (Shreya: "trippy … constantly moving").
+   The old word fades out, then the new one fades in with a small rise: whole words, never letter by letter */
+.who-w { display: grid; color: var(--colorScheme-primary); }
+.who-w > span { grid-area: 1 / 1; justify-self: center; white-space: nowrap; opacity: 0; translate: 0 .22em; transition: opacity 180ms ease, translate 0s 180ms; }
+.who-w > .is-on { opacity: 1; translate: 0 0; transition: opacity 420ms ease 160ms, translate 560ms var(--lp-ease-out) 160ms; }
+/* five windows, one open at a time; the photo keeps its height, so opening only reveals more of it (sections.js moves is-open) */
+.who-row { display: flex; gap: var(--spacing-s24); width: 100%; height: 300px; }
+.who-p { position: relative; display: block; padding: 0; border: 0; background: var(--colorScheme-surfaceContainer); cursor: pointer; flex: 1 1 0; min-width: 0; min-height: 0; overflow: hidden; border-radius: var(--radius-xl); transition: flex-grow 900ms var(--lp-ease-out); }
+.who-p.is-open { flex-grow: 3.7; }
+.who-p:focus-visible { outline: 2px solid var(--colorScheme-primary); outline-offset: 3px; } /* lint-ignore */
+@media (max-width: 1080px) { .who-row { gap: var(--spacing-s12); } }
+.who-p img { position: absolute; inset: 0; width: 100%; height: 100%; object-fit: cover; object-position: var(--px, 50%) var(--py, 50%); transform-origin: var(--px, 50%) 60%; transition: scale 1400ms var(--lp-ease-out); }
+.who-p.is-open img { scale: 1.05; }
+.who-p:nth-child(1) { --px: 72%; } .who-p:nth-child(2) { --px: 66%; } .who-p:nth-child(3) { --px: 32%; } .who-p:nth-child(4) { --px: 46%; } .who-p:nth-child(5) { --px: 40%; }
+.who-row.is-wait .who-p { opacity: 0; translate: 0 48px; }
+.who-row.is-in .who-p { transition: flex-grow 900ms var(--lp-ease-out), opacity 600ms var(--lp-ease-out) calc(var(--k, 0) * 90ms), translate 900ms var(--lp-ease-out) calc(var(--k, 0) * 90ms); }
+@media (max-width: 720px) { .who-row { flex-direction: column; gap: var(--spacing-s8); height: 420px; } .who-p.is-open { flex-grow: 4; } .who-p { --py: 34%; border-radius: var(--radius-lg); } .who-p:nth-child(1) { --py: 60%; } .who-p:nth-child(2) { --py: 40%; } .who-p:nth-child(5) { --py: 26%; } }
+@media (prefers-reduced-motion: reduce) { .who-w > span, .who-w > .is-on, .who-p, .who-row.is-in .who-p, .who-p img { transition: none; } }
+
+/* 2047: the company name leads, at the hero's size; the line under it and the story each on their own step
+   (Shreya, 23 Dec: "hierarchy is dead here. MSME47 is supposed to be the company name as well") */
+.lp .v47__title { gap: var(--spacing-s12); }
+.lp .v47__name { font: var(--mkt-hero); letter-spacing: -0.025em; } /* lint-ignore */
+.lp .v47__sub { font: var(--mkt-h3); letter-spacing: -0.012em; text-wrap: balance; color: var(--colorScheme-onSurface); } /* lint-ignore */
+.lp .v47__head { gap: var(--spacing-s40); }
+.lp .v47__text { max-width: 800px; font: var(--mkt-lead); letter-spacing: 0; color: var(--colorScheme-onSurface); } /* lint-ignore */
+
+/* the story (Shreya, 23 Dec: "keep all the copy in one place", rolling up, "the top part can fade off"): the name alone, then the whole
+   paragraph as one block in the same open sky, written by the scroll; the riverfront stays below the words. Motion: sections.js */
+/* --more (sections.js): the part of the picture a short screen cannot hold; the frame is that much taller, so it scrolls into view */
+.lp .v47.is-story { height: calc(420vh + var(--more, 0px)); padding-top: 0; background: none; }
+.is-story .v47__frame { position: sticky; top: 0; height: calc(100vh + var(--more, 0px)); overflow: hidden; background: linear-gradient(180deg, var(--colorScheme-surface) 0%, var(--colorScheme-primaryContainer) 55%, var(--colorScheme-primaryContainer) 82%, var(--colorScheme-surface) 100%); }
+.lp .is-story .v47__head { position: absolute; inset: var(--sky-top, 88px) 0 var(--sky-end, 35vh); display: grid; place-items: center; padding-block: 0; }
+.is-story :is(.v47__title, .v47__pin) { grid-area: 1 / 1; }
+.is-story .v47__pin { width: 100%; }
+.lp .is-story .v47__title { gap: var(--spacing-s16); }
+/* a window --view tall, with a --zone above and below it where lines fade as they leave and arrive, so no line is ever sliced */
+.lp .is-story .v47__text { --edge: linear-gradient(180deg, transparent calc(var(--zone, 0px) * var(--cut, 0)), black var(--zone, 0px), black calc(100% - var(--zone, 0px)), transparent); box-sizing: border-box; width: 100%; max-width: 960px; height: calc(var(--view, 0px) + var(--zone, 0px) * 2); padding-block: var(--zone, 0px); margin: calc(var(--zone, 0px) * -1) auto; overflow: hidden; font: var(--mkt-h2s); letter-spacing: -0.015em; -webkit-mask-image: var(--edge); mask-image: var(--edge); } /* lint-ignore */
+.v47__roll { position: relative; display: block; text-wrap: pretty; will-change: transform; }
+.v47__w { white-space: nowrap; }
+.v47__c { color: color-mix(in srgb, currentColor 16%, transparent); }
+.lp .is-story .v47__scene { position: absolute; left: 0; bottom: var(--more, 0px); margin: 0; transform: translateY(44%); }
+.is-story .v47__toggle { right: auto; left: var(--lp-gutter); translate: 0 var(--sunk, 0px); } /* clear of the Ask AI Mitra button */
+@media (max-width: 720px) { .lp .v47.is-story { height: calc(390vh + var(--more, 0px)); } .lp .is-story .v47__scene { bottom: calc(var(--spacing-s40) * 2 + var(--more, 0px)); } .is-story .v47__scene::after { content: ""; position: absolute; left: 0; right: 0; top: calc(100% - 1px); height: calc(var(--spacing-s40) * 2 + 1px); background: var(--colorScheme-surface); } } /* the picture's white carries on behind the early-access bar */
+
+/* BMR (Shreya, 23 Dec: "I liked the older section for this. But one change, use surfaceContainer BG for it"): the three cards of 18-20 Dec,
+   each now one solid tile, so the picture no longer sits in a second box */
+.lp .bmp__pic :is(.kyb__go, button.dash1m0p0, summary > svg), .lp .bmp__snip--sub span:has(> svg:only-child) { visibility: hidden; } /* arrows inside a picture that opens nothing */
+.lp .bmp__card { padding: 0; border: 0; background: var(--colorScheme-surfaceContainer); box-shadow: none; }
+.lp .bmp__pic { border-radius: 0; background: none; }
+/* no inner box to sit in now: the three pictures share one centre line and about one height, with the words close below */
+.lp [data-bmp-cards] :is(.bmp__mob, .bmp__snip) { top: 50%; translate: -50% calc(-50% + var(--spacing-s24)); }
+.lp [data-bmp-cards].is-in :is(.bmp__mob, .bmp__snip) { translate: -50% -50%; }
+.lp [data-bmp-cards] .bmp__txt { padding-top: var(--spacing-s12); }
+.lp .bmp__swot { width: auto; height: auto; max-width: calc(100% - 2 * var(--spacing-s16)); max-height: calc(100% - 2 * var(--spacing-s20)); }
+@media (prefers-reduced-motion: reduce) { .lp [data-bmp-cards] :is(.bmp__mob, .bmp__snip) { translate: -50% -50% !important; } }
+.lp .bmp__t { white-space: normal; text-wrap: balance; }
+.lp .bmp__close { align-items: center; justify-content: space-between; gap: var(--spacing-s40); border-top: 0; margin-top: calc(var(--spacing-s32) * 2); padding-top: 0; }
+.lp .bmp__why { font: var(--mkt-body); color: var(--colorScheme-onSurface); } /* lint-ignore */
+@media (max-width: 860px) { .lp .bmp__close { flex-direction: column; align-items: stretch; gap: var(--spacing-s24); margin-top: var(--spacing-s40); } }
+
+/* Dashboard (same day; ref Ramp, Circle): each card is one object, its title first, then its picture running off the foot */
+.lp .dsec__cards { gap: var(--spacing-s20); margin-top: clamp(40px, 4.4vw, 64px); }
+.lp .dsec__cards .bmp__card { overflow: hidden; border-radius: var(--radius-xl); background: var(--colorScheme-surfaceContainer); }
+.lp .dsec__cards .bmp__txt { order: -1; align-items: flex-start; min-height: 120px; padding: var(--spacing-s32) var(--spacing-s32) var(--spacing-s24); text-align: left; }
+.lp .dsec__cards .bmp__pic { height: 320px; border-radius: 0; background: none; }
+.lp .dsec__cards .bmp__snip { top: 0; }
+.lp .dsec__cards [data-dsec-snip="dash-swot-d"] > .fr-snip__part, .lp .dsec__cards [data-dsec-snip="dash-swot-d"] > .fr-snip__part > * { border-color: transparent; background: none; box-shadow: none; }
+.lp .dsec__cards [data-dsec-snip="dash-swot-d"] > .fr-snip__part > * > :is(span, div:last-child) { visibility: hidden; } /* the board's centre labels, cut in half by the crop */
+.lp .dsec__cards [data-dsec-snip="dash-swot-d"] { left: var(--spacing-s8); translate: 0 var(--spacing-s24); }
+.lp .dsec__cards.is-in [data-dsec-snip="dash-swot-d"] { translate: 0 0; }
+.lp [data-dsec-snip="dash-1-m"] article > p { visibility: hidden; } /* the note under the chart was cut in half at the tile's foot */
+.lp [data-dsec-snip="dash-3-m"] details > div > div > div:first-child > div:nth-child(n+2) { visibility: hidden; } /* a sliver of the next slide */
+
+/* the features: panels on the page's own edges, checkers on plain white (Shreya, 22 Dec: "not a fan" of the blue gradient) */
+.lp .fr .fr__panel { max-width: none; border: 0; background: var(--fr-bg); } /* the flat tint, without the white film that greyed it */
+.lp .lp-chapter { background: var(--colorScheme-surface); }
+.lp .fr .fr__head { align-items: flex-start; }
+.lp :is(.lchk__sky, .schk__sky) { display: none; }
+.lp :is(.amt__elig, .schk__n, .chk__foot, .fr__stats dd) { font: var(--textTheme-bodyMedium); font-weight: 400; }
+
+.lp .schk__back.is-off { display: none; } /* the first question has nothing to go back to, so its bar runs the full width */
+/* buyers and suppliers: the journey plays on plain white like the two checkers, not a blue sky of its own (Shreya, 22 Dec) */
+.lp .bjy { background: var(--colorScheme-surface); box-shadow: none; }
+
+.lp .fr--market .fr__check { padding-right: 0; margin-right: clamp(24px, 4vw, 56px); } /* the same right margin as the other two panels */
+@media (max-width: 1080px) { .lp .fr--market .fr__check { margin-right: 0; } }
+
+/* trust: plain white, the figures in ink, one flat tile for the promise (Shreya, 23 Dec: the teal looked off, then the pale fade
+   murky). Ramp, Webflow and Revolut set theirs on white; Aave keeps colour to flat tiles. No section wears a pale fade */
+.lp .lp-trust { background: var(--colorScheme-surface); color: var(--colorScheme-onSurface); }
+.lp :is(.lp-trust__lead, .tstat span) { color: var(--colorScheme-onSurfaceVariant); }
+.lp .lp-trust__head { max-width: 840px; }
+.trs { --trs-x: clamp(20px, 2.8vw, 40px); overflow: hidden; border-radius: var(--radius-xxl); background: var(--colorScheme-surface); box-shadow: var(--stroke-card), var(--elevation-level4); } /* one raised card: the figures, then the promise */
+.lp .trs .tstat { margin: 0; padding: clamp(24px, 3.4vw, 48px) var(--trs-x); box-shadow: none; }
+.lp .trs .tstat li { align-items: flex-start; gap: var(--spacing-s4); padding: 0 var(--spacing-s16) 0 0; text-align: left; opacity: 1; transform: none; box-shadow: none; }
+.lp .trs .tstat b { font: var(--mkt-h2s); } /* lint-ignore */
+/* the promise is the foot of the same card, edge to edge, on the figures' three columns: the line in the first, the detail across the
+   other two (Shreya, 23 Dec: "this can be better"; it was a box in a box with an empty right half) */
+.lp .trs .tcons { display: block; margin: 0; padding: clamp(24px, 2.8vw, 40px) var(--trs-x); border: 0; border-radius: 0; background: var(--colorScheme-primaryContainer); box-shadow: none; }
+.lp .trs .tcons__main { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 0; align-items: start; }
+.lp .trs .tcons__main > div { display: contents; }
+.lp .trs .tcons p { text-wrap: balance; }
+.lp .trs .tcons__ic { grid-area: 1 / 1; place-items: start; width: 32px; height: 28px; border-radius: 0; background: none; color: var(--colorScheme-primary); }
+.lp .trs .tcons__h { grid-area: 1 / 1; margin-left: calc(var(--spacing-s32) + var(--spacing-s12)); padding: 0 var(--spacing-s24) 0 0; text-wrap: balance; }
+.lp .trs .tcons__p { grid-area: 1 / 2 / auto / span 2; max-width: 36em; margin: 0; font: var(--mkt-body); color: var(--colorScheme-onSurface); } /* lint-ignore */
+@media (max-width: 860px) { .lp .trs .tcons__main { grid-template-columns: minmax(0, 1fr); row-gap: var(--spacing-s12); } .lp .trs .tcons__h { padding-right: 0; } .lp .trs .tcons__p { grid-area: 2 / 1; } }
+@media (max-width: 860px) { .lp .trs .tstat { display: flex; flex-direction: column; gap: var(--spacing-s24); } }
+
+.lp .tstat b { font: var(--mkt-h2s); } /* lint-ignore */
+ /* lint-ignore */
+.lp .lp-foot__brand .lp-logo { flex: none; }
+
+@media (max-width: 860px) {
+  .lp .lp-chapter__title { font: var(--mkt-h2); } /* lint-ignore */
+  .lp .fr .fr__title { font: var(--mkt-h2s); } /* lint-ignore */
+  .lp .bmp__t, .lp .tcons__h { font: 300 20px/28px var(--font-display); } /* lint-ignore */
+  .lp .bmp__close .btn { width: 100%; }
+}
+
+/* chapter chips (Shreya, 23 Dec: "use neutral surfaceContainer chip for this also"): one flat fill, as the cards; no blue tint, ring or shadow */
+.lp .lp-chapter__nav a { background: var(--colorScheme-surfaceContainer); box-shadow: none; }
+.lp .lp-chapter__nav a:hover { background: var(--colorScheme-surfaceContainerHigh); box-shadow: none; }
+.lp .lp-chapter__nav a:focus-visible { box-shadow: var(--focusRing); }
+.lp .lp-chapter__nav a .icon { color: var(--colorScheme-onSurface); }
+/* AI Mitra has one look: the floating button's clear glass (landing.css .lp-mitra-fab), here on the FAQ button and every question row
+   (Shreya, 23 Dec: "expected you to do the glassy one and apply the same on others"). Replaces the ringed disc, the blue glow and the plain white rows */
+.lp :is(.lp-mitra-btn, .mask) { position: relative; isolation: isolate; overflow: hidden; gap: var(--spacing-s8); min-height: 48px; padding: var(--spacing-s10) var(--spacing-s20) var(--spacing-s10) var(--spacing-s16); border-radius: var(--radius-full);
+  background: linear-gradient(180deg, color-mix(in srgb, var(--colorScheme-surface) 82%, transparent) 0%, color-mix(in srgb, var(--colorScheme-surface) 55%, transparent) 100%);
+  -webkit-backdrop-filter: blur(20px) saturate(180%); backdrop-filter: blur(20px) saturate(180%);
+  box-shadow: inset 0 0 0 1px color-mix(in srgb, var(--colorScheme-surface) 90%, transparent), 0 0 0 1px color-mix(in srgb, var(--colorScheme-onSurface) 7%, transparent), var(--elevation-level3); font: var(--textTheme-bodyLarge); color: var(--colorScheme-onSurface); /* the faint outer line is the edge on white, where glass has nothing to show through */
+  transition: transform var(--motion-base) var(--motion-ease); }
+.lp .lp-mitra-btn::before, .lp .mask::before, .lp .mask.is-in::before, .lp .fr .mask.is-in::before { content: ""; display: block; position: absolute; inset: 0; z-index: -1; border-radius: inherit; opacity: 1; background: var(--gradients-glassSheen); pointer-events: none; }
+.lp .lp-mitra-btn img, .lp .mask__mark { display: block; width: 22px; height: 22px; }
+.lp .mask > .icon { color: var(--colorScheme-onSurface); }
+@media (hover: hover) { .lp :is(.lp-mitra-btn, .mask):hover { transform: translateY(-2px); } }
+.lp :is(.lp-mitra-btn, .mask):focus-visible { outline: none; box-shadow: inset 0 0 0 1px var(--colorScheme-surface), var(--elevation-level3), var(--focusRing); }
+@media (max-width: 480px) { .lp .mask { padding-inline: var(--spacing-s12) var(--spacing-s16); font: var(--textTheme-bodyMedium); } } /* the longest question stays on one line */
+@media (prefers-reduced-motion: reduce) { .lp :is(.lp-mitra-btn, .mask) { transition: none; } }
+
+/* "Spot your strengths" picture (Shreya, 23 Dec: "pick something else from the product"): the rank's four factor tiles, fronts only. The impact
+   line and its flip arrow go (nothing flips in a picture), and so does the box the snapshot puts round the four */
+.lp [data-dsec-snip="dash-fac-m"] .fr-snip__part { overflow: visible; border-radius: 0; box-shadow: none; }
+.lp [data-dsec-snip="dash-fac-m"] button > span > span:last-child, .lp [data-dsec-snip="dash-fac-m"] button > span > span:first-child > span:last-child { display: none !important; }
+.lp [data-dsec-snip="dash-fac-m"] ul { height: auto !important; grid-template-rows: none !important; }
+.lp [data-dsec-snip="dash-fac-m"] :is(li, button, button > span, button > span > span) { height: auto !important; min-height: 0 !important; }
+@media (max-width: 860px) { .lp .dsec__cards .bmp__card:has([data-dsec-snip="dash-fac-m"]) { container-type: inline-size; }
+  .lp .dsec__cards .bmp__pic:has([data-dsec-snip="dash-fac-m"]) { height: calc(77.7cqw - 18px); } } /* lint-ignore: the tiles' own shape plus 32 below, at any phone or tablet width */
+/* tablet (Shreya, 23 Dec: "Fix tablet"): the title beside its picture, which keeps its desktop size instead of filling the whole width */
+@media (min-width: 600px) and (max-width: 860px) {
+  .lp .dsec__cards .bmp__card { display: grid; grid-template-columns: minmax(0, 1fr) 372px; align-items: start; container-type: normal; }
+  .lp .dsec__cards .bmp__card .bmp__txt { min-height: 0; padding-right: 0; }
+  .lp .dsec__cards .bmp__card .bmp__pic { height: 308px; margin-top: var(--spacing-s32); }
+  .lp .dsec__cards .bmp__card .dsec__t { font: 300 24px/32px var(--font-display); } /* lint-ignore */
+}
+
+/* trust (Shreya, 23 Dec: "a bit awkward in the whole website", then "Open, no boxes"; refs Klarna, Blue World Studio, Campsite): the figures sit on the
+   page as the title's proof; the consent note is its own flat tile. Its sentence starts on the second figure's line */
+.lp .trs { overflow: visible; border-radius: 0; background: none; box-shadow: none; }
+.lp .trs .tstat { padding: 0; }
+.lp .trs .tcons { margin-top: clamp(40px, 4.4vw, 64px); border-radius: var(--radius-xl); background: var(--colorScheme-surfaceContainer); }
+.lp .trs .tcons__ic, .lp .trs .tcons__ic .icon { color: var(--appColors-success); }
+/* one line across: shield, title and text share a centre, and the text starts under the third figure (Shreya, 23 Dec: "ALIGNMENTTT") */
+@media (min-width: 861px) {
+  .lp .trs .tcons__main { grid-template-columns: calc((100% + 2 * var(--trs-x)) * 2 / 3 - var(--trs-x)) minmax(0, 1fr); align-items: center; }
+  .lp .trs .tcons__p { grid-area: 1 / 2; }
+}
+@media (min-width: 600px) and (max-width: 860px) { .lp .trs .tcons__p { margin-left: calc(var(--spacing-s32) + var(--spacing-s12)); } }
+/* phones: shield, title and text stacked on one left edge */
+@media (max-width: 599px) { .lp .trs .tcons__h { grid-area: 2 / 1; margin-left: 0; } .lp .trs .tcons__p { grid-area: 3 / 1; } }
+@media (min-width: 600px) and (max-width: 860px) { .lp .trs .tstat { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: var(--spacing-s16); } }

@@ -1,0 +1,34 @@
+/* The account menu on the business pill, top right, in every desktop hub (24 Dec; js/account.js).
+   Built on the kit's popover (.dsk-pop); written out here because Discovery Hub's page doesn't load desktop.css. */
+.acct-at { position: relative; }
+.acct { position: absolute; right: 0; top: calc(100% + var(--spacing-s8)); z-index: 60; width: 328px; box-sizing: border-box; display: flex; flex-direction: column; padding: var(--spacing-s8); border-radius: var(--radius-xl); background: linear-gradient(180deg, color-mix(in srgb, var(--colorScheme-primaryContainer) 90%, var(--colorScheme-primary)) 0%, var(--colorScheme-surface) 100%) top / 100% 144px no-repeat, var(--colorScheme-surface); box-shadow: var(--stroke-card), var(--elevation-level4); text-align: left; transform-origin: top right; animation: acct-in var(--motion-fast) var(--motion-ease); }
+@keyframes acct-in { from { opacity: 0; transform: translateY(-4px) scale(.98); } }
+.acct p { margin: 0; }
+.acct .icon, .acct .avatar { flex: none; }
+.acct button { box-sizing: border-box; width: 100%; border: 0; font: var(--textTheme-bodyMedium); font-weight: 500; color: var(--colorScheme-onSurface); cursor: pointer; transition: background-color var(--motion-fast) var(--motion-ease); }
+.acct button:focus-visible { outline: none; box-shadow: var(--focusRing); }
+
+/* The business you're in: a light blue that fades into the menu, no clouds and no edge of its own (Shreya, 24 Dec). The
+   blue is on the menu itself, so the menu's outline stays whole; its words, its button and the rows below share one left edge */
+.acct__now { display: flex; flex-direction: column; gap: var(--spacing-s16); margin: calc(-1 * var(--spacing-s8)) calc(-1 * var(--spacing-s8)) 0; padding: var(--spacing-s20) var(--spacing-s20) var(--spacing-s8); }
+.acct__id { display: flex; align-items: center; gap: var(--spacing-s12); }
+.acct__id p { min-width: 0; display: flex; flex-direction: column; gap: var(--spacing-s2); }
+.acct__id b { font: var(--textTheme-titleMedium); font-weight: 500; color: var(--colorScheme-onSurface); }
+.acct__id p span { font: var(--textTheme-bodyMedium); font-weight: 400; color: var(--colorScheme-onSurface); }
+.acct .acct__cta { height: 40px; border-radius: var(--radius-full); background: var(--gradients-primaryButton); box-shadow: var(--shadow-primaryButton); color: var(--colorScheme-onSecondary); text-align: center; transition: filter var(--motion-fast) var(--motion-ease); }
+.acct .acct__cta:hover { filter: brightness(1.15); }
+.acct .acct__cta:focus-visible { box-shadow: var(--focusRing); }
+
+/* Rows: every logo and icon sits in the same 32 column, so the words line up */
+.acct__group { display: flex; flex-direction: column; padding-top: var(--spacing-s16); }
+.acct__group--line { margin-top: var(--spacing-s8); padding-top: var(--spacing-s8); box-shadow: inset 0 1px 0 var(--appColors-outlineSubtle); }
+.acct__label { padding: 0 var(--spacing-s12) var(--spacing-s4); font: var(--textTheme-bodySmall); font-weight: 400; color: var(--colorScheme-onSurfaceVariant); }
+.acct__group button { min-height: 48px; display: flex; align-items: center; gap: var(--spacing-s12); padding: var(--spacing-s8) var(--spacing-s12); border-radius: var(--radius-md); background: none; text-align: left; }
+.acct__group button:hover { background: var(--colorScheme-surfaceContainerLow); }
+.acct__group--line button { min-height: 44px; }
+.acct__lead { flex: none; width: 32px; height: 32px; display: grid; place-items: center; color: var(--colorScheme-onSurfaceVariant); }
+.acct__add { width: 32px; height: 32px; display: grid; place-items: center; border-radius: var(--radius-full); background: var(--colorScheme-primaryContainer); color: var(--colorScheme-primary); }
+.acct__t { min-width: 0; display: flex; flex-direction: column; }
+.acct__t small { font: var(--textTheme-bodySmall); font-weight: 400; color: var(--colorScheme-onSurfaceVariant); }
+.dsk-acct[aria-expanded="true"] > .icon { transform: rotate(180deg); }
+@media (prefers-reduced-motion: reduce) { .acct { animation: none; } }

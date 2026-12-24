@@ -1,0 +1,116 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+  <title>Finance Hub · Loans and subsidies · OPL prototype</title>
+  <!-- the two kit fonts, fetched with the page (18 Dec) so text never paints in a fallback first -->
+  <link rel="preload" href="../../assets/fonts/manrope-latin.woff2" as="font" type="font/woff2" crossorigin>
+  <link rel="preload" href="../../assets/fonts/stack-sans-text-latin.woff2" as="font" type="font/woff2" crossorigin>
+  <link rel="stylesheet" href="../../css/tokens.css">
+  <link rel="stylesheet" href="../../css/base.css">
+  <link rel="stylesheet" href="../../css/components.css">
+  <link rel="stylesheet" href="app.css">
+  <link rel="stylesheet" href="desktop.css">
+  <link rel="stylesheet" href="../../css/hierarchy.css">
+  <link rel="stylesheet" href="../../css/hierarchy-finance.css">
+  <link rel="stylesheet" href="../../css/hierarchy-phone.css">
+  <link rel="stylesheet" href="../../css/insight.css">
+  <link rel="stylesheet" href="../../css/shell.css">
+  <!-- OPL shell boot: Present mode, the panel and the view before the first paint; marks hub-to-hub arrivals (js/boot.js) -->
+  <script src="../../js/boot.js"></script>
+  <script src="../../js/hier.js"></script>
+  <!-- The hub draws before its first paint (render-blocking modules must sit in <head>), so a switch never shows an empty phone -->
+  <script type="module" src="app.js" blocking="render"></script>
+  <script type="module" src="../../js/shell.js" blocking="render"></script>
+</head>
+<body>
+  <div class="stage">
+    <!-- Presenter panel, the pattern from the Finance Hub mobile prototype: title, grouped jump list with the current
+         step marked, option switches as pills, reset. Hidden on phones. -->
+    <aside class="pres" aria-label="Presenter panel">
+      <div class="pres__head">
+        <h1 class="pres__title">Finance Hub</h1>
+      </div>
+      <nav class="pres__group" aria-label="Finance Hub">
+        <p class="pres__label">Finance Hub</p>
+        <a class="pres__link" href="#home" data-jump="home">Home</a>
+      </nav>
+      <nav class="pres__group" aria-label="Browse and compare">
+        <p class="pres__label">Browse and compare</p>
+        <a class="pres__link" href="#loans" data-jump="loans">Loans overview</a>
+        <a class="pres__link pres__link--sub" href="#cmr-sheet" data-jump="cmr-sheet">CMR sheet</a>
+        <a class="pres__link" href="#offers" data-jump="offers">Loan offers</a>
+        <a class="pres__link" href="#your-amount" data-jump="your-amount">Offers at your amount</a>
+        <a class="pres__link" href="#compare" data-jump="compare">Compare</a>
+        <a class="pres__link pres__link--sub" href="#compare-empty" data-jump="compare-empty" data-deskonly hidden>Compare · empty</a>
+        <a class="pres__link pres__link--sub" href="#compare-one" data-jump="compare-one" data-deskonly hidden>Compare · one offer</a>
+        <a class="pres__link pres__link--sub" href="#compare-drawer" data-jump="compare-drawer" data-deskonly hidden>Add offers drawer</a>
+        <a class="pres__link" href="#amount" data-jump="amount">Loan amount</a>
+      </nav>
+      <nav class="pres__group" aria-label="Apply">
+        <p class="pres__label">Apply</p>
+        <a class="pres__link" href="#sending" data-jump="sending">Track · waiting for offers</a>
+        <a class="pres__link" href="#track" data-jump="track">Track · offers ready</a>
+      </nav>
+      <nav class="pres__group" aria-label="After applying">
+        <p class="pres__label">After applying</p>
+        <a class="pres__link" href="#kfs" data-jump="kfs"><span class="pres__n">1</span>Offer ready (KFS)</a>
+        <a class="pres__link pres__link--sub" href="#kfs-doc" data-jump="kfs-doc">KFS document</a>
+        <a class="pres__link" href="#verifying" data-jump="verifying"><span class="pres__n">2</span>Lender verification</a>
+        <a class="pres__link" href="#sanctioned" data-jump="sanctioned"><span class="pres__n">3</span>Sanctioned</a>
+        <a class="pres__link pres__link--sub" href="#nesl" data-jump="nesl">Sign on NeSL</a>
+        <a class="pres__link" href="#disbursal" data-jump="disbursal"><span class="pres__n">4</span>Disbursal</a>
+      </nav>
+      <nav class="pres__group" aria-label="Other scenario">
+        <p class="pres__label">Other scenario</p>
+        <a class="pres__link" href="#sidbi" data-jump="sidbi">If you accept SIDBI instead</a>
+      </nav>
+      <nav class="pres__group" aria-label="My loans">
+        <p class="pres__label">My loans</p>
+        <a class="pres__link" href="#mine" data-jump="mine">My loans</a>
+        <a class="pres__link pres__link--sub" href="#mine-review" data-jump="mine-review">Review your EMIs</a>
+        <a class="pres__link pres__link--sub" href="#mine-edit" data-jump="mine-edit">Edit a loan</a>
+        <a class="pres__link pres__link--sub" href="#mine-emi" data-jump="mine-emi">Check your payment dates</a>
+        <a class="pres__link" href="#mine-set" data-jump="mine-set">Reminders set</a>
+      </nav>
+      <nav class="pres__group" aria-label="Subsidies">
+        <p class="pres__label">Subsidies</p>
+        <a class="pres__link" href="#subsidies" data-jump="subsidies">Subsidies home</a>
+        <a class="pres__link pres__link--sub" href="#sub-units" data-jump="sub-units">Unit location sheet · 2+ GSTINs</a>
+        <a class="pres__link pres__link--sub" href="#sub-single" data-jump="sub-single">One GSTIN · state as text</a>
+        <a class="pres__link pres__link--sub" href="#sub-refine-sheet" data-jump="sub-refine-sheet">Refine your matches</a>
+        <a class="pres__link pres__link--sub" href="#sub-refined" data-jump="sub-refined">Refined matches</a>
+        <a class="pres__link pres__link--sub" href="#sub-refined-none" data-jump="sub-refined-none">Refined · no matches (trading unit)</a>
+        <a class="pres__link" href="#sub-list" data-jump="sub-list">View all · your unit</a>
+        <a class="pres__link pres__link--sub" href="#sub-list-capital" data-jump="sub-list-capital">Filtered · capital schemes</a>
+        <a class="pres__link pres__link--sub" href="#sub-explore-sheet" data-jump="sub-explore-sheet">Explore for a new unit</a>
+        <a class="pres__link" href="#sub-list-new" data-jump="sub-list-new">Explore listing · new unit</a>
+        <a class="pres__link" href="#sub-detail" data-jump="sub-detail">Scheme detail · textile policy</a>
+        <a class="pres__link pres__link--sub" href="#sub-benefit-sheet" data-jump="sub-benefit-sheet">Benefit sheet · capital</a>
+        <a class="pres__link pres__link--sub" href="#sub-est-sheet" data-jump="sub-est-sheet">Calculate · pick benefits</a>
+        <a class="pres__link pres__link--sub" href="#sub-est-details" data-jump="sub-est-details">Calculate · a few numbers</a>
+        <a class="pres__link" href="#sub-estimate" data-jump="sub-estimate">Your estimate</a>
+        <a class="pres__link pres__link--sub" href="#sub-detail-est" data-jump="sub-detail-est">Scheme detail · after estimate</a>
+        <a class="pres__link pres__link--sub" href="#sub-detail-other" data-jump="sub-detail-other">Scheme without published details</a>
+        <a class="pres__link pres__link--sub" href="#sub-detail-lean" data-jump="sub-detail-lean">Percentage-only scheme · MSME LEAN</a>
+        <a class="pres__link" href="#sub-detail-ag" data-jump="sub-detail-ag">Aatmanirbhar · many benefits</a>
+        <a class="pres__link pres__link--sub" href="#sub-ben-all" data-jump="sub-ben-all">All benefits · search</a>
+        <a class="pres__link pres__link--sub" href="#sub-ben-ag" data-jump="sub-ben-ag">Benefit with its own documents</a>
+        <a class="pres__link pres__link--sub" href="#sub-est-ag" data-jump="sub-est-ag">Calculate · 16 benefits, search</a>
+        <a class="pres__link pres__link--sub" href="#sub-estimate-ag" data-jump="sub-estimate-ag">Your estimate · Aatmanirbhar</a>
+      </nav>
+      <!-- View switch: shown only when the URL carries ?view= until desktop Phase 1 is approved (PLAN-desktop.md) -->
+      <div class="pres__group" data-viewswitch hidden>
+        <p class="pres__label">View</p>
+        <div class="pres__seg" role="group" aria-label="View">
+          <button type="button" data-setview="mobile" aria-pressed="true">Mobile</button>
+          <button type="button" data-setview="desktop" aria-pressed="false">Desktop</button>
+        </div>
+      </div>
+      <button type="button" class="pres__reset" data-reset>Reset prototype</button>
+    </aside>
+    <main class="device" id="app" aria-live="polite"></main>
+  </div>
+</body>
+</html>

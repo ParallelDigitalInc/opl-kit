@@ -1,0 +1,222 @@
+/* Dashboard · Home (mobile). Kit tokens only; two weights (Stack Sans Light, Manrope Regular/Medium); Solar icons.
+   The shell (stage, device, header, sky, sheets, nav, toast, BMR badge) comes from ../loan-application/app.css. */
+
+.db-home .body { scroll-behavior: smooth; }
+.db-home.is-entering .db-hero > *, .db-home.is-entering .db-sec, .db-home.is-entering .db-rail, .db-home.is-entering .db-money { animation: db-rise 520ms var(--motion-ease) both; }
+.db-home.is-entering .db-hero > :nth-child(2) { animation-delay: 80ms; }
+.db-home.is-entering .db-hero > :nth-child(3) { animation-delay: 140ms; }
+.db-home.is-entering .db-hero > :nth-child(4) { animation-delay: 200ms; }
+.db-home.is-entering .db-sec, .db-home.is-entering .db-rail { animation-delay: 260ms; }
+@keyframes db-rise { from { opacity: 0; transform: translateY(12px); } }
+
+/* ---------- BMR hero ---------- */
+.db-hero { display: flex; flex-direction: column; align-items: center; gap: var(--spacing-s16); padding: var(--spacing-s8) var(--spacing-s20) var(--spacing-s32); }
+.db-hero__t { margin-top: calc(-1 * var(--spacing-s4)); font: var(--textTheme-headlineSmall); font-weight: 300; color: var(--colorScheme-onSurface); text-align: center; }
+.db-hero__cta { width: 100%; }
+.db-tips { width: 100%; border-radius: var(--radius-lg); background: color-mix(in srgb, var(--colorScheme-surface) 80%, transparent); box-shadow: inset 0 0 0 1px var(--appColors-outlineSubtle); backdrop-filter: blur(var(--blur-floatingNav)); -webkit-backdrop-filter: blur(var(--blur-floatingNav)); overflow: hidden; }
+.db-tips__head { width: 100%; display: flex; align-items: center; justify-content: space-between; padding: var(--spacing-s10) var(--spacing-s12) var(--spacing-s4); font: var(--textTheme-bodySmall); font-weight: 400; color: var(--colorScheme-onSurfaceVariant); }
+.db-tips__head .icon { transition: transform var(--motion-base) var(--motion-ease); }
+.db-tips.is-open .db-tips__head .icon { transform: rotate(180deg); }
+.db-tips__head:focus-visible { outline: none; box-shadow: var(--focusRing); }
+.db-tips__list { display: flex; flex-direction: column; gap: var(--spacing-s8); padding: var(--spacing-s4) var(--spacing-s12) var(--spacing-s12); }
+.db-tips__list li { display: flex; align-items: center; gap: var(--spacing-s10); font: var(--textTheme-bodyMedium); font-weight: 400; color: var(--colorScheme-onSurface); animation: db-rise 380ms var(--motion-ease) both; animation-delay: calc(var(--i) * 60ms); }
+.db-tips__list li.is-rot { animation: db-tip 420ms var(--motion-ease) both; }
+@keyframes db-tip { from { opacity: 0; transform: translateY(6px); } }
+.db-tips__i { flex: none; width: 24px; height: 24px; border-radius: var(--radius-full); display: grid; place-items: center; background: var(--appColors-successContainer); color: var(--appColors-onSuccessContainer); }
+
+/* ---------- sections ---------- */
+.db-sec { padding: var(--spacing-s16) var(--spacing-s20) 0; }
+.db-h { font: var(--textTheme-titleLarge); font-weight: 300; color: var(--colorScheme-onSurface); }
+.db-kicker { font: var(--textTheme-bodySmall); font-weight: 500; color: var(--colorScheme-primary); }
+.db-ai { display: inline-block; font: var(--textTheme-bodySmall); font-weight: 500; background: linear-gradient(145deg, var(--colorScheme-tertiary) 0%, var(--colorScheme-primary) 90%); -webkit-background-clip: text; background-clip: text; color: transparent; }
+.db-lead { margin-top: var(--spacing-s8); font: var(--textTheme-headlineMedium); font-weight: 300; color: var(--colorScheme-onSurface); text-wrap: pretty; }
+.db-rail { display: flex; gap: var(--spacing-s12); overflow-x: auto; padding: var(--spacing-s16) var(--spacing-s20) var(--spacing-s24); scroll-snap-type: x mandatory; scroll-padding: var(--spacing-s20); scrollbar-width: none; }
+.db-rail::-webkit-scrollbar { display: none; }
+.db-rail > * { flex: none; width: 280px; scroll-snap-align: start; }
+
+/* ---------- Business at a glance ---------- */
+.db-rail--glance { padding-top: var(--spacing-s40); }
+.db-glance { position: relative; display: flex; flex-direction: column; gap: var(--spacing-s16); padding: var(--spacing-s4) var(--spacing-s4) var(--spacing-s16); border-radius: var(--radius-card); background: var(--colorScheme-surface); box-shadow: var(--stroke-card), var(--elevation-level1); }
+.db-glance__well { position: relative; display: flex; flex-direction: column; gap: var(--spacing-s6); padding: var(--spacing-s48) var(--spacing-s16) var(--spacing-s16); border-radius: var(--radius-lg); background: var(--_well); }
+.db-glance--blue { --_well: var(--colorScheme-primaryContainer); --_ink: var(--colorScheme-onPrimaryContainer); }
+.db-glance--amber { --_well: var(--appColors-warningContainer); --_ink: var(--appColors-onWarningContainer); }
+.db-glance--green { --_well: var(--appColors-successContainer); --_ink: var(--appColors-onSuccessContainer); }
+.db-glance__art { position: absolute; left: var(--spacing-s12); top: calc(-1 * var(--spacing-s32)); width: 72px; height: 72px; object-fit: contain; pointer-events: none; }
+.db-glance__tag { position: absolute; left: 96px; top: var(--spacing-s16); font: var(--textTheme-bodyMedium); font-weight: 500; color: var(--_ink); }
+.db-glance__figs { display: flex; gap: var(--spacing-s32); }
+.db-glance__figs > div { display: flex; flex-direction: column; gap: var(--spacing-s4); }
+.db-glance__fig { display: inline-flex; align-items: center; gap: var(--spacing-s8); font: var(--textTheme-headlineLarge); font-weight: 300; color: var(--colorScheme-onSurface); font-variant-numeric: tabular-nums; }
+.db-glance__sub { font: var(--textTheme-bodySmall); font-weight: 400; color: var(--colorScheme-onSurfaceVariant); }
+.db-delta { display: inline-flex; align-items: center; gap: var(--spacing-s2); font: var(--textTheme-bodySmall); font-weight: 500; }
+.db-delta--up { color: var(--appColors-onSuccessContainer); }
+.db-delta--down { color: var(--appColors-onWarningContainer); }
+.db-glance__ins { flex: 1; padding: 0 var(--spacing-s12); font: var(--textTheme-bodyMedium); font-weight: 400; color: var(--colorScheme-primary); }
+.db-glance > .btn { margin: 0 var(--spacing-s12); width: auto; }
+
+/* ---------- To-dos by AI Mitra: a deck, one card at a time ---------- */
+.db-todos { padding-top: var(--spacing-s8); }
+.db-deck { position: relative; display: grid; margin-top: var(--spacing-s24); padding-bottom: var(--spacing-s16); }
+.db-todo { grid-area: 1 / 1; display: flex; flex-direction: column; gap: var(--spacing-s16); position: relative; padding: var(--spacing-s20) var(--spacing-s16) var(--spacing-s16); border-radius: var(--radius-card); background: var(--colorScheme-surface); box-shadow: var(--stroke-card), var(--elevation-level2); transition: transform var(--motion-base) var(--motion-ease), opacity var(--motion-base) var(--motion-ease); }
+.db-todo.is-urgent { background: linear-gradient(180deg, var(--appColors-warningContainer), var(--colorScheme-surface)); box-shadow: inset 0 0 0 1px color-mix(in srgb, var(--appColors-warning) 30%, transparent), var(--elevation-level2); }
+.db-todo[data-pos="1"] { transform: translateY(var(--spacing-s8)) scale(.96); opacity: .7; z-index: -1; }
+.db-todo[data-pos="2"] { transform: translateY(var(--spacing-s16)) scale(.92); opacity: .4; z-index: -2; }
+.db-deck.is-shuffling .db-todo[data-pos="0"] { transform: translateX(-110%) rotate(-4deg); opacity: 0; }
+.db-todo__due { position: absolute; right: var(--spacing-s16); top: calc(-1 * var(--spacing-s12)); padding: var(--spacing-s4) var(--spacing-s12); border-radius: var(--radius-full); font: var(--textTheme-bodySmall); font-weight: 500; background: var(--colorScheme-surfaceContainer); color: var(--colorScheme-onSurfaceVariant); }
+.db-todo.is-urgent .db-todo__due { background: var(--appColors-warning); color: var(--colorScheme-onPrimary); }
+.db-todo__top { display: flex; align-items: center; gap: var(--spacing-s12); }
+.db-todo__date { flex: none; width: 48px; height: 52px; border-radius: var(--radius-md); display: flex; flex-direction: column; align-items: center; justify-content: center; background: var(--colorScheme-surfaceContainerLow); color: var(--colorScheme-onSurfaceVariant); }
+.db-todo.is-urgent .db-todo__date { background: var(--appColors-warningContainer); color: var(--appColors-onWarningContainer); }
+.db-todo__date b { font: var(--textTheme-titleLarge); font-weight: 300; }
+.db-todo__date small { font: var(--textTheme-labelSmall); font-weight: 500; }
+.db-todo__t { display: flex; flex-direction: column; gap: var(--spacing-s2); min-width: 0; }
+.db-todo__t b { font: var(--textTheme-headlineSmall); font-weight: 300; color: var(--colorScheme-onSurface); }
+.db-todo__t small, .db-tlist small { font: var(--textTheme-bodySmall); font-weight: 400; color: var(--colorScheme-onSurfaceVariant); }
+.db-todo__acts { display: flex; gap: var(--spacing-s8); }
+/* View all: Finance Hub's link in the navy secondary (Shreya, 11 Dec) */
+.db-viewall { display: flex; justify-content: center; margin-top: var(--spacing-s4); }
+.db-home .btn--link-dark, .db-home .btn--link-dark .icon { color: var(--colorScheme-secondary); }
+
+/* ---------- Money for your business: the building on its hill, a green wash ---------- */
+.db-money { position: relative; margin-top: var(--spacing-s32); padding-top: calc(var(--spacing-s48) + var(--spacing-s24)); }
+.db-money::before { content: ""; position: absolute; left: -10%; right: -10%; top: 64px; height: 360px; clip-path: ellipse(70% 100% at 50% 100%); background: linear-gradient(180deg, var(--appColors-successContainer), var(--colorScheme-surface)); }
+.db-money__art { position: absolute; left: 50%; top: 0; translate: -50% 0; width: 112px; height: 88px; }
+.db-money__art img { width: 100%; height: 100%; object-fit: contain; }
+.db-money__t { position: relative; padding: var(--spacing-s24) var(--spacing-s20) 0; text-align: center; font: var(--textTheme-titleLarge); font-weight: 300; color: var(--colorScheme-onSurface); }
+.db-money .db-rail { position: relative; }
+.db-fin { display: flex; flex-direction: column; gap: var(--spacing-s16); padding: var(--spacing-s20); border-radius: var(--radius-card); background: var(--colorScheme-surface); box-shadow: var(--stroke-card), var(--elevation-level1); }
+.db-kind { align-self: flex-start; display: inline-flex; align-items: center; gap: var(--spacing-s6); padding: var(--spacing-s4) var(--spacing-s10); border-radius: var(--radius-full); background: var(--colorScheme-surfaceContainerLow); font: var(--textTheme-bodySmall); font-weight: 500; color: var(--colorScheme-onSurface); }
+.db-fin__amt { display: flex; flex-direction: column; gap: var(--spacing-s4); padding-bottom: var(--spacing-s16); box-shadow: inset 0 -1px 0 var(--appColors-outlineSubtle); }
+.db-fin__amt small { font: var(--textTheme-bodyMedium); font-weight: 400; color: var(--colorScheme-onSurfaceVariant); }
+.db-fin__amt b { font: var(--textTheme-displaySmall); font-weight: 300; letter-spacing: var(--textTheme-displaySmall-tracking); color: var(--colorScheme-onSurface); }
+.db-logos { display: flex; align-items: center; gap: var(--spacing-s8); }
+.db-logos > span { display: flex; }
+.db-logos img { width: 32px; height: 32px; margin-right: calc(-1 * var(--spacing-s8)); border-radius: var(--radius-full); object-fit: cover; background: var(--colorScheme-surface); box-shadow: 0 0 0 2px var(--colorScheme-surface), var(--stroke-card); }
+.db-logos em { margin-left: var(--spacing-s8); font-style: normal; font: var(--textTheme-bodyMedium); font-weight: 500; color: var(--colorScheme-onSurface); }
+.db-fin__proof { font: var(--textTheme-bodyMedium); font-weight: 400; color: var(--colorScheme-onSurfaceVariant); }
+
+/* ---------- Your network ---------- */
+.db-peers { display: flex; align-items: center; gap: var(--spacing-s12); margin-top: var(--spacing-s12); }
+.db-peers > span { display: flex; }
+.db-peers img { width: 28px; height: 28px; margin-right: calc(-1 * var(--spacing-s8)); border-radius: var(--radius-full); object-fit: cover; box-shadow: 0 0 0 2px var(--colorScheme-surface); }
+.db-peers p { font: var(--textTheme-bodySmall); font-weight: 400; color: var(--colorScheme-onSurfaceVariant); }
+.db-net { display: flex; flex-direction: column; gap: var(--spacing-s16); padding: var(--spacing-s16); border-radius: var(--radius-card); background: var(--colorScheme-surface); box-shadow: var(--stroke-card), var(--elevation-level1); cursor: pointer; transition: box-shadow var(--motion-fast) var(--motion-ease); }
+.db-net:hover { box-shadow: var(--stroke-card), var(--elevation-level2); }
+.db-net:focus-visible { outline: none; box-shadow: var(--stroke-card), var(--focusRing); }
+.db-net__id { display: flex; align-items: center; gap: var(--spacing-s12); }
+.db-net__id img { width: 40px; height: 40px; border-radius: var(--radius-full); object-fit: cover; box-shadow: var(--stroke-card); }
+.db-net__id b { display: block; font: var(--textTheme-bodyLarge); font-weight: 500; color: var(--colorScheme-onSurface); }
+.db-net__id small, .db-net__figs small { display: block; font: var(--textTheme-bodySmall); font-weight: 400; color: var(--colorScheme-onSurfaceVariant); }
+.db-net__figs { display: grid; grid-template-columns: 1fr 1fr; gap: var(--spacing-s12); }
+.db-net__figs b { display: block; margin-top: var(--spacing-s2); font: var(--textTheme-titleLarge); font-weight: 300; color: var(--colorScheme-onSurface); }
+.db-net__ph { display: grid; grid-template-columns: repeat(4, 1fr); gap: var(--spacing-s6); }
+.db-net__ph img, .db-net__ph span { aspect-ratio: 1; width: 100%; border-radius: var(--radius-md); object-fit: cover; }
+.db-net__ph span { display: grid; place-items: center; background: var(--colorScheme-surfaceContainerLow); font: var(--textTheme-bodyMedium); font-weight: 500; color: var(--colorScheme-onSurfaceVariant); }
+.db-net__note { padding-top: var(--spacing-s12); box-shadow: inset 0 1px 0 var(--appColors-outlineSubtle); font: var(--textTheme-bodyMedium); font-weight: 400; color: var(--colorScheme-primary); }
+.db-net__acts { display: flex; align-items: center; gap: var(--spacing-s8); }
+.db-net__msg { flex: none; width: 40px; height: 40px; border-radius: var(--radius-full); display: grid; place-items: center; color: var(--colorScheme-onSurface); box-shadow: inset 0 0 0 1px var(--colorScheme-outlineVariant); }
+.db-net__msg:hover { background: var(--colorScheme-surfaceContainerLow); }
+.grow { flex: 1 1 auto; }
+
+/* ---------- sheets ---------- */
+.db-sheet { display: flex; flex-direction: column; gap: var(--spacing-s16); }
+.db-sheet .sheet__head { flex-direction: column; align-items: flex-start; gap: var(--spacing-s4); }
+.db-sheet .sheet__head p { font: var(--textTheme-bodyMedium); font-weight: 400; color: var(--colorScheme-onSurfaceVariant); }
+.db-recs, .db-tlist { display: flex; flex-direction: column; }
+.db-recs li, .db-tlist li { display: flex; align-items: center; gap: var(--spacing-s12); padding: var(--spacing-s12) 0; box-shadow: inset 0 -1px 0 var(--appColors-outlineSubtle); }
+.db-recs li:last-child, .db-tlist li:last-child { box-shadow: none; }
+.db-recs b, .db-tlist b { display: block; font: var(--textTheme-bodyLarge); font-weight: 500; color: var(--colorScheme-onSurface); }
+.db-recs small { display: block; font: var(--textTheme-bodySmall); font-weight: 400; color: var(--colorScheme-onSurfaceVariant); }
+.db-recs__i { flex: none; width: 40px; height: 40px; border-radius: var(--radius-full); display: grid; place-items: center; background: var(--colorScheme-surfaceContainerLow); color: var(--colorScheme-onSurfaceVariant); }
+.db-recs li > .icon:last-child { flex: none; color: var(--appColors-success); }
+.db-recs li.is-warn > .icon:last-child { color: var(--appColors-warning); }
+.db-src { font: var(--textTheme-bodySmall); font-weight: 400; color: var(--appColors-onSurfaceSubtle); }
+/* the breakdown sheet's question: Finance Hub's lov-ask card */
+.db-sheet .lov-ask { margin-top: var(--spacing-s8); }
+/* to-dos sheet: the title takes the room, the button stays its own size (sheets make buttons full width) */
+.db-tlist .btn { flex: none; width: auto; }
+
+@media (prefers-reduced-motion: reduce) { .db-home *, .db-sheet * { animation: none !important; transition: none !important; } }
+
+/* ---------- Mobile, back to the original (BMR intro v3 export, 18 Dec: "not accurate to the original in assets and
+   treatment"). Type stays on the kit's hierarchy; shapes, colours and assets follow the original. ---------- */
+/* To maintain your rank: the original's mint speech bubble, open on arrival, its notch pointing up at the greeting */
+.db-home .db-tips { position: relative; overflow: visible; margin-top: var(--spacing-s12); background: linear-gradient(180deg, var(--colorScheme-tertiaryContainer), color-mix(in srgb, var(--colorScheme-tertiaryContainer) 30%, var(--colorScheme-surface))); box-shadow: inset 0 0 0 1px color-mix(in srgb, var(--colorScheme-tertiary) 14%, transparent); backdrop-filter: none; -webkit-backdrop-filter: none; }
+.db-home .db-tips::before { content: ''; position: absolute; left: 50%; top: -7px; width: 14px; height: 14px; transform: translateX(-50%) rotate(45deg); border-radius: var(--radius-xs, 3px) 0 0 0; background: var(--colorScheme-tertiaryContainer); box-shadow: inset 1px 1px 0 color-mix(in srgb, var(--colorScheme-tertiary) 14%, transparent); } /* lint-ignore */
+.db-home .db-tips__i { width: 32px; height: 32px; background: var(--colorScheme-surface); color: var(--appColors-success); }
+.db-home .db-tips__list { gap: var(--spacing-s10); padding-bottom: var(--spacing-s16); }
+/* Business at a glance: the well fades to the right; outline button; filled triangles; insight in blue to teal */
+.db-home .db-glance__well { background: color-mix(in srgb, var(--_well) 55%, var(--colorScheme-surface)); }
+/* the tag sits on its own strip, from beside the art to the right edge, fading out (Figma 16:1616) */
+.db-home .db-glance__well::before { content: ''; position: absolute; left: 45px; right: 0; top: 0; height: 32px; border-radius: 0 var(--radius-lg) 0 0; background: linear-gradient(90deg, var(--_well), color-mix(in srgb, var(--_well) 0%, transparent)); pointer-events: none; }
+.db-home .db-glance__tag { z-index: 1; top: var(--spacing-s8); }
+.db-home .db-delta svg { flex: none; }
+.db-home .db-glance__ins { background: linear-gradient(90deg, var(--colorScheme-primary), var(--colorScheme-tertiary)); -webkit-background-clip: text; background-clip: text; color: transparent; }
+/* To-dos: the original's rust for the urgent one (chip, date tile, warm card); the others white with a warm grey */
+.db-home .db-todo { --_rust: color-mix(in srgb, var(--colorScheme-error) 60%, var(--appColors-warning)); }
+.db-home .db-todo.is-urgent { background: linear-gradient(180deg, var(--colorScheme-surface), color-mix(in srgb, var(--_rust) 7%, var(--colorScheme-surface))); box-shadow: inset 0 0 0 1px color-mix(in srgb, var(--_rust) 22%, transparent), var(--elevation-level2); }
+.db-home .db-todo.is-urgent .db-todo__due { background: var(--_rust); color: var(--colorScheme-onPrimary); }
+.db-home .db-todo.is-urgent .db-todo__date { background: color-mix(in srgb, var(--_rust) 12%, var(--colorScheme-surface)); color: var(--_rust); }
+.db-home .db-todo__date small { text-transform: uppercase; }
+.db-home .db-todo:not(.is-urgent) .db-todo__date, .db-home .db-todo:not(.is-urgent) .db-todo__due { background: var(--colorScheme-surfaceContainer); color: var(--colorScheme-onSurface); }
+/* Money: four logos in a row, overlapping, each in a white ring */
+.db-home .db-logos img { width: 36px; height: 36px; margin-right: calc(-1 * var(--spacing-s10)); }
+/* Your network: the name sits in a grey panel; the note runs blue to teal */
+.db-home .db-net { padding: var(--spacing-s4) var(--spacing-s4) var(--spacing-s16); }
+.db-home .db-net__id { padding: var(--spacing-s12); border-radius: var(--radius-lg); background: var(--colorScheme-surfaceContainerLow); }
+.db-home .db-net__id img { width: 44px; height: 44px; box-shadow: none; }
+.db-home .db-net > :not(.db-net__id) { margin: 0 var(--spacing-s12); }
+.db-home .db-net__note { background: linear-gradient(90deg, var(--colorScheme-primary), var(--colorScheme-tertiary)); -webkit-background-clip: text; background-clip: text; color: transparent; box-shadow: none; position: relative; }
+.db-home .db-net__note::before { content: ''; position: absolute; left: 0; right: 0; top: 0; height: 1px; background: var(--appColors-outlineSubtle); }
+.db-home .db-peers img { box-shadow: 0 0 0 2px var(--colorScheme-surface); }
+.db-home .db-tips__i .icon { color: var(--appColors-success); }
+
+/* ---------- The original's motion (BMR intro v3; Figma Hand-Offs 16:1579, 18 Dec) ---------- */
+/* Tips bubble: 13px inside the button's edges; folded, the Score breakdown button covers its lower edge */
+.db-home .db-tips { width: auto; align-self: stretch; margin: var(--spacing-s12) var(--spacing-s12) 0; }
+.db-home .db-hero__cta { position: relative; z-index: 1; margin-top: calc(-1 * (var(--spacing-s16) + var(--spacing-s20))); }
+.db-home .db-tips__list { display: grid; padding-bottom: calc(var(--spacing-s16) + var(--spacing-s20)); overflow: hidden; transition: height 420ms cubic-bezier(.22,.9,.3,1); }
+.db-home .db-tips__list li { grid-area: 1 / 1; opacity: 0; animation: none; transition: opacity 300ms ease; }
+.db-home .db-tips__list li.is-on { opacity: 1; }
+.db-home .db-tips.is-open .db-tips__list { display: flex; flex-direction: column; }
+.db-home .db-tips.is-open .db-tips__list li { opacity: 1; }
+/* To-dos: the front card leaves with a tilt; the next comes in from the side, as the original deck */
+.db-deck.is-shuffling-back .db-todo[data-pos="0"] { transform: translateX(110%) rotate(4deg); opacity: 0; }
+.db-deck.is-dealt .db-todo[data-pos="0"] { animation: db-deal 420ms cubic-bezier(.22,.9,.3,1) both; }
+.db-deck.is-dealt-back .db-todo[data-pos="0"] { animation: db-deal-back 420ms cubic-bezier(.22,.9,.3,1) both; }
+@keyframes db-deal { from { opacity: 0; transform: translateX(16px) scale(.97); } }
+@keyframes db-deal-back { from { opacity: 0; transform: translateX(-16px) scale(.97); } }
+.db-deck { touch-action: pan-y; cursor: grab; }
+.db-deck .db-todo[data-pos="0"] { transition: transform 420ms cubic-bezier(.3,0,.2,1), opacity 300ms ease; }
+/* Money: a flat hill (42px rise across the width) under the bag, the mint panel fading to white under the cards */
+.db-home .db-money { padding-top: 76px; } /* lint-ignore */ /* Figma 16:1579: the title starts at 100 */
+.db-home .db-money__art { width: 117px; height: 78px; }
+.db-home .db-money { overflow-x: clip; background: linear-gradient(180deg, var(--appColors-successContainer), var(--colorScheme-surface)) 0 100px / 100% 354px no-repeat; } /* lint-ignore */ /* the mint panel under the hill, 354px to white (Figma moneyPanel) */
+.db-home .db-money::before { left: calc(50% - 519px); right: auto; width: 1038px; top: 58px; height: 42px; border-radius: 0; clip-path: circle(519px at 50% 519px); background: linear-gradient(180deg, color-mix(in srgb, var(--appColors-success) 8%, var(--appColors-successContainer)), var(--appColors-successContainer)); } /* lint-ignore */ /* the hill, measured off the original export: an arc of a 519px circle, 42px high at the centre, 4px at the screen edges */
+@media (prefers-reduced-motion: reduce) { .db-home .db-tips__list, .db-home .db-tips__list li, .db-deck .db-todo { transition: none !important; animation: none !important; } }
+
+/* ---------- The bubble, to the Figma (Hand-Offs 16:1865) ----------
+   Panel 324 wide with 15px corners, mint fading to white; a 1px border that fades out downward (so it vanishes under
+   the button); the 35 × 11 notch drawn from the Figma path; header 18 below the panel top and 14 in; the tip row 11
+   below it: a 32 white circle with the Figma's wallet icon, then 14px text. The button covers the bottom 20. */
+.db-home .db-tips { --_mint: color-mix(in srgb, var(--colorScheme-tertiaryContainer) 60%, var(--colorScheme-surface)); --_edge: color-mix(in srgb, var(--colorScheme-tertiaryContainer) 90%, var(--colorScheme-tertiary)); margin-top: var(--spacing-s20); border-radius: 15px; background: linear-gradient(180deg, var(--_mint), var(--colorScheme-surface) 150%); box-shadow: none; } /* lint-ignore */ /* Figma radius 14.8 */
+.db-home .db-tips::before { display: none; }
+.db-home .db-tips::after { content: ''; position: absolute; inset: 0; border-radius: inherit; padding: 1px; background: linear-gradient(180deg, var(--_edge), transparent 150%); -webkit-mask: linear-gradient(var(--colorScheme-surface) 0 0) content-box, linear-gradient(var(--colorScheme-surface) 0 0); -webkit-mask-composite: xor; mask-composite: exclude; pointer-events: none; }
+/* the notch sits over the card's edge and its fill runs 1px into the card, so the edge line stops at the flares instead of running under the notch (Shreya, 18 Dec: "the shape is off") */
+.db-tips__notch { position: absolute; z-index: 1; left: 50%; top: -11px; width: 36px; height: 12px; translate: -50% 0; overflow: visible; }
+.db-tips__notch-fill { fill: var(--_mint); }
+.db-tips__notch-line { stroke: var(--_edge); stroke-width: 1; }
+.db-home .db-tips__head { padding: 18px 14px 0; font: var(--textTheme-bodySmall); font-weight: 500; color: var(--colorScheme-onSurfaceVariant); } /* lint-ignore */ /* Figma: 18 from the panel top, 14 in */
+.db-home .db-tips__head .icon { width: 16px; height: 16px; color: var(--colorScheme-onSurfaceVariant); }
+.db-home .db-tips__list { gap: var(--spacing-s8); padding: 11px 13px 31px; } /* lint-ignore */ /* Figma: tip row 11 below the header; 11 visible below it, then the button covers 20 */
+.db-home .db-tips__list li { gap: var(--spacing-s8); font: var(--textTheme-bodyMedium); font-weight: 500; color: var(--colorScheme-onSurface); }
+.db-home .db-tips__i { width: 32px; height: 32px; background: var(--colorScheme-surface); }
+.db-home .db-tips__i img { display: block; width: 16px; height: 16px; }
+
+/* ---------- To-dos, the original deck: cards stacked in place over two plain card edges ---------- */
+.db-home .db-deck { display: grid; isolation: isolate; padding-bottom: var(--spacing-s20); }
+.db-home .db-deck > .db-todo { grid-area: 1 / 1; opacity: 0; pointer-events: none; transform: none; z-index: 1; animation: none; }
+.db-home .db-deck > .db-todo.is-front { opacity: 1; pointer-events: auto; z-index: 3; }
+.db-home .db-deck > .db-todo.is-coming { z-index: 2; }
+.db-deck__under { grid-area: 1 / 1; align-self: stretch; z-index: 0; border-radius: var(--radius-card); background: var(--colorScheme-surface); box-shadow: var(--stroke-card), var(--elevation-level1); pointer-events: none; }
+.db-deck__under--1 { margin: 0 var(--spacing-s10); transform: translateY(var(--spacing-s8)); }
+.db-deck__under--2 { margin: 0 var(--spacing-s20); transform: translateY(var(--spacing-s16)); opacity: .7; }

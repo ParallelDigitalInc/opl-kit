@@ -1,0 +1,190 @@
+/* Dashboard · Shreya's frame (Figma, 23 Dec), Clearer sizes only: the hero's figures and Business at a glance.
+   Sizes by job, from css/hierarchy.css: 30 the lead figure · 20 every figure people compare · 18 section titles ·
+   16 what AI Mitra says · 14 labels and buttons · 12 the change beside a figure. */
+
+/* The change beside a figure: one look everywhere. Green helps the business, amber needs a look */
+.dbd-chg { flex: none; display: inline-flex; align-items: center; gap: var(--spacing-s2); padding: var(--spacing-s2) var(--spacing-s8) var(--spacing-s2) var(--spacing-s4); border-radius: var(--radius-full); font: var(--textTheme-bodySmall); font-weight: 500; letter-spacing: 0; }
+.dbd-chg.is-good { background: var(--appColors-successContainer); color: var(--appColors-onSuccessContainer); }
+.dbd-chg.is-watch { background: var(--appColors-warningContainer); color: var(--appColors-onWarningContainer); }
+.dbd-chg svg { flex: none; width: 14px; height: 14px; }
+.dbd-chg svg.is-down { transform: scaleY(-1); }
+
+/* Year picker */
+.dbd-fy__b { display: inline-flex; align-items: center; gap: var(--spacing-s4); height: 36px; padding: 0 var(--spacing-s12) 0 var(--spacing-s16); border-radius: var(--radius-full); background: var(--colorScheme-surfaceContainer); font: var(--textTheme-bodyMedium); font-weight: 500; color: var(--colorScheme-onSurface); white-space: nowrap; transition: background-color var(--motion-fast) var(--motion-ease); }
+.dbd-fy__b:hover { background: var(--colorScheme-surfaceContainerHigh); }
+.dbd-fy__b:focus-visible { outline: none; box-shadow: var(--focusRing); }
+.dbd-fy__b .icon { transition: transform var(--motion-fast) var(--motion-ease); }
+.dbd-fy__b[aria-expanded="true"] .icon { transform: rotate(180deg); }
+.dbd-fy .dsk-pop { min-width: 176px; }
+.dbd-fy--hero .dbd-fy__b { background: var(--colorScheme-surface); box-shadow: var(--elevation-level1); }
+.dbd-fy--hero .dbd-fy__b:hover { background: var(--colorScheme-surfaceContainerLow); }
+.dbd-fy--hero .dbd-fy__b:focus-visible { box-shadow: var(--focusRing); }
+
+/* Hero. The page opens on it: no date or greeting above (Shreya, 23 Dec) */
+.dbd-page--frame { padding-top: var(--spacing-s24); }
+.dbd-page--frame > .dsk-head__title { margin-bottom: calc(var(--spacing-s24) - var(--spacing-s48)); } /* the title every page has (Shreya, 24 Dec), no date; 24 to the first row, not the 48 between sections */
+.dbd-hero2__sky { position: absolute; inset: 0; z-index: -1; overflow: hidden; pointer-events: none; }
+.dbd-hero2__sky span { position: absolute; top: 0; bottom: 0; left: 0; width: 50%; } /* the same sky, side by side: the drift (desktop.css) loops with no seam */
+.dbd-hero2__sky span + span { left: 50%; }
+.dbd-hero2__sky span:last-child { left: 100%; }
+.dbd-hero2__sky img { position: absolute; max-width: none; opacity: .3; }
+.dbd-hero2__sky img:first-child { left: 16px; top: -74px; width: 332px; height: 154px; transform: scaleY(-1) rotate(161deg); }
+.dbd-hero2__sky img:last-child { right: 3px; top: 20px; width: 314px; height: 92px; }
+.dbd-hero2__head { flex-direction: row; align-items: flex-start; justify-content: space-between; }
+[data-hier] .dbd-hero2 .dsk-hero__fig { margin-top: var(--spacing-s4); }
+[data-hier] .dbd-hero2 .dsk-fact__val { display: flex; align-items: center; gap: var(--spacing-s8); overflow: visible; font: var(--textTheme-headlineMedium); font-weight: 300; }
+[data-hier] .dbd-hero2 .dsk-fact__lbl { white-space: nowrap; }
+[data-hier] .dsk-page .dbd-hero2 .dsk-fact + .dsk-fact { box-shadow: inset 1px 0 0 var(--appColors-outlineSubtle); }
+[data-hier] .dsk-page .dbd-hero2 .dsk-hero__glass > .dsk-ask { margin: 0; padding: var(--spacing-s12) var(--spacing-s24); border-radius: 0 0 var(--radius-md) var(--radius-md); box-shadow: inset 0 1px 0 var(--appColors-outlineSubtle); }
+[data-hier] .dsk-page .dbd-hero2 .dsk-hero__glass > .dsk-ask:focus-visible { box-shadow: inset 0 0 0 2px var(--colorScheme-primary); }
+
+[data-hier] .dbd-hero2 + .dbd-bmr > .dsk-ask { margin-bottom: var(--spacing-s12); } /* both AI Mitra questions sit on one line */
+
+/* Business at a glance */
+.dbd-gl { padding: var(--_pad); }
+.dbd-gl__head { display: grid; grid-template-columns: minmax(0, 1fr) auto; align-items: center; column-gap: var(--spacing-s12); padding-bottom: var(--spacing-s16); box-shadow: inset 0 -1px 0 var(--appColors-outlineSubtle); }
+.dbd-gl__t { font: var(--textTheme-bodyMedium); font-weight: 400; color: var(--colorScheme-onSurfaceVariant); }
+.dbd-gl__fig { display: flex; align-items: center; flex-wrap: wrap; column-gap: var(--spacing-s8); margin-top: var(--spacing-s2); font: var(--textTheme-headlineMedium); font-weight: 300; color: var(--colorScheme-onSurface); }
+.dbd-gl__say { flex: 1 1 auto; margin: var(--spacing-s16) 0 var(--spacing-s24); font: var(--textTheme-titleLarge); font-weight: 300; line-height: 24px; text-wrap: pretty; }
+.dbd-gl__say span { background: linear-gradient(100deg, var(--colorScheme-onPrimaryContainer), var(--colorScheme-secondary)); -webkit-background-clip: text; background-clip: text; color: transparent; -webkit-box-decoration-break: slice; box-decoration-break: slice; }
+.dbd-gl__ask { display: flex; align-items: center; justify-content: center; gap: var(--spacing-s8); width: 100%; min-height: 44px; padding: 0 var(--spacing-s12); border-radius: var(--radius-full); background: color-mix(in srgb, var(--colorScheme-primaryContainer) 60%, var(--colorScheme-surface)); box-shadow: inset 0 0 0 1px color-mix(in srgb, var(--colorScheme-primary) 20%, transparent); font: var(--textTheme-bodyMedium); font-weight: 500; color: var(--colorScheme-onSurface); transition: background-color var(--motion-fast) var(--motion-ease), transform var(--motion-fast) var(--motion-ease); }
+.dbd-gl__ask .icon { transition: transform var(--motion-fast) var(--motion-ease); }
+.dbd-gl__ask:hover { background: var(--colorScheme-primaryContainer); }
+.dbd-gl__ask:hover .icon { transform: translateX(2px); }
+.dbd-gl__ask:active { transform: scale(.98); }
+.dbd-gl__ask:focus-visible { outline: none; box-shadow: var(--focusRing); }
+/* The small visual beside a figure: solid shapes, pale but for the one that matters */
+.dbd-viz { --_pale: color-mix(in srgb, var(--colorScheme-primary) 20%, var(--colorScheme-surface)); --_on: color-mix(in srgb, var(--colorScheme-primary) 82%, var(--colorScheme-surface)); --_amber: color-mix(in srgb, var(--appColors-warning) 72%, var(--colorScheme-surface)); position: relative; z-index: 2; grid-area: 1 / 2; width: 44px; height: 44px; border-radius: var(--radius-xs); cursor: pointer; touch-action: manipulation; }
+.dbd-viz::before { content: ""; position: absolute; inset: calc(-1 * var(--spacing-s8)); } /* room to point: the shapes are small */
+.dbd-viz:focus-visible { outline: none; box-shadow: var(--focusRing); }
+.dbd-viz--line { width: 96px; }
+.dbd-viz--line svg { display: block; width: 100%; height: 100%; overflow: visible; }
+.dbd-viz__now { stroke: var(--_on); }
+.dbd-viz--line path { fill: none; stroke-width: 2; stroke-linecap: round; stroke-linejoin: round; vector-effect: non-scaling-stroke; }
+.dbd-viz--line b { position: absolute; width: 10px; height: 10px; translate: -50% -50%; border-radius: var(--radius-full); background: var(--colorScheme-primary); box-shadow: 0 0 0 2px var(--colorScheme-surface); opacity: 0; } /* the month you are on */
+.dbd-viz--line b.is-hot { opacity: 1; }
+.dbd-viz--ring svg { display: block; width: 100%; height: 100%; }
+.dbd-viz--ring circle { fill: none; stroke: var(--_pale); stroke-width: 7; }
+.dbd-viz--ring .is-on { stroke: var(--_on); }
+.dbd-viz--ring .is-watch { stroke: var(--_amber); }
+.dbd-viz--ring .is-lost { stroke: color-mix(in srgb, var(--appColors-warning) 30%, var(--colorScheme-surface)); }
+/* When it happened, on the label's line, so the figure keeps the full width at every size */
+.dbd-gl__when { grid-area: 1 / 2; align-self: start; padding: var(--spacing-s2) var(--spacing-s8); }
+.dbd-gl__head:has(.dbd-gl__when) .dbd-gl__own { grid-column: 1 / -1; }
+
+/* Pointing at a part: it takes the strong colour, the rest step back, and the card's figure becomes that part's */
+.dbd-gl__own, .dbd-gl__peek { grid-area: 1 / 1; min-width: 0; transition: opacity var(--motion-fast) var(--motion-ease); }
+.dbd-gl__peek { opacity: 0; pointer-events: none; white-space: nowrap; }
+.dbd-gl__head.is-peek .dbd-gl__own { opacity: 0; }
+.dbd-gl__head.is-peek .dbd-gl__peek { opacity: 1; }
+.dbd-viz circle { transition: background-color var(--motion-fast) var(--motion-ease), stroke var(--motion-fast) var(--motion-ease), stroke-width var(--motion-fast) var(--motion-ease), opacity var(--motion-fast) var(--motion-ease); }
+.dbd-viz--ring.is-live circle:not(.is-hot) { stroke: var(--_pale); }
+.dbd-viz--ring.is-live circle.is-hot { stroke-width: 8; }
+.dbd-viz--ring.is-live circle.is-on.is-hot { stroke: var(--_on); }
+.dbd-viz--ring.is-live circle.is-lost.is-hot { stroke: var(--_amber); }
+@media (prefers-reduced-motion: reduce) { .dbd-gl__own, .dbd-gl__peek, .dbd-viz circle { transition: none; } }
+@media (prefers-reduced-motion: no-preference) {
+  .dbd-viz--line.is-in svg { animation: dbd-viz-draw 700ms var(--motion-ease) backwards; }
+  .dbd-viz--ring.is-in svg { animation: dbd-viz-in 500ms var(--motion-ease) backwards; }
+}
+@keyframes dbd-viz-draw { from { clip-path: inset(-10% 100% -10% -10%); } to { clip-path: inset(-10%); } }
+@keyframes dbd-viz-in { from { transform: rotate(-60deg); opacity: 0; } }
+
+/* Spacing (Shreya, 24 Dec: "triple check all padding, spacing… with context"). Between sections 48, title to cards 16, card to card 24.
+   Every card has one padding, 24 (20 at 1024), and inside it the gaps say what belongs together: 2 from a label to its value, 12
+   within a pair, 16 between groups, 24 before the card's action */
+.dbd-page--frame > * { --_pad: var(--spacing-s24); }
+.dbd-page--frame :is(.dbd-fin, .dbd-biz) { padding: var(--_pad); }
+.dbd-page--frame .dbd-bmr > .dsk-cmr__head { padding: var(--_pad) var(--_pad) 0; }
+.dbd-page--frame .dbd-bmr > .dsk-ask { margin-inline: calc(var(--_pad) - var(--spacing-s12)); }
+.dbd-page--frame .dbd-fin__amt { gap: var(--spacing-s2); }
+.dbd-page--frame .dbd-fin__foot { gap: var(--spacing-s16); padding-top: var(--spacing-s24); }
+.dbd-page--frame .dbd-biz__ph { gap: var(--spacing-s8); }
+.dbd-page--frame .dbd-biz__note { margin-top: calc(-1 * var(--spacing-s4)); } /* 12: it describes the photos */
+.dbd-page--frame .dbd-biz__acts { margin-top: var(--spacing-s8); } /* 24 */
+.dbd-page--frame .dsk-sec__head:has(.dbd-sec__sub) { padding-block: var(--spacing-s6); } /* the title sits as far from the section above, and the text from the cards, as in the one-line heads */
+
+/* To-dos: the task due first leads, built like Subsidies and Loans beside it (label, line, button); the rest are quiet rows under one hairline */
+.dbd-page--frame .dbd-todos__card { display: flex; flex-direction: column; padding: var(--_pad); }
+.dbd-next { position: relative; display: flex; flex-direction: column; align-items: flex-start; gap: var(--spacing-s16); }
+.dbd-next__doc { position: absolute; top: 0; right: 0; }
+/* The documents: one sheet with a folded corner, large for the KFS, small in the rows */
+.dbd-doc { flex: none; overflow: visible; filter: drop-shadow(0 6px 10px color-mix(in srgb, var(--colorScheme-onSurface) 8%, transparent)); }
+.dbd-doc__p { fill: var(--colorScheme-surface); stroke: var(--colorScheme-outline); }
+.dbd-doc__fold { fill: var(--colorScheme-primaryContainer); stroke: var(--colorScheme-outline); stroke-linejoin: round; }
+.dbd-doc__l { fill: none; stroke: var(--colorScheme-surfaceContainerHigh); stroke-width: 3; stroke-linecap: round; }
+.dbd-doc__w { font: var(--textTheme-bodySmall); font-weight: 500; fill: var(--appColors-onInfoContainer); }
+.dbd-doc__box { fill: var(--colorScheme-primaryContainer); }
+.dbd-doc__line { fill: none; stroke: var(--colorScheme-primary); stroke-dasharray: 2 3; }
+.dbd-doc__sign { fill: none; stroke: var(--colorScheme-secondary); stroke-width: 1.5; stroke-linecap: round; stroke-linejoin: round; stroke-dasharray: 1; stroke-dashoffset: 1; opacity: 0; }
+.dbd-next:has(.btn:is(:hover, :focus-visible)) .dbd-doc__sign { opacity: 1; stroke-dashoffset: 0; transition: stroke-dashoffset 900ms var(--motion-ease); }
+.dbd-next__tx { display: flex; flex-direction: column; gap: var(--spacing-s2); }
+.dbd-next__when { font: var(--textTheme-bodyMedium); font-weight: 500; color: var(--appColors-onWarningContainer); }
+.dbd-next__t { font: var(--textTheme-headlineMedium); font-weight: 300; color: var(--colorScheme-onSurface); }
+.dbd-page--frame .dbd-todos__list { flex: 1 1 auto; margin: var(--spacing-s24) 0 calc(-1 * var(--spacing-s12)); padding: var(--spacing-s12) 0 0; border-top: 1px solid var(--colorScheme-outlineVariant); }
+.dbd-do { position: relative; display: flex; align-items: center; gap: var(--spacing-s12); flex: 1 1 auto; min-width: 0; padding: var(--spacing-s6) 0; color: var(--colorScheme-onSurface); cursor: pointer; }
+.dbd-do::before { content: ''; position: absolute; inset: 0 calc(-1 * var(--spacing-s12)); border-radius: var(--radius-md); background: var(--colorScheme-surfaceContainerLow); opacity: 0; transition: opacity var(--motion-base) var(--motion-ease); }
+.dbd-do > * { position: relative; }
+.dbd-do__tx { display: flex; flex-direction: column; flex: 1 1 auto; min-width: 0; }
+.dbd-do > .btn { flex: none; min-width: 80px; } /* both the same width, so the column lines up */
+.dbd-do__t { font: var(--textTheme-bodyMedium); font-weight: 500; }
+.dbd-do__when { font: var(--textTheme-bodyMedium); font-weight: 400; color: var(--colorScheme-onSurfaceVariant); white-space: nowrap; }
+@media (hover: hover) {
+  .dbd-do:hover::before { opacity: 1; }
+}
+@media (prefers-reduced-motion: reduce) { .dbd-do::before, .dbd-next:has(.btn:is(:hover, :focus-visible)) .dbd-doc__sign { transition: none; } }
+
+/* My loans: four facts in one row, the count first */
+.dbd-ml { display: grid; grid-template-columns: minmax(0, .6fr) repeat(3, minmax(0, 1fr)); gap: var(--spacing-s24); padding: var(--_pad); } /* the count is one digit, the amounts need the room */
+.dbd-ml__f { min-width: 0; }
+.dbd-ml__l { font: var(--textTheme-bodyMedium); font-weight: 400; color: var(--colorScheme-onSurfaceVariant); white-space: nowrap; }
+.dbd-ml__v { display: flex; align-items: center; gap: var(--spacing-s8); margin-top: var(--spacing-s2); font: var(--textTheme-headlineMedium); font-weight: 300; color: var(--colorScheme-onSurface); white-space: nowrap; }
+.dbd-ml__due { padding-left: var(--spacing-s8); } /* words only, no arrow to make room for */
+/* Hover: one answer for every card that opens something (rank, glance, finance, network). It rises 2px and its shadow
+   deepens; Subsidies' and Loans' pictures grow a touch. A click anywhere opens what the card is about; its own buttons keep their job. */
+.dbd-gl__open { font: inherit; color: inherit; text-align: left; transition: color var(--motion-base) var(--motion-ease); }
+.dbd-gl__open::after { content: ""; position: absolute; inset: 0; z-index: 1; border-radius: var(--radius-card); cursor: pointer; }
+.dbd-gl__open:focus-visible { outline: none; box-shadow: none; }
+.dbd-gl__open:focus-visible::after { box-shadow: var(--focusRing-inset, inset 0 0 0 2px var(--colorScheme-primary)); }
+.dbd-gl__ask { position: relative; z-index: 2; }
+.dbd-page--frame :is(.dbd-gl, .dbd-ml, .dbd-fin, .dbd-biz, .dbd-bmr) { cursor: pointer; transition: box-shadow var(--motion-base) var(--motion-ease), transform var(--motion-base) var(--motion-ease); }
+.dbd-page--frame .dbd-fin__art { transform-origin: left center; transition: transform var(--motion-base) var(--motion-ease); }
+@media (hover: hover) {
+  .dbd-page--frame :is(.dbd-gl, .dbd-ml, .dbd-fin, .dbd-biz, .dbd-bmr):hover { transform: translateY(-2px); box-shadow: var(--stroke-card), var(--elevation-level4); }
+  .dbd-page--frame .dbd-gl:hover .dbd-gl__open { color: var(--colorScheme-onSurface); }
+  .dbd-page--frame .dbd-fin:hover .dbd-fin__art { transform: scale(1.06); }
+}
+.dbd-page--frame :is(.dbd-gl, .dbd-ml, .dbd-fin, .dbd-biz, .dbd-bmr):active:not(:has(button:not(.dbd-gl__open):active)) { transform: none; }
+/* 1280 and under: the question needs the chevron's room to stay on one line */
+@container hier-page (max-width: 1100px) {
+  .dbd-gl__ask { padding: 0 var(--spacing-s8); }
+  .dbd-gl__ask > .icon { display: none; }
+  .dbd-viz--line { width: 80px; }
+}
+/* 1280 and under: To-dos takes its own row, the first task on the left and the other two on the right */
+@container hier-page (max-width: 1100px) {
+  .dbd-page--frame .dbd-pair { grid-template-columns: minmax(0, 1fr); gap: var(--spacing-s48); }
+  .dbd-page--frame .dbd-pair > .dbd-money { grid-column: auto; }
+  .dbd-page--frame .dbd-todos__card { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: calc(2 * var(--_pad) + var(--spacing-s24)); } /* the rows start under Loans' text */
+  .dbd-next { --_doc: 84px; padding-left: calc(var(--_doc) + var(--spacing-s20)); }
+  .dbd-next__doc { right: auto; left: 0; } /* beside its own text, not adrift in the middle */
+  .dbd-page--frame .dbd-todos__list { margin: calc(-1 * var(--spacing-s12)) 0; padding: 0; border-top: 0; }
+}
+/* 1024: tighter padding, so every figure keeps one line */
+@container hier-page (max-width: 960px) {
+  [data-hier] .dsk-page .dbd-hero2 .dsk-fact + .dsk-fact { padding-inline: var(--spacing-s16) var(--spacing-s12); }
+  [data-hier] .dbd-hero2 .dsk-fact__val { gap: var(--spacing-s6); }
+  .dbd-page--frame > * { --_pad: var(--spacing-s20); }
+  .dbd-viz { position: absolute; top: var(--spacing-s20); right: var(--spacing-s20); width: 24px; height: 24px; }
+  .dbd-viz--line { width: 72px; }
+}
+@media (prefers-reduced-motion: reduce) {
+  .dbd-page--frame :is(.dbd-gl, .dbd-ml, .dbd-fin, .dbd-biz, .dbd-bmr), .dbd-page--frame :is(.dbd-gl, .dbd-ml, .dbd-fin, .dbd-biz, .dbd-bmr):hover, .dbd-page--frame .dbd-fin__art, .dbd-page--frame .dbd-fin:hover .dbd-fin__art { transform: none; transition: none; }
+}
+@media (prefers-reduced-motion: reduce) { .dbd-gl__ask, .dbd-gl__ask .icon, .dbd-fy__b .icon { transition: none; } }
+
+/* What the rank means, from the (i): the kit's tooltip, one line between the title and the badge */
+.dbd-page--frame .dbd-bmr { overflow: visible; }
+.dbd-bmr .dsk-cmr__head { position: relative; }
+.dbd-bmr__tip { left: var(--_pad); top: calc(100% + var(--spacing-s2)); width: max-content; padding: var(--spacing-s6) var(--spacing-s12); cursor: default; }
+.dbd-bmr:has(.dsk-info:is(:hover, :focus)) .dbd-bmr__tip { opacity: 1; visibility: visible; transform: none; transition-delay: 0s; }

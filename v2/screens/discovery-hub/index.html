@@ -1,0 +1,102 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+  <title>Discovery Hub · OPL prototype</title>
+  <!-- the two kit fonts, fetched with the page (18 Dec) so text never paints in a fallback first -->
+  <link rel="preload" href="../../assets/fonts/manrope-latin.woff2" as="font" type="font/woff2" crossorigin>
+  <link rel="preload" href="../../assets/fonts/stack-sans-text-latin.woff2" as="font" type="font/woff2" crossorigin>
+  <link rel="stylesheet" href="../../css/tokens.css">
+  <link rel="stylesheet" href="../../css/base.css">
+  <link rel="stylesheet" href="../../css/components.css">
+  <!-- The shell (stage, device, presenter, header, sky, sheets, nav, toast, page transitions) is shared with the
+       Finance Hub prototype so both feel like one app. Discovery Hub's own parts live in app.css. -->
+  <link rel="stylesheet" href="../loan-application/app.css">
+  <link rel="stylesheet" href="app.css">
+  <link rel="stylesheet" href="../../css/hierarchy-phone.css">
+  <link rel="stylesheet" href="../../css/shell.css">
+  <!-- OPL shell boot: Present mode, the panel and the view before the first paint; marks hub-to-hub arrivals (js/boot.js) -->
+  <script src="../../js/boot.js"></script>
+  <!-- The hub draws before its first paint (render-blocking modules must sit in <head>), so a switch never shows an empty phone -->
+  <script type="module" src="app.js" blocking="render"></script>
+  <script type="module" src="../../js/shell.js" blocking="render"></script>
+</head>
+<body>
+  <div class="stage">
+    <aside class="pres" aria-label="Presenter panel">
+      <div class="pres__head">
+        <h1 class="pres__title">Discovery Hub</h1>
+      </div>
+      <nav class="pres__group" aria-label="Discover">
+        <p class="pres__label">Discover</p>
+        <a class="pres__link" href="#home" data-jump="home">Discovery Hub home</a>
+        <a class="pres__link pres__link--sub" href="#home-notify" data-jump="home-notify">New requests and messages</a>
+        <a class="pres__link" href="#search" data-jump="search">Search · suggestions</a>
+        <a class="pres__link" href="#results" data-jump="results">Search results</a>
+        <a class="pres__link pres__link--sub" href="#filters" data-jump="filters">Filters</a>
+      </nav>
+      <nav class="pres__group" aria-label="Go live (onboarding)">
+        <p class="pres__label">Go live</p>
+        <a class="pres__link" href="#ob-intro" data-jump="ob-intro">Go live intro</a>
+        <a class="pres__link" href="#ob-details" data-jump="ob-details"><span class="pres__n">1</span>Business details</a>
+        <a class="pres__link pres__link--sub" href="#ob-preview" data-jump="ob-preview">Listing preview</a>
+        <a class="pres__link" href="#ob-locations" data-jump="ob-locations"><span class="pres__n">2</span>Locations</a>
+        <a class="pres__link pres__link--sub" href="#ob-exit" data-jump="ob-exit">Leave · save progress</a>
+        <a class="pres__link" href="#ob-products" data-jump="ob-products"><span class="pres__n">3</span>Products · empty</a>
+        <a class="pres__link pres__link--sub" href="#ob-add" data-jump="ob-add">Add a product</a>
+        <a class="pres__link pres__link--sub" href="#ob-review" data-jump="ob-review">AI Mitra review</a>
+        <a class="pres__link pres__link--sub" href="#ob-catalogue" data-jump="ob-catalogue">Catalogue</a>
+        <a class="pres__link" href="#ob-buy" data-jump="ob-buy"><span class="pres__n">4</span>What you buy</a>
+        <a class="pres__link pres__link--sub" href="#ob-buy-search" data-jump="ob-buy-search">Search products</a>
+        <a class="pres__link" href="#ob-live" data-jump="ob-live">You’re live</a>
+      </nav>
+      <nav class="pres__group" aria-label="Business profiles">
+        <p class="pres__label">Business profiles</p>
+        <a class="pres__link" href="#profile" data-jump="profile">Buyer / seller</a>
+        <a class="pres__link pres__link--sub" href="#profile-about" data-jump="profile-about">About tab</a>
+        <a class="pres__link" href="#service" data-jump="service">Service provider</a>
+        <a class="pres__link pres__link--sub" href="#service-more" data-jump="service-more">More menu</a>
+        <a class="pres__link" href="#profile-private" data-jump="profile-private">Private profile</a>
+        <a class="pres__link" href="#profile-nocat" data-jump="profile-nocat">Catalogue hidden</a>
+        <a class="pres__link" href="#connected" data-jump="connected">Connected</a>
+        <a class="pres__link pres__link--sub" href="#product-sheet" data-jump="product-sheet">Product details</a>
+      </nav>
+      <nav class="pres__group" aria-label="Ask for a quote">
+        <p class="pres__label">Ask for a quote</p>
+        <a class="pres__link" href="#enquiry" data-jump="enquiry">From a profile · enquiry</a>
+        <a class="pres__link pres__link--sub" href="#enquiry-pick" data-jump="enquiry-pick">Pick a product</a>
+        <a class="pres__link pres__link--sub" href="#enquiry-ready" data-jump="enquiry-ready">Ready to send</a>
+        <a class="pres__link" href="#quote" data-jump="quote">From messages · quotation</a>
+        <a class="pres__link pres__link--sub" href="#quote-pick" data-jump="quote-pick">Pick a product</a>
+        <a class="pres__link pres__link--sub" href="#quote-error" data-jump="quote-error">Below minimum order</a>
+        <a class="pres__link pres__link--sub" href="#quote-ready" data-jump="quote-ready">Ready to send</a>
+        <a class="pres__link pres__link--sub" href="#quote-sent" data-jump="quote-sent">Quotation sent</a>
+      </nav>
+      <nav class="pres__group" aria-label="Network and messages">
+        <p class="pres__label">Network and messages</p>
+        <a class="pres__link" href="#network" data-jump="network">My network</a>
+        <a class="pres__link" href="#requests" data-jump="requests">Requests</a>
+        <a class="pres__link" href="#messages" data-jump="messages">Messages</a>
+        <a class="pres__link" href="#chat" data-jump="chat">Chat</a>
+        <a class="pres__link pres__link--sub" href="#chat-more" data-jump="chat-more">Chat menu</a>
+        <a class="pres__link pres__link--sub" href="#contact" data-jump="contact">Contact info</a>
+      </nav>
+      <nav class="pres__group" aria-label="My business">
+        <p class="pres__label">My business</p>
+        <a class="pres__link" href="#mybiz" data-jump="mybiz">My business · list</a>
+        <a class="pres__link pres__link--sub" href="#mybiz-grid" data-jump="mybiz-grid">Catalogue as grid</a>
+        <a class="pres__link pres__link--sub" href="#mybiz-filter" data-jump="mybiz-filter">Filter products</a>
+        <a class="pres__link pres__link--sub" href="#mybiz-add" data-jump="mybiz-add">Add a product</a>
+        <a class="pres__link pres__link--sub" href="#mybiz-about" data-jump="mybiz-about">About tab</a>
+        <a class="pres__link pres__link--sub" href="#mybiz-cert" data-jump="mybiz-cert">Add a certificate</a>
+        <a class="pres__link pres__link--sub" href="#mybiz-more" data-jump="mybiz-more">More menu</a>
+        <a class="pres__link" href="#edit" data-jump="edit">Edit profile</a>
+        <a class="pres__link" href="#privacy" data-jump="privacy">Privacy and visibility</a>
+      </nav>
+      <button type="button" class="pres__reset" data-reset>Reset prototype</button>
+    </aside>
+    <main class="device" id="app" aria-live="polite"></main>
+  </div>
+</body>
+</html>

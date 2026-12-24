@@ -1,0 +1,22 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+  <title>OPL · MSME platform prototype</title>
+  <!-- The one link: opens the landing page on desktop, every time (20 Dec, Shreya: "Can the link start from the landing
+       page? It randomly opens at some mobile screen"; it used to open the Dashboard in this tab's last view, mobile when new).
+       ?view=desktop or ?view=mobile picks the view; ?hub=<id> opens another hub (e.g. ?hub=discovery). -->
+  <style>html { background: #f0f2f5; }</style>
+  <script type="module">
+    import { HUBS, ready, hubUrl } from '../js/hubs.js';
+    const q = new URLSearchParams(location.search);
+    const view = q.get('view') || 'desktop';
+    try { sessionStorage.setItem('opl-view', view); } catch (_) { /* private mode */ }
+    const fits = (x) => ready(x) && x.panel !== false && x.views.includes(view);
+    const h = HUBS.find((x) => x.id === (q.get('hub') || 'landing') && ready(x)) || HUBS.find((x) => x.start && fits(x)) || HUBS.find(fits) || HUBS.find(ready);
+    location.replace(hubUrl(h, new URL('../', import.meta.url), view, location.hash.slice(1)));
+  </script>
+</head>
+<body></body>
+</html>

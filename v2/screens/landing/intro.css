@@ -1,0 +1,50 @@
+/* The opening (Shreya, 23 Dec, Figma playground 8, 99:2149): the page opens on a pale, cloudy sky with the logo in the
+   middle; the clouds part, the sky deepens into the hero's and the logo settles into the menu. It doubles as the loader:
+   intro.js starts the parting once the sky, clouds and type are ready. The hero's own sky lies underneath, so there is no cut.
+   html.is-intro = opening on screen · html.intro-hold = the hero's entrance waits · html.intro-go = parting */
+.intro { display: none; }
+html.is-intro .intro { position: fixed; inset: 0; z-index: 70; display: block; overflow: hidden; pointer-events: none; }
+.intro__wash { position: absolute; inset: 0; background: linear-gradient(180deg, color-mix(in srgb, var(--colorScheme-surface) 46%, transparent) 0%, color-mix(in srgb, var(--colorScheme-surface) 72%, transparent) 40%, var(--colorScheme-surface) 82%); }
+
+/* clouds: each at its place in the frame, measured from the middle. --u is one frame pixel, so they fill any screen */
+.intro { --u: max(0.0694vw, 0.066vh); }
+.intro__c { position: absolute; left: calc(50% + var(--x) * var(--u)); top: calc(50% + var(--y) * 0.0783vh); width: calc(var(--w) * var(--u)); opacity: var(--o, 1); will-change: transform, opacity; animation: intro-drift 6s linear both; }
+.intro__c img { display: block; width: 100%; height: auto; rotate: var(--r, 0deg); }
+.intro__c--1 { --x: -230; --y: -380; --w: 1020; --r: -10deg; --dx: 26px; --gx: 92vw; --gy: -6vh; }
+.intro__c--2 { --x: -1086; --y: -318; --w: 1101; --o: .89; --dx: -26px; --gx: -92vw; --gy: 4vh; }
+.intro__c--3 { --x: 284; --y: -495; --w: 332; --r: 3deg; --dx: 40px; --gx: 60vw; --gy: -46vh; }
+.intro__c--4 { --x: -1000; --y: -590; --w: 939; --r: 19deg; --o: .47; --dx: -40px; --gx: -80vw; --gy: -40vh; }
+.intro__c--5 { --x: -424; --y: -319; --w: 773; --o: .4; --dx: 14px; --gx: 0vw; --gy: -30vh; }
+@keyframes intro-drift { from { translate: calc(var(--dx) * -1) 0; } to { translate: var(--dx) 0; } }
+html.intro-go .intro__c { transform: translate(var(--gx), var(--gy)) scale(1.55); opacity: 0; transition: transform 1500ms cubic-bezier(.6, .02, .25, 1), opacity 700ms ease-in 480ms; } /* lint-ignore */
+html.intro-go .intro__c--5 { transition: transform 1500ms cubic-bezier(.6, .02, .25, 1), opacity 480ms ease-in 60ms; } /* lint-ignore */ /* the middle one goes first, clear of the headline */
+html.intro-go .intro__wash { opacity: 0; transition: opacity 1150ms cubic-bezier(.45, 0, .3, 1) 120ms; } /* lint-ignore */
+
+/* the hero's sky starts pale, as in the frame, and deepens behind the parting clouds */
+html.is-intro .hs-deep { opacity: 0; }
+html.intro-go .hs-deep { opacity: 1; transition: opacity 1150ms cubic-bezier(.45, 0, .3, 1) 120ms; } /* lint-ignore */
+
+/* logo: the menu's logo at 2.7 times, in em so it lands on it exactly */
+.intro__logo { position: absolute; left: 50%; top: 50%; translate: -50% -50%; display: inline-flex; align-items: center; gap: .125em; font: 400 clamp(48px, 4.53vw, 65px)/1 var(--font-display); letter-spacing: -0.01em; white-space: nowrap; animation: intro-logo 700ms var(--lp-ease-out) 80ms both; } /* lint-ignore */
+@keyframes intro-logo { from { opacity: 0; filter: blur(8px); } to { opacity: 1; filter: none; } }
+.intro__fly { display: inline-flex; align-items: center; gap: .125em; transform-origin: 0 0; }
+.intro__w { display: grid; }
+.intro__w > * { grid-area: 1 / 1; }
+.intro__w > :first-child { background: linear-gradient(180deg, #000000, #00000099); -webkit-background-clip: text; background-clip: text; color: transparent; } /* lint-ignore */
+.intro__w > :last-child { color: var(--colorScheme-onPrimary); opacity: 0; }
+.intro__47 { display: block; height: 1em; padding-inline: .125em .1667em; border-radius: .125em; background: var(--colorScheme-secondary); color: var(--colorScheme-onPrimary); } /* lint-ignore */
+.intro__47 > span { display: block; font-size: .75em; line-height: 1.3333; letter-spacing: -0.08em; } /* lint-ignore */
+html.intro-go .intro__w > * { transition: opacity 320ms ease 500ms; } /* turns white once the sky behind it is blue */
+html.intro-go .intro__w > :first-child { opacity: 0; }
+html.intro-go .intro__w > :last-child { opacity: 1; }
+
+/* the hero waits, then enters with its own motion */
+html.intro-hold .lp-hero[data-enter] * { animation-play-state: paused !important; }
+html.is-intro .lp-nav, html.is-intro :is(.lp-mitra-fab, .lp-dock) { opacity: 0; }
+html.is-intro.intro-menu :is(.lp-nav, .lp-mitra-fab, .lp-dock) { opacity: 1; transition: opacity 500ms ease; }
+html.is-intro .lp-nav .lp-logo { visibility: hidden; }
+
+/* a scroll, tap or key during the opening clears it at once */
+html.intro-skip .intro { opacity: 0; transition: opacity 220ms ease; }
+html.intro-skip .hs-deep { opacity: 1; transition: opacity 220ms ease; }
+@media (prefers-reduced-motion: reduce) { html.is-intro .intro { display: none; } }

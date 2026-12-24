@@ -1,0 +1,128 @@
+/* Clearer sizes on Finance Hub's inner pages, drawers and dialogs, desktop only (24 Dec). css/hierarchy.css sets the
+   landings and My loans; this carries the same steps inwards. Sizes, weights and spacing only: nothing is added, moved or
+   reworded, and ?layout=current is untouched.
+     30 the lead figure · 22 page title · 20 figures people compare · 18 section and dialog titles · 16 card titles
+     14 labels, text, buttons · 12 tags, counts, chart ends
+     48 between sections · 24 from the page title to the page, and between cards · 16 title to its cards · 24 inside a card (20 when narrow) */
+
+/* 1 · Page titles: 22 on every inner page */
+[data-hier] :is(.dsk-dtitle, .dsk-kfs__title, .dsk-dhead__name) { font: var(--textTheme-headlineLarge); font-weight: 300; }
+
+/* 2 · Dialog and drawer titles: 18. Two drawers (Add offers to compare, Your estimate) had the browser's own bold */
+[data-hier] :is(.dsk-drawer, .dsk-edrawer, .dsk-modal) .dsk-modal__title { font: var(--textTheme-headlineSmall); font-weight: 300; color: var(--colorScheme-onSurface); }
+[data-hier] .dsk-modal.is-celebrate .sheet__title { font: var(--textTheme-headlineSmall); font-weight: 300; }
+
+/* 3 · Card titles: 16, one face */
+[data-hier] :is(.dsk-rail__t, .dsk-orow__name, .dsk-cmp__name, .dsk-cmp__addt, .btile > b, .dsk-sbrow__t b, .dsk-stagecard__t, .dsk-state__t, .dsk-state h2) { font: var(--textTheme-titleLarge); font-weight: 300; }
+[data-hier] .dsk-doc__page h3 { font: var(--textTheme-headlineSmall); font-weight: 300; } /* the paper's own heading, under the page's */
+
+/* 4 · Figures people compare: 20 */
+[data-hier] :is(.dsk-orow__val, .dsk-afig__v, .dsk-cmp__fig, .dsk-repay__v, .dsk-kfsum__fig, .btile__val, .bhero__txt > b, .rrow__v > b, .lenders__fig) { font: var(--textTheme-headlineMedium); font-weight: 300; }
+[data-hier] :is(.dsk-orow__val, .dsk-afig__v, .dsk-repay__v, .dsk-kfsum__fig, .dsk-cmp__fig) { margin-top: var(--spacing-s2); }
+[data-hier] .dsk-ehero__lbl { font-weight: 400; } /* the label over a 30 figure, as on the hub's heroes */
+
+/* 5 · Reading text and labels: 14 */
+[data-hier] :is(.dsk-afig__l, .dsk-afig__s, .dsk-app__sub, .dsk-cmp__type, .dsk-cmp__sub, .dsk-cmp__lsub, .dsk-cmp__aux, .dsk-cmp__legal, .dsk-repay__l, .dsk-sdisc, .dsk-tl__s, .dsk-kstep__s,
+  .dsk-slink small, .dsk-sdocs__t small, .dsk-sbrow__t span, .dsk-scrit__f > span, .dsk-drawer__sub, .dsk-pdf__bar, .dsk-consent__gate, .dsk-doc__phead, .dsk-doc__meta, .dsk-doc__fine, .dsk-doc__tbl, .dsk-pdf__end,
+  .btile__unit, .bhero__txt > span, .bhero__txt > small.bhero__cap, .bsheet__desc, .rrow__v > small, .erow__txt span, .ebrk__txt span, .ebrk__row.is-na .ebrk__amt, .pick__txt > span,
+  .emi-row__when, .tl__s) { font: var(--textTheme-bodyMedium); font-weight: 400; }
+[data-hier] :is(.dsk-afig__v small, .dsk-kfsum__fig small, .dsk-drawer__who span, .dsk-drawer__amt span) { font: var(--textTheme-bodyMedium); font-weight: 400; }
+[data-hier] .dsk-modal :is(.meta, .lbl, .lenders__lbl, .lenders__fig small, .field__help, .sheet__foot, .dp-fig3__foot, .dp-foot, .dp-histrow, .dp-nomatch span, .dp-acctno, .cmrh__lead, .cmrh__foot, .cmrh__hint, .cfc__cap, .cfc__why, .cins__top) { font: var(--textTheme-bodyMedium); font-weight: 400; }
+[data-hier] :is(.dsk-cmp__lbl, .dsk-cmp__sugt, .dsk-kfsum__l) { font: var(--textTheme-bodyMedium); font-weight: 400; }
+[data-hier] :is(.dp-f > span:not(.dp-in, .dp-seg), .dp-f > span#trk-due-l, .dp-f > label, .ball__h) { font: var(--textTheme-bodyMedium); font-weight: 500; }
+[data-hier] .dsk-doc__tbl th { font-weight: 500; }
+[data-hier] .dsk-doc__tbl:not(.is-num) td:last-child { font-weight: 500; }
+[data-hier] .dsk-doc__phead > span:first-child { font-weight: 500; }
+
+/* 6 · The few 11s are 12: a state, an impact, a month */
+[data-hier] :is(.cfc__st, .cfc__foot span, .cfc__imp, .emi-date span) { font: var(--textTheme-bodySmall); font-weight: 500; }
+
+/* 7 · Spacing between: 48, 24, 16 */
+[data-hier] .dsk-detail { gap: var(--spacing-s24); }
+[data-hier] .dsk-crumbs { margin-bottom: calc(-1 * var(--spacing-s8)); } /* 16 to the title it leads to */
+[data-hier] :is(.dsk-slist) { gap: var(--spacing-s48); }
+[data-hier] .dsk-detail__main > .dsk-sec { margin-top: var(--spacing-s24); } /* 48 from the section above */
+[data-hier] .dsk-detail__main > .dsk-sec + :not(.dsk-sec) { margin-top: var(--spacing-s8); }
+[data-hier] :is(.dsk-rail, .dsk-bgrid, .dsk-sbrows, .dsk-orows) { gap: var(--spacing-s24); }
+[data-hier] .dsk-orows { margin-top: 0; }
+
+/* 8 · Spacing inside a card: 24 */
+[data-hier] :is(.dsk-rail__card, .dsk-repay, .dsk-consent, .dsk-cmp) { padding: var(--spacing-s24); }
+[data-hier] .dsk-app__head { padding: var(--spacing-s16) var(--spacing-s20); }
+[data-hier] .dsk-app__body { padding: var(--spacing-s20) var(--spacing-s20) var(--spacing-s20); } /* 24 with the card's own 4 */
+[data-hier] .dsk-dhead .dsk-afigs { padding: var(--spacing-s16) 0; }
+[data-hier] .btile { padding: var(--spacing-s20) var(--spacing-s24) var(--spacing-s20); }
+[data-hier] .dsk-sbrow { padding: var(--spacing-s16) var(--spacing-s24); }
+[data-hier] .wsteps { padding-bottom: var(--spacing-s24); } /* the last step sat on the card's edge */
+
+/* 9 · Compare: names and terms take a second line instead of being cut */
+[data-hier] :is(.dsk-cmp__type, .dsk-cmp__name) { white-space: normal; overflow: visible; }
+
+/* 10 · Offers, applications and Compare */
+[data-hier] .dsk-orow { padding: var(--spacing-s20) var(--spacing-s24); }
+[data-hier] .dsk-filters + .dsk-orows { margin-top: 0; }
+[data-hier] .dsk-apps { gap: var(--spacing-s24); }
+[data-hier] .dsk-drawer__list { padding: var(--spacing-s8) var(--spacing-s24) var(--spacing-s24); } /* the rows start under the title, not outside it */
+[data-hier] .rrow { align-items: baseline; }
+[data-hier] .dsk-cmp { grid-template-columns: 180px repeat(3, minmax(0, 1fr)); } /* the terms' second lines keep one line at 14 */
+[data-hier] :is(.twait__sub, .dsk-state p) { text-wrap: balance; }
+[data-hier] :is(.dsk-notes li, .dsk-doc__fine, .dsk-tl__s) { text-wrap: pretty; }
+
+[data-hier] .dsk-cmp__lender { gap: var(--spacing-s8); padding-right: var(--spacing-s4); }
+[data-hier] .dsk-cmp__type { text-wrap: balance; }
+
+/* 11 · 1024: 20 inside the cards, and room for every figure on one line */
+@container hier-page (max-width: 960px) {
+  [data-hier] :is(.dsk-rail__card, .dsk-repay, .dsk-consent, .dsk-stagecard) { padding: var(--spacing-s20); }
+  [data-hier] .dsk-dhead .dsk-afigs { grid-auto-columns: auto; }
+  [data-hier] .dsk-dhead .dsk-afig { padding: 0 var(--spacing-s12) 0 var(--spacing-s16); }
+  [data-hier] .dsk-dhead .dsk-afig__v { font: var(--textTheme-titleLarge); font-weight: 300; }
+  [data-hier] .dsk-sbrows { grid-template-columns: minmax(0, 1fr); gap: var(--spacing-s16); }
+  [data-hier] .btile { padding: var(--spacing-s20); }
+  [data-hier] .dsk-sref.is-done .dsk-sref__art { width: 52px; } /* clear of Edit answers */
+  [data-hier] .dsk-sest { padding-left: var(--spacing-s16); gap: 0; } /* Your estimate and its figure stay on one line */
+  [data-hier] .dsk-sest .sest__main { white-space: nowrap; }
+  [data-hier] .dsk-cmp { grid-template-columns: 128px repeat(3, minmax(0, 1fr)); column-gap: var(--spacing-s12); padding: var(--spacing-s20); }
+  [data-hier] .dsk-cmp__lender .logo { width: 32px; height: 32px; }
+  [data-hier] .dsk-cmp__val { padding-inline: var(--spacing-s12); }
+  [data-hier] .dsk-cmp__main { font: var(--textTheme-bodyMedium); font-weight: 400; }
+  [data-hier] .dsk-cmp__vtop { flex-wrap: wrap; gap: var(--spacing-s4) var(--spacing-s8); }
+}
+
+/* Subsidies' top card (Shreya, 24 Dec: "awkward spacing, the subtle stroke in the white container is missing"): the fine
+   lines are back, as on the Dashboard's card. One closes the row above AI Mitra's question, so the upright ones stop there.
+   The card is as tall as Refine your matches beside it: the figure sits in the middle of the blue, not at its top. */
+[data-hier] .dsk-page .dsk-shero .dsk-fact + .dsk-fact { box-shadow: inset 1px 0 0 var(--appColors-outlineSubtle); }
+[data-hier] .dsk-page .dsk-shero .dsk-hero__glass { margin-top: 0; }
+[data-hier] .dsk-page .dsk-shero .dsk-hero__glass > .dsk-ask { margin: 0; padding: var(--spacing-s12) var(--spacing-s24); border-radius: 0 0 var(--radius-md) var(--radius-md); box-shadow: inset 0 1px 0 var(--appColors-outlineSubtle); }
+[data-hier] .dsk-page .dsk-shero .dsk-hero__glass > .dsk-ask:focus-visible { box-shadow: inset 0 0 0 2px var(--colorScheme-primary); }
+[data-hier] .dsk-shero .dsk-hero__head { margin-block: auto; padding: var(--spacing-s20) var(--spacing-s24); }
+/* Refine your matches, beside it: a smaller picture and even gaps (16 picture to title, 4 to its line, 20 to the button), so
+   the card is no taller than its content needs and the blue card beside it closes up too */
+[data-hier] .dsk-shero + .dsk-sref:not(.is-done, .is-wide) { justify-content: center; gap: var(--spacing-s16); }
+[data-hier] .dsk-shero + .dsk-sref:not(.is-done, .is-wide) .dsk-sref__art { width: 120px; margin-left: calc(-1 * var(--spacing-s8)); }
+[data-hier] .dsk-shero + .dsk-sref:not(.is-done, .is-wide) .dsk-sref__s { margin-bottom: var(--spacing-s16); text-wrap: balance; }
+
+/* Subsidies: every scheme on the page (24 Dec). The filters sit where View all was; Planning a new unit is the grid's last card */
+[data-hier] .dsk-sgov { display: flex; gap: var(--spacing-s8); }
+[data-hier] .dsk-sgrid > .dsk-snone { grid-column: 1 / -1; }
+[data-hier] .dsk-snew { position: relative; isolation: isolate; overflow: hidden; display: flex; flex-direction: column; align-items: flex-start; gap: var(--spacing-s16); padding: var(--spacing-s20); border-radius: var(--radius-card);
+  background: linear-gradient(0deg, var(--colorScheme-surface) 35%, color-mix(in srgb, var(--colorScheme-surface) 30%, transparent)), var(--gradients-skyHero); background-size: 100% 100%, 100% 211%; box-shadow: var(--stroke-card); }
+[data-hier] .dsk-snew__art { flex: 1 1 auto; align-self: stretch; position: relative; min-height: 72px; }
+[data-hier] .dsk-snew__art img { position: absolute; left: 50%; bottom: 0; width: 184px; height: auto; translate: -50% 0; pointer-events: none; }
+[data-hier] .dsk-snew__txt { display: flex; flex-direction: column; gap: var(--spacing-s4); }
+[data-hier] .dsk-snew__t { font: var(--textTheme-titleLarge); font-weight: 300; color: var(--colorScheme-onSurface); }
+[data-hier] .dsk-snew__s { font: var(--textTheme-bodyMedium); font-weight: 400; color: var(--colorScheme-onSurfaceVariant); text-wrap: balance; }
+[data-hier] .dsk-snew .btn { flex: none; background: var(--colorScheme-surface); }
+[data-hier] .dsk-snew.is-two { grid-column: span 2; }
+[data-hier] .dsk-snew.is-strip { grid-column: 1 / -1; flex-direction: row; align-items: center; padding: var(--spacing-s16) var(--spacing-s24);
+  background: linear-gradient(90deg, var(--colorScheme-surface) 30%, color-mix(in srgb, var(--colorScheme-surface) 40%, transparent)), var(--gradients-skyHero); background-size: 100% 100%, 100% 211%; }
+[data-hier] .dsk-snew.is-strip .dsk-snew__art { flex: none; order: 1; align-self: stretch; width: 120px; min-height: 0; margin-block: calc(-1 * var(--spacing-s16)); }
+[data-hier] .dsk-snew.is-strip .dsk-snew__art img { width: 120px; }
+[data-hier] .dsk-snew.is-strip .dsk-snew__txt { flex: 1 1 auto; }
+[data-hier] .dsk-snew.is-strip .btn { order: 2; }
+/* Two places wide: words on the left, the factory on the right, standing on the card's edge */
+[data-hier] .dsk-snew.is-two { justify-content: flex-end; }
+[data-hier] .dsk-snew.is-two .dsk-snew__art { position: absolute; right: var(--spacing-s24); bottom: 0; width: 240px; height: 100%; min-height: 0; }
+[data-hier] .dsk-snew.is-two .dsk-snew__art img { width: 240px; }
+[data-hier] .dsk-snew.is-two .dsk-snew__txt { max-width: 55%; }

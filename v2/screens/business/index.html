@@ -1,0 +1,132 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+  <title>Know your business · OPL prototype</title>
+  <!-- the two kit fonts, fetched with the page (18 Dec) so text never paints in a fallback first -->
+  <link rel="preload" href="../../assets/fonts/manrope-latin.woff2" as="font" type="font/woff2" crossorigin>
+  <link rel="preload" href="../../assets/fonts/stack-sans-text-latin.woff2" as="font" type="font/woff2" crossorigin>
+  <link rel="stylesheet" href="../../css/tokens.css">
+  <link rel="stylesheet" href="../../css/base.css">
+  <link rel="stylesheet" href="../../css/components.css">
+  <!-- The shell (stage, device, presenter, header, sky, sheets, nav, toast, BMR badge, AI Mitra rows) is Finance Hub's,
+       as Dashboard and Discovery Hub use it, so the hubs read as one app. This hub's own parts live in app.css. -->
+  <link rel="stylesheet" href="../loan-application/app.css">
+  <link rel="stylesheet" href="app.css">
+  <!-- Desktop (?view=desktop): Finance Hub's desktop shell and parts, then this hub's own placement -->
+  <link rel="stylesheet" href="../loan-application/desktop.css">
+  <link rel="stylesheet" href="desktop.css">
+  <link rel="stylesheet" href="gst.css">
+  <link rel="stylesheet" href="itr.css">
+  <link rel="stylesheet" href="insights.css">
+  <link rel="stylesheet" href="../../css/insight.css">
+  <link rel="stylesheet" href="../../css/shell.css">
+  <!-- OPL shell boot: Present mode, the panel and the view before the first paint; marks hub-to-hub arrivals (js/boot.js) -->
+  <script src="../../js/boot.js"></script>
+  <!-- Which hierarchy version this tab is on (Clearer sizes redraws the GST pages; the others here stay as they are) -->
+  <script src="../../js/hier.js"></script>
+  <script type="module" src="app.js" blocking="render"></script>
+  <script type="module" src="../../js/shell.js" blocking="render"></script>
+</head>
+<body>
+  <div class="stage">
+    <aside class="pres" aria-label="Presenter panel">
+      <div class="pres__head">
+        <h1 class="pres__title">Business analytics</h1>
+      </div>
+      <nav class="pres__group" aria-label="Know your business">
+        <p class="pres__label">Know your business</p>
+        <a class="pres__link" href="#business" data-jump="business" data-mobonly>Business home</a>
+        <a class="pres__link pres__link--sub" href="#biz-loading" data-jump="biz-loading" data-mobonly>Loading</a>
+        <a class="pres__link" href="#bmr" data-jump="bmr">BMR insights</a>
+        <a class="pres__link pres__link--sub" href="#bmr-stale" data-jump="bmr-stale" data-deskonly>A record out of date</a>
+        <a class="pres__link" href="#swot" data-jump="swot"><span data-mobonly>SWOT analysis</span><span data-deskonly>Where you stand</span></a>
+        <a class="pres__link" href="#analytics" data-jump="analytics"><span data-mobonly>Analytics</span><span data-deskonly>Analytics Insights</span></a>
+      </nav>
+      <nav class="pres__group" aria-label="GST returns">
+        <p class="pres__label">GST returns</p>
+        <a class="pres__link" href="#gst" data-jump="gst">GST · Sales</a>
+        <a class="pres__link pres__link--sub" href="#gst-gadd" data-jump="gst-gadd" data-deskonly data-gstx>Add missing returns</a>
+        <a class="pres__link pres__link--sub" href="#gst-gotp" data-jump="gst-gotp" data-deskonly data-gstx>Enter the OTP</a>
+        <a class="pres__link pres__link--sub" href="#gst-gone" data-jump="gst-gone" data-deskonly data-gstx>One GSTIN added</a>
+        <a class="pres__link pres__link--sub" href="#gst-gfail" data-jump="gst-gfail" data-deskonly data-gstx>GST portal didn’t respond</a>
+        <a class="pres__link pres__link--sub" href="#gst-ready" data-jump="gst-ready" data-deskonly data-gstx>Return just ready</a>
+        <a class="pres__link pres__link--sub" href="#gst-over" data-jump="gst-over" data-deskonly data-gstx>Return overdue</a>
+        <a class="pres__link pres__link--sub" href="#gst-added" data-jump="gst-added" data-deskonly data-gstx>All returns added</a>
+        <a class="pres__link pres__link--sub" href="#gst-link" data-jump="gst-link" data-deskonly data-gstx>Add GSTIN</a>
+        <a class="pres__link pres__link--sub" href="#gst-lotp" data-jump="gst-lotp" data-deskonly data-gstx>Add GSTIN, OTP</a>
+        <a class="pres__link pres__link--sub" href="#gst-linked" data-jump="gst-linked" data-deskonly data-gstx>GSTIN linked</a>
+        <a class="pres__link pres__link--sub" href="#gst-lfail" data-jump="gst-lfail" data-deskonly data-gstx>GSTIN not linked</a>
+        <a class="pres__link pres__link--sub" href="#gst-gstin" data-jump="gst-gstin">Select GSTIN</a>
+        <a class="pres__link pres__link--sub" href="#gst-gfy" data-jump="gst-gfy">Select Financial Year</a>
+        <a class="pres__link pres__link--sub" href="#gst-metrics" data-jump="gst-metrics">Key metrics</a>
+        <a class="pres__link pres__link--sub" href="#gst-series" data-jump="gst-series">Show in the chart</a>
+        <a class="pres__link pres__link--sub" href="#gst-buyers" data-jump="gst-buyers">Your buyers</a>
+        <a class="pres__link pres__link--sub" href="#gst-suppliers" data-jump="gst-suppliers">Your suppliers</a>
+        <a class="pres__link pres__link--sub" href="#gst-trade" data-jump="gst-trade">Where you trade</a>
+        <a class="pres__link" href="#gst-itc" data-jump="gst-itc">GST · ITC</a>
+        <a class="pres__link pres__link--sub" href="#gst-bytype" data-jump="gst-bytype">Credit by type</a>
+        <a class="pres__link pres__link--sub" href="#gst-uncl" data-jump="gst-uncl">Unclaimed credit</a>
+        <a class="pres__link pres__link--sub" href="#gst-rev" data-jump="gst-rev">Reversals</a>
+        <a class="pres__link" href="#gst-comp" data-jump="gst-comp">GST · Compliance</a>
+        <a class="pres__link pres__link--sub" href="#gst-howscore" data-jump="gst-howscore">How the score works</a>
+        <a class="pres__link pres__link--sub" href="#gst-filing" data-jump="gst-filing">Filing history</a>
+        <a class="pres__link pres__link--sub" href="#gst-diffs" data-jump="gst-diffs">Monthly differences</a>
+        <a class="pres__link pres__link--sub" href="#gst-pay" data-jump="gst-pay">Payment breakdown</a>
+        <a class="pres__link pres__link--sub" href="#gst-lcr" data-jump="gst-lcr" data-deskonly data-gstx>Credit ledger</a>
+        <a class="pres__link pres__link--sub" href="#gst-lcash" data-jump="gst-lcash" data-deskonly data-gstx>Cash ledger</a>
+      </nav>
+      <nav class="pres__group" aria-label="Income tax returns">
+        <p class="pres__label">Income tax returns</p>
+        <a class="pres__link" href="#itr" data-jump="itr">ITR · Overview</a>
+        <a class="pres__link pres__link--sub" href="#itr-year" data-jump="itr-year">Choose a year</a>
+        <a class="pres__link pres__link--sub" href="#itr-first" data-jump="itr-first">Oldest year, nothing to compare</a>
+        <a class="pres__link" href="#itr-ratios" data-jump="itr-ratios">ITR · Ratios</a>
+        <a class="pres__link pres__link--sub" href="#itr-rall" data-jump="itr-rall" data-deskonly data-gstx>All ratios</a>
+        <a class="pres__link pres__link--sub" href="#itr-ratio" data-jump="itr-ratio">A ratio explained <span class="proposed">Proposed</span></a>
+        <a class="pres__link" href="#itr-statements" data-jump="itr-statements" data-mobonly>ITR · Statements</a>
+        <a class="pres__link" href="#itr-statements" data-jump="itr-statements" data-deskonly data-gstx>ITR · Statements</a>
+        <a class="pres__link pres__link--sub" href="#itr-pnl" data-jump="itr-pnl" data-deskonly data-gstx>Full profit and loss</a>
+        <a class="pres__link pres__link--sub" href="#itr-bs" data-jump="itr-bs" data-deskonly data-gstx>Full balance sheet</a>
+        <a class="pres__link" href="#itr-update" data-jump="itr-update" data-deskonly data-gstx>ITR · Update ITR</a>
+        <a class="pres__link pres__link--sub" href="#itr-due" data-jump="itr-due" data-deskonly data-gstx>New return due</a>
+        <a class="pres__link pres__link--sub" href="#itr-over" data-jump="itr-over" data-deskonly data-gstx>New return overdue</a>
+        <a class="pres__link pres__link--sub" href="#itr-done" data-jump="itr-done" data-deskonly data-gstx>Return added</a>
+        <a class="pres__link pres__link--sub" href="#itr-fail" data-jump="itr-fail" data-deskonly data-gstx>Wrong PAN</a>
+        <a class="pres__link" href="#itr-download" data-jump="itr-download" data-deskonly>ITR · Download statements</a>
+      </nav>
+      <nav class="pres__group" aria-label="Bank statements">
+        <p class="pres__label">Bank statements</p>
+        <a class="pres__link" href="#bank" data-jump="bank">Bank</a>
+        <a class="pres__link pres__link--sub" href="#bank-acct" data-jump="bank-acct">Select bank account</a>
+        <a class="pres__link pres__link--sub" href="#bank-per" data-jump="bank-per">Select period</a>
+        <a class="pres__link pres__link--sub" href="#bank-cash" data-jump="bank-cash">Cash by month</a>
+        <a class="pres__link" href="#bank-update" data-jump="bank-update">Update your statements</a>
+        <a class="pres__link pres__link--sub" href="#bank-pdf" data-jump="bank-pdf" data-deskonly data-gstx>Upload the PDF</a>
+        <a class="pres__link pres__link--sub" href="#bank-otp" data-jump="bank-otp" data-deskonly data-gstx>Enter the OTP</a>
+        <a class="pres__link pres__link--sub" href="#bank-done" data-jump="bank-done" data-deskonly data-gstx>Statement added</a>
+        <a class="pres__link pres__link--sub" href="#bank-fail" data-jump="bank-fail" data-deskonly data-gstx>Bank didn’t respond</a>
+        <a class="pres__link pres__link--sub" href="#bank-ready" data-jump="bank-ready" data-deskonly data-gstx>Statement just ready</a>
+        <a class="pres__link pres__link--sub" href="#bank-stale" data-jump="bank-stale">Statements overdue</a>
+        <a class="pres__link pres__link--sub" href="#bank-added" data-jump="bank-added" data-deskonly data-gstx>All accounts up to date</a>
+        <a class="pres__link" href="#bank-link" data-jump="bank-link" data-deskonly data-gstx>Add account</a>
+        <a class="pres__link pres__link--sub" href="#bank-found" data-jump="bank-found" data-deskonly data-gstx>Account found</a>
+        <a class="pres__link pres__link--sub" href="#bank-linked" data-jump="bank-linked" data-deskonly data-gstx>Account added</a>
+        <a class="pres__link" href="#bank-loading" data-jump="bank-loading">Loading</a>
+      </nav>
+      <nav class="pres__group" aria-label="ITR states">
+        <p class="pres__label">ITR states</p>
+        <a class="pres__link" href="#itr-none" data-jump="itr-none">Not added yet <span class="proposed">Proposed</span></a>
+        <a class="pres__link pres__link--sub" href="#itr-add" data-jump="itr-add">Add your ITR <span class="proposed">Proposed</span></a>
+        <a class="pres__link pres__link--sub" href="#itr-reading" data-jump="itr-reading">Reading your return <span class="proposed">Proposed</span></a>
+        <a class="pres__link" href="#itr-loading" data-jump="itr-loading">Loading</a>
+        <a class="pres__link" href="#itr-error" data-jump="itr-error">Couldn’t load</a>
+        <a class="pres__link" href="#itr-offline" data-jump="itr-offline">Offline</a>
+      </nav>
+      <button type="button" class="pres__reset" data-reset>Reset prototype</button>
+    </aside>
+    <main class="device" id="app" aria-live="polite"></main>
+  </div>
+</body>
+</html>

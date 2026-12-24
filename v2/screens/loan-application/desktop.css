@@ -1,0 +1,1215 @@
+/* Finance Hub · desktop view (?view=desktop). Numbers: DESKTOP-SPEC.md, measured from Figma 240:206743 (12 Dec).
+   Corners: 20 at most (Shreya, 12 Dec); a child inside a padded parent uses the parent's radius minus the padding.
+   Everything is scoped to the desktop canvas, so the mobile view is untouched. Kit tokens only (tools/lint.mjs).
+   Rulings carried from mobile: two weights (Stack Sans Light, Manrope Regular/Medium), cards r20 + hairline + level1
+   (hover level2), sky always with clouds, no hairline grids inside figure panels, View all in navy secondary. */
+
+/* ---------- Canvas: the 1440 frame, zoomed to fit beside the presenter panel ---------- */
+[data-view="desktop"] .device.device--desktop {
+  width: var(--dsk-w, 1440px); height: 900px; zoom: var(--dsk-fit, 1);
+  border-radius: var(--radius-lg); background: var(--colorScheme-surfaceContainerLow);
+}
+/* ?h=full: the whole page at its real height, for review screenshots */
+[data-view="desktop"] .device.device--desktop.is-full { height: auto; }
+.device--desktop.is-full .screen { position: relative; }
+.device--desktop.is-full .dsk-main { overflow: visible; }
+.device--desktop ::selection { background: var(--colorScheme-primaryContainer); color: var(--colorScheme-onPrimaryContainer); }
+
+/* ---------- Shell ---------- */
+.dsk { --dsk-nav: 229px; display: grid; grid-template-columns: var(--dsk-nav) minmax(0, 1fr); background: var(--colorScheme-surfaceContainerLow); animation: none; }
+.dsk.is-collapsed { --dsk-nav: 72px; }
+
+/* Sidebar (240:206744): 229 wide, items 36 high. Finesse pass 17 Dec (refs Mercury, Attio, Linear, Whop, Copilot):
+   regular labels with the active row in Medium, 18px icons quieter than the text, labels tight to their group,
+   the switcher a plain row on the icon column with the hide button beside it, no rule above the footer. */
+.dsk-nav { display: flex; flex-direction: column; gap: var(--spacing-s20); padding: var(--spacing-s20) var(--spacing-s16); min-height: 0; overflow-y: auto; scrollbar-width: none; }
+.dsk-nav__head { display: flex; align-items: center; gap: var(--spacing-s4); }
+.dsk-nav__head > .iconbtn { flex: none; }
+/* MSME47 on top of the sidebar (Shreya, 20 Dec, option A; refs Contra, Wise, Revolut Business).
+   The mark is the landing page's placeholder ("47" tile + wordmark) until OPL sends the logo. The tile lines up with
+   the switcher's avatar; folded, only the tile stays. */
+.dsk-brand { flex: 1 1 auto; min-width: 0; height: 40px; display: flex; align-items: center; gap: var(--spacing-s8); padding-left: var(--spacing-s8); color: var(--colorScheme-onSurface); }
+.dsk-brand__mark { flex: none; display: grid; place-items: center; width: 24px; height: 24px; border-radius: var(--radius-sm); background: var(--gradients-primaryButton); color: var(--colorScheme-onSecondary); font: var(--textTheme-labelSmall); font-weight: 500; }
+.dsk-brand__name { min-width: 0; font: var(--textTheme-headlineSmall); letter-spacing: var(--textTheme-headlineSmall-tracking); white-space: nowrap; }
+/* The hide / show button is a quiet tool (Shreya, 17 Dec: "can be subtle and spaced a bit better"): small, in the
+   subtle grey of the rail icons and the search pill, darker on hover. In the top bar (folded) its icon sits on the
+   page's content edge, under "Loans", with 12 before the search pill. */
+.dsk-navtog { color: var(--appColors-onSurfaceSubtle); }
+.dsk-navtog:hover { color: var(--colorScheme-onSurface); }
+.dsk-top__start > .dsk-navtog { margin-left: calc(-1 * var(--spacing-s10)); margin-right: var(--spacing-s4); }
+.dsk-nav__group { display: flex; flex-direction: column; gap: var(--spacing-s2); }
+.dsk-nav__label { height: 20px; margin-bottom: var(--spacing-s2); display: flex; align-items: center; padding-left: var(--spacing-s10); font: var(--textTheme-bodySmall); font-weight: 500; color: var(--appColors-onSurfaceSubtle); white-space: nowrap; }
+.dsk-nav__item { height: 36px; display: flex; align-items: center; gap: var(--spacing-s10); padding: 0 var(--spacing-s10); border-radius: var(--radius-sm); font: var(--textTheme-bodyMedium); font-weight: 400; color: var(--colorScheme-onSurfaceVariant); text-align: left; white-space: nowrap; transition: background-color var(--motion-fast) var(--motion-ease), color var(--motion-fast) var(--motion-ease); }
+.dsk-nav__item .icon { flex: none; color: var(--appColors-onSurfaceSubtle); transition: color var(--motion-fast) var(--motion-ease); }
+.dsk-nav__item:hover { background: var(--colorScheme-surfaceContainer); color: var(--colorScheme-onSurface); }
+.dsk-nav__item:hover .icon { color: var(--colorScheme-onSurfaceVariant); }
+.dsk-nav__item[aria-current="page"] { background: var(--colorScheme-primaryContainer); color: var(--colorScheme-secondary); font-weight: 500; }
+.dsk-nav__item[aria-current="page"] .icon { color: currentColor; }
+/* Not in Phase 1 (client, 20 Dec; Shreya: "slightly faded since it's coming soon"): Equity, Insurance and News stay in the
+   sidebar, faded, and don't light up on hover. Every desktop hub's sidebar copy marks its items with data-side. */
+.dsk-nav__item:is([data-side="Equity"], [data-side="Insurance"], [data-side="News"]) { opacity: .45; cursor: default; }
+.dsk-nav__item:is([data-side="Equity"], [data-side="Insurance"], [data-side="News"]):hover { background: none; color: inherit; }
+.dsk-nav__item:focus-visible, .dsk-acct:focus-visible { box-shadow: var(--focusRing); }
+.dsk-nav__foot { margin-top: auto; display: flex; flex-direction: column; gap: var(--spacing-s2); }
+/* Folded rail (17 Dec, refs Quicken, Linear): 40px square targets centred in the 72 rail, 20px icons, the active page
+   a tinted square, groups apart by space alone. Labels become a small white tip beside the icon on hover or focus
+   (the kit's tip: surface, stroke-card, level2), not the slow native title. The hide button moves to the top bar. */
+.dsk.is-collapsed .dsk-nav { position: relative; z-index: 3; padding-inline: var(--spacing-s16); align-items: center; gap: var(--spacing-s16); overflow: visible; }
+.dsk.is-collapsed .dsk-nav__head, .dsk.is-collapsed .dsk-nav__group, .dsk.is-collapsed .dsk-nav__foot { gap: var(--spacing-s4); align-items: center; }
+.dsk.is-collapsed .dsk-nav__label { display: none; }
+.dsk.is-collapsed .dsk-brand { flex: none; width: 40px; justify-content: center; padding: 0; }
+.dsk.is-collapsed .dsk-brand__name { display: none; }
+.dsk.is-collapsed .dsk-nav__item { position: relative; flex: none; width: 40px; height: 40px; justify-content: center; padding: 0; }
+.dsk.is-collapsed .dsk-nav__item .icon { width: 20px; height: 20px; }
+.dsk.is-collapsed .dsk-nav__txt { position: absolute; left: calc(100% + var(--spacing-s12)); top: 50%; z-index: 4; padding: var(--spacing-s6) var(--spacing-s10); border-radius: var(--radius-sm); background: var(--colorScheme-surface); box-shadow: var(--stroke-card), var(--elevation-level2); font: var(--textTheme-bodySmall); font-weight: 500; color: var(--colorScheme-onSurface); white-space: nowrap; overflow: visible; pointer-events: none; opacity: 0; visibility: hidden; transform: translate(-4px, -50%); transition: opacity var(--motion-fast) var(--motion-ease), transform var(--motion-fast) var(--motion-ease), visibility 0s linear var(--motion-fast); }
+.dsk.is-collapsed .dsk-nav__item:is(:hover, :focus-visible) .dsk-nav__txt { opacity: 1; visibility: visible; transform: translate(0, -50%); transition-delay: 0s; }
+@media (prefers-reduced-motion: reduce) { .dsk.is-collapsed .dsk-nav__txt { transition: none; transform: translate(0, -50%); } }
+
+/* Main panel: white, inset 8 from the top, lifted by level1, no stroke against the sidebar (Shreya, 12 Dec) */
+.dsk-main { margin-top: var(--spacing-s8); background: var(--colorScheme-surface); border-top-left-radius: var(--radius-lg); box-shadow: var(--elevation-level1); scrollbar-width: thin; scrollbar-color: var(--colorScheme-outlineVariant) transparent; }
+.dsk-main::-webkit-scrollbar { display: block; width: 8px; }
+.dsk-main::-webkit-scrollbar-thumb { background: var(--colorScheme-outlineVariant); border-radius: var(--radius-full); }
+
+/* Top bar (240:207268): 64 high, search centred in the column */
+.dsk-top { position: sticky; top: 0; z-index: 6; height: 64px; display: flex; justify-content: space-between; align-items: center; padding: 0 var(--spacing-s32); background: var(--colorScheme-surface); transition: box-shadow var(--motion-fast) var(--motion-ease); }
+.dsk-top > .iconbtn { justify-self: start; }
+.dsk-top__start { display: flex; align-items: center; gap: var(--spacing-s8); }
+/* Global search (Shreya, 12 Dec): a compact pill beside the sidebar toggle, no centred field */
+.dsk-kbd { display: inline-flex; align-items: center; justify-content: center; min-width: 20px; height: 20px; padding: 0 var(--spacing-s6); border-radius: var(--radius-xs); background: var(--colorScheme-surfaceContainer); font: var(--textTheme-labelSmall); font-weight: 500; color: var(--appColors-onSurfaceSubtle); font-family: var(--font-ui); }
+.dsk-searchpill { height: 36px; min-width: 200px; display: flex; align-items: center; gap: var(--spacing-s8); padding: 0 var(--spacing-s8) 0 var(--spacing-s12); border-radius: var(--radius-full); background: var(--colorScheme-surfaceContainerLow); font: var(--textTheme-bodyMedium); font-weight: 400; color: var(--appColors-onSurfaceSubtle); transition: background var(--motion-fast) var(--motion-ease), color var(--motion-fast) var(--motion-ease); }
+.dsk-searchpill span { flex: 1 1 auto; text-align: left; }
+.dsk-searchpill:hover { background: var(--colorScheme-surfaceContainer); color: var(--colorScheme-onSurfaceVariant); }
+.dsk-searchpill:focus-visible { box-shadow: var(--focusRing); outline: none; }
+/* The search window: a centred dialog from the top, the kit's popover depth */
+.dsk-pal-scrim { position: absolute; inset: 0; z-index: 30; display: flex; justify-content: center; align-items: flex-start; padding-top: 96px; background: color-mix(in srgb, var(--colorScheme-scrim) 24%, transparent); animation: fade-in var(--motion-fast) var(--motion-ease); }
+.dsk-pal { width: 560px; max-height: 480px; display: flex; flex-direction: column; overflow: hidden; border-radius: var(--radius-xl); background: var(--colorScheme-surface); box-shadow: var(--stroke-card), var(--elevation-level4); animation: dsk-pop-in var(--motion-base) var(--motion-ease); transform-origin: top center; }
+.dsk-pal__field { display: flex; align-items: center; gap: var(--spacing-s12); height: 56px; padding: 0 var(--spacing-s16) 0 var(--spacing-s20); box-shadow: inset 0 -1px 0 var(--colorScheme-outlineVariant); color: var(--colorScheme-onSurfaceVariant); }
+.dsk-pal__field input { flex: 1 1 auto; min-width: 0; border: 0; outline: none; background: transparent; font: var(--textTheme-bodyLarge); font-weight: 400; color: var(--colorScheme-onSurface); caret-color: var(--colorScheme-primary); }
+.dsk-pal__lead { flex: none; width: 32px; display: grid; place-items: center; } /* typed text starts on the result titles' edge */
+.device .dsk-pal__field input:focus-visible { box-shadow: none; } /* the dialog is the focus context; no second box inside the field */
+.dsk-pal__field input::placeholder { color: var(--appColors-onSurfaceSubtle); }
+.dsk-pal__list { flex: 1 1 auto; overflow-y: auto; padding: var(--spacing-s8); scrollbar-width: thin; }
+.dsk-pal__group { padding: var(--spacing-s8) var(--spacing-s12) var(--spacing-s4); font: var(--textTheme-bodySmall); font-weight: 500; color: var(--appColors-onSurfaceSubtle); }
+.dsk-pal__row { width: 100%; display: flex; align-items: center; gap: var(--spacing-s12); min-height: 44px; padding: var(--spacing-s6) var(--spacing-s12); border-radius: var(--radius-md); text-align: left; color: var(--colorScheme-onSurface); }
+.dsk-pal__row[aria-selected="true"] { background: var(--colorScheme-surfaceContainerLow); }
+.dsk-pal__row:hover { background: var(--colorScheme-surfaceContainerLow); }
+.dsk-pal__icon { flex: none; width: 32px; height: 32px; display: grid; place-items: center; border-radius: var(--radius-full); background: var(--colorScheme-surfaceContainer); color: var(--colorScheme-onSurfaceVariant); }
+.dsk-pal__logo { flex: none; width: 32px; height: 32px; border-radius: var(--radius-full); object-fit: cover; }
+.dsk-pal__t { flex: 1 1 auto; min-width: 0; display: flex; flex-direction: column; font: var(--textTheme-bodyMedium); font-weight: 500; }
+.dsk-pal__name { white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+.dsk-pal__sub { font: var(--textTheme-bodySmall); font-weight: 400; color: var(--colorScheme-onSurfaceVariant); white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+.dsk-pal__t mark { background: none; color: var(--colorScheme-primary); }
+.dsk-pal__enter, .dsk-pal__kind { flex: none; font: var(--textTheme-bodySmall); font-weight: 400; color: var(--appColors-onSurfaceSubtle); }
+.dsk-pal__enter { width: 20px; height: 20px; display: grid; place-items: center; border-radius: var(--radius-xs); background: var(--colorScheme-surface); box-shadow: var(--stroke-card); }
+.dsk-pal__empty { padding: var(--spacing-s32) var(--spacing-s16); text-align: center; }
+.dsk-pal__empty p { font: var(--textTheme-bodyMedium); font-weight: 500; color: var(--colorScheme-onSurface); }
+.dsk-pal__empty span { font: var(--textTheme-bodySmall); font-weight: 400; color: var(--colorScheme-onSurfaceVariant); }
+.dsk-pal__foot .dsk-kbd { background: var(--colorScheme-surface); box-shadow: var(--stroke-card); color: var(--colorScheme-onSurfaceVariant); }
+.dsk-pal__foot { display: flex; gap: var(--spacing-s16); padding: var(--spacing-s10) var(--spacing-s20); box-shadow: inset 0 1px 0 var(--colorScheme-outlineVariant); font: var(--textTheme-bodySmall); font-weight: 400; color: var(--appColors-onSurfaceSubtle); }
+.dsk-pal__foot span { display: inline-flex; align-items: center; gap: var(--spacing-s4); }
+.dsk-top__acts { justify-self: end; display: flex; align-items: center; gap: var(--spacing-s4); }
+.dsk-lang { display: flex; padding: var(--spacing-s2); margin-left: var(--spacing-s4); border-radius: var(--radius-full); background: var(--colorScheme-surfaceContainer); }
+.dsk-lang button { width: 40px; height: 32px; border-radius: var(--radius-full); font: var(--textTheme-bodySmall); font-weight: 500; color: var(--colorScheme-onSurfaceVariant); }
+.dsk-lang button[aria-pressed="true"] { background: var(--colorScheme-surface); color: var(--colorScheme-onSurface); box-shadow: var(--elevation-level1); }
+.dsk-lang button[lang="hi"] { font-family: var(--font-devanagari, var(--font-ui)); }
+/* The owner's business, at the right end of the top bar (Shreya, 20 Dec; refs Revolut Business, Airwallex, Whop):
+   a pill in the language switch's fill, avatar + short name + arrow. Its menu (switch business, profile, settings)
+   lives behind it, as the avatar does on mobile. */
+.dsk-acct { height: 40px; display: flex; align-items: center; gap: var(--spacing-s8); margin-left: var(--spacing-s8); padding: 0 var(--spacing-s12) 0 var(--spacing-s4); border-radius: var(--radius-full); background: var(--colorScheme-surfaceContainer); color: var(--colorScheme-onSurface); white-space: nowrap; transition: background-color var(--motion-fast) var(--motion-ease); }
+.dsk-acct:hover { background: var(--colorScheme-surfaceContainerHigh); }
+.dsk-acct .avatar { --_s: 32px; flex: none; font: var(--textTheme-labelSmall); font-weight: 500; }
+.dsk-acct__name { font: var(--textTheme-bodyMedium); font-weight: 500; }
+.dsk-acct .icon { flex: none; margin-left: calc(-1 * var(--spacing-s4)); color: var(--appColors-onSurfaceSubtle); }
+
+/* Page header (240:207846): pt 24, H1 30 Light, tabs 44 high; page content crossfades, the shell never moves */
+.dsk-page { padding: 0 var(--spacing-s32) var(--spacing-s48); display: flex; flex-direction: column; gap: var(--spacing-s40); animation: fade-in var(--motion-base) var(--motion-ease); }
+.screen.is-still .dsk-page, .screen.is-vt .dsk-page { animation: none; } /* is-vt: the view transition already changes it; no second fade */
+/* Desktop moves (Shreya, 17 Dec: "a weird slide animation and a weird refresh. It's not smooth"). The phone's moves
+   (tabs dissolve, push and back slide the whole screen) are for a phone; on desktop they slid the sidebar and top bar
+   in with the page. Here the shell holds still and only the main panel changes, in one short crossfade (two opaque
+   snapshots, so what matches stays put), whatever the kind of move. The phone keeps its own moves. */
+.screen.dsk { view-transition-name: none; }
+.dsk-main { view-transition-name: vt-dmain; }
+::view-transition-group(vt-dmain) { animation: none; }
+::view-transition-old(vt-dmain), ::view-transition-new(vt-dmain) { animation-duration: 180ms; animation-timing-function: var(--motion-ease); }
+.dsk-page.has-tray { padding-bottom: 120px; } /* room for the compare tray */
+.dsk-head { display: flex; flex-direction: column; gap: var(--spacing-s16); padding-top: var(--spacing-s24); margin-bottom: calc(var(--spacing-s16) - var(--spacing-s40)); }
+.dsk-head__title { font: var(--textTheme-displayMedium); font-weight: 300; letter-spacing: -0.01em; color: var(--colorScheme-onSurface); }
+.dsk-head .tabs { gap: var(--spacing-s32); }
+.dsk-head .tab { height: 44px; padding: 0; gap: var(--spacing-s6); } /* first tab starts on the title's edge (Shreya, 12 Dec) */
+.dsk-head .tab:hover { background: none; color: var(--colorScheme-onSurface); }
+
+/* ---------- Loans overview ---------- */
+.dsk-row { display: grid; grid-template-columns: minmax(0, 2fr) minmax(0, 1fr); gap: var(--spacing-s24); }
+/* Subsidies: the Refine card a little narrower (374 -> 321px) so the hero's tiles fit "4 schemes" in full (Shreya, 20 Dec) */
+.dsk-row--sub { grid-template-columns: minmax(0, 5fr) minmax(0, 2fr); }
+
+/* Hero (Shreya's fix, Figma 321:23726): full-strength sky, padding 8, two small colour-dodge clouds; a solid white panel
+   (level1, radius 12) holds three facts split by outlineSubtle hairlines, then the AI row */
+.dsk-hero { position: relative; isolation: isolate; overflow: hidden; container: dsk-hero / inline-size; display: flex; flex-direction: column; padding: var(--spacing-s8); border-radius: var(--radius-card); background: linear-gradient(color-mix(in srgb, var(--colorScheme-surface) 35%, transparent), color-mix(in srgb, var(--colorScheme-surface) 35%, transparent)), var(--gradients-skyHero); background-size: 100% 100%, 100% 211%; } /* lighter (Shreya, 12 Dec) */
+/* The clouds move together as one layer, left to right, in a seamless loop (Shreya, 12 Dec): the layer holds the Figma
+   pair twice, one panel-width apart, and slides by one panel-width, so a cloud leaving on the right is already
+   coming in on the left. */
+.dsk-hero__sky { position: absolute; inset: 0; z-index: -1; pointer-events: none; mix-blend-mode: color-dodge; } /* the blend sits on the outermost cloud group: inner groups would only blend with transparency */
+.dsk-hero__drift { position: absolute; top: 0; bottom: 0; left: -100cqw; width: 200cqw; will-change: transform; animation: dsk-drift 100s linear infinite; }
+.dsk-hero__cloud { position: absolute; width: 248px; height: 107px; background: url("../../assets/img/cloud.webp") center / cover no-repeat; }
+.dsk-hero__cloud--a { left: calc(50% * 522 / 760); top: 50px; opacity: .28; }
+.dsk-hero__cloud--b { left: -80px; top: -60px; opacity: .14; }
+.dsk-hero__cloud--a2 { left: calc(50% + 50% * 522 / 760); top: 50px; opacity: .28; }
+.dsk-hero__cloud--b2 { left: calc(50% - 80px); top: -60px; opacity: .14; }
+@keyframes dsk-drift { from { transform: translate3d(0, 0, 0); } to { transform: translate3d(100cqw, 0, 0); } }
+.dsk-hero__head { display: flex; flex-direction: column; gap: var(--spacing-s4); padding: var(--spacing-s24); }
+.dsk-hero__lbl { font: var(--textTheme-bodyLarge); font-weight: 500; color: var(--colorScheme-onSurface); }
+.dsk-hero__fig { font: var(--textTheme-displayMedium); font-weight: 300; letter-spacing: -0.01em; color: var(--colorScheme-onSurface); }
+.dsk-hero__glass { margin-top: auto; display: flex; flex-direction: column; overflow: hidden; border-radius: var(--radius-md); background: var(--colorScheme-surface); box-shadow: var(--elevation-level1); }
+.dsk-hero__facts { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); }
+.dsk-fact { display: flex; align-items: center; gap: var(--spacing-s12); padding: var(--spacing-s24); min-width: 0; }
+.dsk-fact + .dsk-fact { box-shadow: inset 1px 0 0 var(--appColors-outlineSubtle); }
+.dsk-fact__icon { flex: none; width: 48px; height: 48px; display: grid; place-items: center; border-radius: var(--radius-full); background: var(--colorScheme-surfaceContainer); color: var(--colorScheme-onSurface); }
+.dsk-fact__lbl { font: var(--textTheme-bodyMedium); font-weight: 500; color: var(--colorScheme-onSurfaceVariant); }
+.dsk-fact__val { margin-top: var(--spacing-s4); font: var(--textTheme-headlineMedium); font-weight: 300; color: var(--colorScheme-onSurface); white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+
+/* AI row: subtle, no background (DESIGN.md "AI is subtle") */
+.dsk-ask { display: flex; align-items: center; gap: var(--spacing-s8); padding: var(--spacing-s12); font: var(--textTheme-bodyMedium); font-weight: 400; color: var(--colorScheme-onSurfaceVariant); text-align: left; border-radius: var(--radius-md); transition: color var(--motion-fast) var(--motion-ease); }
+.dsk-ask__mark { flex: none; width: 16px; height: 16px; }
+.dsk-ask__q { min-width: 0; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.dsk-ask .icon { flex: none; width: 16px; height: 16px; opacity: 0; transform: translateX(-4px); transition: opacity var(--motion-fast) var(--motion-ease), transform var(--motion-fast) var(--motion-ease); }
+.dsk-ask:hover, .dsk-ask:focus-visible { color: var(--colorScheme-onSurface); }
+.dsk-ask:hover .icon, .dsk-ask:focus-visible .icon { opacity: 1; transform: none; }
+.dsk-ask:focus-visible { box-shadow: var(--focusRing); outline: none; }
+
+/* CIBIL MSME Rank (272:209308) */
+.dsk-cmr { position: relative; display: flex; flex-direction: column; overflow: hidden; border-radius: var(--radius-card); background: var(--colorScheme-surface); box-shadow: var(--elevation-level1); }
+/* The hairline sits above full-bleed children (the grey header strip, the chart) so it never breaks (Shreya, 12 Dec) */
+.dsk-cmr::after, .dsk-card::after { content: ""; position: absolute; inset: 0; z-index: 2; border-radius: inherit; box-shadow: var(--stroke-card); pointer-events: none; }
+.dsk-cmr__head { display: flex; align-items: center; justify-content: space-between; gap: var(--spacing-s8); padding: var(--spacing-s16) var(--spacing-s20); background: var(--colorScheme-surfaceContainerLow); }
+.dsk-cmr__title { display: flex; align-items: center; gap: var(--spacing-s8); font: var(--textTheme-headlineSmall); font-weight: 300; color: var(--colorScheme-onSurface); }
+.dsk-cmr__date { font: var(--textTheme-bodySmall); font-weight: 400; color: var(--colorScheme-onSurfaceVariant); white-space: nowrap; }
+.cgauge[data-act] { cursor: pointer; } /* the gauge opens the rank details drawer, as the ⓘ does */
+.dsk-cmr__body { flex: 1 1 auto; display: flex; flex-direction: column; align-items: center; justify-content: center; padding: var(--spacing-s16) 0 var(--spacing-s12); }
+/* Gauge (old desktop 476:200254): 180 × 118, bars about the centre (90, 90), needle 0° = rank 1, 180° = rank 10 */
+  transform-box: view-box; transform-origin: 90px 90px; opacity: 0; transform: scale(.82) rotate(-8deg);
+  transition: opacity 340ms var(--motion-ease) calc(var(--i) * 34ms), transform 560ms var(--motion-ease) calc(var(--i) * 34ms);
+}
+.dsk-hero .dsk-ask { margin: calc(-1 * var(--spacing-s8)) var(--spacing-s12) var(--spacing-s8); padding: var(--spacing-s8) var(--spacing-s12); } /* text on the facts' 24 edge (12 + 12) */
+.dsk-cmr > .dsk-ask { margin: 0 var(--spacing-s8) var(--spacing-s8); padding: var(--spacing-s8) var(--spacing-s12); } /* text on the card's 20 edge (8 + 12) */
+.dsk-info { display: inline-grid; place-items: center; width: 24px; height: 24px; border-radius: var(--radius-full); color: var(--colorScheme-onSurfaceVariant); }
+.dsk-info:hover { background: var(--colorScheme-surfaceContainer); color: var(--colorScheme-onSurface); }
+.dsk-info:focus-visible { box-shadow: var(--focusRing); }
+
+/* Sections: heading 20 Light + count, View all in navy secondary; 16 heading → content, 32 between sections */
+.dsk-sec { display: flex; flex-direction: column; gap: var(--spacing-s12); } /* rhythm: 12 title to content, 24 rows, 40 sections (Shreya, 12 Dec) */
+.dsk-filters + .dsk-grid3 { margin-top: var(--spacing-s4); } /* controls to their cards: 16 */
+.dsk-sec__head { display: flex; align-items: center; justify-content: space-between; gap: var(--spacing-s12); min-height: 36px; }
+.dsk-sec__title { font: var(--textTheme-headlineMedium); font-weight: 300; color: var(--colorScheme-onSurface); }
+.dsk-sec__count { vertical-align: 3px; margin-left: var(--spacing-s6); }
+.dsk-viewall, .dsk-viewall .icon { color: var(--colorScheme-secondary); }
+.dsk-viewall { font-weight: 500; margin-right: calc(-1 * var(--spacing-s4)); }
+
+/* Filter row (272:209557): quick chips left, Sort and Filters right */
+.dsk-filters { display: flex; align-items: center; justify-content: space-between; gap: var(--spacing-s16); }
+.dsk-filters__chips, .dsk-filters__menus { display: flex; align-items: center; gap: var(--spacing-s8); }
+.dsk-filters__menus { gap: var(--spacing-s10); }
+.dsk-filters .chip b { font-weight: 500; }
+.dsk-filters .chip .dsk-dim { color: var(--colorScheme-onSurfaceVariant); }
+.dsk-filters .chip .icon:last-child { transition: transform var(--motion-fast) var(--motion-ease); }
+.dsk-filters .chip[aria-expanded="true"] .icon:last-child { transform: rotate(180deg); }
+.dsk-popwrap { position: relative; }
+.dsk-pop { position: absolute; right: 0; top: calc(100% + var(--spacing-s8)); z-index: 8; min-width: 240px; display: flex; flex-direction: column; padding: var(--spacing-s6); border-radius: var(--radius-lg); background: var(--colorScheme-surface); box-shadow: var(--stroke-card), var(--elevation-level3); animation: dsk-pop-in var(--motion-fast) var(--motion-ease); transform-origin: top right; }
+@keyframes dsk-pop-in { from { opacity: 0; transform: translateY(-4px) scale(.98); } }
+.dsk-pop__opt { height: 40px; display: flex; align-items: center; justify-content: space-between; gap: var(--spacing-s12); padding: 0 var(--spacing-s12); border-radius: var(--radius-sm); font: var(--textTheme-bodyMedium); font-weight: 400; color: var(--colorScheme-onSurface); text-align: left; }
+.dsk-pop__opt:hover, .dsk-pop__opt:focus-visible { background: var(--colorScheme-surfaceContainerLow); outline: none; }
+.dsk-pop__opt[aria-selected="true"] { font-weight: 500; }
+.dsk-pop__opt .icon { color: var(--colorScheme-primary); }
+.dsk-pop--filter { width: 280px; gap: var(--spacing-s10); padding: var(--spacing-s16); }
+.dsk-pop__lbl { font: var(--textTheme-bodySmall); font-weight: 500; color: var(--colorScheme-onSurfaceVariant); }
+.dsk-pop__lbl + .check { margin-top: calc(-1 * var(--spacing-s2)); }
+.dsk-pop .check + .dsk-pop__lbl { margin-top: var(--spacing-s6); }
+.dsk-pop__foot { display: flex; align-items: center; justify-content: space-between; margin-top: var(--spacing-s6); padding-top: var(--spacing-s12); box-shadow: inset 0 1px 0 var(--colorScheme-outlineVariant); }
+.dsk-pop__foot .btn { margin-left: calc(-1 * var(--spacing-s10)); }
+.dsk-pop__count { font: var(--textTheme-bodySmall); font-weight: 400; color: var(--colorScheme-onSurfaceVariant); }
+
+/* Grids: 3-up cards and tiles, 2-up data cards, 24 gutter */
+.dsk-grid3 { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: var(--spacing-s24); }
+.dsk-grid3.is-empty { grid-template-columns: 1fr; }
+.dsk-grid2 { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: var(--spacing-s24); }
+.dsk-grid3 + .dsk-grid2 { margin-top: var(--spacing-s12); } /* rows inside a section sit 24 apart, the same as the gutter */
+.dsk-grid3 .lcard .fig, .dsk-grid3 .lcard .kv b, .dsk-fact__val { font-variant-numeric: tabular-nums; }
+.dsk-grid3 .lcard__head { align-items: center; } /* the tag centres on the logo, as in Figma 272:209684 */
+.dsk-grid3 .lcard { transition: box-shadow var(--motion-base) var(--motion-ease), transform var(--motion-base) var(--motion-ease); }
+.dsk-grid3 .lcard:hover { box-shadow: var(--stroke-card), var(--elevation-level2); }
+.dsk-grid3 .lcard.is-picked:hover { box-shadow: inset 0 0 0 1.5px var(--colorScheme-primary), var(--elevation-level2); }
+.dsk-pick { padding: var(--spacing-s4); }
+.dsk-pick__body { position: relative; isolation: isolate; overflow: hidden; padding: var(--spacing-s16) var(--spacing-s16) var(--spacing-s20); border-radius: var(--radius-lg);
+  background: linear-gradient(color-mix(in srgb, var(--colorScheme-surface) 35%, transparent), color-mix(in srgb, var(--colorScheme-surface) 35%, transparent)), var(--gradients-skyHero); } /* full height, so the sky fades to white into the card as in 349:29628 */
+.dsk-pick__sky { position: absolute; inset: 0; z-index: -1; pointer-events: none; mix-blend-mode: color-dodge; }
+.dsk-pick__cloud--a { left: 58%; top: 56px; opacity: .3; }
+.dsk-pick__cloud--b { left: -170px; top: 36px; opacity: .2; }
+.dsk-pick .lcard__figs, .dsk-pick .lcard__rows, .dsk-pick .lcard__acts { margin-left: var(--spacing-s16); margin-right: var(--spacing-s16); }
+.dsk-pick .lcard__figs { margin-top: 0; border-top: 1px solid var(--appColors-outlineSubtle); }
+.dsk-pick .lcard__acts { margin-bottom: var(--spacing-s12); }
+.dsk-skcard { display: flex; flex-direction: column; gap: var(--spacing-s12); }
+.dsk-skcard .sk--round { border-radius: var(--radius-full); }
+.dsk-skcard__figs { display: flex; gap: var(--spacing-s32); padding: var(--spacing-s12) 0; }
+.dsk-empty { border-radius: var(--radius-card); box-shadow: var(--stroke-card); background: var(--colorScheme-surface); }
+
+/* Debt profile: the three blocks (Shreya, 12 Dec) */
+.dsk-debt { position: relative; height: 93px; display: flex; align-items: center; justify-content: space-between; padding: 0 var(--spacing-s16) 0 var(--spacing-s20); border-radius: var(--radius-card); background: var(--colorScheme-surfaceContainerLow); overflow: hidden; } /* neutral, no stroke or shadow: part of the page (Shreya, 12 Dec) */
+.dsk-debt__fig { font: var(--textTheme-headlineMedium); font-weight: 300; letter-spacing: -0.01em; font-variant-numeric: tabular-nums; color: var(--colorScheme-onSurface); }
+.dsk-debt__lbl { margin-top: var(--spacing-s4); font: var(--textTheme-bodySmall); font-weight: 500; color: var(--colorScheme-onSurfaceVariant); }
+.dsk-debt__art { width: 64px; height: 64px; object-fit: contain; mix-blend-mode: multiply; }
+
+/* Data cards (280:209896): one card treatment, r20 + hairline + level1 */
+.dsk-card { position: relative; display: flex; flex-direction: column; border-radius: var(--radius-card); background: var(--colorScheme-surface); box-shadow: var(--elevation-level1); overflow: hidden; }
+.dsk-card__title { display: flex; align-items: center; gap: var(--spacing-s8); font: var(--textTheme-headlineSmall); font-weight: 300; color: var(--colorScheme-onSurface); }
+.dsk-count { display: inline-grid; place-items: center; min-width: 20px; height: 20px; padding: 0 var(--spacing-s6); border-radius: var(--radius-full); background: var(--colorScheme-surfaceContainer); font: var(--textTheme-bodySmall); font-weight: 500; color: var(--colorScheme-onSurface); }
+.dsk-trend { padding-top: var(--spacing-s20); gap: var(--spacing-s16); }
+.dsk-trend > .dsk-card__title, .dsk-trend__fig { padding: 0 var(--spacing-s20); }
+.dsk-trend > .dsk-card__title { min-height: 36px; } /* same header row as Term loans, so the two titles sit on one line */
+.dsk-trend__amt { font: var(--textTheme-displayLarge); font-weight: 300; letter-spacing: -0.02em; color: var(--colorScheme-onSurface); font-variant-numeric: tabular-nums; }
+.dsk-trend__lbl { margin-top: var(--spacing-s4); font: var(--textTheme-bodyMedium); font-weight: 400; color: var(--colorScheme-onSurfaceVariant); }
+/* Interactive trend (Shreya, 12 Dec): drawn from the data, full bleed, headroom for the tooltip so nothing is cut */
+.dsk-trend__chart { position: relative; flex: 1 1 auto; min-height: 152px; cursor: crosshair; touch-action: none; outline: none; }
+.dsk-trend__chart:focus-visible { box-shadow: inset var(--focusRing); }
+.dsk-trend__svg { position: absolute; left: 0; right: 0; bottom: 32px; width: 100%; height: 104px; overflow: visible; }
+.dsk-trend__fill { fill: url(#dsk-trend-grad); }
+.dsk-trend__line { fill: none; stroke: color-mix(in srgb, var(--appColors-success) 55%, transparent); stroke-width: 1.5; vector-effect: non-scaling-stroke; }
+.dsk-trend__stop-a { stop-color: var(--appColors-success); stop-opacity: .22; }
+.dsk-trend__stop-b { stop-color: var(--appColors-success); stop-opacity: .02; }
+.dsk-trend__rule { position: absolute; bottom: 32px; width: 1px; background: var(--colorScheme-outlineVariant); pointer-events: none; transition: left var(--motion-fast) var(--motion-ease), top var(--motion-fast) var(--motion-ease); }
+.dsk-trend__pin { position: absolute; width: 11px; height: 11px; margin: -6px 0 0 -6px; border-radius: var(--radius-full); background: var(--colorScheme-primary); box-shadow: 0 0 0 2px var(--colorScheme-surface), 0 0 0 3px var(--colorScheme-primary); pointer-events: none; transition: left var(--motion-fast) var(--motion-ease), top var(--motion-fast) var(--motion-ease); }
+.dsk-trend__pin.is-future { background: var(--colorScheme-surface); }
+.dsk-trend__tip { position: absolute; transform: translate(-50%, calc(-100% - var(--spacing-s12))); display: flex; flex-direction: column; align-items: center; gap: var(--spacing-s4); padding: var(--spacing-s8) var(--spacing-s12); border-radius: var(--radius-sm); background: var(--colorScheme-surface); box-shadow: var(--stroke-card), var(--elevation-level2); white-space: nowrap; pointer-events: none; transition: left var(--motion-fast) var(--motion-ease), top var(--motion-fast) var(--motion-ease); }
+.dsk-trend__tip b { font: var(--textTheme-bodyMedium); font-family: var(--font-display); font-weight: 300; color: var(--colorScheme-onSurface); font-variant-numeric: tabular-nums; }
+.dsk-trend__tip span { font: var(--textTheme-bodySmall); font-weight: 400; color: var(--colorScheme-onSurfaceVariant); }
+.dsk-trend__months { position: absolute; left: 0; right: 0; bottom: 0; height: 32px; box-shadow: inset 0 1px 0 var(--colorScheme-outlineVariant); background: var(--colorScheme-surface); pointer-events: none; }
+/* Each month sits under its own data point (it used to be spread evenly, which put "Dec" under November) */
+.dsk-trend__months span { position: absolute; top: 50%; transform: translate(-50%, -50%); font: var(--textTheme-labelSmall); font-weight: 400; color: var(--appColors-onSurfaceSubtle); white-space: nowrap; }
+.dsk-trend__months span:first-child { transform: translate(var(--spacing-s12), -50%); }
+.dsk-trend__months span:last-child { transform: translate(calc(-100% - var(--spacing-s12)), -50%); }
+@media (prefers-reduced-motion: reduce) { .dsk-trend__rule, .dsk-trend__pin, .dsk-trend__tip { transition: none; } }
+.dsk-term { padding: var(--spacing-s20); gap: var(--spacing-s8); }
+.dsk-term__head { display: flex; align-items: center; justify-content: space-between; min-height: 36px; }
+.dsk-term__list { display: flex; flex-direction: column; }
+.dsk-term__row { display: flex; align-items: center; gap: var(--spacing-s16); padding: var(--spacing-s12) 0; }
+.dsk-term__date { flex: none; width: 48px; height: 48px; display: flex; flex-direction: column; align-items: center; justify-content: center; border-radius: var(--radius-md); background: var(--colorScheme-surfaceContainerLow); color: var(--colorScheme-onSurface); }
+.dsk-term__date b { font: var(--textTheme-titleLarge); font-weight: 300; font-variant-numeric: tabular-nums; line-height: 20px; }
+.dsk-term__date span { font: var(--textTheme-labelSmall); font-weight: 500; color: var(--colorScheme-onSurfaceVariant); }
+/* Due today (Shreya, 12 Dec: "high severity"): the date tile and a tag turn warning; the figure stays neutral */
+.dsk-term__row.is-due .dsk-term__date { background: var(--appColors-warningContainer); color: var(--appColors-onWarningContainer); }
+.dsk-term__row.is-due .dsk-term__date span { color: var(--appColors-onWarningContainer); }
+.dsk-term__name { flex: 1 1 auto; display: flex; flex-direction: column; gap: var(--spacing-s4); min-width: 0; }
+.dsk-term__name b { font: var(--textTheme-bodyLarge); font-weight: 500; color: var(--colorScheme-onSurface); }
+.dsk-term__name > span { display: flex; align-items: center; gap: var(--spacing-s6); font: var(--textTheme-bodySmall); font-weight: 400; color: var(--colorScheme-onSurfaceVariant); }
+.dsk-term__name .tag { height: 20px; padding: 0 var(--spacing-s8); }
+.dsk-term__amt { display: flex; align-items: baseline; gap: var(--spacing-s4); font: var(--textTheme-headlineMedium); font-weight: 300; color: var(--colorScheme-onSurface); text-align: right; font-variant-numeric: tabular-nums; white-space: nowrap; }
+.dsk-term__amt small { min-width: 40px; text-align: left; font: var(--textTheme-bodySmall); font-weight: 400; color: var(--colorScheme-onSurfaceVariant); } /* one slot for /mo and in full, so the figures align */
+
+/* ---------- Loan offers (Phase 2) ---------- */
+/* Amount: the lead chip of the filter row (Shreya, 13 Dec), blue once set like any chosen chip */
+.dsk-amtchip .icon:first-child { color: var(--colorScheme-primary); }
+.dsk-amtchip.is-selected .icon:first-child { color: inherit; }
+.dsk-filters__div { width: 1px; height: 24px; margin: 0 var(--spacing-s4); background: var(--colorScheme-outlineVariant); }
+/* Offer rows: one lender per row, figures in shared columns so the eye can run down each one */
+.dsk-orows { display: flex; flex-direction: column; gap: var(--spacing-s12); margin-top: var(--spacing-s4); }
+/* Offer row (Figma 1440:74705 "All 7 offers", in DS tokens): a white card, padding 20, two lines 16 apart.
+   Line 1: logo 40, name (16 Medium) over "type · cover" (12), tags at the far right. Line 2: four figures, label (12) over
+   value (18 Light), 48 apart and bottom-aligned, with Compare and Apply now at the end. Columns have a fixed minimum so
+   the figures line up down the list. */
+.dsk-orow { display: flex; flex-direction: column; gap: var(--spacing-s16); padding: var(--spacing-s20); border-radius: var(--radius-card); background: var(--colorScheme-surface); box-shadow: var(--stroke-card), var(--elevation-level1); transition: box-shadow var(--motion-base) var(--motion-ease); }
+.dsk-orow:hover { box-shadow: var(--stroke-card), var(--elevation-level2); }
+.dsk-orow.is-picked { box-shadow: inset 0 0 0 1.5px var(--colorScheme-primary), var(--elevation-level1); }
+.dsk-orow__lender { display: flex; align-items: center; gap: var(--spacing-s12); min-width: 0; }
+.dsk-orow__who { flex: 1 1 auto; min-width: 0; }
+.dsk-orow__name { font: var(--textTheme-bodyLarge); font-weight: 500; color: var(--colorScheme-onSurface); white-space: nowrap; }
+.dsk-orow__type { font: var(--textTheme-bodySmall); font-weight: 500; color: var(--colorScheme-onSurfaceVariant); white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+.dsk-orow__tags { display: flex; gap: var(--spacing-s8); flex: none; }
+.dsk-orow__figs { display: flex; align-items: flex-end; gap: var(--spacing-s48); }
+.dsk-orow__fig { min-width: 104px; }
+.dsk-orow__lbl { font: var(--textTheme-bodySmall); font-weight: 500; color: var(--colorScheme-onSurfaceVariant); white-space: nowrap; }
+.dsk-orow__val { margin-top: var(--spacing-s4); font: var(--textTheme-headlineSmall); font-weight: 300; line-height: 28px; color: var(--colorScheme-onSurface); font-variant-numeric: tabular-nums; white-space: nowrap; }
+.dsk-orow__val small { margin-left: var(--spacing-s4); font: var(--textTheme-bodySmall); font-weight: 400; color: var(--colorScheme-onSurfaceVariant); }
+.dsk-orow__acts { display: flex; align-items: center; gap: var(--spacing-s16); margin-left: auto; }
+.dsk-orows.is-empty { display: block; }
+
+/* ---------- Compare (Figma 1440:74936 / 75096 / 75317 / 75655, in DS tokens) ----------
+   A label column and three lender columns share one row grid (subgrid), so every value lines up with its label. A lender
+   column is a soft blue card: logo, name and type, the amount and the "Select to apply" toggle on the tint, then the values
+   on a white inset. Picking columns feeds one apply bar (the mobile nuance: apply to several lenders at once). */
+.dsk-cmp__count { margin-left: var(--spacing-s8); font: var(--textTheme-bodyMedium); font-weight: 400; color: var(--appColors-onSurfaceSubtle); }
+.dsk-cmp__tools { display: flex; align-items: center; gap: var(--spacing-s16); }
+.dsk-cmp { display: grid; grid-template-columns: 160px repeat(3, minmax(0, 1fr)); grid-template-rows: repeat(var(--rows), auto); column-gap: var(--spacing-s16); padding: var(--spacing-s20); border-radius: var(--radius-card); background: var(--colorScheme-surface); box-shadow: var(--stroke-card), var(--elevation-level1); }
+.dsk-cmp__labels, .dsk-cmp__col, .dsk-cmp__slot { grid-row: 1 / -1; display: grid; grid-template-rows: subgrid; }
+.dsk-cmp__label { display: flex; align-items: flex-start; padding: var(--spacing-s12) 0; font: var(--textTheme-bodyMedium); font-weight: 500; color: var(--colorScheme-onSurfaceVariant); box-shadow: inset 0 -1px 0 var(--appColors-outlineSubtle); }
+.dsk-cmp__label { flex-direction: column; gap: var(--spacing-s2); }
+.dsk-cmp__label:nth-child(1) { padding-top: var(--spacing-s20); } /* on the lender's name */
+.dsk-cmp__label:nth-child(2) { padding-top: var(--spacing-s8); }  /* on "Loan up to" */
+.dsk-cmp__label:nth-child(3) { padding-top: var(--spacing-s16); } /* centred on the select button */
+.dsk-cmp__lsub { font: var(--textTheme-bodySmall); font-weight: 400; color: var(--appColors-onSurfaceSubtle); }
+.dsk-cmp__aux { margin-left: var(--spacing-s6); font: var(--textTheme-bodySmall); font-weight: 400; color: var(--colorScheme-onSurfaceVariant); }
+.dsk-cmp__label:last-child { box-shadow: none; }
+.dsk-cmp__col { padding: 0 var(--spacing-s4) var(--spacing-s4); border-radius: var(--radius-card); background: var(--colorScheme-primaryContainer); }
+.dsk-cmp__cell { min-width: 0; }
+.dsk-cmp__lender { display: flex; align-items: center; gap: var(--spacing-s12); padding: var(--spacing-s16) var(--spacing-s12) var(--spacing-s8); }
+.dsk-cmp__who { flex: 1 1 auto; min-width: 0; }
+.dsk-cmp__name { font: var(--textTheme-bodyLarge); font-weight: 500; color: var(--colorScheme-onSurface); white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+.dsk-cmp__type, .dsk-cmp__sub { font: var(--textTheme-bodySmall); font-weight: 400; color: var(--colorScheme-onSurfaceVariant); white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+.dsk-cmp__amount { padding: var(--spacing-s8) var(--spacing-s12); }
+.dsk-cmp__lbl { font: var(--textTheme-bodySmall); font-weight: 500; color: var(--colorScheme-onSurfaceVariant); }
+.dsk-cmp__fig { margin-top: var(--spacing-s2); font: var(--textTheme-displayMedium); font-weight: 300; color: var(--colorScheme-onSurface); font-variant-numeric: tabular-nums; }
+.dsk-cmp__pick { padding: var(--spacing-s8) var(--spacing-s12) var(--spacing-s16); }
+.dsk-cmp__pickbtn { width: 100%; background: var(--colorScheme-surface); }
+.dsk-cmp__pickbtn[aria-pressed="true"] { background: var(--colorScheme-secondary); color: var(--colorScheme-onSecondary); box-shadow: none; }
+.dsk-cmp__val { padding: var(--spacing-s12) var(--spacing-s16); background: var(--colorScheme-surface); box-shadow: inset 0 1px 0 var(--appColors-outlineSubtle); }
+.dsk-cmp__val.is-first { border-radius: var(--radius-lg) var(--radius-lg) 0 0; box-shadow: none; }
+.dsk-cmp__val.is-last { border-radius: 0 0 var(--radius-lg) var(--radius-lg); }
+.dsk-cmp__val.is-first.is-last { border-radius: var(--radius-lg); }
+.dsk-cmp__vtop { display: flex; align-items: center; justify-content: space-between; gap: var(--spacing-s8); }
+.dsk-cmp__main { font: var(--textTheme-bodyLarge); font-weight: 400; color: var(--colorScheme-onSurface); font-variant-numeric: tabular-nums; white-space: nowrap; }
+.dsk-cmp__sub { margin-top: var(--spacing-s2); }
+.dsk-cmp__vtop .tag { height: 20px; padding: 0 var(--spacing-s8); }
+/* Empty slot: a dashed column that adds offers; with one offer added, the first slot suggests three more */
+.dsk-cmp__slot { grid-row: 1 / -1; display: flex; flex-direction: column; gap: var(--spacing-s24); padding: var(--spacing-s32) var(--spacing-s16) var(--spacing-s16); border: 1px dashed var(--colorScheme-outline); border-radius: var(--radius-card); background: var(--colorScheme-surface); }
+.dsk-cmp__add { display: flex; flex-direction: column; align-items: center; text-align: center; }
+.dsk-cmp__plus { width: 48px; height: 48px; display: grid; place-items: center; margin-bottom: var(--spacing-s16); border-radius: var(--radius-full); background: var(--colorScheme-primaryContainer); color: var(--colorScheme-primary); transition: background var(--motion-fast) var(--motion-ease), transform var(--motion-fast) var(--motion-ease); }
+.dsk-cmp__plus:hover { background: color-mix(in srgb, var(--colorScheme-primary) 16%, var(--colorScheme-primaryContainer)); }
+.dsk-cmp__plus:active { transform: scale(.96); }
+.dsk-cmp__plus:focus-visible { outline: none; box-shadow: var(--focusRing); }
+.dsk-cmp__addt { font: var(--textTheme-bodyLarge); font-weight: 500; color: var(--colorScheme-onSurface); }
+.dsk-cmp__adds { margin: var(--spacing-s4) 0 var(--spacing-s16); font: var(--textTheme-bodyMedium); font-weight: 400; color: var(--colorScheme-onSurfaceVariant); }
+.dsk-cmp__sug { display: flex; flex-direction: column; gap: var(--spacing-s12); padding-top: var(--spacing-s20); box-shadow: inset 0 1px 0 var(--appColors-outlineSubtle); }
+.dsk-cmp__sugt { font: var(--textTheme-bodySmall); font-weight: 500; color: var(--colorScheme-onSurfaceVariant); }
+.dsk-cmp__suglist { list-style: none; margin: 0 calc(-1 * var(--spacing-s8)); padding: 0; display: flex; flex-direction: column; }
+.dsk-cmp__suglist li + li .dsk-cmp__sugrow::before { content: ""; position: absolute; left: var(--spacing-s8); right: var(--spacing-s8); top: 0; height: 1px; background: var(--appColors-outlineSubtle); }
+.dsk-cmp__sugrow { position: relative; width: 100%; display: flex; align-items: center; gap: var(--spacing-s12); padding: var(--spacing-s12) var(--spacing-s8); border-radius: var(--radius-md); text-align: left; transition: background var(--motion-fast) var(--motion-ease); }
+.dsk-cmp__sugrow:hover { background: var(--colorScheme-surfaceContainerLow); }
+.dsk-cmp__sugrow:hover::before, .dsk-cmp__suglist li:hover + li .dsk-cmp__sugrow::before { opacity: 0; }
+.dsk-cmp__sugrow:focus-visible { outline: none; box-shadow: var(--focusRing); }
+.dsk-cmp__sugrow .dsk-cmp__who { display: flex; flex-direction: column; }
+.dsk-cmp__sugadd { margin-left: auto; display: grid; place-items: center; width: 32px; height: 32px; border-radius: var(--radius-full); color: var(--colorScheme-primary); transition: background var(--motion-fast) var(--motion-ease); }
+.dsk-cmp__sugrow:hover .dsk-cmp__sugadd { background: var(--colorScheme-primaryContainer); }
+.dsk-cmp__sname { font: var(--textTheme-bodyMedium); font-weight: 500; color: var(--colorScheme-onSurface); }
+/* AI Mitra bar (Shreya, 13 Dec: "use the soft blue gradient we did for AI Mitra in mobile… thinner… Ask AI Mitra in primary
+   onContainer"). The mobile Debt-profile ask (.lov-ask): Mitra's glass, its glow token spreading from the mark at under half
+   strength, white inner hairline and a primaryContainer ring; one line of bodyMedium. */
+.dsk-mitrabar { position: relative; isolation: isolate; display: flex; align-items: center; gap: var(--spacing-s10); width: 100%; min-height: 48px; padding: var(--spacing-s8) var(--spacing-s16); border-radius: var(--radius-lg); text-align: left;
+  background: var(--colorScheme-surface); box-shadow: inset 0 0 0 1px var(--colorScheme-surface), 0 0 0 1px var(--colorScheme-primaryContainer), var(--shadow-chip); transition: box-shadow var(--motion-fast) var(--motion-ease); }
+.dsk-mitrabar::before { content: ""; position: absolute; inset: 0; z-index: -1; border-radius: inherit; pointer-events: none; opacity: 0; transition: opacity 700ms var(--motion-ease);
+  background: var(--gradients-glassSheen), var(--gradients-aiGlow); background-size: 100% 100%, 60% 420%; background-position: 0 0, 0 50%; background-repeat: no-repeat; }
+.dsk-mitrabar:hover { box-shadow: inset 0 0 0 1px var(--colorScheme-surface), 0 0 0 1px var(--colorScheme-primaryContainer), var(--elevation-level2); }
+.dsk-mitrabar:focus-visible { outline: none; box-shadow: inset 0 0 0 1px var(--colorScheme-surface), var(--focusRing); }
+.dsk-mitrabar { overflow: hidden; } /* the shine stays inside */
+.dsk-mitrabar::after { content: ""; position: absolute; inset: 0; pointer-events: none; transform: translateX(-110%); background: linear-gradient(105deg, transparent 35%, color-mix(in srgb, var(--colorScheme-surface) 85%, transparent) 50%, transparent 65%); }
+.dsk-mitrabar.is-in::before { opacity: .45; }
+.dsk-mitrabar.is-in:not(.is-done)::after { animation: ask-shine 1100ms var(--motion-ease) 500ms both; }
+.dsk-mitrabar__mark { flex: none; width: 18px; height: 18px; filter: grayscale(1); opacity: .5; transition: filter 700ms var(--motion-ease), opacity 700ms var(--motion-ease); }
+.dsk-mitrabar.is-in .dsk-mitrabar__mark { filter: none; opacity: 1; }
+@media (prefers-reduced-motion: reduce) { .dsk-mitrabar::before, .dsk-mitrabar__mark { transition: none; } .dsk-mitrabar::after { display: none; } }
+.dsk-mitrabar__q { flex: 1 1 auto; min-width: 0; font: var(--textTheme-bodyMedium); font-weight: 400; color: var(--colorScheme-onSurface); white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+.dsk-mitrabar__cta { flex: none; display: inline-flex; align-items: center; gap: var(--spacing-s4); font: var(--textTheme-bodyMedium); font-weight: 500; color: var(--colorScheme-onPrimaryContainer); }
+.dsk-mitrabar__cta .icon { width: 16px; height: 16px; transition: transform var(--motion-fast) var(--motion-ease); }
+.dsk-mitrabar:hover .dsk-mitrabar__cta .icon { transform: translateX(2px); }
+.dsk-cmp__foot { grid-column: 1 / -1; display: flex; align-items: center; gap: var(--spacing-s12); margin-top: var(--spacing-s20); padding-top: var(--spacing-s20); box-shadow: inset 0 1px 0 var(--appColors-outlineSubtle); }
+.dsk-cmp__said { flex: 1 1 auto; min-width: 0; font: var(--textTheme-bodyMedium); font-weight: 400; color: var(--colorScheme-onSurfaceVariant); }
+.dsk-cmp__legal { font: var(--textTheme-bodySmall); font-weight: 400; color: var(--appColors-onSurfaceSubtle); }
+/* Add offers drawer (1440:75317): from the right, the dialog standard's head and foot */
+.dsk-drawer-scrim { position: absolute; inset: 0; z-index: 30; background: color-mix(in srgb, var(--colorScheme-scrim) 32%, transparent); animation: fade-in var(--motion-fast) var(--motion-ease); }
+.dsk-drawer { position: absolute; top: 0; right: 0; bottom: 0; width: 480px; display: flex; flex-direction: column; border-radius: var(--radius-card) 0 0 var(--radius-card); background: var(--colorScheme-surface); box-shadow: var(--elevation-level4); animation: dsk-drawer-in var(--motion-base) var(--motion-ease); }
+.dsk-drawer-scrim.is-still, .dsk-drawer.is-still { animation: none; }
+@keyframes dsk-drawer-in { from { transform: translateX(24px); opacity: 0; } }
+.dsk-drawer__sub { font: var(--textTheme-bodySmall); font-weight: 400; color: var(--colorScheme-onSurfaceVariant); }
+.dsk-drawer__tools { display: flex; flex-direction: column; gap: var(--spacing-s12); padding: var(--spacing-s20) var(--spacing-s24) var(--spacing-s8); }
+.dsk-drawer__search { height: 40px; display: flex; align-items: center; gap: var(--spacing-s8); padding: 0 var(--spacing-s12); border-radius: var(--radius-full); box-shadow: var(--stroke-card); color: var(--appColors-onSurfaceSubtle); }
+.dsk-drawer__search:focus-within { box-shadow: inset 0 0 0 2px var(--colorScheme-primary); }
+.dsk-drawer__search input { flex: 1 1 auto; min-width: 0; border: 0; outline: none; background: transparent; font: var(--textTheme-bodyMedium); font-weight: 400; color: var(--colorScheme-onSurface); }
+.device .dsk-drawer__search input:focus-visible { box-shadow: none; }
+.dsk-drawer__chips { display: flex; flex-wrap: wrap; gap: var(--spacing-s8); }
+.dsk-drawer__list { flex: 1 1 auto; overflow-y: auto; display: flex; flex-direction: column; gap: var(--spacing-s8); padding: var(--spacing-s8) var(--spacing-s16) var(--spacing-s16); }
+.dsk-drawer__row { display: grid; grid-template-columns: 20px 40px minmax(0, 1fr) auto auto; align-items: center; gap: var(--spacing-s12); padding: var(--spacing-s12); border-radius: var(--radius-md); box-shadow: var(--stroke-card); text-align: left; transition: background var(--motion-fast) var(--motion-ease), box-shadow var(--motion-fast) var(--motion-ease); }
+.dsk-drawer__row:hover:not(:disabled) { background: var(--colorScheme-surfaceContainerLow); }
+.dsk-drawer__row.is-on { background: var(--colorScheme-surfaceContainerLow); box-shadow: inset 0 0 0 1.5px var(--colorScheme-primary); }
+.dsk-drawer__row:disabled { opacity: .5; cursor: not-allowed; }
+.dsk-drawer__row:focus-visible { box-shadow: var(--focusRing); outline: none; }
+.dsk-drawer__row.is-on .dsk-drawer__box { background: var(--colorScheme-primary); box-shadow: none; }
+.dsk-drawer__row.is-on .dsk-drawer__box svg { opacity: 1; }
+.dsk-drawer__who { min-width: 0; display: flex; flex-direction: column; }
+.dsk-drawer__who b { font: var(--textTheme-bodyMedium); font-weight: 500; color: var(--colorScheme-onSurface); white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+.dsk-drawer__who span, .dsk-drawer__amt span { font: var(--textTheme-bodySmall); font-weight: 400; color: var(--colorScheme-onSurfaceVariant); }
+.dsk-drawer__rate { font: var(--textTheme-bodyMedium); font-weight: 400; color: var(--colorScheme-onSurface); white-space: nowrap; }
+.dsk-drawer__amt { display: flex; flex-direction: column; align-items: flex-end; }
+.dsk-drawer__amt b { font: var(--textTheme-bodyMedium); font-weight: 500; color: var(--colorScheme-onSurface); }
+.dsk-drawer__none { padding: var(--spacing-s24); text-align: center; font: var(--textTheme-bodyMedium); color: var(--colorScheme-onSurfaceVariant); }
+.dsk-drawer .dsk-modal__foot { padding-top: var(--spacing-s16); }
+
+/* ---------- Applications (old desktop 2289:324505 layouts, mobile sequence) ---------- */
+.dsk-card { border-radius: var(--radius-card); background: var(--colorScheme-surface); box-shadow: var(--stroke-card), var(--elevation-level1); }
+.dsk-apps { display: flex; flex-direction: column; gap: var(--spacing-s16); }
+.dsk-app { padding: var(--spacing-s4); border-radius: var(--radius-card); background: var(--colorScheme-surface); box-shadow: var(--stroke-card), var(--elevation-level1); }
+.dsk-app__head { position: relative; isolation: isolate; overflow: hidden; display: flex; align-items: center; gap: var(--spacing-s12); padding: var(--spacing-s12) var(--spacing-s16); border-radius: var(--radius-lg);
+  background: linear-gradient(color-mix(in srgb, var(--colorScheme-surface) 55%, transparent), color-mix(in srgb, var(--colorScheme-surface) 55%, transparent)), var(--gradients-skyHero); background-size: 100% 100%, 100% 211%; } /* softer band (Shreya, 13 Dec) */
+.dsk-app.is-closed .dsk-app__head, .dsk-app.is-sk .dsk-app__head { background: var(--colorScheme-surfaceContainerLow); }
+.dsk-app__who { flex: 1 1 auto; min-width: 0; display: flex; flex-direction: column; gap: var(--spacing-s2); }
+.dsk-app__name { font: var(--textTheme-titleLarge); font-weight: 300; color: var(--colorScheme-onSurface); }
+.dsk-app__sub { font: var(--textTheme-bodySmall); font-weight: 400; color: var(--colorScheme-onSurfaceVariant); }
+.dsk-app__body { display: flex; flex-direction: column; gap: var(--spacing-s24); padding: var(--spacing-s16) var(--spacing-s16) var(--spacing-s20); }
+.dsk-app__row { display: flex; align-items: center; justify-content: space-between; gap: var(--spacing-s24); }
+/* Figures: plain on white (cards), split by hairlines in the details head */
+.dsk-afigs { display: flex; gap: var(--spacing-s40); }
+.dsk-afig__l { font: var(--textTheme-bodySmall); font-weight: 400; color: var(--colorScheme-onSurfaceVariant); }
+.dsk-afig__v { margin-top: var(--spacing-s4); font: var(--textTheme-headlineSmall); font-weight: 300; color: var(--colorScheme-onSurface); font-variant-numeric: tabular-nums; white-space: nowrap; }
+.dsk-afig__v small, .dsk-kfsum__fig small { margin-left: var(--spacing-s4); font: var(--textTheme-bodySmall); font-weight: 400; color: var(--colorScheme-onSurfaceVariant); }
+.dsk-afig__s { margin-top: var(--spacing-s2); font: var(--textTheme-bodySmall); font-weight: 400; color: var(--appColors-onSurfaceSubtle); }
+/* Key steps (card): three nodes on one line, mobile's labels */
+.dsk-ksteps { list-style: none; margin: 0; padding: 0; display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); }
+.dsk-kstep { position: relative; display: flex; flex-direction: column; gap: var(--spacing-s2); padding-top: var(--spacing-s40); }
+.dsk-kstep__node { position: absolute; top: 0; left: 0; z-index: 1; width: 28px; height: 28px; display: grid; place-items: center; border-radius: var(--radius-full); background: var(--colorScheme-surfaceContainer); color: var(--appColors-onSurfaceSubtle); }
+.dsk-kstep__node .icon { width: 16px; height: 16px; }
+.dsk-kstep__line { position: absolute; top: 13px; left: 36px; right: var(--spacing-s8); height: 2px; border-radius: var(--radius-full); background: var(--colorScheme-surfaceContainerHigh); }
+.dsk-kstep:last-child .dsk-kstep__line { display: none; }
+.dsk-kstep.is-done .dsk-kstep__node { background: var(--colorScheme-tertiary); color: var(--colorScheme-surface); }
+.dsk-kstep.is-done .dsk-kstep__line { background: var(--colorScheme-tertiary); }
+.dsk-kstep.is-now .dsk-kstep__node { background: var(--colorScheme-primaryContainer); color: var(--colorScheme-primary); box-shadow: inset 0 0 0 1.5px var(--colorScheme-primary); }
+.dsk-kstep.is-now .dsk-kstep__line { background: linear-gradient(90deg, var(--colorScheme-primary) 30%, var(--colorScheme-surfaceContainerHigh) 30%); }
+.dsk-kstep__t { font: var(--textTheme-bodyMedium); font-weight: 500; color: var(--colorScheme-onSurface); }
+.dsk-kstep.is-todo .dsk-kstep__t { font-weight: 400; color: var(--colorScheme-onSurfaceVariant); }
+.dsk-kstep__s { font: var(--textTheme-bodySmall); font-weight: 400; color: var(--appColors-onSurfaceSubtle); }
+.dsk-kstep.is-now .dsk-kstep__s { color: var(--colorScheme-onPrimaryContainer); }
+.dsk-kstep__due { align-self: flex-start; margin-top: var(--spacing-s4); }
+.dsk-send { padding: 0; background: none; box-shadow: none; }
+.dsk-notes { list-style: none; margin: 0; padding: 0; display: flex; flex-direction: column; gap: var(--spacing-s12); }
+.dsk-notes li { display: flex; align-items: flex-start; gap: var(--spacing-s12); font: var(--textTheme-bodyMedium); font-weight: 400; color: var(--colorScheme-onSurface); }
+.dsk-notes__i { flex: none; width: 28px; height: 28px; margin-top: calc(-1 * var(--spacing-s4)); display: grid; place-items: center; border-radius: var(--radius-full); background: var(--colorScheme-primaryContainer); color: var(--colorScheme-primary); }
+.dsk-notes__i .icon { width: 16px; height: 16px; }
+.dsk-notes li.is-warn .dsk-notes__i { background: var(--appColors-warningContainer); color: var(--appColors-warning); }
+.dsk-notes li.is-ok .dsk-notes__i { background: var(--colorScheme-tertiaryContainer); color: var(--colorScheme-tertiary); }
+.dsk-state { display: flex; flex-direction: column; align-items: center; gap: var(--spacing-s8); padding: var(--spacing-s64) var(--spacing-s24); border-radius: var(--radius-card); background: var(--colorScheme-surface); box-shadow: var(--stroke-card), var(--elevation-level1); text-align: center; color: var(--colorScheme-onSurfaceVariant); }
+.dsk-state__t { font: var(--textTheme-titleLarge); font-weight: 300; color: var(--colorScheme-onSurface); }
+.dsk-state__s { margin-bottom: var(--spacing-s8); font: var(--textTheme-bodyMedium); font-weight: 400; }
+/* Loan details */
+.dsk-detail { display: flex; flex-direction: column; gap: var(--spacing-s20); padding-top: var(--spacing-s8); }
+.dsk-crumbs { display: flex; align-items: center; gap: var(--spacing-s6); font: var(--textTheme-bodyMedium); font-weight: 400; color: var(--colorScheme-onSurfaceVariant); }
+.dsk-crumbs button { padding: var(--spacing-s2) var(--spacing-s4); margin: 0 calc(-1 * var(--spacing-s4)); border-radius: var(--radius-xs); color: var(--colorScheme-onSurfaceVariant); }
+.dsk-crumbs button:hover { color: var(--colorScheme-onSurface); }
+.dsk-crumbs .icon { width: 16px; height: 16px; color: var(--appColors-onSurfaceSubtle); }
+.dsk-crumbs [aria-current] { color: var(--colorScheme-onSurface); font-weight: 500; }
+.dsk-detail__grid { display: grid; grid-template-columns: minmax(0, 1fr) 360px; gap: var(--spacing-s24); align-items: start; }
+.dsk-detail__main { display: flex; flex-direction: column; gap: var(--spacing-s24); }
+.dsk-dhead { padding: var(--spacing-s4); }
+.dsk-dhead__band { position: relative; isolation: isolate; overflow: hidden; display: flex; align-items: center; gap: var(--spacing-s16); padding: var(--spacing-s24) var(--spacing-s20); border-radius: var(--radius-lg);
+  background: linear-gradient(color-mix(in srgb, var(--colorScheme-surface) 55%, transparent), color-mix(in srgb, var(--colorScheme-surface) 55%, transparent)), var(--gradients-skyHero); background-size: 100% 100%, 100% 211%; } /* softer band (Shreya, 13 Dec) */
+.dsk-dhead__name { font: var(--textTheme-headlineSmall); font-weight: 300; color: var(--colorScheme-onSurface); }
+.dsk-dhead__id { align-self: flex-start; padding: var(--spacing-s4) var(--spacing-s10); border-radius: var(--radius-full); background: var(--colorScheme-surface); font: var(--textTheme-bodySmall); font-weight: 400; color: var(--colorScheme-onSurfaceVariant); }
+.dsk-dhead__id b { font-weight: 500; color: var(--colorScheme-onSurface); }
+.dsk-dhead .dsk-afigs { display: grid; grid-auto-flow: column; grid-auto-columns: minmax(0, 1fr); gap: 0; padding: var(--spacing-s16) 0 var(--spacing-s12); }
+.dsk-dhead .dsk-afig { padding: 0 var(--spacing-s20); box-shadow: inset 1px 0 0 var(--appColors-outlineSubtle); }
+.dsk-dhead .dsk-afig:first-child { box-shadow: none; }
+.dsk-stagecard { display: flex; flex-direction: column; gap: var(--spacing-s20); padding: var(--spacing-s24); }
+.dsk-stagecard__head { display: flex; align-items: center; justify-content: space-between; gap: var(--spacing-s16); }
+.dsk-stagecard__t { font: var(--textTheme-headlineSmall); font-weight: 300; color: var(--colorScheme-onSurface); }
+.dsk-stagecard__foot { display: flex; flex-direction: column; align-items: flex-start; gap: var(--spacing-s12); padding-top: var(--spacing-s20); box-shadow: inset 0 1px 0 var(--appColors-outlineSubtle); }
+.dsk-stagecard__k { font: var(--textTheme-bodyMedium); font-weight: 500; color: var(--colorScheme-onSurface); }
+.dsk-tl { list-style: none; margin: 0; padding: 0; display: flex; flex-direction: column; }
+.dsk-tl__row { position: relative; display: flex; gap: var(--spacing-s12); padding-bottom: var(--spacing-s20); }
+.dsk-tl__row:last-child { padding-bottom: 0; }
+.dsk-tl__row::before { content: ""; position: absolute; left: 13px; top: 28px; bottom: 0; width: 2px; background: var(--colorScheme-surfaceContainerHigh); }
+.dsk-tl__row:last-child::before { display: none; }
+.dsk-tl__row.is-done::before { background: var(--colorScheme-tertiary); }
+.dsk-tl__node { flex: none; width: 28px; height: 28px; display: grid; place-items: center; border-radius: var(--radius-full); background: var(--colorScheme-surfaceContainer); color: var(--appColors-onSurfaceSubtle); }
+.dsk-tl__node .icon { width: 16px; height: 16px; }
+.dsk-tl__row.is-done .dsk-tl__node { background: var(--colorScheme-tertiary); color: var(--colorScheme-surface); }
+.dsk-tl__row.is-now .dsk-tl__node { background: var(--colorScheme-primaryContainer); color: var(--colorScheme-primary); box-shadow: inset 0 0 0 1.5px var(--colorScheme-primary); }
+.dsk-tl__t { padding-top: var(--spacing-s4); font: var(--textTheme-bodyMedium); font-weight: 500; color: var(--colorScheme-onSurface); }
+.dsk-tl__row.is-todo .dsk-tl__t { font-weight: 400; color: var(--colorScheme-onSurfaceVariant); }
+.dsk-tl__s { margin-top: var(--spacing-s2); font: var(--textTheme-bodySmall); font-weight: 400; color: var(--appColors-onSurfaceSubtle); }
+.dsk-tl__row.is-now .dsk-tl__s { color: var(--colorScheme-onPrimaryContainer); }
+.dsk-akv { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); column-gap: var(--spacing-s32); margin: var(--spacing-s8) 0 0; }
+.dsk-akv > div { display: flex; justify-content: space-between; gap: var(--spacing-s16); padding: var(--spacing-s12) 0; box-shadow: inset 0 -1px 0 var(--appColors-outlineSubtle); }
+.dsk-akv > div:nth-last-child(-n + 2) { box-shadow: none; }
+.dsk-akv dt { font: var(--textTheme-bodyMedium); font-weight: 400; color: var(--colorScheme-onSurfaceVariant); }
+.dsk-akv dd { margin: 0; font: var(--textTheme-bodyMedium); font-weight: 500; color: var(--colorScheme-onSurface); text-align: right; }
+.dsk-repay { padding: var(--spacing-s20) var(--spacing-s24); }
+.dsk-card:has(> .dsk-akv) { padding: var(--spacing-s20) var(--spacing-s24) var(--spacing-s8); }
+.dsk-card:has(> .dsk-akv) > .dsk-rail__t { padding: 0; }
+.dsk-repay__l { font: var(--textTheme-bodySmall); font-weight: 400; color: var(--colorScheme-onSurfaceVariant); }
+.dsk-repay__v { margin-top: var(--spacing-s4); font: var(--textTheme-headlineSmall); font-weight: 300; color: var(--colorScheme-onSurface); font-variant-numeric: tabular-nums; }
+.dsk-repay__bar { display: flex; gap: var(--spacing-s2); height: 8px; margin: var(--spacing-s16) 0; border-radius: var(--radius-full); overflow: hidden; }
+.is-loan { background: var(--colorScheme-primary); } .is-int { background: var(--colorScheme-tertiary); } .is-fee { background: var(--appColors-warning); }
+.dsk-repay__legend { margin: 0; display: flex; flex-direction: column; gap: var(--spacing-s8); }
+.dsk-repay__legend > div { display: flex; justify-content: space-between; font: var(--textTheme-bodyMedium); }
+.dsk-repay__legend dt { display: flex; align-items: center; gap: var(--spacing-s8); font-weight: 400; color: var(--colorScheme-onSurfaceVariant); }
+.dsk-repay__legend dt i { width: 8px; height: 8px; border-radius: var(--radius-full); }
+.dsk-repay__legend dd { margin: 0; font-weight: 500; color: var(--colorScheme-onSurface); font-variant-numeric: tabular-nums; }
+/* Right rail */
+.dsk-rail { position: sticky; top: 80px; display: flex; flex-direction: column; gap: var(--spacing-s16); }
+.dsk-rail__card { display: flex; flex-direction: column; gap: var(--spacing-s12); padding: var(--spacing-s20); }
+.dsk-rail__t { font: var(--textTheme-bodyLarge); font-weight: 500; color: var(--colorScheme-onSurface); }
+.dsk-rail__row { display: flex; align-items: center; gap: var(--spacing-s12); font: var(--textTheme-bodyMedium); font-weight: 400; color: var(--colorScheme-onSurface); }
+.dsk-rail__i { flex: none; width: 32px; height: 32px; display: grid; place-items: center; border-radius: var(--radius-full); background: var(--colorScheme-surfaceContainerLow); color: var(--colorScheme-onSurfaceVariant); }
+.dsk-rail__i .icon, .dsk-rail__copy .icon, .dsk-rail__doc .icon { width: 16px; height: 16px; }
+.dsk-rail__v { min-width: 0; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.dsk-rail__copy { flex: none; width: 28px; height: 28px; display: grid; place-items: center; border-radius: var(--radius-full); color: var(--colorScheme-onSurfaceVariant); }
+.dsk-rail__copy:hover { background: var(--colorScheme-surfaceContainer); color: var(--colorScheme-onSurface); }
+.dsk-rail__doc { display: flex; align-items: center; gap: var(--spacing-s12); padding: var(--spacing-s8); margin: 0 calc(-1 * var(--spacing-s8)); border-radius: var(--radius-md); font: var(--textTheme-bodyMedium); font-weight: 500; color: var(--colorScheme-onSurface); text-align: left; }
+.dsk-rail__doc span { flex: 1 1 auto; }
+.dsk-rail__doc:hover { background: var(--colorScheme-surfaceContainerLow); }
+.dsk-rail__doc .icon:first-child { color: var(--colorScheme-primary); }
+.dsk-rail__wa { padding: var(--spacing-s16) var(--spacing-s20); }
+.dsk-rail__wa .wa { width: 100%; }
+.dsk-rail__wa .wa__t { flex: 1 1 auto; }
+.dsk-rail__withdraw { align-self: center; padding: var(--spacing-s8); font: var(--textTheme-bodyMedium); font-weight: 500; color: var(--colorScheme-error); }
+/* NeSL over the page */
+.dsk-portal-scrim { position: absolute; inset: 0; z-index: 30; display: grid; place-items: center; padding: var(--spacing-s40); background: color-mix(in srgb, var(--colorScheme-scrim) 40%, transparent); animation: fade-in var(--motion-fast) var(--motion-ease); }
+.dsk-portal { width: min(1054px, 100%); display: flex; flex-direction: column; align-items: center; gap: var(--spacing-s12); }
+.dsk-portal__shot { display: block; width: 100%; border-radius: var(--radius-card); overflow: hidden; box-shadow: var(--elevation-level4); cursor: pointer; }
+.dsk-portal__shot img { display: block; width: 100%; height: auto; }
+.dsk-portal__hint { padding: var(--spacing-s4) var(--spacing-s12); border-radius: var(--radius-full); background: var(--colorScheme-inverseSurface); font: var(--textTheme-bodySmall); font-weight: 500; color: var(--colorScheme-onInverseSurface); }
+.dsk-portal__wait { width: 440px; display: flex; flex-direction: column; align-items: center; gap: var(--spacing-s8); padding: var(--spacing-s40) var(--spacing-s32); border-radius: var(--radius-card); background: var(--colorScheme-surface); box-shadow: var(--elevation-level4); text-align: center; color: var(--colorScheme-primary); }
+.dsk-portal__t { font: var(--textTheme-titleLarge); font-weight: 300; color: var(--colorScheme-onSurface); }
+.dsk-portal__s { font: var(--textTheme-bodyMedium); font-weight: 400; color: var(--colorScheme-onSurfaceVariant); }
+/* KFS viewer */
+.dsk-kfs__head { display: flex; align-items: center; gap: var(--spacing-s12); }
+.dsk-kfs__back { width: 36px; height: 36px; display: grid; place-items: center; margin-left: calc(-1 * var(--spacing-s8)); border-radius: var(--radius-full); color: var(--colorScheme-onSurface); }
+.dsk-kfs__back:hover { background: var(--colorScheme-surfaceContainer); }
+.dsk-kfs__title { flex: 1 1 auto; font: var(--textTheme-displaySmall); font-weight: 300; color: var(--colorScheme-onSurface); }
+.dsk-steps { display: flex; gap: var(--spacing-s8); }
+.dsk-steps__s { display: inline-flex; align-items: center; gap: var(--spacing-s8); height: 40px; padding: 0 var(--spacing-s16); border-radius: var(--radius-full); background: var(--colorScheme-surfaceContainerLow); font: var(--textTheme-bodyMedium); font-weight: 400; color: var(--appColors-onSurfaceSubtle); }
+.dsk-steps__s .icon { width: 16px; height: 16px; }
+.dsk-steps__s.is-now { background: var(--colorScheme-primaryContainer); font-weight: 500; color: var(--colorScheme-onPrimaryContainer); }
+.dsk-pdf { position: relative; display: flex; flex-direction: column; height: 760px; border-radius: var(--radius-card); background: var(--colorScheme-surfaceContainer); box-shadow: var(--stroke-card); overflow: hidden; }
+.dsk-pdf__bar { position: relative; display: flex; justify-content: space-between; padding: var(--spacing-s12) var(--spacing-s20); background: var(--colorScheme-surface); font: var(--textTheme-bodySmall); font-weight: 500; color: var(--colorScheme-onSurfaceVariant); }
+.dsk-pdf__prog { position: absolute; left: 0; bottom: 0; height: 2px; background: var(--colorScheme-primary); transition: width var(--motion-fast) linear; }
+.dsk-pdf__body { flex: 1 1 auto; overflow-y: auto; display: flex; flex-direction: column; align-items: center; gap: var(--spacing-s20); padding: var(--spacing-s24); }
+.dsk-doc__page { width: 100%; max-width: 640px; padding: var(--spacing-s32) var(--spacing-s32) var(--spacing-s40); background: var(--colorScheme-surface); box-shadow: var(--elevation-level1); font: var(--textTheme-bodyMedium); font-weight: 400; color: var(--colorScheme-onSurface); }
+.dsk-doc__page h3 { margin: var(--spacing-s20) 0 var(--spacing-s4); font: var(--textTheme-displaySmall); font-weight: 300; }
+.dsk-doc__page h4 { margin: var(--spacing-s16) 0 var(--spacing-s12); font: var(--textTheme-bodyLarge); font-weight: 500; }
+.dsk-doc__phead { display: flex; justify-content: space-between; align-items: center; padding-bottom: var(--spacing-s12); box-shadow: inset 0 -1px 0 var(--colorScheme-outlineVariant); font: var(--textTheme-bodySmall); color: var(--colorScheme-onSurfaceVariant); }
+.dsk-doc__phead > span:first-child { display: flex; align-items: center; gap: var(--spacing-s8); font-weight: 500; color: var(--colorScheme-onSurface); }
+.dsk-doc__meta, .dsk-doc__fine { font: var(--textTheme-bodySmall); color: var(--colorScheme-onSurfaceVariant); }
+.dsk-doc__fine { margin-top: var(--spacing-s12); }
+.dsk-doc__tbl { width: 100%; border-collapse: collapse; font: var(--textTheme-bodySmall); }
+.dsk-doc__tbl td, .dsk-doc__tbl th { padding: var(--spacing-s8) var(--spacing-s10); text-align: left; vertical-align: top; box-shadow: inset 0 -1px 0 var(--appColors-outlineSubtle); }
+.dsk-doc__tbl th { font-weight: 500; color: var(--colorScheme-onSurfaceVariant); }
+.dsk-doc__tbl td:first-child { width: 28px; color: var(--appColors-onSurfaceSubtle); }
+.dsk-doc__tbl td:last-child { font-weight: 500; }
+.dsk-doc__tbl.is-num td, .dsk-doc__tbl.is-num th { text-align: right; font-variant-numeric: tabular-nums; font-weight: 400; }
+.dsk-doc__tbl.is-num td:first-child, .dsk-doc__tbl.is-num th:first-child { text-align: left; }
+.dsk-doc__ack { margin-top: var(--spacing-s20); padding: var(--spacing-s16) var(--spacing-s20); border-radius: var(--radius-md); box-shadow: var(--stroke-card); }
+.dsk-doc__ack h4 { margin-top: 0; }
+.dsk-pdf__end { padding-bottom: var(--spacing-s40); font: var(--textTheme-bodySmall); color: var(--colorScheme-onSurfaceVariant); }
+.dsk-pdf__count { position: absolute; left: 50%; bottom: var(--spacing-s16); translate: -50% 0; padding: var(--spacing-s4) var(--spacing-s12); border-radius: var(--radius-full); background: var(--colorScheme-inverseSurface); font: var(--textTheme-bodySmall); font-weight: 500; color: var(--colorScheme-onInverseSurface); }
+.dsk-kfsum { padding: var(--spacing-s4); }
+.dsk-kfsum__apr { position: relative; isolation: isolate; overflow: hidden; padding: var(--spacing-s16) var(--spacing-s16) var(--spacing-s20); border-radius: var(--radius-lg);
+  background: linear-gradient(color-mix(in srgb, var(--colorScheme-surface) 35%, transparent), color-mix(in srgb, var(--colorScheme-surface) 35%, transparent)), var(--gradients-skyHero); background-size: 100% 100%, 100% 211%; }
+.dsk-kfsum__l { font: var(--textTheme-bodyMedium); font-weight: 500; color: var(--colorScheme-onSurfaceVariant); }
+.dsk-kfsum__v { margin-top: var(--spacing-s2); font: var(--textTheme-displayMedium); font-weight: 300; color: var(--colorScheme-onSurface); font-variant-numeric: tabular-nums; }
+.dsk-kfsum__grid { display: grid; grid-template-columns: 1fr 1fr; }
+.dsk-kfsum__grid > div { padding: var(--spacing-s12) var(--spacing-s16); box-shadow: inset 0 -1px 0 var(--appColors-outlineSubtle); }
+.dsk-kfsum__grid > div:nth-child(even) { box-shadow: inset 1px 0 0 var(--appColors-outlineSubtle), inset 0 -1px 0 var(--appColors-outlineSubtle); }
+.dsk-kfsum__grid > div:nth-last-child(-n + 2) { box-shadow: none; }
+.dsk-kfsum__grid > div:last-child { box-shadow: inset 1px 0 0 var(--appColors-outlineSubtle); }
+.dsk-kfsum__fig { margin-top: var(--spacing-s2); font: var(--textTheme-headlineSmall); font-weight: 300; color: var(--colorScheme-onSurface); font-variant-numeric: tabular-nums; }
+.dsk-kfs__tags { display: flex; flex-wrap: wrap; gap: var(--spacing-s8); }
+.dsk-consent { display: flex; flex-direction: column; gap: var(--spacing-s12); padding: var(--spacing-s20); }
+.dsk-consent__gate { text-align: center; font: var(--textTheme-bodySmall); color: var(--appColors-onSurfaceSubtle); }
+.dsk-kfs__done { display: flex; align-items: center; gap: var(--spacing-s8); font: var(--textTheme-bodyMedium); font-weight: 500; color: var(--colorScheme-onSurface); }
+.dsk-kfs__done .icon { color: var(--colorScheme-tertiary); }
+
+/* Narrow canvas (1024, sidebar folded): the main column is under 960, so the fact icons go and the rank header stacks */
+.dsk-main { container: dsk-main / inline-size; }
+@container dsk-main (max-width: 960px) {
+  .dsk-fact { padding-inline: var(--spacing-s20); }
+  .dsk-fact__icon { display: none; }
+  .dsk-cmr__head { flex-direction: column; align-items: flex-start; gap: var(--spacing-s2); }
+}
+
+/* States */
+.dsk-state { min-height: 480px; justify-content: center; }
+[data-view="desktop"] .device--desktop .banner { margin: 0; }
+.device--desktop .section:has(> .banner) { padding: 0; }
+
+/* Compare tray and toast: bottom of the main panel, never over the sidebar */
+.dsk-tray { position: absolute; left: var(--dsk-nav); right: 0; bottom: var(--spacing-s24); z-index: 9; display: flex; justify-content: center; pointer-events: none; }
+.dsk-tray > .ctray { width: 560px; pointer-events: auto; }
+.dsk-tray .ctray { position: relative; inset: auto; border-radius: var(--radius-card); }
+.device--desktop .toast-app { left: auto; right: var(--spacing-s32); bottom: var(--spacing-s32); width: 400px; }
+
+/* ---------- Fallback: a route with no desktop screen yet ---------- */
+.dsk-fallback { min-height: 480px; display: grid; place-items: center; }
+.dsk-fallback__card {
+  width: 400px; display: flex; flex-direction: column; align-items: flex-start; gap: var(--spacing-s12);
+  padding: var(--spacing-s24); background: var(--colorScheme-surface); border-radius: var(--radius-card);
+  box-shadow: var(--stroke-card), var(--elevation-level2);
+}
+.dsk-fallback__title { font: var(--textTheme-headlineSmall); font-weight: 300; color: var(--colorScheme-onSurface); }
+.dsk-fallback__body { font: var(--textTheme-bodyMedium); font-weight: 400; color: var(--colorScheme-onSurfaceVariant); margin-bottom: var(--spacing-s8); }
+
+/* ---------- Desktop dialog (Shreya, 12 Dec: "this is not how modals look in desktop") ----------
+   Refs Deel, Grok, Perplexity, Quicken, Whop: title left in a header with a close button, content left-aligned, actions
+   bottom right with the primary last, no drag handle. 480 wide, centred, scales in; Esc, the close button and the scrim
+   close it; focus moves in and Tab stays inside. */
+[data-view="desktop"] .dsk-scrim { display: grid; place-items: center; padding: var(--spacing-s48); background: color-mix(in srgb, var(--colorScheme-scrim) 32%, transparent); }
+[data-view="desktop"] .dsk-modal { position: relative; inset: auto; width: 480px; max-height: 100%; padding: 0; display: flex; flex-direction: column; gap: 0; /* the mobile sheet's gap would stack on the head/body padding */ overflow: hidden; border-radius: var(--radius-card); box-shadow: var(--stroke-card), var(--elevation-level4); animation: dsk-modal-in var(--motion-base) var(--motion-ease); }
+@keyframes dsk-modal-in { from { opacity: 0; transform: translateY(8px) scale(.98); } }
+@keyframes dsk-modal-out { to { opacity: 0; transform: translateY(4px) scale(.98); } }
+[data-view="desktop"] .sheet-scrim.is-closing .dsk-modal { animation: dsk-modal-out var(--motion-fast) var(--motion-ease) forwards; }
+/* Desktop dialog standard (Shreya, 13 Dec: "set some consistency and standards"; refs Contra, OpenAI, Emergent, Vercel).
+   One 24px content edge for everything: title, body blocks, notes and buttons. Head = title (+ one-line description),
+   close button centred on the title's first line; no actions in the head. Body blocks are flat: a summary is a hairline
+   panel (the dialog is the only raised object), helper notes sit on the content edge, an acknowledgement is a tinted
+   panel. Foot = no divider; back action at the left, Cancel then the primary at the right, 40px. */
+.dsk-modal__head { display: flex; align-items: flex-start; justify-content: space-between; gap: var(--spacing-s16); padding: var(--spacing-s24) var(--spacing-s24) 0; }
+.dsk-modal__head > .iconbtn { flex: none; margin: calc(-1 * var(--spacing-s8)) calc(-1 * var(--spacing-s10)) calc(-1 * var(--spacing-s8)) 0; } /* 40px button centred on the 24px title line without adding height; glyph on the content edge */
+.dsk-modal__titles { display: flex; flex-direction: column; align-items: flex-start; gap: var(--spacing-s4); min-width: 0; }
+[data-view="desktop"] .device .dsk-modal:focus, [data-view="desktop"] .device .dsk-modal:focus-visible { outline: none; box-shadow: var(--stroke-card), var(--elevation-level4); } /* focus sits on the dialog without a ring; the shadow stays the dialog's own */
+.dsk-modal .dsk-modal__title { font: var(--textTheme-headlineSmall); font-weight: 300; color: var(--colorScheme-onSurface); text-align: left; }
+.dsk-modal__titles > :not(.dsk-modal__title) { margin: 0; font: var(--textTheme-bodyMedium); font-weight: 400; color: var(--colorScheme-onSurfaceVariant); text-align: left; }
+.dsk-modal__body { flex: 1 1 auto; min-height: 0; overflow-y: auto; display: flex; flex-direction: column; gap: var(--spacing-s16); padding: var(--spacing-s20) var(--spacing-s24) var(--spacing-s24); }
+.dsk-modal__body > * { margin-top: 0; }
+.dsk-modal__foot { display: flex; flex-direction: row-reverse; align-items: center; gap: var(--spacing-s8); padding: 0 var(--spacing-s24) var(--spacing-s24); }
+.dsk-modal__foot .btn { width: auto; height: 40px; }
+.dsk-modal__foot .btn--ghost { color: var(--colorScheme-onSurface); }
+.dsk-modal__alt { margin-right: auto; } /* row-reverse: the last child is leftmost; the auto margin keeps Cancel and the primary together at the right */
+.dsk-modal__alt .btn { margin-left: calc(-1 * var(--spacing-s20)); } /* the ghost's padding sits outside the content edge, so its arrow lines up with the text above */
+/* Body blocks */
+.dsk-modal .lenders { box-shadow: var(--stroke-card); } /* flat summary: no elevation inside a raised dialog */
+.dsk-modal .apply__notes { margin-top: calc(-1 * var(--spacing-s4)); padding: 0; }
+.dsk-modal .apply__note { color: var(--colorScheme-onSurfaceVariant); }
+.dsk-modal .sheet__consent { margin: 0; padding: var(--spacing-s12) var(--spacing-s16); border-radius: var(--radius-panel); background: var(--colorScheme-surfaceContainerLow); box-shadow: none; }
+.dsk-modal .sheet__consent .check { gap: var(--spacing-s12); align-items: flex-start; }
+.dsk-modal .sheet__consent .check__box { margin-top: var(--spacing-s2); }
+.dsk-modal .sheet__consent .check__text { font: var(--textTheme-bodyMedium); font-weight: 400; line-height: 20px; color: var(--colorScheme-onSurface); }
+/* Celebration sheets (sanctioned, signed, received) keep their centred moment inside the dialog */
+.dsk-modal.is-celebrate .dsk-modal__head { justify-content: flex-end; padding-bottom: 0; }
+.dsk-modal.is-celebrate .dsk-modal__body { align-items: center; text-align: center; padding-top: 0; }
+.dsk-modal.is-celebrate .dsk-modal__foot { justify-content: center; flex-direction: row-reverse; }
+.dsk-modal.is-celebrate .dsk-modal__head { position: relative; z-index: 2; }
+.dsk-modal.is-celebrate .dsk-modal__body .btn { width: auto; min-width: 200px; align-self: center; } /* a desktop button, not a full-width bar */
+.dsk-modal.is-celebrate .dsk-modal__body .btn--link { min-width: 0; }
+/* The summary box (signed, disbursed) spans the dialog: centring had shrunk it to its text, label against value (Shreya,
+   14 Dec: "this section's getting cramped in sanction and disbursal screens"). */
+.dsk-modal.is-celebrate .dsk-modal__body .boxed { align-self: stretch; text-align: left; gap: var(--spacing-s12); padding: var(--spacing-s16) var(--spacing-s20); }
+
+/* Amount step inside the dialog: a left-aligned amount field, the slider, then the lenders */
+.dsk-modal .amt__field { justify-content: flex-start; margin: 0; }
+.dsk-modal .amt__fig { width: 100%; align-items: center; padding: var(--spacing-s10) var(--spacing-s16); border-radius: var(--radius-md); box-shadow: var(--stroke-card); transition: box-shadow var(--motion-fast) var(--motion-ease); }
+.dsk-modal .amt__field:hover .amt__fig { box-shadow: inset 0 0 0 1px var(--colorScheme-outline); }
+.dsk-modal .amt__field:focus-within .amt__fig { box-shadow: inset 0 0 0 2px var(--colorScheme-primary); }
+.dsk-modal .amt__cur, .dsk-modal .amt__input { font: var(--textTheme-displayMedium); font-weight: 300; }
+.dsk-modal .amt__cur { margin-right: var(--spacing-s6); color: var(--colorScheme-onSurfaceVariant); }
+.dsk-modal .amt__input { text-align: left; }
+.dsk-modal .amt__input:focus-visible { box-shadow: none; outline: none; }
+.dsk-modal .amt__help { margin-top: calc(-1 * var(--spacing-s8)); text-align: left; min-height: 0; }
+.dsk-modal .amt__help:empty { display: none; }
+.dsk-modal .amt__elig { text-align: left; }
+.dsk-modal .amt__slide + .lenders { margin-top: 0; }
+
+@media (prefers-reduced-motion: reduce) { .dsk-page, .dsk-pop, .dsk-hero__drift, .dsk-pal, .dsk-pal-scrim, .dsk-modal, .dsk-drawer, .dsk-drawer-scrim, .dsk-portal-scrim { animation: none; } }
+@media (max-width: 640px) {
+  [data-view="desktop"] .device.device--desktop { width: 100%; height: 100dvh; zoom: 1; border-radius: var(--radius-none); }
+}
+
+/* Presenter steps that exist only in the desktop view (Compare states) */
+html:not([data-view="desktop"]) [data-deskonly] { display: none; }
+
+/* ---------------- Govt. subsidies (Phase 5, 13 Dec): old desktop frames 2289:329882 / 331249 / 331605, mobile content ---------------- */
+.dsk-dtitle { font: var(--textTheme-displaySmall); font-weight: 300; color: var(--colorScheme-onSurface); }
+.dsk-sec__title--sm { font: var(--textTheme-headlineSmall); font-weight: 300; }
+.dsk-sec__title--xs { font: var(--textTheme-titleLarge); font-weight: 300; }
+.dsk-rail__p { font: var(--textTheme-bodyMedium); font-weight: 400; color: var(--colorScheme-onSurfaceVariant); }
+/* Home: hero facts are the benefit types, each opens the listing */
+.dsk-sben { text-align: left; transition: background-color var(--motion-fast) var(--motion-ease); }
+.dsk-sben > div { flex: 1 1 auto; min-width: 0; }
+.dsk-sben > .icon:last-child { flex: none; color: var(--colorScheme-onSurfaceVariant); transition: transform var(--motion-base) var(--motion-ease); }
+.dsk-sben:hover { background: var(--colorScheme-surfaceContainerLow); }
+.dsk-sben:hover > .icon:last-child { transform: translateX(2px); }
+.dsk-sben:focus-visible { outline: none; box-shadow: inset 0 0 0 2px var(--colorScheme-primary); }
+.dsk-fact__icon.btile__ic--info { background: var(--colorScheme-primaryContainer); color: var(--colorScheme-onPrimaryContainer); }
+.dsk-fact__icon.btile__ic--success { background: var(--appColors-successContainer); color: var(--appColors-onSuccessContainer); }
+.dsk-fact__icon.btile__ic--highlight { background: var(--appColors-highlightContainer); color: var(--appColors-highlight); }
+/* Refine: the side card (art, title, line, action), or a wide row at the end of the listing */
+.dsk-sref { display: flex; flex-direction: column; justify-content: space-between; gap: var(--spacing-s16); padding: var(--spacing-s24); }
+.dsk-sref__art { order: -1; width: 160px; height: auto; }
+.dsk-sref__txt { display: flex; flex-direction: column; align-items: stretch; gap: var(--spacing-s4); }
+.dsk-sref__t { font: var(--textTheme-headlineSmall); font-weight: 300; color: var(--colorScheme-onSurface); }
+.dsk-sref__s { margin-bottom: var(--spacing-s16); font: var(--textTheme-bodyMedium); font-weight: 400; color: var(--colorScheme-onSurfaceVariant); }
+.dsk-sref.is-done { position: relative; justify-content: flex-start; align-items: flex-start; }
+.dsk-sref.is-done .dsk-sref__txt { gap: var(--spacing-s12); }
+.dsk-sref.is-done .dsk-sref__art { position: absolute; right: var(--spacing-s16); bottom: var(--spacing-s16); width: 140px; order: 0; }
+.dsk-sref.is-wide { flex-direction: row; align-items: center; }
+.dsk-sref.is-wide .dsk-sref__art { order: 0; width: 140px; }
+.dsk-sref.is-wide .dsk-sref__txt { align-items: flex-start; }
+.dsk-sloc { margin-top: var(--spacing-s4); }
+.dsk-sec__head:has(.dsk-sloc) { align-items: flex-start; }
+.dsk-sec__head:has(.dsk-sloc) > .dsk-viewall { margin-top: var(--spacing-s4); }
+/* Scheme cards on the 3-up grid: the mobile card, with a hover */
+.dsk-sgrid .scard { cursor: pointer; transition: box-shadow var(--motion-base) var(--motion-ease); }
+.dsk-sgrid .scard:hover { box-shadow: var(--stroke-card), var(--elevation-level2); }
+.dsk-sgrid .scard:hover .scard__photo { transform: scale(1.03); }
+.dsk-sgrid .scard:hover .scard__photo.is-mirror { transform: scaleX(-1) scale(1.03); }
+.dsk-sgrid .scard:hover .scard__go { transform: translateX(2px); color: var(--colorScheme-onSurface); }
+.dsk-sgrid .scard:focus-visible { outline: none; box-shadow: var(--focusRing); }
+/* Explore band: the factory on its hill (the hill is tertiaryContainer, as drawn) */
+.dsk-sexp { position: relative; isolation: isolate; overflow: hidden; display: flex; flex-direction: row; align-items: stretch; min-height: 128px;
+  background: linear-gradient(90deg, var(--colorScheme-surface) 30%, color-mix(in srgb, var(--colorScheme-surface) 40%, transparent)), var(--gradients-skyHero); background-size: 100% 100%, 100% 211%; } /* Deel-style banner (13 Dec ref): sky from the heroes, text with its action on the left, the scene on the right */
+.dsk-sexp__txt { flex: 1 1 auto; min-width: 0; display: flex; flex-direction: column; align-items: flex-start; justify-content: center; gap: var(--spacing-s4); padding: var(--spacing-s20) var(--spacing-s24); }
+.dsk-sexp__t { font: var(--textTheme-headlineSmall); font-weight: 300; color: var(--colorScheme-onSurface); }
+.dsk-sexp__s { margin-bottom: var(--spacing-s12); font: var(--textTheme-bodyMedium); font-weight: 400; color: var(--colorScheme-onSurfaceVariant); }
+.dsk-sexp .btn { background: var(--colorScheme-surface); }
+/* The factory on its hill: the hill sits wholly inside its box, so its curve is never cut (Shreya, 13 Dec: "something wrong with the illustration arc") */
+.dsk-sexp__art, .dsk-scrit__art { position: relative; flex: none; align-self: stretch; width: 240px; background: radial-gradient(ellipse 104px 28px at 50% 100%, var(--colorScheme-tertiaryContainer) 99%, transparent 100%); }
+.dsk-sexp__art img, .dsk-scrit__art img { position: absolute; left: 50%; bottom: 0; width: 200px; height: auto; translate: -50% 0; pointer-events: none; } /* the drawing fills the lower half of the image */
+/* Listing */
+.dsk-sbar { display: flex; align-items: center; justify-content: space-between; gap: var(--spacing-s16); flex-wrap: wrap; }
+.dsk-sbar__l { display: flex; align-items: center; gap: var(--spacing-s8); }
+.dsk-sbar__r { display: flex; align-items: center; gap: var(--spacing-s16); }
+.dsk-sbar .chiprow__div { width: 1px; height: 20px; background: var(--appColors-outlineSubtle); }
+.dsk-slist { display: flex; flex-direction: column; gap: var(--spacing-s40); } /* sections 40 apart, as on Overview */
+.dsk-snone { padding: var(--spacing-s24) 0; text-align: center; font: var(--textTheme-bodyMedium); font-weight: 400; color: var(--colorScheme-onSurfaceVariant); }
+.dsk-state__art { width: 120px; height: auto; margin-bottom: var(--spacing-s8); }
+.dsk-scrit { position: relative; overflow: hidden; display: flex; flex-direction: row; align-items: stretch; min-height: 88px; }
+.dsk-scrit__f { display: flex; flex-direction: column; justify-content: center; gap: var(--spacing-s2); min-width: 160px; padding: var(--spacing-s16) var(--spacing-s24); text-align: left; transition: background-color var(--motion-fast) var(--motion-ease); }
+.dsk-scrit__f + .dsk-scrit__f { box-shadow: inset 1px 0 0 var(--appColors-outlineSubtle); }
+.dsk-scrit__f > span { font: var(--textTheme-bodySmall); font-weight: 400; color: var(--colorScheme-onSurfaceVariant); }
+.dsk-scrit__f > b { display: inline-flex; align-items: center; gap: var(--spacing-s6); font: var(--textTheme-bodyLarge); font-weight: 500; color: var(--colorScheme-onSurface); white-space: nowrap; }
+.dsk-scrit__f > b .icon { color: var(--colorScheme-onSurfaceVariant); }
+.dsk-scrit__f:hover { background: var(--colorScheme-surfaceContainerLow); }
+.dsk-scrit__f.is-changed { animation: cpill-lit 1400ms var(--motion-ease) both; }
+.dsk-scrit__art { margin-left: auto; }
+/* Scheme detail */
+.dsk-stitle { display: flex; align-items: center; gap: var(--spacing-s16); }
+.dsk-stitle__logo { flex: none; width: 56px; height: 56px; border-radius: var(--radius-full); object-fit: cover; background: var(--colorScheme-surface); box-shadow: var(--stroke-card); }
+.dsk-stitle__logo.slogo--initials { display: grid; place-items: center; font: var(--textTheme-titleLarge); font-weight: 300; color: var(--colorScheme-onSurface); }
+.dsk-stitle__s { margin-top: var(--spacing-s2); font: var(--textTheme-bodyMedium); font-weight: 400; color: var(--colorScheme-onSurfaceVariant); }
+.dsk-sdhero { background-size: 100% 100%, 100% 125%; } /* the whole sky, blue at the top fading to near white under the panel, as Top picks and mobile's scheme detail (Shreya, 13 Dec: "Improve gradient? Other pages with this had a better one") */
+.dsk-sdhero__top { display: flex; align-items: flex-end; justify-content: space-between; gap: var(--spacing-s24); padding-right: var(--spacing-s24); }
+.dsk-sdhero__lbl { display: inline-flex; align-items: center; gap: var(--spacing-s6); align-self: flex-start; border-radius: var(--radius-xs); }
+.dsk-sdhero__lbl .icon { width: 16px; height: 16px; }
+.dsk-sall { display: flex; margin-top: var(--spacing-s16); } /* See all N benefits, under the 4 tiles */
+/* "Assistance up to" explains itself in a tooltip (outside the hero, which clips) on hover or keyboard focus; no dialog, no CTA (Shreya, 14 Dec: "the info
+   icon can be a hover tooltip instead. No need for CTA"). Mobile keeps its tap-to-open sheet. Esc hides it. */
+.dsk-sdhero__lbl { cursor: help; }
+.dsk-sdwrap { position: relative; }
+.dsk-tip { position: absolute; left: var(--spacing-s32); top: calc(var(--spacing-s32) + var(--spacing-s24) + var(--spacing-s8)); z-index: 5; width: 300px; padding: var(--spacing-s12) var(--spacing-s16); border-radius: var(--radius-md); background: var(--colorScheme-surface); box-shadow: var(--stroke-card), var(--elevation-level2); font: var(--textTheme-bodySmall); font-weight: 400; color: var(--colorScheme-onSurface); opacity: 0; visibility: hidden; transform: translateY(-2px); transition: opacity var(--motion-fast) var(--motion-ease), transform var(--motion-fast) var(--motion-ease), visibility 0s linear var(--motion-fast); }
+.dsk-sdwrap:has(.dsk-sdhero__lbl:hover) .dsk-tip, .dsk-sdwrap:has(.dsk-sdhero__lbl:focus-visible) .dsk-tip, .dsk-tip:hover { opacity: 1; visibility: visible; transform: none; transition-delay: 0s; }
+@media (prefers-reduced-motion: reduce) { .dsk-tip { transition: none; transform: none; } }
+.dsk-sdhero__cta { margin-top: var(--spacing-s16); }
+.dsk-sart { margin: 0 0 var(--spacing-s16); }
+.dsk-sest { margin-top: 0; max-width: 360px; background: var(--colorScheme-surface); }
+.dsk-speriod { display: flex; align-items: center; gap: var(--spacing-s12); padding: var(--spacing-s16) var(--spacing-s20); }
+.dsk-speriod > div { flex: 1 1 auto; }
+.dsk-speriod__v { margin-top: var(--spacing-s2); font: var(--textTheme-bodyLarge); font-weight: 500; color: var(--colorScheme-onSurface); }
+.dsk-speriod .dsk-fact__icon { width: 40px; height: 40px; }
+.dsk-bgrid { gap: var(--spacing-s16); }
+.dsk-bgrid .btile, .dsk-sbrow { transition: box-shadow var(--motion-base) var(--motion-ease); }
+.dsk-bgrid .btile:hover, .dsk-sbrow:hover { box-shadow: var(--stroke-card), var(--elevation-level2); }
+.dsk-sbrows { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: var(--spacing-s16); }
+.dsk-sbrow { display: flex; align-items: center; gap: var(--spacing-s12); padding: var(--spacing-s16); text-align: left; border-radius: var(--radius-card); background: var(--colorScheme-surface); box-shadow: var(--stroke-card), var(--elevation-level1); }
+.dsk-sbrow__t { flex: 1 1 auto; min-width: 0; display: flex; flex-direction: column; gap: var(--spacing-s2); }
+.dsk-sbrow__t b { font: var(--textTheme-bodyLarge); font-weight: 500; color: var(--colorScheme-onSurface); }
+.dsk-sbrow__t span { font: var(--textTheme-bodySmall); font-weight: 400; color: var(--colorScheme-onSurfaceVariant); }
+.dsk-sbrow > .icon:last-child { flex: none; color: var(--colorScheme-onSurfaceVariant); }
+.dsk-sdisc { font: var(--textTheme-bodySmall); font-weight: 400; color: var(--colorScheme-onSurfaceVariant); }
+/* Expert banner (Figma 88:14326): 164 tall, the schemes band's green fading to white, the photo and seal on the right */
+.dsk-sexpert { position: relative; overflow: hidden; height: 164px; justify-content: space-between; background: linear-gradient(180deg, color-mix(in srgb, var(--colorScheme-surface) 40%, transparent) 0%, var(--colorScheme-surface) 92%), var(--gradients-schemesBand); }
+/* a card title, as Bharat MSME Rank and the hub's cards: Stack Sans Light 18/24 (20 Dec, Shreya: "banner font needs some size/weight fix") */
+.dsk-sexpert__t { position: relative; z-index: 1; font: var(--textTheme-headlineSmall); font-weight: 300; color: var(--colorScheme-onSurface); }
+.dsk-sexpert__t span { color: var(--colorScheme-tertiary); }
+.dsk-sexpert__ph { position: absolute; right: calc(var(--spacing-s16) * -1); top: calc(var(--spacing-s8) * -1); width: 133px; height: 190px; object-fit: cover; pointer-events: none; }
+.dsk-sexpert__seal { position: absolute; right: 85px; top: 50%; width: 42px; height: 42px; translate: 0 calc(-50% - 5px); rotate: -15deg; pointer-events: none; }
+.dsk-sexpert .btn { position: relative; z-index: 1; align-self: flex-start; margin-top: var(--spacing-s4); }
+.dsk-slink { align-items: center; }
+.dsk-slink > span:nth-child(2) { display: flex; flex-direction: column; gap: var(--spacing-s2); }
+.dsk-slink b { font-weight: 500; color: var(--colorScheme-onSurface); }
+.dsk-slink small { font: var(--textTheme-bodySmall); font-weight: 400; color: var(--colorScheme-onSurfaceVariant); }
+.dsk-slink > .icon:last-child { color: var(--colorScheme-onSurfaceVariant); }
+.dsk-slink .dsk-rail__i { flex: none; }
+.dsk-sdocs { list-style: none; margin: 0; padding: 0; display: flex; flex-direction: column; gap: var(--spacing-s12); }
+.dsk-sdocs .dsk-rail__row { align-items: flex-start; }
+.dsk-sdocs__t { min-width: 0; display: flex; flex-direction: column; gap: var(--spacing-s2); padding-top: var(--spacing-s6); }
+.dsk-sdocs__t b { font: var(--textTheme-bodyMedium); font-weight: 400; color: var(--colorScheme-onSurface); }
+.dsk-sdocs__t small { font: var(--textTheme-bodySmall); font-weight: 400; color: var(--colorScheme-onSurfaceVariant); }
+.dsk-rail__t .dsk-count { vertical-align: 1px; }
+.dsk-slink .dsk-rail__i { background: var(--colorScheme-primaryContainer); } /* primary subtle tiles on the official links (Shreya, 13 Dec) */
+.dsk-slink .dsk-rail__i .icon { color: var(--colorScheme-onPrimaryContainer); }
+/* Your estimate: a side drawer over the scheme (Shreya, 13 Dec) */
+.dsk-edrawer { z-index: 31; width: 520px; outline: none; }
+[data-view="desktop"] .device .dsk-edrawer:focus, [data-view="desktop"] .device .dsk-edrawer:focus-visible { outline: none; box-shadow: var(--elevation-level4); } /* the drawer takes focus on open; no ring on the panel itself */
+.dsk-edrawer__body { flex: 1 1 auto; overflow-y: auto; display: flex; flex-direction: column; gap: var(--spacing-s24); padding: var(--spacing-s20) var(--spacing-s24) var(--spacing-s24); }
+.dsk-edrawer__foot { padding-top: var(--spacing-s16); box-shadow: inset 0 1px 0 var(--appColors-outlineSubtle); }
+.dsk-ehero { position: relative; isolation: isolate; overflow: hidden; flex: none; display: flex; flex-direction: column; align-items: center; text-align: center; padding: var(--spacing-s24) var(--spacing-s24) var(--spacing-s20); border-radius: var(--radius-card);
+  background: linear-gradient(color-mix(in srgb, var(--colorScheme-surface) 55%, transparent), color-mix(in srgb, var(--colorScheme-surface) 55%, transparent)), var(--gradients-skyHero); background-size: 100% 100%, 100% 211%; }
+.dsk-ehero .epile { margin-bottom: var(--spacing-s12); }
+.dsk-ehero__lbl { font: var(--textTheme-bodyLarge); font-weight: 500; color: var(--colorScheme-onSurface); }
+.dsk-ehero__fig { margin-top: var(--spacing-s4); white-space: nowrap; font: var(--textTheme-displayMedium); font-weight: 300; letter-spacing: -0.01em; color: var(--colorScheme-onSurface); font-variant-numeric: tabular-nums; }
+.dsk-ehero__ctx { margin-top: var(--spacing-s4); font: var(--textTheme-bodyMedium); font-weight: 400; color: var(--colorScheme-onSurfaceVariant); }
+.dsk-edrawer__sec { display: flex; flex-direction: column; gap: var(--spacing-s12); }
+.dsk-edrawer__h { display: flex; align-items: center; justify-content: space-between; gap: var(--spacing-s12); }
+.dsk-ebrk { padding: var(--spacing-s4) var(--spacing-s20) var(--spacing-s16); box-shadow: var(--stroke-card); }
+
+/* Refine your matches (desktop dialog) */
+.dsk-rq__pg { display: grid; grid-template-columns: repeat(6, minmax(0, 1fr)); gap: var(--spacing-s4); }
+.dsk-rq__pg i { height: 4px; border-radius: var(--radius-full); background: var(--colorScheme-surfaceContainerHigh); transition: background-color var(--motion-base) var(--motion-ease); }
+.dsk-rq__pg i.is-done, .dsk-rq__pg i.is-on { background: var(--colorScheme-primary); }
+.dsk-rq__q { margin-top: var(--spacing-s8); font: var(--textTheme-headlineSmall); font-weight: 300; color: var(--colorScheme-onSurface); text-wrap: pretty; }
+.dsk-rq__opts { margin-top: var(--spacing-s8); }
+.dsk-modal__alt { display: flex; align-items: center; gap: var(--spacing-s16); }
+.dsk-modal__alt .dsk-rq__clear { margin-left: 0; }
+.dsk-rq__opts .rch { min-height: 48px; }
+.dsk-rq__opts .rch:hover { background: var(--colorScheme-surfaceContainerLow); box-shadow: inset 0 0 0 1px var(--colorScheme-outline); }
+.dsk-rq__opts .rch.is-on:hover { background: var(--colorScheme-primaryContainer); box-shadow: inset 0 0 0 1.5px var(--colorScheme-primary); }
+.dsk-rq__opts .rch:focus-visible { outline: none; box-shadow: var(--focusRing); }
+.dsk-sexp__art { width: 400px; background: radial-gradient(ellipse 190px 40px at 50% 100%, var(--colorScheme-tertiaryContainer) 99%, transparent 100%); }
+.dsk-sexp__art img { width: 236px; }
+
+/* Calculate estimate as a side drawer (Shreya, 14 Dec): the dialog shell docked right, full height, the footer at the bottom.
+   It sits above Your estimate's drawer, so Edit answers / Add them read as the same panel changing content. */
+[data-view="desktop"] .dsk-scrim.dsk-scrim--drawer { display: block; padding: 0; z-index: 40; }
+[data-view="desktop"] .dsk-modal.dsk-modal--drawer { position: absolute; top: 0; right: 0; bottom: 0; width: 520px; max-height: none; border-radius: var(--radius-card) 0 0 var(--radius-card); box-shadow: var(--elevation-level4); animation: dsk-drawer-in var(--motion-base) var(--motion-ease); }
+[data-view="desktop"] .sheet-scrim.is-closing .dsk-modal--drawer { animation: dsk-drawer-out var(--motion-fast) var(--motion-ease) forwards; }
+@keyframes dsk-drawer-out { to { transform: translateX(24px); opacity: 0; } }
+.dsk-modal--drawer .dsk-modal__foot { padding-top: var(--spacing-s16); box-shadow: inset 0 1px 0 var(--appColors-outlineSubtle); }
+.dsk-modal--drawer .sheet__foot.dsk-sdisc { text-align: left; }
+.dsk-modal--drawer:focus, .dsk-modal--drawer:focus-visible { box-shadow: var(--elevation-level4) !important; }
+
+/* ---------------- My loans (14 Dec) ----------------
+   Overview's parts reused (sky card, CMR gauge, trend chart, the Term loans rows); the rest is cards on the 24 grid,
+   titles headlineSmall, figures Stack Sans Light, labels Manrope. */
+.dsk-mine { display: flex; flex-direction: column; gap: var(--spacing-s24); }
+.dsk-mine-hero .dsk-hero__facts { grid-template-columns: repeat(2, minmax(0, 1fr)); } /* what you owe now and what's next (critique, 14 Dec) */
+.dsk-mine-hero .dsk-fact__val { font: var(--textTheme-headlineSmall); font-weight: 300; font-variant-numeric: tabular-nums; }
+.dsk-mine-remind { flex-direction: row; align-items: center; gap: var(--spacing-s16); padding: var(--spacing-s20) var(--spacing-s24); }
+.dsk-mine-remind__i { flex: none; width: 40px; height: 40px; display: grid; place-items: center; border-radius: var(--radius-full); background: var(--colorScheme-primaryContainer); color: var(--colorScheme-onPrimaryContainer); }
+.dsk-mine-remind__txt { flex: 1 1 auto; min-width: 0; display: flex; flex-direction: column; gap: var(--spacing-s4); }
+.dsk-mine-remind__txt p { font: var(--textTheme-bodyMedium); font-weight: 400; color: var(--colorScheme-onSurfaceVariant); }
+.dsk-mine__head { display: flex; align-items: center; justify-content: space-between; gap: var(--spacing-s12); min-height: 36px; }
+.dsk-mine__acts { display: flex; gap: var(--spacing-s20); }
+.dsk-mine-all { padding: var(--spacing-s20) var(--spacing-s24) var(--spacing-s8); gap: var(--spacing-s16); }
+.dsk-mine-all__body { display: grid; grid-template-columns: 220px minmax(0, 1fr); align-items: center; gap: var(--spacing-s40); }
+.dsk-mine-all__chart { display: flex; flex-direction: column; align-items: center; gap: var(--spacing-s16); text-align: center; }
+.dsk-mine-all .lov-donut { width: 160px; height: 160px; }
+.dsk-mine-all .lov-debt__sum { align-items: center; }
+.dsk-mine-all .lov-debt__sum .lbl { font: var(--textTheme-bodySmall); font-weight: 500; color: var(--colorScheme-onSurfaceVariant); }
+.dsk-mine-all__list { margin: 0 calc(-1 * var(--spacing-s12)); }
+.dsk-mine-all__row { min-height: 56px; gap: var(--spacing-s12); padding: 0 var(--spacing-s12); }
+.dsk-mine-all .dsk-mine-all__who { flex: 0 0 240px; display: flex; flex-direction: column; gap: var(--spacing-s2); min-width: 0; }
+.dsk-mine-all .dsk-mine-all__who b { font: var(--textTheme-bodyLarge); font-weight: 500; color: var(--colorScheme-onSurface); }
+.dsk-mine-all__who small { font: var(--textTheme-bodySmall); font-weight: 400; color: var(--colorScheme-onSurfaceVariant); font-variant-numeric: tabular-nums; }
+.dsk-mine-all .dsk-mine-all__amt { flex: 0 0 96px; text-align: right; font: var(--textTheme-headlineSmall); font-weight: 300; font-variant-numeric: tabular-nums; }
+.dsk-mine-all > .dsk-ask, .dsk-mine-pill { display: inline-flex; align-items: center; height: 28px; padding: 0 var(--spacing-s12); border-radius: var(--radius-full); box-shadow: inset 0 0 0 1px var(--colorScheme-outlineVariant); font: var(--textTheme-bodySmall); font-weight: 500; color: var(--colorScheme-onSurfaceVariant); font-variant-numeric: tabular-nums; white-space: nowrap; }
+.dsk-mine-prog { display: flex; align-items: center; gap: var(--spacing-s8); }
+.dsk-mine-prog__bar { flex: none; width: 88px; height: 4px; overflow: hidden; border-radius: var(--radius-full); background: var(--colorScheme-surfaceContainer); }
+.dsk-mine-prog__bar i { display: block; height: 100%; border-radius: inherit; background: var(--colorScheme-primary); }
+.dsk-mine-lim { --dn-teal: var(--palette-teal500); --dn-sky: var(--palette-teal300); } /* the limits' series colours, as in the All loans donut */
+.dsk-mine-emis__end { flex: none; display: flex; flex-direction: column; align-items: flex-end; gap: var(--spacing-s4); }
+.dsk-mine-emis__end .tag { height: 20px; padding: 0 var(--spacing-s8); }
+.dsk-mine-bell { display: inline-flex; align-items: center; gap: var(--spacing-s4); font: var(--textTheme-bodySmall); font-weight: 400; color: var(--colorScheme-onSurfaceVariant); }
+.dsk-mine-bell .icon { color: var(--colorScheme-primary); }
+.dsk-mine-emis__foot { margin-top: auto; display: flex; align-items: center; justify-content: space-between; gap: var(--spacing-s12); padding-top: var(--spacing-s12); box-shadow: inset 0 1px 0 var(--appColors-outlineSubtle); }
+.dsk-mine-emis__foot p { display: flex; align-items: center; gap: var(--spacing-s8); font: var(--textTheme-bodyMedium); font-weight: 400; color: var(--colorScheme-onSurfaceVariant); }
+.dsk-mine-lim__i { flex: none; width: 48px; height: 48px; display: grid; place-items: center; border-radius: var(--radius-md); background: var(--colorScheme-surfaceContainerLow); color: var(--colorScheme-onSurface); }
+.dsk-mine-lim__free { flex: none; display: flex; flex-direction: column; align-items: flex-end; gap: var(--spacing-s2); }
+.dsk-mine-lim__free b { font: var(--textTheme-headlineSmall); font-weight: 300; color: var(--colorScheme-onSurface); font-variant-numeric: tabular-nums; }
+.dsk-mine-lim__free small { font: var(--textTheme-bodySmall); font-weight: 400; color: var(--colorScheme-onSurfaceVariant); }
+
+/* A drawer that re-renders while open stays put: the scrim's is-still covers the sheet, but the drawer's own entrance
+   rule outranked it, so every tick slid it in again (My loans critique, 14 Dec). */
+[data-view="desktop"] .sheet-scrim.is-still .dsk-modal.dsk-modal--drawer { animation: none; }
+/* My loans: one inner edge (24) on every card, and link buttons tall enough to hit (critique, 14 Dec). */
+.dsk-mine .dsk-term { padding: var(--spacing-s20) var(--spacing-s24); }
+.dsk-mine .dsk-trend > .dsk-card__title, .dsk-mine .dsk-trend__fig { padding: 0 var(--spacing-s24); }
+.dsk-mine .btn--link { min-height: 32px; }
+.dsk-mine-trend .dsk-trend__chart { min-height: 168px; }
+.dsk-mine-all__row .dsk-mine-all__who { flex: 1 1 auto; }
+
+/* ---------------- Debt profile v3 (15 Dec) · desktop layout of the shared dp-* blocks ---------------- */
+.dsk-dp { padding: var(--spacing-s20) var(--spacing-s24) var(--spacing-s24); gap: var(--spacing-s16); }
+.dsk-dp__head { display: flex; align-items: center; justify-content: space-between; gap: var(--spacing-s12); min-height: 36px; }
+.dsk-dp .dp-health__top { flex-direction: row; align-items: center; gap: var(--spacing-s32); }
+.dsk-dp .dp-health__stats { gap: var(--spacing-s24); }
+.dsk-dp .dp-health__stats b { font: var(--textTheme-displaySmall); font-weight: 300; }
+.dsk-dp .dp-needs__lead { max-width: 68ch; }
+.dsk-dp .dp-needs li { flex-wrap: nowrap; }
+.dsk-dp .dsk-ask { margin: calc(-1 * var(--spacing-s8)) calc(-1 * var(--spacing-s12)) calc(-1 * var(--spacing-s12)); }
+.dsk-dp .dp-end__fig p:first-child { font: var(--textTheme-displayMedium); font-weight: 300; }
+/* tightened (15 Dec): BMR beside Total outstanding, card titles at titleLarge 16, smaller gaps */
+.dsk-mine { gap: var(--spacing-s20); }
+.dsk-dp { padding: var(--spacing-s20); gap: var(--spacing-s12); }
+.dsk-dp__t { display: flex; align-items: center; gap: var(--spacing-s8); font: var(--textTheme-titleLarge); font-weight: 300; color: var(--colorScheme-onSurface); }
+.dsk-dp__head { min-height: 32px; }
+.dsk-dp .dp-end__fig p:first-child { font: var(--textTheme-headlineLarge); font-weight: 300; }
+/* delight pass (15 Dec): hero art and the BMR moment card */
+/* CRED-referenced top (15 Dec) */
+.dsk-dp-gsec { display: flex; flex-direction: column; gap: var(--spacing-s12); }
+
+/* ======== My loans, desktop experience (15 Dec): a band you scan, glance cards in a row, hover and pointer ======== */
+@media (prefers-reduced-motion: reduce) { .dsk-dp-band .dp-bag, .gl__art { transition: none; } }
+
+/* desktop top, matched to the mobile edits (15 Dec): one band, then the BMR badge in a row with the gauge cards */
+
+/* Needs action as the right panel; EMIs and Credit lines stacked beside it (Shreya, 15 Dec). With nothing left to
+   do, the panel goes and the two cards sit side by side. */
+
+/* ---- cleanup (Shreya, 15 Dec: "Looks bulky"): the Loans hero with four facts, compact gauge cards and need rows ---- */
+.dsk-hero--dp .dsk-fact { padding: var(--spacing-s20) var(--spacing-s24); }
+.dsk-hero--dp .dsk-fact__val { display: flex; align-items: baseline; gap: var(--spacing-s6); font-variant-numeric: tabular-nums; }
+.dsk-hero--dp .dsk-fact__val small { font: var(--textTheme-bodySmall); font-weight: 400; color: var(--colorScheme-onSurfaceVariant); }
+.dsk-dp-bmrrow { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: var(--spacing-s16); }
+.dsk-dp-bmrrow .dp-gauges { display: contents; }
+.dsk-dp-bmrrow .dp-gauge { flex-direction: row; align-items: center; gap: var(--spacing-s12); padding: var(--spacing-s16); text-align: left; background: linear-gradient(90deg, var(--g-top, var(--colorScheme-surface)) 0, var(--colorScheme-surface) 60%); }
+.dsk-dp-bmrrow .dp-gauge__arc { flex: none; width: 64px; height: 35px; margin: 0; }
+.dsk-dp-bmrrow .dp-gauge__i { width: 20px; height: 20px; bottom: calc(-1 * var(--spacing-s2)); }
+.dsk-dp-bmrrow .dp-gauge__i .icon { width: 12px; height: 12px; }
+.dsk-dp-bmrrow .dp-gauge__txt { flex: 1 1 auto; align-items: flex-start; min-width: 0; gap: 0; }
+.dsk-dp-bmrrow .dp-gauge__t { font: var(--textTheme-bodySmall); font-weight: 500; color: var(--colorScheme-onSurfaceVariant); white-space: nowrap; }
+.dsk-dp-bmrrow .dp-gauge__v { font: var(--textTheme-titleLarge); font-weight: 300; }
+.dsk-dp-bmrrow .dp-gauge__s { margin: 0; white-space: nowrap; }
+.dsk-dp-bmrrow .dp-gauge__go { flex: none; align-self: center; width: auto; margin: 0; padding: 0; background: none; }
+.dsk-dp-bmrrow .dp-gauge__go span { display: none; }
+.dsk-dp { padding: var(--spacing-s16) var(--spacing-s20); gap: var(--spacing-s8); }
+.dsk-dp .dp-row { min-height: 56px; }
+.dsk-dp .dp-tile { width: 40px; height: 40px; }
+.dsk-dp .dp-row__amt b { font: var(--textTheme-titleLarge); font-weight: 300; }
+.dsk-dp-bmrrow .dp-gauge__go { display: none; }
+.dsk-dp-bmrrow .dp-gauge { gap: var(--spacing-s10); transition: box-shadow var(--motion-fast) var(--motion-ease); }
+.dsk-dp-bmrrow .dp-gauge__arc { width: 52px; height: 28px; }
+.dsk-dp-bmrrow .dp-gauge__i { display: none; }
+
+/* BMR beside the hero (as the CIBIL card on Loans), one nudge, the two loan cards side by side (15 Dec) */
+.dsk-dp-bmrcard .dsk-cmr__body { padding: var(--spacing-s12) 0 var(--spacing-s8); }
+.dsk-dp-bmrcard .bmr { zoom: .82; }
+.dsk-dp-nudge { padding: var(--spacing-s16) var(--spacing-s20); }
+.dsk-dp-nudge__acts { flex: none; display: flex; gap: var(--spacing-s8); }
+.dsk-mine .dsk-grid2 { align-items: start; }
+.dsk-hero--dp .dsk-fact { padding: var(--spacing-s20) var(--spacing-s16) var(--spacing-s20) var(--spacing-s20); }
+.dsk-hero--dp .dsk-fact__lbl { white-space: nowrap; }
+
+/* trend beside the forecast (15 Dec) */
+.dsk-dp--trend { overflow: hidden; }
+.dsk-dp--trend .dp-trend { flex: 1 1 auto; }
+.dsk-dp--trend .dsk-trend__chart { margin: 0 calc(-1 * var(--spacing-s20)) calc(-1 * var(--spacing-s16)); }
+.dsk-mine .dsk-grid2 > .dsk-dp { align-self: stretch; }
+
+/* BMR insights cards on desktop (Shreya, 15 Dec: "better layout… Icons are also gone"): the words at the left, a
+   larger arc with its icon at the right, the tint from the top as on mobile */
+.dsk-dp-bmrrow .dp-gauge { justify-content: space-between; gap: var(--spacing-s16); padding: var(--spacing-s16) var(--spacing-s20); background: linear-gradient(180deg, var(--g-top, var(--colorScheme-surface)) 0, var(--colorScheme-surface) 72%); }
+.dsk-dp-bmrrow .dp-gauge:hover { box-shadow: var(--stroke-card), var(--elevation-level2); }
+.dsk-dp-bmrrow .dp-gauge__arc { order: 2; width: 104px; height: 57px; }
+.dsk-dp-bmrrow .dp-gauge__i { display: grid; width: 28px; height: 28px; bottom: calc(-1 * var(--spacing-s2)); }
+.dsk-dp-bmrrow .dp-gauge__i .icon { width: 16px; height: 16px; }
+.dsk-dp-bmrrow .dp-gauge__txt { gap: var(--spacing-s2); }
+.dsk-dp-bmrrow .dp-gauge__t { font: var(--textTheme-bodyMedium); font-weight: 500; color: var(--colorScheme-onSurface); }
+.dsk-dp-bmrrow .dp-gauge__v { font: var(--textTheme-headlineMedium); font-weight: 300; }
+.dsk-dp-bmrrow .dp-gauge__arc { flex: none; width: 96px; height: 52px; }
+.dsk-dp-bmrrow .dp-gauge__txt { flex: 1 1 auto; min-width: 0; }
+
+/* Track while the offers are on their way: mobile's wait state in a centred column (15 Dec) */
+.dsk-wait { display: flex; justify-content: center; padding: var(--spacing-s16) 0 var(--spacing-s32); }
+.dsk-wait .twait { width: 100%; max-width: 520px; }
+.dsk-wait .twait__sub { max-width: 44ch; }
+.dsk-wait .twait > .btn { width: auto; align-self: center; }
+.dsk-wait .twait__icon { background: var(--colorScheme-primaryContainer); box-shadow: none; }
+
+/* Overview's Debt profile: My loans' four summary figures, nothing else (EOD sync, 15 Dec) */
+.dsk-grid4 { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: var(--spacing-s24); }
+.dsk-debt--plain { width: 100%; text-align: left; transition: background-color var(--motion-base) var(--motion-ease); }
+.dsk-debt--plain > span { display: flex; flex-direction: column; }
+.dsk-debt--plain .dsk-debt__fig, .dsk-debt--plain .dsk-debt__lbl { display: block; }
+.dsk-debt--plain:hover { background: var(--colorScheme-surfaceContainer); }
+.dsk-debt--plain:focus-visible { outline: none; box-shadow: var(--focusRing); }
+
+/* My loans: the split and the bureau source in one slim strip under the hero (EOD sync, 15 Dec) */
+.dsk-dp-bureau { display: flex; flex-direction: row; align-items: center; gap: var(--spacing-s32); padding: var(--spacing-s16) var(--spacing-s20); }
+.dsk-dp-bureau .dp-split { flex: 1 1 0; }
+.dsk-dp-bureau .dp-src { flex: none; gap: var(--spacing-s16); }
+
+/* My loans on Nehal's structure (15 Dec): the hero carries the split and the source; one card holds both tables */
+.dsk-hero__sub { margin-top: var(--spacing-s4); font: var(--textTheme-bodyMedium); font-weight: 400; color: var(--colorScheme-onSurfaceVariant); }
+.dsk-hero--dp .dsk-hero__facts { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+.dsk-hero__more { display: flex; flex-direction: column; gap: var(--spacing-s16); padding: var(--spacing-s16) var(--spacing-s20) var(--spacing-s20); background: var(--colorScheme-surfaceContainerLow); }
+.dsk-dp-loans { gap: var(--spacing-s16); }
+.dsk-dp-loans .dsk-dp__head { display: flex; align-items: center; justify-content: space-between; gap: var(--spacing-s16); }
+.dsk-dp-loans__g { margin-top: var(--spacing-s8); font: var(--textTheme-titleMedium); font-weight: 500; color: var(--colorScheme-onSurface); }
+.dsk-dp-loans .dp-key { margin-top: 0; }
+.dsk-dp-loans__foot { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: var(--spacing-s8) var(--spacing-s24); }
+.dsk-dp-loans__foot .dp-key { margin-top: 0; }
+
+/* Your BMR on My loans: the badge, then what shapes it, in one card (16 Dec) */
+.dsk-dp-bmrcard--full .dsk-cmr__body { flex: none; padding: var(--spacing-s16) 0 var(--spacing-s8); }
+.dsk-dp-bmrlist { flex: 1 1 auto; display: flex; flex-direction: column; justify-content: center; padding: 0 var(--spacing-s8); }
+.dsk-dp-bmrlist .dp-gauges { display: flex; flex-direction: column; gap: 0; }
+.dsk-dp-bmrlist .dp-gauge { flex-direction: row; align-items: center; justify-content: space-between; gap: var(--spacing-s12); padding: var(--spacing-s10) var(--spacing-s12); border-radius: var(--radius-md); background: none; box-shadow: none; text-align: left; overflow: visible; }
+.dsk-dp-bmrlist .dp-gauge:hover { background: var(--colorScheme-surfaceContainerLow); box-shadow: none; }
+.dsk-dp-bmrlist .dp-gauge__arc { order: 2; flex: none; width: 48px; height: 26px; margin: 0; }
+.dsk-dp-bmrlist .dp-gauge__i, .dsk-dp-bmrlist .dp-gauge__go { display: none; }
+.dsk-dp-bmrlist .dp-gauge__txt { flex: 1 1 auto; min-width: 0; align-items: flex-start; gap: 0; }
+.dsk-dp-bmrlist .dp-gauge__t { font: var(--textTheme-bodySmall); font-weight: 400; color: var(--colorScheme-onSurfaceVariant); }
+.dsk-dp-bmrlist .dp-gauge__v { font: var(--textTheme-bodyLarge); font-weight: 500; }
+.dsk-dp-bmrlist .dp-gauge__s { margin: 0; font: var(--textTheme-bodySmall); font-weight: 400; }
+.dsk-dp-bmrcard--full .bmr { zoom: .68; }
+.dsk-dp-bmrcard--full .dsk-cmr__body { padding: var(--spacing-s12) 0 var(--spacing-s4); }
+.dsk-dp-bmrlist .dp-gauge { padding: var(--spacing-s6) var(--spacing-s12); }
+.dsk-dp-bmrlist .dp-gauge__txt { flex-direction: row; flex-wrap: wrap; align-items: baseline; gap: 0 var(--spacing-s8); }
+.dsk-dp-bmrlist .dp-gauge__t { flex: 1 0 100%; }
+
+/* ---- My loans, desktop (Shreya, 16 Dec): the CMR card beside the hero, one AI Mitra question in it; loans as cards or a table ---- */
+/* the slim hero (Shreya, 16 Dec): source and Refresh on the sky, the split as the third fact, no grey band */
+.dsk-hero__head--row { flex-direction: row; align-items: flex-start; justify-content: space-between; gap: var(--spacing-s16); padding: var(--spacing-s20) var(--spacing-s16) var(--spacing-s20) var(--spacing-s24); }
+.dsk-hero__headl { display: flex; flex-direction: column; gap: var(--spacing-s4); min-width: 0; }
+.dsk-hero__src { flex: none; display: flex; align-items: center; gap: var(--spacing-s12); min-height: 36px; font: var(--textTheme-bodySmall); font-weight: 400; color: var(--colorScheme-onSurfaceVariant); }
+.dsk-hero__src p:first-child { font-weight: 500; color: var(--colorScheme-onSurface); }
+.dsk-hero__src .btn { background: var(--colorScheme-surface); box-shadow: var(--elevation-level1); }
+.dsk-hero__src .btn:hover { background: var(--colorScheme-surfaceContainerLow); }
+.dsk-hero--dp .dsk-hero__facts { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+.dsk-hero--dp .dsk-fact { padding: var(--spacing-s16) var(--spacing-s20); }
+.dsk-hero--dp .dsk-ask { margin: calc(-1 * var(--spacing-s4)) var(--spacing-s8) var(--spacing-s8); }
+.dsk-vsw { flex: none; padding: var(--spacing-s2); gap: var(--spacing-s2); }
+.dsk-vsw button { flex: none; display: inline-flex; align-items: center; gap: var(--spacing-s6); min-height: 32px; padding: 0 var(--spacing-s12); font: var(--textTheme-labelLarge); font-weight: 500; }
+.dsk-vsw button .icon { width: 16px; height: 16px; }
+.dsk-lcards { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: var(--spacing-s16); }
+.ml-card--wide { gap: var(--spacing-s20); padding: var(--spacing-s20) var(--spacing-s24); cursor: pointer; box-shadow: var(--stroke-card), var(--elevation-level1); transition: box-shadow var(--motion-fast) var(--motion-ease), transform var(--motion-fast) var(--motion-ease); }
+.ml-card--wide:hover { box-shadow: var(--stroke-card), var(--elevation-level2); transform: translateY(-1px); }
+@media (prefers-reduced-motion: reduce) { .ml-card--wide:hover { transform: none; } }
+.ml-card--wide .ml-card__head { padding: 0; }
+.ml-card--wide .ml-card__name { flex: 1 1 auto; }
+.ml-card--wide .ml-card__due { position: static; flex: none; align-self: flex-start; }
+.ml-card--wide .ml-card__figs { display: flex; gap: var(--spacing-s40); padding: 0; box-shadow: none; }
+.ml-card--wide .ml-card__figs > div { flex: none; }
+.ml-card--wide .ml-card__figs dd { align-items: baseline; }
+.ml-card--wide .ml-card__figs dd small { margin-left: var(--spacing-s2); font: var(--textTheme-bodySmall); font-weight: 400; color: var(--appColors-onSurfaceSubtle); }
+.ml-card--wide .ml-card__figs dd .ml-q { align-self: center; }
+.ml-card__foot { display: flex; align-items: center; justify-content: space-between; gap: var(--spacing-s16); }
+.ml-card__foot p { display: flex; flex-wrap: wrap; align-items: center; gap: var(--spacing-s4) var(--spacing-s8); min-width: 0; font: var(--textTheme-bodySmall); font-weight: 400; color: var(--colorScheme-onSurfaceVariant); font-variant-numeric: tabular-nums; }
+.ml-card__foot p i { font-style: normal; color: var(--appColors-onSurfaceSubtle); }
+.ml-card__foot p .is-warn { font-weight: 500; color: var(--appColors-onWarningContainer); }
+.ml-card__go { flex: none; display: inline-flex; align-items: center; gap: var(--spacing-s2); padding: var(--spacing-s4) 0; font: var(--textTheme-bodySmall); font-weight: 500; color: var(--colorScheme-onSurfaceVariant); border-radius: var(--radius-xs); }
+.ml-card__go.is-todo { color: var(--appColors-link); }
+.ml-card__go .icon { width: 16px; height: 16px; transition: transform var(--motion-fast) var(--motion-ease); }
+.ml-card--wide:hover .ml-card__go { color: var(--colorScheme-onSurface); }
+.ml-card--wide:hover .ml-card__go.is-todo { color: var(--colorScheme-onPrimaryContainer); }
+.ml-card--wide:hover .ml-card__go .icon { transform: translateX(2px); }
+.ml-card__go:focus-visible { outline: none; box-shadow: var(--focusRing); }
+/* ---- Your loans: title, switch and nudge on the page; the cards or the table carry the surface (16 Dec) ---- */
+.dsk-dp-loans--open { display: flex; flex-direction: column; gap: var(--spacing-s16); }
+.dsk-dp-loans--open .dsk-dp__t { font: var(--textTheme-headlineSmall); font-weight: 300; }
+/* ---- the loans table, on the Discovery Hub table (OPL Reviews 229:1636) ---- */
+.dsk-dt { overflow: hidden; border-radius: var(--radius-lg); background: var(--colorScheme-surface); box-shadow: inset 0 0 0 1px var(--colorScheme-outlineVariant); }
+.dsk-dt__scroll { overflow-x: auto; }
+.dsk-dt__t { width: 100%; min-width: 980px; border-collapse: collapse; table-layout: fixed; font: var(--textTheme-bodyMedium); font-weight: 400; color: var(--colorScheme-onSurface); }
+.dsk-dt__c-n { width: 132px; } .dsk-dt__c-due { width: 108px; } .dsk-dt__c-end { width: 128px; } .dsk-dt__c-hist { width: 112px; } .dsk-dt__c-st { width: 164px; } .dsk-dt__c-act { width: 52px; }
+.dsk-dt__t th, .dsk-dt__t td { padding: 0 var(--spacing-s12); text-align: left; vertical-align: middle; white-space: nowrap; }
+.dsk-dt__t tr > :first-child { padding-left: var(--spacing-s16); }
+.dsk-dt__t tr > :last-child { padding-right: var(--spacing-s8); }
+.dsk-dt__t thead th { height: 36px; font: var(--textTheme-bodySmall); font-weight: 500; color: var(--appColors-onSurfaceSubtle); box-shadow: inset 0 -1px 0 var(--appColors-outlineSubtle); }
+.dsk-dt__t .is-num { text-align: right; }
+.dsk-dt__t .is-act { text-align: right; }
+.dsk-dt__t tbody tr { height: 64px; cursor: pointer; box-shadow: inset 0 -1px 0 var(--appColors-outlineSubtle); transition: background-color var(--motion-fast) var(--motion-ease); }
+.dsk-dt__t tbody tr:hover { background: var(--colorScheme-surfaceContainerLow); }
+.dsk-dt__t tbody th { font-weight: 400; }
+.dsk-dt__who { display: flex; align-items: center; gap: var(--spacing-s12); min-width: 0; }
+.dsk-dt__mark { flex: none; display: grid; place-items: center; width: 40px; height: 40px; }
+.dsk-dt__mark .logo, .dsk-dt__mark .avatar, .dsk-dt__mark .ml-logo__i { width: 40px; height: 40px; }
+.dsk-dt__mark .avatar { --_s: 40px; box-shadow: 0 0 0 1px var(--colorScheme-outlineVariant); }
+.dsk-dt__mark .ml-logo__i .icon { width: 18px; height: 18px; }
+.dsk-dt__name { display: flex; flex-direction: column; gap: var(--spacing-s2); min-width: 0; }
+.dsk-dt__name b { display: flex; gap: var(--spacing-s6); font-weight: 500; overflow: hidden; text-overflow: ellipsis; }
+.dsk-dt__name b span { flex: none; font-weight: 400; color: var(--appColors-onSurfaceSubtle); font-variant-numeric: tabular-nums; }
+.dsk-dt__name small { font: var(--textTheme-bodySmall); font-weight: 400; color: var(--appColors-onSurfaceSubtle); overflow: hidden; text-overflow: ellipsis; }
+.dsk-dt__v { display: inline-flex; align-items: baseline; gap: var(--spacing-s4); }
+.dsk-dt__v b { font-weight: 500; font-variant-numeric: tabular-nums; }
+.dsk-dt__v b.is-reg { font-weight: 400; }
+.dsk-dt__v b.is-soft { font-weight: 400; color: var(--colorScheme-onSurfaceVariant); }
+.dsk-dt__v small { font: var(--textTheme-bodySmall); font-weight: 400; color: var(--appColors-onSurfaceSubtle); }
+.dsk-dt__soft { color: var(--appColors-onSurfaceSubtle); }
+.dsk-dt__two { display: flex; flex-direction: column; gap: var(--spacing-s2); }
+.dsk-dt__two b { font-weight: 400; font-variant-numeric: tabular-nums; }
+.dsk-dt__two small { font: var(--textTheme-bodySmall); font-weight: 400; color: var(--appColors-onSurfaceSubtle); }
+.dsk-dt__two small.is-warn { font-weight: 500; color: var(--appColors-onWarningContainer); }
+.dsk-dt__hist { display: inline-flex; align-items: center; gap: var(--spacing-s8); }
+.dsk-dt__hist small { font: var(--textTheme-bodySmall); font-weight: 400; color: var(--appColors-onSurfaceSubtle); font-variant-numeric: tabular-nums; }
+.dsk-dt__hist .dp-hist__d { width: 10px; height: 10px; }
+.dsk-dt__pill { display: inline-flex; align-items: center; gap: var(--spacing-s6); height: 24px; padding: 0 var(--spacing-s10) 0 var(--spacing-s8); border-radius: var(--radius-full); font: var(--textTheme-labelSmall); font-weight: 500; background: var(--colorScheme-surfaceContainer); color: var(--colorScheme-onSurfaceVariant); }
+.dsk-dt__pill::before { content: ""; flex: none; width: 6px; height: 6px; border-radius: var(--radius-full); background: currentColor; }
+.dsk-dt__pill--ok { background: var(--appColors-successContainer); color: var(--appColors-onSuccessContainer); }
+.dsk-dt__pill--warn { background: var(--appColors-warningContainer); color: var(--appColors-onWarningContainer); }
+.dsk-dt__more { display: inline-grid; place-items: center; width: 32px; height: 32px; border-radius: var(--radius-full); color: var(--appColors-onSurfaceSubtle); transition: background-color var(--motion-fast) var(--motion-ease), color var(--motion-fast) var(--motion-ease); }
+.dsk-dt__more .icon { width: 18px; height: 18px; }
+.dsk-dt__t tbody tr:hover .dsk-dt__more { color: var(--colorScheme-onSurface); background: var(--colorScheme-surface); }
+.dsk-dt__more:focus-visible { box-shadow: var(--focusRing); outline: none; }
+.dsk-dt__foot { display: flex; align-items: center; justify-content: space-between; gap: var(--spacing-s16); padding: var(--spacing-s12) var(--spacing-s16); font: var(--textTheme-bodySmall); font-weight: 400; color: var(--appColors-onSurfaceSubtle); }
+.dsk-dt__foot b { font-weight: 500; color: var(--colorScheme-onSurface); }
+.dsk-dt__foot .dp-dpd { margin: 0; }
+
+/* ---- Total outstanding by loan: the breakdown under Your loans (16 Dec) ---- */
+.dsk-bd { gap: var(--spacing-s16); padding: var(--spacing-s20) var(--spacing-s24); }
+.dsk-bd__head { display: flex; align-items: baseline; justify-content: space-between; gap: var(--spacing-s16); }
+.dsk-bd__bar { display: flex; gap: var(--spacing-s2); height: 8px; }
+.dsk-bd__bar i { min-width: 8px; border-radius: var(--radius-full); background: var(--c); }
+.dsk-bd__list { list-style: none; margin: 0; padding: 0; display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: var(--spacing-s16); }
+.dsk-bd__list li { display: flex; flex-direction: column; gap: var(--spacing-s4); min-width: 0; }
+.dsk-bd__k { display: flex; align-items: center; gap: var(--spacing-s8); font: var(--textTheme-bodySmall); font-weight: 400; color: var(--colorScheme-onSurfaceVariant); white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+.dsk-bd__k > span { color: var(--appColors-onSurfaceSubtle); font-variant-numeric: tabular-nums; }
+.dsk-bd__k .dp-sw { width: 8px; height: 8px; border-radius: var(--radius-full); }
+.dsk-bd__v { display: flex; align-items: baseline; gap: var(--spacing-s6); padding-left: var(--spacing-s16); }
+.dsk-bd__v b { font: var(--textTheme-titleLarge); font-weight: 300; color: var(--colorScheme-onSurface); font-variant-numeric: tabular-nums; }
+.dsk-bd__v small { font: var(--textTheme-bodySmall); font-weight: 400; color: var(--appColors-onSurfaceSubtle); font-variant-numeric: tabular-nums; }
+
+/* the table, easier on the eyes (16 Dec): words, a small dot only for status, colour only where it needs her */
+.dsk-dt__t { color: var(--colorScheme-onSurface); }
+.dsk-dt__n { font-weight: 500; font-variant-numeric: tabular-nums; }
+.dsk-dt__warn { font-weight: 500; color: var(--appColors-onWarningContainer); }
+.dsk-dt__two > span { font-variant-numeric: tabular-nums; }
+.dsk-dt__c-hist { width: 150px; } .dsk-dt__c-st { width: 156px; } .dsk-dt__c-act { width: 44px; }
+.dsk-dt__st { display: inline-flex; align-items: center; gap: var(--spacing-s8); font: var(--textTheme-bodySmall); font-weight: 400; color: var(--colorScheme-onSurfaceVariant); }
+.dsk-dt__st::before { content: ""; flex: none; width: 6px; height: 6px; border-radius: var(--radius-full); background: var(--colorScheme-outline); }
+.dsk-dt__st--ok::before { background: var(--appColors-success); }
+.dsk-dt__st--warn { font-weight: 500; color: var(--appColors-onWarningContainer); }
+.dsk-dt__st--warn::before { background: var(--appColors-warning); }
+.dsk-dt__t tbody tr { height: 60px; }
+.dsk-dt__mark, .dsk-dt__mark .logo, .dsk-dt__mark .avatar, .dsk-dt__mark .ml-logo__i { width: 36px; height: 36px; }
+.dsk-dt__mark .avatar { --_s: 36px; }
+.dsk-dt__c-due { width: 96px; } .dsk-dt__c-hist { width: 136px; } .dsk-dt__c-st { width: 148px; }
+.dsk-dt__name b { overflow: visible; }
+.dsk-dt__nm { min-width: 0; overflow: hidden; text-overflow: ellipsis; } /* the account ending never truncates: it tells loans apart */
+.dsk-dt__c-hist { width: 152px; } .dsk-dt__c-st { width: 140px; }
+.dsk-dt__hist { white-space: nowrap; }
+
+/* ---- My loans entry point on Overview, desktop: ring | total + loans | status + button, one band (16 Dec) ---- */
+.ml-entry--wide { display: grid; grid-template-columns: minmax(0, 1fr) auto; grid-template-areas: "head head" "body cta"; align-items: center; gap: var(--spacing-s16) var(--spacing-s40); padding: var(--spacing-s20) var(--spacing-s24); box-shadow: var(--stroke-card), var(--elevation-level1); transition: box-shadow var(--motion-fast) var(--motion-ease); }
+.ml-entry--wide:hover { box-shadow: var(--stroke-card), var(--elevation-level2); }
+.ml-entry--wide .ml-entry__head { grid-area: head; justify-content: flex-start; gap: var(--spacing-s16); }
+.ml-entry--wide .ml-entry__head h2 { font: var(--textTheme-headlineSmall); font-weight: 300; }
+.ml-entry--wide .ml-entry__body { grid-area: body; gap: var(--spacing-s32); }
+.ml-entry--wide .ml-ring { width: 104px; height: 104px; }
+.ml-entry--wide .ml-entry__data { flex-direction: row; align-items: center; gap: var(--spacing-s40); }
+.ml-entry--wide .ml-entry__fig { flex: none; }
+.ml-entry--wide .ml-entry__key { display: grid; grid-template-columns: repeat(2, minmax(200px, auto)); gap: var(--spacing-s8) var(--spacing-s32); }
+.ml-entry--wide .ml-entry__key li { font: var(--textTheme-bodyMedium); font-weight: 400; gap: var(--spacing-s8); }
+.ml-entry--wide .ml-entry__key b { margin-left: var(--spacing-s16); }
+.ml-entry--wide .ml-entry__cta { grid-area: cta; align-self: center; }
+
+/* Total outstanding by loan, as the Overview card: ring | loans (16 Dec; the repeated total left 17 Dec) */
+.dsk-bd__body { display: flex; align-items: center; gap: var(--spacing-s40); }
+.dsk-bd .ml-ring { width: 112px; height: 112px; }
+.dsk-bd .dsk-bd__list { flex: 1 1 auto; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: var(--spacing-s16) var(--spacing-s40); }
+.dsk-bd .dsk-bd__list li { flex-direction: row; align-items: center; justify-content: space-between; gap: var(--spacing-s12); }
+.dsk-bd .dsk-bd__k { font: var(--textTheme-bodyMedium); font-weight: 400; }
+.dsk-bd .dsk-bd__v { padding-left: 0; }
+.dsk-bd .dsk-bd__v b { font: var(--textTheme-bodyLarge); font-weight: 500; }
+
+/* the table's final clean-up (16 Dec) */
+.dsk-dt__name b span.dsk-dt__nm { color: var(--colorScheme-onSurface); font-weight: 500; } /* the loan name reads at full strength; only the account ending is quiet */
+.dsk-dt__name b span.dsk-dt__ac { flex: none; font-weight: 400; color: var(--appColors-onSurfaceSubtle); font-variant-numeric: tabular-nums; }
+.dsk-dt__reg { font-variant-numeric: tabular-nums; color: var(--colorScheme-onSurface); }
+.dsk-dt__c-o { width: 112px; } .dsk-dt__c-s { width: 104px; } .dsk-dt__c-m { width: 104px; } .dsk-dt__c-due { width: 84px; } .dsk-dt__c-end { width: 104px; } .dsk-dt__c-hist { width: 116px; } .dsk-dt__c-st { width: 140px; } .dsk-dt__c-act { width: 56px; }
+.dsk-dt__t th:nth-child(5), .dsk-dt__t td:nth-child(5) { padding-left: var(--spacing-s24); } /* a little air after the money columns */
+.dsk-dt__hist { flex-direction: column; align-items: flex-start; gap: var(--spacing-s4); }
+.dp-hist--quiet { gap: var(--spacing-s4); opacity: .7; }
+.dp-hist--quiet .dp-hist__d { width: 6px; height: 6px; }
+.dp-hist--quiet .dp-hist__d--found { box-shadow: inset 0 0 0 1px var(--colorScheme-outline); }
+.dsk-dt__t tr > :last-child { padding-right: var(--spacing-s16); } /* the arrow sits off the card's edge */
+.dsk-bd .dsk-bd__v small { min-width: 32px; text-align: right; font-variant-numeric: tabular-nums; } /* a fixed share column, so the amounts line up row to row (alignment flagged 16 Dec) */
+.dsk-bd .dsk-bd__v { align-items: baseline; }
+
+/* "Bharat MSME Rank" (20 Dec, Jinand: the full name in headings) stays on one line; the date wraps beside it */
+.dsk-cmr__title { white-space: nowrap; }
+.dsk-cmr__date { min-width: 0; text-align: right; white-space: normal; }

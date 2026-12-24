@@ -1,0 +1,63 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+  <title>Discovery Hub · Desktop · OPL prototype</title>
+  <!-- the two kit fonts, fetched with the page (18 Dec) so text never paints in a fallback first -->
+  <link rel="preload" href="../../assets/fonts/manrope-latin.woff2" as="font" type="font/woff2" crossorigin>
+  <link rel="preload" href="../../assets/fonts/stack-sans-text-latin.woff2" as="font" type="font/woff2" crossorigin>
+  <link rel="stylesheet" href="../../css/tokens.css">
+  <link rel="stylesheet" href="../../css/base.css">
+  <link rel="stylesheet" href="../../css/components.css">
+  <!-- Desktop Discovery Hub: the go-live v2 prototype of 15 Dec (ports/discovery-desktop), in the kit frame and panel (js/port.js). -->
+  <link rel="stylesheet" href="../loan-application/app.css">
+  <link rel="stylesheet" href="../../css/port.css">
+  <link rel="stylesheet" href="../../css/shell.css">
+  <script src="../../js/boot.js"></script>
+  <script>document.documentElement.dataset.view = 'desktop';</script>
+  <script src="../../js/hier.js"></script>
+  <script type="module" src="app.js" blocking="render"></script>
+  <script type="module" src="../../js/shell.js" blocking="render"></script>
+</head>
+<body>
+  <div class="stage">
+    <aside class="pres" aria-label="Presenter panel">
+      <div class="pres__head">
+        <h1 class="pres__title">Discovery Hub</h1>
+      </div>
+      <nav class="pres__group" aria-label="Go live">
+        <p class="pres__label">Go live</p>
+        <a class="pres__link" href="#hub" data-jump="hub">Discovery Hub, first visit</a>
+        <a class="pres__link" href="#gate" data-jump="gate">Go-live intro</a>
+        <a class="pres__link" href="#s1" data-jump="s1">1 · Business details</a>
+        <a class="pres__link" href="#s2" data-jump="s2">2 · Locations</a>
+        <a class="pres__link" href="#s3" data-jump="s3">3 · Products and services</a>
+        <a class="pres__link" href="#s4" data-jump="s4">4 · What you buy</a>
+        <a class="pres__link" href="#live" data-jump="live">You’re live</a>
+      </nav>
+      <nav class="pres__group" aria-label="Discover">
+        <p class="pres__label">Discover</p>
+        <a class="pres__link" href="#repeat" data-jump="repeat">Discovery Hub</a>
+        <a class="pres__link" href="#search" data-jump="search">Search results</a>
+        <a class="pres__link" href="#biz" data-jump="biz">Profile, from a card</a>
+        <a class="pres__link" href="#bizSundar" data-jump="bizSundar">Buyer / seller profile</a>
+        <a class="pres__link" href="#bizPatel" data-jump="bizPatel">Service profile</a>
+      </nav>
+      <nav class="pres__group" aria-label="Network and messages">
+        <p class="pres__label">Network and messages</p>
+        <a class="pres__link" href="#network" data-jump="network">My network</a>
+        <a class="pres__link" href="#messages" data-jump="messages">Messages</a>
+      </nav>
+      <nav class="pres__group" aria-label="My business">
+        <p class="pres__label">My business</p>
+        <a class="pres__link" href="#mybiz" data-jump="mybiz">My business</a>
+        <a class="pres__link" href="#mybizEdit" data-jump="mybizEdit">Edit profile</a>
+        <a class="pres__link pres__link--sub" href="#privacy" data-jump="privacy">Privacy and visibility</a>
+      </nav>
+      <button type="button" class="pres__reset" data-reset>Reset prototype</button>
+    </aside>
+    <main class="device device--desktop device--port" id="app" aria-live="polite"></main>
+  </div>
+</body>
+</html>

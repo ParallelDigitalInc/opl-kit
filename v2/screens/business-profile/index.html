@@ -1,0 +1,50 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+  <title>Business profile · OPL prototype</title>
+  <link rel="preload" href="../../assets/fonts/manrope-latin.woff2" as="font" type="font/woff2" crossorigin>
+  <link rel="preload" href="../../assets/fonts/stack-sans-text-latin.woff2" as="font" type="font/woff2" crossorigin>
+  <link rel="stylesheet" href="../../css/tokens.css">
+  <link rel="stylesheet" href="../../css/base.css">
+  <link rel="stylesheet" href="../../css/components.css">
+  <!-- Desktop only for now (24 Dec). The shell, cards, drawers and dialogs are Finance Hub's; this page adds its own placement -->
+  <link rel="stylesheet" href="../loan-application/app.css">
+  <link rel="stylesheet" href="../loan-application/desktop.css">
+  <link rel="stylesheet" href="../../css/hierarchy.css">
+  <link rel="stylesheet" href="app.css">
+  <link rel="stylesheet" href="../../css/shell.css">
+  <script src="../../js/boot.js"></script>
+  <script>document.documentElement.dataset.view = 'desktop';</script>
+  <script src="../../js/hier.js"></script>
+  <!-- a new page, so it has no older version to compare: always in the Clearer sizes -->
+  <script>document.documentElement.dataset.hier = document.documentElement.dataset.hier || 'sizes';</script>
+  <script type="module" src="app.js" blocking="render"></script>
+  <script type="module" src="../../js/shell.js" blocking="render"></script>
+</head>
+<body>
+  <div class="stage">
+    <aside class="pres" aria-label="Presenter panel">
+      <div class="pres__head">
+        <h1 class="pres__title">Business profile</h1>
+      </div>
+      <nav class="pres__group" aria-label="Business profile">
+        <p class="pres__label">Business profile</p>
+        <a class="pres__link" href="#menu" data-jump="menu">Account menu</a>
+        <a class="pres__link" href="#overview" data-jump="overview">Overview</a>
+        <a class="pres__link pres__link--sub" href="#overview-edit" data-jump="overview-edit">Edit details</a>
+        <a class="pres__link" href="#registration" data-jump="registration">Registration</a>
+        <a class="pres__link" href="#industry" data-jump="industry">Industry</a>
+        <a class="pres__link" href="#people" data-jump="people">Key people</a>
+        <a class="pres__link pres__link--sub" href="#people-edit" data-jump="people-edit">Edit a person</a>
+        <a class="pres__link" href="#contact" data-jump="contact">Contact details</a>
+        <a class="pres__link" href="#certificates" data-jump="certificates">Certificates</a>
+        <a class="pres__link" href="#privacy" data-jump="privacy">Privacy and visibility</a>
+      </nav>
+      <button type="button" class="pres__reset" data-reset>Reset prototype</button>
+    </aside>
+    <main class="device" id="app"></main>
+  </div>
+</body>
+</html>

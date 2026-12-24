@@ -1,0 +1,94 @@
+/* Income tax returns, Clearer sizes only (.is-itrx, set by desktop.js): Shreya's frame 2154:57607 on GST's scale
+   (gst.css holds the scale, gaps and card padding; this file only adds what GST doesn't have). */
+.bizd-itrtop { display: flex; flex-direction: column; gap: var(--spacing-s16); }
+
+/* The line under the title is one run of text */
+.is-itrx .bizd-head__m { column-gap: 0; white-space: pre-wrap; }
+.is-itrx .bizd-head__m .icon { margin-right: var(--spacing-s6); }
+
+/* The lead */
+.is-itrx .bizd-hero__top { padding: var(--spacing-s24) var(--spacing-s24) var(--spacing-s24) var(--spacing-s32); }
+.is-itrx .bizd-hero__fig .dsk-hero__lbl { font-weight: 400; }
+.is-itrx .bizd-bubble .biz-insight { font: var(--textTheme-titleLarge); font-weight: 300; line-height: 1.4; }
+.is-itrx .dsk-fact .dsk-fact__val { display: flex; align-items: center; flex-wrap: wrap; gap: var(--spacing-s2) var(--spacing-s8); overflow: visible; font: var(--textTheme-headlineMedium); font-weight: 300; }
+
+/* Expenses and profit: a bar per row, its share at the tip */
+@container gstx (min-width: 961px) { .is-itrx .bizd-g2--exp { grid-template-columns: minmax(0, 7fr) minmax(0, 5fr); } } /* its bars need the room; three years don't */
+.bizd-went2 { list-style: none; margin: 0; padding: 0; display: grid; grid-template-columns: max-content minmax(0, 1fr) auto; gap: var(--spacing-s16); }
+.bizd-went2 li { display: grid; grid-template-columns: subgrid; grid-column: 1 / -1; align-items: center; font: var(--textTheme-bodyMedium); font-weight: 400; color: var(--colorScheme-onSurface); font-variant-numeric: tabular-nums; }
+.bizd-went2 small { font: inherit; }
+.bizd-went2 b { text-align: right; font: inherit; font-weight: 500; }
+.bizd-went2__bar { display: flex; align-items: center; gap: var(--spacing-s8); }
+.bizd-went2__bar i { flex: none; width: max(3px, calc((100% - 40px) * var(--w))); height: 12px; border-radius: 0 var(--radius-xs) var(--radius-xs) 0; background: var(--biz-s1); }
+.bizd-went2 .is-head, .bizd-went2 .is-head b { font-weight: 400; color: var(--colorScheme-onSurfaceVariant); }
+.bizd-went2 .is-kept { padding-top: var(--spacing-s16); border-top: 1px solid var(--appColors-outlineSubtle); font-weight: 500; }
+.bizd-went2 .is-kept i { background: var(--biz-s2); }
+.is-itrx .bizd-g > .dsk-ask { align-self: flex-start; margin: auto 0 calc(var(--spacing-s8) * -1) calc(var(--spacing-s12) * -1); padding: var(--spacing-s8) var(--spacing-s12); }
+
+/* Profit trend: mobile's chart, edge to edge, drawn to the size the card gives it */
+.bizd-trend .biz-ac { flex: 1 1 auto; min-height: 220px; margin: 0 calc(var(--_pad, var(--spacing-s24)) * -1); }
+.bizd-trend .biz-ac svg { position: absolute; inset: 0; height: 100%; }
+
+/* Lender view: three questions, each with its answer, a verdict and where it sits (track: app.css .biz-bul) */
+.bizd-lv { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: var(--spacing-s24); }
+.bizd-lv__c { display: flex; flex-direction: column; align-items: flex-start; gap: var(--spacing-s8); text-align: left; transition: box-shadow var(--motion-fast) var(--motion-ease); }
+.bizd-lv__c:hover { box-shadow: var(--stroke-card), var(--elevation-level2); }
+.bizd-lv__c:focus-visible { outline: none; box-shadow: var(--focusRing); }
+.bizd-lv__q { font: var(--textTheme-titleMedium); font-weight: 400; color: var(--colorScheme-onSurface); }
+.bizd-lv__a { margin-top: var(--spacing-s8); font: var(--textTheme-bodyMedium); font-weight: 400; color: var(--colorScheme-onSurfaceVariant); }
+.bizd-lv__a b { font: var(--textTheme-headlineMedium); font-weight: 300; color: var(--colorScheme-onSurface); }
+.bizd-lv__s { align-self: stretch; display: flex; flex-direction: column; gap: var(--spacing-s12); margin-top: auto; padding-top: var(--spacing-s20); }
+.bizd-lv__s .biz-bul__track { display: block; }
+.bizd-lv__s small { text-align: center; font: var(--textTheme-bodyMedium); font-weight: 400; color: var(--colorScheme-onSurfaceVariant); }
+.bizd-lv__s .is-none { text-align: left; }
+
+/* All ratios, in the panel: plain rows */
+.bizd-rows { --_cols: minmax(0, 1fr) 88px 88px 16px; list-style: none; margin: 0 calc(var(--spacing-s8) * -1); padding: 0; font: var(--textTheme-bodyMedium); font-weight: 400; color: var(--colorScheme-onSurface); font-variant-numeric: tabular-nums; }
+.bizd-rows.is-one { --_cols: minmax(0, 1fr) 88px 16px; }
+.bizd-rows :is(.is-head, button) { width: 100%; display: grid; grid-template-columns: var(--_cols); align-items: center; column-gap: var(--spacing-s16); padding: var(--spacing-s12) var(--spacing-s8); }
+.bizd-rows .is-head { padding-top: 0; }
+.bizd-rows li + li:not(:nth-child(2)) { box-shadow: inset 0 1px var(--appColors-outlineSubtle); }
+.bizd-rows button { border-radius: var(--radius-md); text-align: left; transition: background var(--motion-fast) var(--motion-ease); }
+.bizd-rows button:hover { background: var(--colorScheme-surfaceContainerLow); }
+.bizd-rows button:focus-visible { outline: none; box-shadow: var(--focusRing); }
+.bizd-rows :is(b, small) { font: inherit; text-align: right; white-space: nowrap; }
+.bizd-rows button b { font-weight: 500; }
+.bizd-rows :is(small, .is-head, svg) { color: var(--colorScheme-onSurfaceVariant); }
+.bizd-rset { flex: none; padding: var(--spacing-s20); }
+.bizd-rset h3 { margin-bottom: var(--spacing-s16); font: var(--textTheme-titleMedium); font-weight: 400; color: var(--colorScheme-onSurface); }
+
+/* Statements: three lines on the page, every line in the panel */
+.bizd-stm { width: 100%; border-collapse: collapse; font: var(--textTheme-bodyMedium); font-weight: 400; color: var(--colorScheme-onSurface); font-variant-numeric: tabular-nums; }
+.bizd-stm :is(th, td) { padding: var(--spacing-s12) 0 var(--spacing-s12) var(--spacing-s12); font: inherit; text-align: right; white-space: nowrap; }
+.bizd-stm :is(th, td):first-child { padding-left: 0; text-align: left; white-space: normal; }
+.bizd-stm thead th { padding-top: 0; color: var(--colorScheme-onSurfaceVariant); }
+.bizd-stm tbody tr + tr { box-shadow: inset 0 1px var(--appColors-outlineSubtle); }
+.bizd-stm td:nth-child(3), .bizd-stm__d { color: var(--colorScheme-onSurfaceVariant); }
+.bizd-stm .is-tot :is(th, td:nth-child(2)) { font-weight: 500; }
+.bizd-stm td:last-child:not(:nth-child(2)) { width: 84px; }
+.bizd-stm .bizd-chg { vertical-align: middle; }
+.bizd-stm__op { display: inline-block; width: var(--spacing-s16); color: var(--colorScheme-onSurfaceVariant); font-weight: 400; }
+.bizd-stm__op[hidden] { display: none; }
+.bizd-stmc .bizd-stm { margin-block: calc(var(--spacing-s4) * -1) var(--spacing-s8); }
+.bizd-stmc .bizd-stm tbody tr:last-child > * { padding-bottom: 0; }
+.bizd-stmf { padding: var(--spacing-s16) var(--spacing-s20) var(--spacing-s8); }
+.bizd-stmf th[scope="row"] { white-space: nowrap; }
+.bizd-stmf tr:not(.is-tot) th[scope="row"] { color: var(--colorScheme-onSurfaceVariant); }
+.bizd-stmf tr:not(.is-tot) .bizd-stm__op[hidden] { display: inline-block; }
+.bizd-drawer:is(.bizd-drawer--pnl, .bizd-drawer--bs) .dsk-modal__body > .btn { align-self: flex-start; }
+
+@container gstx (max-width: 960px) {
+  .bizd-lv { gap: var(--spacing-s16); } .bizd-lv__q { min-height: 2lh; } .bizd-lv__s small { font: var(--textTheme-bodySmall); font-weight: 400; } /* the three scales stay level */
+  /* no room for the bar beside the name: it goes under it, full width */
+  .bizd-went2 { grid-template-columns: minmax(0, 1fr) auto; row-gap: var(--spacing-s12); }
+  .bizd-went2 li { row-gap: var(--spacing-s4); }
+  .bizd-went2 li > b { grid-area: 1 / 2; }
+  .bizd-went2 .bizd-went2__bar { grid-area: 2 / 1 / auto / -1; }
+  .bizd-went2 .is-head small { display: none; }
+  .is-itrx .bizd-hero__top { padding: var(--spacing-s20) var(--spacing-s20) var(--spacing-s20) var(--spacing-s24); }
+  .is-itrx .bizd-hero__top br { display: none; }
+  .is-itrx .dsk-fact .dsk-fact__val { font: var(--textTheme-titleLarge); font-weight: 300; }
+  .is-itrx .dsk-fact__icon { display: none; } /* room for the figure and its change */
+    .bizd-stmc .bizd-stm:has(td:nth-child(4)) :is(th, td):nth-child(3) { display: none; } /* last year: the change says it, the full statement shows it */
+  .is-itrx .bizd-hero__top .bizd-chg__y { display: none; } /* the bubble beside it says last year */
+}

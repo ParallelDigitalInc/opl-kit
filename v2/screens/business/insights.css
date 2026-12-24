@@ -1,0 +1,104 @@
+/* Bank, BMR insights and Analytics Insights, Clearer sizes only (24 Dec): the scale GST and ITR use (gst.css).
+     30 the lead figure · 22 page title · 20 figures · 18 section titles · 16 card titles · 14 labels and text · 12 tags, chart ends
+     48 between sections · 16 title to cards · 24 between cards · card padding 24 (20 on a narrow page)
+   Sizes, weights and spacing only. */
+[data-hier="sizes"] .bizd-page:has(.bizd-mread, .bizd-angrid) { gap: var(--spacing-s48); container: insx / inline-size; }
+[data-hier="sizes"] .bizd-page:has(.bizd-mread) .dsk-head { margin-bottom: calc(var(--spacing-s16) - var(--spacing-s48)); }
+[data-hier="sizes"] .bizd-page:has(.bizd-angrid) .dsk-head { margin-bottom: calc(var(--spacing-s24) - var(--spacing-s48)); }
+[data-hier="sizes"] .bizd-page:has(.bizd-angrid) .bizd-crumbs { margin-bottom: calc(var(--spacing-s16) - var(--spacing-s48)); }
+[data-hier="sizes"] .bizd-page:has(.bizd-mread, .bizd-angrid) .dsk-head__title { font: var(--textTheme-headlineLarge); font-weight: 300; }
+[data-hier="sizes"] .bizd-page:has(.bizd-mread) .dsk-sec { gap: var(--spacing-s16); }
+[data-hier="sizes"] .bizd-page:has(.bizd-mread) .dsk-sec__title { font: var(--textTheme-headlineSmall); font-weight: 300; }
+
+/* BMR insights */
+[data-hier="sizes"] .bizd-mread__h { font: var(--textTheme-headlineMedium); font-weight: 300; }
+[data-hier="sizes"] .bizd-mread__by { font-weight: 400; }
+[data-hier="sizes"] .bizd-hint { font: var(--textTheme-bodyMedium); font-weight: 400; color: var(--colorScheme-onSurfaceVariant); }
+[data-hier="sizes"] .bizd-fc { padding: var(--spacing-s24); }
+[data-hier="sizes"] .bizd-fc .biz-srch { font: var(--textTheme-titleLarge); font-weight: 300; }
+[data-hier="sizes"] .bizd-fc__t { font: var(--textTheme-bodyMedium); font-weight: 400; }
+[data-hier="sizes"] .bizd-fcs + .bizd-strip { margin-top: 0; } /* 16 under the cards, as Bank's due band */
+[data-hier="sizes"] .bizd-vz__scale li b { font: var(--textTheme-bodySmall); font-weight: 500; }
+
+/* Bank and Analytics cards */
+[data-hier="sizes"] .bizd-page:has(.bizd-mread) .dsk-cmr__title, [data-hier="sizes"] .is-bankx .dsk-cmr__title { font: var(--textTheme-titleLarge); font-weight: 300; }
+[data-hier="sizes"] .is-bankx .bizd-big .biz-kv__row > b { font: var(--textTheme-headlineMedium); font-weight: 300; }
+[data-hier="sizes"] .is-bankx .bizd-card, [data-hier="sizes"] .bizd-angrid .bizd-card { padding: var(--spacing-s24); }
+[data-hier="sizes"] :is(.is-bankx, .bizd-angrid) :is(.bizd-card__s, .biz-kv__l) { font: var(--textTheme-bodyMedium); font-weight: 400; }
+[data-hier="sizes"] .is-bankx .bizd-bubble .biz-insight, [data-hier="sizes"] .bizd-angrid .biz-insight { font: var(--textTheme-titleLarge); font-weight: 300; line-height: 1.4; }
+
+/* A narrow page (1024) */
+@container insx (max-width: 960px) {
+  [data-hier="sizes"] .bizd-fcs { gap: var(--spacing-s16); }
+  [data-hier="sizes"] :is(.bizd-fc, .bizd-angrid .bizd-card) { padding: var(--spacing-s20); }
+  [data-hier="sizes"] .bizd-fc > .btn { padding-inline: var(--spacing-s6); }
+  [data-hier="sizes"] .bizd-mread .dsk-fact { padding-inline: var(--spacing-s16); }
+  [data-hier="sizes"] .bizd-mread .dsk-fact__val { font: var(--textTheme-titleLarge); font-weight: 300; }
+  /* the board shows all four parts: two notes a row, as wide as the page allows */
+  [data-hier="sizes"] .bizd-board { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+  [data-hier="sizes"] .bizd-zone { padding-inline: var(--spacing-s20); }
+  [data-hier="sizes"] .bizd-notes { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+  [data-hier="sizes"] .bizd-note { width: 100%; }
+  /* chart ends stay readable when the drawing shrinks */
+  [data-hier="sizes"] .bizd-vz__ends { flex-direction: column; gap: var(--spacing-s4); white-space: nowrap; }
+  [data-hier="sizes"] :is(.bizd-vz__tick, .bizd-vz__end) { font: var(--textTheme-bodyLarge); }
+  [data-hier="sizes"] .bizd-angrid .biz-ac__x text { font: var(--textTheme-headlineMedium); font-family: var(--font-ui); font-weight: 400; }
+}
+@container gstx (max-width: 960px) {
+  /* the lead, as ITR on a narrow page: the figure takes its own width, AI Mitra's read gets the rest */
+  [data-hier="sizes"] .is-bankx .bizd-hero__top { grid-template-columns: auto minmax(0, 1fr); gap: var(--spacing-s16); padding: var(--spacing-s20) var(--spacing-s16) var(--spacing-s20) var(--spacing-s24); }
+  [data-hier="sizes"] .is-bankx .bizd-bubble { padding: var(--spacing-s12) var(--spacing-s16); }
+  [data-hier="sizes"] .is-bankx .bizd-bubble .biz-insight { text-wrap: pretty; }
+  [data-hier="sizes"] .is-bankx .bizd-card { padding: var(--spacing-s20); }
+  [data-hier="sizes"] .is-bankx .bizd-card .biz-kv__row > b { font: var(--textTheme-titleLarge); font-weight: 300; }
+  [data-hier="sizes"] .is-bankx .biz-ac__x text { font: var(--textTheme-headlineSmall); font-family: var(--font-ui); font-weight: 400; }
+}
+/* the question on a side card wraps instead of being cut */
+[data-hier="sizes"] :is(.bizd-bmrcard, .is-bankx .bizd-side, .is-bankx .bizd-chq) .dsk-ask__q { white-space: normal; }
+
+/* Bank statement analysis (24 Dec): the parts from OPL's page, on GST's cards and tables */
+.biz-of { font: var(--textTheme-bodyMedium); font-weight: 400; color: var(--colorScheme-onSurfaceVariant); }
+.biz-kv__row > b .is-watch { color: var(--appColors-onWarningContainer); }
+.biz-dot--off { background: none; box-shadow: inset 0 0 0 1.5px var(--appColors-warning); }
+.is-bankx .bizd-cc__bars i.is-l, .is-bankx .bizd-tip i.is-l, .is-bankx .bizd-vz__k i.is-l { background: color-mix(in srgb, var(--biz-s1) 40%, var(--colorScheme-surface)); }
+.is-bankx .is-many .bizd-cc__bars i { width: 9px; }
+.is-bankx .bizd-g2 .bizd-vz__k { margin: 0; }
+.is-bankx .bizd-chq > .dsk-ask { margin: auto calc(var(--spacing-s12) * -1) calc(var(--spacing-s8) * -1); padding: var(--spacing-s8) var(--spacing-s12); }
+.bizd-drawer:is(.bizd-drawer--bmoney, .bizd-drawer--bbal, .bizd-drawer--bchq, .bizd-drawer--cash) .dsk-modal__body > * { flex: none; }
+.bizd-drawer:is(.bizd-drawer--bmoney, .bizd-drawer--bbal, .bizd-drawer--bchq, .bizd-drawer--cash) .dsk-modal__body > .btn { align-self: flex-start; }
+.is-bankx .bizd-card__head .biz-link { flex: none; white-space: nowrap; }
+@container gstx (max-width: 960px) {
+  .is-bankx .bizd-chq .bizd-card__head { flex-direction: column; align-items: flex-start; gap: var(--spacing-s2); }
+  .is-bankx .is-many .bizd-cc__bars { gap: 1px; }
+  .is-bankx .is-many .bizd-cc__bars i { width: 5px; }
+  .is-bankx .is-many .bizd-cc__cols li:nth-last-child(even) .bizd-cc__x { visibility: hidden; } /* every other month, ending on the latest */
+}
+/* phone: the month tables in a sheet */
+.biz-btab { padding-bottom: var(--spacing-s16); }
+.biz-btab h3 { font: var(--textTheme-bodyLarge); font-weight: 500; color: var(--colorScheme-onSurface); }
+.biz-btab table { width: 100%; border-collapse: collapse; font-variant-numeric: tabular-nums; }
+.biz-btab :is(th, td) { padding: var(--spacing-s10) 0 var(--spacing-s10) var(--spacing-s8); text-align: right; font: var(--textTheme-bodyMedium); font-weight: 400; color: var(--colorScheme-onSurface); }
+.biz-btab thead th { vertical-align: bottom; font: var(--textTheme-bodySmall); font-weight: 400; color: var(--colorScheme-onSurfaceVariant); }
+.biz-btab tr > :first-child { padding-left: 0; text-align: left; }
+.biz-btab tbody tr { box-shadow: inset 0 1px 0 var(--appColors-outlineSubtle); }
+.biz-btab .is-tot > * { font-weight: 500; }
+/* the period menu: one line a period, grouped, its dates or months at the right */
+.bizd-pop--per { width: 320px; }
+.bizd-pop__g { padding: var(--spacing-s12) var(--spacing-s12) var(--spacing-s4); font: var(--textTheme-bodySmall); font-weight: 500; color: var(--colorScheme-onSurfaceVariant); }
+.bizd-pop__g:first-child { padding-top: var(--spacing-s8); }
+.bizd-pop--per .bizd-pop__opt { position: relative; min-height: 40px; padding-right: var(--spacing-s40); }
+.bizd-pop--per .bizd-pop__t { flex: 1 1 auto; flex-direction: row; align-items: center; justify-content: space-between; gap: var(--spacing-s12); }
+.bizd-pop--per .bizd-pop__t small { font: var(--textTheme-bodyMedium); font-weight: 400; white-space: nowrap; }
+.bizd-pop--per .bizd-pop__opt > .icon { position: absolute; right: var(--spacing-s12); }
+.biz-pick--per button { min-height: 48px; }
+.biz-pick--per small { margin: 0; font: var(--textTheme-bodyMedium); font-weight: 400; }
+.biz-pick--per .biz-pick__g + li { box-shadow: none; }
+.is-gstx .bizd-band--due p { font-weight: 400; color: var(--colorScheme-onSurface); }
+.is-gstx .bizd-band--due p b { font-weight: 500; }
+.is-bankx .bizd-side .dsk-cmr__title { white-space: normal; }
+/* Where your money went: one bar in shades of the chart blue, darkest for the largest, and grey for the rest */
+.biz-went i.is-w0, .biz-dot--w0 { background: var(--biz-s1); }
+.biz-went i.is-w1, .biz-dot--w1 { background: color-mix(in srgb, var(--biz-s1) 70%, var(--colorScheme-surface)); }
+.biz-went i.is-w2, .biz-dot--w2 { background: color-mix(in srgb, var(--biz-s1) 45%, var(--colorScheme-surface)); }
+.biz-went i.is-w3, .biz-dot--w3 { background: color-mix(in srgb, var(--biz-s1) 25%, var(--colorScheme-surface)); }
+.biz-went i:last-child, .biz-rows li:last-child > span > :is(.biz-dot--w3, .biz-dot--w4) { background: var(--colorScheme-outlineVariant); }

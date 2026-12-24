@@ -1,0 +1,44 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+  <title>Dashboard · First visit · OPL prototype</title>
+  <!-- the two kit fonts, fetched with the page (18 Dec) so text never paints in a fallback first -->
+  <link rel="preload" href="../../assets/fonts/manrope-latin.woff2" as="font" type="font/woff2" crossorigin>
+  <link rel="preload" href="../../assets/fonts/stack-sans-text-latin.woff2" as="font" type="font/woff2" crossorigin>
+  <link rel="stylesheet" href="../../css/tokens.css">
+  <link rel="stylesheet" href="../../css/base.css">
+  <link rel="stylesheet" href="../../css/components.css">
+  <!-- The BMR intro and first rank reveal, v3 of 15 Dec (ports/bmr-intro), in the kit frame and panel (js/port.js): the dashboard’s first visit. -->
+  <link rel="stylesheet" href="../loan-application/app.css">
+  <link rel="stylesheet" href="../../css/port.css">
+  <link rel="stylesheet" href="../../css/shell.css">
+  <script src="../../js/boot.js"></script>
+  <script type="module" src="app.js" blocking="render"></script>
+  <script type="module" src="../../js/shell.js" blocking="render"></script>
+</head>
+<body>
+  <div class="stage">
+    <aside class="pres" aria-label="Presenter panel">
+      <div class="pres__head">
+        <h1 class="pres__title">Dashboard</h1>
+      </div>
+      <nav class="pres__group" aria-label="First visit">
+        <p class="pres__label">First visit</p>
+        <a class="pres__link" href="#intro-1" data-jump="intro-1">A health score for your business</a>
+        <a class="pres__link" href="#intro-2" data-jump="intro-2">The closer to 1, the better</a>
+        <a class="pres__link" href="#intro-3" data-jump="intro-3">A strong rank helps you grow</a>
+        <a class="pres__link" href="#intro-4" data-jump="intro-4">Your records shape your BMR</a>
+        <a class="pres__link" href="#reveal" data-jump="reveal">Rank reveal</a>
+      </nav>
+      <nav class="pres__group" aria-label="Then">
+        <p class="pres__label">Then</p>
+        <a class="pres__link" href="../dashboard/#home">Dashboard</a>
+      </nav>
+      <button type="button" class="pres__reset" data-reset>Reset prototype</button>
+    </aside>
+    <main class="device device--port" id="app" aria-live="polite"></main>
+  </div>
+</body>
+</html>

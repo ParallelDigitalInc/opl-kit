@@ -1,0 +1,73 @@
+/* Rank story (24 Dec, ?story=rank, desktop): the owner's factory beside the form. Each record moves the view to the part it's
+   about, then the whole place is checked and the Bharat MSME Rank badge comes up from behind it. Screens in story.js. */
+
+/* ---------- The place: one picture, one camera. Every move is a transform, so it stays smooth ---------- */
+.dsw { position: absolute; inset: 0; z-index: 0; overflow: hidden; background: var(--colorScheme-inversePrimary); }
+.dsc { position: absolute; left: 0; top: 0; width: 1280px; height: 1680px; max-width: none; transform-origin: 0 0; will-change: transform; user-select: none; transition: transform 1.8s cubic-bezier(.5, 0, .15, 1); }
+.is-cut .dsc, .dsw.is-cut { transition: none; }
+
+/* ---------- Beside the form: words only when a record has landed ---------- */
+.dst::after, .dst-build::after { content: ""; position: absolute; inset: 0 0 auto; height: 380px; z-index: 0; pointer-events: none; background: linear-gradient(color-mix(in srgb, var(--colorScheme-surface) 52%, transparent), transparent); }
+.dst-tx { position: absolute; left: calc(var(--spacing-s32) * 2); right: calc(var(--spacing-s32) * 2); top: 141px; z-index: 1; display: flex; flex-direction: column; gap: var(--spacing-s8); transition: opacity 220ms var(--motion-ease); } /* on the form title's line */
+.dst-tx.is-out { opacity: 0; }
+.dst .dst-tx :is(.dob-panel__h, .dob-panel__s) { color: var(--colorScheme-secondary); }
+.dst-in { animation: dob-rise 600ms var(--motion-ease) both; }
+
+/* ---------- The check: the view opens from the panel, then colour follows the scan across the place ---------- */
+.dst-build { background: var(--colorScheme-surface); }
+.dst-build > .dsw { transition: clip-path 1.8s cubic-bezier(.5, 0, .15, 1); }
+.dst-build::after { z-index: 1; height: 300px; }
+.dsc-scan, .dsc-scan > div { position: absolute; inset: 0; }
+.dsc-scan { overflow: hidden; border-left: 3px solid var(--colorScheme-surface); opacity: 0; }
+.dsc-scan > div { left: -3px; }
+.dst-build[data-at="scan"] .dsc-scan { opacity: 1; animation: dob-fade 700ms var(--motion-ease) 1.8s both; }
+.dst-build.is-scanning .dsc-scan { transform: translateX(100%); transition: transform 5.75s linear; }
+.dst-build.is-scanning .dsc-scan > div { transform: translateX(-100%); transition: transform 5.75s linear; }
+.dst-build[data-at="ready"] :is(.dsc-scan, .dsc-scan > div) { transition: none; }
+.dst-build .dob-build__tx, .dst-build.is-done:not(.is-phone) .dob-build__tx { top: 88px; z-index: 2; transition: opacity 300ms var(--motion-ease); }
+.dst-build[data-at="scan"] .dob-build__tx { animation: dob-fade 500ms var(--motion-ease) 1.4s both; } /* once the view has widened */
+.dst-build .dob-build__tx .dob-sub { color: var(--colorScheme-secondary); }
+.dst-build .dob-build__tx .dob-title { color: var(--colorScheme-secondary); }
+.dst-build[data-at="turning"] .dob-build__tx { animation: none; opacity: 0; pointer-events: none; }
+.dst-build .dob-build__tx .dob-sub[data-now] { font: var(--textTheme-bodyLarge); font-weight: 400; } /* the one line that changes */
+.dst-skip { position: absolute; left: 50%; bottom: 40px; transform: translateX(-50%); z-index: 2; }
+.dst-build:not([data-at="scan"]) .dst-skip { opacity: 0; visibility: hidden; }
+
+/* ---------- The reveal: the badge comes up from behind the factory ---------- */
+.dst-build .dob-orbit { top: 14px; height: 400px; }
+.dst-build .dob-rank { width: 400px; opacity: 0; transition: transform 1.5s cubic-bezier(.2, .9, .2, 1.04); }
+.dst-build:not(.is-leaving) .dob-rank, .dst-build.is-done:not(.is-phone):not(.is-leaving) .dob-rank { transform: translate(-50%, calc(-50% + 400px)); }
+.dst-build.is-up:not(.is-phone):not(.is-leaving) .dob-rank { transform: translate(-50%, -50%); }
+.dst-build.is-done .dob-rank { opacity: 1; }
+.dsw--front { z-index: 1; background: none; pointer-events: none; visibility: hidden; }
+.dst-build.is-done:not(.is-leaving) .dsw--front { visibility: visible; }
+.dsw--front .dsc { clip-path: polygon(254px 1146px, 386px 1136px, 438px 1136px, 439px 1122px, 476px 1119px, 514px 1119px, 514px 1125px, 826px 1127px, 828px 1125px, 879px 1124px, 881px 1139px, 906px 1140px, 908px 1190px, 908px 1680px, 254px 1680px); } /* the main building and everything in front of it */
+.dst-shield { position: absolute; left: 50%; top: 50%; width: 82%; transform: translate(-50%, -50%); opacity: 0; }
+.dst-num { position: absolute; left: 50%; top: 45%; transform: translate(-50%, -50%) scale(4.6); font: var(--textTheme-headlineLarge); font-weight: 400; color: var(--colorScheme-onPrimary); opacity: 0; }
+.is-flat .dst-shield, .is-flat.is-up .dst-num { opacity: 1; } /* only when the 3D badge can't run */
+.dst-build .dob-rank__poster:not([src]) { display: none; }
+.dst-bits { position: absolute; left: 50%; top: 214px; z-index: 1; pointer-events: none; }
+.dst-bits i { position: absolute; width: 8px; height: 14px; border-radius: var(--radius-xs); background: var(--colorScheme-primary); opacity: 0; }
+.dst-bits i:nth-child(4n) { background: var(--appColors-success); width: 10px; height: 10px; } .dst-bits i:nth-child(4n + 1) { background: var(--colorScheme-surface); } .dst-bits i:nth-child(4n + 2) { background: var(--colorScheme-secondary); height: 8px; }
+.is-landed .dst-bits i { animation: dst-bit 2.4s cubic-bezier(.15, .7, .4, 1) var(--d) both; }
+@keyframes dst-bit { 0% { opacity: 0; transform: none; } 8% { opacity: 1; } 45% { opacity: 1; transform: translate(var(--x), var(--y)) rotate(calc(var(--r) * .6)); } 100% { opacity: 0; transform: translate(calc(var(--x) * 1.15), 260px) rotate(var(--r)); } }
+
+/* The result, one row on the road, clear of the building and of Ask AI Mitra */
+.dst-end { position: absolute; left: 40px; right: 196px; bottom: 40px; z-index: 2; }
+.dst-result { display: flex; align-items: center; justify-content: space-between; gap: var(--spacing-s40); padding: var(--spacing-s24) var(--spacing-s32); border-radius: var(--radius-xxl); background: var(--colorScheme-surface); box-shadow: var(--elevation-level4); animation: dst-result 700ms cubic-bezier(.2, .9, .2, 1) both; }
+@keyframes dst-result { from { opacity: 0; transform: translateY(40px); } to { opacity: 1; transform: none; } }
+.dst-result .dob-sub { margin-top: var(--spacing-s4); }
+.dst-build.is-leaving .dst-end { opacity: 0; transition: opacity 220ms var(--motion-ease); }
+.dst-result > div:first-child { flex: none; } .dst-result .btn { flex: none; }
+.dst-scale { flex: 1; max-width: 560px; }
+.dst-scale ol { list-style: none; margin: 0; padding: 0; display: grid; grid-template-columns: repeat(10, 1fr); gap: var(--spacing-s4); }
+.dst-scale li { display: flex; flex-direction: column; align-items: center; gap: var(--spacing-s6); font: var(--textTheme-bodyMedium); font-weight: 400; color: var(--colorScheme-onSurfaceVariant); }
+.dst-scale li i { width: 100%; height: 12px; border-radius: var(--radius-xs); background: color-mix(in srgb, var(--colorScheme-primary) 18%, var(--colorScheme-surface)); transition: background-color 500ms var(--motion-ease); }
+.dst-scale li.is-you i { background: var(--appColors-success); }
+.dst-scale li.is-you span { font-weight: 500; color: var(--colorScheme-onSurface); }
+.dst-scale p { display: flex; justify-content: space-between; margin: var(--spacing-s4) 0 0; font: var(--textTheme-bodyMedium); font-weight: 400; color: var(--colorScheme-onSurfaceVariant); }
+
+@media (prefers-reduced-motion: reduce) { .dst *, .dst-build *, .dst-build { animation: none !important; transition: none !important; } .dst-bits { display: none; } }
+
+/* Presenter: which version is showing */
+.pres .pres__link[aria-current="true"] { background: var(--colorScheme-primaryContainer); color: var(--colorScheme-primary); }

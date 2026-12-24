@@ -1,0 +1,177 @@
+/* Hierarchy variations for review (22 Dec), desktop only; js/hier.js sets data-hier. Nothing is added or removed:
+   the same sections, cards and copy, with clearer steps between them. Kit tokens only.
+     30  the one lead figure on the page, under a 16 label
+     22  page title
+     20  the figures people compare
+     18  section titles ("headings are huge", 23 Dec: figures lead, headings step back)
+     16  card titles and supporting figures
+     14  reading text and labels · 12  tags, badges and chart ends only */
+
+/* 1 · One lead: the hero figure grows, the page title steps back */
+[data-hier] .dsk-head__title { font: var(--textTheme-headlineLarge); font-weight: 300; }
+[data-hier] .dsk-sec__title { font: var(--textTheme-headlineSmall); font-weight: 300; }
+[data-hier] .dsk-hero__fig { font: var(--textTheme-displayMedium); font-weight: 300; }
+[data-hier] .dsk-hero__lbl { font: var(--textTheme-bodyLarge); font-weight: 400; } /* the figure is about twice its label, as Mercury's is: at 40 over 14 the label looked tiny (23 Dec) */
+
+/* 2 · Supporting figures sit clearly under it */
+[data-hier] .dsk-fact__val { font: var(--textTheme-titleLarge); font-weight: 300; }
+[data-hier] .dsk-fact__lbl { font: var(--textTheme-bodyMedium); font-weight: 400; }
+[data-hier] .dsk-fact { padding-block: var(--spacing-s20); }
+[data-hier] .dsk-fact__icon { width: 40px; height: 40px; }
+[data-hier] .dsk-fact__icon .icon { width: 20px; height: 20px; }
+
+/* 3 · Card titles are one size, below section titles */
+[data-hier] .dsk-cmr__title,
+[data-hier] .dsk-card__title { font: var(--textTheme-titleLarge); font-weight: 300; }
+
+[data-hier] .dsk-sref__t,
+[data-hier] .dsk-sexp__t { font: var(--textTheme-titleLarge); font-weight: 300; }
+
+/* 4 · More air between sections than inside them */
+[data-hier] .dsk-page { gap: var(--spacing-s48); }
+[data-hier] .dsk-head { margin-bottom: calc(var(--spacing-s16) - var(--spacing-s48)); }
+
+/* My loans on the Loans overview is a section of its own: its title matches the other section titles */
+[data-hier] .ml-entry--wide .ml-entry__head h2 { font: var(--textTheme-headlineSmall); font-weight: 300; }
+
+/* Dashboard */
+[data-hier] .dbd-fin__amt b { font: var(--textTheme-headlineMedium); font-weight: 300; letter-spacing: 0; } /* offers, not the owner's own money */
+[data-hier] .dbd-fin__amt { margin-top: var(--spacing-s16); }
+[data-hier] .dbd-biz__figs b { font: var(--textTheme-bodyMedium); font-weight: 500; }
+
+/* Clearer order, Dashboard: To-dos beside revenue, the rank beside Finance your business */
+.dbd-todos--top .dbd-todos__list { flex: 1 1 auto; justify-content: space-evenly; }
+.dbd-rank { display: flex; }
+.dbd-rank .dsk-cmr { flex: 1 1 auto; }
+.dbd-rank-sec .dsk-sec__title { display: flex; align-items: center; gap: var(--spacing-s8); white-space: nowrap; }
+.dbd-rank .dsk-cmr__body { gap: var(--spacing-s12); }
+
+/* 1024 and 1280: To-dos keep their button on the row, so they don't stretch the sky card beside them */
+[data-hier] .dsk-page { container: hier-page / inline-size; }
+@container hier-page (max-width: 1040px) {
+  .dbd .dsk-row:has(> .dbd-todos--top) { grid-template-columns: minmax(0, 1fr) 360px; }
+  .dbd .dsk-row:has(> .dbd-todos--top) .dsk-fact { padding-inline: var(--spacing-s16); }
+  .dbd .dsk-row > .dsk-hero:has(+ .dbd-todos--top) { grid-column: auto; }
+  [data-hier] .ml-entry--wide { grid-template-areas: "head cta" "body body"; } /* the button moves to the title row, so the amounts get the full width */
+}
+
+/* ---- Hygiene pass on the landings (22 Dec) ---- */
+/* AI Mitra's row starts on the same edge as the figures above it */
+[data-hier] .dsk-page .dsk-hero .dsk-hero__glass > .dsk-ask { margin: calc(-1 * var(--spacing-s8)) var(--spacing-s12) var(--spacing-s8); padding: var(--spacing-s8) var(--spacing-s12); }
+/* View all ends on the page edge */
+[data-hier] .dsk-viewall { margin-right: calc(-1 * var(--spacing-s8)); }
+/* My loans: the amounts line up in their column */
+[data-hier] .ml-entry--wide .ml-entry__key { grid-template-columns: auto auto; gap: var(--spacing-s8) var(--spacing-s40); }
+[data-hier] .ml-entry--wide .ml-entry__key b { margin-left: auto; padding-left: var(--spacing-s24); }
+/* 16 from a title to its cards */
+[data-hier] .dsk-sec { gap: var(--spacing-s16); }
+/* Subsidies: the top row shares the card grid's columns, and no gap is held open for a second line of title */
+@container hier-page (min-width: 1041px) { [data-hier] .dsk-row--sub { grid-template-columns: minmax(0, 2fr) minmax(0, 1fr); } }
+[data-hier] .dsk-sgrid .scard__name { min-height: 0; }
+[data-hier] .dsk-sgrid .scard__foot { margin-top: auto; } /* a longer name never pushes one card's amount below the others */
+/* AI Mitra's button never rests on the last card */
+[data-hier] .dsk-page { padding-bottom: var(--spacing-s96, 96px); }
+/* Three facts are told apart by space; the lines ran into AI Mitra's row */
+[data-hier] .dsk-page .dsk-hero .dsk-fact + .dsk-fact { box-shadow: none; }
+/* "90% of consultancy cost" on one line, so the three scheme cards end together */
+[data-hier] .dsk-sgrid .scard__fig { display: flex; align-items: baseline; gap: var(--spacing-s6); white-space: nowrap; }
+[data-hier] .dsk-page .dsk-hero .dsk-fact:first-child { padding-left: var(--spacing-s24); }
+/* Credit card was a second light blue beside Working capital loan in the ring and its key */
+html[data-hier] { --ln-card: var(--appColors-highlight); }
+/* The refine art starts on the text's edge (the picture has clear space on its left) */
+[data-hier] .dsk-sref:not(.is-done, .is-wide) .dsk-sref__art { margin-left: calc(-1 * var(--spacing-s10)); }
+
+/* ---- My loans (22 Dec) ---- */
+[data-hier] .dsk-mine { gap: var(--spacing-s48); }
+[data-hier] .dsk-mine .dsk-dp__t { font: var(--textTheme-titleLarge); font-weight: 300; }
+@container hier-page (max-width: 1040px) {  [data-hier] .dsk-hero--dp .dsk-hero__src { flex-direction: column-reverse; align-items: flex-end; gap: var(--spacing-s8); }
+  [data-hier] .dsk-bd .dsk-bd__list { grid-template-columns: minmax(0, 1fr); gap: var(--spacing-s12); }
+  [data-hier] .dsk-cmr .dsk-ask__q { white-space: normal; } }
+[data-hier] .dsk-bd { padding: var(--spacing-s20); }
+[data-hier] .dsk-bd .dsk-bd__k > span { letter-spacing: 0; }
+/* where the data comes from is a footnote, not another box */
+[data-hier] .dsk-mine > .dp-bnote { margin-top: calc(-1 * var(--spacing-s24)); padding: 0; background: none; box-shadow: none; }
+[data-hier] .dsk-mine > .dp-bnote > :not(span:last-child) { display: none; }
+[data-hier] .dsk-hero--dp .dsk-hero__fig { white-space: nowrap; }
+[data-hier] :is(.dsk-bd__k > span, .dsk-dt__ac) { font-variant-numeric: normal; letter-spacing: 0; }
+[data-hier] .dsk-bd__k > span, [data-hier] .dsk-dt__ac { font: var(--textTheme-titleSmall); font-weight: 300; }
+[data-hier] .dsk-cmr__head { padding-inline: var(--spacing-s24); }
+[data-hier] .dsk-cmr > .dsk-ask { margin-inline: var(--spacing-s12); }
+/* one list and a side column, on the top row's columns */
+.mgrid { display: grid; grid-template-columns: minmax(0, 2fr) minmax(0, 1fr); gap: var(--spacing-s24); align-items: stretch; }
+[data-hier] .dsk-mine { gap: var(--spacing-s24); }
+[data-hier] .dsk-mine > .dp-bnote { margin-top: 0; }
+[data-hier] .dsk-mine > .dsk-row { grid-template-columns: minmax(0, 2fr) minmax(0, 1fr); }
+.dsk-card.mlist { padding: var(--spacing-s24) var(--spacing-s32) var(--spacing-s12); gap: var(--spacing-s16); }
+.mlist ul, .msplit ul { margin: 0; padding: 0; list-style: none; }
+.mlist > ul { flex: 1 1 auto; display: flex; flex-direction: column; }
+.mlist__cols, .mlist__row { display: grid; grid-template-columns: minmax(0, 1.25fr) minmax(132px, 1fr) minmax(84px, .65fr) 116px; column-gap: var(--spacing-s16); }
+.mlist__cols { font: var(--textTheme-bodyMedium); font-weight: 400; color: var(--colorScheme-onSurfaceVariant); }
+.mlist__cols span:first-child { grid-column: 1 / 4; }
+.mlist__cols span:last-child { text-align: right; }
+.mlist__row { position: relative; flex: 1 1 auto; align-items: center; padding: var(--spacing-s16) 0; box-shadow: inset 0 1px 0 var(--appColors-outlineSubtle); }
+.mlist__row p { font: var(--textTheme-bodyMedium); font-weight: 400; color: var(--colorScheme-onSurfaceVariant); }
+.msplit .dp-sw { width: 8px; height: 8px; border-radius: var(--radius-full); }
+.mlist__open { padding: 0; font: var(--textTheme-bodyLarge); font-weight: 500; color: var(--colorScheme-onSurface); text-align: left; }
+.mlist__open::after { content: ''; position: absolute; inset: 0 calc(-1 * var(--spacing-s16)); border-radius: var(--radius-md); }
+.mlist__open:focus-visible { outline: none; }
+.mlist__open:focus-visible::after { box-shadow: var(--focusRing); }
+.mlist__row:hover .mlist__open::after { background: color-mix(in srgb, var(--colorScheme-onSurface) 3%, transparent); }
+.mlist__row .mlist__lbl { font: var(--textTheme-bodyMedium); font-weight: 400; }
+.mlist__row .mlist__val { margin-top: var(--spacing-s2); font: var(--textTheme-titleLarge); font-weight: 300; color: var(--colorScheme-onSurface); }
+.mlist__row .mlist__amt { text-align: right; }
+.mlist__row .mlist__amt { font: var(--textTheme-headlineMedium); font-weight: 300; color: var(--colorScheme-onSurface); }
+.mlist__row .is-warn { color: var(--appColors-onWarningContainer); }
+.mside { display: flex; flex-direction: column; gap: var(--spacing-s24); min-width: 0; }
+.mtodo { display: flex; align-items: center; justify-content: space-between; gap: var(--spacing-s16); min-height: 56px; padding: var(--spacing-s10) var(--spacing-s16); border-radius: var(--radius-md); background: var(--appColors-warningContainer); }
+.mtodo.is-ok { background: var(--appColors-successContainer); }
+.mtodo p { font: var(--textTheme-bodyMedium); font-weight: 400; color: var(--colorScheme-onSurface); }
+.mtodo b { font-weight: 500; }
+.mtodo .btn { flex: none; }
+.mlist > .mtodo { margin: 0 calc(-1 * var(--spacing-s32)); padding-inline: var(--spacing-s32); border-radius: 0; } /* a band across the card, not a box inside it */
+.dsk-card.msplit { flex: 1 1 auto; padding: var(--spacing-s24); gap: var(--spacing-s20); }
+[data-hier] .dsk-mine .dsk-cmr__title { font: var(--textTheme-titleLarge); font-weight: 300; } /* the page's three card titles: one size, one line per row (Shreya, 23 Dec) */
+.mlist .dsk-dp__head { min-height: 0; }
+.msplit__body { flex: 1 1 auto; display: flex; flex-direction: column; justify-content: space-evenly; gap: var(--spacing-s24); }
+.msplit__body .ml-ring { align-self: center; width: 160px; height: 160px; }
+.msplit ul { min-width: 0; display: grid; gap: var(--spacing-s10); }
+.msplit li { display: flex; align-items: center; gap: var(--spacing-s8); font: var(--textTheme-bodyMedium); font-weight: 400; color: var(--colorScheme-onSurfaceVariant); }
+.msplit li .dp-sw { flex: none; }
+.msplit li b { margin-left: auto; font-weight: 500; color: var(--colorScheme-onSurface); font-variant-numeric: tabular-nums; }
+@container hier-page (max-width: 1040px) {
+  .dsk-card.mlist { padding-inline: var(--spacing-s24); }
+  .dsk-mine .dsk-cmr__head { flex-direction: column; align-items: flex-start; gap: var(--spacing-s2); }
+  .dsk-mine .dsk-cmr__date { text-align: left; }
+  .mlist > .mtodo { margin-inline: calc(-1 * var(--spacing-s24)); padding-inline: var(--spacing-s24); }
+}
+@container hier-page (max-width: 920px) {
+  .mlist__cols, .mlist__row { grid-template-columns: minmax(0, 1fr) 132px 84px 112px; column-gap: var(--spacing-s12); }
+  .dsk-card.mlist { padding-inline: var(--spacing-s20); }
+  .mlist > .mtodo { margin-inline: calc(-1 * var(--spacing-s20)); padding-inline: var(--spacing-s20); }
+  .dsk-card.msplit { padding-inline: var(--spacing-s20); }
+  [data-hier] .dsk-mine .dsk-cmr__head { padding-inline: var(--spacing-s20); }
+}
+/* Loan offers at 1024: Sort covered the last filter; it drops "Sort by" and keeps its own width */
+[data-hier] .dsk-filters .chip { flex: none; white-space: nowrap; }
+@container hier-page (max-width: 960px) { [data-hier] .dsk-filters .chip .dsk-dim { display: none; } [data-hier] .dsk-filters { gap: var(--spacing-s8); } [data-hier] .dsk-filters__div { display: none; } }
+
+/* Readable sizes (Shreya, 23 Dec: "some parts are becoming so tiny in context"): any words on the page that explain a figure,
+   a loan or a date are 14; tags, badges and chart ends are 12; nothing in the page is smaller */
+[data-hier] :is(.dsk-hero__src, .dsk-hero__src p, .dsk-cmr__date, .dp-bnote p, .lcard__figs .lbl, .dsk-orow__type, .dsk-orow__lbl, .scard__lbl, .scard__of, .ml-entry__st, .dbd-by, .dsk-fact__val .dbd-delta, .dbd-todo__t small, .dbd-biz__id small, .dbd-biz__figs small, .fig small, .ml-entry__fig small, .dp-bnote span) { font: var(--textTheme-bodyMedium); font-weight: 400; }
+[data-hier] :is(.tag, .scard__gov, .cgauge__min, .cgauge__max, .ml-ring__c small, .dsk-kbd) { font: var(--textTheme-bodySmall); font-weight: 500; }
+[data-hier] :is(.cgauge__min, .cgauge__max, .dsk-kbd) { color: var(--colorScheme-onSurfaceVariant); }
+[data-hier] .dbd-todo__t small.is-urgent { font-weight: 500; color: var(--appColors-onWarningContainer); }
+/* click areas: the info icon and text links reach 40 tall without moving anything */
+[data-hier] :is(.dsk-info, .btn--link) { position: relative; }
+[data-hier] :is(.dsk-info, .btn--link)::before { content: ""; position: absolute; inset: 50% 0 auto; height: 40px; min-width: 40px; transform: translateY(-50%); }
+[data-hier] .sub-key__state { position: relative; }
+[data-hier] .sub-key__state::before { content: ""; position: absolute; inset: 50% 0 auto; height: 40px; transform: translateY(-50%); }
+[data-hier] .dsk-orow small { font: var(--textTheme-bodyMedium); font-weight: 400; }
+[data-hier] .dsk-fact__val .dbd-delta { line-height: 1; vertical-align: baseline; }
+[data-hier] .dsk-cmr__head:has(.dsk-cmr__date):not(.dsk-mine *) { flex-direction: column; align-items: flex-start; gap: var(--spacing-s2); }
+[data-hier] .dsk-cmr__date:not(.dsk-mine *) { text-align: left; }
+[data-hier] .dsk-cmr__head { padding-block: var(--spacing-s24) 0; background: none; box-shadow: none; } /* no grey band (Shreya, 23 Dec); the title sits where the other cards' titles do */
+
+/* Selected tab line (Shreya, 23 Dec): dark, thinner than the old 2px bar, rounded top corners; blue was tried and rejected */
+[data-hier] .dsk-head .tab[aria-selected="true"] { position: relative; box-shadow: none; }
+[data-hier] .dsk-head .tab[aria-selected="true"]::after { content: ""; position: absolute; inset: auto 0 0; height: 1.5px; border-radius: var(--radius-full) var(--radius-full) 0 0; background: var(--colorScheme-onSurface); }

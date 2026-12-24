@@ -1,0 +1,246 @@
+/* Clearer sizes for the desktop Discovery Hub landing (22 Dec). Loaded into the ported prototype by
+   screens/discovery-desktop/app.js, which sets data-hier, data-landing (the hub page) and data-first (not live yet).
+   The same steps as css/hierarchy.css: 30 lead figure under a 16 label, 22 page title, 18 sections, 16 cards, 14 text, 12 badges only. */
+
+/* 1 · Sizes */
+[data-hier] .dh-ptitle, [data-hier] .nw-ttl { font: var(--textTheme-headlineLarge); font-weight: 300; }
+[data-hier] .dh-hero2__fig { font: var(--textTheme-displayMedium); font-weight: 300; }
+[data-hier] .dh-hero2__fig small { font: var(--textTheme-bodyMedium); font-weight: 400; }
+[data-hier] .dh-hero2__lbl { font: var(--textTheme-bodyLarge); font-weight: 400; }
+[data-hier] .dh-fact { padding-block: var(--spacing-s20); }
+[data-hier] .dh-fact__i { width: 40px; height: 40px; }
+[data-hier] .dh-fact__l { font: var(--textTheme-bodyMedium); font-weight: 400; }
+[data-hier] .dh-fact__v { font: var(--textTheme-titleLarge); font-weight: 300; }
+[data-hier] .dh-row2 > .dh-sref .dh-sref__t, [data-hier] .dh-row2.is-short > .dh-sref .dh-sref__t { font: var(--textTheme-titleLarge); font-weight: 300; }
+[data-hier] .dh-row2.is-short .dh-hero2__head { padding: var(--spacing-s24) var(--spacing-s24) var(--spacing-s16); }
+
+/* 2 · 48 between sections, 16 from a title to its cards */
+[data-hier] .dh-sugg { gap: var(--spacing-s48); margin-top: var(--spacing-s8); }
+[data-hier] .dh-sec.dh-secc, [data-hier] .dh-lead { gap: var(--spacing-s16); }
+[data-hier] .dh-sh2 { align-items: flex-start; height: auto; }
+[data-hier] .dh-sh2 .dh-va { height: 28px; padding: 0; margin-right: calc(-1 * var(--spacing-s4)); color: var(--colorScheme-secondary); }
+[data-hier] .dh-g2.dh-g2to3, [data-hier] .dh-g3 { gap: var(--spacing-s24); } /* the cards share the top row's columns */
+[data-hier] .dh-side .dsk-nav__label { margin-top: 0; } /* the sidebar rows sit where the other hubs have them */
+[data-hier] .dh-fact + .dh-fact { box-shadow: none; }
+
+/* 3 · Taken off the landing */
+[data-hier][data-landing] .dh-top .dh-tgl { display: none; } /* did nothing when pressed */
+[data-hier][data-landing] .dh-tools .dh-bt { display: none; } /* Filters and Sort for six suggestions; Search results has them */
+[data-hier][data-landing] .dh-cov .dh-pill, [data-hier][data-landing] .dh-ph .dh-pill { display: none; } /* the same "+12" on every card */
+[data-hier][data-landing] .dh-ai__c ~ .dh-ai__c { display: none; } /* yarn suppliers and Surat are sections further down */
+[data-hier][data-first] .nw-dkw, [data-hier][data-first] .dh-tab em { display: none; } /* no messages or requests before going live */
+
+[data-hier][data-landing] .dh-cnt { display: none; } /* every card counted is already on screen, and View all opens more than the count said */
+
+/* 4 · The top bar's search is the other hubs' quiet pill, so the page's own search leads */
+[data-hier] .dh-top .q-fld { width: 200px !important; height: 36px; margin-left: 0; border-color: transparent; background: var(--colorScheme-surfaceContainerLow); }
+
+/* 5 · One filled button: the profile card's. Card actions are quiet, as on Loans */
+[data-hier] .dh-card .dh-bp, [data-hier] .dh-cc .dh-bp { background: var(--colorScheme-surfaceContainer); color: var(--colorScheme-onSurface); box-shadow: none; }
+[data-hier] .dh-card .dh-bp:hover, [data-hier] .dh-cc .dh-bp:hover { background: var(--colorScheme-surfaceContainerHigh); filter: none; box-shadow: none; }
+[data-hier] .dh-card .dh-bp img, [data-hier] .dh-cc .dh-bp img { filter: brightness(0); }
+
+/* 6 · Cards: the rank has no tint cut short at the text, and the industry gets the room it needs */
+[data-hier] .dh-bdg[style] { background: none !important; }
+[data-hier] .dh-g2to3 .dh-facts, [data-hier] .dh-cc .dh-cf { display: grid; grid-template-columns: auto auto minmax(0, 1fr); gap: var(--spacing-s12); }
+[data-hier] .dh-cid .dh-bdg { margin-bottom: var(--spacing-s20); } /* beside the name, as on the larger cards */
+[data-hier] .dh-ph { width: 100%; }
+[data-hier] .dh-ph i { flex: 1 1 0; width: auto; min-width: 0; }
+
+/* 7 · AI Mitra asks one question, on the same edge as the figure above it */
+[data-hier][data-landing] .dh-ai { padding: var(--spacing-s8) var(--spacing-s12); }
+[data-hier][data-landing] .dh-ai__m { margin-left: var(--spacing-s12); }
+[data-hier][data-landing] .dh-ai__l { display: none; }
+[data-hier][data-landing] .dh-ai__c { height: 36px; padding: 0; background: none; box-shadow: none; font: var(--textTheme-bodyMedium); font-weight: 400; }
+[data-hier] .dh-cft .dh-bs { background: none; } /* Ignore steps back, so Accept reads first */
+
+/* 8 · The profile card matches the Subsidies refine card: art, padding, button */
+[data-hier] .dh-row2:not(.is-short) > .dh-sref { justify-content: space-between; padding: var(--spacing-s24); }
+[data-hier] .dh-row2:not(.is-short) > .dh-sref .dh-sref__art { width: 128px; margin-left: calc(-1 * var(--spacing-s8)); }
+[data-hier] .dh-sref .dh-bp { background: var(--gradients-primaryButton); box-shadow: var(--shadow-primaryButton); }
+[data-hier] .dh-row2:not(.is-short) > .dh-sref .dh-bp img { width: 20px; height: 20px; }
+[data-hier] .dh-acts > .dh-ib { translate: -4px 0; } /* the icons sit where the other hubs have them */
+
+/* 9 · Readable sizes: places and facts are 14, badges and counts 12, nothing smaller (23 Dec) */
+[data-hier] :is(.dh-stk .dh-id > div > span, .dh-facts .dh-fig > div > span, .dh-cl .dh-nm > span, .dh-cc .dh-cf > div > span, .dh-empty span, .dh-empty span > i) { font: var(--textTheme-bodyMedium); font-weight: 400; }
+[data-hier] :is(.dh-tab em, .nw-dk-hd em) { font: var(--textTheme-bodySmall); font-weight: 500; }
+[data-hier] :is(.dh-g2to3 .dh-facts, .dh-cc .dh-cf) :is(b, strong, .dh-v) { white-space: normal; overflow: visible; text-overflow: clip; }
+[data-hier] :is(.dh-g2to3 .dh-facts, .dh-cc .dh-cf) { align-items: start; }
+[data-hier] :is(.dh-g2.dh-g2to3, .dh-g3) { align-items: stretch; }
+[data-hier] .dh-g2to3 > .dh-card { display: flex; flex-direction: column; height: auto; }
+[data-hier] .dh-g2to3 > .dh-card > .dh-bd { flex: 1 1 auto; display: flex; flex-direction: column; }
+[data-hier] .dh-g2to3 > .dh-card > .dh-bd > :last-child { margin-top: auto; }
+[data-hier] :is(.dh-sh2, .dh-lead, .dh-secc) h2 { font: var(--textTheme-headlineSmall); font-weight: 300; }
+
+/* 10 · Requests (23 Dec): Accept stays dark (Shreya), Ignore is plain text, as LinkedIn pairs them */
+[data-hier] .nw-reqs .nw-ign { background: none; color: var(--colorScheme-onSurfaceVariant); box-shadow: none; }
+[data-hier] .nw-reqs .nw-ign:hover { background: var(--colorScheme-surfaceContainerLow); color: var(--colorScheme-onSurface); }
+
+/* 11 · Selected tab line, same as the Loans tabs */
+[data-hier] .dh-tab.nw-on { position: relative; box-shadow: none; }
+[data-hier] .dh-tab.nw-on::after { content: ""; position: absolute; inset: auto 0 0; height: 1.5px; border-radius: var(--radius-full) var(--radius-full) 0 0; background: var(--colorScheme-onSurface); }
+
+/* 12 · My network's lists, after Airbnb's chips (Shreya, 23 Dec): a dark outline and faint grey mark the one on show, the rest stay light;
+   search shares the row, as on Shopify, and drops below when there is no room */
+[data-hier] .nw-main { flex-flow: row wrap; align-items: center; gap: var(--spacing-s16); }
+[data-hier] .nw-main > :not(.nw-seg, .nw-fld) { flex: 0 0 100%; }
+[data-hier] .nw-main > .nw-seg { flex: none; align-self: center; }
+[data-hier] .nw-main > .nw-fld { flex: 1 1 240px; min-width: 0; box-sizing: border-box; }
+[data-hier] .nw-sg { height: 40px; padding: 0 var(--spacing-s16); gap: var(--spacing-s8); box-shadow: none; color: var(--colorScheme-onSurfaceVariant); }
+[data-hier] .nw-sg b { color: inherit; }
+[data-hier] .nw-sg i { font: var(--textTheme-bodyMedium); color: var(--colorScheme-onSurfaceVariant); opacity: 1; }
+[data-hier] .nw-sg.nw-sgon { background: var(--colorScheme-surfaceContainerLow); border-color: var(--colorScheme-onSurface); color: var(--colorScheme-onSurface); }
+[data-hier] .nw-sg.nw-sgon :is(b, .icon) { color: inherit; }
+[data-hier] .nw-sg.nw-sgon i { color: var(--colorScheme-onSurfaceVariant); opacity: 1; }
+
+/* 13 · Inner pages (24 Dec): the landing's steps carried to My business, Messages, a business's page, Search results and
+   the go-live steps. Sizes, weights and spacing only. Dialogs, the landing and ?layout=current are not touched here. */
+/* 22 for the page's title; the business named in the sky card is 20, on its own page and on My business alike */
+[data-hier] :is(.ptl, .bp-back, .ob .rhead h1) { font: var(--textTheme-headlineLarge); font-weight: 300; }
+[data-hier] :is(.bp-nr h1, .pf-nm b, .pf-stat b) { font: var(--textTheme-headlineMedium); font-weight: 300; letter-spacing: normal; }
+[data-hier] :is(.pav3, .bp-lg.bp-ini) { font: var(--textTheme-headlineLarge); font-weight: 300; }
+[data-hier] .ob .rhead h1 { text-wrap: balance; }
+[data-hier] .bp-rail.bp-railsvc { padding-top: var(--spacing-s40); } /* level with the card beside it */
+/* 18 for sections, 16 for the titles of cards beside them */
+[data-hier] :is(.bp-sh h2, .pf-sech h2, .sech h3, .sgr h3, .dzh) { font: var(--textTheme-headlineSmall); font-weight: 300; }
+[data-hier] :is(.bp-blk h3, .sr-fh b, .nm) { font: var(--textTheme-titleLarge); font-weight: 300; }
+/* 14 for labels and reading text */
+[data-hier] :is(.psub, .tagl, .hint2, .saved, .cap, .ctp, .lk, .pfoot .note, .lbl2, .cdz p, .radios label, .radios .lead, .grow em,
+  .bp-mut, .bp-t span, .bp-who div span, .pf-stat span, .pf-fact span, .pf-prod span, .pf-ctx span, .pf-ctx i, .pf-bad, .pf-tbd span, .pf-tvw, .pf-ctl > div > span,
+  .st-src, .st-card span, .st-card i, .st-lg span, .st-kv dt, .facts2 > div > span, .pab3 > span, .sr-bn > div > span, .sr-bf > div > span, .nw-tx span, .nw-rn span, .nw-note, .ms-tx span, .ms-who span, .sr-mt > span) { font: var(--textTheme-bodyMedium); font-weight: 400; }
+[data-hier] .pf-stat i.pf-bad { font: var(--textTheme-bodySmall); font-weight: 500; }
+[data-hier] :is(.pf-ctx b, .grow) { font: var(--textTheme-bodyMedium); font-weight: 500; }
+[data-hier] :is(.sr-fs b, .pf-th-row, .pf-th-row span) { font: var(--textTheme-bodyMedium); font-weight: 500; }
+/* 12 for times and states, nothing smaller */
+[data-hier] :is(.ms-bub > span, .vb-time, .nl) { font: var(--textTheme-bodySmall); font-weight: 500; }
+/* 48 between sections, 24 between cards, 20 to 24 inside them */
+[data-hier] :is(.pf-body, .pf-form) { gap: var(--spacing-s48); }
+[data-hier] .bp-sh.bp-cvh { padding-top: var(--spacing-s32); }
+[data-hier] .nw-reqs { gap: var(--spacing-s16); }
+[data-hier] .nw-rl { gap: var(--spacing-s16); padding-bottom: var(--spacing-s48); } /* the last button clears AI Mitra */
+[data-hier] .nw-req { padding: var(--spacing-s20); gap: var(--spacing-s16); }
+[data-hier] .nw-note { height: auto; padding: var(--spacing-s12) var(--spacing-s16); }
+/* Search results: a long industry takes a second line */
+[data-hier] .sr-bf { align-items: start; }
+[data-hier] .sr-bf > div > b { white-space: normal; overflow: visible; }
+
+/* 14 · Dialogs and drawers (24 Dec): 18 titles, 14 labels and text, 24 inside */
+[data-hier] :is(.shh h3, .amh b, .qt-hd b, .pf-modal > b, .pf-lbh b, #skT, .modal .h) { font: var(--textTheme-headlineSmall); font-weight: 300; } /* sizes the prototype sets inline are cleared in screens/discovery-desktop/app.js (tidy) */
+[data-hier] :is(.shh p, .fl small, .aot small, .pf-lbh span:not(.pf-ib), .qt-l, .qt-help, .qt-ddh, .qt-none, .qt-r, .qt-sel small, .qt-op small, .cn-file small) { font: var(--textTheme-bodyMedium); font-weight: 400; }
+[data-hier] :is(.fl, .fl > span, .cn-dlg .cpk .chip.sm) { font: var(--textTheme-bodyMedium); font-weight: 500; }
+[data-hier] .shh { padding: var(--spacing-s24) var(--spacing-s20) 0 var(--spacing-s24); }
+[data-hier] .shb { padding: var(--spacing-s24); }
+[data-hier] .shf { padding: var(--spacing-s16) var(--spacing-s24); }
+[data-hier] .modal.qt { padding: var(--spacing-s24); }
+[data-hier] .modal label.card b, [data-hier] .modal button.card b { font-weight: 500; }
+[data-hier] :is(.modal label.card, .modal button.card) span > span { font: var(--textTheme-bodyMedium); font-weight: 400; }
+[data-hier] :is(.toast, .btnS.sm, .btnP.sm) { font: var(--textTheme-bodyMedium); font-weight: 500; }
+[data-hier] :is(.nw-dk-sr span, .nw-dk-tx span) { font: var(--textTheme-bodyMedium); font-weight: 400; }
+
+/* 15 · Products read from a file (24 Dec): the review table at 14, its tabs and filters too */
+[data-hier] .ob :is(.tr:not(.th) > div, .tr .dcell, .tr .muted, .pn small, .tr small) { font: var(--textTheme-bodyMedium); font-weight: 400; }
+[data-hier] .ob :is(.tr b, .tabs button, .ghost.sm, .fchip, .fchip i, .link) { font: var(--textTheme-bodyMedium); font-weight: 500; }
+[data-hier] .modal .link { font: var(--textTheme-bodyMedium); font-weight: 500; }
+[data-hier] .modal :is(div, small).is-read { font: var(--textTheme-bodyMedium); font-weight: 400; }
+
+/* 16 · The sky on the pages that had none (Shreya, 24 Dec): My network's count and the search box on Search results sit on the
+   landing's sky card. The clouds are clipped by their own layer, so the search list can still drop below. */
+[data-hier] :is(.nw-sky, .sr-wrap .sr-bar) { position: relative; isolation: isolate; border-radius: var(--radius-card); background: linear-gradient(color-mix(in srgb, var(--colorScheme-surface) 35%, transparent), color-mix(in srgb, var(--colorScheme-surface) 35%, transparent)), var(--gradients-skyHero); background-size: 100% 100%, 100% 211%; }
+[data-hier] :is(.nw-sky, .sr-wrap .sr-bar)::before { content: ""; position: absolute; inset: 0; z-index: -1; border-radius: inherit; pointer-events: none; opacity: .5;
+  background: url("../screens/dashboard/img/cloud-left.webp") 30% -40px / 332px auto no-repeat, url("../screens/dashboard/img/cloud-right.webp") calc(100% - 200px) 12px / 314px auto no-repeat; }
+[data-hier] .nw-sky { display: flex; align-items: center; justify-content: space-between; gap: var(--spacing-s24); margin-top: var(--spacing-s16); padding: var(--spacing-s24); }
+[data-hier] .nw-sky p { margin: 0; color: var(--colorScheme-onSurface); }
+[data-hier] .nw-sky__l { font: var(--textTheme-bodyLarge); font-weight: 400; }
+[data-hier] .nw-sky .nw-sky__n { margin-top: var(--spacing-s4); font: var(--textTheme-displayMedium); font-weight: 300; }
+[data-hier] .nw-sky__f { display: flex; }
+[data-hier] .nw-sky__f .nw-av { width: 48px; height: 48px; margin-left: calc(-1 * var(--spacing-s8)); box-shadow: 0 0 0 2px var(--colorScheme-surface); }
+[data-hier] .nw-sky__f .nw-av > img:first-child { width: 48px; height: 48px; }
+[data-hier] .nw-sky__f .nw-sky__m { background: var(--colorScheme-surface); }
+[data-hier] .nw-sky__f .nw-sky__m > b { color: var(--colorScheme-onSurface); }
+[data-hier] .nw-sky + .nw-cols { padding-top: var(--spacing-s32); }
+[data-hier] .sr-wrap .sr-bar { z-index: 30; padding: var(--spacing-s24); } /* its list drops over the results */
+[data-hier] .sr-wrap .sr-bar::before { background-size: 220px auto; background-position: 28% -30px, calc(100% - 180px) 4px; }
+[data-hier] .sr-wrap .sr-bar .sr-in { border-color: transparent; box-shadow: var(--elevation-level1); }
+[data-hier] .sr-wrap .sr-bar .sr-in:focus-within { border-color: var(--colorScheme-primary); }
+[data-hier] .sr-wrap .sr-bar .sr-go:not(.sr-on) { background: var(--colorScheme-surface); color: var(--colorScheme-onSurface); }
+[data-hier] .sr-wrap .sr-bar .sr-dd { top: 72px; left: var(--spacing-s24); right: 124px; }
+
+/* 17 · OPL's round of 23 Dec (screens/discovery-desktop/opl.js): contacts you can edit, About with Edit and Save, documents that
+   upload, the + in Messages and the Requests tab */
+[data-hier] .pf-grp > .obox { align-self: stretch; }
+[data-hier] .st-rt > span:not(.st-sen) { font: var(--textTheme-bodyMedium); font-weight: 400; }
+[data-hier] .ct--form { display: block; }
+[data-hier] .cfm { display: flex; flex-direction: column; gap: var(--spacing-s16); }
+[data-hier] .cfm__g { display: grid; grid-template-columns: 1fr 1fr; gap: var(--spacing-s16); }
+[data-hier] .cfm__f { display: flex; flex-direction: column; gap: var(--spacing-s8); font: var(--textTheme-bodyMedium); font-weight: 500; color: var(--colorScheme-onSurface); }
+[data-hier] .cfm__f .in { font: var(--textTheme-bodyMedium); font-weight: 400; }
+[data-hier] .cfm__f .in:disabled { background: var(--colorScheme-surfaceContainerLow); color: var(--colorScheme-onSurfaceVariant); }
+[data-hier] .cfm__f .in[aria-invalid] { border-color: var(--colorScheme-error); }
+[data-hier] .cfm__f small { font: var(--textTheme-bodyMedium); font-weight: 400; color: var(--colorScheme-onSurfaceVariant); }
+[data-hier] .cfm__f .cfm__bad { color: var(--colorScheme-error); }
+[data-hier] .ct .cte { font: var(--textTheme-bodyMedium); font-weight: 400; }
+[data-hier] .ct .ibtn.rm, [data-hier] .ct .ibtn.rm:hover { color: inherit; }
+[data-hier] .ct .ibtn.rm:hover { background: var(--colorScheme-surfaceContainerLow); }
+[data-hier] .ct .ibtn + .ibtn { margin-left: calc(-1 * var(--spacing-s8)); }
+[data-hier] .abt p { margin: 0; font: var(--textTheme-bodyMedium); font-weight: 400; color: var(--colorScheme-onSurface); white-space: pre-line; }
+[data-hier] .cup { height: 4px; margin-top: var(--spacing-s8); border-radius: var(--radius-full); overflow: hidden; background: var(--colorScheme-surfaceContainer); }
+[data-hier] .cup i { display: block; height: 100%; border-radius: inherit; background: var(--colorScheme-primary); transition: width .11s linear; }
+[data-hier] .pf-cdoc { width: 48px; height: 64px; flex: none; display: grid; place-items: center; border-radius: var(--radius-sm); background: var(--colorScheme-surfaceContainerLow); color: var(--colorScheme-onSurfaceVariant); }
+[data-hier] .pf-cpg .pf-cdoc { width: 100%; height: 100%; }
+[data-hier] .pf-lbdoc { display: grid; place-items: center; align-content: center; gap: var(--spacing-s8); height: 320px; border-radius: var(--radius-card); background: var(--colorScheme-surfaceContainerLow); color: var(--colorScheme-onSurfaceVariant); }
+[data-hier] .pf-lbdoc p { margin: 0; font: var(--textTheme-bodyMedium); }
+[data-hier] .st-from { flex: none; font: var(--textTheme-bodyMedium); font-weight: 400; color: var(--colorScheme-onSurfaceVariant); }
+/* Requests: all of them in their tab, the newest two at the side */
+[data-hier] .nw-rh2 { display: flex; align-items: center; justify-content: space-between; min-height: 40px; }
+[data-hier] .nw-rq { align-items: flex-start; }
+[data-hier] .nw-rq .nw-tx p { margin: var(--spacing-s8) 0 0; font: var(--textTheme-bodyMedium); font-weight: 400; color: var(--colorScheme-onSurface); white-space: normal; }
+[data-hier] .nw-rq .nw-ign { background: none; color: var(--colorScheme-onSurfaceVariant); box-shadow: none; }
+[data-hier] .nw-rq .nw-ign:hover { background: var(--colorScheme-surfaceContainerLow); color: var(--colorScheme-onSurface); }
+/* Messages: what you can add, and what is waiting to be sent */
+[data-hier] .ms-pw { position: relative; flex: none; }
+[data-hier] button.ms-plus { padding: 0; background: var(--colorScheme-surface); color: var(--colorScheme-onSurface); cursor: pointer; }
+[data-hier] button.ms-plus:hover, [data-hier] button.ms-plus[aria-expanded="true"] { background: var(--colorScheme-surfaceContainerLow); }
+[data-hier] .ms-attm { top: auto; right: auto; bottom: 48px; left: 0; width: 200px; }
+[data-hier] .ms-attm .crw { height: 40px; }
+[data-hier] .ms-tray { flex: none; display: flex; flex-wrap: wrap; gap: var(--spacing-s8); padding: var(--spacing-s12) var(--spacing-s16) 0; background: var(--colorScheme-surface); }
+[data-hier] .ms-att { max-width: 280px; display: flex; align-items: center; gap: var(--spacing-s12); padding: var(--spacing-s8); border-radius: var(--radius-sm); background: var(--colorScheme-surfaceContainerLow); }
+[data-hier] .ms-att > img { width: 40px; height: 40px; border-radius: var(--radius-sm); object-fit: cover; }
+[data-hier] .ms-fi { width: 40px; height: 40px; flex: none; display: grid; place-items: center; border-radius: var(--radius-sm); background: var(--colorScheme-primaryContainer); color: var(--colorScheme-onPrimaryContainer); }
+[data-hier] :is(.ms-att, .ms-doc) > div { flex: 1; min-width: 0; }
+[data-hier] :is(.ms-att, .ms-doc) > div > :is(b, span) { display: block; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; font: var(--textTheme-bodyMedium); font-weight: 400; color: var(--colorScheme-onSurfaceVariant); }
+[data-hier] :is(.ms-att, .ms-doc) > div > b { font-weight: 500; color: var(--colorScheme-onSurface); }
+[data-hier] .ms-fb { padding: var(--spacing-s8) var(--spacing-s8) var(--spacing-s12); gap: var(--spacing-s8); }
+[data-hier] .ms-fb > span { padding-left: var(--spacing-s4); }
+[data-hier] .ms-pic { display: block; width: 100%; max-height: 220px; border-radius: var(--radius-sm); object-fit: cover; }
+[data-hier] .ms-doc { display: flex; align-items: center; gap: var(--spacing-s12); padding: var(--spacing-s4); }
+[data-hier] .ms-doc > .dh-bs { flex: none; font: var(--textTheme-bodyMedium); font-weight: 500; color: var(--colorScheme-onSurface); }
+[data-hier] .ms-cat { display: grid; grid-template-columns: repeat(3, 1fr); gap: var(--spacing-s4); }
+[data-hier] .ms-cat i { height: 88px; border-radius: var(--radius-sm); background: center / cover; }
+
+/* 18 · Where you are (Shreya, 24 Dec): the inner pages take the breadcrumb of Loans and Subsidies (.dsk-crumbs,
+   screens/loan-application/desktop.css), 16 above the title and 24 to what follows */
+[data-hier] .dh-crumbs { display: flex; align-items: center; gap: var(--spacing-s6); min-height: 24px; font: var(--textTheme-bodyMedium); font-weight: 400; color: var(--colorScheme-onSurfaceVariant); }
+[data-hier] .dh-crumbs button { padding: var(--spacing-s2) var(--spacing-s4); margin: 0 calc(-1 * var(--spacing-s4)); border: 0; border-radius: var(--radius-xs); background: none; font: inherit; color: inherit; cursor: pointer; }
+[data-hier] .dh-crumbs button:hover { color: var(--colorScheme-onSurface); }
+[data-hier] .dh-crumbs .icon { width: 16px; height: 16px; flex: none; color: var(--appColors-onSurfaceSubtle); }
+[data-hier] .dh-crumbs [aria-current] { font-weight: 500; color: var(--colorScheme-onSurface); }
+[data-hier] .dh-ihead { flex: none; display: flex; flex-direction: column; gap: var(--spacing-s16); }
+[data-hier] .dh-ihead h1 { margin: 0; font: var(--textTheme-headlineLarge); font-weight: 300; color: var(--colorScheme-onSurface); }
+[data-hier] .dh-content > :is(.st-wrap, .sr-wrap) { gap: var(--spacing-s24); margin-top: calc(-1 * var(--spacing-s32)); }
+[data-hier] .dh-content > .dh-crumbs { margin: calc(-1 * var(--spacing-s32)) 0 calc(-1 * var(--spacing-s24)); }
+[data-hier] .ms-content > .dh-ihead { padding-top: var(--spacing-s8); }
+
+/* 19 · Edit profile (Shreya, 24 Dec): the logo is a plain field like the ones under it, and Save sits at the right, last */
+[data-hier] .pf-lf { align-self: stretch; display: flex; flex-direction: column; gap: var(--spacing-s8); }
+[data-hier] .pf-lf > b { font: var(--textTheme-bodyMedium); font-weight: 500; color: var(--colorScheme-onSurface); }
+[data-hier] .pf-lf__r { display: flex; align-items: center; gap: var(--spacing-s16); }
+[data-hier] .pf-lf__b { display: flex; align-items: center; gap: var(--spacing-s8); }
+[data-hier] .pf-lf small { display: block; margin-top: var(--spacing-s8); font: var(--textTheme-bodyMedium); font-weight: 400; color: var(--colorScheme-onSurfaceVariant); }
+[data-hier] .pf-lf .pf-av { width: 72px; height: 72px; box-shadow: none; }
+[data-hier] .pf-ini { display: grid; place-items: center; width: 100%; height: 100%; border-radius: 50%; background: var(--colorScheme-primaryContainer); font: var(--textTheme-headlineMedium); font-weight: 400; color: var(--colorScheme-onPrimaryContainer); }
+[data-hier] .st-foot { justify-content: flex-end; gap: var(--spacing-s8); }
+[data-hier] :is(.pf-lf, .st-foot) button { border: 0; cursor: pointer; }
+[data-hier] :is(.pf-lf, .st-foot) .pf-gh { background: none; }
+[data-hier] :is(.pf-lf, .st-foot) .pf-gh:hover { background: var(--colorScheme-surfaceContainerLow); }
+[data-hier] .st-foot [aria-disabled="true"] { cursor: default; }
+[data-hier] #app:has(> .st-foot) > .toast { margin-top: calc(-1 * (var(--spacing-s48) + var(--spacing-s16))); } /* messages clear the bar, so they never cover Cancel */

@@ -1,0 +1,74 @@
+/* OPL platform shell (js/shell.js): hub menu, Present mode, hub-to-hub transitions. Load after the hub's own CSS.
+   Kit tokens only. */
+
+/* ---------- Hub to hub: one app changing tabs (Chrome; others simply navigate) ----------
+   The stage, the panel, the phone frame, its status bar and the footer hold still; the active footer tab slides to
+   its new place; only the screen inside the frame crossfades (the hubs' own vt-page, vt-nav). A hub arriving this way
+   skips its entrance (data-hubswitch,
+   set by js/boot.js), so the switch never looks like a page loading. */
+@view-transition { navigation: auto; }
+.pres { view-transition-name: opl-pres; }
+.device { view-transition-name: opl-device; }
+.device > .fnav .fnav__blob { view-transition-name: opl-navblob; }
+.device > .screen > .status { view-transition-name: opl-status; }
+::view-transition-old(root), ::view-transition-new(root),
+::view-transition-old(opl-pres), ::view-transition-new(opl-pres),
+::view-transition-old(opl-status), ::view-transition-new(opl-status) { animation: none; }
+::view-transition-group(opl-device) { animation-duration: 0s; }
+::view-transition-old(opl-device), ::view-transition-new(opl-device) { animation-duration: 200ms; animation-timing-function: var(--motion-ease); height: 100%; object-fit: cover; object-position: top; }
+html[data-from="onboarding"]::view-transition-old(opl-device), html[data-from="onboarding"]::view-transition-new(opl-device) { animation-duration: 300ms; }
+::view-transition-group(opl-navblob) { animation-duration: 320ms; animation-timing-function: cubic-bezier(.3,.7,.2,1); }
+::view-transition-old(opl-navblob) { animation: none; opacity: 0; }
+::view-transition-new(opl-navblob) { animation: none; }
+html[data-hubswitch] .screen.is-entering, html[data-hubswitch] .screen.is-entering *, html[data-hubswitch] .fnav.is-arriving, html[data-hubswitch] .fnav.is-arriving ~ .fnav-fade { animation: none !important; }
+@media (prefers-reduced-motion: reduce) { ::view-transition-group(*), ::view-transition-old(*), ::view-transition-new(*) { animation: none !important; } }
+
+/* ---------- Hub menu: the panel's title opens it ---------- */
+.pres__head { position: relative; }
+.pres__top .pres__title { min-width: 0; }
+.shell-hub > span { white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+.shell-hub { display: inline-flex; align-items: center; gap: var(--spacing-s6); margin: calc(-1 * var(--spacing-s4)) 0 calc(-1 * var(--spacing-s4)) calc(-1 * var(--spacing-s8)); /* bleeds left only, so the chevron never runs into the tools (Shreya, 16 Dec: "Getting cramped") */ padding: var(--spacing-s4) var(--spacing-s4) var(--spacing-s4) var(--spacing-s8); border-radius: var(--radius-md); font: inherit; font-weight: inherit; color: inherit; text-align: left; transition: background-color var(--motion-fast) var(--motion-ease); }
+.shell-hub:hover, .shell-hub[aria-expanded="true"] { background: var(--colorScheme-surfaceContainerLow); }
+.shell-hub:focus-visible { outline: none; box-shadow: var(--focusRing); }
+.shell-hub > .icon { flex: none; color: var(--colorScheme-onSurfaceVariant); transition: transform var(--motion-base) var(--motion-ease); }
+.shell-hub[aria-expanded="true"] > .icon { transform: rotate(180deg); }
+.shell-menu { position: absolute; z-index: 5; top: calc(100% - var(--spacing-s8)); left: var(--spacing-s10); right: var(--spacing-s10); display: flex; flex-direction: column; gap: var(--spacing-s2); padding: var(--spacing-s8); border-radius: var(--radius-lg); background: var(--colorScheme-surface); box-shadow: var(--stroke-card), var(--elevation-level3); animation: shell-menu-in var(--motion-fast) var(--motion-ease); }
+.shell-menu[hidden] { display: none; }
+.shell-menu__label { padding: var(--spacing-s4) var(--spacing-s10) var(--spacing-s6); font: var(--textTheme-labelSmall); font-weight: 500; color: var(--colorScheme-onSurfaceVariant); }
+.shell-menu__row + .shell-menu__label { margin-top: var(--spacing-s6); }
+button.shell-menu__row { width: 100%; text-align: left; }
+.shell-menu__row { display: flex; align-items: center; gap: var(--spacing-s10); min-height: 36px; padding: var(--spacing-s6) var(--spacing-s10); border-radius: var(--radius-md); font: var(--textTheme-bodyMedium); font-weight: 400; color: var(--colorScheme-onSurface); text-decoration: none; transition: background-color var(--motion-fast) var(--motion-ease); }
+.shell-menu__row > span { flex: 1 1 auto; }
+.shell-menu__row > .icon { flex: none; color: var(--colorScheme-onSurfaceVariant); }
+.shell-menu__row:hover { background: var(--colorScheme-surfaceContainerLow); }
+.shell-menu__row:focus-visible { outline: none; box-shadow: var(--focusRing); }
+.shell-menu__row[aria-current="page"] { background: var(--colorScheme-primaryContainer); color: var(--colorScheme-onPrimaryContainer); font-weight: 500; }
+.shell-menu__row[aria-current="page"] > .icon { color: var(--colorScheme-onPrimaryContainer); }
+@keyframes shell-menu-in { from { opacity: 0; transform: translateY(-4px); } }
+
+/* ---------- Present mode ---------- */
+.shell-edge { display: none; }
+.shell-hint { position: fixed; z-index: 70; left: 50%; top: var(--spacing-s16); display: flex; gap: var(--spacing-s16); padding: var(--spacing-s8) var(--spacing-s16); border-radius: var(--radius-full); background: var(--colorScheme-inverseSurface); color: var(--colorScheme-onInverseSurface); font: var(--textTheme-bodySmall); font-weight: 400; white-space: nowrap; pointer-events: none; opacity: 0; transform: translate(-50%, -8px); transition: opacity var(--motion-base) var(--motion-ease), transform var(--motion-base) var(--motion-ease); }
+.shell-hint > span:first-child { font-weight: 500; }
+.shell-hint.is-on { opacity: 1; transform: translate(-50%, 0); }
+
+@media (min-width: 641px) {
+  html[data-present] body { overflow: hidden; }
+  html[data-present] .stage { height: 100dvh; min-height: 0; padding: 0; gap: 0; overflow: hidden; }
+  html[data-present] .pres-show { display: none !important; }
+
+  /* The panel waits off the left edge, and slides in over the screen */
+  html[data-present] .pres, html[data-present][data-pres-hidden] .pres {
+    display: flex; position: fixed; z-index: 60; top: var(--spacing-s12); bottom: var(--spacing-s12); left: var(--spacing-s12); max-height: none;
+    box-shadow: var(--stroke-card), var(--elevation-level4); transform: translateX(calc(-100% - var(--spacing-s24))); transition: transform var(--motion-base) var(--motion-ease);
+  }
+  html[data-present] .pres.is-peek { transform: none; }
+  html[data-present] .shell-edge { display: block; position: fixed; z-index: 59; top: 0; bottom: 0; left: 0; width: var(--spacing-s12); }
+
+  /* Mobile: the real 390 × 844 phone, scaled to the window's height */
+  html[data-present]:not([data-view="desktop"]) .device { height: 844px; zoom: var(--present-m, 1); }
+
+  /* Desktop: the canvas is the window, edge to edge, at the design's 1440 width */
+  html[data-present][data-view="desktop"] .device.device--desktop { width: var(--present-dw, var(--dsk-w, 1440px)) !important; height: var(--present-dh, 100dvh) !important; zoom: var(--present-d, 1) !important; border-radius: var(--radius-none); box-shadow: none; }
+}
+@media (prefers-reduced-motion: reduce) { html[data-present] .pres, .shell-hint, .shell-menu { transition: none; animation: none; } }

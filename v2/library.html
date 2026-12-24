@@ -1,0 +1,284 @@
+<!doctype html>
+<html lang="en" class="review">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>OPL kit · library</title>
+<link rel="preload" href="assets/fonts/manrope-latin.woff2" as="font" type="font/woff2" crossorigin>
+<link rel="preload" href="assets/fonts/stack-sans-text-latin.woff2" as="font" type="font/woff2" crossorigin>
+<link rel="stylesheet" href="css/tokens.css">
+<link rel="stylesheet" href="css/base.css">
+<link rel="stylesheet" href="css/components.css">
+<style>
+  /* Library page layout only (review tooling, not product UI). */
+  html { scroll-behavior: smooth; }
+  body { background: var(--colorScheme-surfaceContainerLow); }
+  .lib { display: grid; grid-template-columns: 240px minmax(0, 1fr); min-height: 100vh; }
+
+  /* Nav: grouped, scroll-spy */
+  .lib-nav { position: sticky; top: 0; height: 100vh; overflow-y: auto; padding: var(--spacing-s32) var(--spacing-s16) var(--spacing-s40); background: var(--colorScheme-surface); box-shadow: inset -1px 0 0 var(--colorScheme-outlineVariant); display: flex; flex-direction: column; gap: var(--spacing-s24); }
+  .lib-nav__brand { display: flex; flex-direction: column; gap: var(--spacing-s2); padding: 0 var(--spacing-s12); }
+  .lib-nav__group { display: flex; flex-direction: column; gap: var(--spacing-s2); }
+  .lib-nav__label { font: var(--textTheme-labelSmall); letter-spacing: var(--textTheme-labelSmall-tracking); text-transform: uppercase; color: var(--appColors-onSurfaceSubtle); padding: 0 var(--spacing-s12) var(--spacing-s6); }
+  .lib-nav a { display: block; padding: var(--spacing-s6) var(--spacing-s12); border-radius: var(--radius-full); color: var(--colorScheme-onSurfaceVariant); font: var(--textTheme-labelLarge); font-weight: 500; transition: background-color var(--motion-fast) var(--motion-ease); }
+  .lib-nav a.sub { padding-left: var(--spacing-s24); font: var(--textTheme-bodySmall); color: var(--appColors-onSurfaceSubtle); }
+  .lib-nav a:hover { background: var(--colorScheme-surfaceContainer); color: var(--colorScheme-onSurface); }
+  .lib-nav a[aria-current="true"] { background: var(--colorScheme-primaryContainer); color: var(--colorScheme-onPrimaryContainer); font-weight: 600; }
+
+  .lib-main { padding: var(--spacing-s48) var(--spacing-s48) 160px; display: flex; flex-direction: column; gap: var(--spacing-s48); max-width: 1240px; }
+
+  /* Intro */
+  .lib-intro { display: flex; flex-direction: column; gap: var(--spacing-s20); }
+
+  /* Part = Foundations / Components / Patterns */
+  .lib-part { display: flex; flex-direction: column; gap: var(--spacing-s24); }
+  .lib-part__head { display: flex; flex-direction: column; gap: var(--spacing-s8); padding-top: var(--spacing-s16); box-shadow: inset 0 1px 0 var(--colorScheme-outline); }
+
+  /* Section = one white panel */
+  .lib-sec { background: var(--colorScheme-surface); border-radius: var(--radius-card); box-shadow: var(--stroke-card), var(--shadow-card); padding: var(--spacing-s32); display: flex; flex-direction: column; gap: var(--spacing-s24); scroll-margin-top: var(--spacing-s24); }
+  .lib-sec__head { display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 1fr); gap: var(--spacing-s32); align-items: start; padding-bottom: var(--spacing-s20); box-shadow: inset 0 -1px 0 var(--colorScheme-outlineVariant); }
+  .lib-sec__head--single { grid-template-columns: minmax(0, 1fr); }
+  .lib-sec__title { display: flex; flex-direction: column; gap: var(--spacing-s6); }
+  .lib-rules { display: flex; flex-direction: column; gap: var(--spacing-s8); padding: var(--spacing-s12) var(--spacing-s16); border-radius: var(--radius-md); background: var(--colorScheme-surfaceContainerLow); }
+  .lib-rules__label { font: var(--textTheme-labelSmall); letter-spacing: var(--textTheme-labelSmall-tracking); text-transform: uppercase; color: var(--appColors-onSurfaceSubtle); }
+  .lib-rules li { display: flex; gap: var(--spacing-s8); font: var(--textTheme-bodySmall); font-weight: 400; color: var(--colorScheme-onSurfaceVariant); }
+  .lib-rules li .icon { margin-top: 0; color: var(--appColors-success); }
+  .lib-rules li.dont .icon { color: var(--colorScheme-error); }
+  .lib-sub { display: flex; flex-direction: column; gap: var(--spacing-s16); scroll-margin-top: var(--spacing-s24); }
+  .lib-sub + .lib-sub { padding-top: var(--spacing-s24); box-shadow: inset 0 1px 0 var(--colorScheme-outlineVariant); }
+  .lib-sub__head { display: flex; flex-direction: column; gap: var(--spacing-s4); }
+  .lib-sub__title { font: var(--textTheme-labelSmall); letter-spacing: var(--textTheme-labelSmall-tracking); text-transform: uppercase; color: var(--colorScheme-onSurface); }
+
+  .lib-grid { display: grid; gap: var(--spacing-s16); }
+  .lib-row { display: flex; flex-wrap: wrap; align-items: center; gap: var(--spacing-s12); }
+  .lib-label { font: var(--textTheme-labelSmall); letter-spacing: var(--textTheme-labelSmall-tracking); text-transform: uppercase; color: var(--appColors-onSurfaceSubtle); min-width: 96px; }
+  .lib-table { display: grid; grid-template-columns: 110px repeat(var(--cols), max-content); gap: var(--spacing-s12) var(--spacing-s20); align-items: center; }
+  .sw { display: flex; flex-direction: column; gap: var(--spacing-s6); }
+  .sw__chip { height: 56px; border-radius: var(--radius-md); box-shadow: inset 0 0 0 1px var(--colorScheme-outlineVariant); }
+  .sw__name { font: var(--textTheme-labelMedium); }
+  .sw__val { font: var(--textTheme-bodySmall); color: var(--colorScheme-onSurfaceVariant); font-family: ui-monospace, Menlo, monospace; }
+  .type-row { display: grid; grid-template-columns: 200px 1fr; gap: var(--spacing-s16); align-items: baseline; padding: var(--spacing-s10) 0; box-shadow: inset 0 -1px 0 var(--colorScheme-outlineVariant); }
+  .type-row:last-child { box-shadow: none; }
+  .demo-sky { border-radius: var(--radius-card); padding: var(--spacing-s32); display: flex; gap: var(--spacing-s20); align-items: center; flex-wrap: wrap; }
+  .note { font: var(--textTheme-bodySmall); font-weight: 400; color: var(--colorScheme-onSurfaceVariant); }
+
+  /* Colour: family matrix of Pantone cards */
+  .cmatrix { display: grid; grid-template-columns: 188px repeat(3, minmax(0, 1fr)); gap: var(--spacing-s12) var(--spacing-s16); align-items: stretch; }
+  .cmatrix__col { font: var(--textTheme-labelSmall); letter-spacing: var(--textTheme-labelSmall-tracking); text-transform: uppercase; color: var(--appColors-onSurfaceSubtle); display: flex; flex-direction: column; gap: var(--spacing-s2); }
+  .cmatrix__row { display: flex; flex-direction: column; gap: var(--spacing-s4); padding-top: var(--spacing-s8); }
+  .cmatrix__row b { font: var(--textTheme-titleSmall); color: var(--colorScheme-onSurface); }
+  .cmatrix__row span { font: var(--textTheme-bodySmall); font-weight: 400; color: var(--colorScheme-onSurfaceVariant); }
+  .pcard { background: var(--colorScheme-surface); border-radius: var(--radius-card); box-shadow: var(--stroke-card), var(--shadow-card); padding: var(--spacing-s8); display: flex; flex-direction: column; min-width: 0; }
+  .pcard__chip { height: 88px; border-radius: var(--radius-md); box-shadow: inset 0 0 0 1px rgba(12,20,22,.06); display: flex; align-items: flex-end; padding: var(--spacing-s8) var(--spacing-s12); }
+  .pcard__aa { font: var(--textTheme-headlineMedium); }
+  .pcard__body { display: flex; flex-direction: column; gap: var(--spacing-s2); padding: var(--spacing-s10) var(--spacing-s8) var(--spacing-s6); }
+  .pcard__top { display: flex; justify-content: space-between; align-items: baseline; gap: var(--spacing-s8); }
+  .pcard__name { overflow-wrap: anywhere; font: var(--textTheme-titleSmall); color: var(--colorScheme-onSurface); }
+  .pcard__hex { font: 500 12px/16px ui-monospace, Menlo, monospace; color: var(--colorScheme-onSurfaceVariant); flex: none; }
+  .pcard__use { font: var(--textTheme-bodySmall); font-weight: 400; color: var(--colorScheme-onSurfaceVariant); }
+  .pcard__twin { font: var(--textTheme-bodySmall); font-weight: 400; color: var(--appColors-onSurfaceSubtle); }
+
+  /* Colour: grey ramps as lists */
+  .greys { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: var(--spacing-s24); }
+  .ramp { display: flex; flex-direction: column; gap: var(--spacing-s12); }
+  .ramp__head { display: flex; flex-direction: column; gap: var(--spacing-s2); }
+  .ramp__head b { font: var(--textTheme-titleSmall); }
+  .ramp__head span { font: var(--textTheme-bodySmall); font-weight: 400; color: var(--colorScheme-onSurfaceVariant); }
+  .ramp__list { display: flex; flex-direction: column; border-radius: var(--radius-card); box-shadow: var(--stroke-card), var(--shadow-card); padding: var(--spacing-s8); background: var(--colorScheme-surface); }
+  .ramp__item { display: grid; grid-template-columns: 48px minmax(0, 1fr); gap: var(--spacing-s12); align-items: center; padding: var(--spacing-s8); }
+  .ramp__item + .ramp__item { box-shadow: inset 0 1px 0 var(--appColors-outlineSubtle); }
+  .ramp__sw { width: 48px; height: 48px; border-radius: var(--radius-md); box-shadow: inset 0 0 0 1px rgba(12,20,22,.08); display: grid; place-items: center; font: var(--textTheme-labelLarge); }
+  .ramp__txt { display: flex; flex-direction: column; gap: var(--spacing-s2); min-width: 0; }
+
+  @media (max-width: 1100px) { .lib-sec__head, .greys { grid-template-columns: minmax(0, 1fr); } }
+</style>
+</head>
+<body>
+<div class="lib">
+  <nav class="lib-nav" aria-label="Library sections" id="nav"></nav>
+  <main class="lib-main" id="main"></main>
+</div>
+<script type="module">
+import * as ui from './js/ui.js';
+import { icon, ICONS } from './js/icons.js';
+import { init, openDialog, toast } from './js/core.js';
+
+const RULE_ICON = { do: 'check-circle', dont: 'close-circle' };
+// sec(id, title, purpose, body, rules?) — rules: [['do'|'dont', text]]
+const sec = (id, title, sub, body, rules) => `<section class="lib-sec" id="${id}" data-spy><header class="lib-sec__head${rules ? '' : ' lib-sec__head--single'}"><div class="lib-sec__title"><h3 class="t-headlineLarge">${title}</h3>${sub ? `<p class="t-bodyMedium c-variant w-regular" style="max-width:60ch">${sub}</p>` : ''}</div>${rules ? `<div class="lib-rules"><span class="lib-rules__label">Rules</span><ul class="stack gap-8">${rules.map(([k, t]) => `<li class="${k}">${icon(RULE_ICON[k], 16)}<span>${t}</span></li>`).join('')}</ul></div>` : ''}</header>${body}</section>`;
+const sub = (id, title, text, body) => `<div class="lib-sub" id="${id}"><div class="lib-sub__head"><h4 class="lib-sub__title">${title}</h4>${text ? `<p class="t-bodySmall c-variant w-regular" style="max-width:72ch">${text}</p>` : ''}</div>${body}</div>`;
+const part = (id, title, sections) => `<section class="lib-part" id="${id}"><header class="lib-part__head"><h2 class="t-displaySmall">${title}</h2></header>${sections.map(([, , html]) => html).join('')}</section>`;
+const row = (label, items) => `<div class="lib-row"><span class="lib-label">${label}</span>${items}</div>`;
+const table = (cols, rows) => `<div class="lib-table" style="--cols:${cols.length}"><span></span>${cols.map((c) => `<span class="lib-label">${c}</span>`).join('')}${rows.map(([l, cells]) => `<span class="lib-label">${l}</span>${cells.join('')}`).join('')}</div>`;
+
+const cs = getComputedStyle(document.documentElement);
+// Colour roles. Families read across (strong → container → on container); the column says the job once.
+const C = (g, n) => `${g}-${n}`;
+const val = (tok) => cs.getPropertyValue(`--${tok}`).trim().toUpperCase();
+const ALL = [];
+const reg = (tok) => (ALL.push(tok), tok);
+const pcard = (tok, on, note = '') => `<figure class="pcard"><div class="pcard__chip" style="background:var(--${tok});color:var(--${on})"><span class="pcard__aa">Aa</span></div><figcaption class="pcard__body"><span class="pcard__top"><span class="pcard__name">${tok.split('-')[1]}</span><span class="pcard__hex">${val(tok)}</span></span>${note ? `<span class="pcard__use">${note}</span>` : ''}<span class="pcard__twin" data-twin="${tok}"></span></figcaption></figure>`;
+const matrix = (cols, rows) => `<div class="cmatrix"><span></span>${cols.map((t) => `<span class="cmatrix__col">${t}</span>`).join('')}${rows.map(([name, use, cells]) => `<div class="cmatrix__row"><b>${name}</b><span>${use}</span></div>${cells.map(([g, n, on, note]) => pcard(reg(C(g, n)), C(on[0], on[1]), note)).join('')}`).join('')}</div>`;
+
+const brand = matrix(
+  ['Strong', 'Container', 'On container'],
+  [
+    ['Blue · primary', 'Actions, selection, focus.', [['colorScheme','primary',['colorScheme','onPrimary']], ['colorScheme','primaryContainer',['colorScheme','onPrimaryContainer']], ['colorScheme','onPrimaryContainer',['colorScheme','primaryContainer']]]],
+    ['Navy · secondary', 'Primary button, weight.', [['colorScheme','secondary',['colorScheme','onSecondary']], ['colorScheme','secondaryContainer',['colorScheme','onSecondaryContainer']], ['colorScheme','onSecondaryContainer',['colorScheme','secondaryContainer']]]],
+    ['Teal · tertiary', 'Verified, AI Mitra.', [['colorScheme','tertiary',['colorScheme','onTertiary']], ['colorScheme','tertiaryContainer',['colorScheme','onTertiaryContainer']], ['colorScheme','onTertiaryContainer',['colorScheme','tertiaryContainer']]]],
+  ]);
+
+const status = matrix(
+  ['Strong', 'Container', 'On container'],
+  [
+    ['Success', 'Connected, approved.', [['appColors','success',['colorScheme','onPrimary']], ['appColors','successContainer',['appColors','onSuccessContainer']], ['appColors','onSuccessContainer',['appColors','successContainer']]]],
+    ['Warning', 'Pending, needs a look.', [['appColors','warning',['colorScheme','onPrimary'], 'Icons only · 3.7:1'], ['appColors','warningContainer',['appColors','onWarningContainer']], ['appColors','onWarningContainer',['appColors','warningContainer']]]],
+    ['Error', 'Errors, destructive.', [['colorScheme','error',['colorScheme','onError']], ['colorScheme','errorContainer',['colorScheme','onErrorContainer']], ['colorScheme','onErrorContainer',['colorScheme','errorContainer']]]],
+    ['Info', 'Tips, “New”.', [['appColors','info',['colorScheme','onPrimary']], ['appColors','infoContainer',['appColors','onInfoContainer']], ['appColors','onInfoContainer',['appColors','infoContainer']]]],
+    ['Highlight', 'Top match, Proposed tag.', [['appColors','highlight',['colorScheme','onPrimary']], ['appColors','highlightContainer',['appColors','onHighlightContainer']], ['appColors','onHighlightContainer',['appColors','highlightContainer']]]],
+  ]);
+
+const ramp = (title, text, items) => `<div class="ramp">${title ? `<div class="ramp__head"><b>${title}</b></div>` : ''}<div class="ramp__list">${items.map(([g, n, use, on]) => { const tok = reg(C(g, n)); return `<div class="ramp__item"><span class="ramp__sw" style="background:var(--${tok});color:var(--${on || 'colorScheme-onSurface'})">Aa</span><span class="ramp__txt"><span class="pcard__top"><span class="pcard__name">${n}</span><span class="pcard__hex">${val(tok)}</span></span><span class="pcard__use">${use}</span><span class="pcard__twin" data-twin="${tok}"></span></span></div>`; }).join('')}</div></div>`;
+const greys = `<div class="greys">
+${ramp('Surfaces', '', [
+  ['colorScheme','surface','Page, cards.'],
+  ['colorScheme','surfaceContainerLow','Inset panel.'],
+  ['colorScheme','surfaceContainer','Secondary button, neutral badge.'],
+  ['colorScheme','surfaceContainerHigh','Hover.'],
+  ['colorScheme','surfaceContainerHighest','Switch track, off.']])}
+${ramp('Text & icons', '', [
+  ['colorScheme','onSurface','Default text.','colorScheme-surface'],
+  ['colorScheme','onSurfaceVariant','Labels, helper text.','colorScheme-surface'],
+  ['appColors','onSurfaceSubtle','Placeholder, meta · 4.7:1','colorScheme-surface'],
+  ['appColors','link','Links · 4.0:1, open question','colorScheme-surface']])}
+${ramp('Lines', '', [
+  ['colorScheme','outline','Checkbox, radio.'],
+  ['colorScheme','outlineVariant','Default stroke, dividers.'],
+  ['appColors','outlineSubtle','Disabled stroke.']])}
+</div>`;
+
+const inverse = `<div class="greys">${ramp('', '', [
+  ['colorScheme','inverseSurface','Toast, review bar.','colorScheme-onInverseSurface'],
+  ['colorScheme','onInverseSurface','Text on inverse.','colorScheme-inverseSurface'],
+  ['colorScheme','inversePrimary','Links on inverse.','colorScheme-inverseSurface']])}</div>`;
+
+const colourBody = [
+  sub('colour-brand', 'Brand & actions', '', brand),
+  sub('colour-status', 'Status', '', status),
+  sub('colour-greys', 'Greys', '', greys),
+  sub('colour-inverse', 'Inverse', '', inverse),
+].join('');
+
+const slots = ['displayLarge','displayMedium','displaySmall','headlineLarge','headlineMedium','headlineSmall','titleLarge','titleMedium','titleSmall','bodyLarge','bodyMedium','bodySmall','labelLarge','labelMedium','labelSmall','buttonCaps'];
+const typeRows = slots.map((s) => `<div class="type-row"><span class="sw__val">${s}<br>${cs.getPropertyValue(`--${s === 'buttonCaps' ? 'appText' : 'textTheme'}-${s}`).trim().replace(/ var\(--font-(\w+)\)/, ' · $1')}</span><span class="t-${s}">${s.startsWith('display') || s.startsWith('headline') ? '₹12,40,000 sanctioned' : 'Sharma Textiles · Udyam-verified seller'}</span></div>`).join('');
+
+const spacing = ['s2','s4','s6','s8','s10','s12','s16','s20','s24','s32','s40','s48'].map((s) => `<div class="sw" style="width:56px"><span style="display:block;height:24px;width:var(--spacing-${s});background:var(--colorScheme-primary);border-radius:var(--radius-xs)"></span><span class="sw__val">${s}</span></div>`).join('');
+const radii = [['xs','4'],['sm','8'],['md','12 · panel'],['lg','16'],['xl','20 · card'],['xxl','24 · dialog'],['full','pill']].map(([r, l]) => `<div class="sw"><span style="display:block;width:72px;height:56px;background:var(--colorScheme-surface);box-shadow:inset 0 0 0 1px var(--colorScheme-outline);border-radius:var(--radius-${r})"></span><span class="sw__val">${r} · ${l}</span></div>`).join('');
+
+const shadowDemo = (v, label, note = '') => `<div class="sw"><span style="display:block;width:140px;height:88px;background:var(--colorScheme-surface);border-radius:var(--radius-card);box-shadow:${v === 'shadow-card' ? 'var(--stroke-card), ' : ''}var(--${v})"></span><span class="sw__name">${label}</span><span class="sw__val">${note || v}</span></div>`;
+const depth = `<span class="lib-label">Elevation</span><div class="lib-row gap-32">${['level1','level2','level3','level4'].map((l) => shadowDemo(`elevation-${l}`, l)).join('')}</div>
+<span class="lib-label">Per element</span><div class="lib-row gap-32">${shadowDemo('shadow-card','Card','stroke-card + shadow-card')}${shadowDemo('shadow-tile','Quick-action tile','shadow-tile')}${shadowDemo('shadow-iconButton','Header icon button','shadow-iconButton')}${shadowDemo('shadow-trustSeal','Trust seal','shadow-trustSeal')}</div>
+<div class="demo-sky sky sky--clouds">${ui.button({ label: 'Explore loans', variant: 'primary', size: 'lg', iconRight: 'alt-arrow-right' })}${ui.iconButton({ name: 'bell', label: 'Notifications', variant: 'raised', size: 'lg', dot: true })}${ui.avatar({ name: 'Ravi Sharma', size: 'md' })}${ui.chip({ label: 'Manufacturing' })}${ui.aiMitra()}</div>`;
+
+const skyDemo = `<div class="lib-grid" style="grid-template-columns:2fr 1fr"><div class="stack gap-8"><div class="sky sky--clouds" style="height:240px;border-radius:var(--radius-card);padding:var(--spacing-s32);display:flex;flex-direction:column;justify-content:flex-end;gap:var(--spacing-s4)"><span class="t-labelSmall c-variant">LOANS AVAILABLE</span><span class="t-displayLarge">₹12,40,000</span></div><span class="sw__val">.sky .sky--clouds</span></div><div class="sky sky--clouds" style="height:240px;border-radius:var(--radius-card)"></div></div>`;
+const grads = ['skyHero','primaryButton','aiTeal','tealBright','blueBright','schemesBand','surfaceSubtle','trustFooter','cardBlueLight','cardBlue','loanCardTint','aiGlow'].map((g) => `<div class="sw"><span class="sw__chip" style="background:var(--gradients-${g})"></span><span class="sw__name">${g}</span></div>`).join('');
+
+const variants = ['primary','secondary','outline','ghost','link','destructive'];
+const states = [['default'],['hover','hover'],['focus','focus'],['pressed','pressed', true],['disabled', null],['loading', null, true]];
+const btnTable = table(states.map(([s, , p]) => s + (p ? ' *' : '')), variants.map((v) => [v, states.map(([s, st]) => ui.button({ label: v === 'destructive' ? 'Remove' : 'Connect', variant: v, state: st, disabled: s === 'disabled', loading: s === 'loading' && v !== 'link' }))]));
+const btnSizes = row('sizes', ['lg','md','sm'].map((s) => ui.button({ label: s === 'lg' ? 'Explore loans' : 'Send request', size: s, iconLeft: s !== 'lg' ? 'user-plus-rounded' : null, iconRight: s === 'lg' ? 'alt-arrow-right' : null })).join('') + ['lg','md','sm'].map((s) => ui.button({ label: 'Message', size: s, variant: 'outline', iconLeft: 'chat-round-dots' })).join(''));
+
+const ibVariants = ['outline','tonal','ghost','primary','raised'];
+const ibTable = table(['default','hover','focus','disabled','selected'], ibVariants.map((v) => [v + (v === 'raised' ? ' (VD)' : ''), [ui.iconButton({ name: 'bookmark', label: 'Save', variant: v }), ui.iconButton({ name: 'bookmark', label: 'Save', variant: v, state: 'hover' }), ui.iconButton({ name: 'bookmark', label: 'Save', variant: v, state: 'focus' }), ui.iconButton({ name: 'bookmark', label: 'Save', variant: v, disabled: true }), ui.iconButton({ name: 'bookmark-bold', label: 'Saved', variant: v, selected: true })]]));
+
+const chipTable = table(['default','hover','focus','disabled'], [
+  ['unselected', [ui.chip({ label: 'Manufacturing' }), ui.chip({ label: 'Manufacturing', state: 'hover' }), ui.chip({ label: 'Manufacturing', state: 'focus' }), ui.chip({ label: 'Manufacturing', disabled: true })]],
+  ['selected', [ui.chip({ label: 'Gujarat', selected: true }), ui.chip({ label: 'Gujarat', selected: true, state: 'hover' }), ui.chip({ label: 'Gujarat', selected: true, state: 'focus' }), ui.chip({ label: 'Gujarat', selected: true, disabled: true })]],
+  ['selected · charcoal', [ui.chip({ label: 'Gujarat', tone: 'charcoal', selected: true }), ui.chip({ label: 'Gujarat', tone: 'charcoal', selected: true, state: 'hover' }), ui.chip({ label: 'Gujarat', tone: 'charcoal', selected: true, state: 'focus' }), ui.chip({ label: 'Gujarat', tone: 'charcoal', selected: true, disabled: true })]],
+  ['sm + icon', [ui.chip({ label: 'Filters', size: 'sm', iconLeft: 'filter', count: 3 }), ui.chip({ label: 'Verified', size: 'sm', iconLeft: 'verified-check', selected: true }), ui.chip({ label: 'Verified', size: 'sm', iconLeft: 'verified-check', tone: 'charcoal', selected: true }), '']],
+]);
+
+const badges = row('tones', [['Neutral','neutral'],['Connected','success','check-circle'],['Requested','warning','clock-circle'],['Rejected','error'],['New','info'],['Top match','highlight','star'],['Udyam verified','brand','verified-check']].map(([l, t, i]) => ui.badge({ label: l, tone: t, iconLeft: i })).join(''));
+
+const fieldStates = [['Default', {}], ['Hover', { state: 'hover' }], ['Focused', { state: 'focus', value: 'Sharma Tex' }], ['Filled', { value: 'Sharma Textiles' }], ['Error', { value: 'ABC', error: 'Enter a valid 15-character GSTIN' }], ['Disabled', { value: 'Private limited', disabled: true }]];
+const fields = `<div class="lib-grid" style="grid-template-columns:repeat(3,minmax(0,1fr))">${fieldStates.map(([l, p]) => ui.textField({ label: l === 'Error' ? 'GSTIN' : 'Business name', placeholder: 'e.g. Sharma Textiles', ...p, help: p.error ? null : l === 'Default' ? 'As on your Udyam certificate' : null })).join('')}</div>
+<div class="lib-grid" style="grid-template-columns:repeat(3,minmax(0,1fr))">${ui.textField({ label: 'Search (sm)', size: 'sm', placeholder: 'Search businesses, products', iconLeft: 'magnifer' })}${ui.textField({ label: 'Mobile (lg)', size: 'lg', placeholder: '98765 43210', type: 'tel', required: true })}${ui.textField({ label: 'Message', multiline: true, placeholder: 'Introduce your business…' })}</div>
+<p class="note">${ui.proposed()} Helper/error line, multiline box.</p>`;
+
+const controls = `<div class="lib-grid" style="grid-template-columns:repeat(3,minmax(0,1fr))">
+<div class="stack gap-12">${ui.check({ label: 'Show my BMR score' })}${ui.check({ label: 'Show my BMR score', checked: true })}${ui.check({ label: 'Hover', state: 'hover' })}${ui.check({ label: 'Disabled', disabled: true })}${ui.check({ label: 'Disabled, checked', disabled: true, checked: true })}</div>
+<div class="stack gap-12" role="radiogroup" aria-label="BMR visibility">${ui.check({ type: 'radio', name: 'vis', label: 'Public', sub: 'Anyone on OPL' })}${ui.check({ type: 'radio', name: 'vis', label: 'Connections', sub: 'Only businesses you are connected with', checked: true })}${ui.check({ type: 'radio', name: 'vis', label: 'On request', sub: 'You approve each request' })}${ui.check({ type: 'radio', name: 'vis2', label: 'Disabled', disabled: true, checked: true })}</div>
+<div class="stack gap-12">${ui.toggle({ label: 'Show catalogue' })}${ui.toggle({ label: 'Show catalogue', checked: true })}${ui.toggle({ label: 'Disabled', disabled: true })}${ui.toggle({ label: 'Disabled, on', disabled: true, checked: true })}</div></div>`;
+
+const tabsDemo = ui.tabs({ items: [{ id: 'all', label: 'All', count: 248 }, { id: 'sellers', label: 'Sellers', count: 132 }, { id: 'buyers', label: 'Buyers', count: 86 }, { id: 'services', label: 'Services', count: 30 }], selected: 'all', state: { buyers: 'hover' } });
+
+const feedback = `<div class="stack gap-12">${ui.banner({ title: 'You’re offline', body: 'Showing businesses saved on this device. We’ll refresh when you reconnect.', tone: 'neutral', action: ui.button({ label: 'Retry', variant: 'outline', size: 'sm' }) })}
+${ui.banner({ title: 'Connection request sent', body: 'Sharma Textiles usually replies within 2 days.', tone: 'success', dismissible: true })}
+${ui.banner({ title: 'Couldn’t load businesses', body: 'Something went wrong on our side. Your filters are kept.', tone: 'error', action: ui.button({ label: 'Try again', variant: 'outline', size: 'sm', iconLeft: 'refresh' }) })}
+${ui.banner({ body: 'Add your GSTIN to appear in buyer searches.', tone: 'warning' })}</div>
+<div class="lib-row">${ui.toast({ text: 'Saved to your list', action: 'Undo' })}${ui.button({ label: 'Show toast', variant: 'secondary', size: 'sm', attrs: { id: 'demo-toast' } })}${ui.button({ label: 'Open dialog', variant: 'secondary', size: 'sm', attrs: { id: 'demo-dialog' } })}</div>`;
+
+const loading = `<div class="lib-grid" style="grid-template-columns:repeat(2,minmax(0,1fr))"><div class="card stack gap-12"><div class="row gap-12"><span class="skel skel--circle" style="width:48px;height:48px"></span><div class="stack gap-8 grow">${ui.skeleton([50, 80])}</div></div>${ui.skeleton([0, 95, 70]).replace('skel--title', 'skel--text')}</div>
+<div class="card">${ui.empty({ title: 'No businesses match these filters', body: 'Try removing a filter or searching a nearby city.', action: ui.button({ label: 'Clear filters', variant: 'outline', size: 'sm' }) })}</div></div>`;
+
+const cards = `<div class="lib-grid" style="grid-template-columns:repeat(3,minmax(0,1fr))">
+<article class="card stack gap-16"><div class="row gap-12">${ui.avatar({ name: 'Sharma Textiles', size: 'lg' })}<div class="stack grow"><p class="t-titleMedium truncate">Sharma Textiles</p><p class="t-bodySmall c-variant w-regular">Surat, Gujarat · Manufacturer</p></div>${ui.iconButton({ name: 'bookmark', label: 'Save', size: 'sm' })}</div><div class="panel row gap-16"><div class="stack"><span class="t-labelSmall c-subtle">BMR</span><span class="t-headlineMedium">7.8</span></div><div class="stack"><span class="t-labelSmall c-subtle">Since</span><span class="t-headlineMedium">2014</span></div></div><div class="row gap-8">${ui.button({ label: 'Connect', size: 'sm', iconLeft: 'user-plus-rounded' })}${ui.button({ label: 'Message', size: 'sm', variant: 'outline' })}</div></article>
+<article class="card card--flat stack gap-8"><p class="t-titleMedium">card--flat</p><p class="t-bodySmall c-variant w-regular">Outline, no shadow.</p></article>
+<div class="stack gap-16"><div class="stack gap-8"><span class="lib-label">Photo or logo</span><div class="row gap-8">${['sm','md','lg','xl'].map((s) => ui.avatar({ name: 'Ravi Sharma', src: 'assets/img/sample-avatar.jpg', size: s })).join('')}</div></div><div class="stack gap-8"><span class="lib-label">Initials on an accent</span><div class="row gap-8 wrap">${ui.AVATAR_ACCENTS.map((a) => ui.avatar({ name: 'Anjali Mehta', accent: a, size: 'lg' })).join('')}</div></div><div class="stack gap-8"><span class="lib-label">Auto from name</span><div class="row gap-8 wrap">${['Sharma Textiles', 'Patel Agro', 'Kaveri Foods', 'Ravi Sharma', 'Mehta & Sons', 'Nirmal Steel'].map((n) => ui.avatar({ name: n })).join('')}</div></div></div></div>`;
+
+const iconGrid = `<div class="lib-grid" style="grid-template-columns:repeat(auto-fill,minmax(96px,1fr))">${Object.keys(ICONS).map((n) => `<div class="sw" style="align-items:center;padding:var(--spacing-s12) 0">${icon(n, 24)}<span class="sw__val" style="text-align:center">${n}</span></div>`).join('')}</div>
+<p class="note">${ui.proposed()} Bold for on-states.</p>`;
+
+const FOUND = [
+  ['colour', 'Colour', sec('colour', 'Colour', '', colourBody, [['do', 'Use a role (colorScheme / appColors) every time.'], ['dont', 'No palette steps or raw hex. Lint flags it.'], ['dont', 'Don’t swap roles that share a hex.']])],
+  ['type', 'Type', sec('type', 'Type', '', `<div>${typeRows}</div>`, [['do', 'Use a .t-&lt;slot&gt; class; switch weight with .w-&lt;weight&gt;.'], ['do', 'Big numbers in Stack Sans Light, like the VD.'], ['dont', 'No font-size or font-family by hand.']])],
+  ['space', 'Spacing & radius', sec('space', 'Spacing & radius', '', `${row('spacing', spacing)}${row('radius', radii)}`, [['do', 'Cards 20 on every platform. Inset panels 12.'], ['do', 'Anything tapped is a pill.'], ['dont', 'Never 5, 10 or a one-off radius.']])],
+  ['depth', 'Depth & glass', sec('depth', 'Depth & glass', '', depth, [['do', 'Use elevation-level* or a named shadow-* token.'], ['do', 'Glass only on AI Mitra and the floating nav.'], ['dont', 'No ad-hoc box-shadows.']])],
+  ['gradients', 'Sky & gradients', sec('gradients', 'Sky & gradients', '', skyDemo + `<div class="lib-grid" style="grid-template-columns:repeat(auto-fill,minmax(150px,1fr))">${grads}</div>`, [['do', 'Sky always comes with clouds: use .sky .sky--clouds.'], ['do', 'Sky only on the hero, profile card and go-live rail.'], ['dont', 'No drifting clouds, no gradient as decoration on cards or text.']])],
+  ['icons', 'Icons', sec('icons', 'Icons', '', iconGrid, [['do', 'Solar Linear via icon(name, size). 16, 20, 24.'], ['dont', 'No Phosphor, Streamline or Duotone.']])],
+];
+const COMP = [
+  ['buttons', 'Button', sec('buttons', 'Button', '* Proposed', btnSizes + btnTable, [['do', 'One primary per view.'], ['do', 'Additive actions are buttons, not links.'], ['dont', 'No solid #10151e; use the primaryButton gradient.']])],
+  ['iconbuttons', 'Icon button', sec('iconbuttons', 'Icon button', '', ibTable, [['do', '36 in toolbars, 44–48 on the mobile header.'], ['dont', 'Never without an aria-label.']])],
+  ['chips', 'Chip', sec('chips', 'Chip', '', chipTable + `<div class="stack gap-8"><span class="lib-label">Live</span><div class="lib-row" data-single>${['All', 'Sellers', 'Buyers', 'Services'].map((l, i) => ui.chip({ label: l, tone: 'charcoal', selected: i === 0 })).join('')}</div></div>`, [['do', 'Blue in content; charcoal for top-level filter rows.'], ['do', 'One tone per row.'], ['dont', 'Not for status: use a badge.']])],
+  ['badges', 'Badge', sec('badges', 'Badge', '', badges, [['do', 'Pair the tone with an icon.'], ['dont', 'No hand-built pills.']])],
+  ['fields', 'Text field', sec('fields', 'Text field', '', fields, [['do', 'Errors say what to fix, under the field.'], ['do', 'Mark mandatory fields: Experience, Enterprise type, Sector, Constitution.']])],
+  ['controls', 'Selection', sec('controls', 'Checkbox · radio · switch', '', controls, [['do', 'Switch acts at once; checkbox and radio wait for Save.'], ['do', 'BMR visibility: Public / Connections / On request.'], ['do', 'Everything else: Public / Connections / No one.']])],
+  ['tabs', 'Tabs', sec('tabs', 'Tabs', '', tabsDemo, [['do', 'Arrow keys move between tabs.'], ['do', 'Order: page title → tabs → content.']])],
+];
+const PATT = [
+  ['feedback', 'Feedback', sec('feedback', 'Banner · toast · dialog', '', feedback, [['do', 'Banner for page state; toast for a done action, with Undo.'], ['dont', 'Never blame the user in error copy.']])],
+  ['loading', 'Loading & empty', sec('loading', 'Loading & empty', '', loading, [['do', 'Skeletons match the shape they replace.'], ['do', 'Empty states offer a way out.']])],
+  ['cards', 'Card & avatar', sec('cards', 'Card & avatar', '', cards, [['do', 'Heavy content goes in expandable sections.'], ['do', 'Avatar: photo/logo, else initials on a brand accent.'], ['dont', 'No card inside a card. No white or shadowed avatars.']])],
+];
+
+
+document.getElementById('main').innerHTML = [
+  `<header class="lib-intro"><h1 class="t-displayLarge">OPL prototype kit</h1><p class="t-bodyMedium c-variant w-regular">${ui.proposed()} and * mark states awaiting approval.</p></header>`,
+  part('foundations', 'Foundations', FOUND),
+  part('components', 'Components', COMP),
+  part('patterns', 'Patterns', PATT),
+].join('');
+
+// Twins: say when two roles share a hex, so nobody swaps them.
+document.querySelectorAll('[data-twin]').forEach((el) => {
+  const t = el.dataset.twin; const v = val(t);
+  const twins = [...new Set(ALL)].filter((x) => x !== t && val(x) === v).map((x) => x.split('-')[1]);
+  if (twins.length) el.textContent = `Same hex: ${twins.join(', ')}`; else el.remove();
+});
+
+// Nav, grouped, with scroll-spy.
+const NAV = [['Foundations', FOUND, { colour: [['colour-brand', 'Brand & actions'], ['colour-status', 'Status'], ['colour-greys', 'Greys'], ['colour-inverse', 'Inverse']] }], ['Components', COMP, {}], ['Patterns', PATT, {}]];
+document.getElementById('nav').innerHTML = `<div class="lib-nav__brand"><p class="t-titleLarge">OPL kit</p><p class="t-bodySmall c-subtle w-regular">Revised DS · v0.1</p></div>${NAV.map(([label, items, subs]) => `<div class="lib-nav__group"><span class="lib-nav__label">${label}</span>${items.map(([id, t]) => `<a href="#${id}" data-nav="${id}">${t}</a>${(subs[id] || []).map(([sid, st]) => `<a class="sub" href="#${sid}">${st}</a>`).join('')}`).join('')}</div>`).join('')}`;
+const links = new Map([...document.querySelectorAll('[data-nav]')].map((a) => [a.dataset.nav, a]));
+const spy = new IntersectionObserver((entries) => {
+  entries.forEach((e) => { if (e.isIntersecting) { links.forEach((a) => a.removeAttribute('aria-current')); links.get(e.target.id)?.setAttribute('aria-current', 'true'); } });
+}, { rootMargin: '-30% 0px -60% 0px' });
+document.querySelectorAll('[data-spy]').forEach((el) => spy.observe(el));
+
+init();
+document.getElementById('demo-toast').addEventListener('click', () => toast('Connection request sent to Sharma Textiles', { action: 'Undo' }));
+document.getElementById('demo-dialog').addEventListener('click', () => openDialog(ui.dialog({ title: 'Request BMR score', body: `<p class="t-bodyMedium c-variant w-regular">Sharma Textiles shares its BMR score on request. We’ll tell you when they respond.</p>${ui.textField({ label: 'Add a note (optional)', multiline: true, placeholder: 'Why you’d like to see it' })}`, actions: ui.button({ label: 'Cancel', variant: 'ghost', attrs: { 'data-close': '' } }) + ui.button({ label: 'Send request', variant: 'primary' }) })));
+</script>
+</body>
+</html>

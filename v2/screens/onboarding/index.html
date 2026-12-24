@@ -1,0 +1,81 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+  <title>Onboarding · OPL prototype</title>
+  <link rel="stylesheet" href="../../css/tokens.css">
+  <link rel="stylesheet" href="../../css/base.css">
+  <link rel="stylesheet" href="../../css/components.css">
+  <!-- Shared shell (stage, device, presenter, sky, page transitions) from the Finance Hub prototype; onboarding's own parts live in app.css. -->
+  <link rel="stylesheet" href="../loan-application/app.css">
+  <link rel="stylesheet" href="app.css">
+  <!-- Desktop view (?view=desktop, 19 Dec): its own screens, scoped to the desktop canvas. -->
+  <link rel="stylesheet" href="desktop.css">
+  <link rel="stylesheet" href="story.css">
+  <link rel="stylesheet" href="../../css/shell.css">
+  <script src="../../js/boot.js"></script>
+  <!-- three.js for the 3D BMR badge on the desktop reveal (the landing's vendored copy and bmr3d.js) -->
+  <script type="importmap">{ "imports": { "three": "../landing/vendor/three/three.module.min.js" } }</script>
+  <!-- entry.js runs app.js (mobile) or desktop.js (?view=desktop) -->
+  <script type="module" src="entry.js" blocking="render"></script>
+  <script type="module" src="../../js/shell.js" blocking="render"></script>
+</head>
+<body>
+  <div class="stage">
+    <aside class="pres" aria-label="Presenter panel">
+      <div class="pres__head">
+        <h1 class="pres__title">Onboarding</h1>
+      </div>
+      <nav class="pres__group" aria-label="Welcome">
+        <p class="pres__label">Welcome</p>
+        <a class="pres__link" href="#intro" data-jump="intro">Intro · Discovery Hub</a>
+        <a class="pres__link pres__link--sub" href="#intro-2" data-jump="intro-2">Intro · Revenue</a>
+        <a class="pres__link pres__link--sub" href="#intro-3" data-jump="intro-3">Intro · Subsidies</a>
+      </nav>
+      <nav class="pres__group" aria-label="Sign in">
+        <p class="pres__label">Sign in</p>
+        <a class="pres__link" href="#mobile" data-jump="mobile"><span class="pres__n">1</span>Mobile number</a>
+        <a class="pres__link pres__link--sub" href="#otp" data-jump="otp">OTP</a>
+      </nav>
+      <nav class="pres__group" aria-label="Business records">
+        <p class="pres__label">Business records</p>
+        <a class="pres__link" href="#consent" data-jump="consent"><span class="pres__n">2</span>Allow OPL to fetch records</a>
+        <a class="pres__link" href="#udyam" data-jump="udyam"><span class="pres__n">3</span>Udyam number</a>
+        <a class="pres__link pres__link--sub" href="#udyam-otp" data-jump="udyam-otp">Udyam OTP</a>
+        <a class="pres__link" href="#business" data-jump="business"><span class="pres__n">4</span>Business found</a>
+      </nav>
+      <nav class="pres__group" aria-label="GST">
+        <p class="pres__label">GST</p>
+        <a class="pres__link" href="#gstins" data-jump="gstins"><span class="pres__n">5</span>GSTINs on your PAN</a>
+        <a class="pres__link pres__link--sub" href="#gst-user" data-jump="gst-user">GST portal username</a>
+        <a class="pres__link pres__link--sub" href="#gst-otp" data-jump="gst-otp">GST OTP</a>
+      </nav>
+      <nav class="pres__group" aria-label="Income tax">
+        <p class="pres__label">Income tax</p>
+        <a class="pres__link" href="#itr" data-jump="itr"><span class="pres__n">6</span>Upload ITR</a>
+        <a class="pres__link pres__link--sub" href="#itr-done" data-jump="itr-done">ITR uploaded</a>
+      </nav>
+      <nav class="pres__group" aria-label="Bank statements">
+        <p class="pres__label">Bank statements</p>
+        <a class="pres__link" href="#bank" data-jump="bank"><span class="pres__n">7</span>How to get statements</a>
+        <a class="pres__link pres__link--sub" href="#accounts" data-jump="accounts">Bank accounts · Account Aggregator</a>
+        <a class="pres__link pres__link--sub" href="#upload" data-jump="upload">Upload PDF statements</a>
+      </nav>
+      <nav class="pres__group" aria-label="Address">
+        <p class="pres__label">Address</p>
+        <a class="pres__link" href="#address" data-jump="address"><span class="pres__n">8</span>Business address</a>
+        <a class="pres__link pres__link--sub" href="#address-edit" data-jump="address-edit">Edit address</a>
+      </nav>
+      <nav class="pres__group" aria-label="Rank">
+        <p class="pres__label">Rank</p>
+        <a class="pres__link" href="#generating" data-jump="generating">Generating your BMR</a>
+        <a class="pres__link pres__link--sub" href="#reveal" data-jump="reveal">Rank reveal</a>
+        <a class="pres__link pres__link--sub" href="#bmr" data-jump="bmr">What BMR does · intro screens</a>
+      </nav>
+      <button type="button" class="pres__reset" data-reset>Reset prototype</button>
+    </aside>
+    <main class="device" id="app" aria-live="polite"></main>
+  </div>
+</body>
+</html>
