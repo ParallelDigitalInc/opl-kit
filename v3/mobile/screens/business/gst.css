@@ -1,0 +1,48 @@
+/* The year with months missing: its own count, in amber, for as long as they are missing */
+
+/* First visit: a small dark toast pointing at that year. One line of actions beside two lines of text, so it stays clear of the figure below */
+
+@keyframes bizd-due-in { from { opacity: 0; translate: 0 -6px; } }
+
+/* The lead: label, figure and its change on one line; AI Mitra's read beside it */
+
+/* the Dashboard's change chip (.dbd-chg in dashboard/glance.css), same sizes and colours */
+
+/* Cards */
+
+/* Where you trade: each state with its share beside it, one under the other, so the column is as tall as the chart */
+
+/* Score by GSTIN: names start on the card's edge; the hover tint reaches 12 past it */
+
+/* A card's action sits at least 24 below what it belongs to (the card's own gap is 16) */
+
+/* ---------- Add your GST returns: a dialog the size of its content ---------- */
+
+/* not linked yet */
+
+/* the sky and the month sheets on top of every step */
+
+/* the shadow sits on the paper only: a filter on the tilted sheet itself makes Chrome drop its text on some screens */
+
+.bizd-otp__b { height: 56px; display: grid; place-items: center; border-radius: var(--radius-md); box-shadow: inset 0 0 0 1px var(--colorScheme-outline); font: var(--textTheme-titleLarge); font-weight: 300; color: var(--colorScheme-onSurface); transition: box-shadow var(--motion-fast) var(--motion-ease); }
+
+.is-error .bizd-otp__b { box-shadow: inset 0 0 0 1px var(--colorScheme-error); }
+
+/* the due line by how late it is: neutral, amber, red */
+
+/* months with some GSTINs in: their bars show, and what is left sits above them */
+
+/* ---- Key metrics menu, under its button ---- */
+
+/* ---- Your buyers, your suppliers, where you trade: a card per group, a line between rows, a bar under the top 5 ---- */
+
+@keyframes bizdBar { from { transform: scaleX(0); } }
+
+/* ---------- Compliance: each GSTIN's year, the payment types and the two ledgers (OPL's own build has all of it) ---------- */
+
+/* the tables in the panels and the ledger cards */
+
+/* ---------- Bank statements and ITR in the same dialog ---------- */
+
+/* the file: a place to choose it, then the file itself */
+

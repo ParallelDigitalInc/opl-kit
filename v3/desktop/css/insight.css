@@ -1,0 +1,42 @@
+/* AI Mitra's insights, live (js/insight.js): generated as you arrive, AI Mitra explains it when clicked */
+@property --ins { syntax: '<length>'; inherits: false; initial-value: 0px; }
+.ins { position: relative; cursor: pointer; }
+.ins__go { flex: none; display: inline-flex; align-items: center; gap: var(--spacing-s4); height: 32px; padding: 0 var(--spacing-s8) 0 var(--spacing-s12); border-radius: var(--radius-full); background: var(--colorScheme-surfaceContainer); font: var(--textTheme-bodyMedium); font-weight: 500; color: var(--colorScheme-onSurface); white-space: nowrap; transition: background-color var(--motion-base) var(--motion-ease), opacity var(--motion-slow) var(--motion-ease); }
+.ins__go::after { content: ""; position: absolute; inset: 0; border-radius: inherit; } /* the whole insight is the target */
+.ins--bubble > .ins__go::after { border-radius: var(--radius-lg); }
+.ins__go:focus-visible { outline: none; }
+.ins__go:focus-visible::after { box-shadow: var(--focusRing); }
+.ins:hover > .ins__go { background: var(--colorScheme-surfaceContainerHigh); }
+
+/* before the words: faint lines, with a light passing through, where they will be */
+.ins--bubble.is-wait > .ins__w { visibility: hidden; }
+.ins--bubble:is(.is-wait, .is-writing) > .ins__go { opacity: 0; }
+.ins__bar { position: absolute; height: 10px; transform: translateY(-50%); border-radius: var(--radius-full); pointer-events: none; --_t: color-mix(in srgb, var(--colorScheme-onPrimaryContainer) 7%, transparent); background: linear-gradient(90deg, var(--_t) 0 35%, color-mix(in srgb, var(--colorScheme-onPrimaryContainer) 18%, transparent) 50%, var(--_t) 65% 100%) 100% 0 / 300% 100%; animation: ins-sheen 900ms linear infinite, ins-in 200ms var(--motion-ease); transition: opacity 160ms var(--motion-ease); }
+.ins__bar.is-off { opacity: 0; }
+@keyframes ins-sheen { to { background-position: 0 0; } }
+@keyframes ins-in { from { opacity: 0; } }
+
+/* desktop's bubble: the words, then Explain */
+.bizd-bubble.ins { display: grid; grid-template-columns: minmax(0, 1fr) auto; align-items: center; column-gap: var(--spacing-s12); }
+.bizd-bubble.ins > .ins__w { grid-column: 1; grid-row: 1; }
+.bizd-bubble.ins > .ins__go { grid-column: 2; grid-row: 1; margin-left: var(--spacing-s4); }
+/* the band gives the insight the room its figure doesn't need */
+:is(.bizd-gband, .bizd-hero__top):has(> .ins) { grid-template-columns: minmax(0, 1fr) minmax(0, 1.5fr); }
+
+.biz-bubble.ins { display: grid; gap: var(--spacing-s12); }
+.biz-bubble.ins > .ins__w { grid-row: 1; }
+.biz-bubble.ins > .ins__go { grid-row: 2; justify-self: start; }
+.biz-bubble.ins > .ins__go { height: 24px; padding: 0; background: none; }
+
+/* BMR insights: the big line on the sky, with its own "AI Mitra’s read" label */
+
+/* a line inside a card: the words are the target, tinted when you point at them. On arrival it fades in, once */
+.ins--line { transition: opacity 700ms var(--motion-ease); }
+.ins--line.is-wait { opacity: 0; }
+.ins--line > .ins__go { position: absolute; inset: calc(var(--spacing-s8) * -1); height: auto; padding: 0; border-radius: var(--radius-md); background: none; }
+.ins--line:hover > .ins__go { background: color-mix(in srgb, var(--colorScheme-primary) 6%, transparent); }
+
+@container gstx (max-width: 960px) { .bizd-bubble.ins > .ins__go { width: 32px; padding: 0; justify-content: center; } .bizd-bubble.ins > .ins__go > span { display: none; } }
+@media (prefers-reduced-motion: reduce) { .ins__go, .ins--line { transition: none; } }
+/* on the Dashboard the whole card opens its record; its insight sits above that and opens AI Mitra */
+.dbd-gl__say.ins { z-index: 2; }

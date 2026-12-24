@@ -1,0 +1,55 @@
+.end { position: relative; isolation: isolate; overflow: clip; color: var(--colorScheme-onPrimary); }
+.end__sky { position: absolute; z-index: -3; inset: 0; width: 100%; height: 124%; max-width: none; object-fit: cover; object-position: 50% 0; }
+/* the photo is deepened behind white words, as in the hero, and lets go towards the clouds */
+.end__deep { position: absolute; z-index: -2; inset: 0; mix-blend-mode: multiply; background: linear-gradient(180deg, #9CC6E4 0, #84ACD4 30%, #587DA8 46%, #4F739D 80%, #86ABD2 100%); } /* lint-ignore */
+.end__dawn { position: absolute; z-index: -1; inset: 0 0 auto; height: 380px; background: linear-gradient(180deg, var(--colorScheme-surface) 0, color-mix(in srgb, var(--colorScheme-surface) 86%, transparent) 18%, color-mix(in srgb, var(--colorScheme-surface) 50%, transparent) 42%, color-mix(in srgb, var(--colorScheme-surface) 16%, transparent) 70%, transparent); }
+
+/* ---------- the closing words ---------- */
+.lp .end .lp-close { overflow: visible; padding-block: 272px clamp(72px, 7.6vw, 112px); background: none; } /* lint-ignore */
+.lp .end .lp-close :is(.lp-h2, .lp-lead) { color: inherit; }
+.lp .end .lp-close .lp-lead { text-wrap: balance; }
+.lp .end .lp-close .btn, .lp .end .lp-close .btn:is(:hover, :focus-visible) { background: var(--colorScheme-surface); color: var(--colorScheme-onSurface); }
+
+/* ---------- the footer ---------- */
+.lp .end .lp-foot { padding: 0; background: none; }
+.lp .end .lp-foot__top { padding-bottom: var(--spacing-s40); box-shadow: none; }
+.lp .end .lp-foot :is(p, a, .lp-foot__legal) { color: inherit; }
+.lp .end .lp-foot__cols a:hover, .lp .end .lp-foot__legal a:hover { text-decoration: underline; text-underline-offset: 4px; }
+.lp .end a:focus-visible { outline: 2px solid var(--colorScheme-onPrimary); outline-offset: 4px; border-radius: var(--radius-xs); box-shadow: none; }
+.lp .end .lp-close .btn:focus-visible { border-radius: var(--radius-full); }
+
+/* ---------- the name in the clouds ---------- */
+.end__scene { position: relative; margin-top: clamp(56px, 6vw, 96px); padding-bottom: 6vw; }
+.end__word { display: block; width: max-content; margin-inline: auto; padding-right: .045em; font: 300 23vw/.76 var(--font-display); letter-spacing: -0.045em; white-space: nowrap; opacity: .4; } /* lint-ignore */
+.lp .end a.end__word, .lp .end a.end__word:hover { color: inherit; }
+.end__c { position: absolute; z-index: 1; left: var(--l); bottom: var(--b); width: var(--w); pointer-events: none; }
+.end__c img { display: block; width: 100%; height: auto; max-width: none; }
+.end__c--1 { --l: -8vw; --b: -14vw; --w: 58vw; --from: 26vw; }
+.end__c--2 { --l: 50vw; --b: -13vw; --w: 60vw; --from: -26vw; }
+.end__c--3 { --l: 20vw; --b: -10vw; --w: 62vw; --from: 0vw; }
+.end__mist { position: absolute; z-index: 2; inset: auto 0 0; height: 9vw; background: linear-gradient(0deg, var(--colorScheme-surface) 0, color-mix(in srgb, var(--colorScheme-surface) 60%, transparent) 40%, transparent); pointer-events: none; }
+
+/* ---------- once: the clouds part, the name rises; then the clouds drift, only while on screen ---------- */
+.end__word, .end__c { transition: transform 1900ms cubic-bezier(.22, .8, .24, 1), opacity 900ms ease-out; } /* lint-ignore */
+.end.is-wait .end__word { transform: translateY(46%); opacity: 0; }
+.end.is-wait .end__c { transform: translate(var(--from), -7vw) scale(1.16); }
+.end.is-near .end__c img { animation: end-drift 22s ease-in-out infinite alternate; }
+.end__c--2 img { animation-direction: alternate-reverse !important; }
+@keyframes end-drift { from { translate: -1.1vw 0; } to { translate: 1.1vw 0; } }
+
+/* Ask AI Mitra steps aside so nothing sits on the name */
+.lp-mitra-fab { transition: transform var(--motion-base) var(--motion-ease), opacity var(--motion-slow) var(--motion-ease), visibility var(--motion-slow); }
+html.at-end .lp-mitra-fab { opacity: 0; visibility: hidden; }
+
+@media (max-width: 860px) {
+  .lp .end .lp-close { padding-block: 224px var(--spacing-s48); } /* lint-ignore */
+  .end__dawn { height: 320px; }
+  .end__scene { padding-bottom: 14vw; }
+  .end__c--1 { --l: -30vw; --b: -22vw; --w: 96vw; }
+  .end__c--2 { --l: 40vw; --b: -21vw; --w: 96vw; }
+  .end__c--3 { --l: 0vw; --b: -14vw; --w: 104vw; }
+  .end__mist { height: 18vw; }
+}
+@media (prefers-reduced-motion: reduce) {
+  .end__word, .end__c, .end.is-near .end__c img { transition: none; animation: none; }
+}

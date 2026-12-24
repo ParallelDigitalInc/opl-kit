@@ -1,0 +1,16 @@
+/* ---------- The place: one picture, one camera. Every move is a transform, so it stays smooth ---------- */
+
+/* ---------- Beside the form: words only when a record has landed ---------- */
+
+/* ---------- The check: the view opens from the panel, then colour follows the scan across the place ---------- */
+
+/* ---------- The reveal: the badge comes up from behind the factory ---------- */
+
+@keyframes dst-bit { 0% { opacity: 0; transform: none; } 8% { opacity: 1; } 45% { opacity: 1; transform: translate(var(--x), var(--y)) rotate(calc(var(--r) * .6)); } 100% { opacity: 0; transform: translate(calc(var(--x) * 1.15), 260px) rotate(var(--r)); } }
+
+/* The result, one row on the road, clear of the building and of Ask AI Mitra */
+
+@keyframes dst-result { from { opacity: 0; transform: translateY(40px); } to { opacity: 1; transform: none; } }
+
+/* Presenter: which version is showing */
+.pres .pres__link[aria-current="true"] { background: var(--colorScheme-primaryContainer); color: var(--colorScheme-primary); }

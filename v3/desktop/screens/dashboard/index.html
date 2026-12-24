@@ -1,0 +1,53 @@
+<!doctype html>
+<html lang="en" data-view="desktop" data-hier="sizes">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+  <title>Dashboard · OPL prototype, desktop</title>
+  <link rel="preload" href="../../assets/fonts/manrope-latin.woff2" as="font" type="font/woff2" crossorigin>
+  <link rel="preload" href="../../assets/fonts/stack-sans-text-latin.woff2" as="font" type="font/woff2" crossorigin>
+  <link rel="stylesheet" href="../../css/tokens.css">
+  <link rel="stylesheet" href="../../css/base.css">
+  <link rel="stylesheet" href="../../css/components.css">
+  <!-- The shell (stage, device, presenter, header, sky, sheets, nav, toast, BMR badge) is shared with Finance Hub, as
+       Discovery Hub does, so the three read as one app. The dashboard's own parts live in app.css. -->
+  <link rel="stylesheet" href="../loan-application/app.css">
+  <link rel="stylesheet" href="app.css">
+  <!-- Desktop: Finance Hub's desktop shell and parts, then the dashboard's own placement -->
+  <link rel="stylesheet" href="../loan-application/desktop.css">
+  <link rel="stylesheet" href="desktop.css">
+  <link rel="stylesheet" href="../../css/hierarchy.css">
+  <link rel="stylesheet" href="glance.css">
+  <link rel="stylesheet" href="finale.css">
+  <link rel="stylesheet" href="../../css/insight.css">
+  <link rel="stylesheet" href="../../css/shell.css">
+  <!-- OPL shell boot: Present mode, the panel and the view before the first paint; marks hub-to-hub arrivals (js/boot.js) -->
+  <script src="../../js/boot.js"></script>
+  <!-- three.js for the 3D badge that lands on the first visit (finale.js), loaded only then -->
+  <script type="importmap">{ "imports": { "three": "../landing/vendor/three/three.module.min.js" } }</script>
+  <script type="module" src="app.js" blocking="render"></script>
+  <script type="module" src="../../js/shell.js" blocking="render"></script>
+</head>
+<body>
+  <div class="stage">
+    <aside class="pres" aria-label="Presenter panel">
+      <div class="pres__head">
+        <h1 class="pres__title">Dashboard</h1>
+      </div>
+      <nav class="pres__group" aria-label="First visit">
+        <p class="pres__label">First visit</p>
+        <a class="pres__link" href="?finale=1#home">Rank lands on the Dashboard</a>
+      </nav>
+      <nav class="pres__group" aria-label="Home">
+        <p class="pres__label">Home</p>
+        <a class="pres__link" href="#home" data-jump="home">Dashboard</a>
+        <a class="pres__link pres__link--sub" href="#reveal" data-jump="reveal">BMR reveal</a>
+        <a class="pres__link pres__link--sub" href="#breakdown" data-jump="breakdown">Score breakdown</a>
+        <a class="pres__link pres__link--sub" href="#done" data-jump="done">To-dos · all sent</a>
+      </nav>
+      <button type="button" class="pres__reset" data-reset>Reset prototype</button>
+    </aside>
+    <main class="device" id="app" aria-live="polite"></main>
+  </div>
+</body>
+</html>

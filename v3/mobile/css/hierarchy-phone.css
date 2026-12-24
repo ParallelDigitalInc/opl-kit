@@ -1,0 +1,14 @@
+html[data-view="mobile"] :is(.tag, .scard__gov, .cgauge__min, .cgauge__max, .cfc__st, .cfc__imp, .cins__top, .emi-date span, .mine-date span, .dp-tile--date span, .chip .chip__count, .tab__count,
+  .dh-tag, .dh-badge, .dh-badgecount, .dh-notlive, .dh-prod__n, .dh-pd__count, .dh-prod__none, .dh-fbtn__n, .dh-hbadge__n) { font: var(--textTheme-bodySmall); font-weight: 500; }
+html[data-view="mobile"] :is(.cell small, .cfc__foot span, .ml-ring__c small, .dp-gauge__s, .nesl__hint, .counter) { font: var(--textTheme-bodySmall); font-weight: 400; }
+html[data-view="mobile"] .page :is(td, th, p, .page__head span) { font: var(--textTheme-bodySmall); }
+html[data-view="mobile"] :is(.hcard__txt b, .home-help__txt h3) { font-weight: 300; }
+/* names wrap */
+html[data-view="mobile"] :is(.dh-prow__t b, .dh-qcard__t b, .dh-ccard__t > span, .ml-entry__kn) { white-space: normal; overflow: visible; }
+html[data-view="mobile"] .dh-ccard__t > span { overflow-wrap: anywhere; }
+html[data-view="mobile"] .hcard__txt b { white-space: normal; text-wrap: balance; }
+html[data-view="mobile"] .sdet__name { white-space: normal; text-wrap: balance; }
+html[data-view="mobile"] .dh-field:has(> .dh-field__val.grow) { height: auto; min-height: 44px; padding-block: var(--spacing-s8); }
+html[data-view="mobile"] .dh-field__val.grow { white-space: normal; text-wrap: balance; }
+html[data-view="mobile"] .dh-prod__tt { overflow-wrap: anywhere; }
+html[data-view="mobile"] .ctable .cell { min-height: 72px; } /* labels and values keep one height, so the rows stay in line */

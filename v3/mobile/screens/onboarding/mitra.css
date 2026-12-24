@@ -1,0 +1,78 @@
+/* ---------- The skeleton, around both AI Mitra and the form ---------- */
+
+/* the form's own column, centred in the sheet */
+
+/* ---------- The conversation, and under it one card, the question you're on, right above the chat box ---------- */
+
+/* a button closes the panel's question at its bottom right; what belongs to it sits on the left */
+.is-go { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; column-gap: var(--spacing-s16); }
+
+/* a finished step, condensed: it stays in the chat above the current question */
+
+/* going back to an answer: a quiet pencil beside it */
+
+/* finished steps go quiet: only what you answered stays dark */
+
+/* the chat slides under the header and the chat box, so it never looks cut */
+
+/* ---------- The question ---------- */
+
+@keyframes mf-word { from { opacity: 0; transform: translateY(6px); } }
+
+/* ---------- What some questions show: rows inside the panel, no frame of their own ---------- */
+
+/* confirmed details sit on one soft grey panel: a fill, not a second card */
+
+/* rows you tick, choose or add, on the same soft panel as the business details */
+
+/* two ways on: choosing one is the answer. An icon and a few words each, with room around them */
+
+/* files: the drop area becomes the list */
+
+/* a how-to, where the step sends you to another site: one row as wide as what's above it, its first frame sitting inside with round corners */
+
+/* in an upload it belongs to the same container, under a soft line */
+
+/* ---------- The step's action: a field across the column, or a button at its own size ---------- */
+
+/* the OTP, under the number it belongs to */
+
+@keyframes mf-caret { 50% { opacity: 0; } }
+
+/* the browser's saved detail, when you click into an empty field */
+
+/* ---------- Under the box: only what belongs to it ---------- */
+
+/* ---------- The chat box, always open under the card ---------- */
+
+/* ---------- What you asked, and what AI Mitra said ---------- */
+
+/* ---------- The right side: the business health scan (health.js) ----------
+   --l is where the line is, from the top of the picture. Everything that shows or hides behind the line reads it. */
+@property --l { syntax: '<percentage>'; inherits: true; initial-value: 35.5%; }
+
+/* the pictures' own sky fades into the panel's on every side */
+
+/* a record comes in: its part fills from the ground up, then its check is ticked */
+
+/* the four checks, each pinned to its part: pale while it waits, white while its record is asked for, ticked once it's in */
+
+/* the pin: a dot on the part and a short line to its label */
+
+:is(.has-sales .is-sales, .has-profit .is-profit, .has-cash .is-cash, .has-credit .is-credit, [data-ask="sales"] .is-sales, [data-ask="profit"] .is-profit, [data-ask="cash"] .is-cash, [data-ask="credit"] .is-credit):is(li) span { background: var(--colorScheme-surface); color: var(--colorScheme-onSurface); box-shadow: var(--elevation-level1); }
+:is(.has-sales .is-sales, .has-profit .is-profit, .has-cash .is-cash, .has-credit .is-credit, [data-ask="sales"] .is-sales, [data-ask="profit"] .is-profit, [data-ask="cash"] .is-cash, [data-ask="credit"] .is-credit):is(li) b { opacity: 1; }
+
+/* the line runs the width of the panel, with a soft trail above it */
+
+/* the end: the badge rises out of the building */
+
+/* before they agree, only the building and one line */
+
+/* the rank: all four draw into the badge as it rises */
+
+/* ---------- The rank comes out of the business (rise.js) ---------- */
+
+.is-rising .dob-left { transform: translateX(calc(-100% - 40px)); transition: transform 1200ms cubic-bezier(.6, 0, .15, 1); }
+
+/* a short window (a 720 laptop): the gaps close, so the conversation keeps its room */
+

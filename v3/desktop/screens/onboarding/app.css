@@ -1,0 +1,73 @@
+html:not([data-present]) .device#app { height: 844px; zoom: var(--ob-z, 1); }
+@media (max-width: 640px) { html:not([data-present]) .device#app { width: 390px; height: 844px; margin: 0 auto; zoom: var(--ob-z, 1); } }
+#app .status { height: 47px; padding: 0 var(--spacing-s20); font: var(--textTheme-titleMedium); }
+
+/* ---------- Bars, heads, footer ---------- */
+
+::view-transition-old(ob-prog) { animation: none; opacity: 0; }
+::view-transition-new(ob-prog) { animation: none; }
+
+@keyframes ob-prog { from { width: calc(var(--p0) * 100%); } }
+
+.ob .body { padding: 0 var(--spacing-s20) var(--spacing-s24); }
+
+/* ---------- Inputs ---------- */
+
+@keyframes ob-caret { 50% { opacity: 0; } }
+@keyframes ob-pop { 40% { transform: scale(1.08); } }
+
+/* ---------- Lists and cards ---------- */
+
+@keyframes ob-rise { from { opacity: 0; transform: translateY(10px); } }
+
+/* Business found (74) */
+
+/* Upload (79 · 82), as in frame 79 */
+
+/* the how-to card: 4px inset, image 106 tall with 12 corners, text under it */
+
+/* Bank choice (80) */
+
+/* ---------- Intro carousel (117 · 89 · 90) ---------- */
+
+@keyframes ob-card-in { from { opacity: 0; transform: translate(var(--from, 40px), 18px) scale(.9) rotate(-2deg); } to { opacity: 1; transform: none; } }
+@keyframes ob-float { 0%, 100% { opacity: 1; transform: translateY(0); } 50% { opacity: 1; transform: translateY(-6px); } }
+@keyframes ob-chip-in { from { opacity: 0; transform: scale(.4); } to { opacity: 1; transform: none; } }
+@keyframes ob-chip-float { 0%, 100% { opacity: 1; transform: translate(0, 0); } 50% { opacity: 1; transform: translate(3px, 5px); } }
+@keyframes ob-chip-tap { 0% { opacity: 1; transform: scale(1); } 35% { opacity: 1; transform: scale(.9); } 70% { opacity: 1; transform: scale(1.08); } 100% { opacity: 1; transform: scale(1); } }
+@keyframes ob-out { from { opacity: 1; } to { opacity: 0; transform: translateX(var(--to, -40px)) scale(.96); } }
+
+@keyframes ob-ring { 0% { opacity: .5; box-shadow: 0 0 0 0 var(--colorScheme-primary); } 100% { opacity: 0; box-shadow: 0 0 0 10px var(--colorScheme-primary); } }
+
+/* Business card at 3/4: built at DS sizes on a 300 base and scaled, like the promo slot in Discovery Hub. */
+
+/* Revenue card (89) */
+
+@keyframes ob-nudge { 0%, 60%, 100% { transform: none; } 30% { transform: translateY(-3px); } }
+
+@keyframes ob-art { 0%, 100% { transform: translateY(0) rotate(0); } 50% { transform: translateY(-4px) rotate(-3deg); } }
+
+/* Subsidy card (90) */
+/* Built at 280 × 314 (frame 90) and scaled to 4/5: 224 wide, like the Discovery Hub card. */
+
+@keyframes ob-kb { to { transform: scale(1.08) translateX(-6px); } }
+
+@keyframes ob-card-land { from { opacity: 0; transform: translateY(18px) scale(.94); } }
+
+/* ---------- ITR: the how-to video sits at the bottom, uploads get the space above it ---------- */
+
+/* ---------- Generating your BMR (119 → 120): the lock unlocks over ~5 s ---------- */
+
+@keyframes ob-bob { 50% { transform: translateY(-5px); } }
+@keyframes ob-glow { 0%, 100% { opacity: .35; transform: translate(-50%, -50%) scale(.7); } 50% { opacity: .7; transform: translate(-50%, -50%) scale(.85); } }
+@keyframes ob-burst { 0% { opacity: .9; transform: translate(-50%, -50%) scale(.7); } 100% { opacity: 0; transform: translate(-50%, -50%) scale(1.4); } }
+@keyframes ob-jiggle {
+  0%, 30%, 38%, 62%, 70%, 86% { transform: none; }
+  32% { transform: rotate(-4deg); } 34% { transform: rotate(4deg); } 36% { transform: rotate(-2deg); }
+  64% { transform: rotate(-5deg); } 66% { transform: rotate(5deg); } 68% { transform: rotate(-2deg); }
+  88% { transform: translateX(-4px) rotate(-3deg); } 90% { transform: translateX(4px) rotate(3deg); } 92% { transform: translateX(-4px) rotate(-3deg); } 94% { transform: translateX(4px) rotate(3deg); } 96% { transform: translateX(-2px); } 100% { transform: scale(.96); }
+}
+@keyframes ob-unlock { from { transform: scale(.94) translateY(4px); } 60% { transform: scale(1.06) translateY(-3px); } to { transform: none; } }
+
+@keyframes ob-fill { 0% { transform: scaleX(0); } 30% { transform: scaleX(.34); } 55% { transform: scaleX(.52); } 80% { transform: scaleX(.82); } 100% { transform: scaleX(1); } }
+

@@ -1,0 +1,77 @@
+.lp :is(a, button, summary, select, input) { -webkit-tap-highlight-color: transparent; } /* every control below has its own press state */
+
+/* ---------- press ---------- */
+.lp :is(.hx-pill, .mask, .lp-mitra-btn, .lp-mitra-fab) { transition: translate var(--motion-base) var(--motion-ease), scale var(--motion-fast) var(--motion-ease), transform var(--motion-base) var(--motion-ease), box-shadow var(--motion-base) var(--motion-ease), opacity var(--motion-slow) var(--motion-ease), visibility var(--motion-slow); }
+.lp :is(.hx-pill, .mask, .lp-mitra-btn, .lp-mitra-fab):active { scale: .98; transform: none; }
+.lp .lp-nav__links a:active, .lp .lp-nav__menu:active { background: var(--colorScheme-surfaceContainerHigh); }
+.lp .lp-nav:is(.is-sky, :not(.is-scrolled)) :is(.lp-nav__links a, .lp-nav__login, .lp-nav__menu):active { background: color-mix(in srgb, var(--colorScheme-onPrimary) 26%, transparent); }
+.lp .fr__step:active .fr__st { opacity: .6; }
+.lp .schk__back:active { background: var(--colorScheme-surfaceContainerHigh); }
+
+/* ---------- point ---------- */
+.lp a.hx-pill:hover { color: var(--colorScheme-onSurface); } /* was the kit's link blue */
+/* arrows that lead somewhere all move the same 2px */
+.lp :is(.btn > .icon:last-child, .hx-pill__go, .mask > .icon) { transition: translate var(--motion-base) var(--motion-ease); }
+@media (hover: hover) {
+  .lp a.hx-pill:hover { translate: 0 -2px; }
+  .lp .btn:hover > .icon:last-child, .lp .hx-pill:hover .hx-pill__go { translate: 2px 0; }
+}
+/* the feature list: the line beside a row darkens with its words */
+.lp .fr__step { transition: color var(--motion-base) var(--motion-ease), box-shadow var(--motion-base) var(--motion-ease); }
+.lp .fr__step .fr__st { transition: opacity var(--motion-fast) var(--motion-ease); }
+.lp .fr__step:not(.is-on):not(:focus-visible):hover { box-shadow: inset 2px 0 0 color-mix(in srgb, var(--colorScheme-onSurface) 32%, transparent); }
+.lp .fr:not(.is-playing) .fr__bar { transition: transform var(--motion-slow) var(--motion-ease); }
+/* sliders: the handle can be held */
+.lp .chk .range { cursor: grab; }
+.lp .chk .range:active { cursor: grabbing; }
+.lp .chk .range::-moz-range-thumb { transition: transform var(--motion-fast) var(--motion-ease); }
+.lp .chk .range:active::-moz-range-thumb { transform: scale(1.1); }
+@media (hover: hover) {
+  .lp .chk .range:hover:not(:active)::-webkit-slider-thumb { transform: scale(1.05); }
+  .lp .chk .range:hover:not(:active)::-moz-range-thumb { transform: scale(1.05); }
+}
+.lp .schk__sel select { transition: box-shadow var(--motion-fast) var(--motion-ease); }
+
+/* ---------- tab: these two lost the kit's focus ring to their own shadow ---------- */
+.lp :is(.v47__toggle, .p47__next):focus-visible { box-shadow: var(--stroke-card), var(--focusRing); }
+.lp [tabindex="-1"]:is(section, main):focus { outline: none; box-shadow: none; } /* a section reached from the menu by keyboard takes the focus quietly */
+
+@media (min-width: 721px) { .lp .lp-menu { margin-right: var(--spacing-s32); } } /* tablet menu: lined up with the bar */
+
+/* ---------- FAQ: rows open and close in one movement (micro.js), and say they can be opened ---------- */
+.lp .lp-faq__list details { overflow: visible clip; } /* cut top and bottom while it moves; the arrow's circle may sit past the edge */
+.lp .lp-faq__list summary { position: relative; }
+.lp .lp-faq__list summary:focus-visible { box-shadow: none; }
+.lp .lp-faq__list summary:focus-visible::after { content: ""; position: absolute; inset: var(--spacing-s4) calc(-1 * var(--spacing-s12)); border-radius: var(--radius-md); box-shadow: var(--focusRing); pointer-events: none; } /* clear of the words, inside the row */
+.lp .lp-faq__list summary .icon { box-sizing: content-box; margin-right: calc(-1 * var(--spacing-s8)); padding: var(--spacing-s8); border-radius: var(--radius-full); overflow: visible; transition: rotate var(--motion-slow) var(--motion-ease), background-color var(--motion-base) var(--motion-ease), color var(--motion-base) var(--motion-ease); }
+.lp .lp-faq__list details[open] summary .icon { transform: none; rotate: 180deg; }
+.lp .lp-faq__list details.is-closing summary .icon { rotate: 0deg; }
+.lp .lp-faq__list details p { transition: opacity var(--motion-base) var(--motion-ease); }
+.lp .lp-faq__list details.is-closing p { opacity: 0; }
+@media (hover: hover) { .lp .lp-faq__list summary:hover .icon { background: var(--colorScheme-surfaceContainer); color: var(--colorScheme-onSurface); } }
+.lp .lp-faq__list summary:active .icon { background: var(--colorScheme-surfaceContainerHigh); color: var(--colorScheme-onSurface); }
+
+/* ---------- subsidy questions: the next one comes from the right, the last one back from the left ---------- */
+.lp .schk[data-dir] :is(.schk__f, .speek, [data-o="go"]):not([hidden]) { animation: micro-step 260ms var(--motion-ease) both; }
+.lp .schk[data-dir="next"] { --step: 16px; }
+.lp .schk[data-dir="back"] { --step: -16px; }
+@keyframes micro-step { from { opacity: 0; translate: var(--step, 0) 0; } }
+
+/* ---------- footer ---------- */
+.lp .end :is(.lp-foot__cols, .lp-foot__legal) a { position: relative; text-decoration: underline; text-decoration-color: transparent; text-underline-offset: 4px; transition: text-decoration-color var(--motion-base) var(--motion-ease), opacity var(--motion-fast) var(--motion-ease); }
+.lp .end :is(.lp-foot__cols, .lp-foot__legal) a:hover { text-decoration-color: currentColor; }
+.lp .end :is(.lp-foot__cols, .lp-foot__legal) a:active { opacity: .7; }
+.lp .end :is(.lp-foot__cols, .lp-foot__legal) a::after { content: ""; position: absolute; inset: calc(-1 * var(--spacing-s4)) 0; } /* a taller target, same look */
+@media (max-width: 720px) {
+  .lp .end .lp-foot__cols div { gap: var(--spacing-s20); }
+  .lp .end :is(.lp-foot__cols, .lp-foot__legal) a::after { inset: calc(-1 * var(--spacing-s10)) 0; }
+}
+@media (hover: hover) { .lp .end a.end__word:hover { opacity: .55; transition-duration: var(--motion-slow); } }
+
+/* a finger has no hover: nothing stays lifted after a tap */
+@media (hover: none) { .lp :is(.hx-pill, .lp-mitra-fab, .lp-chapter__nav a, .v47__toggle, .p47__next):hover:not(:active) { transform: none; } }
+
+@media (prefers-reduced-motion: reduce) {
+  .lp :is(.hx-pill, .mask, .lp-mitra-btn, .lp-mitra-fab, .btn > .icon:last-child, .hx-pill__go, .mask > .icon, .fr__bar, .lp-faq__list summary .icon, .lp-faq__list details p) { transition: none; }
+  .lp .schk[data-dir] :is(.schk__f, .speek, [data-o="go"]):not([hidden]) { animation: none; }
+}

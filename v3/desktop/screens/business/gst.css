@@ -1,0 +1,259 @@
+.is-gstx .dsk-page { --_pad: var(--spacing-s24); gap: var(--spacing-s48); container: gstx / inline-size; }
+.is-gstx .dsk-head { margin-bottom: calc(var(--spacing-s24) - var(--spacing-s48)); }
+.is-gstx .dsk-head__title { font: var(--textTheme-headlineLarge); font-weight: 300; }
+.is-gstx .bizd-head__row { align-items: flex-start; }
+.is-gstx .bizd-head__t { gap: var(--spacing-s2); }
+.is-gstx .bizd-head__m { display: flex; align-items: center; gap: var(--spacing-s6); }
+.is-gstx .bizd-head__m .icon { color: var(--appColors-success); }
+.is-gstx .dsk-sec { gap: var(--spacing-s16); }
+.is-gstx .dsk-sec__title { font: var(--textTheme-headlineSmall); font-weight: 300; }
+.is-gstx .dsk-head .tab[aria-selected="true"] { position: relative; box-shadow: none; }
+.is-gstx .dsk-head .tab[aria-selected="true"]::after { content: ""; position: absolute; inset: auto 0 0; height: 1.5px; border-radius: var(--radius-full) var(--radius-full) 0 0; background: var(--colorScheme-onSurface); }
+
+/* The year with months missing: its own count, in amber, for as long as they are missing */
+.is-gstx .bizd-chip.is-due { box-shadow: inset 0 0 0 1px var(--appColors-warning); }
+.is-gstx .bizd-chip__n { padding: var(--spacing-s2) var(--spacing-s6); border-radius: var(--radius-full); background: var(--appColors-warningContainer); color: var(--appColors-onWarningContainer); font: var(--textTheme-bodySmall); font-weight: 500; font-variant-numeric: tabular-nums; }
+.bizd-pop__due { color: var(--appColors-onWarningContainer); font-weight: 500; } /* the same count inside the menu */
+
+/* First visit: a small dark toast pointing at that year. One line of actions beside two lines of text, so it stays clear of the figure below */
+.bizd-due { --_w: 420px; --_nub: 12px; position: absolute; top: calc(100% + var(--spacing-s10)); right: 0; z-index: 4; width: var(--_w); display: flex; align-items: center; gap: var(--spacing-s4); padding: var(--spacing-s12) var(--spacing-s8) var(--spacing-s12) var(--spacing-s16); border-radius: var(--radius-md); background: var(--colorScheme-inverseSurface); color: var(--colorScheme-onInverseSurface); box-shadow: var(--elevation-level3); }
+.bizd-due::before { content: ""; position: absolute; top: calc(var(--_nub) / -2); right: var(--spacing-s40); width: var(--_nub); height: var(--_nub); rotate: 45deg; border-radius: var(--radius-xs); background: inherit; }
+.bizd-due p { flex: 1 1 auto; min-width: 0; font: var(--textTheme-bodyMedium); font-weight: 400; text-wrap: pretty; }
+.bizd-due button { flex: none; border-radius: var(--radius-sm); transition: background var(--motion-fast) var(--motion-ease); }
+.bizd-due__go { min-height: 40px; padding: 0 var(--spacing-s12); font: var(--textTheme-bodyMedium); font-weight: 500; color: var(--colorScheme-inversePrimary); white-space: nowrap; }
+.bizd-due__x { display: grid; place-items: center; width: 40px; height: 40px; color: var(--colorScheme-onInverseSurface); }
+.bizd-due button:hover { background: color-mix(in srgb, var(--colorScheme-onInverseSurface) 12%, transparent); }
+.bizd-due button:focus-visible { outline: 2px solid var(--colorScheme-onInverseSurface); outline-offset: -2px; }
+.bizd-due:not(.is-still) { animation: bizd-due-in var(--motion-slow) var(--motion-ease) .4s backwards; }
+@keyframes bizd-due-in { from { opacity: 0; translate: 0 -6px; } }
+@media (prefers-reduced-motion: reduce) { .bizd-due:not(.is-still) { animation: none; } }
+
+/* The lead: label, figure and its change on one line; AI Mitra's read beside it */
+.is-gstx .bizd-gband { min-height: 0; padding: var(--spacing-s24) var(--spacing-s24) var(--spacing-s24) var(--spacing-s32); gap: var(--spacing-s24); } /* the words sit 32 in, as on the Dashboard's hero */
+.is-gstx .bizd-gband .dsk-hero__lbl { grid-column: 1 / -1; font-weight: 400; }
+.is-gstx .bizd-gband__l { display: grid; grid-template-columns: auto minmax(0, 1fr); align-items: center; gap: var(--spacing-s2) var(--spacing-s8); }
+.is-gstx .bizd-gband__l .dsk-hero__fig { white-space: nowrap; }
+.is-gstx .bizd-hero__x { margin: 0; }
+/* the Dashboard's change chip (.dbd-chg in dashboard/glance.css), same sizes and colours */
+.bizd-chg { flex: none; display: inline-flex; align-items: center; gap: var(--spacing-s2); padding: var(--spacing-s2) var(--spacing-s8) var(--spacing-s2) var(--spacing-s4); border-radius: var(--radius-full); font: var(--textTheme-bodySmall); font-weight: 500; letter-spacing: 0; white-space: nowrap; }
+.bizd-chg.is-good { background: var(--appColors-successContainer); color: var(--appColors-onSuccessContainer); }
+.bizd-chg.is-watch { background: var(--appColors-warningContainer); color: var(--appColors-onWarningContainer); }
+.bizd-chg svg { flex: none; }
+.bizd-chg svg.is-down { transform: scaleY(-1); }
+.bizd-chg__y { font: var(--textTheme-bodySmall); font-weight: 400; color: var(--colorScheme-onSurfaceVariant); white-space: nowrap; }
+.is-gstx :is(.bizd-gband, .dsk-row) + .bizd-band { margin-top: calc(var(--spacing-s16) - var(--spacing-s48)); }
+.is-gstx .bizd-band { padding: var(--spacing-s10) var(--spacing-s12) var(--spacing-s10) var(--_pad); }
+.is-gstx .bizd-band--due .btn--ghost:hover { background: color-mix(in srgb, var(--appColors-onWarningContainer) 10%, transparent); }
+
+/* Cards */
+.is-gstx .bizd-g:not(.bizd-g--list) { padding: var(--_pad); }
+.is-gstx .bizd-g--list { padding-top: var(--_pad); }
+.is-gstx .bizd-g__head .biz-link { align-self: center; }
+.is-gstx .bizd-bubble .biz-insight { text-wrap: balance; }
+.is-gstx .bizd-g__l { font: var(--textTheme-bodyMedium); font-weight: 400; }
+.is-gstx .bizd-g__kv { gap: var(--spacing-s2); }
+.is-gstx .bizd-g__kv.is-lg .bizd-g__v { font: var(--textTheme-headlineMedium); font-weight: 300; }
+.is-gstx .bizd-g > .btn { margin-top: auto; }
+.is-gstx .bizd-g__rows + .btn { translate: none; }
+.is-gstx .bizd-g__head { padding-bottom: var(--spacing-s16); }
+.is-gstx .bizd-g__v { column-gap: var(--spacing-s8); }
+.is-gstx .bizd-g__head + .bizd-g__kvs .bizd-g__v { font: var(--textTheme-headlineMedium); font-weight: 300; } /* Key metrics: the Dashboard's figure size */
+.is-gstx .bizd-g__share { align-items: flex-start; }
+.is-gstx .bizd-g__share .biz-donut { width: 48px; height: 48px; } /* no taller than its label and figure, so every card starts 24 in */
+.is-gstx .bizd-g__gvb { margin-top: 0; }
+.is-gstx .bizd-gcol:has(> .dsk-sec) { gap: var(--spacing-s48); } /* sections keep their 48 when they stack in a column */
+.is-gstx .bizd-cc--month { flex: 1 1 auto; min-height: 190px; margin-top: var(--spacing-s8); }
+.is-gstx .bizd-cc__none { --_gut: var(--spacing-s48); position: absolute; left: var(--_gut); bottom: calc(var(--spacing-s24) + var(--spacing-s8)); width: calc((100% - var(--_gut)) * var(--k) / var(--n)); text-align: center; font: var(--textTheme-bodySmall); font-weight: 400; color: var(--colorScheme-onSurfaceVariant); white-space: nowrap; pointer-events: none; }
+.is-gstx .bizd-cc__none b { display: block; font: var(--textTheme-bodyMedium); font-weight: 500; color: var(--colorScheme-onSurface); } /* what the empty months add up to */
+.is-gstx .bizd-cc__cols li.is-none .bizd-cc__x { color: var(--appColors-onWarningContainer); font-weight: 500; }
+.is-gstx .bizd-cc__cols li.is-none .bizd-tip { top: auto; bottom: var(--spacing-s24); left: 0; right: auto; translate: none; }
+.is-gstx .bizd-mm li.is-none i, .is-gstx .bizd-vz__k i.is-none { background: none; box-shadow: inset 0 0 0 1px var(--colorScheme-outline); }
+/* Where you trade: each state with its share beside it, one under the other, so the column is as tall as the chart */
+.is-gstx .bizd-g__trade { align-items: stretch; }
+.is-gstx .bizd-g__tradel { gap: var(--spacing-s24); }
+.is-gstx .bizd-g__tradel .bizd-g__kv + .bizd-g__kv { padding: 0; box-shadow: none; }
+.is-gstx .bizd-cc--trade { flex: 1 1 auto; min-height: 156px; }
+.is-gstx .bizd-g__trader { gap: var(--spacing-s16); padding-left: 0; box-shadow: none; }
+
+@container gstx (max-width: 960px) {
+  .is-gstx .bizd-band, .is-gstx .bizd-g { --_pad: var(--spacing-s20); }
+  .is-gstx .bizd-gband { padding: var(--spacing-s20) var(--spacing-s20) var(--spacing-s20) var(--spacing-s24); }
+  .is-gstx .bizd-gband br { display: none; } /* narrow: let the two sentences run on */
+  .bizd-due { --_w: 320px; } .bizd-due p > span { display: none; } /* narrower, so it never covers a tab */
+  .is-gstx .bizd-g__head + .bizd-g__kvs .bizd-g__v { font: var(--textTheme-titleLarge); font-weight: 300; white-space: nowrap; } /* three on one line */
+  .is-gstx .bizd-g__rows li:has(.tag) { grid-template-columns: minmax(0, 1fr) auto 48px; gap: var(--spacing-s8); }
+  .is-gstx .bizd-cc--month .bizd-cc__cols li:nth-child(even) .bizd-cc__x { visibility: hidden; } /* every other month, so the names don't run together */
+  .is-gstx .bizd-g__trade { grid-template-columns: minmax(0, 1fr) minmax(0, 1.35fr); gap: var(--spacing-s24) !important; }
+}
+
+/* Score by GSTIN: names start on the card's edge; the hover tint reaches 12 past it */
+.is-gstx .bizd-gstins { padding: 0; margin: calc(var(--spacing-s12) * -1); justify-content: space-between; }
+
+/* A card's action sits at least 24 below what it belongs to (the card's own gap is 16) */
+.is-gstx .bizd-g > :has(+ .btn:last-child) { margin-bottom: var(--spacing-s8); }
+@container gstx (max-width: 960px) {
+  .is-gstx .bizd-gstins { margin-inline: calc(var(--spacing-s16) * -1); }
+  .is-gstx .bizd-g--q .bizd-cc__none { white-space: normal; padding-right: var(--spacing-s8); } /* one narrow column: the note takes two lines */
+}
+
+html[data-hier="sizes"] .bizd-bubble { background: var(--colorScheme-surface); box-shadow: none; border-radius: var(--radius-lg); }
+html[data-hier="sizes"] .bizd-bubble::before {
+  --_deep: 10.3px; --_tall: 31.5px;
+  left: calc(var(--_deep) * -1); width: calc(var(--_deep) + var(--spacing-s2)); height: var(--_tall); rotate: none; border-radius: 0;
+  clip-path: path('M10.3 0C10.3 5.03 7.76 9.71 3.54 12.44L.86 14.17C-.27 14.9 -.27 16.55 .86 17.28L3.54 19.02C7.76 21.75 10.3 26.43 10.3 31.45H12.3V0Z');
+}
+
+/* ---------- Add your GST returns: a dialog the size of its content ---------- */
+.bizd-dialog .dsk-modal__title { font: var(--textTheme-headlineSmall); font-weight: 300; }
+.bizd-dialog .dsk-modal__titles { gap: var(--spacing-s6); }
+.bizd-dialog .dsk-modal__titles p { font: var(--textTheme-bodyMedium); font-weight: 400; color: var(--colorScheme-onSurfaceVariant); }
+.bizd-dialog .dsk-modal__head { padding-top: var(--spacing-s16); }
+.bizd-dialog .dsk-modal__body { gap: var(--spacing-s24); padding-top: var(--spacing-s20); }
+.bizd-dialog .dsk-modal__head + .dsk-modal__foot { padding-top: var(--spacing-s32); }
+.bizd-foot__note { display: flex; align-items: center; gap: var(--spacing-s8); font: var(--textTheme-bodyMedium); font-weight: 400; color: var(--colorScheme-onSurfaceVariant); }
+.bizd-gu { list-style: none; margin: 0; padding: 0; }
+.bizd-gu button, .bizd-gu .is-done { width: 100%; min-height: 48px; display: flex; align-items: center; gap: var(--spacing-s12); padding: 0 var(--spacing-s12); border-radius: var(--radius-md); text-align: left; transition: background-color var(--motion-fast) var(--motion-ease); }
+.bizd-gu button:hover { background: var(--colorScheme-surfaceContainerLow, var(--colorScheme-surfaceContainer)); }
+.bizd-gu button[aria-checked="true"] { background: var(--appColors-infoContainer); }
+.bizd-gu .is-done { color: var(--appColors-success); }
+.bizd-gu__t { flex: 1 1 auto; min-width: 0; display: flex; align-items: baseline; gap: var(--spacing-s8); font: var(--textTheme-bodyMedium); font-weight: 400; color: var(--colorScheme-onSurfaceVariant); }
+.bizd-gu__t b { font-weight: 500; color: var(--colorScheme-onSurface); }
+.bizd-gu__n { flex: none; font: var(--textTheme-bodyMedium); font-weight: 400; color: var(--colorScheme-onSurfaceVariant); }
+/* not linked yet */
+.bizd-gu__n.is-open { color: var(--appColors-onWarningContainer); }
+.bizd-gu .is-done .bizd-gu__n { color: var(--appColors-success); }
+.bizd-gu button:hover .biz-radio:not([aria-checked="true"] > *) { box-shadow: inset 0 0 0 2px var(--colorScheme-primary); }
+
+/* the sky and the month sheets on top of every step */
+.bizd-scene { position: relative; flex: none; height: 176px; overflow: hidden; container-type: inline-size; background: linear-gradient(transparent 55%, var(--colorScheme-surface)), var(--gradients-skyHero); background-size: 100% 100%, 100% 200%; }
+.bizd-scene__sky { position: absolute; inset: 0; pointer-events: none; }
+.bizd-scene__sky span { position: absolute; top: 0; bottom: 0; left: 0; width: 50%; }
+.bizd-scene__sky span + span { left: 50%; }
+.bizd-scene__sky span:last-child { left: 100%; }
+.bizd-scene__sky img { position: absolute; max-width: none; opacity: .7; }
+.bizd-scene__sky img:first-child { left: -40px; top: 32px; width: 240px; }
+.bizd-scene__sky img:last-child { right: 8px; top: 16px; width: 200px; }
+.bizd-ret { position: absolute; left: 50%; top: 36px; width: 84px; height: 104px; padding: 40px 0 0 10px; display: flex; flex-direction: column; isolation: isolate; color: var(--colorScheme-onSurface);
+  transform: translate(calc(var(--o) * var(--_step, 74px) - 50%), calc(var(--o) * var(--o) * 4px - var(--_up, 0px))) rotate(calc(var(--o) * 5deg)); }
+.is-link.is-pick .bizd-ret { --_step: 82px; padding-left: var(--spacing-s8); } /* five, wide enough apart to read Maharashtra */
+.is-pick .bizd-ret.is-up { --_up: 14px; z-index: 1; } /* Add GSTIN: the one you're linking */
+/* the shadow sits on the paper only: a filter on the tilted sheet itself makes Chrome drop its text on some screens */
+.bizd-ret::before { content: ""; position: absolute; inset: 0; z-index: -1; background: url("img/gst-sheet.webp") center / 100% 100% no-repeat; filter: drop-shadow(0 6px 10px color-mix(in srgb, var(--colorScheme-onSurface) 12%, transparent)); }
+.bizd-ret b { font: var(--textTheme-bodyMedium); font-weight: 500; line-height: 16px; }
+.bizd-ret small { font: var(--textTheme-bodySmall); font-weight: 400; line-height: 14px; }
+.bizd-ret .icon { position: absolute; left: calc(50% - 12px); bottom: -10px; color: var(--appColors-success); background: var(--colorScheme-surface); border-radius: var(--radius-full); }
+.is-otp .bizd-ret { transform: translate(calc(var(--o) * 16px - 50%), calc(var(--o) * var(--o) * 2px)) rotate(calc(var(--o) * 6deg)); }
+.is-otp .bizd-ret > * { opacity: 0; }
+.is-get .bizd-ret:not(.is-in) { opacity: .55; transform: translate(calc(var(--o) * 74px - 50%), calc(var(--o) * var(--o) * 4px + 16px)) rotate(calc(var(--o) * 5deg)); }
+.is-fail .bizd-ret { opacity: .55; }
+.bizd-scene__lock { position: absolute; left: 50%; top: 68px; width: 48px; height: 48px; translate: -50%; display: grid; place-items: center; border-radius: var(--radius-lg); background: var(--colorScheme-surface); color: var(--colorScheme-primary); box-shadow: var(--elevation-level2, 0 6px 16px color-mix(in srgb, var(--colorScheme-onSurface) 16%, transparent)); }
+.bizd-dialog .dsk-modal__head:last-child { padding-bottom: var(--spacing-s32); }
+.bizd-dialog .bizd-scene + .dsk-modal__head > .iconbtn { position: absolute; top: var(--spacing-s16); right: var(--spacing-s16); z-index: 1; }
+
+.bizd-otpw { display: flex; flex-direction: column; gap: var(--spacing-s12); }
+.bizd-otp { position: relative; display: grid; grid-template-columns: repeat(6, 1fr); gap: var(--spacing-s8); }
+.bizd-otp__b { height: 56px; display: grid; place-items: center; border-radius: var(--radius-md); box-shadow: inset 0 0 0 1px var(--colorScheme-outline); font: var(--textTheme-titleLarge); font-weight: 300; color: var(--colorScheme-onSurface); transition: box-shadow var(--motion-fast) var(--motion-ease); }
+.bizd-otp:focus-within .bizd-otp__b.is-focus { box-shadow: inset 0 0 0 2px var(--colorScheme-primary); }
+.is-error .bizd-otp__b { box-shadow: inset 0 0 0 1px var(--colorScheme-error); }
+.bizd-otp__in, .bizd-otp__in:focus, .bizd-otp__in:focus-visible { position: absolute; inset: 0; width: 100%; opacity: 0; border: 0; outline: none; background: transparent; }
+.bizd-otpw .field__help { padding: 0; color: var(--colorScheme-error); }
+.bizd-otp__re { font: var(--textTheme-bodyMedium); font-weight: 400; color: var(--colorScheme-onSurfaceVariant); }
+
+/* the due line by how late it is: neutral, amber, red */
+
+.is-gstx .bizd-band.is-ready { background: var(--colorScheme-surfaceContainer); color: var(--colorScheme-onSurfaceVariant); }
+.is-gstx .bizd-band.is-over { background: var(--colorScheme-errorContainer); color: var(--colorScheme-onErrorContainer); }
+.is-gstx .bizd-band.is-ready .btn--ghost:hover { background: color-mix(in srgb, var(--colorScheme-onSurface) 10%, transparent); }
+.is-gstx .bizd-band.is-over .btn--ghost:hover { background: color-mix(in srgb, var(--colorScheme-onErrorContainer) 10%, transparent); }
+/* months with some GSTINs in: their bars show, and what is left sits above them */
+.is-gstx .bizd-cc__none.is-part { bottom: auto; top: 0; }
+.is-gstx .is-some .bizd-cc__x { color: var(--appColors-onWarningContainer); }
+
+/* ---- Key metrics menu, under its button ---- */
+.bizd-mpop { left: auto; right: 0; min-width: 208px; }
+.is-gstx .bizd-g__head .bizd-mpop { left: auto; right: 0; }
+.bizd-mpop.is-still { animation: none; }
+.bizd-g:has(.bizd-mpop) { overflow: visible; z-index: 3; } /* the menu is taller than its card */
+.bizd-mpop .dsk-pop__opt { justify-content: flex-start; color: var(--colorScheme-onSurface); }
+.bizd-mpop .biz-cb .icon { color: var(--colorScheme-onPrimary); }
+.bizd-mpop [aria-disabled="true"] { cursor: default; }
+.bizd-mpop [aria-disabled="true"] .biz-cb { opacity: .4; }
+.is-gstx .bizd-g__kvs { row-gap: var(--spacing-s20); }
+
+/* ---- Your buyers, your suppliers, where you trade: a card per group, a line between rows, a bar under the top 5 ---- */
+.bizd-share { padding: 0 var(--spacing-s20); }
+.bizd-share h3 { margin: 0; padding: var(--spacing-s16) 0; display: flex; align-items: baseline; justify-content: space-between; font: var(--textTheme-titleMedium); font-weight: 500; color: var(--colorScheme-onSurface); }
+.bizd-share h3 span { font: var(--textTheme-bodyMedium); font-weight: 400; color: var(--colorScheme-onSurfaceVariant); }
+.bizd-slist { list-style: none; margin: 0; padding: 0; }
+.bizd-slist li { display: grid; grid-template-columns: minmax(0, 1fr) auto 88px; align-items: baseline; gap: var(--spacing-s8) var(--spacing-s12); padding: var(--spacing-s12) 0; box-shadow: inset 0 1px var(--appColors-outlineSubtle); font: var(--textTheme-bodyMedium); font-weight: 400; color: var(--colorScheme-onSurface); }
+.bizd-slist li:has(i) { padding-bottom: var(--spacing-s16); }
+.bizd-slist li:last-child { padding-bottom: var(--spacing-s20); }
+.bizd-slist small { font: inherit; color: var(--colorScheme-onSurfaceVariant); }
+.bizd-slist b { text-align: right; font: inherit; font-weight: 500; }
+.bizd-slist i { grid-column: 1 / -1; width: var(--w); height: 6px; border-radius: var(--radius-full); background: var(--_c); }
+.bizd-share.is-a { --_c: var(--biz-s1); }
+.bizd-share.is-b { --_c: var(--biz-s2); }
+@media (prefers-reduced-motion: no-preference) {
+  .bizd-drawer:not(.is-still *) .bizd-slist i { transform-origin: left; animation: bizdBar 560ms cubic-bezier(.2, .8, .2, 1) backwards; }
+}
+@keyframes bizdBar { from { transform: scaleX(0); } }
+
+/* ---------- Compliance: each GSTIN's year, the payment types and the two ledgers (OPL's own build has all of it) ---------- */
+.bizd-lt tr > :is(th, td) { vertical-align: top; }
+.bizd-lt tr > td:nth-child(n) { width: auto; color: var(--colorScheme-onSurface); }
+.bizd-lt tbody b { display: block; font-weight: 500; }
+.bizd-lt small { display: block; padding-top: var(--spacing-s2); font: var(--textTheme-bodySmall); font-weight: 400; color: var(--colorScheme-onSurfaceVariant); }
+.bizd-lt small.is-watch { font-weight: 500; color: var(--appColors-onWarningContainer); }
+.bizd-lt__none { font: var(--textTheme-bodyMedium); font-weight: 400; color: var(--colorScheme-onSurfaceVariant); }
+.bizd-g--fil > .btn { margin-top: auto; }
+.bizd-gs { list-style: none; margin: 0; padding: 0; flex: 1 1 auto; display: grid; grid-auto-rows: 1fr; }
+.bizd-gs li { display: grid; grid-template-columns: minmax(0, 1fr) auto; align-content: start; align-items: center; gap: var(--spacing-s8) var(--spacing-s12); padding-block: var(--spacing-s12); font: var(--textTheme-bodySmall); font-weight: 400; color: var(--colorScheme-onSurfaceVariant); }
+.bizd-gs li:first-child { padding-top: 0; }
+.bizd-gs li + li { box-shadow: inset 0 1px var(--appColors-outlineSubtle); }
+.bizd-gs__n { justify-self: start; border-radius: var(--radius-xs); font: var(--textTheme-bodyMedium); font-weight: 500; color: var(--colorScheme-onSurface); }
+.bizd-gs__n:hover { color: var(--colorScheme-primary); }
+.bizd-gs__n:focus-visible { box-shadow: var(--focusRing); outline: none; }
+.bizd-gs__v { font: var(--textTheme-titleLarge); font-weight: 300; text-align: right; color: var(--colorScheme-onSurface); font-variant-numeric: tabular-nums; }
+.bizd-gs__bar { grid-column: 1 / -1; height: 8px; border-radius: var(--radius-full); background: var(--colorScheme-surfaceContainer); overflow: hidden; }
+.bizd-gs__bar > i { display: block; width: var(--w); height: 100%; border-radius: inherit; background: var(--biz-s1); }
+.bizd-gs .is-watch .bizd-gs__bar > i { background: var(--appColors-warning); }
+.bizd-gs .is-watch .bizd-gs__v { color: var(--appColors-onWarningContainer); }
+.bizd-gs__add { display: flex; align-items: center; justify-content: space-between; gap: var(--spacing-s12); margin-top: auto; font: var(--textTheme-bodyMedium); font-weight: 400; color: var(--colorScheme-onSurfaceVariant); }
+.bizd-gs__add .btn { flex: none; }
+.bizd-paybar { display: flex; flex-direction: column; gap: var(--spacing-s12); }
+.is-gstx .bizd-paybar .bizd-vz__k { font: var(--textTheme-bodyMedium); font-weight: 400; }
+
+/* the tables in the panels and the ledger cards */
+.bizd-drawer:is(.bizd-drawer--pay, .bizd-drawer--lcr, .bizd-drawer--lcash) .dsk-modal__body > * { flex: none; } /* the panel scrolls, its cards never shrink */
+.bizd-gpan { display: flex; flex-direction: column; gap: var(--spacing-s8); padding: var(--spacing-s20) var(--spacing-s20) var(--spacing-s8); }
+.bizd-gpan__t { font: var(--textTheme-bodyLarge); font-weight: 500; color: var(--colorScheme-onSurface); }
+.bizd-gtb :is(th, td) { padding-left: var(--spacing-s8); }
+.bizd-gtb thead th { padding-top: var(--spacing-s8); }
+.bizd-stm:is(.bizd-gtb, .bizd-gmv) tr > td:nth-child(n) { width: auto; color: var(--colorScheme-onSurface); }
+.bizd-stm:is(.bizd-gtb, .bizd-gmv) .is-tot > * { font-weight: 500; }
+.bizd-stm:is(.bizd-gtb, .bizd-gmv) td:last-child:not(:nth-child(2)) { width: auto; }
+.bizd-gmv .bizd-stm__op:has([aria-hidden]:empty) { display: none; }
+.bizd-drawer:is(.bizd-drawer--pay, .bizd-drawer--lcr, .bizd-drawer--lcash) .dsk-modal__body > .btn { align-self: flex-start; }
+
+/* ---------- Bank statements and ITR in the same dialog ---------- */
+.is-few .bizd-ret, .is-link.is-few.is-pick .bizd-ret { --_step: 96px; }
+.is-few.is-otp .bizd-ret { transform: translate(calc(var(--o) * 24px - 50%), calc(var(--o) * var(--o) * 2px)) rotate(calc(var(--o) * 6deg)); }
+.is-few.is-get .bizd-ret:not(.is-in) { transform: translate(calc(var(--o) * 96px - 50%), calc(var(--o) * var(--o) * 4px + 16px)) rotate(calc(var(--o) * 5deg)); }
+.is-found .bizd-ret.is-up { --_up: 14px; z-index: 1; }
+.bizd-ret__logo { position: absolute; left: var(--spacing-s8); top: var(--spacing-s8); width: 24px; height: 24px; display: grid; place-items: center; border-radius: var(--radius-sm); background: var(--colorScheme-surface); color: var(--colorScheme-primary); }
+.bizd-ret__logo img { width: 16px; height: 16px; object-fit: contain; }
+.is-otp .bizd-ret > .bizd-ret__logo { opacity: 1; } /* it covers the paper's own mark */
+.bizd-ret__logo .icon { position: static; background: none; color: inherit; }
+.bizd-gu .is-new { min-height: 48px; display: flex; align-items: center; gap: var(--spacing-s12); padding: 0 var(--spacing-s12); border-radius: var(--radius-md); background: var(--appColors-infoContainer); }
+.bizd-gu__logo { width: 20px; height: 20px; }
+.bizd-gu__logo img { width: 100%; height: 100%; object-fit: contain; }
+/* the file: a place to choose it, then the file itself */
+.bizd-filew { display: flex; flex-direction: column; gap: var(--spacing-s16); }
+.bizd-file { width: 100%; min-height: 64px; display: flex; align-items: center; gap: var(--spacing-s12); padding: var(--spacing-s12) var(--spacing-s16); border-radius: var(--radius-md); text-align: left; background: var(--colorScheme-surface); box-shadow: inset 0 0 0 1px var(--colorScheme-outline); transition: background-color var(--motion-fast) var(--motion-ease), box-shadow var(--motion-fast) var(--motion-ease); }
+.bizd-file > .icon { flex: none; color: var(--colorScheme-primary); }
+.bizd-file__t { flex: 1 1 auto; min-width: 0; display: flex; flex-direction: column; gap: var(--spacing-s2); font: var(--textTheme-bodyMedium); font-weight: 400; color: var(--colorScheme-onSurface); }
+.bizd-file__t b { font-weight: 500; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.bizd-file__t small { font: inherit; color: var(--colorScheme-onSurfaceVariant); }
+button.bizd-file:hover { background: var(--appColors-infoContainer); box-shadow: inset 0 0 0 1px var(--colorScheme-primary); }
+button.bizd-file:focus-visible { outline: 2px solid var(--colorScheme-primary); outline-offset: 2px; }
+.bizd-file.is-on { background: var(--colorScheme-surfaceContainerLow); box-shadow: none; }

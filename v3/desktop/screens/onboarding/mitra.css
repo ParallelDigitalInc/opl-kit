@@ -1,0 +1,293 @@
+[data-view="desktop"] .device#app.device--desktop.mf-canvas { --dsk-h: 0px; --dsk-w: 1440px; width: var(--mf-w, 1440px); height: var(--mf-h, 892px); transition: none; }
+
+/* ---------- The skeleton, around both AI Mitra and the form ---------- */
+.dob.mf-shell { grid-template-columns: max(56.94%, 560px) 1fr; background: linear-gradient(180deg, var(--mf-sky) 0%, var(--mf-sky2) 72%, var(--colorScheme-surface) 100%); --mf-sky: color-mix(in srgb, var(--colorScheme-inversePrimary) 43%, var(--colorScheme-surface)); --mf-sky2: color-mix(in srgb, var(--colorScheme-primaryContainer) 85%, var(--colorScheme-surface)); }
+.mf-shell .dob-left { margin-top: var(--spacing-s8); min-width: 0; background: var(--colorScheme-surface); border-radius: var(--radius-none) var(--radius-xxl) var(--radius-none) var(--radius-none); box-shadow: var(--elevation-level2); }
+.mf-shell .mf-bar { flex: none; display: flex; align-items: center; justify-content: space-between; padding: var(--spacing-s16) var(--spacing-s24) var(--spacing-s16) var(--spacing-s12); background: var(--colorScheme-surface); border-radius: inherit; }
+.mf-back { display: inline-flex; align-items: center; gap: var(--spacing-s6); height: 36px; padding: 0 var(--spacing-s16); border-radius: var(--radius-full); font: var(--textTheme-bodyMedium); color: var(--colorScheme-onSurface); transition: background-color var(--motion-fast) var(--motion-ease); }
+.mf-back:hover { background: var(--colorScheme-surfaceContainer); }
+.mf-back:focus-visible, .mf-link:focus-visible, .mf-chip:focus-visible { box-shadow: var(--focusRing); outline: 0; }
+/* the form's own column, centred in the sheet */
+.mf-shell .dob-col { left: auto; top: auto; margin: var(--spacing-s40) auto; width: min(607px, 100% - 96px); }
+.mf-shell.is-auth .dob-col { position: relative; left: auto; top: auto; width: 400px; --mf-top: 176px; margin-top: var(--mf-top); }
+.mf-shell.is-chat .dob-col { left: 0; right: 0; top: 68px; bottom: 0; margin: 0 auto; }
+.mf-shell.is-chat .dob-dock { padding-bottom: var(--spacing-s32); }
+.mf-shell.is-chat .dob-thread { padding-top: var(--spacing-s32); }
+
+.mf-shell .dob-rec .icon { flex: none; color: var(--colorScheme-onSurfaceVariant); }
+
+/* ---------- The conversation, and under it one card, the question you're on, right above the chat box ---------- */
+.mf-view { position: relative; flex: 1; min-height: 0; overflow-y: auto; scrollbar-width: none; }
+.mf-view::-webkit-scrollbar { display: none; }
+.mf-now { width: min(584px, 100% - 64px); min-height: 100%; margin: 0 auto; padding: var(--spacing-s32) var(--spacing-s24) var(--spacing-s24); display: flex; flex-direction: column; justify-content: flex-end; gap: var(--spacing-s32); }
+.mf-dock { flex: none; width: min(584px, 100% - 64px); margin: 0 auto; padding-bottom: var(--spacing-s24); display: flex; flex-direction: column; gap: var(--spacing-s12); }
+.mf-panel { position: relative; }
+.mf-panel__bg { position: absolute; left: 0; right: 0; bottom: 0; height: 100%; border-radius: var(--radius-xxl); background: var(--colorScheme-surface); box-shadow: 0 0 0 1px var(--colorScheme-outlineVariant), var(--elevation-level3); }
+.mf-slot { position: relative; }
+.mf-step, .mf-ghost { padding: var(--spacing-s24); }
+.mf-ghost { position: absolute; left: 0; right: 0; bottom: 0; pointer-events: none; }
+/* a button closes the panel's question at its bottom right; what belongs to it sits on the left */
+.is-go { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; column-gap: var(--spacing-s16); }
+.is-go > :is(.mf-say, .mf-body) { flex: 1 0 100%; }
+.is-go > .mf-code { display: none; }
+.is-go > .mf-under { order: 1; } .is-go > .mf-act { order: 2; margin-left: auto; }
+.is-go > :is(.mf-under, .mf-act) { margin-top: var(--spacing-s32); }
+/* a finished step, condensed: it stays in the chat above the current question */
+.mf-past { display: flex; flex-direction: column; gap: var(--spacing-s16); }
+.mf-re p span:not([class]) { display: block; font-weight: 400; color: var(--colorScheme-onSurfaceVariant); }
+.mf-ans { display: flex; align-items: center; justify-content: flex-end; gap: var(--spacing-s4); } .mf-ans > .mf-link { margin-right: var(--spacing-s12); }
+/* going back to an answer: a quiet pencil beside it */
+.mf-edit { flex: none; width: 36px; height: 36px; display: grid; place-items: center; border-radius: var(--radius-full); color: var(--appColors-onSurfaceSubtle); transition: color var(--motion-fast) var(--motion-ease), background-color var(--motion-fast) var(--motion-ease); }
+.mf-edit:hover { background: var(--colorScheme-surfaceContainer); color: var(--colorScheme-onSurface); } .mf-edit[hidden] { display: none; }
+.mf-me { display: flex; align-items: center; gap: var(--spacing-s8); margin: 0; padding: var(--spacing-s8) var(--spacing-s16); border-radius: var(--radius-xl); background: var(--colorScheme-surfaceContainer); font: var(--textTheme-bodyMedium); color: var(--colorScheme-onSurface); }
+.mf-me .icon { flex: none; color: var(--appColors-success); }
+/* finished steps go quiet: only what you answered stays dark */
+.mf-re p { transition: color 320ms var(--motion-ease); } .mf-past .mf-re p { font-weight: 400; color: var(--colorScheme-onSurfaceVariant); }
+/* the chat slides under the header and the chat box, so it never looks cut */
+.mf-bar, .mf-dock { position: relative; z-index: 3; background: var(--colorScheme-surface); }
+.mf-bar::after, .mf-dock::before { content: ""; position: absolute; left: 0; right: 0; height: 24px; pointer-events: none; background: linear-gradient(var(--_to), var(--colorScheme-surface), color-mix(in srgb, var(--colorScheme-surface) 0%, transparent)); }
+.mf-bar::after { --_to: 180deg; top: 100%; } .mf-dock::before { --_to: 0deg; bottom: 100%; }
+
+/* ---------- The question ---------- */
+.mf-q { margin: 0; text-wrap: balance; font: var(--textTheme-headlineMedium); font-weight: 300; color: var(--colorScheme-onSurface); }
+.mf-l { display: block; }
+.mf-s { margin: var(--spacing-s4) 0 0; font: var(--textTheme-bodyMedium); font-weight: 400; color: var(--colorScheme-onSurfaceVariant); }
+.mf-link { border-radius: var(--radius-xs); font: var(--textTheme-bodyMedium); color: var(--appColors-link); }
+.mf-link:hover { color: var(--colorScheme-onPrimaryContainer); }
+.mf-w { display: inline-block; animation: mf-word 320ms var(--motion-ease) both; animation-delay: calc(var(--i) * 32ms); }
+.is-otp .mf-s { display: none; } /* it was about the number, which is in */
+.mf-s { animation: mf-word 360ms var(--motion-ease) both; animation-delay: calc(var(--i) * 32ms + 40ms); }
+@keyframes mf-word { from { opacity: 0; transform: translateY(6px); } }
+.mf-ghost, .mf-ghost *, .mf-ghost *::before { animation: none !important; transition: none !important; }
+.mf-chips { transition: opacity var(--motion-base) var(--motion-ease); }
+.mf-chips[inert] { opacity: .4; }
+
+/* ---------- What some questions show: rows inside the panel, no frame of their own ---------- */
+.mf-recs, .mf-biz { margin: var(--spacing-s24) 0 0; animation: mf-word 420ms var(--motion-ease) both; animation-delay: 80ms; }
+.mf-recs { display: grid; grid-template-columns: repeat(3, minmax(max-content, 1fr)); gap: var(--spacing-s20) var(--spacing-s16); padding: 0; list-style: none; }
+.mf-recs li { display: flex; align-items: center; gap: var(--spacing-s8); font: var(--textTheme-bodyMedium); color: var(--colorScheme-onSurface); }
+.mf-recs .icon { flex: none; color: var(--colorScheme-onSurfaceVariant); }
+/* confirmed details sit on one soft grey panel: a fill, not a second card */
+.mf-biz { padding: var(--spacing-s20); border-radius: var(--radius-lg); background: var(--colorScheme-surfaceContainerLow); }
+.mf-biz__top { display: flex; flex-direction: column; }
+.mf-biz__top b { font: var(--textTheme-bodyLarge); color: var(--colorScheme-onSurface); }
+.mf-biz__top span { font: var(--textTheme-bodyMedium); font-weight: 400; color: var(--colorScheme-onSurfaceVariant); }
+.mf-biz dl { display: grid; grid-template-columns: repeat(3, minmax(max-content, 1fr)); gap: var(--spacing-s20) var(--spacing-s16); margin: var(--spacing-s20) 0 0; }
+.mf-biz dt { font: var(--textTheme-bodyMedium); font-weight: 400; color: var(--colorScheme-onSurfaceVariant); }
+.mf-biz dd { margin: 0; font: var(--textTheme-bodyMedium); color: var(--colorScheme-onSurface); }
+.mf-biz dl > div { animation: mf-word 420ms var(--motion-ease) both; animation-delay: calc(200ms + var(--d) * 60ms); }
+
+/* rows you tick, choose or add, on the same soft panel as the business details */
+.mf-list { display: flex; flex-direction: column; margin-top: var(--spacing-s20); padding: var(--spacing-s6); border-radius: var(--radius-lg); background: var(--colorScheme-surfaceContainerLow); animation: mf-word 420ms 80ms var(--motion-ease) both; }
+[data-files] .mf-list { animation: none; }
+.mf-row { display: flex; align-items: center; gap: var(--spacing-s12); min-height: 44px; padding: var(--spacing-s8) var(--spacing-s12); border-radius: var(--radius-md); text-align: left; font: var(--textTheme-bodyMedium); color: var(--colorScheme-onSurface); transition: background-color var(--motion-fast) var(--motion-ease); }
+button.mf-row:hover { background: color-mix(in srgb, var(--colorScheme-onSurface) 4%, transparent); }
+:is(.mf-row, .mf-how, .mf-pick, .mf-x, .mf-edit):focus-visible { box-shadow: var(--focusRing); outline: 0; }
+.mf-row > .icon { flex: none; color: var(--colorScheme-onSurfaceVariant); }
+.mf-row img { flex: none; border-radius: var(--radius-full); }
+.mf-row__tx { flex: 1; min-width: 0; display: flex; flex-direction: column; font: var(--textTheme-bodyMedium); }
+.mf-row__tx b { font-weight: 500; color: var(--colorScheme-onSurface); }
+.mf-row__tx > span { font-weight: 400; color: var(--colorScheme-onSurfaceVariant); }
+[data-m="gst"] .mf-row__tx { display: grid; grid-template-columns: 116px 1fr; }
+.mf-ok { flex: none; display: flex; align-items: center; gap: var(--spacing-s4); font: var(--textTheme-bodyMedium); font-weight: 400; color: var(--appColors-success); }
+.mf-addrs .mf-row { min-height: 48px; } .mf-addrs .mf-row__tx b { font-weight: 400; } /* one line each, so no name to lift above it */
+.mf-tick, .mf-radio { flex: none; width: 20px; height: 20px; display: grid; place-items: center; background: var(--colorScheme-surface); box-shadow: inset 0 0 0 1.5px var(--colorScheme-outline); color: transparent; transition: background-color var(--motion-fast) var(--motion-ease), box-shadow var(--motion-fast) var(--motion-ease); }
+.mf-tick { border-radius: var(--radius-xs); } .mf-radio { border-radius: var(--radius-full); }
+[aria-checked="true"] > .mf-tick { background: var(--colorScheme-primary); box-shadow: none; color: var(--colorScheme-onPrimary); }
+[aria-checked="true"] > .mf-radio { box-shadow: inset 0 0 0 6px var(--colorScheme-primary); }
+/* two ways on: choosing one is the answer. An icon and a few words each, with room around them */
+.mf-ways { gap: var(--spacing-s4); padding: var(--spacing-s8); } .mf-ways .mf-row { min-height: 56px; padding-inline: var(--spacing-s16); } .mf-ways .mf-row__tx { font: var(--textTheme-bodyLarge); font-weight: 400; }
+.is-pick > .mf-act { display: none; }
+.mf .mf-row .spinner { display: none; color: var(--colorScheme-primary); } .mf .mf-row:is(.is-on, .is-up) .spinner { display: block; } .mf-row.is-on > .icon { display: none; }
+/* files: the drop area becomes the list */
+.mf-drop { align-items: center; gap: var(--spacing-s8); padding: var(--spacing-s20); color: var(--colorScheme-onSurfaceVariant); }
+.mf-drop p { margin: 0; font: var(--textTheme-bodyMedium); font-weight: 400; }
+.mf-pick { height: 36px; padding: 0 var(--spacing-s16); border-radius: var(--radius-full); background: var(--colorScheme-surface); box-shadow: inset 0 0 0 1px var(--colorScheme-outline); font: var(--textTheme-bodyMedium); color: var(--colorScheme-onSurface); }
+.mf-pick:hover { background: var(--colorScheme-surfaceContainer); }
+.mf-list.is-over { box-shadow: inset 0 0 0 2px var(--colorScheme-primary); }
+.mf-files { gap: var(--spacing-s4); padding: var(--spacing-s8); } .mf-files .mf-row { min-height: 56px; padding: var(--spacing-s8) var(--spacing-s16); gap: var(--spacing-s16); } .mf-files .mf-more { min-height: 48px; }
+[data-files]:has(.mf-files) + .mf-how { display: none; } /* a file is in, so how to get one is answered; take them all out and it's back */
+.mf-more { color: var(--appColors-link); } .mf-more > .icon { color: inherit; }
+.mf-x { flex: none; width: 36px; height: 36px; margin-right: calc(var(--spacing-s8) * -1); display: grid; place-items: center; border-radius: var(--radius-full); color: var(--colorScheme-error); }
+.mf-x:hover { background: var(--colorScheme-errorContainer); }
+/* a how-to, where the step sends you to another site: one row as wide as what's above it, its first frame sitting inside with round corners */
+.mf-how { display: flex; align-items: center; justify-content: center; gap: var(--spacing-s12); width: 100%; margin-top: var(--spacing-s12); padding: var(--spacing-s8) var(--spacing-s16); border-radius: var(--radius-lg); background: var(--colorScheme-surfaceContainerLow); text-align: left; font: var(--textTheme-bodyMedium); color: var(--colorScheme-onSurface); transition: background-color var(--motion-fast) var(--motion-ease); }
+.mf-how:hover { background: var(--colorScheme-surfaceContainer); } .mf-how b { font-weight: 500; }
+.mf-how__img { position: relative; flex: none; display: block; width: 88px; aspect-ratio: 16 / 9; border-radius: var(--radius-sm); overflow: hidden; }
+.mf-how__img::after { content: ""; position: absolute; inset: 0; background: color-mix(in srgb, var(--colorScheme-onSurface) 8%, transparent); } /* the pages are white: this gives the picture an edge */
+.mf-how__img img { display: block; width: 100%; height: 100%; object-fit: cover; }
+.mf-play { position: absolute; z-index: 1; inset: 0; margin: auto; width: 20px; height: 20px; display: grid; place-items: center; padding-left: 1px; border-radius: var(--radius-full); background: color-mix(in srgb, var(--colorScheme-onSurface) 84%, transparent); color: var(--colorScheme-surface); transition: transform var(--motion-fast) var(--motion-ease); }
+.mf-how:hover .mf-play { transform: scale(1.06); }
+.mf-how__t { margin-left: var(--spacing-s8); font-weight: 400; color: var(--colorScheme-onSurfaceVariant); font-variant-numeric: tabular-nums; }
+/* in an upload it belongs to the same container, under a soft line */
+.mf-up { margin-top: var(--spacing-s20); border-radius: var(--radius-lg); background: var(--colorScheme-surfaceContainerLow); animation: mf-word 420ms 80ms var(--motion-ease) both; }
+.mf-up .mf-list { margin-top: 0; background: none; animation: none; } .mf-up .mf-list.is-over { box-shadow: none; } .mf-up:has(.is-over) { box-shadow: inset 0 0 0 2px var(--colorScheme-primary); }
+.mf-up > .mf-how { position: relative; margin-top: 0; padding: var(--spacing-s12) var(--spacing-s16); border-radius: 0 0 var(--radius-lg) var(--radius-lg); background: none; }
+.mf-up > .mf-how::before { content: ""; position: absolute; top: 0; left: var(--spacing-s16); right: var(--spacing-s16); height: 1px; background: var(--colorScheme-outlineVariant); }
+.mf-up > .mf-how:hover { background: var(--colorScheme-surfaceContainer); }
+.mf-under > .mf-how { margin: 0; } .mf-under > .mf-how + .mf-link { align-self: flex-start; margin-top: var(--spacing-s8); }
+
+/* ---------- The step's action: a field across the column, or a button at its own size ---------- */
+.mf-act { position: relative; z-index: 2; margin-top: var(--spacing-s20); }
+.mf-box, .mf-code__box { position: relative; height: 48px; border-radius: var(--radius-full); background: var(--colorScheme-surface); box-shadow: inset 0 0 0 1px var(--colorScheme-outline); transition: box-shadow var(--motion-base) var(--motion-ease), background-color var(--motion-base) var(--motion-ease); }
+.mf-box::before { content: ""; position: absolute; inset: 0; border-radius: inherit; background: var(--gradients-primaryButton); box-shadow: var(--shadow-primaryButton); opacity: 0; transition: opacity 320ms var(--motion-ease); }
+.mf-box[data-mode="go"] { width: fit-content; height: 40px; box-shadow: none; }
+.mf-box[data-mode="go"]::before { opacity: 1; }
+.mf-box.is-off[data-mode="go"] { background: var(--colorScheme-surfaceContainer); } .mf-box.is-off[data-mode="go"]::before { opacity: 0; }
+.mf-lay--go:disabled { cursor: not-allowed; color: var(--appColors-onSurfaceSubtle); background: none; }
+.mf-box:focus-within:not([data-mode="go"]), .mf-code__box:focus-within { box-shadow: inset 0 0 0 2px var(--colorScheme-primary); }
+.mf-box.is-bad:not([data-mode="go"]) { box-shadow: inset 0 0 0 2px var(--colorScheme-error); }
+.mf-box:has(.mf-lay--go:focus-visible) { box-shadow: var(--focusRing); }
+.mf-lay { position: absolute; inset: 0; display: flex; align-items: center; opacity: 0; visibility: hidden; transition: opacity 160ms var(--motion-ease), visibility 0s 160ms; }
+.mf-box[data-mode="field"] .mf-lay--field, .mf-box[data-mode="go"] .mf-lay--go { opacity: 1; visibility: visible; transition: opacity 260ms 160ms var(--motion-ease), visibility 0s; }
+.mf-box:not([data-mode="go"]) .mf-lay--go { position: absolute; }
+.mf-lay--field { padding: 0 var(--spacing-s6) 0 var(--spacing-s20); gap: var(--spacing-s8); }
+.mf-pre { font: var(--textTheme-bodyLarge); font-weight: 400; color: var(--colorScheme-onSurfaceVariant); }
+.mf-pre:empty { display: none; }
+.mf input { min-width: 0; border: 0; outline: 0; background: none; font: var(--textTheme-bodyLarge); color: var(--colorScheme-onSurface); caret-color: var(--colorScheme-primary); }
+[data-view] .mf input:is(:focus, :focus-visible) { box-shadow: none; outline: 0; } /* the box around it carries the focus */
+.mf input::placeholder { font-weight: 400; color: var(--colorScheme-onSurfaceVariant); }
+.mf-lay--field input { flex: 1; height: 100%; }
+.mf-send { position: relative; flex: none; width: 36px; height: 36px; display: grid; place-items: center; border-radius: var(--radius-full); background: var(--colorScheme-surfaceContainer); color: var(--colorScheme-onSurfaceVariant); isolation: isolate; transition: color var(--motion-base) var(--motion-ease); }
+.mf-send::before { content: ""; position: absolute; inset: 0; z-index: -1; border-radius: inherit; background: var(--gradients-primaryButton); opacity: 0; transition: opacity var(--motion-base) var(--motion-ease); }
+.mf-send.is-on, .is-busy .mf-send { color: var(--colorScheme-onSecondary); } .mf-send.is-on::before, .is-busy .mf-send::before { opacity: 1; }
+.mf-send:focus-visible, .mf-box.is-locked { box-shadow: none; background: var(--colorScheme-surfaceContainer); }
+.is-locked .mf-lay--field { padding-right: var(--spacing-s20); }
+/* the OTP, under the number it belongs to */
+.mf-code { margin-top: var(--spacing-s16); }
+.mf-code__l { display: block; margin-bottom: var(--spacing-s6); font: var(--textTheme-bodyMedium); color: var(--colorScheme-onSurface); }
+.mf-code__box { display: flex; align-items: center; gap: var(--spacing-s12); padding: 0 var(--spacing-s20); }
+.mf-code.is-done .mf-code__box { background: var(--appColors-successContainer); box-shadow: none; }
+.mf-code__box input { position: absolute; inset: 0; width: 100%; opacity: 0; }
+.mf-d { width: 12px; height: 24px; display: grid; place-items: center; font: var(--textTheme-bodyLarge); font-style: normal; font-variant-numeric: tabular-nums; color: var(--colorScheme-onSurface); }
+.mf-d:not(.is-full)::before { content: ""; width: 6px; height: 6px; border-radius: 50%; background: var(--colorScheme-outline); }
+.mf-code__box:focus-within .mf-d.is-next::before { width: 2px; height: 20px; border-radius: var(--radius-none); background: var(--colorScheme-primary); animation: mf-caret 1.1s steps(1) infinite; }
+@keyframes mf-caret { 50% { opacity: 0; } }
+.mf-d.is-full { animation: mf-word 200ms var(--motion-ease); }
+.mf-lay--go { position: relative; height: 100%; padding: 0 var(--spacing-s20); justify-content: center; gap: var(--spacing-s8); border-radius: inherit; font: var(--textTheme-bodyMedium); white-space: nowrap; color: var(--colorScheme-onSecondary); }
+.mf-lay--go:hover { background: color-mix(in srgb, var(--colorScheme-onSecondary) 10%, transparent); }
+.mf-box .spinner { display: none; }
+.mf [hidden] { display: none; }
+.is-busy :is(.mf-send, .mf-lay--go) .icon { display: none; } .is-busy :is(.mf-send, .mf-lay--go) .spinner { display: block; }
+/* the browser's saved detail, when you click into an empty field */
+.mf-saved { position: absolute; left: 0; right: 0; top: calc(100% + var(--spacing-s4)); padding: var(--spacing-s4); border-radius: var(--radius-xl); background: var(--colorScheme-surface); box-shadow: inset 0 0 0 1px var(--colorScheme-outlineVariant), var(--elevation-level3); opacity: 0; visibility: hidden; transform: translateY(-4px); transition: opacity var(--motion-fast) var(--motion-ease), transform var(--motion-fast) var(--motion-ease), visibility 0s var(--motion-fast); }
+.mf-box.is-saved .mf-saved:not(:empty) { opacity: 1; visibility: visible; transform: none; transition-delay: 0s; }
+.mf-step:has(.is-saved .mf-saved:not(:empty)) .mf-under { opacity: 0; } /* nothing peeks out from behind it */
+.mf-saved button { width: 100%; display: flex; align-items: center; gap: var(--spacing-s12); padding: var(--spacing-s8) var(--spacing-s16); border-radius: var(--radius-lg); text-align: left; color: var(--colorScheme-onSurfaceVariant); }
+.mf-saved button:hover, .mf-saved button:focus-visible { background: var(--colorScheme-surfaceContainer); outline: 0; }
+.mf-saved span { display: flex; flex-direction: column; font: var(--textTheme-bodyMedium); font-weight: 400; }
+.mf-saved b { font-weight: 500; color: var(--colorScheme-onSurface); }
+
+/* ---------- Under the box: only what belongs to it ---------- */
+.mf-under { margin-top: var(--spacing-s12); display: flex; flex-direction: column; gap: var(--spacing-s12); font: var(--textTheme-bodyMedium); font-weight: 400; color: var(--colorScheme-onSurfaceVariant); }
+.mf-under > * { margin: 0; animation: mf-word 360ms 260ms var(--motion-ease) both; }
+.mf-note--safe { display: flex; align-items: flex-start; gap: var(--spacing-s8); }
+.mf-note--safe .icon { flex: none; margin-top: var(--spacing-s2); color: var(--appColors-success); }
+.mf-err { color: var(--colorScheme-onErrorContainer); }
+.mf-err:empty, .mf-talk:empty { display: none; }
+.mf-under:has(> .mf-err:only-child:empty) { margin-top: 0; } /* nothing under the field: no gap for it */
+.mf-under .mf-err { animation-delay: 0s; }
+.mf-meta { display: flex; justify-content: space-between; gap: var(--spacing-s16); font-variant-numeric: tabular-nums; }
+
+/* ---------- The chat box, always open under the card ---------- */
+.mf-chips { display: flex; flex-wrap: wrap; gap: var(--spacing-s8); }
+.mf-chips:empty { display: none; }
+.mf-chip { height: 36px; padding: 0 var(--spacing-s16); border-radius: var(--radius-full); box-shadow: inset 0 0 0 1px var(--colorScheme-outlineVariant); font: var(--textTheme-bodyMedium); color: var(--colorScheme-onSurfaceVariant); transition: background-color var(--motion-fast) var(--motion-ease); }
+.mf-chip:hover { background: var(--colorScheme-surfaceContainer); }
+.mf-ask { position: relative; display: flex; align-items: center; gap: var(--spacing-s8); height: 48px; padding: 0 var(--spacing-s6) 0 var(--spacing-s24); border-radius: var(--radius-full); box-shadow: inset 0 0 0 1px var(--colorScheme-outline); transition: box-shadow var(--motion-base) var(--motion-ease); }
+.mf-ask:focus-within { box-shadow: inset 0 0 0 2px var(--colorScheme-primary); }
+.mf-ask input { flex: 1; height: 100%; font: var(--textTheme-bodyMedium); }
+
+/* ---------- What you asked, and what AI Mitra said ---------- */
+.mf-talk { display: flex; flex-direction: column; gap: var(--spacing-s20); }
+.mf-re p { margin: 0; text-wrap: pretty; font: var(--textTheme-bodyMedium); color: var(--colorScheme-onSurface); }
+.mf-talk .mf-me { align-self: flex-end; max-width: 80%; }
+.mf-me.is-new { animation: mf-word 280ms 240ms var(--motion-ease) both; } /* once there's room for it */
+.mf-re + .mf-me { margin-top: var(--spacing-s12); } /* each question and its reply reads as a pair */
+.mf-re.is-new { animation: mf-word 280ms 360ms var(--motion-ease) both; }
+.mf-re { display: grid; grid-template-columns: 16px 1fr; gap: var(--spacing-s12); }
+.mf-re .dob-mark { margin-top: var(--spacing-s2); }
+.mf-talk .mf-re p { font-weight: 400; }
+.mf-re .mf-w { animation-delay: calc(var(--i) * 22ms); }
+.mf-shell.is-chat .dob-ai > .dob-mark { width: 16px; height: 16px; }
+/* ---------- The right side: the business health scan (health.js) ----------
+   --l is where the line is, from the top of the picture. Everything that shows or hides behind the line reads it. */
+@property --l { syntax: '<percentage>'; inherits: true; initial-value: 35.5%; }
+.mf-side { position: relative; overflow: hidden; container-type: size; background: var(--mf-panel); }
+.mf-scan { --pw: min(100cqw, 78cqh); position: absolute; inset: 0; user-select: none; }
+.mf-scan__h { white-space: pre-line; position: absolute; z-index: 1; top: 8cqh; left: var(--spacing-s24); right: var(--spacing-s24); margin: 0; text-align: center; text-wrap: balance; font: var(--textTheme-displayMedium); font-weight: 300; letter-spacing: var(--textTheme-displayMedium-tracking); color: var(--colorScheme-onSurface); }
+.mf-scan__pic { position: absolute; left: 50%; top: calc(57cqh - var(--pw) * .795); width: var(--pw); aspect-ratio: 2 / 3; transform: translateX(-50%); }
+.mf-scan__pic > *, .mf-scan__part > div { position: absolute; inset: 0; }
+.mf-scan__pic img { display: block; width: 100%; height: 100%; }
+/* the pictures' own sky fades into the panel's on every side */
+.mf-scan__pic > img:first-child, .mf-scan__in img, .mf-scan__all img { --ink: var(--colorScheme-onSurface); mask: linear-gradient(transparent 6%, var(--ink) 30%, var(--ink) 74%, transparent 96%), linear-gradient(90deg, transparent, var(--ink) 5%, var(--ink) 95%, transparent); mask-composite: intersect; }
+.mf-scan__in { clip-path: inset(0 0 100% 0); }
+.is-on > .mf-scan__pic > .mf-scan__in { clip-path: inset(0 0 calc(100% - var(--l)) 0); }
+.is-open > .mf-scan__pic > .mf-scan__in { clip-path: inset(0); }
+.mf-scan__all { clip-path: inset(0 0 100% 0); }
+.is-whole > .mf-scan__pic > .mf-scan__all { clip-path: inset(0 0 calc(100% - var(--l)) 0); }
+/* a record comes in: its part fills from the ground up, then its check is ticked */
+.mf-scan__part > div { clip-path: inset(var(--y1) 0 0 0); transition: clip-path 1100ms var(--motion-ease); }
+.has-sales .mf-scan__part.is-sales > div, .has-profit .mf-scan__part.is-profit > div, .has-cash .mf-scan__part.is-cash > div { clip-path: inset(var(--y0) 0 0 0); }
+.is-now .mf-scan__part > div, .is-now .mf-scan__checks :is(li, span, b, svg), .is-now .mf-scan__checks i::before { transition: none; }
+/* the four checks, each pinned to its part: pale while it waits, white while its record is asked for, ticked once it's in */
+.mf-scan__pic > .mf-scan__checks { z-index: 1; margin: 0; padding: 0; list-style: none; font: var(--textTheme-bodyMedium); --edge: 4.5%; --up: 31%; --down: 71.5%; }
+.mf-scan__checks li { position: absolute; inset: 0; transform-origin: 50% 30%; transition: opacity 420ms var(--motion-ease) calc(300ms + var(--i) * 140ms), transform 520ms var(--motion-ease) calc(300ms + var(--i) * 140ms); }
+.mf-scan__checks span { position: absolute; display: flex; align-items: center; gap: var(--spacing-s8); padding: var(--spacing-s8) var(--spacing-s16) var(--spacing-s8) var(--spacing-s12); border-radius: var(--radius-full); font-weight: 500; white-space: nowrap; background: color-mix(in srgb, var(--colorScheme-surface) 62%, transparent); color: var(--colorScheme-onSurfaceVariant); transition: background-color var(--motion-slow) var(--motion-ease), color var(--motion-slow) var(--motion-ease), box-shadow var(--motion-slow) var(--motion-ease); }
+.mf-scan__checks :is(.is-cash, .is-sales) span { bottom: calc(100% - var(--up)); } .mf-scan__checks :is(.is-profit, .is-credit) span { top: var(--down); }
+.mf-scan__checks :is(.is-cash, .is-profit) span { left: var(--edge); } .mf-scan__checks :is(.is-sales, .is-credit) span { right: var(--edge); }
+/* the pin: a dot on the part and a short line to its label */
+.mf-scan__checks b { position: absolute; left: var(--x); width: 1px; background: var(--colorScheme-primary); opacity: .45; transition: opacity var(--motion-slow) var(--motion-ease); }
+.mf-scan__checks :is(.is-cash, .is-sales) b { top: var(--up); bottom: calc(100% - var(--y)); } .mf-scan__checks :is(.is-profit, .is-credit) b { top: var(--y); bottom: calc(100% - var(--down)); }
+.mf-scan__checks b::after { content: ""; position: absolute; left: 50%; width: 8px; height: 8px; box-sizing: content-box; border: 2px solid var(--colorScheme-surface); border-radius: var(--radius-full); background: var(--colorScheme-primary); }
+.mf-scan__checks :is(.is-cash, .is-sales) b::after { bottom: 0; transform: translate(-50%, 50%); } .mf-scan__checks :is(.is-profit, .is-credit) b::after { top: 0; transform: translate(-50%, -50%); }
+.mf-scan__checks i { position: relative; flex: none; width: 20px; height: 20px; color: var(--colorScheme-primary); }
+.mf-scan__checks i::before { content: ""; position: absolute; inset: var(--spacing-s2); border: 1.5px solid var(--colorScheme-outline); border-radius: var(--radius-full); }
+.mf-scan__checks svg { display: block; opacity: 0; } .mf-scan__checks i::before, .mf-scan__checks svg { transition: opacity var(--motion-slow) var(--motion-ease) 700ms; }
+:is(.has-sales .is-sales, .has-profit .is-profit, .has-cash .is-cash, .has-credit .is-credit, [data-ask="sales"] .is-sales, [data-ask="profit"] .is-profit, [data-ask="cash"] .is-cash, [data-ask="credit"] .is-credit):is(li) span { background: var(--colorScheme-surface); color: var(--colorScheme-onSurface); box-shadow: var(--elevation-level1); }
+:is(.has-sales .is-sales, .has-profit .is-profit, .has-cash .is-cash, .has-credit .is-credit, [data-ask="sales"] .is-sales, [data-ask="profit"] .is-profit, [data-ask="cash"] .is-cash, [data-ask="credit"] .is-credit):is(li) b { opacity: 1; }
+:is(.has-sales .is-sales, .has-profit .is-profit, .has-cash .is-cash, .has-credit .is-credit):is(li) svg { opacity: 1; }
+:is(.has-sales .is-sales, .has-profit .is-profit, .has-cash .is-cash, .has-credit .is-credit):is(li) i::before { opacity: 0; }
+/* the line runs the width of the panel, with a soft trail above it */
+.mf-scan__pic > .mf-scan__line { inset: var(--l) auto auto 50%; width: 100cqw; height: 1.5px; transform: translateX(-50%); background: var(--colorScheme-primary); opacity: 0; transition: opacity 240ms var(--motion-ease);  --ink: var(--colorScheme-onSurface); }
+.mf-scan__line, .mf-scan__line::before { -webkit-mask-image: linear-gradient(90deg, transparent 4%, var(--ink) 26%, var(--ink) 74%, transparent 96%); mask-image: linear-gradient(90deg, transparent 4%, var(--ink) 26%, var(--ink) 74%, transparent 96%); }
+.mf-scan__line::before { content: ""; position: absolute; inset: auto 0 0; height: 56px; background: linear-gradient(transparent, color-mix(in srgb, var(--colorScheme-primary) 12%, transparent)); }
+.is-on > .mf-scan__pic > .mf-scan__line { opacity: 1; }
+:is(.is-gone, .is-ranked, .is-short) > .mf-scan__pic > .mf-scan__line { opacity: 0; }
+/* the end: the badge rises out of the building */
+.mf-scan__pic > .mf-scan__badge { inset: 30% auto auto 50%; width: 30%; height: auto; transform: translate(-50%, 30%) scale(.86); opacity: 0; }
+.is-ranked .mf-scan__badge.mf-scan__badge { opacity: 1; transform: translate(-50%, -50%); transition: transform 900ms cubic-bezier(.22, .8, .24, 1), opacity 320ms var(--motion-ease); }
+@container (max-width: 480px) { .mf-scan__h { left: var(--spacing-s12); right: var(--spacing-s12); } }
+@container (max-width: 380px) { .mf-scan__h { left: var(--spacing-s16); right: var(--spacing-s16); font: var(--textTheme-displaySmall); font-weight: 300; } .mf-scan__pic > .mf-scan__checks { --edge: 2%; } .mf-scan__checks span { padding-right: var(--spacing-s12); } }
+
+/* before they agree, only the building and one line */
+.is-hello .mf-scan__checks li { opacity: 0; transition-delay: 0s; }
+/* the rank: all four draw into the badge as it rises */
+.is-ranked .mf-scan__checks li { opacity: 0; transform: scale(.3); transition: opacity 360ms var(--motion-ease) 160ms, transform 520ms cubic-bezier(.5, 0, .75, .4); }
+
+/* ---------- The rank comes out of the business (rise.js) ---------- */
+.mf-rise { position: absolute; inset: 0; z-index: 5; overflow: hidden; pointer-events: none; }
+.mf-rise__veil { position: absolute; inset: 0; background: var(--bmr-dawn); opacity: 0; transition: opacity 900ms var(--motion-ease) 100ms; }
+.mf-rise__b { position: absolute; left: 50%; top: 40%; width: calc(276px * var(--mf-dash, 1)); aspect-ratio: 1; translate: -50% -50%; opacity: 0; transition: opacity 200ms linear; }
+.mf-rise__b > * { position: absolute; inset: 0; width: 100%; height: 100%; } .mf-rise__b img, .is-still > .mf-rise__b canvas { opacity: 0; } .is-still > .mf-rise__b img { opacity: 1; }
+.mf-rise.is-up .mf-rise__b { opacity: 1; }
+.mf-shell { /* matched to the pictures' own sky, so no edge shows around them */ --mf-panel: linear-gradient(180deg, var(--mf-sky) 0%, color-mix(in srgb, var(--mf-sky2) 54%, var(--colorScheme-surface)) 47%, color-mix(in srgb, var(--mf-sky2) 46%, var(--colorScheme-surface)) 72%, color-mix(in srgb, var(--mf-sky2) 28%, var(--colorScheme-surface)) 100%); --bmr-dawn: linear-gradient(180deg, color-mix(in srgb, var(--colorScheme-inversePrimary) 43%, var(--colorScheme-surface)) 0%, var(--colorScheme-surface) 100%); }
+.is-ranking .mf-rise__veil { opacity: 1; }
+.is-rising .dob-left { transform: translateX(calc(-100% - 40px)); transition: transform 1200ms cubic-bezier(.6, 0, .15, 1); }
+.is-rising .mf-side { overflow: visible; }
+.mf-shell.is-rising { background: var(--mf-panel); } /* the panel's own sky, now the whole frame's */
+.is-rising .mf-scan { transform: translateX(var(--mid, 0)); transition: transform 1200ms cubic-bezier(.6, 0, .15, 1); }
+.is-ranking :is(.mf-scan__h, .mf-scan__checks) { opacity: 0; transition: opacity 260ms var(--motion-ease); }
+
+/* a short window (a 720 laptop): the gaps close, so the conversation keeps its room */
+@media (max-height: 780px) {
+  .mf-now { padding-bottom: var(--spacing-s16); gap: var(--spacing-s24); }
+  .mf-step, .mf-ghost { padding: var(--spacing-s20) var(--spacing-s24); }
+  .mf-recs, .mf-biz, .mf-act { margin-top: var(--spacing-s16); } .is-go > :is(.mf-under, .mf-act) { margin-top: var(--spacing-s24); }
+  .mf-recs { row-gap: var(--spacing-s12); }
+  .mf-list, .mf-up { margin-top: var(--spacing-s16); } .mf-row { min-height: 40px; padding-block: var(--spacing-s6); } .mf-drop { padding: var(--spacing-s16); }
+  .mf-biz dl { row-gap: var(--spacing-s12); margin-top: var(--spacing-s16); }
+  .mf-dock { gap: var(--spacing-s8); padding-bottom: var(--spacing-s16); }
+}
+@media (prefers-reduced-motion: reduce) { .mf *, .mf *::before { animation: none !important; transition: none !important; }
+  .mf-scan { --l: 52%; } .mf-scan *, .mf-scan *::before { transition: none !important; } .mf-scan__pic > .mf-scan__line.mf-scan__line { opacity: 0; } .is-whole > .mf-scan__pic > .mf-scan__all { clip-path: inset(0); } }

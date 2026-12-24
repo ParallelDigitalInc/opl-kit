@@ -1,0 +1,63 @@
+/* Section rhythm: Finance Hub's 40 between sections, 12 title to cards */
+.dbd .dsk-sec__head:has(.dbd-sec__sub) { align-items: flex-start; } /* View all sits on the title's line */
+.dbd .dsk-sec__head:has(.dbd-sec__sub) .dsk-viewall { margin-top: var(--spacing-s2); }
+.dbd-sec__sub { margin-top: var(--spacing-s2); font: var(--textTheme-bodyMedium); font-weight: 400; color: var(--colorScheme-onSurfaceVariant); }
+
+/* ---------- Hero: revenue on the sky, the rest as facts ---------- */
+.dbd-hero .dsk-hero__fig { display: flex; align-items: center; gap: var(--spacing-s12); }
+
+/* ---------- Header: the date over the greeting; row 1 on the same three columns as the rows below ---------- */
+
+.dbd .dsk-row { grid-template-columns: repeat(3, minmax(0, 1fr)); } /* hero spans two: its seam meets the three-card rows */
+.dbd .dsk-row > .dsk-hero { grid-column: span 2; }
+
+/* ---------- To-dos: one card of rows ---------- */
+
+.dbd-pair { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: var(--spacing-s24); align-items: stretch; }
+.dbd-pair > .dbd-money { grid-column: span 2; }
+.dbd-pair > .dsk-sec > :last-child { flex: 1 1 auto; }
+
+.dbd-todos__list { display: flex; flex-direction: column; padding: var(--spacing-s8) var(--spacing-s20); }
+
+.dbd-todos__card { container-type: inline-size; }
+
+.dbd-fin { padding: var(--spacing-s24); transition: box-shadow var(--motion-base) var(--motion-ease); }
+.dbd-fin:hover { box-shadow: var(--stroke-card), var(--elevation-level2); }
+.dbd-fin__art { display: block; align-self: flex-start; width: auto; height: 40px; }
+.dbd-fin__t { margin-top: var(--spacing-s12); font: var(--textTheme-titleLarge); font-weight: 300; color: var(--colorScheme-onSurface); }
+.dbd-fin__amt { display: flex; flex-direction: column; gap: var(--spacing-s4); margin-top: var(--spacing-s20); }
+.dbd-fin__amt p { font: var(--textTheme-bodyMedium); font-weight: 400; color: var(--colorScheme-onSurfaceVariant); }
+.dbd-fin__amt b { display: block; font: var(--textTheme-displayMedium); font-weight: 300; letter-spacing: -0.01em; color: var(--colorScheme-onSurface); }
+.dbd-fin__foot { display: flex; flex-direction: column; align-items: flex-start; gap: var(--spacing-s12); margin-top: auto; padding-top: var(--spacing-s20); }
+.dbd-fin__seal { display: flex; align-items: center; gap: var(--spacing-s8); min-width: 0; font: var(--textTheme-bodyMedium); font-weight: 400; color: var(--colorScheme-onSurfaceVariant); }
+.dbd-fin__logos { display: flex; flex: none; }
+.dbd-fin__logos img { width: 28px; height: 28px; padding: var(--spacing-s2); border-radius: var(--radius-full); object-fit: contain; background: var(--colorScheme-surface); box-shadow: 0 0 0 2px var(--colorScheme-surface), var(--stroke-card); }
+.dbd-fin__logos img + img { margin-left: calc(-1 * var(--spacing-s6)); }
+.dbd-fin__foot .btn { flex: none; }
+
+/* ---------- Your network ---------- */
+.dbd-biz { gap: var(--spacing-s16); padding: var(--spacing-s20); cursor: pointer; transition: box-shadow var(--motion-base) var(--motion-ease); }
+.dbd-biz:hover { box-shadow: var(--stroke-card), var(--elevation-level2); }
+.dbd-biz:focus-visible { outline: none; box-shadow: var(--stroke-card), var(--focusRing); }
+.dbd-biz__id { display: flex; align-items: center; gap: var(--spacing-s12); min-width: 0; }
+.dbd-biz__id img { flex: none; width: 48px; height: 48px; border-radius: var(--radius-full); object-fit: cover; }
+.dbd-biz__id span { min-width: 0; }
+.dbd-biz__id b { display: block; font: var(--textTheme-titleLarge); font-weight: 300; color: var(--colorScheme-onSurface); white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+.dbd-biz__id small, .dbd-biz__figs small { display: block; font: var(--textTheme-bodySmall); font-weight: 500; color: var(--colorScheme-onSurfaceVariant); }
+.dbd-biz__figs { display: grid; grid-template-columns: 1fr 1fr; gap: var(--spacing-s16); }
+.dbd-biz__figs b { display: block; margin-top: var(--spacing-s2); font: var(--textTheme-bodyLarge); font-weight: 500; color: var(--colorScheme-onSurface); }
+.dbd-biz__ph { display: grid; grid-template-columns: repeat(4, 1fr); gap: var(--spacing-s6); }
+.dbd-biz__ph img, .dbd-biz__ph span { aspect-ratio: 1; width: 100%; border-radius: var(--radius-md); object-fit: cover; }
+.dbd-biz__ph span { display: grid; place-items: center; background: var(--colorScheme-surfaceContainerLow); font: var(--textTheme-bodyMedium); font-weight: 500; color: var(--colorScheme-onSurfaceVariant); }
+.dbd-biz__note { flex: 1 1 auto; font: var(--textTheme-bodyMedium); font-weight: 400; color: var(--colorScheme-onSurfaceVariant); }
+.dbd-biz__acts { display: flex; align-items: center; justify-content: space-between; min-height: 36px; }
+
+/* ---------- Score breakdown drawer: the sheet's rows, then the tips, on the drawer's 24 edge ---------- */
+.dbd-drawer .dsk-modal__body { gap: var(--spacing-s20); }
+.dbd-drawer .dsk-ask { align-self: flex-start; margin-left: calc(-1 * var(--spacing-s12)); } /* its text on the drawer's 24 edge */
+.dbd-keep h3 { font: var(--textTheme-bodySmall); font-weight: 500; color: var(--colorScheme-onSurfaceVariant); }
+.dbd-keep ul { display: flex; flex-direction: column; gap: var(--spacing-s10); margin-top: var(--spacing-s10); }
+.dbd-keep li { display: flex; align-items: center; gap: var(--spacing-s10); font: var(--textTheme-bodyMedium); font-weight: 400; color: var(--colorScheme-onSurface); }
+.dbd-keep__i { flex: none; width: 28px; height: 28px; display: grid; place-items: center; border-radius: var(--radius-full); background: var(--appColors-successContainer); color: var(--appColors-onSuccessContainer); }
+
+@media (prefers-reduced-motion: reduce) { .dbd-fin, .dbd-biz { transition: none; } }

@@ -1,0 +1,50 @@
+/* The rank lands on Dashboard, once, after onboarding (finale.js). Tokens only; no glow. */
+@property --r { syntax: '<length>'; inherits: true; initial-value: 0px; }
+.dbd-fin8 { position: absolute; inset: 0; z-index: 60; overflow: hidden; border-radius: inherit; cursor: pointer; --x: 50%; --y: 50%; }
+/* the frame the onboarding ends on, then thin enough to see the dashboard behind it, out of focus */
+.dbd-fin8__sky, .dbd-fin8__veil { position: absolute; inset: 0; }
+.dbd-fin8__sky { background: linear-gradient(180deg, color-mix(in srgb, var(--colorScheme-inversePrimary) 43%, var(--colorScheme-surface)) 0%, var(--colorScheme-surface) 100%); transition: opacity 1.1s var(--motion-ease); }
+.dbd-fin8__veil { -webkit-backdrop-filter: blur(12px); backdrop-filter: blur(12px); }
+.dbd-fin8.is-open .dbd-fin8__sky { opacity: .62; }
+/* the page comes into focus outward from the rank: everything here starts with it */
+.dbd-fin8.is-leaving :is(.dbd-fin8__sky, .dbd-fin8__veil) { --r: 1900px; transition: --r 1250ms cubic-bezier(.5, 0, .3, 1) 480ms; -webkit-mask-image: radial-gradient(circle at var(--x) var(--y), transparent calc(var(--r) - 320px), black var(--r)); mask-image: radial-gradient(circle at var(--x) var(--y), transparent calc(var(--r) - 320px), black var(--r)); }
+.dbd-fin8__fly { position: absolute; left: 50%; top: 40%; width: 276px; height: 276px; translate: -50% -50%; }
+.dbd-fin8__drop { width: 100%; height: 100%; }
+.dbd-fin8__badge { position: relative; width: 100%; height: 100%; }
+.dbd-fin8__badge > :is(img, canvas) { position: absolute; inset: 0; width: 100%; height: 100%; }
+.dbd-fin8__badge > canvas, .dbd-fin8.is-3d .dbd-fin8__badge > img, .dbd-fin8__badge > img:not([src]) { opacity: 0; }
+.dbd-fin8__badge .bmr { position: absolute; left: 50%; top: 50%; translate: -50% -50%; scale: 1.92; } .dbd-fin8__badge .bmr__pill { display: none; }
+.dbd-fin8.is-3d .dbd-fin8__badge > canvas { opacity: 1; }
+/* the hit: the badge kicks, its own shape rings outward twice, and the paper goes up behind it */
+.dbd-fin8__paper { position: absolute; inset: 0; width: 100%; height: 100%; transition: opacity 300ms linear; } .dbd-fin8.is-leaving .dbd-fin8__paper { opacity: 0; }
+.dbd-fin8__drop { position: relative; }
+.dbd-fin8__ring { position: absolute; inset: 7% 13%; clip-path: polygon(50% 0, 100% 25%, 100% 75%, 50% 100%, 0 75%, 0 25%); background: color-mix(in srgb, var(--colorScheme-inversePrimary) 38%, transparent); opacity: 0; }
+.dbd-fin8.is-hit:not(.is-leaving) .dbd-fin8__ring { animation: fin8-ring 1100ms cubic-bezier(.15, .7, .3, 1); } .dbd-fin8.is-hit .dbd-fin8__ring + .dbd-fin8__ring { animation-delay: 140ms; }
+.dbd-fin8.is-hit .dbd-fin8__badge { animation: fin8-kick 620ms cubic-bezier(.2, .7, .3, 1); }
+@keyframes fin8-ring { from { opacity: 1; transform: none; } to { opacity: 0; transform: scale(2.1); } }
+@keyframes fin8-kick { 28% { transform: scale(1.13); } 62% { transform: scale(.975); } }
+.dbd-fin8.is-landed .dbd-fin8__badge { opacity: 0; transition: opacity 260ms var(--motion-ease); }
+.dbd-fin8__tx { position: absolute; left: 0; right: 0; top: calc(40% + 144px); text-align: center; color: var(--colorScheme-onSurface); }
+.dbd-fin8__words > * { opacity: 0; }
+.dbd-fin8__words h2 { font: var(--textTheme-displayLarge); letter-spacing: var(--textTheme-displayLarge-tracking); }
+.dbd-fin8__words p { margin-top: var(--spacing-s8); font: var(--textTheme-bodyLarge); font-weight: 400; color: var(--colorScheme-onSurfaceVariant); }
+.is-hit .dbd-fin8__words > * { opacity: 1; animation: fin8-up 620ms cubic-bezier(.2, .8, .3, 1) 120ms backwards; } .is-hit .dbd-fin8__words p { animation-delay: 240ms; }
+/* the scale waits right under the badge while the light runs, then makes room for the words */
+.dbd-fin8__scale { display: grid; grid-template-columns: repeat(10, 40px); justify-content: center; gap: var(--spacing-s12) var(--spacing-s8); margin-top: var(--spacing-s40); transform: translateY(-72px); transition: transform 620ms cubic-bezier(.2, .8, .3, 1); animation: fin8-in 500ms linear 150ms backwards; }
+.is-hit .dbd-fin8__scale { transform: none; }
+.dbd-fin8__scale b { font: var(--textTheme-bodyLarge); font-weight: 500; color: var(--colorScheme-onSurfaceVariant); transition: transform 320ms cubic-bezier(.3, 1.6, .5, 1), color 260ms linear; }
+.dbd-fin8__scale i { display: grid; place-items: center; height: 44px; font-style: normal; clip-path: polygon(50% 0, 100% 25%, 100% 75%, 50% 100%, 0 75%, 0 25%); background: var(--colorScheme-surface); transition: background-color 260ms linear; }
+.dbd-fin8__scale b.is-lit { transform: translateY(-8px) scale(1.08); color: var(--colorScheme-surface); transition-duration: 90ms; } .dbd-fin8__scale .is-lit i { background: var(--bmr-on-pill); transition-duration: 50ms; }
+.dbd-fin8__scale b.is-you { transform: scale(1.18); color: var(--colorScheme-surface); } .dbd-fin8__scale .is-you i { background: var(--bmr-on-pill); }
+.dbd-fin8__scale span { grid-column: span 5; margin: 0 var(--spacing-s6); text-align: left; font: var(--textTheme-bodyMedium); color: var(--colorScheme-onSurfaceVariant); } .dbd-fin8__scale span + span { text-align: right; }
+@keyframes fin8-up { from { opacity: 0; transform: translateY(16px); } }
+@keyframes fin8-in { from { opacity: 0; } }
+.dbd-fin8.is-leaving .dbd-fin8__tx { opacity: 0; transform: translateY(-8px); transition: opacity 220ms var(--motion-ease), transform 260ms var(--motion-ease); }
+/* the card waits for its badge, then the badge settles with the shine and the pill it always has */
+html[data-finale="on"] .dbd-bmr .bmr { opacity: 0; }
+html[data-finale="landed"] .dbd-bmr .bmr__shine { animation: bmr-shine 900ms var(--motion-ease) 120ms both; }
+html[data-finale="landed"] .dbd-bmr .bmr__pill { animation: bmr-pill 420ms var(--motion-ease) 80ms both; }
+@media (prefers-reduced-motion: reduce) {
+  .dbd-fin8 *, html[data-finale="landed"] .dbd-bmr * { animation: none !important; transition: none !important; }
+  .dbd-fin8.is-leaving { opacity: 0; transition: opacity 300ms linear; }
+}

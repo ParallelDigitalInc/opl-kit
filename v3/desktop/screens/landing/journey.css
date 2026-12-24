@@ -1,0 +1,20 @@
+.bjy-fit { width: 452px; zoom: var(--jz, 1); } /* lint-ignore */
+.bjy { position: relative; width: 452px; height: 548px; overflow: hidden; border-radius: var(--radius-xl);
+  background: linear-gradient(180deg, #98C0FB 0%, #C7DCFD 38%, #E6F0FF 70%, #fff 100%); /* lint-ignore */ /* the prototype's .sky */
+  box-shadow: inset 0 0 0 1px var(--colorScheme-outlineVariant), 0 8px 24px -8px rgba(12, 20, 22, .10); /* lint-ignore */
+  font: 500 14px/1.45 var(--font-ui); /* lint-ignore */ /* the prototype's base, so its pane renders as designed */ color: var(--colorScheme-onSurface); text-align: left; -webkit-font-smoothing: antialiased;
+  --ink: var(--colorScheme-onSurface); --ink2: var(--colorScheme-onSurfaceVariant); --ink3: var(--appColors-onSurfaceSubtle); --line: var(--colorScheme-outlineVariant);
+  --soft: var(--colorScheme-surfaceContainer); --onpc: var(--colorScheme-onPrimaryContainer); --okc: #ECFDF5; --onok: #065F46; /* lint-ignore */
+  --head: var(--font-display); --ui: var(--font-ui); }
+.bjy *, .bjy *::before, .bjy *::after { box-sizing: border-box; min-width: 0; }
+.bjy button { font: inherit; color: inherit; background: none; border: 0; padding: 0; }
+.bjy svg.i { width: 16px; height: 16px; flex: none; stroke: currentColor; fill: none; stroke-width: 1.7; stroke-linecap: round; stroke-linejoin: round; }
+.bjy p, .bjy h1, .bjy h2, .bjy h3 { margin: 0; }
+
+.bjy .jy-pop { right: 58px; } /* lint-ignore */
+.bjy .jy-grid { min-height: 0; overflow: hidden; }
+/* the drop shadow belongs to the navy Connect only; once it turns to Request sent the button sits flat on the card, as the
+   product's secondary button does */
+.bjy .jy-pop { box-shadow: none; }
+.bjy .jy-pop .bg.n { box-shadow: inset 0 1px 0 rgba(255, 255, 255, .1), 0 8px 18px -6px rgba(14, 21, 37, .28); } /* lint-ignore */
+.bjy .jy-pop .bg.g { background: var(--colorScheme-surfaceContainer); border-color: transparent; }

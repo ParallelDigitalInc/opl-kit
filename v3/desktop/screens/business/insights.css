@@ -1,0 +1,254 @@
+[data-hier="sizes"] .bizd-page:has(.bizd-mread, .bizd-angrid) { gap: var(--spacing-s48); container: insx / inline-size; }
+[data-hier="sizes"] .bizd-page:has(.bizd-mread) .dsk-head { margin-bottom: calc(var(--spacing-s16) - var(--spacing-s48)); }
+[data-hier="sizes"] .bizd-page:has(.bizd-angrid) .dsk-head { margin-bottom: calc(var(--spacing-s24) - var(--spacing-s48)); }
+[data-hier="sizes"] .bizd-page:has(.bizd-angrid) .bizd-crumbs { margin-bottom: calc(var(--spacing-s16) - var(--spacing-s48)); }
+[data-hier="sizes"] .bizd-page:has(.bizd-mread, .bizd-angrid) .dsk-head__title { font: var(--textTheme-headlineLarge); font-weight: 300; }
+[data-hier="sizes"] .bizd-page:has(.bizd-mread) .dsk-sec { gap: var(--spacing-s16); }
+[data-hier="sizes"] .bizd-page:has(.bizd-mread) .dsk-sec__title { font: var(--textTheme-headlineSmall); font-weight: 300; }
+
+/* BMR insights */
+
+[data-hier="sizes"] .bizd-swf__t { font: var(--textTheme-bodyMedium); font-weight: 400; }
+
+[data-hier="sizes"] .bizd-vz__scale li b { font: var(--textTheme-bodySmall); font-weight: 500; }
+
+/* Bank and Analytics cards */
+[data-hier="sizes"] .bizd-page:has(.bizd-mread) .dsk-cmr__title, [data-hier="sizes"] .is-bankx .dsk-cmr__title { font: var(--textTheme-titleLarge); font-weight: 300; }
+[data-hier="sizes"] .is-bankx .bizd-big .biz-kv__row > b { font: var(--textTheme-headlineMedium); font-weight: 300; }
+[data-hier="sizes"] .is-bankx .bizd-card, [data-hier="sizes"] .bizd-angrid .bizd-card { padding: var(--spacing-s24); }
+[data-hier="sizes"] :is(.is-bankx, .bizd-angrid) :is(.bizd-card__s, .biz-kv__l) { font: var(--textTheme-bodyMedium); font-weight: 400; }
+[data-hier="sizes"] .is-bankx .bizd-bubble .biz-insight, [data-hier="sizes"] .bizd-angrid .biz-insight { font: var(--textTheme-titleLarge); font-weight: 300; line-height: 1.4; }
+
+/* A narrow page (1024) */
+@container insx (max-width: 960px) {
+  [data-hier="sizes"] .bizd-swfs { gap: var(--spacing-s16); }
+  [data-hier="sizes"] :is(.bizd-fc, .bizd-angrid .bizd-card) { padding: var(--spacing-s20); }
+
+  /* the board shows all four parts: two notes a row, as wide as the page allows */
+
+  /* chart ends stay readable when the drawing shrinks */
+  [data-hier="sizes"] .bizd-vz__ends { flex-direction: column; gap: var(--spacing-s4); white-space: nowrap; }
+  [data-hier="sizes"] :is(.bizd-vz__tick, .bizd-vz__end) { font: var(--textTheme-bodyLarge); }
+  [data-hier="sizes"] .bizd-angrid .biz-ac__x text { font: var(--textTheme-headlineMedium); font-family: var(--font-ui); font-weight: 400; }
+}
+@container gstx (max-width: 960px) {
+  /* the lead, as ITR on a narrow page: the figure takes its own width, AI Mitra's read gets the rest */
+  [data-hier="sizes"] .is-bankx .bizd-hero__top { grid-template-columns: auto minmax(0, 1fr); gap: var(--spacing-s16); padding: var(--spacing-s20) var(--spacing-s16) var(--spacing-s20) var(--spacing-s24); }
+  [data-hier="sizes"] .is-bankx .bizd-bubble { padding: var(--spacing-s12) var(--spacing-s16); }
+  [data-hier="sizes"] .is-bankx .bizd-bubble .biz-insight { text-wrap: pretty; }
+  [data-hier="sizes"] .is-bankx .bizd-card { padding: var(--spacing-s20); }
+  [data-hier="sizes"] .is-bankx .bizd-card .biz-kv__row > b { font: var(--textTheme-titleLarge); font-weight: 300; }
+  [data-hier="sizes"] .is-bankx .biz-ac__x text { font: var(--textTheme-headlineSmall); font-family: var(--font-ui); font-weight: 400; }
+}
+/* the question on a side card wraps instead of being cut */
+[data-hier="sizes"] :is(.bizd-bmrcard, .is-bankx .bizd-side, .is-bankx .bizd-chq) .dsk-ask__q { white-space: normal; }
+
+.biz-of { font: var(--textTheme-bodyMedium); font-weight: 400; color: var(--colorScheme-onSurfaceVariant); }
+.biz-kv__row > b .is-watch { color: var(--appColors-onWarningContainer); }
+.biz-dot--off { background: none; box-shadow: inset 0 0 0 1.5px var(--appColors-warning); }
+.is-bankx .bizd-cc__bars i.is-l, .is-bankx .bizd-tip i.is-l, .is-bankx .bizd-vz__k i.is-l { background: color-mix(in srgb, var(--biz-s1) 40%, var(--colorScheme-surface)); }
+.is-bankx .is-many .bizd-cc__bars i { width: 9px; }
+.is-bankx .bizd-g2 .bizd-vz__k { margin: 0; }
+.is-bankx .bizd-chq > .dsk-ask { margin: auto calc(var(--spacing-s12) * -1) calc(var(--spacing-s8) * -1); padding: var(--spacing-s8) var(--spacing-s12); }
+.bizd-drawer:is(.bizd-drawer--bmoney, .bizd-drawer--bbal, .bizd-drawer--bchq, .bizd-drawer--cash) .dsk-modal__body > * { flex: none; }
+.bizd-drawer:is(.bizd-drawer--bmoney, .bizd-drawer--bbal, .bizd-drawer--bchq, .bizd-drawer--cash) .dsk-modal__body > .btn { align-self: flex-start; }
+.is-bankx .bizd-card__head .biz-link { flex: none; white-space: nowrap; }
+@container gstx (max-width: 960px) {
+  .is-bankx .bizd-chq .bizd-card__head { flex-direction: column; align-items: flex-start; gap: var(--spacing-s2); }
+  .is-bankx .is-many .bizd-cc__bars { gap: 1px; }
+  .is-bankx .is-many .bizd-cc__bars i { width: 5px; }
+  .is-bankx .is-many .bizd-cc__cols li:nth-last-child(even) .bizd-cc__x { visibility: hidden; } /* every other month, ending on the latest */
+}
+
+.biz-btab { padding-bottom: var(--spacing-s16); }
+.biz-btab h3 { font: var(--textTheme-bodyLarge); font-weight: 500; color: var(--colorScheme-onSurface); }
+.biz-btab table { width: 100%; border-collapse: collapse; font-variant-numeric: tabular-nums; }
+.biz-btab :is(th, td) { padding: var(--spacing-s10) 0 var(--spacing-s10) var(--spacing-s8); text-align: right; font: var(--textTheme-bodyMedium); font-weight: 400; color: var(--colorScheme-onSurface); }
+.biz-btab thead th { vertical-align: bottom; font: var(--textTheme-bodySmall); font-weight: 400; color: var(--colorScheme-onSurfaceVariant); }
+.biz-btab tr > :first-child { padding-left: 0; text-align: left; }
+.biz-btab tbody tr { box-shadow: inset 0 1px 0 var(--appColors-outlineSubtle); }
+.biz-btab .is-tot > * { font-weight: 500; }
+/* A side panel's question for AI Mitra: under the content, and still in view when the content is longer than the panel */
+.bizd-drawer .dsk-modal__body > .bizd-drawer__ask { flex: none; position: sticky; bottom: calc(0px - var(--spacing-s24)); z-index: 2; padding: var(--spacing-s4) 0 var(--spacing-s12); background: var(--colorScheme-surface); }
+.bizd-drawer__ask::before { content: ""; position: absolute; inset: auto 0 100%; height: var(--spacing-s24); background: linear-gradient(to top, var(--colorScheme-surface), transparent); pointer-events: none; }
+.bizd-drawer .bizd-drawer__ask .dsk-ask { padding: var(--spacing-s10) var(--spacing-s12); }
+/* Every page menu: names in one column, their number or dates in the next, right beside them, and a plain tick at the end */
+.is-gstx .bizd-pop { width: max-content; min-width: 240px; padding: var(--spacing-s8); row-gap: var(--spacing-s2); }
+.is-gstx .bizd-pop:not(.bizd-mpop) { display: grid; grid-template-columns: auto 1fr var(--spacing-s32); column-gap: var(--spacing-s16); }
+.is-gstx .bizd-pop.bizd-pop--dl { grid-template-columns: 1fr; min-width: 208px; }
+.is-gstx .bizd-pop.bizd-mpop { min-width: 208px; }
+.is-gstx .bizd-pop :is(.bizd-pop__opt, .dsk-pop__opt) { min-height: 40px; padding-block: 0; border-radius: var(--radius-md); }
+.is-gstx .bizd-pop .bizd-pop__opt { display: grid; grid-template-columns: subgrid; grid-column: 1 / -1; }
+.is-gstx .bizd-pop__t { display: contents; }
+.is-gstx .bizd-pop__t > * { white-space: nowrap; }
+.is-gstx .bizd-pop__t small { font: var(--textTheme-bodyMedium); font-weight: 400; font-variant-numeric: tabular-nums; }
+.is-gstx .bizd-pop .dsk-pop__opt[aria-selected="true"] { background: var(--colorScheme-surfaceContainer); }
+.is-gstx .bizd-pop .bizd-pop__opt > .icon { grid-column: 3; margin: 0; }
+.bizd-pop__logo { flex: none; width: 20px; height: 20px; display: grid; place-items: center; }
+.bizd-pop__logo img { width: 100%; height: 100%; object-fit: contain; }
+.is-gstx .bizd-pop__logo .icon { margin: 0; color: var(--colorScheme-onSurfaceVariant); }
+.bizd-pop__g { grid-column: 1 / -1; padding: var(--spacing-s20) var(--spacing-s12) var(--spacing-s4); font: var(--textTheme-bodySmall); font-weight: 500; color: var(--colorScheme-onSurfaceVariant); }
+.bizd-pop__g:first-child { padding-top: var(--spacing-s4); }
+.biz-pick--per button { min-height: 48px; }
+/* On a narrow page the pickers go under the title instead of squeezing it */
+.is-gstx:not(.is-bmrx) .bizd-head__row { flex-wrap: wrap; } .is-gstx:not(.is-bmrx) .bizd-head__t { white-space: nowrap; }
+/* The shared period picker: the year switch, that year in full and by quarter, a divider, then the recent spans */
+.is-gstx .bizd-pop.bizd-pop--per { min-width: 296px; }
+.bizd-pop__go { color: var(--colorScheme-onPrimaryContainer); font-weight: 500; }
+.bizd-pop--per.is-still { animation: none; }
+.bizd-pop__set { display: grid; grid-template-columns: subgrid; grid-column: 1 / -1; row-gap: var(--spacing-s2); }
+.bizd-pop__hr { grid-column: 1 / -1; width: calc(100% - 2 * var(--spacing-s12)); height: 1px; margin: var(--spacing-s8) var(--spacing-s12); border: 0; background: var(--colorScheme-outlineVariant); }
+.bizd-yrs { grid-column: 1 / -1; margin: 0 0 var(--spacing-s8); }
+.bizd-yrs button { flex: 1 1 0; width: auto; padding: 0 var(--spacing-s12); white-space: nowrap; }
+.bizd-yrs button:focus-visible { outline: none; box-shadow: var(--focusRing); }
+.is-gstx .bizd-pop--per small { display: inline-flex; align-items: center; gap: var(--spacing-s8); }
+.is-gstx .bizd-pop .bizd-pop__opt.is-off, .is-gstx .bizd-pop .bizd-pop__opt.is-off :is(span, small) { color: var(--colorScheme-onSurfaceVariant); cursor: default; }
+.is-gstx .bizd-pop .bizd-pop__opt.is-off, .bizd-mpop--g [aria-disabled="true"] { opacity: 1; }
+.is-gstx .bizd-mpop--g [data-id="all"] .biz-cb { opacity: 1; }
+.is-gstx .bizd-pop .bizd-pop__opt.is-off:hover { background: none; }
+.is-gstx .bizd-mpop--g .dsk-pop__opt > span { white-space: nowrap; }
+.is-gstx .bizd-mpop--g small { margin-left: auto; padding-left: var(--spacing-s16); font: var(--textTheme-bodyMedium); font-weight: 400; color: var(--colorScheme-onSurfaceVariant); white-space: nowrap; }
+.is-gstx .bizd-mpop--g { left: auto; right: 0; }
+/* Tax credit month by month: thinner columns than the four quarters */
+.is-gstx .bizd-cc--q.is-many .bizd-cc__bars i { width: clamp(12px, 60%, 32px); }
+.is-gstx .bizd-cc--q.is-many .bizd-cc__cols li .bizd-tip { left: calc(50% + 20px); } .is-gstx .bizd-cc--q.is-many .bizd-cc__cols li.is-left .bizd-tip { left: auto; right: calc(50% + 20px); }
+.biz-pick--per small { margin: 0; font: var(--textTheme-bodyMedium); font-weight: 400; }
+.biz-pick .biz-pick__g + li { box-shadow: none; }
+.biz-pick li + .biz-pick__g { padding-top: var(--spacing-s24); }
+.is-gstx .bizd-band--due p { font-weight: 400; color: var(--colorScheme-onSurface); }
+.is-gstx .bizd-band--due p b { font-weight: 500; }
+.is-bankx .bizd-side .dsk-cmr__title { white-space: normal; }
+/* Where your money went: one bar in shades of the chart blue, darkest for the largest, and grey for the rest */
+.biz-went i.is-w0, .biz-dot--w0 { background: var(--biz-s1); }
+.biz-went i.is-w1, .biz-dot--w1 { background: color-mix(in srgb, var(--biz-s1) 70%, var(--colorScheme-surface)); }
+.biz-went i.is-w2, .biz-dot--w2 { background: color-mix(in srgb, var(--biz-s1) 45%, var(--colorScheme-surface)); }
+.biz-went i.is-w3, .biz-dot--w3 { background: color-mix(in srgb, var(--biz-s1) 25%, var(--colorScheme-surface)); }
+.biz-went i:last-child, .biz-rows li:last-child > span > :is(.biz-dot--w3, .biz-dot--w4) { background: var(--colorScheme-outlineVariant); }
+/* Bank's figures carry their change from last year, always on the line under the figure */
+.is-bankx .bizd-hero .dsk-fact .dsk-fact__val { display: flex; flex-direction: column; align-items: flex-start; gap: var(--spacing-s4); overflow: visible; }
+.is-bankx .bizd-hero__x { display: flex; align-items: center; gap: var(--spacing-s6); margin-top: var(--spacing-s4); }
+.biz-head__vs { margin-top: var(--spacing-s4); }
+
+/* what affects the rank most: the finding, then AI Mitra's words under it */
+.bizd-lead { justify-content: space-between; gap: var(--spacing-s20); padding: var(--spacing-s24) var(--spacing-s32) var(--spacing-s32); }
+.bizd-lead__t { display: flex; flex-direction: column; gap: var(--spacing-s2); }
+.bizd-lead .bizd-bubble { margin-left: var(--spacing-s10); } /* room for its tail, which starts under the headline */
+.bizd-lead .bizd-bubble .biz-insight { font: var(--textTheme-titleLarge); font-weight: 300; line-height: 1.4; }
+.bizd-lead .bizd-bubble > .biz-link { grid-column: 1; grid-row: 2; justify-self: start; z-index: 1; margin-top: var(--spacing-s8); transition: opacity var(--motion-slow) var(--motion-ease); }
+.bizd-lead .bizd-bubble > .biz-link::after { inset-block: calc(var(--spacing-s8) * -1); }
+.bizd-lead .bizd-bubble.ins > .ins__go { grid-row: 1 / span 2; }
+.bizd-lead .bizd-bubble:is(.is-wait, .is-writing) > .biz-link { opacity: 0; }
+/* the one card: its name, a line under it, and two findings in neutral grey boxes */
+.bizd-recx__s { margin-top: var(--spacing-s2); font: var(--textTheme-bodyMedium); font-weight: 400; color: var(--colorScheme-onSurfaceVariant); }
+.is-gstx .bizd-recx .bizd-g__head { padding-bottom: 0; box-shadow: none; }
+.bizd-pair { flex: 1 1 auto; display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: var(--spacing-s16); }
+.bizd-pair__i { display: flex; flex-direction: column; justify-content: space-between; gap: var(--spacing-s16); padding: var(--spacing-s16); border-radius: var(--radius-md); background: var(--colorScheme-surfaceContainerLow); }
+.bizd-pair__h { font: var(--textTheme-headlineMedium); font-weight: 300; text-wrap: balance; }
+.bizd-pair__h.is-watch { color: var(--appColors-onWarningContainer); }
+.bizd-pair__h.is-ok { color: var(--appColors-onSuccessContainer); }
+/* a SWOT part's icon in a grey circle, and its name, both in the part's colour */
+.is-gstx .bizd-swh { padding: 0; box-shadow: none; }
+.bizd-swh { display: flex; align-items: center; justify-content: flex-start; gap: var(--spacing-s12); }
+.bizd-swh i { flex: none; display: grid; place-items: center; width: 40px; height: 40px; border-radius: var(--radius-full); background: var(--colorScheme-surfaceContainer); }
+.bizd-swh__t { font: var(--textTheme-headlineSmall); font-weight: 300; }
+.bizd-swh .bizd-recx__s { margin-top: 0; }
+.bizd-swh.is-success :is(i, h3) { color: var(--appColors-onSuccessContainer); }
+.bizd-swh.is-warning :is(i, h3) { color: var(--appColors-onWarningContainer); }
+.bizd-swh.is-info :is(i, h3) { color: var(--colorScheme-onPrimaryContainer); }
+.bizd-swh.is-risk :is(i, h3) { color: var(--colorScheme-error); }
+/* the credit report's side panel: each part headed like the card, its figure in the same grey box */
+.bizd-swx + .bizd-swx { margin-top: var(--spacing-s16); }
+.bizd-swx .bizd-pair__i { margin-top: var(--spacing-s12); gap: var(--spacing-s4); font: var(--textTheme-bodyMedium); font-weight: 400; color: var(--colorScheme-onSurfaceVariant); }
+/* View all: three more insights in each part, one grey box of rows */
+.is-bmrx .dsk-sec:has(> .bizd-nxhead) { scroll-margin-top: calc(64px + var(--spacing-s16)); } /* clear of the top bar */
+.bizd-swall .icon { transition: transform var(--motion-slow) var(--motion-ease); }
+.bizd-swall[aria-expanded="true"] .icon { transform: rotate(180deg); }
+.is-all > .bizd-recx { display: grid; grid-row: span 3; grid-template-rows: subgrid; row-gap: var(--spacing-s16); } /* heads, boxes and rows line up across two cards */
+.bizd-more span { text-wrap: pretty; }
+.bizd-more { list-style: none; margin: 0; padding: var(--spacing-s4) 0; border-radius: var(--radius-md); background: var(--colorScheme-surfaceContainerLow); overflow: hidden; }
+.bizd-more button { display: flex; align-items: center; justify-content: space-between; gap: var(--spacing-s12); width: 100%; min-height: 44px; padding: var(--spacing-s8) var(--spacing-s16); text-align: left; font: var(--textTheme-bodyMedium); font-weight: 400; color: var(--colorScheme-onSurface); }
+.bizd-more button:hover { background: var(--colorScheme-surfaceContainer); }
+.bizd-more button:focus-visible { box-shadow: inset 0 0 0 2px var(--colorScheme-primary); }
+.bizd-more .icon { flex: none; color: var(--colorScheme-onSurfaceVariant); }
+/* SWOT as flashcards: decks, one card at a time, cards that turn over (presenter panel) */
+.bizd-swfs { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: var(--spacing-s24); }
+.bizd-swf__say { display: grid; flex: 1 1 auto; }
+.bizd-swf__f { grid-area: 1 / 1; display: flex; flex-direction: column; justify-content: space-between; align-items: flex-start; gap: var(--spacing-s16); visibility: hidden; }
+.bizd-swf__f.is-on { visibility: visible; }
+.is-bmrx .bizd-swf__t { font: var(--textTheme-headlineMedium); font-weight: 300; text-wrap: balance; color: var(--colorScheme-onSurface); }
+.bizd-swf__nav { display: flex; align-items: center; gap: var(--spacing-s8); }
+.bizd-swf__n { flex: 1 1 auto; font: var(--textTheme-bodyMedium); font-weight: 400; color: var(--colorScheme-onSurfaceVariant); }
+.bizd-swf__go { flex: none; display: grid; place-items: center; width: 36px; height: 36px; border-radius: var(--radius-full); background: var(--colorScheme-surfaceContainer); color: var(--colorScheme-onSurface); }
+.bizd-swf__go:hover { background: var(--colorScheme-surfaceContainerHigh); }
+.bizd-swf__go:focus-visible, .bizd-one__p:focus-visible, .bizd-turn__a:focus-visible { box-shadow: 0 0 0 2px var(--colorScheme-surface), 0 0 0 4px var(--colorScheme-primary); }
+/* decks: two card edges showing behind the top one */
+.bizd-deck { position: relative; padding-bottom: 12px; }
+.bizd-deck::before, .bizd-deck::after { content: ''; position: absolute; height: 40px; border: 1px solid var(--colorScheme-outlineVariant); border-radius: var(--radius-card); background: var(--colorScheme-surface); }
+.bizd-deck::before { left: 20px; right: 20px; bottom: 0; }
+.bizd-deck::after { left: 10px; right: 10px; bottom: 6px; }
+.is-gstx .bizd-deck__c { position: relative; z-index: 1; display: flex; flex-direction: column; gap: var(--spacing-s20); height: 100%; padding: var(--spacing-s20); }
+/* one at a time */
+.is-gstx .bizd-one { display: grid; grid-template-columns: 280px minmax(0, 1fr); gap: var(--spacing-s24); padding: var(--spacing-s24); }
+.bizd-one__l { display: flex; flex-direction: column; gap: var(--spacing-s4); }
+.bizd-one__p { display: flex; align-items: center; gap: var(--spacing-s12); padding: var(--spacing-s12); border-radius: var(--radius-md); text-align: left; }
+.bizd-one__p:hover, .bizd-one__p[aria-pressed="true"] { background: var(--colorScheme-surfaceContainerLow); }
+.bizd-one__p i { flex: none; display: grid; place-items: center; width: 40px; height: 40px; border-radius: var(--radius-full); background: var(--colorScheme-surfaceContainer); }
+.bizd-one__p b { display: block; font: var(--textTheme-headlineSmall); font-weight: 300; }
+.bizd-one__p .bizd-recx__s { margin: 0; }
+.bizd-one__c { display: flex; flex-direction: column; justify-content: space-between; gap: var(--spacing-s24); padding: var(--spacing-s32); border-radius: var(--radius-md); }
+.bizd-one__f { display: flex; flex-direction: column; align-items: flex-start; gap: var(--spacing-s16); }
+.is-bmrx .bizd-one__c .bizd-swf__t { max-width: 560px; font: var(--textTheme-displayMedium); font-weight: 300; }
+.bizd-one__c .bizd-swf__go { background: var(--colorScheme-surface); }
+.bizd-one__c .bizd-swf__n { color: var(--colorScheme-onSurface); }
+/* turn over */
+.bizd-turn { perspective: 1400px; }
+.bizd-turn__in { position: relative; display: grid; height: 100%; min-height: 320px; transform-style: preserve-3d; transition: transform 480ms var(--motion-ease); }
+.bizd-turn.is-on .bizd-turn__in { transform: rotateY(180deg); }
+.bizd-turn__a, .bizd-turn__b { grid-area: 1 / 1; display: flex; flex-direction: column; min-width: 0; padding: var(--spacing-s20); border-radius: var(--radius-card); backface-visibility: hidden; text-align: left; }
+.bizd-turn__a { gap: var(--spacing-s20); color: var(--colorScheme-onSurface); transition: box-shadow var(--motion-base) var(--motion-ease); }
+.bizd-turn__a:hover { box-shadow: var(--elevation-level3); }
+.bizd-turn__h { display: flex; align-items: center; gap: var(--spacing-s12); }
+.bizd-turn__a i { flex: none; display: grid; place-items: center; width: 40px; height: 40px; border-radius: var(--radius-full); background: var(--colorScheme-surface); }
+.bizd-turn__h b { display: block; font: var(--textTheme-headlineSmall); font-weight: 300; }
+.bizd-turn__h span span, .bizd-turn__m { font: var(--textTheme-bodyMedium); font-weight: 400; }
+.bizd-turn__t { margin: auto 0; font: var(--textTheme-headlineLarge); font-weight: 300; text-wrap: balance; }
+.bizd-turn__m { display: flex; align-items: center; justify-content: space-between; font-weight: 500; }
+.bizd-turn__b { transform: rotateY(180deg); background: var(--colorScheme-surface); border: 1px solid var(--colorScheme-outlineVariant); }
+.bizd-turn__b header { display: flex; align-items: center; justify-content: space-between; margin-bottom: var(--spacing-s8); }
+.bizd-turn__b h3 { font: var(--textTheme-headlineSmall); font-weight: 300; }
+.bizd-turn__b ul { list-style: none; margin: 0 calc(var(--spacing-s8) * -1); padding: 0; }
+.bizd-turn__b li button { width: 100%; min-height: 44px; padding: var(--spacing-s8); border-radius: var(--radius-sm); text-align: left; text-wrap: pretty; font: var(--textTheme-bodyMedium); font-weight: 400; color: var(--colorScheme-onSurface); }
+.bizd-turn__b li button:hover { background: var(--colorScheme-surfaceContainerLow); }
+.bizd-turn__b li button:focus-visible { box-shadow: inset 0 0 0 2px var(--colorScheme-primary); }
+.bizd-one__c.is-success, .bizd-turn.is-success .bizd-turn__a { background: var(--appColors-successContainer); }
+.bizd-one__c.is-warning, .bizd-turn.is-warning .bizd-turn__a { background: var(--appColors-warningContainer); }
+.bizd-one__c.is-info, .bizd-turn.is-info .bizd-turn__a { background: var(--colorScheme-primaryContainer); }
+.bizd-one__c.is-risk, .bizd-turn.is-risk .bizd-turn__a { background: var(--colorScheme-errorContainer); }
+.is-success:is(.bizd-one__p, .bizd-turn) :is(i, b, h3) { color: var(--appColors-onSuccessContainer); }
+.is-warning:is(.bizd-one__p, .bizd-turn) :is(i, b, h3) { color: var(--appColors-onWarningContainer); }
+.is-info:is(.bizd-one__p, .bizd-turn) :is(i, b, h3) { color: var(--colorScheme-onPrimaryContainer); }
+.is-risk:is(.bizd-one__p, .bizd-turn) :is(i, b, h3) { color: var(--colorScheme-error); }
+.bizd-turn.is-risk .bizd-turn__a b { color: var(--colorScheme-onErrorContainer); } /* readable on the red tint */
+@container gstx (max-width: 960px) { .bizd-swfs { grid-template-columns: repeat(2, minmax(0, 1fr)); gap: var(--spacing-s20); } .is-gstx .bizd-one { grid-template-columns: 220px minmax(0, 1fr); } }
+@media (prefers-reduced-motion: reduce) { .bizd-turn__in { transition: none; } }
+.dsk-sec__head.bizd-nxhead { align-items: flex-start; }
+.bizd-nxhead__s { margin-top: var(--spacing-s2); font: var(--textTheme-bodyMedium); font-weight: 400; color: var(--colorScheme-onSurfaceVariant); }
+@container gstx (max-width: 960px) {
+  .bizd-lead { padding: var(--spacing-s20) var(--spacing-s20) var(--spacing-s24) var(--spacing-s24); }
+  .is-bmrx .bizd-g2 { gap: var(--spacing-s16); }
+  .bizd-pair { grid-template-columns: minmax(0, 1fr); gap: var(--spacing-s12); }
+}
+/* GSTR-1 vs GSTR-3B: a mark for each month of the period */
+.is-gstx .bizd-mm { grid-template-columns: repeat(var(--n, 12), 1fr); }
+/* Unclaimed credit's panel: the total, a bar for each reason with what it means under it, and the one thing left to do on the green of "can still be claimed" */
+.bizd-drawer--uncl .dsk-modal__body > * { flex: none; }
+.bizd-drawer--uncl .dsk-modal__body > .btn { align-self: flex-start; }
+.bizd-uncl__sum { padding: var(--spacing-s20) 0 var(--spacing-s16); }
+.bizd-uncl li.is-b { --_c: var(--appColors-success); }
+.bizd-uncl li.is-warn { --_c: var(--appColors-warning); }
+.bizd-uncl li.is-c { --_c: var(--colorScheme-outline); }
+.bizd-uncl em { grid-column: 1 / -1; font: var(--textTheme-bodySmall); font-style: normal; font-weight: 400; color: var(--colorScheme-onSurfaceVariant); }
+.bizd-uncl__next { display: flex; flex-direction: column; align-items: flex-start; gap: var(--spacing-s4); padding: var(--spacing-s20); border-radius: var(--radius-card); background: var(--appColors-successContainer); }
+.bizd-uncl__next h3 { margin: 0; font: var(--textTheme-titleMedium); font-weight: 500; color: var(--colorScheme-onSurface); }
+.bizd-uncl__next p { font: var(--textTheme-bodyMedium); font-weight: 400; color: var(--colorScheme-onSurface); }
+.bizd-uncl__next .btn { width: auto; margin-top: var(--spacing-s12); background: var(--colorScheme-surface); }

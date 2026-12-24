@@ -1,0 +1,68 @@
+/* BMR insights */
+
+/* Bank and Analytics cards */
+
+/* A narrow page (1024) */
+
+/* the question on a side card wraps instead of being cut */
+
+.biz-of { font: var(--textTheme-bodyMedium); font-weight: 400; color: var(--colorScheme-onSurfaceVariant); }
+.biz-kv__row > b .is-watch { color: var(--appColors-onWarningContainer); }
+.biz-dot--off { background: none; box-shadow: inset 0 0 0 1.5px var(--appColors-warning); }
+
+/* phone: the month tables in a sheet */
+.biz-btab { padding-bottom: var(--spacing-s16); }
+.biz-btab h3 { font: var(--textTheme-bodyLarge); font-weight: 500; color: var(--colorScheme-onSurface); }
+.biz-btab table { width: 100%; border-collapse: collapse; font-variant-numeric: tabular-nums; }
+.biz-btab :is(th, td) { padding: var(--spacing-s10) 0 var(--spacing-s10) var(--spacing-s8); text-align: right; font: var(--textTheme-bodyMedium); font-weight: 400; color: var(--colorScheme-onSurface); }
+.biz-btab thead th { vertical-align: bottom; font: var(--textTheme-bodySmall); font-weight: 400; color: var(--colorScheme-onSurfaceVariant); }
+.biz-btab tr > :first-child { padding-left: 0; text-align: left; }
+.biz-btab tbody tr { box-shadow: inset 0 1px 0 var(--appColors-outlineSubtle); }
+.biz-btab .is-tot > * { font-weight: 500; }
+/* A side panel's question for AI Mitra: under the content, and still in view when the content is longer than the panel */
+
+/* Every page menu: names in one column, their number or dates in the next, right beside them, and a plain tick at the end */
+
+.biz-pick--per button { min-height: 48px; }
+/* On a narrow page the pickers go under the title instead of squeezing it */
+
+/* The shared period picker: the year switch, that year in full and by quarter, a divider, then the recent spans */
+
+/* Tax credit month by month: thinner columns than the four quarters */
+
+.biz-pick--per small { margin: 0; font: var(--textTheme-bodyMedium); font-weight: 400; }
+.biz-pick .biz-pick__g + li { box-shadow: none; }
+.biz-pick li + .biz-pick__g { padding-top: var(--spacing-s24); }
+
+/* Where your money went: one bar in shades of the chart blue, darkest for the largest, and grey for the rest */
+.biz-went i.is-w0, .biz-dot--w0 { background: var(--biz-s1); }
+.biz-went i.is-w1, .biz-dot--w1 { background: color-mix(in srgb, var(--biz-s1) 70%, var(--colorScheme-surface)); }
+.biz-went i.is-w2, .biz-dot--w2 { background: color-mix(in srgb, var(--biz-s1) 45%, var(--colorScheme-surface)); }
+.biz-went i.is-w3, .biz-dot--w3 { background: color-mix(in srgb, var(--biz-s1) 25%, var(--colorScheme-surface)); }
+.biz-went i:last-child, .biz-rows li:last-child > span > :is(.biz-dot--w3, .biz-dot--w4) { background: var(--colorScheme-outlineVariant); }
+/* Bank's figures carry their change from last year, always on the line under the figure */
+
+.biz-head__vs { margin-top: var(--spacing-s4); }
+
+/* what affects the rank most: the finding, then AI Mitra's words under it */
+
+/* the one card: its name, a line under it, and two findings in neutral grey boxes */
+
+/* a SWOT part's icon in a grey circle, and its name, both in the part's colour */
+
+/* the credit report's side panel: each part headed like the card, its figure in the same grey box */
+
+/* View all: three more insights in each part, one grey box of rows */
+
+/* SWOT as flashcards: decks, one card at a time, cards that turn over (presenter panel) */
+
+/* decks: two card edges showing behind the top one */
+
+/* one at a time */
+
+/* turn over */
+
+/* GSTR-1 vs GSTR-3B: a mark for each month of the period */
+
+/* Unclaimed credit's panel: the total, a bar for each reason with what it means under it, and the one thing left to do on the green of "can still be claimed" */
+
