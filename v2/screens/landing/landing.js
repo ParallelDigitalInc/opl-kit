@@ -47,10 +47,14 @@ const nav = $('#nav');
 // over the hero's blue sky the menu stays white; it turns dark as the first light thing, the hero button, reaches it
 const skyEnd = $('.hs-sky') && $('.hx-pill');
 const endSky = $('.end__dawn'); // the ending fades from white; past it the sky is blue
+const midSky = $('.dsec'); // the Dashboard sits on the same sky, mid-page (chapters.css)
+const midCards = midSky?.querySelector('.dsec__cards');
+const onMid = (y) => !!midCards && midSky.getBoundingClientRect().top < y && midCards.getBoundingClientRect().top > y; // only its deep blue top; the white menu suits the cards and pale clouds below
 const lift = () => {
   nav.classList.toggle('is-scrolled', scrollY > 40);
   const h = nav.firstElementChild.offsetHeight;
-  nav.classList.toggle('is-sky', (!!skyEnd && skyEnd.getBoundingClientRect().top > h) || (!!endSky && endSky.getBoundingClientRect().bottom - 80 < h)); // and white again over the ending's sky
+  nav.classList.toggle('is-mid', onMid(h / 2)); // the white pill passes under it here, so its blue holds firmer
+  nav.classList.toggle('is-sky', (!!skyEnd && skyEnd.getBoundingClientRect().top > h) || onMid(h / 2) || (!!endSky && endSky.getBoundingClientRect().bottom - 80 < h)); // and white again over the ending's sky
 };
 lift(); addEventListener('scroll', lift, { passive: true });
 

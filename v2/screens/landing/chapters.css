@@ -1,0 +1,31 @@
+/* Section grounds (Shreya, 24 Dec: "very hard to differentiate between sections … too white … floating"; picked "B, grey panels").
+   Refs Stripe, Wise, Ramp: a new subject gets a new ground, cards take the opposite tone, flat, one loud moment mid-page.
+     BMR grey band, white cards · Business Growth white, tinted panels · Dashboard on the hero's sky · trust and FAQ white, one line between
+   The Dashboard's panel is drawn behind its section, so every section keeps the page's own left and right edges. Loaded after end.css. */
+.lp { --ch-r: clamp(28px, 2.8vw, 40px); --ch-gap: clamp(56px, 6.7vw, 96px); }
+
+/* ---------- BMR: grey ground, white cards ---------- */
+.lp .bmp { background: var(--colorScheme-surfaceContainer); } /* a straight, full-width band right under the city: rounded corners at full width looked cut off (Shreya, 24 Dec) */
+.lp :is(.bmp, .dsec) .bmp__card { background: var(--colorScheme-surface); box-shadow: none; } /* flat: a shadow made them look clickable (Shreya, 24 Dec); white on the ground is enough */
+.lp .bmp .bmp__stage { border-color: transparent; box-shadow: none; }
+
+/* ---------- Dashboard: the hero's sky, treated as in the hero (Shreya, 24 Dec: "feels darker than it should be"): a deeper blue only behind the
+   white words at the top, then the photo's own light and clouds; the closing line sits on those, so it is ink with the usual dark button ---------- */
+.lp .dsec { position: relative; isolation: isolate; margin-top: clamp(24px, 6.1vw, 88px); color: var(--colorScheme-onPrimary); } /* lint-ignore */ /* 120 with the panel above it */
+.lp .dsec::before { content: ""; position: absolute; z-index: -1; inset: 0 var(--spacing-s24); border-radius: var(--ch-r); background: linear-gradient(180deg, #9CC6E4 0, #8FB7DD 130px, #8AB2DA 270px, #EAF5FF 640px) 0 0 / 100% 100% no-repeat, url(img/hero2/sky.jpg) 50% 0 / 100% 136% no-repeat; background-blend-mode: multiply; } /* lint-ignore */
+/* the photo fades to white at its foot, so it runs past the edge; no background colour here, it would multiply into the photo and turn it navy */
+.lp .dsec :is(.dsec__title, .dsec__lead) { color: inherit; }
+.lp .dsec .bmp__card { color: var(--colorScheme-onSurface); }
+/* the AI Mitra glass, evened out for the sky: one see-through white, as the usual one turns into a baby-blue gradient here (Shreya, 24 Dec: "can do with some transparency") */
+.lp .dsec .mask { background: color-mix(in srgb, var(--colorScheme-surface) 78%, transparent); -webkit-backdrop-filter: blur(20px); backdrop-filter: blur(20px); }
+.lp .dsec .mask::before { opacity: 0; }
+.lp .dsec .mask:focus-visible { outline: 2px solid var(--colorScheme-onPrimary); outline-offset: 3px; box-shadow: none; }
+/* the menu over the deep top of this sky: nearly solid blue, so the white links stay readable as the pill and title pass under */
+.lp .lp-nav.is-scrolled.is-sky.is-mid .lp-nav__bar.glass-nav { background: color-mix(in srgb, #1B57AD 90%, transparent); } /* lint-ignore */
+
+/* ---------- trust and FAQ share the white: one line between them ---------- */
+.lp .lp-trust { padding-bottom: var(--ch-gap); }
+.lp .lp-faq { padding-top: 0; }
+.lp .lp-faq__grid::before { content: ""; grid-column: 1 / -1; height: 1px; margin-bottom: calc(var(--ch-gap) - var(--spacing-s48)); background: var(--colorScheme-outlineVariant); }
+
+@media (max-width: 860px) { .lp .dsec::before { inset-inline: 0; background-size: 100% 100%, auto 136%; background-position: 0 0, 60% 0; } } /* phones and tablets: edge to edge, so the words keep their margin inside the sky */
