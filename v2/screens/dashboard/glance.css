@@ -182,9 +182,3 @@
   .dbd-page--frame :is(.dbd-gl, .dbd-ml, .dbd-fin, .dbd-biz, .dbd-bmr), .dbd-page--frame :is(.dbd-gl, .dbd-ml, .dbd-fin, .dbd-biz, .dbd-bmr):hover, .dbd-page--frame .dbd-fin__art, .dbd-page--frame .dbd-fin:hover .dbd-fin__art { transform: none; transition: none; }
 }
 @media (prefers-reduced-motion: reduce) { .dbd-gl__ask, .dbd-gl__ask .icon, .dbd-fy__b .icon { transition: none; } }
-
-/* What the rank means, from the (i): the kit's tooltip, one line between the title and the badge */
-.dbd-page--frame .dbd-bmr { overflow: visible; }
-.dbd-bmr .dsk-cmr__head { position: relative; }
-.dbd-bmr__tip { left: var(--_pad); top: calc(100% + var(--spacing-s2)); width: max-content; padding: var(--spacing-s6) var(--spacing-s12); cursor: default; }
-.dbd-bmr:has(.dsk-info:is(:hover, :focus)) .dbd-bmr__tip { opacity: 1; visibility: visible; transform: none; transition-delay: 0s; }

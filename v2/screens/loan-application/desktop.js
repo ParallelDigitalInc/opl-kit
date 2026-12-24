@@ -337,7 +337,7 @@ const dpCard = (id, title, body, extra = '') => `<section class="dsk-card dsk-dp
 // badge in a mostly empty column, and BMR came back as its own section lower down). One place for BMR: the badge, what
 // shapes it, the question for AI Mitra. Overview keeps the plain card (its hero row is shorter).
 const mineBmr = (settled = false, insights = false) => `<section class="dsk-cmr dsk-dp-bmrcard ${insights ? 'dsk-dp-bmrcard--full' : ''}" aria-labelledby="dsk-bmr-t">
-    <header class="dsk-cmr__head"><h2 class="dsk-cmr__title" id="dsk-bmr-t">${ctx.ui.bmrLogo()}<button type="button" class="dsk-info" data-act="bmr-open" aria-label="Score breakdown">${ic('info-circle', 16)}</button></h2></header>
+    <header class="dsk-cmr__head"><h2 class="dsk-cmr__title" id="dsk-bmr-t">${ctx.ui.bmrLogo()}</h2></header>
     <div class="dsk-cmr__body"><button type="button" class="dp-bmrsec__b" data-act="bmr-open" aria-label="Your BMR is 1, excellent. Score breakdown">${ctx.bmrBadge('Excellent', '', settled || ctx.S.bmrSeen ? '' : 'is-pending')}</button></div>
     ${insights ? `<div class="dsk-dp-bmrlist" aria-label="What shapes your BMR">${ctx.dpGauges()}</div>` : ''}
     ${mitraRow(HIER ? 'How do I keep it?' : 'How can I improve it?')}
