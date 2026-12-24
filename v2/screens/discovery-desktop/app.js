@@ -42,14 +42,14 @@ async function sidebarCss() {
 // visit can't have yet put right: before going live nobody can have sent a request, saved a business or got a message
 const HIER = !!document.documentElement.dataset.hier;
 const setText = (el, v) => { if (el.textContent !== v) el.textContent = v; };
-// My network's lists: icon, name and how many are in it, after Airbnb's chips (Shreya, 23 Dec)
+// My network's lists: icon, name and how many are in it, after Airbnb's chips (23 Dec)
 const LIST_ICONS = { conn: 'users-group-rounded', req: 'user-plus-rounded', saved: 'bookmark', sent: 'plain' };
 function listChips(doc) {
   doc.querySelectorAll('.nw-sg[data-c]:not(:has(.icon))').forEach((c) => {
     c.insertAdjacentHTML('afterbegin', icon(LIST_ICONS[c.dataset.v], 18)); c.insertAdjacentHTML('beforeend', `<i>${c.dataset.c}</i>`);
   });
 }
-// My network opens on the sky, like the landing and My business (Shreya, 24 Dec: "looks so boring right now"): how many
+// My network opens on the sky, like the landing and My business (24 Dec): how many
 // businesses you're connected with, and whose they are. Both are read off the Connections list, so they always match it.
 function netSky(doc) {
   const cols = doc.querySelector('.nw-cols'); const chip = cols?.querySelector('.nw-sg[data-v="conn"]'); if (!chip) return;
@@ -88,10 +88,9 @@ function tidy(doc) {
   const top = doc.querySelector('.dh-top #tbQ'); if (top && top.placeholder !== 'Search') top.placeholder = 'Search'; // as in the other hubs
   const row = doc.querySelector('.dh-row2'); doc.documentElement.toggleAttribute('data-landing', !!row);
   if (!row) { if (/^(network|messages|search|biz|mybiz)/.test(doc.defaultView.oplRun('S.screen'))) doc.documentElement.removeAttribute('data-first'); return; } // these are only there once you're live
-  const first = doc.defaultView.oplRun('S.screen') !== 'repeat'; // asked of the prototype, not read off the row's looks, which Mallika's newer top section changes
+  const first = !/^(repeat|live)$/.test(doc.defaultView.oplRun('S.screen')); // asked of the prototype, not read off the row's looks, which a newer top section changes
   doc.documentElement.toggleAttribute('data-first', first);
   doc.querySelectorAll('.dh-fig b, .dh-cf b, .dh-fact__v').forEach((b) => { const v = b.textContent.replace(/^0(\d years?)/, '$1').replace(/^1 years$/, '1 year'); setText(b, v); if (b.title && b.title !== v) b.title = v; });
-  const ask = row.querySelector('.dh-ai__c'); if (ask) setText(ask, 'How can I get more enquiries?');
   if (!first) return;
   const connect = [...doc.querySelectorAll('.dh-card .dh-bp, .dh-cc .dh-bp')].find((b) => b.textContent.trim() === 'Connect');
   if (connect) doc.querySelectorAll('.dh-card .dh-bx, .dh-cc .dh-bx').forEach((x) => { x.outerHTML = connect.outerHTML; });
@@ -136,31 +135,29 @@ mountPort({
     const swap = () => doc.querySelectorAll('aside.dh-side:not(.dsk-nav)').forEach((a) => { a.outerHTML = SIDEBAR; });
     const acct = () => doc.querySelectorAll('.dh-top .dh-acts:not(:has(.dsk-acct))').forEach((a) => a.insertAdjacentHTML('beforeend', ACCT));
     // AI Mitra (js/shell.js, css/mitra.css) floats just above the Messages dock wherever the dock sits at this frame's
-    // height (Shreya, 20 Dec: the button landed on the dock); while the dock is open as a chat, the button steps aside
+    // height (20 Dec); while the dock is open as a chat, the button steps aside
     const app = document.getElementById('app'); const frame = app.querySelector('iframe');
     const lift = () => {
-      if (HIER && doc.querySelector('.scrim')) { app.classList.add('mi-dock-open'); return; } // a dialog has the page: the button waits (24 Dec)
+      if (HIER) return; // no AI Mitra in Discovery Hub (24 Dec)
       const dk = doc.querySelector('.nw-dk'); const fh = frame?.clientHeight || 0;
       // on Messages the corner is the chat's Send button: the button sits just above the composer there
       if (doc.querySelector('.ms-pg')) { app.style.setProperty('--mi-lift', '104px'); app.classList.remove('mi-dock-open'); return; }
       // the go-live steps keep Continue and Go live in a bar along the bottom: the button sits just above it (24 Dec)
       if (doc.querySelector('.ob .pfoot')) { app.style.setProperty('--mi-lift', '88px'); app.classList.remove('mi-dock-open'); return; }
-      // the product form keeps Cancel and Save in a bar along the bottom, and so does Edit profile: the button sits just above it (24 Dec)
-      if (HIER && doc.querySelector('.sheet, #app > .st-foot')) { app.style.setProperty('--mi-lift', '88px'); app.classList.remove('mi-dock-open'); return; }
       if (!dk || !fh || !dk.getClientRects().length) { app.style.setProperty('--mi-lift', '24px'); app.classList.remove('mi-dock-open'); return; }
-      // AI Mitra keeps its corner, as on every other page (Mallika, 23 Dec: "not aligned, out of place"); the Messages
+      // AI Mitra keeps its corner, as on every other page (23 Dec); the Messages
       // dock moves left to make room for it (css above), and the button only steps aside while the dock is open as a chat
       const above = fh - dk.getBoundingClientRect().top; // frame bottom to the dock's top
-      app.style.setProperty('--mi-lift', '24px'); app.classList.toggle('mi-dock-open', !HIER && above > fh * 0.4); // in Clearer sizes the two sit on one line, so it stays
+      app.style.setProperty('--mi-lift', '24px'); app.classList.toggle('mi-dock-open', above > fh * 0.4);
     };
     // a few dialogs set their type size inline: clear it, so css/hierarchy-discovery.css sizes them like the rest (24 Dec)
     const INLINE = '#skT, .modal .h, .modal .link, .modal label.card span > span, .modal button.card span > span, .modal :is(div, small)[style*="font-size:11"], .modal div[style*="font-size:12.5"]';
-    const unsize = () => doc.querySelectorAll(INLINE).forEach((e) => { if (!/font(-size)?\s*:/.test(e.getAttribute('style') || '')) return; e.style.removeProperty('font'); e.style.removeProperty('font-size'); if (e.matches('div:not(#skT):not(.h), small')) e.classList.add('is-read'); });
+    const unsize = () => doc.querySelectorAll(INLINE).forEach((e) => { if (e.closest('.gate') || !/font(-size)?\s*:/.test(e.getAttribute('style') || '')) return; e.style.removeProperty('font'); e.style.removeProperty('font-size'); if (e.matches('div:not(#skT):not(.h), small')) e.classList.add('is-read'); });
     const fix = () => { if (HIER) { tidy(doc); sharePrivacy(w, doc); unsize(); } };
     swap(); acct(); fix(); lift(); new w.MutationObserver(() => { swap(); acct(); fix(); lift(); }).observe(doc.getElementById('app'), { childList: true, subtree: true, attributes: true, attributeFilter: ['class'] });
     doc.addEventListener('transitionend', lift); doc.addEventListener('scroll', lift, { capture: true, passive: true }); // the dock sits on the page, so it moves as it scrolls w.addEventListener('resize', lift); addEventListener('resize', lift);
   },
-  // go live is four steps (Shreya, 17 Dec): who sees what is set in each section; the prototype's step-5 variant stays out of the panel
+  // go live is four steps (17 Dec): who sees what is set in each section; the prototype's step-5 variant stays out of the panel
   current: (w, doc) => sel(doc).value || null,
   // privacy: Edit profile on its Privacy and visibility part, the same choices as on Business profile (24 Dec)
   jump: (w, doc, step) => {

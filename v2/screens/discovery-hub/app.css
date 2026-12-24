@@ -3,7 +3,7 @@
    clouds, sheets, nav, toast, page transitions) comes from ../loan-application/app.css. Tokens only (npm run lint). */
 
 /* ---------- Type: Finance Hub's two weights (Stack Sans Light; Manrope Regular and Medium) ----------
-   Shreya, 17 Dec: Finance Hub is the reference. The tokens carry the Figma weights (Stack Sans 400/500, Manrope
+   17 Dec: Finance Hub is the reference. The tokens carry the Figma weights (Stack Sans 400/500, Manrope
    SemiBold); here they are restated at the weights Finance Hub draws, for this hub only. Buttons take Finance's
    Medium and its sentence-case large button from ../loan-application/app.css. */
 #app {
@@ -490,7 +490,7 @@ button.dh-field { cursor: text; }
 .dh-place { display: flex; align-items: flex-start; gap: var(--spacing-s12); transition: opacity var(--motion-base) var(--motion-ease); }
 .dh-place--flat { align-items: center; }
 .dh-place__i { flex: none; width: 32px; height: 32px; border-radius: var(--radius-sm); display: grid; place-items: center; background: var(--colorScheme-surfaceContainer); color: var(--colorScheme-onSurfaceVariant); transition: background-color var(--motion-base) var(--motion-ease), color var(--motion-base) var(--motion-ease); }
-.dh-place__i.is-on { background: var(--appColors-infoContainer); color: var(--appColors-info); }
+.dh-place__i.is-on { color: var(--colorScheme-onSurface); } /* the switch already says it is on */
 .dh-place__t { flex: 1 1 auto; min-width: 0; display: flex; flex-direction: column; gap: var(--spacing-s4); }
 .dh-place__name { display: flex; align-items: center; gap: var(--spacing-s8); }
 .dh-place__name b { font: var(--textTheme-bodyMedium); color: var(--colorScheme-onSurface); }
@@ -801,12 +801,12 @@ button.dh-field { cursor: text; }
 .dh-obprog i { display: block; height: 100%; width: calc(var(--p) * 100%); border-radius: 0 var(--radius-full) var(--radius-full) 0; background: var(--appColors-info); animation: dh-prog 600ms var(--motion-ease) both; }
 @keyframes dh-prog { from { width: calc(var(--p0) * 100%); } }
 
-/* ---------- 17 Dec: Finance Hub's patterns (Shreya: Finance Hub is the reference) ---------- */
+/* ---------- 17 Dec: Finance Hub's patterns ---------- */
 /* tags at Finance's 11px */
 .dh-tag, .dh-badge { font: var(--textTheme-labelSmall); font-weight: 500; padding: 0 var(--spacing-s10); }
 /* chips at Finance's 36 */
 .dh-chip { height: 36px; padding: 0 var(--spacing-s12); }
-/* View all in the navy secondary, as Finance Hub (Shreya, 11 Dec) */
+/* View all in the navy secondary, as Finance Hub (11 Dec) */
 #app .dh-viewall, #app .dh-viewall .icon { color: var(--colorScheme-secondary); }
 /* section titles stand alone, as in Finance Hub */
 .dh-sec__icon { display: none; }
@@ -884,7 +884,7 @@ button.dh-field { cursor: text; }
 .dh-pv__sec .section__title { padding: 0; }
 .dh-pv .dh-mutual > span:last-child { min-width: 0; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
 .dh-catoff p, .dh-catlock__card p { text-wrap: balance; }
-/* 17 Dec, Shreya: the identity card's head on the sky (Finance Hub's pick card), room to breathe, trust markers first */
+/* 17 Dec: the identity card's head on the sky (Finance Hub's pick card), room to breathe, trust markers first */
 .dh-pv__id { gap: 0; padding: var(--spacing-s4); }
 .dh-pv__head { position: relative; isolation: isolate; overflow: hidden; display: flex; align-items: flex-start; gap: var(--spacing-s16); padding: var(--spacing-s24) var(--spacing-s20); border-radius: var(--radius-lg);
   background: linear-gradient(color-mix(in srgb, var(--colorScheme-surface) 35%, transparent), color-mix(in srgb, var(--colorScheme-surface) 35%, transparent)), var(--gradients-skyHero); }
@@ -897,7 +897,7 @@ button.dh-field { cursor: text; }
 .dh-pv__fact span { font: var(--textTheme-bodySmall); font-weight: 400; color: var(--colorScheme-onSurfaceVariant); }
 .dh-pv__fact b { font: var(--textTheme-bodyLarge); font-weight: 500; color: var(--colorScheme-onSurface); }
 .dh-pv__id > .dh-mutual, .dh-pv__id > .dh-pv__conn { margin: 0 var(--spacing-s16) var(--spacing-s16); padding-top: var(--spacing-s16); box-shadow: inset 0 1px 0 var(--appColors-outlineSubtle); }
-/* Product tile = desktop's own-catalogue tile (Shreya, 17 Dec): a card (radius 20, hairline, level 1) with the photo
+/* Product tile = desktop's own-catalogue tile (17 Dec): a card (radius 20, hairline, level 1) with the photo
    inset at 4:3 (radius 12), the name in Medium, HSN and minimum order below; the ⋯ sits on the name row, not the photo */
 .dh-prod { gap: var(--spacing-s10); padding: var(--spacing-s8); border-radius: var(--radius-card); background: var(--colorScheme-surface); box-shadow: var(--stroke-card), var(--elevation-level1); }
 .dh-prod__img { height: auto; aspect-ratio: 4 / 3; border-radius: var(--radius-md); }
@@ -959,6 +959,8 @@ button.dh-prod { width: 100%; text-align: left; }
 .dh-photo__item { position: relative; width: 72px; height: 72px; flex: none; }
 .dh-photo__item img { width: 100%; height: 100%; object-fit: cover; border-radius: var(--radius-md); animation: sub-in 320ms var(--motion-ease); }
 .dh-photo__x { position: absolute; top: -6px; right: -6px; width: 24px; height: 24px; display: grid; place-items: center; border-radius: var(--radius-full); background: var(--colorScheme-inverseSurface); color: var(--colorScheme-onInverseSurface); box-shadow: 0 0 0 2px var(--colorScheme-surface); }
+.dh-photo__mk { display: block; width: 100%; height: 100%; padding: 0; border: 0; background: none; border-radius: var(--radius-md); }
+.dh-photo__tag { position: absolute; left: var(--spacing-s6); right: var(--spacing-s6); bottom: var(--spacing-s6); border-radius: var(--radius-full); background: var(--colorScheme-surface); color: var(--colorScheme-onSurface); font: var(--textTheme-bodySmall); font-weight: 500; text-align: center; }
 .dh-attach { width: 100%; display: flex; align-items: center; gap: var(--spacing-s12); padding: var(--spacing-s16); border-radius: var(--radius-md); border: 1px dashed var(--colorScheme-outlineVariant); background: var(--colorScheme-surfaceContainerLow); color: var(--colorScheme-onSurfaceVariant); text-align: left; }
 .dh-attach > span { display: flex; flex-direction: column; gap: var(--spacing-s2); }
 .dh-attach b { font: var(--textTheme-bodyMedium); font-weight: 500; color: var(--colorScheme-onSurface); }
@@ -1080,7 +1082,7 @@ button.dh-prod { width: 100%; text-align: left; }
 .dh-visopt { gap: var(--spacing-s12); }
 .dh-visopt > span:nth-child(2) { flex: 1 1 auto; }
 .dh-visopt > .itile { flex: none; display: grid; place-items: center; width: 40px; height: 40px; }
-/* Step 3's upload is AI Mitra's card (Shreya, 17 Dec): raised, with Mitra's glass ring and a faint blue wash from the
+/* Step 3's upload is AI Mitra's card (17 Dec): raised, with Mitra's glass ring and a faint blue wash from the
    top, as Finance's Mitra card; not a dashed drop zone. Manual add is an outline button. */
 .dh-ob .dh-upload:not(.is-busy) { border: 0; background: radial-gradient(120% 70% at 50% 0%, var(--colorScheme-primaryContainer), transparent 75%), var(--colorScheme-surface); box-shadow: inset 0 0 0 1px var(--colorScheme-surface), 0 0 0 1px var(--colorScheme-primaryContainer), var(--elevation-level2); }
 .dh-ob .dh-upload .dh-orb { box-shadow: var(--shadow-aiMitra); }

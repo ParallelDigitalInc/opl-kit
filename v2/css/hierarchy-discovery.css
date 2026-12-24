@@ -27,7 +27,6 @@
 [data-hier][data-landing] .dh-top .dh-tgl { display: none; } /* did nothing when pressed */
 [data-hier][data-landing] .dh-tools .dh-bt { display: none; } /* Filters and Sort for six suggestions; Search results has them */
 [data-hier][data-landing] .dh-cov .dh-pill, [data-hier][data-landing] .dh-ph .dh-pill { display: none; } /* the same "+12" on every card */
-[data-hier][data-landing] .dh-ai__c ~ .dh-ai__c { display: none; } /* yarn suppliers and Surat are sections further down */
 [data-hier][data-first] .nw-dkw, [data-hier][data-first] .dh-tab em { display: none; } /* no messages or requests before going live */
 
 [data-hier][data-landing] .dh-cnt { display: none; } /* every card counted is already on screen, and View all opens more than the count said */
@@ -47,16 +46,14 @@
 [data-hier] .dh-ph { width: 100%; }
 [data-hier] .dh-ph i { flex: 1 1 0; width: auto; min-width: 0; }
 
-/* 7 · AI Mitra asks one question, on the same edge as the figure above it */
-[data-hier][data-landing] .dh-ai { padding: var(--spacing-s8) var(--spacing-s12); }
-[data-hier][data-landing] .dh-ai__m { margin-left: var(--spacing-s12); }
-[data-hier][data-landing] .dh-ai__l { display: none; }
-[data-hier][data-landing] .dh-ai__c { height: 36px; padding: 0; background: none; box-shadow: none; font: var(--textTheme-bodyMedium); font-weight: 400; }
+/* 7 · The figure alone on the sky, centred on the profile card beside it; before going live, the facts sit at the foot */
+[data-hier] .dh-row2.is-short .dh-hero2 { justify-content: center; }
+[data-hier] .dh-row2:not(.is-short) .dh-hero2 { justify-content: space-between; }
 [data-hier] .dh-cft .dh-bs { background: none; } /* Ignore steps back, so Accept reads first */
 
 /* 8 · The profile card matches the Subsidies refine card: art, padding, button */
 [data-hier] .dh-row2:not(.is-short) > .dh-sref { justify-content: space-between; padding: var(--spacing-s24); }
-[data-hier] .dh-row2:not(.is-short) > .dh-sref .dh-sref__art { width: 128px; margin-left: calc(-1 * var(--spacing-s8)); }
+[data-hier] .dh-row2 > .dh-sref .dh-sref__art { width: 144px; height: 80px; object-fit: cover; object-position: 50% 100%; } /* the factory picture is empty above the chimneys */
 [data-hier] .dh-sref .dh-bp { background: var(--gradients-primaryButton); box-shadow: var(--shadow-primaryButton); }
 [data-hier] .dh-row2:not(.is-short) > .dh-sref .dh-bp img { width: 20px; height: 20px; }
 [data-hier] .dh-acts > .dh-ib { translate: -4px 0; } /* the icons sit where the other hubs have them */
@@ -72,7 +69,7 @@
 [data-hier] .dh-g2to3 > .dh-card > .dh-bd > :last-child { margin-top: auto; }
 [data-hier] :is(.dh-sh2, .dh-lead, .dh-secc) h2 { font: var(--textTheme-headlineSmall); font-weight: 300; }
 
-/* 10 · Requests (23 Dec): Accept stays dark (Shreya), Ignore is plain text, as LinkedIn pairs them */
+/* 10 · Requests (23 Dec): Accept stays dark, Ignore is plain text, as LinkedIn pairs them */
 [data-hier] .nw-reqs .nw-ign { background: none; color: var(--colorScheme-onSurfaceVariant); box-shadow: none; }
 [data-hier] .nw-reqs .nw-ign:hover { background: var(--colorScheme-surfaceContainerLow); color: var(--colorScheme-onSurface); }
 
@@ -80,7 +77,7 @@
 [data-hier] .dh-tab:is(.nw-on, .dh-on) { position: relative; box-shadow: none; }
 [data-hier] .dh-tab:is(.nw-on, .dh-on)::after { content: ""; position: absolute; inset: auto 0 0; height: 1.5px; border-radius: var(--radius-full) var(--radius-full) 0 0; background: var(--colorScheme-onSurface); }
 
-/* 12 · My network's lists, after Airbnb's chips (Shreya, 23 Dec): a dark outline and faint grey mark the one on show, the rest stay light;
+/* 12 · My network's lists, after Airbnb's chips (23 Dec): a dark outline and faint grey mark the one on show, the rest stay light;
    search shares the row, as on Shopify, and drops below when there is no room */
 [data-hier] .nw-main { flex-flow: row wrap; align-items: center; gap: var(--spacing-s16); }
 [data-hier] .nw-main > :not(.nw-seg, .nw-fld) { flex: 0 0 100%; }
@@ -105,11 +102,11 @@
 [data-hier] :is(.bp-sh h2, .pf-sech h2, .sech h3, .sgr h3, .dzh) { font: var(--textTheme-headlineSmall); font-weight: 300; }
 [data-hier] :is(.bp-blk h3, .sr-fh b, .nm) { font: var(--textTheme-titleLarge); font-weight: 300; }
 /* 14 for labels and reading text */
-[data-hier] :is(.psub, .tagl, .hint2, .saved, .cap, .ctp, .lk, .pfoot .note, .lbl2, .cdz p, .radios label, .radios .lead, .grow em,
+[data-hier] :is(.psub, .tagl, .hint2, .saved, .cap, .ctp, .lk, .pfoot .note, .lbl2, .cdz p, .radios label, .radios .lead, .grow em:not(:where(.gate *)),
   .bp-mut, .bp-t span, .bp-who div span, .pf-stat span, .pf-fact span, .pf-prod span, .pf-ctx span, .pf-ctx i, .pf-bad, .pf-tbd span, .pf-tvw, .pf-ctl > div > span,
   .st-src, .st-card span, .st-card i, .st-lg span, .st-kv dt, .facts2 > div > span, .pab3 > span, .sr-bn > div > span, .sr-bf > div > span, .nw-tx span, .nw-rn span, .nw-note, .ms-tx span, .ms-who span, .sr-mt > span) { font: var(--textTheme-bodyMedium); font-weight: 400; }
 [data-hier] .pf-stat i.pf-bad { font: var(--textTheme-bodySmall); font-weight: 500; }
-[data-hier] :is(.pf-ctx b, .grow) { font: var(--textTheme-bodyMedium); font-weight: 500; }
+[data-hier] :is(.pf-ctx b, .grow:not(:where(.gate *))) { font: var(--textTheme-bodyMedium); font-weight: 500; }
 [data-hier] :is(.sr-fs b, .pf-th-row, .pf-th-row span) { font: var(--textTheme-bodyMedium); font-weight: 500; }
 /* 12 for times and states, nothing smaller */
 [data-hier] :is(.ms-bub > span, .vb-time, .nl) { font: var(--textTheme-bodySmall); font-weight: 500; }
@@ -125,7 +122,7 @@
 [data-hier] .sr-bf > div > b { white-space: normal; overflow: visible; }
 
 /* 14 · Dialogs and drawers (24 Dec): 18 titles, 14 labels and text, 24 inside */
-[data-hier] :is(.shh h3, .amh b, .qt-hd b, .pf-modal > b, .pf-lbh b, #skT, .modal .h) { font: var(--textTheme-headlineSmall); font-weight: 300; } /* sizes the prototype sets inline are cleared in screens/discovery-desktop/app.js (tidy) */
+[data-hier] :is(.shh h3, .amh b, .qt-hd b, .pf-modal > b, .pf-lbh b, #skT, .modal .h:not(:where(.gate *))) { font: var(--textTheme-headlineSmall); font-weight: 300; } /* sizes the prototype sets inline are cleared in screens/discovery-desktop/app.js (tidy) */
 [data-hier] :is(.shh p, .fl small, .aot small, .pf-lbh span:not(.pf-ib), .qt-l, .qt-help, .qt-ddh, .qt-none, .qt-r, .qt-sel small, .qt-op small, .cn-file small) { font: var(--textTheme-bodyMedium); font-weight: 400; }
 [data-hier] :is(.fl, .fl > span, .cn-dlg .cpk .chip.sm) { font: var(--textTheme-bodyMedium); font-weight: 500; }
 [data-hier] .shh { padding: var(--spacing-s24) var(--spacing-s20) 0 var(--spacing-s24); }
@@ -143,7 +140,7 @@
 [data-hier] .modal .link { font: var(--textTheme-bodyMedium); font-weight: 500; }
 [data-hier] .modal :is(div, small).is-read { font: var(--textTheme-bodyMedium); font-weight: 400; }
 
-/* 16 · The sky on the pages that had none (Shreya, 24 Dec): My network's count and the search box on Search results sit on the
+/* 16 · The sky on the pages that had none (24 Dec): My network's count and the search box on Search results sit on the
    landing's sky card. The clouds are clipped by their own layer, so the search list can still drop below. */
 [data-hier] :is(.nw-sky, .sr-wrap .sr-bar) { position: relative; isolation: isolate; border-radius: var(--radius-card); background: linear-gradient(color-mix(in srgb, var(--colorScheme-surface) 35%, transparent), color-mix(in srgb, var(--colorScheme-surface) 35%, transparent)), var(--gradients-skyHero); background-size: 100% 100%, 100% 211%; }
 [data-hier] :is(.nw-sky, .sr-wrap .sr-bar)::before { content: ""; position: absolute; inset: 0; z-index: -1; border-radius: inherit; pointer-events: none; opacity: .5;
@@ -217,7 +214,7 @@
 [data-hier] .ms-cat { display: grid; grid-template-columns: repeat(3, 1fr); gap: var(--spacing-s4); }
 [data-hier] .ms-cat i { height: 88px; border-radius: var(--radius-sm); background: center / cover; }
 
-/* 18 · Where you are (Shreya, 24 Dec): the inner pages take the breadcrumb of Loans and Subsidies (.dsk-crumbs,
+/* 18 · Where you are (24 Dec): the inner pages take the breadcrumb of Loans and Subsidies (.dsk-crumbs,
    screens/loan-application/desktop.css), 16 above the title and 24 to what follows */
 [data-hier] .dh-crumbs { display: flex; align-items: center; gap: var(--spacing-s6); min-height: 24px; font: var(--textTheme-bodyMedium); font-weight: 400; color: var(--colorScheme-onSurfaceVariant); }
 [data-hier] .dh-crumbs button { padding: var(--spacing-s2) var(--spacing-s4); margin: 0 calc(-1 * var(--spacing-s4)); border: 0; border-radius: var(--radius-xs); background: none; font: inherit; color: inherit; cursor: pointer; }
@@ -230,7 +227,7 @@
 [data-hier] .dh-content > .dh-crumbs { margin: calc(-1 * var(--spacing-s32)) 0 calc(-1 * var(--spacing-s24)); }
 [data-hier] .ms-content > .dh-ihead { padding-top: var(--spacing-s8); }
 
-/* 19 · Edit profile (Shreya, 24 Dec): the logo is a plain field like the ones under it, and Save sits at the right, last */
+/* 19 · Edit profile (24 Dec): the logo is a plain field like the ones under it, and Save sits at the right, last */
 [data-hier] .pf-lf { align-self: stretch; display: flex; flex-direction: column; gap: var(--spacing-s8); }
 [data-hier] .pf-lf > b { font: var(--textTheme-bodyMedium); font-weight: 500; color: var(--colorScheme-onSurface); }
 [data-hier] .pf-lf__r { display: flex; align-items: center; gap: var(--spacing-s16); }
@@ -255,7 +252,7 @@
 [data-hier] .pf-tile:has(.cmenu) { position: relative; z-index: 5; }
 [data-hier] .pf-tnone button { display: flex; align-items: center; gap: var(--spacing-s6); border: 0; background: none; font: var(--textTheme-bodyMedium); color: inherit; cursor: pointer; }
 
-/* 21 · The type, spacing and cards of the other hubs, on every Discovery page (Shreya, 24 Dec) */
+/* 21 · The type, spacing and cards of the other hubs, on every Discovery page (24 Dec) */
 /* the page scrolls inside its frame; the sidebar and top bar stay put, as in Finance Hub */
 [data-hier] #app .dh:not(.ms-pg) { height: 100vh; min-height: 0 !important; }
 [data-hier] #app .dh .dh-side { box-sizing: border-box; height: 100vh; overflow-y: auto; scrollbar-width: none; }
@@ -339,9 +336,21 @@
 
 /* the dialogs: what you need, what they see, who has it, one product */
 [data-hier] .cat-d .cfm, [data-hier] .cat-pick { gap: var(--spacing-s12); }
-[data-hier] .cat-d .cpk { margin: 0 0 var(--spacing-s8); gap: var(--spacing-s8); }
-[data-hier] .cat-d .cpk .chip.sm { height: 32px; padding: 0 var(--spacing-s12); font: var(--textTheme-bodyMedium); font-weight: 400; color: var(--colorScheme-onSurface); }
-[data-hier] .cat-d .cpk .chip.sm.on { background: var(--colorScheme-secondaryContainer); border-color: transparent; }
+/* suggested products: photo beside the name; typing fades the ones that do not match, nothing moves */
+[data-hier] .cat-sgs { display: flex; flex-direction: column; gap: var(--spacing-s8); margin-bottom: var(--spacing-s8); }
+[data-hier] .cat-sgs > span { font: var(--textTheme-bodyMedium); font-weight: 400; color: var(--colorScheme-onSurfaceVariant); }
+[data-hier] .cat-sg { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: var(--spacing-s8); }
+[data-hier] .cat-sg button { display: flex; align-items: center; gap: var(--spacing-s12); min-height: 44px; padding: var(--spacing-s4) var(--spacing-s12) var(--spacing-s4) var(--spacing-s4); border: 0; border-radius: var(--radius-md); background: var(--colorScheme-surfaceContainerLow); font: var(--textTheme-bodyMedium); font-weight: 500; color: var(--colorScheme-onSurface); text-align: left; cursor: pointer; transition: background-color var(--motion-base) var(--motion-ease), opacity var(--motion-base) var(--motion-ease); }
+[data-hier] .cat-sg button > span { flex: 1; min-width: 0; }
+[data-hier] .cat-sg button > span:first-child { padding-left: var(--spacing-s8); }
+[data-hier] .cat-sg button > i { flex: none; width: 48px; height: 48px; border-radius: var(--radius-sm); background: center / cover; }
+[data-hier] .cat-sg button > i.close { background-size: 150%; background-position: 50% 100%; }
+[data-hier] .cat-sg button > svg { flex: none; color: var(--colorScheme-primary); visibility: hidden; }
+[data-hier] .cat-sg button:hover { background: var(--colorScheme-surfaceContainer); }
+[data-hier] .cat-sg button[aria-pressed="true"] { background: var(--colorScheme-secondaryContainer); }
+[data-hier] .cat-sg button[aria-pressed="true"] > svg { visibility: visible; }
+[data-hier] .cat-sg button.is-off { opacity: .5; }
+[data-hier] .cat-sg button:focus-visible { outline: 2px solid var(--colorScheme-primary); outline-offset: 2px; }
 [data-hier] .cat-d .in { height: 44px; }
 [data-hier] .cat-d .qt-act { margin-top: var(--spacing-s8); }
 [data-hier] .cat-d .qt-act > button { height: 40px; }
@@ -378,11 +387,77 @@
 [data-hier] .bp-prod[data-act] > i { transition: filter var(--motion-base) var(--motion-ease); }
 [data-hier] .bp-prod[data-act]:hover > i { filter: brightness(.94); }
 
-/* 23 · Messages and AI Mitra (Shreya, 24 Dec: "awkward positioning"): one row in the corner, the same height, on the same
-   line, 12px apart. The bar was fixed to the window's edge, so the round button beside it sat 16px higher. Opened, the chats
-   grow up from the same line and AI Mitra stays beside them (js: lift, screens/discovery-desktop/app.js) */
-[data-hier] .nw-dkw { left: auto; right: 96px; transform: none; box-sizing: border-box; padding-bottom: var(--spacing-s24); align-items: flex-end; }
+/* 23 · Messages: a pill in the corner on the page's right edge; opened, the chats grow up from the same line. AI Mitra
+   sat beside it until it left Discovery Hub (24 Dec) */
+[data-hier] .nw-dkw { left: auto; right: var(--spacing-s32); transform: none; box-sizing: border-box; padding-bottom: var(--spacing-s24); align-items: flex-end; }
 [data-hier] .nw-dk { width: 360px; box-sizing: border-box; border: 0; border-radius: var(--radius-card); box-shadow: var(--stroke-card), var(--elevation-level4); }
 [data-hier] .nw-dk.nw-shut { width: auto; border-radius: var(--radius-full); }
 [data-hier] .nw-dk.nw-shut .nw-dk-hd { height: 60px; box-sizing: border-box; padding: 0 var(--spacing-s12) 0 var(--spacing-s20); }
 [data-hier] .nw-dk.nw-shut .nw-sp { width: var(--spacing-s16); flex: none; }
+
+/* 24 · Up to 8 photos a product, four in a row: the first is tagged, and the others offer "Make main" on hover or focus */
+[data-hier] .sheet .phs { display: grid; grid-template-columns: repeat(4, 1fr); gap: var(--spacing-s8); }
+[data-hier] .sheet .phs > * { width: auto; height: auto; aspect-ratio: 1; overflow: hidden; border-radius: var(--radius-lg); }
+[data-hier] .sheet .phx .ibtn { z-index: 1; }
+[data-hier] .sheet .moqf select { appearance: none; padding-right: var(--spacing-s32); background-image: url(../assets/icons/alt-arrow-down.svg); background-repeat: no-repeat; background-position: right var(--spacing-s12) center; background-size: var(--spacing-s16); }
+[data-hier] .ph-mk { position: absolute; inset: 0; width: 100%; border: 0; padding: 0; border-radius: inherit; background: none; cursor: pointer; }
+[data-hier] .ph-mk:focus-visible { outline: 2px solid var(--colorScheme-primary); outline-offset: -2px; }
+[data-hier] .ph-tag, [data-hier] .ph-mk > span { position: absolute; left: var(--spacing-s6); bottom: var(--spacing-s6); padding: var(--spacing-s2) var(--spacing-s8); border-radius: var(--radius-full); background: var(--colorScheme-surface); color: var(--colorScheme-onSurface); font: var(--textTheme-bodySmall); font-weight: 500; text-align: center; }
+[data-hier] .ph-mk > span { opacity: 0; }
+[data-hier] .ph-mk:is(:hover, :focus-visible) > span { opacity: 1; }
+
+/* 25 · One look for chips, that of My network's lists (24 Dec). A chosen one has a dark
+   outline and faint grey; one you added and can remove is a grey pill. Blue is left to switches, radios and links */
+[data-hier] .sr-chip.sr-on, [data-hier] .bp-chip.bp-on, [data-hier] .cpk .chip.sm.on, [data-hier] .fchip.on { background: var(--colorScheme-surfaceContainerLow); border-color: var(--colorScheme-onSurface); color: var(--colorScheme-onSurface); }
+[data-hier] .fchip.on i { color: var(--colorScheme-onSurfaceVariant); }
+[data-hier] :is(.hb-act .sr-chip.sr-on, .chips .chip.on, .tok) { background: var(--colorScheme-surfaceContainer); border-color: transparent; color: var(--colorScheme-onSurface); }
+[data-hier] .chips .chip.on:hover { background: var(--colorScheme-surfaceContainerHigh); }
+[data-hier] :is(.hb-act .sr-chip.sr-on, .chips .chip.on, .tok) svg { color: var(--colorScheme-onSurfaceVariant); }
+[data-hier] .tok { border-radius: var(--radius-full); font: var(--textTheme-bodyMedium); font-weight: 500; }
+[data-hier] .tok button { border-radius: var(--radius-full); }
+[data-hier] #sec-sell .chips { gap: var(--spacing-s6); }
+[data-hier] #sec-sell .chips .chip { padding: 0 var(--spacing-s12); } /* four states and "Add more" fit one row */
+[data-hier] .pt.on { background: var(--colorScheme-surfaceContainer); color: var(--colorScheme-onSurface); } /* the switch already says it is on */
+/* the steps' sky was drawn for a 1024 tall frame: on a taller one its horizon and cloud keep to the bottom edge */
+[data-hier] .rbg .hz { top: max(604px, 100% - 420px); }
+[data-hier] .rbg .cl.low { translate: 0 max(0px, 100cqh - 1024px); }
+[data-hier] .rbg { container-type: size; }
+
+/* 26 · The first visit, as drawn (24 Dec, playground 8, 144:242): the promise and one action in the middle of the
+   sky card, what being live lets people do floating at the sides */
+[data-hier] .dh-row2--one { grid-template-columns: minmax(0, 1fr); margin: var(--spacing-s16) 0 calc(-1 * var(--spacing-s8)); }
+[data-hier] .dh-first { position: relative; isolation: isolate; box-sizing: border-box; display: flex; flex-direction: column; align-items: center; justify-content: center; min-height: 252px; padding: var(--spacing-s24) var(--spacing-s32); overflow: hidden; border-radius: var(--radius-card); background: linear-gradient(color-mix(in srgb, var(--colorScheme-surface) 35%, transparent), color-mix(in srgb, var(--colorScheme-surface) 35%, transparent)), var(--gradients-skyHero); background-size: 100% 100%, 100% 204%; text-align: center; }
+[data-hier] .dh-first__faces { display: block; width: auto; height: 36px; margin-bottom: var(--spacing-s16); }
+[data-hier] .dh-first h2 { margin: 0; color: var(--colorScheme-onSurface); font: var(--textTheme-displayMedium); font-weight: 300; letter-spacing: var(--textTheme-displayMedium-tracking); }
+[data-hier] .dh-first p { margin: var(--spacing-s8) 0 0; color: var(--colorScheme-onSurface); font: var(--textTheme-bodyLarge); font-weight: 400; text-wrap: balance; }
+[data-hier] .dh-first .dh-bp { flex: none; height: 44px; margin-top: var(--spacing-s24); padding: 0 var(--spacing-s20) 0 var(--spacing-s24); border: 0; background: var(--gradients-primaryButton); box-shadow: var(--shadow-primaryButton); cursor: pointer; }
+[data-hier] .dh-first .dh-bp img { width: 20px; height: 20px; filter: brightness(9); }
+[data-hier] .dh-first__l { height: 32px; margin-top: var(--spacing-s8); padding: 0 var(--spacing-s12); border: 0; background: none; color: var(--colorScheme-onSurface); font: var(--textTheme-bodyMedium); font-weight: 500; cursor: pointer; }
+[data-hier] .dh-first__l:hover { text-decoration: underline; text-underline-offset: 4px; }
+[data-hier] .dh-first__l:focus-visible { outline: 2px solid var(--colorScheme-primary); outline-offset: 2px; }
+/* one pill at three sizes and two strengths, so some sit further back */
+[data-hier] .dh-first__floats { position: absolute; z-index: -1; inset: 0; pointer-events: none; }
+[data-hier] .dh-float { position: absolute; box-sizing: border-box; display: flex; align-items: center; gap: var(--spacing-s8); height: 45px; padding: 0 var(--spacing-s16) 0 0; border: 1px solid var(--colorScheme-outlineVariant); border-radius: var(--radius-full); background: var(--colorScheme-surface); box-shadow: var(--shadow-tile); color: var(--colorScheme-onSurface); font: var(--textTheme-titleMedium); font-family: var(--font-display); font-weight: 400; white-space: nowrap; zoom: .926; }
+[data-hier] .dh-float img { display: block; width: 43px; height: 43px; margin-right: calc(-1 * var(--spacing-s4)); }
+[data-hier] .dh-float i { width: 17px; height: 17px; background: var(--colorScheme-secondary); mask: center / contain no-repeat; }
+[data-hier] .dh-float--quote { top: 49px; left: 113px; zoom: .833; }
+[data-hier] .dh-float--connect { top: 173px; left: 41px; opacity: .7; }
+[data-hier] .dh-float--bmr { top: 33px; right: 127px; height: 55px; padding: 0 var(--spacing-s16); zoom: .825; opacity: .7; }
+[data-hier] .dh-float--bmr img { width: 29px; height: 34px; margin-right: var(--spacing-s4); }
+[data-hier] .dh-float--cat { top: 193px; right: 49px; }
+/* they come out from behind the title once, then drift: slowly, out of step, the solid ones a little further, and come to rest after about half a minute. The title and button never move */
+@media (prefers-reduced-motion: no-preference) {
+  [data-hier] .dh-float { --from: 72px; --rise: -7px; --wait: 0ms; --drift: 7s; animation: dh-float-in 900ms cubic-bezier(.2, .8, .2, 1) calc(var(--wait) + 150ms - var(--at)) backwards, dh-float-drift var(--drift) ease-in-out calc(var(--wait) + 1050ms - var(--at)) 4 alternate; }
+  [data-hier] .dh-float--connect { --rise: 5px; --wait: 240ms; --drift: 8.5s; }
+  [data-hier] .dh-float--bmr { --from: -72px; --rise: 5px; --wait: 120ms; --drift: 8s; }
+  [data-hier] .dh-float--cat { --from: -72px; --rise: -7px; --wait: 360ms; --drift: 6.5s; }
+}
+@keyframes dh-float-in { from { opacity: 0; translate: var(--from) 0; scale: .92; } }
+@keyframes dh-float-drift { to { transform: translateY(var(--rise)); } }
+/* the go-live pop-up stays as designed. Its pill was sized for "Connect" and "Request sent" spilled out of it: now it widens as the words change */
+[data-hier] .gate { outline: none; }
+[data-hier] .jy .jy-pop { animation-name: jyPop, dh-pop-wide; }
+/* and two slips in its other scenes: the tiles pushed the Message button out of the window, and two icons sat off centre */
+[data-hier] .jy-tile i { height: 68px; }
+[data-hier] .jy :is(.jy-rc .ic, .jy-cmp .pl) { padding: 0; }
+@keyframes dh-pop-wide { 0%, 25.71% { width: 95px; } 27.5%, 100% { width: 122px; } }

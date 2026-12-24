@@ -136,7 +136,7 @@ const PEOPLE = {
 };
 const NETWORK = [['krishna', 'Fabric printer · Surat'], ['nandini', 'Kurti maker · Ahmedabad'], ['patil', 'Transporter · Surat'], ['ambicadye', 'Job-work dyeing · Surat'], ['shreeji', 'School uniforms · Vadodara'], ['anand', 'Garment exporter · Tiruppur'], ['gupta', 'Trims and buttons · Delhi'], ['desai', 'Chartered accountants · Surat']];
 const THREADS = [['aarav', 'We need cambric every month for our kurta sets. Can you share rates for 60s count?', 'Now', 1], ['krishna', 'Can you share rates for 500 m of poplin?', '10:42', 2], ['nandini', 'Thanks for connecting. Sending our catalogue.', 'Yesterday', 1], ['desai', 'You: GST invoice copies attached.', 'Mon'], ['patil', 'Truck can pick up on Friday morning.', 'Mon'], ['ambicadye', 'You: Shade card received, thanks.', '28 Nov'], ['shreeji', 'Need 2,000 m for the school order.', '26 Nov'], ['ganpati', 'You: Please share the 40s count rate.', '24 Nov'], ['sangam', 'Sample dispatched today.', '21 Nov'], ['laxmi', 'You: Thanks, will confirm by Monday.', '19 Nov'], ['kiran', 'You: Can you do reactive dyes?', '17 Nov'], ['navrang', 'Price list attached.', '14 Nov']];
-// What each thread is about (Shreya, 17 Dec: "half baked"): a B2B inbox shows the enquiry or quotation behind a chat
+// What each thread is about (17 Dec): a B2B inbox shows the enquiry or quotation behind a chat
 const THREAD_CTX = { aarav: ['enq', 'Enquiry received · Cambric 60s'], krishna: ['enq', 'Enquiry received · Cotton poplin · 500 m'], shreeji: ['enq', 'Enquiry received · Uniform shirting · 2,000 m'],
   ganpati: ['enq', 'Enquiry sent · Cotton yarn 40s'], kiran: ['enq', 'Enquiry sent · Reactive dyeing'], navrang: ['quote', 'Quotation received · Block print fabric'], sangam: ['quote', 'Quotation received · Cotton yarn 30s'] };
 const REQS0 = () => [
@@ -218,7 +218,6 @@ const nameOf = (id) => (PEOPLE[id] || B[id] || { name: id }).name;
 const searchField = (o) => `<label class="dh-field dh-field--${o.h || 36} ${o.focus ? 'is-focus' : ''} ${o.cls || ''}">${icon('magnifer', 16)}<input type="search" ${o.input ? `data-input="${o.input}"` : ''} value="${esc(o.value || '')}" placeholder="${esc(o.ph)}" aria-label="${esc(o.ph)}"${o.auto ? ' autofocus' : ''}${o.readonly ? ' readonly' : ''}>${o.clear && o.value ? `<button type="button" class="dh-field__x" data-act="${o.clear}" aria-label="Clear">${icon('close-circle', 16)}</button>` : ''}</label>`;
 const chipBtn = (label, o = {}) => `<button type="button" class="dh-chip ${o.close ? "dh-chip--x" : ""} ${o.on ? (o.charcoal ? 'is-charcoal' : 'is-on') : ''} ${o.cls || ''}" data-act="${o.act || 'noop'}"${o.data || ''} aria-pressed="${!!o.on}">${o.lead ? icon(o.lead, 16) : ''}<span>${esc(label)}</span>${o.close ? icon('close', 16) : ''}${o.down ? icon('alt-arrow-down', 16) : ''}</button>`;
 const toastFor = (text, act = null) => { S.toast = { text, act, id: Date.now() }; renderToast(); };
-const mitra = () => ui.aiMitra().replace('class="ai-mitra"', 'class="ai-mitra" data-act="mitra"');
 const sk = (w, h = 12, c = '') => `<span class="sk ${c}" style="width:${w};height:${h}px"></span>`;
 const inr = (n) => '₹' + Math.round(n).toLocaleString('en-IN');
 const digits = (n) => Math.round(n).toLocaleString('en-IN');
@@ -254,6 +253,8 @@ const hubHeader = (actions) => `<header class="hdr on-sky dh-hubhdr"><h1 class="
 const hbtn = (name, label, act) => `<button type="button" class="hbtn" data-act="${act}" aria-label="${label}">${icon(name, 20)}</button>`;
 
 // 1 · Home (474:14955)
+const REACH = 50000; // MSMEs on the hub: one number with the desktop (24 Dec)
+const reach = (n = REACH) => `${n.toLocaleString('en-IN')}+ MSMEs`;
 const POS = ['left', 'centre', 'right'];
 SCREENS.home = () => {
   const enter = !S.homeEntered;
@@ -263,7 +264,7 @@ SCREENS.home = () => {
     ${hubHeader(`<div class="dh-hubhdr__acts">${hbtn('magnifer', 'Search', 'to-search')}${hbtn('bell', 'Notifications', 'notif')}${hbtn('chat-round-dots', S.notify ? 'Messages, 3 unread' : 'Messages', 'to-messages').replace('</button>', S.notify ? '<b class="dh-badgecount dh-badgecount--hb" aria-hidden="true">3</b></button>' : '</button>')}</div>`)}
     <div class="body on-sky">
       <div class="dh-promo">
-        <div class="dh-promo__head"><p class="dh-promo__lbl">Discover</p><p class="dh-promo__fig">${enter && !reduced ? '0' : '500'}+ MSMEs</p></div>
+        <div class="dh-promo__head"><p class="dh-promo__lbl">${S.live ? 'Discover' : 'Get found by'}</p><p class="dh-promo__fig">${reach(enter && !reduced ? 0 : REACH)}</p></div>
         <div class="dh-promo__stage">
           <div class="dh-fan" data-act="shuffle" role="button" tabindex="0" aria-label="Businesses on Discovery Hub. Tap to see the next">
             ${HERO.map((h, k) => `<div class="dh-fan__item" data-pos="${POS[S.heroOrder.indexOf(k)]}">${stillCard(h)}</div>`).join('')}
@@ -278,7 +279,7 @@ SCREENS.home = () => {
       </section>`).join('')}
       <div class="spacer-nav"></div>
     </div>
-    ${mitra()}${nav()}
+    ${nav()}
   </section>`;
 };
 
@@ -346,7 +347,7 @@ const lockedCat = (id) => `<div class="dh-catlock"><div class="dh-catlock__grid"
 // Catalogue hidden by the business: nothing to show, ask for it instead.
 const hiddenCat = (id, b) => `<div class="dh-catoff"><span class="dh-catoff__i">${icon('gallery-remove', 22)}</span><b>Catalogue unavailable</b><p>${esc(b.name)} hasn’t shared their catalogue yet.</p>
   <div class="dh-catoff__acts">${S.catReq.has(id) ? btn('Catalogue requested', 'noop', { size: 'sm', variant: 'secondary', iconLeft: 'clock-circle', disabled: true }) : btn('Request catalogue', 'cat-request', { size: 'sm', variant: 'outline', iconLeft: 'notebook', attrs: { 'data-id': id } })}</div></div>`;
-// Rebuilt 17 Dec (Shreya: "a tertiary page… same BG, no hygiene or hierarchy"). Referenced against seller and host
+// Rebuilt 17 Dec. Referenced against seller and host
 // profiles (Airbnb, Etsy, eBay, Faire, Shopee): a white page, one identity card (who, the credential, three facts),
 // then the work (catalogue or services), the details as label/value rows, contact last, one action pinned below.
 // Built from Finance Hub's parts: plain header, card, figure panel, kv rows, icon tiles, section title + View all.
@@ -370,7 +371,7 @@ function profileScreen(id) {
   const kv = (k, v) => `<div class="kv"><span>${k}</span><b>${esc(v)}</b></div>`;
   const m = mutualOf(id);
 
-  // Layer 1 · who they are (Shreya, 17 Dec): the card's head on the sky, as Finance Hub's pick cards; the rank badge on
+  // Layer 1 · who they are (17 Dec): the card's head on the sky, as Finance Hub's pick cards; the rank badge on
   // the logo; the four trust markers (years, enterprise type, sector, constitution) in the first view
   const tel = (b.phone || '').replace(/\s/g, '');
   const fact = (k, v) => `<div class="dh-pv__fact"><span>${k}</span><b>${esc(v)}</b></div>`;
@@ -418,7 +419,7 @@ function networkList() {
   rows = rows.filter(([id, sub]) => !q || nameOf(id).toLowerCase().includes(q) || sub.toLowerCase().includes(q));
   if (!rows.length) return `<div class="dh-empty">${q ? 'No one matches. Search by name, trade or city.' : S.net === 'saved' ? 'Tap the bookmark on a business to keep it here.' : 'Businesses you ask to connect with show here until they reply.'}</div>`;
   const sent = S.net === 'sent';
-  // a row opens the business; Message is the one action on it (Shreya, 17 Dec: two icon buttons per row read odd)
+  // a row opens the business; Message is the one action on it (17 Dec)
   return `<div class="dh-people">${rows.map(([id, sub], i) => `<div class="dh-nrow" style="--i:${i}" role="link" tabindex="0" data-act="open-biz" data-id="${id}" aria-label="${esc(nameOf(id))}, ${esc(sub)}">${av40(id, i)}<div class="dh-nrow__t"><b>${esc(nameOf(id))}</b><span>${esc(sub)}</span></div>${sent ? `<span class="dh-nrow__state">${icon('clock-circle', 14)}Pending</span>` : btn('Message', 'chat-with', { size: 'sm', variant: 'secondary', attrs: { 'data-id': id } })}</div>`).join('')}</div>`;
 }
 const netChips = () => [['conn', 'Connections', 48], ['saved', 'Saved', S.saved.size], ['sent', 'Sent', S.req.size]].map(([k, l, n]) => chipBtn(n ? `${l} ${n}` : l, { on: S.net === k, act: 'net-tab', data: ` data-id="${k}"` })).join('');
@@ -434,7 +435,7 @@ SCREENS.network = () => { const nReq = S.reqs.length;
       <div data-netlist>${networkList()}</div>
     </div>
   </section>`; };
-// Requests (Mallika, 22 Dec): no kind tag on the card ('Wants to connect' and the like); the buttons say what is asked
+// Requests (22 Dec): no kind tag on the card ('Wants to connect' and the like); the buttons say what is asked
 const reqCard = (r, i) => { const [no, yes] = REQ_TYPE[r.type]; const parts = r.meta.split(' · '); const when = parts.pop(); const quote = r.note && /^“/.test(r.note);
   return `<article class="dh-req" style="--i:${i}" data-req="${r.id}">
     ${av40(r.who, { r1: 1, r2: 0, r3: 1, r4: 0, r5: 2, r6: 2 }[r.id])}
@@ -511,7 +512,7 @@ SCREENS.chat = () => {
 const mbMatch = (i, f) => (f.vis === 'all' || (f.vis === 'shown') !== S.mbHidden.has(i)) && (!f.type.size || f.type.has(typeOf(S.mycat[i].hsn))) && (!f.nophoto || S.mycat[i].img == null);
 const fActive = (f) => (f.vis !== 'all' ? 1 : 0) + f.type.size + (f.nophoto ? 1 : 0);
 SCREENS.mybiz = () => {
-  // Same layering as a business's profile (Shreya, 17 Dec): plain white page, the identity card with the sky head and
+  // Same layering as a business's profile (17 Dec): plain white page, the identity card with the sky head and
   // rank badge, the four trust markers in the first view; then your activity; then Catalogue and About, as buyers see them
   const stats = [['eye', 'Profile views', 214, '+38', 'up'], ['notebook', 'Catalogue views', 96, '+12', 'up'], ['card-search', 'Search appearances', 1340, '−60', 'down'], ['users-group-two-rounded', 'Connections', 48, '+1', 'up']];
   const grid = S.mbView === 'grid';
@@ -548,7 +549,7 @@ SCREENS.mybiz = () => {
     <header class="hdr hdr--plain hdr--compact dh-pv__hdr"><button type="button" class="hdr__back" data-act="back" aria-label="Back">${icon('arrow-left', 24)}</button><div class="grow" style="min-width:0"><h1 class="hdr__title">My business profile</h1></div>
       <button type="button" class="hbtn" data-act="to-messages" aria-label="Messages">${icon('chat-round-dots', 20)}</button><button type="button" class="hbtn" data-act="mb-more" aria-label="More">${icon('menu-dots-bold', 20)}</button></header>
     <div class="body dh-pv__body">${identity}${activity}${pvTabs(tab, [['work', 'Catalogue', S.mycat.length], ['about', 'About', null]])}<div class="dh-pv__panel" role="tabpanel">${tab === 'about' ? about : work}</div><div class="spacer-nav"></div></div>
-    ${mitra()}${nav()}
+    ${nav()}
   </section>`;
 };
 const dField = (label, value, o = {}) => `<div class="dh-dfield ${o.locked ? 'is-locked' : ''}"><span class="dh-dfield__l">${label}</span><label class="dh-field dh-field--40 ${o.locked ? 'is-locked' : ''}"><input type="text" value="${esc(value)}" ${o.ph ? `placeholder="${esc(o.ph)}"` : ''}${o.locked ? ' readonly' : ''} aria-label="${esc(label)}"></label></div>`;
@@ -619,7 +620,7 @@ SCREENS['ob-details'] = () => obScreen(`${obHead('Business details', 'How buyers
         ${vis('contacts', VIS_REQ)}
       </section>
       <section class="dh-obsec">
-        <div class="dh-rowhead"><h2 class="dh-h16l grow">About your business</h2>${ui.button({ label: S.ob.aiBusy ? 'Writing…' : 'Write with AI Mitra', variant: 'link', iconLeft: 'magic-stick', className: S.ob.aiBusy ? 'is-writing' : '', attrs: { 'data-act': 'ob-ai', disabled: S.ob.aiBusy } })}</div>
+        <div class="dh-rowhead"><h2 class="dh-h16l grow">About your business</h2>${ui.button({ label: S.ob.aiBusy ? 'Writing…' : 'Write it for me', variant: 'link', iconLeft: 'pen', className: S.ob.aiBusy ? 'is-writing' : '', attrs: { 'data-act': 'ob-ai', disabled: S.ob.aiBusy } })}</div>
         <div class="dh-area ${S.ob.aiBusy ? 'is-ai' : ''}"><textarea data-input="about" aria-label="About your business" maxlength="300">${esc(S.ob.about)}</textarea><div class="dh-area__foot"><span data-about-n>${S.ob.about.length} / 300</span>${ibtn('microphone', 'Dictate', 'noop', { size: 36, v: 'tonal' })}</div></div>
         ${vis('about')}
       </section>
@@ -660,7 +661,7 @@ SCREENS['ob-products'] = () => { const up = S.ob.upload; return obScreen(`${obHe
       ${btn('Add product manually', 'ob-add', { variant: 'outline', iconLeft: 'add-circle', block: true, disabled: !!up })}
       <p class="dh-hint dh-hint--c">Add at least one product to continue</p>
     </div>`, `${btn('Skip for now', 'ob-skip', { variant: 'secondary' })}${contBtn('noop', { disabled: true })}`, { two: true }); };
-// 7 · Review what AI Mitra found
+// 7 · Review what AI Mitra found (upload is the only place it appears in Discovery Hub: 24 Dec)
 const reviewChecked = () => 28 - S.ob.unchecked.size + S.ob.fixed.size;
 SCREENS['ob-review'] = () => { const left = 4 - S.ob.fixed.size; const nReady = READY.length + 22; const picked = reviewChecked();
   // Cleaned up (17 Dec): the subtitle already says what AI Mitra found, so no banner or filter chips; two cards, as
@@ -732,8 +733,8 @@ SHEETS.intro = () => `${grab()}
       <div class="dh-intro__stage"><div class="dh-intro__card">${stillCard({ name: 'Sundar Textiles Co.', loc: 'Mumbai, Maharashtra', ent: 'Micro', sector: 'Silk weaving', tier: 'Excellent', covers: [12, 14, 13], logo: 17 }, false, true)}</div>
         ${[['Send quotation', 25, 'plain', 'a'], ['Request catalogue', 41, 'gallery', 'b'], ['Connect', 23, 'user-plus', 'c'], ['Request BMR', 48, 'radar', 'd']].map(([l, im, ic, k], i) => `<span class="dh-float dh-float--${k}" style="--i:${i}"><img src="${P(im)}" alt=""><span>${l}</span>${icon(ic, 12)}</span>`).join('')}
       </div>
-      <div class="dh-intro__head"><p>Take your business live and get found by</p><b>300+ garment makers</b></div>
-      <p class="dh-intro__time">${icon('hourglass-line', 16)}Needs about 5–7 mins</p>
+      <div class="dh-intro__head"><p>Take your business live and get found by</p><b>${reach()}</b></div>
+      <p class="dh-intro__time">${icon('hourglass-line', 16)}About 5 minutes</p>
     </div>
     <div class="dh-sheetbar">${btn('Go live', 'ob-start', { size: 'lg', block: true, iconRight: 'alt-arrow-right', className: 'dh-golive' })}</div>`;
 SHEETS.preview = () => `${grab()}<div class="dh-shead dh-shead--24"><h2 class="dh-h16l">Listing preview</h2><button type="button" class="dh-shead__x" data-act="close" aria-label="Close">${icon('close', 18)}</button></div>
@@ -749,7 +750,7 @@ SHEETS.preview = () => `${grab()}<div class="dh-shead dh-shead--24"><h2 class="d
 SHEETS.exit = () => `<div class="dh-grab dh-grab--12"><i></i></div><span class="dh-exit__i">${icon('danger-triangle', 22)}</span>
     <div class="dh-exit__t"><h2>Are you sure?</h2><p>Unsaved changes will be lost. Save to pick up later.</p></div>
     ${btn('Save and exit', 'ob-saveexit', { block: true })}${btn('Keep editing', 'close', { variant: 'secondary', block: true })}`;
-// Minimum order is a number plus a unit (Dishika, 17 Dec: "still there is no option of unit").
+// Minimum order is a number plus a unit (17 Dec).
 const MOQ_UNITS = [['m', 'metres'], ['kg', 'kg'], ['pcs', 'pieces'], ['yards', 'yards'], ['rolls', 'rolls'], ['tonnes', 'tonnes']];
 // Filter your catalogue (17 Dec): chips update a draft; the count on the button is live; Clear all and Show N in the foot
 SHEETS.mbFilter = () => { const f = S.mbFd || (S.mbFd = fCopy(S.mbF)); const n = S.mycat.filter((_, i) => mbMatch(i, f)).length;
@@ -764,11 +765,11 @@ const apNew = () => ({ photos: [], name: '', hsn: '', unit: 'm', moq: '', det: '
 const apOk = (a) => a.name.trim().length > 1 && [4, 6, 8].includes(a.hsn.length) && +a.moq > 0;
 const hsnHelp = (a) => ([4, 6, 8].includes(a.hsn.length) ? typeOf(a.hsn) : '4, 6 or 8 digits, as on your invoices');
 const apField = (label, k, o = {}) => tField(label, `<label class="dh-field dh-field--40"><input type="text" data-input="ap-${k}" value="${esc(S.ap[k])}" placeholder="${esc(o.ph || '')}"${o.num ? ' inputmode="numeric"' : ''}${o.max ? ` maxlength="${o.max}"` : ''} aria-label="${esc(label)}">${o.suf ? `<span class="dh-field__suf">${o.suf}</span>` : ''}</label>`, { help: o.help, attr: o.attr });
-// Add a product: photos (up to 4), name, HSN, unit, minimum order, details. One sheet for onboarding and My business.
+// Add a product: photos (up to 8, the first is the main one), name, HSN, unit, minimum order, details. One sheet for onboarding and My business.
 SHEETS.addProduct = () => { const a = S.ap || (S.ap = apNew()); const mine = S.route === 'mybiz';
   return `${grab()}${sheetHead('Add a product', mine ? '' : 'Shows on your listing once you’re live')}
     <div class="dh-fields dh-fields--ap">
-    ${tField('Photos', `<div class="dh-photo">${a.photos.map((ph, k) => `<span class="dh-photo__item"><img src="${P(ph)}" alt="Photo ${k + 1}"><button type="button" class="dh-photo__x" data-act="ap-photo-x" data-k="${k}" aria-label="Remove photo ${k + 1}">${icon('close', 12)}</button></span>`).join('')}${a.photos.length < 4 ? `<button type="button" class="dh-photo__add" data-act="ap-photo" aria-label="Add a photo">${icon('camera', 22)}</button>` : ''}${a.photos.length ? '' : '<span class="dh-hint">Photos get more enquiries</span>'}</div>`)}
+    ${tField('Photos', `<div class="dh-photo">${a.photos.map((ph, k) => `<span class="dh-photo__item">${k ? `<button type="button" class="dh-photo__mk" data-act="ap-photo-main" data-k="${k}" aria-label="Make photo ${k + 1} the main photo"><img src="${P(ph)}" alt=""></button>` : `<img src="${P(ph)}" alt="Main photo"><span class="dh-photo__tag">Main</span>`}<button type="button" class="dh-photo__x" data-act="ap-photo-x" data-k="${k}" aria-label="Remove photo ${k + 1}">${icon('close', 12)}</button></span>`).join('')}${a.photos.length < 8 ? `<button type="button" class="dh-photo__add" data-act="ap-photo" aria-label="Add ${a.photos.length ? 'another' : 'a'} photo">${icon(a.photos.length ? 'add' : 'camera', 22)}</button>` : ''}${a.photos.length ? '' : '<span class="dh-hint">Photos get more enquiries</span>'}</div>`, { help: a.photos.length > 1 ? 'Tap a photo to make it the main one' : a.photos.length ? 'Add more, such as the weave or the colours' : '' })}
     ${apField('Product name', 'name', { ph: 'e.g. Cotton poplin 40s, white' })}
     ${apField('HSN code', 'hsn', { ph: 'e.g. 5208', num: true, max: 8, help: hsnHelp(a), attr: 'data-aphsn' })}
     ${tField('Minimum order', `<div class="dh-moq"><label class="dh-field dh-field--40"><input type="text" inputmode="numeric" maxlength="6" data-input="ap-moq" value="${esc(a.moq)}" placeholder="e.g. 300" aria-label="Minimum order quantity"></label><label class="dh-field dh-field--40 dh-field--sel"><select data-input="ap-unit" aria-label="Unit">${MOQ_UNITS.map(([v, l]) => `<option value="${v}"${a.unit === v ? ' selected' : ''}>${l}</option>`).join('')}</select>${icon('alt-arrow-down', 16)}</label></div>`)}
@@ -794,7 +795,7 @@ const confetti = () => (reduced ? '' : `<div class="ms__burst" aria-hidden="true
 const menuItem = (ic, l, act, o = {}) => `<button type="button" class="dh-mitem ${o.danger ? 'is-danger' : ''} ${o.cls || ''}" data-act="${act}"${o.data || ''}>${icon(ic, 18)}<span>${l}</span></button>`;
 SHEETS.more = () => { const b = B[S.profile] || B.sundar; return `<div class="dh-grab dh-grab--menu"><i></i></div><div class="dh-mhead">${b.logo != null ? `<img src="${P(b.logo)}" alt="">` : `<span class="dh-mhead__ph"><b>${initialsOf(b)}</b></span>`}<span><b>${esc(b.name)}</b><span>${esc(b.loc)}</span></span></div>
     ${menuItem('share', 'Share profile', 'menu-share')}${S.conn.has(S.profile) ? '' : menuItem('lock-keyhole-unlocked', 'Request contact details', 'menu-contact')}<hr class="dh-div dh-div--menu">${menuItem('forbidden-circle', 'Block business', 'menu-block', { danger: true })}${menuItem('danger-triangle', 'Report business', 'menu-report', { danger: true })}`; };
-// Product details (Shreya, 17 Dec): everything the catalogue holds for one product, and an enquiry from here
+// Product details (17 Dec): everything the catalogue holds for one product, and an enquiry from here
 SHEETS.product = () => {
   const b = B[S.profile] || B.sundar; const list = catOf(b); const p = list[S.product] || list[0]; const many = p.photos.length > 1;
   return `${grab()}<div class="dh-pd">
@@ -817,7 +818,7 @@ SHEETS.contact = () => { const b = B[S.chat] || B.aarav; return `${grab()}<div c
     <div class="dh-snip__body"><div class="dh-snip__id"><div class="dh-snip__top">${avatarRank(b, 48).replace('dh-ar ', 'dh-ar dh-ar--inline ')}${bmr(b.tier)}</div><div class="dh-snip__name"><b>${esc(b.name)}</b><span>${esc(b.loc)}</span></div></div>
       <div class="dh-snip__facts"><div><span>Industry</span><b>${b.sector}</b></div><div><span>Experience</span><b>${b.exp}</b></div></div>
       ${btn('View Full Profile', 'contact-profile', { size: 'sm', variant: 'secondary', block: true })}</div></div>`; };
-// Notifications (Dishika, 17 Dec: "notifications can also be given as it is in desktop"). Proposed: recent requests and
+// Notifications (17 Dec). Proposed: recent requests and
 // messages as rows; a tap opens Requests or Messages.
 const NOTIF_VERB = { connect: 'wants to connect', message: 'sent you a message', catalogue: 'asked for your catalogue', bmr: 'asked to see your BMR score' };
 SHEETS.notif = () => { const rows = [...S.reqs.slice(0, 4).map((r) => [r.who, NOTIF_VERB[r.type], r.meta.split(' · ').pop(), 'notif-req']), ['aarav', 'replied in Messages', 'Now', 'notif-msg']];
@@ -829,7 +830,7 @@ SHEETS.privPick = () => `${grab()}${sheetHead(S.privKey)}<div class="dh-mlist">$
 const tField = (label, inner, o = {}) => `<div class="dh-tf ${o.err ? 'is-error' : ''}" ${o.attr || ''}><span class="dh-tf__l">${label}</span>${inner}${o.help != null ? `<span class="dh-tf__h" data-help>${o.help}</span>` : ''}</div>`;
 const pickBox = (act, ph) => `<button type="button" class="dh-field dh-field--40" data-act="${act}"><span class="dh-field__val is-ph grow">${ph}</span>${icon('alt-arrow-down', 18)}</button>`;
 const selected = (p, act) => `<button type="button" class="dh-selected" data-act="${act}"><img src="${P(p.img)}" alt=""><span class="dh-selected__t"><b>${p.name}</b><span>${prodLine(p)}</span></span>${icon('alt-arrow-down', 18)}</button>`;
-// Product dropdown (Shreya, 17 Dec: "the whole thing shouldn't move like that, it's a dropdown"): the field keeps its
+// Product dropdown (17 Dec): the field keeps its
 // place and shape; the list opens over the fields below it and closes on a pick, outside, or Escape.
 const ddMenu = (act, label, list, total, cur) => `<div class="dh-dd__menu" role="listbox" aria-label="${label}"><p>${label} · ${total} products</p>${list.map((p, i) => `<button type="button" role="option" class="dh-popt ${i === cur ? 'is-hi' : ''}" aria-selected="${i === cur}" data-act="${act}" data-i="${i}"><img src="${P(p.img)}" alt=""><span class="dh-popt__t"><b>${p.name}</b><span>${prodLine(p)}</span></span>${i === cur ? icon('check-circle', 18) : ''}</button>`).join('')}</div>`;
 const productField = ({ open, p, openAct, pickAct, ph, label, list, total, cur }) => tField('Product', `<div class="dh-dd ${open ? 'is-open' : ''}">${p ? selected(p, openAct) : pickBox(openAct, ph)}${open ? ddMenu(pickAct, label, list, total, cur) : ''}</div>`);
@@ -922,7 +923,7 @@ function after(freshRender) {
 function homeAfter(freshRender) {
   const fig = app.querySelector('.dh-promo__fig');
   if (!S.homeEntered) {
-    if (!reduced) { const t0 = performance.now() + 300; const step = (t) => { const p = Math.max(0, Math.min(1, (t - t0) / 1100)); fig.textContent = `${Math.round(500 * (1 - (1 - p) ** 3))}+ MSMEs`; if (p < 1) requestAnimationFrame(step); }; requestAnimationFrame(step); }
+    if (!reduced) { const t0 = performance.now() + 300; const step = (t) => { const p = Math.max(0, Math.min(1, (t - t0) / 1100)); fig.textContent = reach(Math.round(REACH * (1 - (1 - p) ** 3))); if (p < 1) requestAnimationFrame(step); }; requestAnimationFrame(step); }
     later(() => { S.homeEntered = true; app.querySelector('.dh-home')?.classList.remove('is-entering'); }, 2400);
   }
   // The promo cards shuffle every 3.2 s: the front card steps back to a side, the next one comes forward.
@@ -969,7 +970,6 @@ function sendText() {
 const ACT = {
   noop: () => {}, back: () => back(), close: () => closeSheet(), scrim: (el, e) => { if (e.target === el) closeSheet(); },
   nav: (el) => { if (el.dataset.to !== 'grow') toastFor(`${el.textContent.trim()} is outside this prototype`); },
-  mitra: () => toastFor('AI Mitra is outside this prototype'),
   shuffle: () => { if (!reduced) shuffle(); },
   notif: () => openSheet('notif'), 'notif-req': () => closeSheet(() => go('requests')), 'notif-msg': () => closeSheet(() => go('messages')),
   'to-search': () => go('search'), 'to-messages': () => go('messages'), 'to-network': () => go('network'), 'to-requests': () => go('requests'),
@@ -1045,7 +1045,8 @@ const ACT = {
   'mbf-reset': () => { S.mbF = MBF0(); render(false); },
   'mbf-x': (el) => { const k = el.dataset.k; if (k === 'vis') S.mbF.vis = 'all'; else if (k === 'nophoto') S.mbF.nophoto = false; else S.mbF.type.delete(el.dataset.v); S.mbNew = null; render(false); },
   'mb-add': () => { S.ap = apNew(); openSheet('addProduct'); },
-  'ap-photo': () => { const pool = [47, 36, 32, 54, 53]; S.ap.photos.push(pool.find((n) => !S.ap.photos.includes(n))); render(false); },
+  'ap-photo': () => { const pool = [42, 44, 31, 43, 33, 50, 36, 47]; const n = pool.find((x) => !S.ap.photos.includes(x)); if (n) S.ap.photos.push(n); render(false); },
+  'ap-photo-main': (el) => { const [n] = S.ap.photos.splice(+el.dataset.k, 1); S.ap.photos.unshift(n); render(false); },
   'ap-photo-x': (el) => { S.ap.photos.splice(+el.dataset.k, 1); render(false); },
   'ap-unit': (el) => { S.ap.unit = el.dataset.v; render(false); },
   'mb-cert': () => { S.cd = null; openSheet('addCert'); },

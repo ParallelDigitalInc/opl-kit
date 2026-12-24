@@ -69,12 +69,73 @@
   document.addEventListener('input', (e) => { const k = { cn: 'n', cr: 'role', cp: 'ph', ce: 'em' }[e.target.id]; if (k && S.cdraft && e.target.closest('.cfm')) { S.cdraft[k] = e.target.value; if (S.cbad?.[0] === e.target.id) { S.cbad = null; e.target.removeAttribute('aria-invalid'); e.target.parentNode.querySelector('.cfm__bad')?.remove(); } } });
   document.addEventListener('keydown', (e) => { if (!e.target.closest?.('.cfm input')) return; if (e.key === 'Enter' && !e.isComposing) { e.preventDefault(); A.cSave(); } if (e.key === 'Escape') { e.preventDefault(); e.stopPropagation(); shutForm(); } }, true);
 
+  /* ---------- AI Mitra in Discovery Hub (24 Dec) ----------
+     Only on product upload, where it reads the file. The corner button and its question on the landing card are gone
+     (css and dhHero below), and help with the description is a plain "Write it for me". */
+  const wasHero = dhHero; dhHero = (...a) => wasHero(...a).replace(/<div class="dh-glass2 dh-ai">[\s\S]*?<\/div>/, '').replace(/<span class="dh-ask"[\s\S]*?<\/span>/, '')
+    .replace('sub/refine.webp', 'sub/explore.webp'); // the old picture carries AI Mitra's mark
+
+  /* ---------- The first visit (24 Dec) ----------
+     As drawn (playground 8, 144:242): the promise and one action in the middle, and what being live lets people do floating at the sides.
+     No steps on it: they read as work, and two of the four are optional. The pop-up lists all four. Pressing
+     Connect on a business sends that request once you're live. */
+  S.lgOwn ??= `${kit}assets/img/ratan-fabrics.svg`; // your own logo, as in the top bar. The prototype's was Sundar Textiles'
+  const ownLogo = () => (S.lgOwn ? `<span class="dh-lg"><img src="${S.lgOwn}" alt=""></span>` : '<span class="dh-lg">RF</span>');
+  const chev = '<img src="img/line/chev-r.svg" alt="">';
+  // two checks and you can go live; what you sell and buy can wait
+  const liveReady = () => S.done.s1 && S.done.s2;
+  const liveCta = () => (liveReady() ? ['Go live', 'liveNow'] : S.done.s1 ? ['Check my locations', 'startFlow'] : ['Review and Go Live', 'startFlow']);
+  const REACH = '50,000+ MSMEs'; // one number on the banner, the pop-up and the setup steps (24 Dec)
+  const FIND = `Get discovered by ${REACH}`;
+  // a picture, not buttons: read by no one, clicked by no one
+  const float = ([k, pic, label, icon]) => `<span class="dh-float dh-float--${k}"><img src="${first}${pic}.png" alt="">${label}<i style="mask-image:url(${kit}assets/icons/${icon}.svg)"></i></span>`;
+  const first = `${kit}screens/discovery-desktop/img/first/`;
+  const FLOATS = [['quote', 'quote', 'Send Quotation', 'plain'], ['connect', 'connect', 'Connect', 'user-plus-broken'], ['bmr', 'bmr', 'Request BMR', 'radar'], ['cat', 'catalogue', 'Request Catalog', 'gallery']];
+  let floatT0; // the page is drawn again on every action: the pills carry on from where they were instead of arriving again
+  const floatAt = () => { floatT0 ??= performance.now(); return Math.round(performance.now() - floatT0); };
+  const firstTop = () => { const [cta, act] = liveCta(); const add = !liveReady() ? null : !S.done.s3 ? ['s3', 'sell'] : !S.done.s4 ? ['s4', 'buy'] : null;
+    const [t, why] = liveReady() ? ['You’re ready to go live', 'Your details are confirmed. Buyers can find you as soon as you do.'] : [FIND, 'Add the product/services you offer and buy to connect with relevant buyers/suppliers'];
+    return `<div class="dh-row2 dh-row2--one"><section class="dh-first" aria-labelledby="dhFirst"><img class="dh-first__faces" src="${first}faces.png" alt=""><h2 id="dhFirst">${t}</h2><p>${why}</p><button type="button" class="dh-bp" data-act="${act}">${cta}${chev}</button>${add ? `<button type="button" class="dh-first__l" data-act="go" data-v="${add[0]}">Add what you ${add[1]}</button>` : ''}
+      <div class="dh-first__floats" style="--at:${floatAt()}ms" aria-hidden="true">${FLOATS.map(float).join('')}</div></section></div>`; };
+  // after going live the card beside the figure names the one thing missing, not "Complete your profile"
+  const nextTop = (h) => { const i = PF_PRODS.findIndex((x) => !x[0]); const nm = i < 0 ? '' : PF_PRODS[i][1];
+    const [t, why, cta] = nm ? ['Add a missing photo', `Buyers can’t see your ${nm.charAt(0).toLowerCase()}${nm.slice(1)} yet.`, 'Add photo'] : ['Add another product', 'Each product you list is one more way to be found.', 'Add product'];
+    h = h.replace('Complete your profile', t).replace('Buyers trust businesses with a complete profile.', why).replace('data-act="go" data-v="mybizEdit">Complete profile', `data-act="topNext" data-v="${i}">${cta}`);
+    return S.live ? h.replace(/<b class="dh-hero2__fig">[\s\S]*?<\/b>/, '<b class="dh-hero2__fig">Live<small>Profile views will show here</small></b>') : h; };
+  // before going live the list below answers "live for what?" (24 Dec); once live it is Suggested for you again
+  const wasHubPage = hubPage; hubPage = (first) => { const h = wasHubPage(first); return first ? h.replace('<h2>Suggested for you<', `<h2>Go live to connect with ${REACH}<`) : h; };
+  const oldHero = dhHero; dhHero = (first, act) => (first ? firstTop() : nextTop(oldHero(first, act)));
+
+  // which business you pressed Connect on when the page asks you to go live
+  let pressed = null; let byKey = false; ['pointerdown', 'focus', 'click', 'keydown'].forEach((t) => document.addEventListener(t, (e) => { pressed = e.target; if (t !== 'focus') byKey = t === 'keydown'; }, true));
+  // tabbing past the search box no longer opens the dialog, typing in it does: before, the keyboard could not reach the cards
+  const wasQF = qFocus; qFocus = (el) => { if (S.screen !== 'hub' || !byKey) wasQF(el); }; const wasQI = qInput; qInput = (el) => { if (S.screen === 'hub') { pressed = el; A.openGate(); } else wasQI(el); }; Object.assign(window, { qFocus, qInput }); // the inputs call them by name
+  const askFor = (el) => { const n = el?.closest?.('.dh-bp') && el.closest('.dh-card, .dh-cc')?.querySelector('.dh-id b, .dh-nm b')?.textContent; return n ? { k: 'connect', n } : null; };
+  const wasOpenGate = A.openGate; const wasCloseGate = A.closeGate; const wasGo = go;
+  Object.assign(A, {
+    openGate(v) { S.ask = askFor(pressed); wasOpenGate(v); document.querySelector('.gate')?.focus({ preventScroll: true }); },
+    closeGate(v) { S.ask = null; wasCloseGate(v); },
+    liveNow() { if (!S.done.s4) S.skipped4 = true; go('live'); },
+    topNext(v) { go('mybiz'); if (+v < 0) A.pmAdd(); else A.pmEdit(`p${v}`); },
+  });
+  go = (k) => { if (k === 'hub' && S.live) { if (/^s\d$/.test(S.screen)) k = 'repeat'; else Object.assign(S, { live: false, done: {}, progress: 0, ask: null, askSent: null }); } // the first visit starts fresh; leaving a step once live goes back to the live page
+    if (k === 'live' && S.screen !== 'repeat') { hubPage(false); HB_ALL.forEach((c) => { const id = bizReg(c); S.hubAct = { [id]: 'wd', ...S.hubAct }; S.hubSaved = { [id]: false, ...S.hubSaved }; }); } // nothing sent or saved yet that you didn't do
+    if (k === 'live' && S.ask?.k === 'connect') { const id = Object.keys(BIZ).find((x) => BIZ[x].n === S.ask.n); if (id) { S.hubAct = { ...S.hubAct, [id]: 'sent' }; S.askSent = S.ask.n; } } if (k === 'live') S.ask = null; wasGo(k); };
+  const wasLive = liveScreen; const liveNow = () => wasLive().replace(/<img class="lv-av"[^>]*>/, S.lgOwn ? `<img class="lv-av" src="${S.lgOwn}" alt="">` : '<span class="lv-av">RF</span>').replace(/(<b>You’re live on MSME47<\/b><p>)([\s\S]*?)<\/p>/, (m, a, line) => (S.askSent ? `${a}Your request to ${S.askSent} is on its way, and buyers can now find you.</p>` : m));
+  VIEW.live = liveNow; const wasLiveDone = A.liveDone; A.liveDone = (v) => { wasLiveDone(v); setTimeout(() => { if (S.screen === 'repeat') S.askSent = null; }, 400); };
+  // the pop-up stays as designed: only named for screen readers here. Only the number is ours to keep in step (24 Dec). Don't rewrite it
+  const wasGate = gate; gate = () => wasGate().replace('<div class="modal gate">', '<div class="modal gate" role="dialog" aria-modal="true" aria-labelledby="gateT" tabindex="-1">').replace('<div class="h" ', '<div class="h" id="gateT" ').replace('300+ garment makers', REACH);
+  const wasRail = rail; rail = (k) => wasRail(k).replace('300+ garment makers', REACH);
+  document.addEventListener('keydown', (e) => { if (e.key === 'Escape' && S.screen === 'gate') { e.stopPropagation(); A.closeGate(); } });
+  // My network is empty until you're live, so its tab asks for that too
+  const openHub = VIEW.hub; VIEW.hub = () => openHub().replace(/(<span class="dh-tab" role="tab" )data-act="go" data-v="network"/, '$1data-act="openGate"');
+
   /* ---------- About your business ---------- */
   const ABOUT_NEW = ABOUT_AI.replace('2017', fact.Incorporated.slice(-4));
   const aboutCard = () => { const on = S.abEd;
     return `<section class="card sec" id="sec-about" data-sec><div class="sgr"><div class="sech"><h3>About your business</h3>${on ? '' : `<button class="btnS sm" data-act="abEdit" aria-label="${S.about ? 'Edit' : 'Add'} about your business">${S.about ? 'Edit' : 'Add'}</button>`}</div>
       ${on ? `<div class="ta ${S.listening ? 'rec' : ''}"><textarea id="about" data-in="about" maxlength="300" aria-label="About your business" placeholder="What you make, where, and who you sell to">${esc(S.about)}</textarea>
-        <div class="ft"><span id="cc">${S.listening ? `<span class="lis"><span class="wave">${[0, 1, 2, 3, 4, 5].map((i) => `<i style="animation-delay:${i * 0.12}s"></i>`).join('')}</span>Listening. Speak in any language.</span>` : `${S.about.length} / 300`}</span><span class="ftr"><button class="aiw tonal" data-act="aiWrite">${AIG}Write with AI Mitra</button><button class="mic ${S.listening ? 'rec' : ''}" data-act="mic" aria-label="${S.listening ? 'Stop listening' : 'Speak instead of typing'}">${I(S.listening ? 'stop' : 'mic', 16)}</button></span></div></div>
+        <div class="ft"><span id="cc">${S.listening ? `<span class="lis"><span class="wave">${[0, 1, 2, 3, 4, 5].map((i) => `<i style="animation-delay:${i * 0.12}s"></i>`).join('')}</span>Listening. Speak in any language.</span>` : `${S.about.length} / 300`}</span><span class="ftr"><button class="aiw tonal" data-act="aiWrite">${I('edit', 15)}Write it for me</button><button class="mic ${S.listening ? 'rec' : ''}" data-act="mic" aria-label="${S.listening ? 'Stop listening' : 'Speak instead of typing'}">${I(S.listening ? 'stop' : 'mic', 16)}</button></span></div></div>
         <div class="frow"><button class="btnS sm" data-act="abX">Cancel</button><button class="btnP sm" data-act="abSave">Save</button></div>`
       : `<div class="obox abt"><p>${S.about ? esc(S.about) : 'Tell buyers what you make, where, and who you sell to.'}</p></div>`}</div>
       ${radios('about')}</section>`; };
@@ -139,10 +200,23 @@
   const visNow = () => PF_PRODS.map((_, i) => (S.pfVis ?? [1, 1, 1, 1, 1, 0])[i] ?? 1);
   const pmShut = () => { S.menu = null; document.querySelector('.pf-mw .cmenu')?.remove(); document.querySelector('.pf-mw [aria-expanded="true"]')?.setAttribute('aria-expanded', 'false'); };
   const isPm = () => S.screen === 'mybiz' && String(S.menu || '').startsWith('pm:');
+  // Up to 8 photos a product (24 Dec): the first is the main one, the last tile adds more.
+  // d.ph stays the main photo, which the lists show; d.more holds the rest.
+  const PH_MAX = 8; const PH_SAMPLE = ['f2', 'f1', 'srTwill', 'shirts', 'hSa1', 'rolls', 'racks', 'f3'];
+  const shRow = (s) => (s.mode === 'edit' ? S.cat.find((x) => String(x.id) === String(s.id)) : s.mode === 'upedit' ? S.up.find((x) => x.id === s.id) : s.mode === 'review' ? S.sug.find((x) => x.id === s.id) : null);
+  const shAll = () => { const s = S.sheet; s.d.more ??= [...((!s.mine && shRow(s)?.more) || [])]; return [s.d.ph, ...s.d.more].filter(Boolean); };
+  const shSet = (l) => { const d = S.sheet.d; if (l[0] !== d.ph) d.pos = 'center'; [d.ph = null, ...d.more] = l; };
+  const shFocus = () => (document.querySelector('.phs .add') || [...document.querySelectorAll('.ph-mk')].at(-1))?.focus({ preventScroll: true });
+  const shTake = (list) => { const got = fits(list, /\.(png|jpe?g)$/i, 'PNG or JPG'); if (!S.sheet) return; const have = shAll(); const room = PH_MAX - have.length;
+    if (got.length > room) toast(`You can add up to ${PH_MAX} photos`);
+    shSet([...have, ...got.slice(0, room).map((f, n) => { const k = `up${Date.now()}${n}`; IMG[k] = URL.createObjectURL(f); return k; })]); if (list.length) { render(); shFocus(); } };
+  const shPhotos = () => { const l = shAll();
+    return `<div class="fl" role="group" aria-labelledby="shPhL" data-drop-ph><span id="shPhL">Photos</span><div class="phs">${l.map((k, i) => `<span class="photo phx" style="background-image:${im(k)};background-position:${i ? 'center' : S.sheet.d.pos || 'center'}">${i ? `<button type="button" class="ph-mk" data-act="shMain" data-v="${i}" aria-label="Make photo ${i + 1} the main photo"><span>Make main</span></button>` : '<span class="ph-tag">Main photo</span>'}<button type="button" class="ibtn" data-act="shPhotoRm" data-v="${i}" aria-label="Remove ${i ? `photo ${i + 1}` : 'main photo'}">${I('x', 12)}</button></span>`).join('')}${l.length < PH_MAX ? `<button type="button" class="add" data-act="shPhoto" aria-label="Add ${l.length ? 'more photos' : 'photos'}">${I(l.length ? 'plus' : 'camera', 18)}</button>` : ''}</div><small>${!l.length ? `Buyers ask about products with photos first. ${S.sheet.mine ? 'PNG or JPG, up to 5 MB each.' : 'In the prototype this adds a sample photo.'}` : l.length === 1 ? 'Add more, such as the weave, the colours or a finished piece.' : 'Click a photo to make it the main one.'}</small></div>`; };
+  const wasSheet = sheet; sheet = () => (S.sheet ? wasSheet().replace(/<div class="fl"><span>Photo<\/span>[\s\S]*?<\/small><\/div>/, shPhotos) : '');
+  ['dragover', 'drop'].forEach((n) => document.addEventListener(n, (e) => { if (!e.target.closest?.('[data-drop-ph]')) return; e.preventDefault(); e.stopPropagation(); if (n === 'drop') shTake([...e.dataTransfer.files]); }, true));
   // the product form of step 3, saying what is true here: the business is live, and the photo is your own file
-  const prodForm = () => (S.sheet?.mine ? sheet().replace('Buyers see this on your listing once you go live.', 'Buyers see this in your catalogue.').replace('Changes show on your listing right away.', 'Buyers see your changes right away.')
-    .replace(/(Buyers ask about products with photos first\.) In the prototype this adds a sample photo\./, '$1 PNG or JPG, up to 5 MB.').replace('class="add" data-act="shPhoto"', 'class="add" aria-label="Add a photo" data-act="shPhoto"') : '');
-  const mineSheet = (i) => { const p = PF_PRODS[i]; S.menu = null; S.sheet = { mine: true, i, mode: p ? 'edit' : 'add', d: p ? { n: plain(p[1]), p: '', u: 'm', moq: p[3], d: p[5] || '', hsn: (/HSN (\d[\d ]*)/.exec(p[2])?.[1] || '').trim(), ph: p[0], pos: 'center' } : { n: '', p: '', u: 'm', moq: '', d: '', hsn: '', ph: null, pos: 'center' } }; render(); };
+  const prodForm = () => (S.sheet?.mine ? sheet().replace('Buyers see this on your listing once you go live.', 'Buyers see this in your catalogue.').replace('Changes show on your listing right away.', 'Buyers see your changes right away.') : '');
+  const mineSheet = (i) => { const p = PF_PRODS[i]; S.menu = null; S.sheet = { mine: true, i, mode: p ? 'edit' : 'add', d: p ? { n: plain(p[1]), p: '', u: 'm', moq: p[3], d: p[5] || '', hsn: (/HSN (\d[\d ]*)/.exec(p[2])?.[1] || '').trim(), ph: p[0], more: [...(p[6] || [])], pos: 'center' } : { n: '', p: '', u: 'm', moq: '', d: '', hsn: '', ph: null, pos: 'center' } }; render(); };
   const mineShut = () => { const { i } = S.sheet; S.sheet = null; render(); (PF_PRODS[i] ? pmBtn(`p${i}`) : document.querySelector('[data-act="pmAdd"]'))?.focus({ preventScroll: true }); };
   const wasCertHere = pfCert; pfCert = (c, i) => { const h = wasCertHere(c, i); if (S.screen !== 'mybiz') return h; const k = S.certs.findIndex((x) => x.id === c[6]); return h.replace(MORE, () => more('c', k, c[0], i && i === PF_CERTS.length - 1)); };
   const wasShelf = VIEW.mybiz; VIEW.mybiz = () => { S.pfVis = visNow();
@@ -150,7 +224,7 @@
       .replace(/<span>(<svg[\s\S]*?<\/svg>)Add photo<\/span>/, (_, cam) => `<button type="button" data-act="pmEdit" data-v="p${i}">${cam}Add photo</button>`));
     if (!PF_PRODS.length) h = h.replace(/(<div id="pfEmpty"[^>]*>)[\s\S]*?<\/div>/, '$1<b>No products yet</b><span>Add what you sell, so buyers can find you.</span></div>');
     return h + prodForm(); };
-  const wasShut = A.sheetClose; const wasSheetSave = A.sheetSave; const wasPhoto = A.shPhoto;
+  const wasShut = A.sheetClose; const wasSheetSave = A.sheetSave; const wasLater = A.sheetLater;
   Object.assign(A, {
     pmMenu(v) { if (S.menu === v) { S.menu = null; render(); return; } S.menu = v; render(); document.querySelector('.pf-mw .cmenu button')?.focus({ preventScroll: true, focusVisible: false }); },
     pmAdd: () => mineSheet(null),
@@ -159,10 +233,14 @@
       const [p] = PF_PRODS.splice(i, 1); const [on] = S.pfVis.splice(i, 1);
       toast(`${p[1]} deleted`, () => { PF_PRODS.splice(i, 0, p); S.pfVis.splice(i, 0, on); }); render(); },
     sheetClose: () => (S.sheet?.mine ? mineShut() : wasShut()),
-    shPhoto: () => (S.sheet?.mine ? choose('image/png,image/jpeg', false, (list) => { const [f] = fits(list, /\.(png|jpe?g)$/i, 'PNG or JPG'); if (f && S.sheet) { const k = `up${Date.now()}`; IMG[k] = URL.createObjectURL(f); S.sheet.d.ph = k; } if (list.length) render(); }) : wasPhoto()),
-    sheetSave() { const s = S.sheet; if (!s?.mine) { wasSheetSave(); return; } const d = s.d; if (!d.n.trim()) { shErr(); return; } moqSync();
-      const hsn = String(d.hsn || '').trim(); const old = PF_PRODS[s.i]; const p = [d.ph, esc(d.n.trim()), [hsn ? `HSN ${esc(hsn)}` : 'HSN not set', d.ph ? '' : 'No photo'].filter(Boolean).join(' · '), esc(d.moq || '') || 'Not set', old ? old[4] : '0', d.d];
-      if (old) PF_PRODS[s.i] = p; else { s.i = PF_PRODS.push(p) - 1; S.pfVis.push(1); S.pfQ = ''; S.pfF = {}; } // a new one shows, whatever was searched or filtered
+    shPhoto() { if (S.sheet.mine) { choose('image/png,image/jpeg', true, shTake); return; } // going live, the prototype adds a sample
+      const have = shAll(); const k = PH_SAMPLE.find((x) => !have.includes(x)); if (k && have.length < PH_MAX) { shSet([...have, k]); render(); shFocus(); } },
+    shPhotoRm(v) { shSet(shAll().filter((_, i) => i !== +v)); render(); shFocus(); },
+    shMain(v) { const l = shAll(); const [k] = l.splice(+v, 1); shSet([k, ...l]); render(); shFocus(); },
+    sheetLater() { const s = S.sheet; const r = shRow(s); const more = shAll().slice(1); wasLater(); if (!S.sheet && r) r.more = more; },
+    sheetSave() { const s = S.sheet; if (!s?.mine) { const more = shAll().slice(1); wasSheetSave(); const r = S.sheet ? null : ['edit', 'upedit'].includes(s.mode) ? shRow(s) : S.cat.at(-1); if (r) r.more = more; return; } const d = s.d; if (!d.n.trim()) { shErr(); return; } moqSync();
+      const hsn = String(d.hsn || '').trim(); const old = PF_PRODS[s.i]; const p = [d.ph, esc(d.n.trim()), [hsn ? `HSN ${esc(hsn)}` : 'HSN not set', d.ph ? '' : 'No photo'].filter(Boolean).join(' · '), esc(d.moq || '') || 'Not set', old ? old[4] : '0', d.d, shAll().slice(1)];
+      if (old) { PF_PRODS[s.i] = p; if (!old[0] && p[0]) { S.pfVis = visNow(); S.pfVis[s.i] = 1; } } else { s.i = PF_PRODS.push(p) - 1; S.pfVis.push(1); S.pfQ = ''; S.pfF = {}; } // a new one shows, whatever was searched or filtered
       toast(old ? 'Changes saved' : `${p[1]} added`); mineShut(); if (!old) document.querySelector(`[data-pi="${s.i}"]`)?.scrollIntoView({ block: 'center' }); },
   });
   document.addEventListener('pointerdown', (e) => { if (isPm() && !e.target.closest('.pf-mw')) pmShut(); }, true);
@@ -201,7 +279,7 @@
   const HEAD = /<div class="(?:ms-head )?st-head">[\s\S]*?<\/h1><\/div>/;
   const top = (h, items) => h.replace(HEAD, () => `<div class="dh-ihead">${crumbs(items)}<h1>${items.at(-1)[0]}</h1></div>`);
 
-  /* ---------- Search (Shreya, 24 Dec: "logically I don't think search works like this") ---------- */
+  /* ---------- Search (24 Dec) ---------- */
   // As in Whop, Braintrust and Fiverr: the field stays where you typed, the title says what you searched for, and the
   // results start under it. Every filter filters, and every number counts the businesses you would get.
   SR_BIZ.push({ id: 'pr', n: 'Patel Roadlines', loc: 'Surat, Gujarat', i: 'PR', bg: '#EDF2FF', fg: '#334D99', t: 'mod', f: ['14 years', 'Small', 'Road transport'], none: 1, to: 'bizPatel' });
@@ -347,7 +425,7 @@
     msSend() { const list = S.msAtt ?? []; if (list.length) { const sel = S.msSel ?? 'aarav'; const o = { ...(S.msOut ?? {}) }; o[sel] = [...(o[sel] || []), ...list.map((f, i) => ({ v: { id: `a${Date.now()}${i}`, dur: NaN, f }, t: 'Just now' }))]; S.msOut = o; S.msAtt = []; if (!(document.getElementById('msIn')?.value || '').trim()) { render(); msAfter(true); return; } } wasSend(); },
   });
 
-  /* ---------- Asking for a catalogue (24 Dec, reworked the same day: Shreya, "half assed flow") ----------
+  /* ---------- Asking for a catalogue (24 Dec, reworked the same day) ----------
      Asking: a short dialog says what you need (Faire, Fiverr), so the owner has a reason to answer.
      Answering: the owner reads that, picks the products to show, and can change or stop it later (Wrike, Semrush: "Shared with").
      After: a shared product opens, and asks for a quote. If they decline, you are told, and shown who else sells it.
@@ -357,7 +435,7 @@
   // the one asking for yours isn't a connection (Shreeji Uniforms, there before, already is one and sees it)
   Object.assign(NW_REQ.find((r) => r.type === 'catalogue'), { n: 'Vidya Uniforms', s: 'School uniforms · Nashik', i: 'VU', img: null, rk: 's', note: '“We need cotton poplin for school uniforms, about 2,000 m a month.”' });
   // sample photos that show the product: these were cardboard boxes and sewing thread
-  [['Cotton poplin 60s', 'f2'], ['Uniform check shirting', 'shirts'], ['Cambric 40s', 'srTwill'], ['Grey cotton fabric', 'hSa1'], ['Printed rayon', 'rolls']].forEach(([n, ph]) => { const p = PF_PRODS.find((x) => x[1] === n); if (p) p[0] = ph; });
+  [['Cotton poplin 60s', 'f2'], ['Uniform check shirting', 'shirts'], ['Cambric 40s', 'srTwill'], ['Grey cotton fabric', 'hSa1'], ['Printed rayon', 'rolls']].forEach(([n, ph]) => { const p = PF_PRODS.find((x) => x[1] === n); if (p) { p[0] = ph; if (n === 'Cotton poplin 60s') { p[5] ??= ''; p[6] = ['f1', 'shirts']; } } });
   const YARN = ['g_yarn', 'jSpool', 'jTeal'];
   SR_BIZ.filter((c) => /yarn/i.test(c.f[2]) && c.ph).forEach((c) => { c.ph = [...YARN, 'hSa1']; }); // yarn makers showed carrier bags and food boxes
   const LONE = {}; // chats that only exist because a catalogue was shared
@@ -385,11 +463,22 @@
   const frame = (title, body, foot, wide) => `<div class="scrim qt-scrim"><div class="modal qt cat-d${wide ? ' cat-d--w' : ''}" role="dialog" aria-modal="true" aria-labelledby="catT"><div class="qt-hd"><b id="catT">${title}</b><button type="button" class="qt-x" data-act="catX" aria-label="Close">${I('x', 18)}</button></div>${body}${foot ? `<div class="qt-act">${foot}</div>` : ''}</div></div>`;
   const cBtn = (label, act = 'catX', v = '') => `<button type="button" class="dh-bs" data-act="${act}" data-v="${v}">${label}</button>`;
   const field = (id, label, v, hint, bad) => `<label class="cfm__f"><span>${label}</span><input class="in" id="${id}" value="${esc(v || '')}" placeholder="${hint}" maxlength="80" autocomplete="off"${bad ? ' aria-invalid="true"' : ''}>${bad ? `<small class="cfm__bad" role="alert">${bad}</small>` : ''}</label>`;
+  const ofs = (n) => (/s$/i.test(n) ? `${n}’` : `${n}’s`); // Megha Spinners’ catalogue, Sangam Cotspin’s catalogue
+  // what people buy in this line of work, with a photo only where it shows the real thing. Never read from the locked catalogue (24 Dec)
+  const HUB = '../../screens/discovery-hub/img/p/', LOAN = '../../screens/loan-application/img/sub/';
+  const sugg = (trade) => (/yarn/i.test(trade) && !/viscose/i.test(trade) ? [['Cotton yarn, 30s', IMG.g_yarn], ['Cotton yarn, 40s', IMG.g_yarn, 'close'], ['Dyed cotton yarn', `${HUB}52.jpg`], ['Dyed blended yarn', `${LOAN}photo-textile.jpg`], ['Multi-ply cotton yarn', `${HUB}13.jpg`], ['Sewing thread', IMG.f3]]
+    : /dye|print/i.test(trade) ? [['Fabric dyeing', IMG.f2], ['Yarn dyeing', `${HUB}52.jpg`], ['Block printing', `${LOAN}photo-rjmsme.jpg`], ['Printed cotton', IMG.rolls], ['Dyed fabric rolls', IMG.f1], ['Fabric finishing', IMG.srTwill]]
+    : bpGuess(trade).map(([n]) => [n]));
+  const parts = (t) => t.toLowerCase().split(/[^a-z0-9]+/).filter(Boolean);
+  const sgFits = (n, need) => { const w = parts(need); return w.every((x) => parts(n).some((y) => y.startsWith(x))); };
+  // [chosen, faded] for each name: once some match what is typed, the others fade; with one chosen, or none matching, nothing does
+  const sgMarks = (names, need) => { const t = need.trim().toLowerCase(); const on = names.map((n) => n.toLowerCase() === t); const hit = names.map((n) => sgFits(n, need)); const fade = !on.includes(true) && hit.includes(true); return names.map((n, i) => [on[i], fade && !hit[i]]); };
+  const sgState = (d) => { const all = [...document.querySelectorAll('.cat-sg button')]; sgMarks(all.map((b) => b.dataset.v), d.need).forEach(([on, off], i) => { all[i].setAttribute('aria-pressed', on); all[i].classList.toggle('is-off', off); }); };
   const DLG = {
-    ask(d) { const c = bizOf(d.k); return frame(`Request ${c.n}’s catalogue`, `<div class="cfm">${field('catNeed', 'What are you looking for?', d.need, 'For example, cotton yarn 40s', d.bad)}
-      <div class="cpk" role="group" aria-label="Suggestions">${bpGuess(c.f[2]).slice(0, 3).map(([n]) => `<button type="button" class="chip sm${d.need === n ? ' on' : ''}" aria-pressed="${d.need === n}" data-act="catPick" data-v="${esc(n)}">${n}</button>`).join('')}</div>
-      ${field('catQty', 'How much do you need? (optional)', d.qty, 'For example, 500 kg a month')}</div>
-      <p class="qt-p">They’ll see your business profile with this request.</p>`, `${cBtn('Cancel')}<button type="button" class="dh-bp" data-act="catSend">Send request</button>`); },
+    ask(d) { const c = bizOf(d.k); const sg = sugg(c.f[2]); const mk = sgMarks(sg.map(([n]) => n), d.need); return frame(`Request ${ofs(c.n)} catalogue`, `<div class="cfm">${field('catNeed', 'What are you looking for?', d.need, `For example, ${low(sg[0][0]).replace(',', '')}`, d.bad)}
+      <div class="cat-sgs"><span id="catSg">Common in ${low(c.f[2])}</span><div class="cat-sg" role="group" aria-labelledby="catSg">${sg.map(([n, ph, cls], i) => `<button type="button"${mk[i][1] ? ' class="is-off"' : ''} aria-pressed="${mk[i][0]}" data-act="catPick" data-v="${esc(n)}">${ph ? `<i class="${cls || ''}" style="background-image:url(${ph})"></i>` : ''}<span>${n}</span>${I('check', 18)}</button>`).join('')}</div></div>
+      ${field('catQty', 'How much do you need? (optional)', d.qty, `For example, 500 ${/dye|print/i.test(c.f[2]) ? 'm' : 'kg'} a month`)}</div>
+      <p class="qt-p">They’ll see your business profile with this request.</p>`, `${cBtn('Cancel')}<button type="button" class="dh-bp" data-act="catSend">Send request</button>`, 1); },
     share(d) { const n = d.on.length; const list = ownList(); const all = n === list.length; const r = d.who; // photos to pick from, as Monarch and Squarespace do (24 Dec)
       return frame(d.edit ? `What ${r.n} sees` : `Share your catalogue with ${r.n}`, `${r.note && !d.edit ? `<p class="cat-note">${r.note}</p>` : ''}
       <div class="cat-pick"><div class="cat-ph"><b>Choose what they see</b><button type="button" class="link" data-act="catAll">${all ? 'Clear all' : 'Select all'}</button></div>
@@ -407,7 +496,7 @@
   const wasDlg = certDlg; certDlg = () => { if (S.catDlg && S.catDlg.scr !== S.screen) S.catDlg = null; return wasDlg() + (S.catDlg ? DLG[S.catDlg.t](S.catDlg) : ''); };
   document.addEventListener('input', (e) => { const d = S.catDlg; if (!d) return; const { id } = e.target;
     if (id === 'catQty') d.qty = e.target.value;
-    if (id === 'catNeed') { d.need = e.target.value; if (d.bad) { d.bad = null; e.target.removeAttribute('aria-invalid'); e.target.parentNode.querySelector('.cfm__bad')?.remove(); } document.querySelectorAll('.cat-d .chip').forEach((b) => { b.classList.toggle('on', b.dataset.v === d.need); b.setAttribute('aria-pressed', b.dataset.v === d.need); }); }
+    if (id === 'catNeed') { d.need = e.target.value; if (d.bad) { d.bad = null; e.target.removeAttribute('aria-invalid'); e.target.parentNode.querySelector('.cfm__bad')?.remove(); } sgState(d); }
     const n = e.target.dataset?.catOn; if (n) { d.on = e.target.checked ? [...d.on, n] : d.on.filter((x) => x !== n); const y = document.querySelector('.cat-list').scrollTop; render(); document.querySelector('.cat-list').scrollTop = y; document.querySelector(`[data-cat-on="${CSS.escape(n)}"]`)?.focus({ preventScroll: true, focusVisible: false }); } });
   document.addEventListener('keydown', (e) => { if (!S.catDlg) return; const stop = () => { e.preventDefault(); e.stopPropagation(); };
     if (e.key === 'Escape') { stop(); A.catX(); return; }
@@ -446,7 +535,7 @@
   Object.assign(A, {
     catX() { shut(S.catDlg?.back); },
     catAsk(k) { bizOf(k); openDlg({ t: 'ask', k, need: S.bpFrom === 'search' && query() ? query().charAt(0).toUpperCase() + query().slice(1) : '', qty: '' }); }, // from search, it starts with what you searched for
-    catPick(v) { S.catDlg.need = v; S.catDlg.bad = null; render(); focusOn('catQty'); },
+    catPick(v) { const d = S.catDlg; d.need = d.need === v ? '' : v; d.bad = null; render(); document.querySelector(`.cat-sg [data-v="${CSS.escape(v)}"]`)?.focus({ preventScroll: true, focusVisible: false }); }, // again takes it back
     catSend() { const d = S.catDlg; const need = d.need.trim(); if (!need) { d.bad = 'Tell them what you’re looking for'; render(); focusOn('catNeed'); return; }
       setCat(d.k, 'sent', { need, qty: (d.qty || '').trim() }); S.catDlg = null; tell('Request sent', 'catSent', d.k); render(); document.querySelector('.cat-ask button')?.focus({ preventScroll: true }); },
     catSent() { S.toast = null; S.nwSeg = 'sent'; go('network'); },
