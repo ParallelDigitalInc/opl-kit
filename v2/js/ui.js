@@ -107,6 +107,9 @@ export function empty({ iconName = 'magnifer', title, body, action = '' } = {}) 
 export const skeleton = (widths = [60, 90, 40]) => widths.map((w, i) => `<span class="skel ${i === 0 ? 'skel--title' : 'skel--text'}" style="width:${w}%"></span>`).join('');
 
 // The AI Mitra mark (four petals) exported from Figma "AI Mitra mark", Offers 137:9883. Not a Solar icon.
+// The Bharat MSME Rank logo, top left of a BMR card on desktop in place of the typed title. Swap the file or this line to change it everywhere.
+const BMR_LOGO = new URL('../assets/img/bmr-logo.svg', import.meta.url).href;
+export const bmrLogo = (cls = '') => `<img class="bmr-logo ${cls}" src="${BMR_LOGO}" width="101" height="39" alt="Bharat MSME Rank">`;
 const MITRA_MARK = new URL('../assets/img/ai-mitra.svg', import.meta.url).href;
 export function aiMitra({ label = 'Ask AI Mitra' } = {}) {
   return `<button type="button" class="ai-mitra" aria-label="${esc(label)}"><img class="ai-mitra__mark" src="${MITRA_MARK}" width="24" height="24" alt=""></button>`;

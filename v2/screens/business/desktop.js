@@ -272,7 +272,7 @@ function bmrPage() {
       </div>
     </section>`;
   const bmrCard = `<section class="dsk-cmr dsk-dp-bmrcard bizd-bmrcard" aria-labelledby="bizd-bmr-t">
-      <header class="dsk-cmr__head"><h2 class="dsk-cmr__title" id="bizd-bmr-t">Bharat MSME Rank</h2><p class="dsk-cmr__date">Updated every month</p></header>
+      <header class="dsk-cmr__head"><h2 class="dsk-cmr__title" id="bizd-bmr-t">${ctx.ui.bmrLogo()}</h2><p class="dsk-cmr__date">Updated every month</p></header>
       <div class="dsk-cmr__body">${ctx.bmrBig()}</div>
       ${mitraRow('How can I improve my BMR?')}
     </section>`;
@@ -320,7 +320,7 @@ function bmrX() {
       <div class="bizd-bubble">${L() ? sk('100%', 56) : `<p class="biz-insight" data-ins="bmrbal">You kept less in the bank than last year. A higher balance helps you hold your rank at 1.</p>${linkX(['See monthly balance', 'noop', go6('bbal')])}`}</div>
     </section>`;
   const rank = `<section class="dsk-cmr dsk-dp-bmrcard bizd-bmrcard" aria-labelledby="bizd-bmr-t">
-      <header class="dsk-cmr__head"><h2 class="dsk-cmr__title" id="bizd-bmr-t">Bharat MSME Rank</h2></header>
+      <header class="dsk-cmr__head"><h2 class="dsk-cmr__title" id="bizd-bmr-t">${ctx.ui.bmrLogo()}</h2></header>
       <div class="dsk-cmr__body">${ctx.bmrBig()}</div>${mitraRow('How can I improve my BMR?')}
     </section>`;
   const late = ctx.S.stale && ctx.bobDue() ? lateBand(ctx.S.bdue, lateSay(ctx.S.bdue, 'bank', 'Bank of Baroda', ctx.S.bdue === 'over' ? 'Add your November 2026 statement' : 'Add your November 2026 Bank of Baroda statement', 'to bring your cash flow up to date'), 'Add statement', 'bank-update') : '';

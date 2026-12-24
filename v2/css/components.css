@@ -342,3 +342,8 @@ html:not(.review) .proposed { display: none; }
 html.review .state-bar { display: flex; }
 .state-bar__label, .state-bar__hint { font: var(--textTheme-labelSmall); letter-spacing: var(--textTheme-labelSmall-tracking); text-transform: uppercase; color: var(--colorScheme-onInverseSurface); white-space: nowrap; }
 .state-bar__hint { opacity: .6; text-transform: none; letter-spacing: 0; padding: 0 var(--spacing-s8); }
+
+/* Bharat MSME Rank logo, top left of a BMR card (ui.bmrLogo): plain white behind it, no grey band */
+.bmr-logo { flex: none; display: block; width: 101px; height: 39px; }
+.dsk-cmr .dsk-cmr__head:has(.bmr-logo) { flex-direction: row; align-items: center; justify-content: space-between; padding-block: var(--spacing-s12); background: none; box-shadow: none; }
+[data-hier] .dsk-cmr:not(.bizd-bmrcard) .dsk-cmr__head:has(.bmr-logo) { padding-block: var(--spacing-s24) 0; } /* level with the titles of the cards beside it */

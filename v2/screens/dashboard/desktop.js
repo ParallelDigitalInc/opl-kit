@@ -131,7 +131,7 @@ const rankAct = () => (FRAME ? 'data-act="open-rec" data-id="bmr"' : 'data-act="
 const rankInfo = () => (FRAME ? `<button type="button" class="dsk-info" data-act="tip" aria-label="What the rank means" aria-describedby="dbd-bmr-tip">${ic('info-circle', 16)}</button>` : `<button type="button" class="dsk-info" data-act="breakdown" aria-label="Score breakdown">${ic('info-circle', 16)}</button>`);
 const rankTip = () => (FRAME ? '<span class="dsk-tip dbd-bmr__tip" role="tooltip" id="dbd-bmr-tip">1 is the best rank, 10 is the lowest.</span>' : '');
 const bmrCard = () => `<section class="dsk-cmr dsk-dp-bmrcard dbd-bmr"${FRAME ? ` ${rankAct()}` : ''} aria-labelledby="dbd-bmr-t">
-    <header class="dsk-cmr__head"><h2 class="dsk-cmr__title" id="dbd-bmr-t">Bharat MSME Rank${rankInfo()}</h2>${rankTip()}${LAYOUT === 'sizes' ? '' : '<p class="dsk-cmr__date">Updated every month</p>'}</header>
+    <header class="dsk-cmr__head"><h2 class="dsk-cmr__title" id="dbd-bmr-t">${ctx.ui.bmrLogo()}${rankInfo()}</h2>${rankTip()}${LAYOUT === 'sizes' ? '' : '<p class="dsk-cmr__date">Updated every month</p>'}</header>
     <div class="dsk-cmr__body"><button type="button" class="dp-bmrsec__b" ${rankAct()} aria-label="Your BMR is 1, excellent. ${FRAME ? 'Open BMR insights' : 'Score breakdown'}">${ctx.bmrBadge()}</button></div>
     ${mitraRow('How can I improve my BMR?')}
   </section>`;
@@ -325,7 +325,7 @@ const todosTop = () => { const left = ctx.TODOS.filter((t) => !ctx.S.sent.has(t.
     <ul class="dbd-todos__list">${ctx.TODOS.map(todoRow).join('')}</ul>
   </section>`; };
 const rankSec = () => `<section class="dsk-sec dbd-rank-sec" aria-labelledby="dbd-bmr-t">
-    <div class="dsk-sec__head"><h2 class="dsk-sec__title" id="dbd-bmr-t">Bharat MSME Rank<button type="button" class="dsk-info" data-act="breakdown" aria-label="Score breakdown">${ic('info-circle', 16)}</button></h2></div>
+    <div class="dsk-sec__head"><h2 class="dsk-sec__title" id="dbd-bmr-t">${ctx.ui.bmrLogo()}<button type="button" class="dsk-info" data-act="breakdown" aria-label="Score breakdown">${ic('info-circle', 16)}</button></h2></div>
     <div class="dbd-rank">${bmrCard().replace(/<header[\s\S]*?<\/header>/, '').replace('<section', '<div').replace('</section>', '</div>').replace(' aria-labelledby="dbd-bmr-t"', '').replace('</button></div>', '</button><p class="dsk-cmr__date">Updated every month</p></div>')}</div>
   </section>`;
 

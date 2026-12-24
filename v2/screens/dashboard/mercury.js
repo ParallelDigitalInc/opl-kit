@@ -57,7 +57,7 @@ const revenue = () => `<section class="dsk-card dbm-card dbm-rev" aria-labelledb
 
 /* ---------------- Bharat MSME Rank: the badge, then what it is built from (Mercury's Accounts list) ---------------- */
 const rank = () => `<section class="dsk-card dbm-card dbm-rank" aria-labelledby="dbm-rank-t">
-    <header class="dbm-card__head"><h2 class="dbm-card__t" id="dbm-rank-t">Bharat MSME Rank</h2><p class="dbm-quiet">Updated every month</p></header>
+    <header class="dbm-card__head"><h2 class="dbm-card__t" id="dbm-rank-t">${ctx.ui.bmrLogo()}</h2><p class="dbm-quiet">Updated every month</p></header>
     <div class="dbm-rank__m"><div class="dbm-rank__b"><button type="button" class="dp-bmrsec__b" data-act="breakdown" aria-label="Your BMR is 1, excellent. Score breakdown">${ctx.bmrBadge()}</button></div>
     <ul class="dbm-rows">${RANK.map(([l, v, look]) => `<li><button type="button" class="dbm-row" data-act="breakdown"><span class="dbm-row__l">${l}</span><span class="dbm-row__v ${look ? 'is-look' : ''}">${v}</span></button></li>`).join('')}</ul></div>
     ${h.mitraRow('How can I improve my BMR?')}
