@@ -59,6 +59,14 @@ export function bank({ months, inn, out, bounced = 0, period, part = false }) {
     fu: bounced ? ['How can I avoid bounces?', 'Why is my balance down?'] : ['Why is my balance down?'] };
 }
 
+export function balance({ avg, was, months, bal, part }) { // BMR insights: the average over the last six months, and the months it comes from
+  return { title: 'Bank balance', icon: 'wallet-money', think: 'Comparing your balance with last year', done: 'Read your bank statements',
+    txt: `You kept <b>${lakh(avg)}</b> in the bank on average, against <b>${lakh(was)}</b> in the same months last year. Lenders see a healthy balance as a sign that you can pay your EMIs on time.`,
+    table: { cols: ['Month', '', 'Average balance'], rows: months.map((m, k) => [m, '', lakh(bal[k])]) },
+    next: `${part ? 'November isn’t in the table because your Bank of Baroda statement is still to be added. ' : ''}To build your balance back up:${list(['Ask your buyers to pay a little sooner', 'Keep the money for EMIs and cheques in the account before they’re due'])}`,
+    fu: ['Why is my balance down?', 'How can I avoid bounces?'] };
+}
+
 export function bounces({ n, wrote }) {
   return { title: 'Bank statements', icon: 'buildings', think: 'Checking the cheques you wrote', done: 'Read your bank statements',
     txt: `You wrote <b>${wrote} cheques</b> since June and <b>${n} bounced</b>, both in November. Your SBI account ••4821 didn’t have enough money on the days they came in.`,

@@ -48,5 +48,8 @@ export const LOANS = [
   { id: 'cc', name: 'Cash credit', owed: 13.5e5, limit: 25e5, c: 'teal' },
   { id: 'card', name: 'Business credit card', owed: 1.2e5, limit: 5e5, day: 20, c: 'sky' },
 ];
+// The credit report behind BMR insights (24 Dec): EMIs paid on time, years of credit, and loan enquiries in the last 2 years
+// (the period was set on 24 Dec; Finance Hub's 2 enquiries are the last 90 days)
+export const REPORT = { onTime: 100, years: 4, enquiries: 13, on: '1 December 2026' };
 export const TODAY_D = 12; // 12 Dec 2026, the prototype's today (as Overview's "Due today")
 export const dueOn = (day) => (day === TODAY_D ? 'Today' : day > TODAY_D ? `${day} Dec` : `${day} Jan`);

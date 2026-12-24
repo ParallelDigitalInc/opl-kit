@@ -67,7 +67,7 @@
 /* the story (Shreya, 23 Dec: "keep all the copy in one place", rolling up, "the top part can fade off"): the name alone, then the whole
    paragraph as one block in the same open sky, written by the scroll; the riverfront stays below the words. Motion: sections.js */
 /* --more (sections.js): the part of the picture a short screen cannot hold; the frame is that much taller, so it scrolls into view */
-.lp .v47.is-story { height: calc(420vh + var(--more, 0px)); padding-top: 0; background: none; }
+.lp .v47.is-story { height: calc(480vh + var(--more, 0px)); padding-top: 0; background: none; }
 .is-story .v47__frame { position: sticky; top: 0; height: calc(100vh + var(--more, 0px)); overflow: hidden; background: linear-gradient(180deg, var(--colorScheme-surface) 0%, var(--colorScheme-primaryContainer) 55%, var(--colorScheme-primaryContainer) 82%, var(--colorScheme-surface) 100%); }
 .lp .is-story .v47__head { position: absolute; inset: var(--sky-top, 88px) 0 var(--sky-end, 35vh); display: grid; place-items: center; padding-block: 0; }
 .is-story :is(.v47__title, .v47__pin) { grid-area: 1 / 1; }
@@ -79,8 +79,11 @@
 .v47__w { white-space: nowrap; }
 .v47__c { color: color-mix(in srgb, currentColor 16%, transparent); }
 .lp .is-story .v47__scene { position: absolute; left: 0; bottom: var(--more, 0px); margin: 0; transform: translateY(44%); }
-.is-story .v47__toggle { right: auto; left: var(--lp-gutter); translate: 0 var(--sunk, 0px); } /* clear of the Ask AI Mitra button */
-@media (max-width: 720px) { .lp .v47.is-story { height: calc(390vh + var(--more, 0px)); } .lp .is-story .v47__scene { bottom: calc(var(--spacing-s40) * 2 + var(--more, 0px)); } .is-story .v47__scene::after { content: ""; position: absolute; left: 0; right: 0; top: calc(100% - 1px); height: calc(var(--spacing-s40) * 2 + 1px); background: var(--colorScheme-surface); } } /* the picture's white carries on behind the early-access bar */
+/* the foot melts into the grey of the next section */
+.v47__crop::after { content: ""; position: absolute; inset: auto 0 -1px; height: 13%; pointer-events: none; --g: var(--colorScheme-surfaceContainer); background: linear-gradient(180deg, transparent 0%, color-mix(in srgb, var(--g) 6%, transparent) 18%, color-mix(in srgb, var(--g) 22%, transparent) 36%, color-mix(in srgb, var(--g) 50%, transparent) 55%, color-mix(in srgb, var(--g) 80%, transparent) 74%, color-mix(in srgb, var(--g) 95%, transparent) 88%, var(--g) 100%); }
+.lp .v47__toggle { right: auto; left: var(--lp-gutter); }
+.is-story .v47__toggle { translate: 0 var(--sunk, 0px); } /* clear of the Ask AI Mitra button */
+@media (max-width: 720px) { .lp .v47.is-story { height: calc(455vh + var(--more, 0px)); } .lp .is-story .v47__scene { bottom: calc(var(--spacing-s40) * 2 + var(--more, 0px)); } .is-story .v47__scene::after { content: ""; position: absolute; left: 0; right: 0; top: calc(100% - 1px); height: calc(var(--spacing-s40) * 2 + 1px); background: var(--colorScheme-surfaceContainer); } } /* the picture's foot carries on behind the early-access bar */
 
 /* BMR (Shreya, 23 Dec: "I liked the older section for this. But one change, use surfaceContainer BG for it"): the three cards of 18-20 Dec,
    each now one solid tile, so the picture no longer sits in a second box */

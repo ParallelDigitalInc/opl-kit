@@ -12,7 +12,7 @@ import * as ui from '../../js/ui.js';
 import { icon } from '../../js/icons.js';
 import { liven } from '../../js/insight.js';
 import * as say from '../../js/insight-copy.js';
-import { BOOKS, YEARS, prevOf, short, full, book, lakh, crore, money, moneyShort, pct, GBASE, BUYERS, BAL, CHQ, CREDIT } from '../../js/books.js';
+import { BOOKS, YEARS, prevOf, short, full, book, lakh, crore, money, moneyShort, pct, GBASE, BUYERS, BAL, CHQ, CREDIT, REPORT } from '../../js/books.js';
 import { init, backToOtherHub, away } from '../../js/core.js';
 
 init();
@@ -73,7 +73,7 @@ const fmtDelta = (k, d) => { const u = unitOf(k); const a = Math.abs(d); return 
 const sameR = (k, d) => (unitOf(k) === 'days' ? Math.round(Math.abs(d)) === 0 : unitOf(k) === '%' ? Math.abs(d) < 0.05 : Math.abs(d) < 0.005);
 
 /* ---------------- State and routing ---------------- */
-const fresh = () => ({ route: 'home', tab: 'overview', fy: YEARS[0], sheet: null, ratio: 'deb', ui: 'default', has: true, add: null, reading: -1, open: new Set(), back: false, toast: null, pick: { gst: 11, bank: 2, itr: null, ag: 11, ab: 2, q: null, ms: null }, read: 0, acct: 'all', per: 3, stale: false, gadd: false, gup: new Set(), glink: [], gdue: 'due', bin: false, bdue: 'due', blink: [], idue: null, iup: new Set(), gu: null, gtab: 'sales', gstin: 'all', gfy: YEARS[0], series: 'sales', metrics: ['avg', 'exports', 'invoices'], mdraft: [], bread: 0, bopen: new Set(['gst']), swot: new Set() });
+const fresh = () => ({ route: 'home', tab: 'overview', fy: YEARS[0], sheet: null, ratio: 'deb', ui: 'default', has: true, add: null, reading: -1, open: new Set(), back: false, toast: null, pick: { gst: 11, bank: 2, itr: null, ag: 11, ab: 2, q: null, ms: null }, read: 0, acct: 'all', per: 3, stale: false, gadd: false, gup: new Set(), glink: [], gdue: 'due', bin: false, bdue: 'due', blink: [], idue: null, iup: new Set(), gu: null, gtab: 'sales', gstin: 'all', gfy: YEARS[0], series: 'sales', metrics: ['avg', 'exports', 'invoices'], mdraft: [], bread: 0, bopen: new Set(['gst']), swot: new Set(), swotAll: false, swv: null, swJump: false });
 let S = fresh();
 let timers = [];
 const later = (fn, ms) => timers.push(setTimeout(fn, ms));
@@ -104,7 +104,9 @@ const PRESETS = {
   'itr-offline': () => ({ route: 'itr', ui: 'offline' }),
   analytics: () => ({ route: 'analytics' }),
   bmr: () => ({ route: 'bmr' }),
-  'bmr-stale': () => ({ route: 'bmr', stale: true }), // desktop: a record out of date shows on its tile
+  // SWOT on BMR insights, four layouts to compare (24 Dec: keep them all). The pick holds while you move around.
+  ...Object.fromEntries(['boxes', 'decks', 'one', 'turn'].map((v) => [`swot-${v}`, () => ({ route: 'bmr', swv: v, swJump: true })])),
+  'bmr-stale': () => ({ route: 'bmr', stale: true, ...(GDUE ? { bdue: 'over' } : {}) }), // desktop: a record out of date shows on its tile
   swot: () => ({ route: 'swot' }),
   gst: () => ({ route: 'gst' }),
   'gst-gadd': () => ({ route: 'gst', sheet: GDUE ? 'gadd' : null }),
@@ -160,6 +162,8 @@ const PRESETS = {
 const currentJump = () => { if (!S.dpop) return jump0(); const t = S.sheet; S.sheet = S.dpop; const r = jump0(); S.sheet = t; return r; };
 const jump0 = () => {
   if (S.route === 'home') return S.ui === 'loading' ? 'biz-loading' : 'business';
+  if (GDUE && S.route === 'bmr' && S.swJump) return `swot-${S.swv}`;
+  if (S.route === 'bmr' && S.swotAll) return 'swot';
   if (S.route === 'bmr' && S.stale) return 'bmr-stale';
   if (['analytics', 'bmr', 'swot'].includes(S.route)) return S.route;
   if (S.route === 'gst') return S.sheet ? (S.sheet === 'gadd' && (S.gu?.link ? { pick: 'gst-link', otp: 'gst-lotp', done: 'gst-linked', fail: 'gst-lfail' } : { otp: 'gst-gotp', done: 'gst-gone', fail: 'gst-gfail' })[S.gu?.step]) || `gst-${S.sheet}` : S.gtab === 'sales' ? (GDUE && S.gadd ? 'gst-added' : GDUE && S.gdue !== 'due' ? `gst-${S.gdue}` : 'gst') : `gst-${S.gtab}`;
@@ -1141,6 +1145,7 @@ const INS = {
     if (V.bounced) return { ...say.bounces({ n: V.bounced, wrote: V.got }), txt: `You issued <b>${V.got} cheques</b> from ${V.span} 2026 and <b>${V.bounced} bounced</b>, both in November. Your SBI account ••4821 didn’t have enough money on the days they came in.` };
     return say.bank({ months: V.months, inn: V.inn, out: V.out, bounced: V.bounced, period: `${V.span} 2026`, part: V.part }); }],
   bank3: ['', () => say.bank({ months: BANK.months.slice(3), inn: bankSum(BANK.inn).slice(3), out: bankSum(BANK.out).slice(3), bounced: sum(CHQ.bounced.slice(3)), period: PERIODS[3].long, part: bobDue() })],
+  bmrbal: ['.bizd-lead .dsk-hero__fig', () => { const was = [S.acct, S.per]; S.acct = 'all'; S.per = 6; const V = bankView(); [S.acct, S.per] = was; const n = V.whole.length; return say.balance({ avg: V.avg, was: V.avg / (1 + V.vs.avg / 100), months: V.months.slice(0, n), bal: V.whole, part: V.part }); }],
   bmr: ['.dsk-fact__val, .biz-swipe__slide:first-child .biz-srch', () => say.rank({ n: FILINGS.length, late: LATE_N })],
 };
 function liveInsights() {
@@ -1346,7 +1351,7 @@ function goBack() {
 }
 function go(route, { push = true } = {}) { if (DESK && route === 'home') route = 'bmr';
   if (route === 'home' || route === 'bmr' && DESK) stack.length = 0; else if (push && route !== S.route) stack.push(S.route);
-  S.back = route === 'home' || !push; S.route = route; S.sheet = null; S.ui = S.ui === 'offline' ? 'offline' : 'default'; if (route === 'itr') { S.tab = 'overview'; S.fy = S.idue ? YEARS[1] : YEARS[0]; S.open = new Set(); } if (route === 'bank') S.pick.bank = perLast(); if (route === 'gst') { S.gtab = S.gnext || 'sales'; S.gnext = null; S.pick.q = null; S.pick.ms = null; } render(); app.querySelector('.body')?.scrollTo({ top: 0 }); }
+  S.back = route === 'home' || !push; S.route = route; S.sheet = null; S.swJump = false; S.ui = S.ui === 'offline' ? 'offline' : 'default'; if (route === 'itr') { S.tab = 'overview'; S.fy = S.idue ? YEARS[1] : YEARS[0]; S.open = new Set(); } if (route === 'bank') S.pick.bank = perLast(); if (route === 'gst') { S.gtab = S.gnext || 'sales'; S.gnext = null; S.pick.q = null; S.pick.ms = null; } render(); app.querySelector('.body')?.scrollTo({ top: 0 }); }
 
 /* ---------------- Actions ---------------- */
 const SOON = {};
@@ -1459,7 +1464,7 @@ let booted = false; // the first fromHash is the page you arrived on; later ones
 function fromHash() {
   if (booted) away(); booted = true; stack.length = 0;
   const h = location.hash.slice(1) || 'business'; const p = (PRESETS[h] || PRESETS.business)();
-  const keep = { entered: S.entered };
+  const keep = { entered: S.entered, swv: S.swv };
   const was = S.route;
   S = { ...fresh(), ...keep, ...p };
   S.back = was === 'itr' && S.route === 'home';
@@ -1505,7 +1510,7 @@ if (DESK) {
     book, YEARS, prevOf, short, full, lakh, crore, money, moneyShort, pct, rupees, sum,
     RATIO, RGROUPS, fmtR, sameR, PNL, BS, stmList, NOW, PREV, GST, BANK, MONTHS, QTR, GVB, BAL, CHQ, CASH, ACCTS, PERIODS, perMenu, perSay, bankView, bankRead, peak, wentCard, lakhS, FULLM, BTAB, PANEL_ASK,
     FYM, GSTINS, GFYS, GFYKEYS, METRICS, SERIES, BUYERS, SUPPLIERS, TRADE, gfyLabel, gstinLabel, lateOf, compRead, dsum, yrOf, peakM, FULLM, unclQ,
-    bobDue, bankSum, READ_ON, gstDue, novDue, gstLeft, gstOpen, BMR_GST, BMR_SRC, SWOT, SHEETS, SHEET_T, RECS, heroRead,
+    bobDue, bankSum, READ_ON, gstDue, novDue, gstLeft, gstOpen, guMonths, CREDIT, REPORT, BMR_GST, BMR_SRC, SWOT, SHEETS, SHEET_T, RECS, heroRead,
     areaChart, monthBars, donut, kv, legend, insight, look, vsLast, trend, rows, shareRows, tag, btn, sk, bmrBig, bullet,
     get S() { return S; },
     // GST figures for the GSTIN and year on screen (gstView recomputes them on every render)

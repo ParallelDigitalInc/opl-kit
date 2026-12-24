@@ -311,12 +311,12 @@ const lag = (el) => Number(el.style.getPropertyValue('--lag') || 0) * 1300;
     const roomy = matchMedia('(min-height: 620px)');
     const title = $('.v47__title', sec), frame = $('.v47__frame', sec), scene = $('.v47__scene', sec), head = $('.v47__head', sec);
     // the timeline, in units of about a pixel of scroll: the name, it leaves; the paragraph; a pause; then the riverfront
-    const OPEN = 160, GO = 180, LETTER = 5.5, HOLD = 160, RISE = 260, REST = 80;
+    const OPEN = 160, GO = 180, LETTER = 5.5, HOLD = 120, RISE = 820, REST = 120;
     const SOFT = 16; // letters in the soft front of the ink
     const FAINT = 0.16; // copy the ink has not reached yet
     const FROM = OPEN + GO, READ = copy.replace(/ /g, '').length * LETTER, TOLD = FROM + READ + HOLD, ALL = TOLD + RISE + REST;
-    const moves = [[OPEN, FROM], [TOLD, TOLD + RISE]];
-    const settle = (u) => { const m = moves.find(([p, q]) => u > p && u < q); return m ? (u - m[0] > (m[1] - m[0]) * 0.3 ? m[1] : m[0]) : u; }; // the name and the riverfront never rest half way
+    const moves = [[OPEN, FROM]];
+    const settle = (u) => { const m = moves.find(([p, q]) => u > p && u < q); return m ? (u - m[0] > (m[1] - m[0]) * 0.3 ? m[1] : m[0]) : u; }; // the name never rests half way; the riverfront follows the scroll and never finishes on its own
     let roll = null, chars = [], rows = [], lh = 1, view = 1, raf = 0, now = -1, speed = 0, then = 0, low = 0, high = 0, lift = 0;
     const size = () => { // the block's lines, where the riverfront rests while you read, how far it may rise, how far the block moves up
       sec.style.setProperty('--more', '0px'); // measured on the plain one-screen frame
@@ -343,7 +343,8 @@ const lag = (el) => Number(el.style.getPropertyValue('--lag') || 0) * 1300;
       const out = smooth(clamp((u - OPEN) / (GO * 0.6)));
       el.style.opacity = smooth(clamp((u - OPEN - GO * 0.5) / (GO * 0.5))).toFixed(3); // the paragraph comes as the name goes
       title.style.opacity = (1 - out).toFixed(3); title.style.translate = `0 ${(-32 * out).toFixed(1)}px`;
-      const rise = smooth(clamp((u - TOLD) / RISE));
+      const got = clamp((u - TOLD) / RISE), rise = got * 0.5 + smooth(got) * 0.5; // near enough one to one with the scroll, soft at both ends
+      scene.story = { read: clamp((u - FROM) / (TOLD - FROM)), rise }; // riverfront.js parts its layers by this
       const tip = clamp((u - FROM) / READ) * (chars.length + SOFT); // the front of the ink, in letters
       chars.forEach((c, i) => { const o = Math.round((FAINT + (1 - FAINT) * smooth(clamp((tip - i) / SOFT))) * 50) / 50; if (o !== c.o) { c.o = o; c.e.style.color = o === 1 ? 'inherit' : `color-mix(in srgb, currentColor ${Math.round(o * 100)}%, transparent)`; /* colour, not opacity: hundreds of see-through letters drop frames */ } });
       // the line being written, with its fraction; the block starts to roll as its last line fills, and stops on the paragraph's last

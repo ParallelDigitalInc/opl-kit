@@ -82,7 +82,7 @@ function palGo(k) {
   if (what === 'gst') { ctx.S.gnext = arg; ctx.go('gst'); } else if (what === 'itr') { ctx.go('itr'); if (arg === 'dl') { ctx.S.tab = 'overview'; ctx.S.dpop = 'dl'; } else ctx.S.tab = arg; ctx.render(false); }
   else if (what === 'bmr' || what === 'bank') ctx.go(what);
   else if (what === 'analytics') ctx.go(what);
-  else if (what === 'swot') { ctx.S.scrollTo = 'bizd-swot-t'; ctx.go('bmr'); }
+  else if (what === 'swot') { if (GX) { ctx.S.swotAll = true; ctx.go('bmr'); } else { ctx.S.scrollTo = 'bizd-swot-t'; ctx.go('bmr'); } }
   else if (what === 'sheet') { ctx.go('gst'); ctx.openSheet(arg); }
   else if (what === 'ratio') { ctx.go('itr'); ctx.S.tab = 'ratios'; ctx.S.ratio = arg; ctx.openSheet('ratio'); }
 }
@@ -247,7 +247,7 @@ const SRC_OF = { gst: ['money-bag-rupee', 'GST', 'open-gst'], bank: ['buildings'
 const BOARD = [
   ['tl', 'Strengths', 'success', 'What’s working', [['Top-band business health', 'bmr'], ['Every repayment on time', 'cb'], ['Sales up 12% this year', 'itr'], ['Steady cash surplus, 6 months running', 'bank'], ['Timely tax compliance in your main unit', 'gst']]],
   ['tr', 'Weaknesses', 'warning', 'What needs fixing', [['A few late tax filings this year', 'gst'], ['Margins under pressure, profit down 11%', 'itr'], ['Slow collections, 57 days to get paid', 'itr'], ['Occasional bounced cheques', 'bank'], ['Weaker compliance in one unit', 'gst']]],
-  ['bl', 'Opportunities', 'info', 'What you could gain', [['Unclaimed tax credit worth ₹1.6 Lakh', 'gst'], ['Credit balance can cut cash tax', 'gst'], ['Faster collections could free ₹11 Lakh', 'itr'], ['Room to grow exports', 'gst'], ['Collateral-free credit within reach', 'cb']]],
+  ['bl', 'Opportunities', 'info', 'What you could gain', [['₹1.6 Lakh of tax credit still to claim', 'gst'], ['Credit balance can cut cash tax', 'gst'], ['Faster collections could free ₹11 Lakh', 'itr'], ['Room to grow exports', 'gst'], ['Collateral-free credit within reach', 'cb']]],
   ['br', 'Threats', 'risk', 'What could hurt you', [['One buyer is 21% of sales', 'gst'], ['Customer concentration risk', 'gst'], ['Heavy reliance on one supplier', 'gst'], ['Costs rising faster than sales', 'itr'], ['Bank inflows ahead of reported sales', 'bank']]],
 ];
 const board = () => `<div class="bizd-board">
@@ -258,6 +258,7 @@ const board = () => `<div class="bizd-board">
     <div class="bizd-board__hub" aria-hidden="true"><span class="s">${ic('medal-ribbon-star-bold', 18)}</span><span class="w">${ic('shield-minus-bold', 18)}</span><span class="o">${ic('lightbulb-bold', 18)}</span><span class="t">${ic('danger-triangle-bold', 18)}</span></div>
   </div>`;
 function bmrPage() {
+  if (GX) return bmrX();
   const G = ctx.G; const on = G.FILINGS.length - G.LATE_N;
   const heroB = `<section class="dsk-hero bizd-hero bizd-mread" aria-labelledby="bizd-mread-t">
       ${skyLayer()}
@@ -281,6 +282,136 @@ function bmrPage() {
     ${RECORDS().map(recSection).join('')}`; // SWOT straight under the hero (Shreya's Figma edit, 20 Dec)
 }
 
+/* ---------------- BMR insights, Clearer sizes: frame 2117:55590 (24 Dec) ----------------
+   One page, no tabs (24 Dec): what affects the rank most beside the rank, the four records, then the SWOT analysis.
+   Every card is the same one (cardX): a title, a line under it, and two findings in grey boxes, in the DS neutral.
+   SWOT's View all opens the side panel with five insights for each part. */
+// Balance and cheques over the six months Dashboard uses, whatever Bank's own filters are on
+const bank6 = () => { const S = ctx.S; const was = [S.acct, S.per]; S.acct = 'all'; S.per = 6; const V = ctx.bankView(); [S.acct, S.per] = was; return V; };
+const go6 = (id) => ({ 'data-dact': 'rec', 'data-id': id });
+// The four records, two findings each. Their periods read the same way (24 Dec); the exact months are on each record's own page
+function recsX(V) {
+  const N = ctx.NOW; const P = ctx.PREV; const R = Object.fromEntries(RECORDS().map((r) => [r.id, r]));
+  const old = ctx.gstLeft(); const miss = old.length && ctx.guMonths(old[0]).filter((m) => m.endsWith('2025')).length; // April to July
+  return [
+    { id: 'bank', title: 'Bank statements', sub: 'Last 6 months', two: [
+      [`Bank balance fell by ${Math.abs(V.vs.avg).toFixed(0)}%`, 'watch', ['View monthly balance', 'noop', go6('bbal')]],
+      [`${V.bounced} cheques bounced in November`, 'watch', ['View cheques', 'noop', go6('bchq')]]] },
+    { id: 'gst', title: 'GST returns', sub: 'Last financial year', two: [
+      [`${ctx.rupees(ctx.G.FEES)} paid in late fees`, 'watch', ['Set a reminder', 'reminder']],
+      miss ? [`${miss} months of GST returns missing`, 'watch', ['Add returns', 'gst-add']] : [R.gst.cards[1][0], 'ok', ['View monthly sales', 'open-gst']]] },
+    { id: 'itr', title: 'Income tax returns', sub: 'Last financial year', two: [
+      [R.itr.cards[1][0], 'ok', ['View balance sheet', 'noop', go6('bs')]],
+      [`Net profit fell ${Math.abs(ctx.pct(N.pat, P.pat)).toFixed(1)}%`, 'watch', ['View profit and loss', 'noop', go6('pnl')]]] },
+    { id: 'cb', title: 'Credit bureau', sub: 'Last 2 years', two: [
+      ['All loan EMIs paid on time', 'ok', ['View loans', 'to-loans']],
+      [`${ctx.REPORT.enquiries} loan enquiries, which is high`, 'watch', ['View credit report', 'gst-sheet', { 'data-id': 'report' }]]] },
+  ];
+}
+const linkX = ([label, act, attrs = {}]) => linkBtn(label, act, Object.entries(attrs).map(([k, v]) => `${k}="${esc(v)}"`).join(' '));
+// A SWOT part keeps its own icon and colour, as drawn: they are what tell an opportunity from a threat (24 Dec)
+const swotHead = (t, id) => { const [, icn, tone] = ctx.SWOT.find((q) => q[0] === t); return `<header class="bizd-g__head bizd-swh is-${SW_TONE[tone]}"><i aria-hidden="true">${ic(`${icn}-bold`, 20)}</i><div><h3 class="bizd-swh__t" id="${id}">${t}</h3><p class="bizd-recx__s">${SW_SUB[t]}</p></div></header>`; };
+const cardX = (r) => `<article class="dsk-card bizd-g bizd-recx" aria-labelledby="bizd-x-${r.id}">${r.part ? swotHead(r.title, `bizd-x-${r.id}`) : `<header class="bizd-g__head"><div><h3 class="bizd-g__t" id="bizd-x-${r.id}">${r.title}</h3><p class="bizd-recx__s">${r.sub}</p></div></header>`}
+  <div class="bizd-pair">${r.two.map(([h, tone, link]) => `<div class="bizd-pair__i"><p class="bizd-pair__h ${tone ? `is-${tone}` : ''}">${L() ? sk('80%', 28) : h}</p>${linkX(link)}</div>`).join('')}</div>${r.more ? moreX(r.more) : ''}</article>`;
+function bmrX() {
+  const V = bank6(); const top5 = ctx.sum(ctx.BUYERS.slice(0, 5).map((b) => b[1]));
+  const lead = `<section class="dsk-hero bizd-lead" aria-labelledby="bizd-lead-t">${skyLayer()}
+      <div class="bizd-lead__t"><p class="dsk-hero__lbl">Affecting your rank the most</p><h2 class="dsk-hero__fig" id="bizd-lead-t">${L() ? sk('320px', 36) : `Your bank balance fell ${Math.abs(V.vs.avg).toFixed(0)}%`}</h2></div>
+      <div class="bizd-bubble">${L() ? sk('100%', 56) : `<p class="biz-insight" data-ins="bmrbal">You kept less in the bank than last year. A higher balance helps you hold your rank at 1.</p>${linkX(['See monthly balance', 'noop', go6('bbal')])}`}</div>
+    </section>`;
+  const rank = `<section class="dsk-cmr dsk-dp-bmrcard bizd-bmrcard" aria-labelledby="bizd-bmr-t">
+      <header class="dsk-cmr__head"><h2 class="dsk-cmr__title" id="bizd-bmr-t">Bharat MSME Rank</h2></header>
+      <div class="dsk-cmr__body">${ctx.bmrBig()}</div>${mitraRow('How can I improve my BMR?')}
+    </section>`;
+  const late = ctx.S.stale && ctx.bobDue() ? lateBand(ctx.S.bdue, lateSay(ctx.S.bdue, 'bank', 'Bank of Baroda', ctx.S.bdue === 'over' ? 'Add your November 2026 statement' : 'Add your November 2026 Bank of Baroda statement', 'to bring your cash flow up to date'), 'Add statement', 'bank-update') : '';
+  const all = ctx.S.swotAll; const V2 = swv(); const swot = swotX(top5); const parts = all ? swot : swot.slice(0, 2);
+  return `${head('Bharat MSME Rank insights', L() ? '' : 'Updated 10 Dec 2026')}<div class="dsk-row">${lead}${rank}</div>${late}
+    ${sec('bizd-aff-t', 'What affects your rank', `<div class="bizd-g2">${recsX(V).map(cardX).join('')}</div>`)}
+    <section class="dsk-sec" aria-labelledby="bizd-sw-t"><div class="dsk-sec__head bizd-nxhead"><div><h2 class="dsk-sec__title" id="bizd-sw-t">SWOT analysis</h2><p class="bizd-nxhead__s">From your GST, ITR, bank and credit records</p></div>${V2 === 'turn' ? '' : `<button type="button" class="btn btn--link dsk-viewall bizd-swall" data-dact="swotall" aria-expanded="${!!all}" aria-controls="bizd-sw-g"><span>${all ? 'Show less' : 'View all'}</span><span class="sr-only"> SWOT insights</span>${ic('alt-arrow-down')}</button>`}</div>
+      ${V2 && (!all || V2 === 'turn') ? SW_VIEW[V2](swotFaces(swot)) : `<div class="bizd-g2 ${all ? 'is-all' : ''}" id="bizd-sw-g">${parts.map((r) => cardX({ ...r, more: all ? r.more : null })).join('')}</div>`}</section>`;
+}
+const SW_SUB = { Opportunities: 'Ways to grow', Threats: 'Things to watch', Strengths: 'What’s working', Weaknesses: 'What needs fixing' };
+// All of SWOT's copy for this page: five insights for each part, two in the boxes and three as rows, each with where it opens.
+// These lines are being rewritten: change the words here only. The figures come from the books.
+const swotX = (top5) => { const G = ctx.G; const N = ctx.NOW; const P = ctx.PREV; const say = (t, i) => ctx.SWOT.find((q) => q[0] === t)[3][i]; const sheet = (id) => ['gst-sheet', { 'data-id': id }]; const rec = (id) => ['noop', go6(id)];
+  return [
+    { id: 'opp', title: 'Opportunities', part: true, two: [
+      [`${ctx.lakh(ctx.CREDIT.open)} of tax credit you can still claim`, '', ['View tax credit', ...rec('itc')]],
+      [`${ctx.lakh(G.LED.cr.close / 1e5)} of GST credit ready to use`, '', ['View credit ledger', ...rec('lcr')]]],
+    more: [[say('Opportunities', 2), 'ratio', { 'data-id': 'deb' }], [say('Opportunities', 3), 'open-gst'], [say('Opportunities', 4), 'to-offers']] },
+    { id: 'thr', title: 'Threats', part: true, two: [
+      [`${ctx.BUYERS[0][1]}% of sales come from one buyer`, '', ['View your buyers', ...sheet('buyers')]],
+      [`${top5}% of sales come from 5 buyers`, '', ['Find new buyers', ...rec('find')]]],
+    more: [[say('Threats', 2), ...sheet('suppliers')], [say('Threats', 3), ...rec('pnl')], [say('Threats', 4), 'open-bank']] },
+    { id: 'str', title: 'Strengths', part: true, two: [
+      [`Sales grew ${G.GROWTH}% this year`, '', ['View monthly sales', 'open-gst']],
+      ['More money in than out, 6 months running', '', ['View cash flow', ...rec('bmoney')]]],
+    more: [[say('Strengths', 0), 'mitra', { 'data-ask': 'What affects my BMR?' }], [say('Strengths', 1), 'to-loans'], [say('Strengths', 4), ...sheet('filing')]] },
+    { id: 'wea', title: 'Weaknesses', part: true, two: [
+      [`${G.LATE_N} of ${G.FILINGS.length} tax returns filed late`, '', ['View filing history', ...sheet('filing')]],
+      ['Buyers take 57 days to pay you', '', ['View collection days', 'ratio', { 'data-id': 'deb' }]]],
+    more: [[`Net profit fell ${Math.abs(ctx.pct(N.pat, P.pat)).toFixed(1)}%, to ${ctx.lakh(N.pat)}.`, ...rec('pnl')], [say('Weaknesses', 3), ...rec('bchq')], [say('Weaknesses', 4), ...sheet('filing')]] }];
+};
+/* Three lighter ways to show SWOT beside the boxes (24 Dec: "it's like flashcards", "keep all options"): picked in the
+   presenter panel, #swot-boxes, #swot-decks, #swot-one, #swot-turn.
+   All three read the same insights as above, one short line and one link each, in S, W, O, T order. */
+const SW_LINK = (/[?&]swot=(decks|one|turn)\b/.exec(location.search) || [])[1];
+const swv = () => { const v = ctx.S.swv || SW_LINK; return GX && SW_VIEW[v] ? v : null; }; // null: the boxes
+const swotFaces = (parts) => {
+  const T = { opp: [[(t) => t.replace('Collecting', 'Collect').replace('would free', 'to free'), 'View collection days'], [(t) => t.split(', so')[0], 'View sales'], [() => 'Your rank opens up collateral-free loans', 'View loan offers']],
+    thr: [[(t) => t, 'View your suppliers'], [(t) => t.replace(' last year', ''), 'View profit and loss'], [(t) => t.replace('Your bank', 'Bank').replace(/the sales you reported in.*/, 'reported sales'), 'View bank statements']],
+    str: [[(t) => t, 'See what affects it'], [(t) => t.replace(', across all your loans', ''), 'View loans'], [(t) => t.replace(', your main unit,', ''), 'View filing history']],
+    wea: [[(t) => t, 'View profit and loss'], [(t) => t.replace(' of your', ''), 'View cheques'], [(t) => t.replace(/ is your weakest unit at \d+, with (\d+ of \d+) returns late/, ' filed $1 returns late'), 'View filing history']] };
+  return ['str', 'wea', 'opp', 'thr'].map((id) => { const p = parts.find((x) => x.id === id); const [, icn, tone] = ctx.SWOT.find((q) => q[0] === p.title);
+    return { id, title: p.title, sub: SW_SUB[p.title], icn, tone: SW_TONE[tone], list: [...p.two.map(([t, , link]) => ({ t, link })), ...p.more.map(([t, act, attrs], i) => ({ t: T[id][i][0](t.replace(/\.$/, '')), link: [T[id][i][1], act, attrs] }))] }; });
+};
+const swAt = (id) => (ctx.S.swAt ||= {})[id] || 0;
+const swNav = (p, k) => `<div class="bizd-swf__nav"><span class="bizd-swf__n">${k + 1} of ${p.list.length}</span>${[[-1, 'left', 'Previous'], [1, 'right', 'Next']].map(([d, i, l]) => `<button type="button" class="bizd-swf__go" data-dact="swgo" data-id="${p.id}" data-d="${d}" aria-label="${l} in ${p.title}">${ic(`alt-arrow-${i}`, 16)}</button>`).join('')}</div>`;
+const swLine = (x) => `<p class="bizd-swf__t">${x.t}</p>${linkX(x.link)}`;
+const SW_VIEW = {
+  // A deck for each part, all four in view, one insight on top of each
+  decks: (P) => `<div class="bizd-swfs">${P.map((p) => { const k = swAt(p.id); return `<article class="bizd-deck" aria-labelledby="bizd-x-${p.id}"><div class="dsk-card bizd-deck__c">${swotHead(p.title, `bizd-x-${p.id}`)}
+      <div class="bizd-swf__say" aria-live="polite">${p.list.map((x, i) => `<div class="bizd-swf__f ${i === k ? 'is-on' : ''}" ${i === k ? '' : 'inert aria-hidden="true"'}>${swLine(x)}</div>`).join('')}</div>${swNav(p, k)}</div></article>`; }).join('')}</div>`,
+  // One card at a time: pick a part on the left, read one big line on the right; Next carries on into the next part
+  one: (P) => { const p = P.find((x) => x.id === (ctx.S.swOn || 'str')); const k = swAt(p.id);
+    return `<div class="dsk-card bizd-one"><div class="bizd-one__l" role="group" aria-label="SWOT parts">${P.map((x) => `<button type="button" class="bizd-one__p is-${x.tone}" data-dact="swpick" data-id="${x.id}" aria-pressed="${x.id === p.id}"><i aria-hidden="true">${ic(`${x.icn}-bold`, 20)}</i><span><b>${x.title}</b><span class="bizd-recx__s">${x.sub}</span></span></button>`).join('')}</div>
+      <div class="bizd-one__c is-${p.tone}" aria-live="polite"><div class="bizd-one__f">${swLine(p.list[k])}</div>${swNav(p, k)}</div></div>`; },
+  // Four faces; a click turns one over to its five insights, and turns the last one back
+  turn: (P) => `<div class="bizd-swfs">${P.map((p) => { const on = ctx.S.swTurn === p.id; return `<article class="bizd-turn is-${p.tone} ${on ? 'is-on' : ''}" data-part="${p.id}"><div class="bizd-turn__in">
+      <button type="button" class="bizd-turn__a" data-dact="swturn" data-id="${p.id}" aria-expanded="${on}" ${on ? 'inert' : ''}><span class="bizd-turn__h"><i aria-hidden="true">${ic(`${p.icn}-bold`, 20)}</i><span><b>${p.title}</b><span>${p.sub}</span></span></span><span class="bizd-turn__t">${p.list[0].t}</span><span class="bizd-turn__m">See all ${p.list.length}${ic('alt-arrow-right', 16)}</span></button>
+      <div class="bizd-turn__b" ${on ? '' : 'inert'}><header><h3>${p.title}</h3><button type="button" class="bizd-swf__go" data-dact="swturn" data-id="${p.id}" aria-label="Turn ${p.title} back">${ic('close', 16)}</button></header>
+        <ul>${p.list.map((x) => `<li><button type="button" data-act="${x.link[1]}" ${Object.entries(x.link[2] || {}).map(([a, v]) => `${a}="${esc(v)}"`).join(' ')}>${x.t}</button></li>`).join('')}</ul></div></div></article>`; }).join('')}</div>`,
+};
+function swGo(el) {
+  const S = ctx.S; const order = ['str', 'wea', 'opp', 'thr']; const d = +el.dataset.d; let { id } = el.dataset; let k = swAt(id) + d;
+  if (swv() === 'one' && (k < 0 || k > 4)) { id = order[(order.indexOf(id) + d + 4) % 4]; S.swOn = id; }
+  S.swAt[id] = (k + 5) % 5; ctx.render(false);
+  ctx.app.querySelector(`.bizd-swf__go[data-id="${id}"][data-d="${el.dataset.d}"]`)?.focus({ preventScroll: true });
+  swIn(swv() === 'one' ? '.bizd-one__f' : `.bizd-deck:has([data-id="${id}"]) .bizd-swf__f.is-on`, d);
+}
+const swIn = (q, d) => { if (!ctx.reduced) ctx.app.querySelector(q)?.animate([{ opacity: 0, transform: `translateX(${d * 16}px)` }, { opacity: 1, transform: 'none' }], { duration: 240, easing: 'cubic-bezier(.2, 0, 0, 1)' }); };
+function swTurn(id) {
+  const S = ctx.S; S.swTurn = S.swTurn === id ? null : id;
+  ctx.app.querySelectorAll('.bizd-turn').forEach((c) => { const on = c.dataset.part === S.swTurn; c.classList.toggle('is-on', on); c.querySelector('.bizd-turn__a').inert = on; c.querySelector('.bizd-turn__a').ariaExpanded = on; c.querySelector('.bizd-turn__b').inert = !on; });
+  ctx.app.querySelector(`.bizd-turn[data-part="${id}"] ${S.swTurn ? '.bizd-turn__b .bizd-swf__go' : '.bizd-turn__a'}`)?.focus({ preventScroll: true });
+}
+// The rest of a part's insights: one more grey box of plain rows, so opening the section only adds, nothing moves
+const moreX = (list) => `<ul class="bizd-more">${list.map(([t, act, attrs = {}]) => `<li><button type="button" data-act="${act}" ${Object.entries(attrs).map(([k, v]) => `${k}="${esc(v)}"`).join(' ')}><span>${t}</span>${ic('alt-arrow-right', 16)}</button></li>`).join('')}</ul>`;
+// Where a finding leads: the figures behind it in a side panel, or the page that deals with it
+// View all opens SWOT up where it is, all four parts together; no side panel (24 Dec)
+function swotAll() {
+  const S = ctx.S; S.swotAll = !S.swotAll; ctx.render(false);
+  const btn = ctx.app.querySelector('.bizd-swall'); btn?.focus({ preventScroll: true }); if (!btn || ctx.reduced) { if (S.swotAll) btn?.closest('section').scrollIntoView({ block: 'start' }); return; }
+  if (!S.swotAll) return;
+  ctx.app.querySelectorAll('#bizd-sw-g .bizd-more, #bizd-sw-g > :nth-child(n + 3)').forEach((el) => el.animate([{ opacity: 0, transform: 'translateY(8px)' }, { opacity: 1, transform: 'none' }], { duration: 280, easing: 'cubic-bezier(.2, .8, .2, 1)', fill: 'backwards' }));
+  btn.closest('section').scrollIntoView({ block: 'start', behavior: 'smooth' });
+}
+const REC_GO = {
+  bbal: () => { ctx.S.acct = 'all'; ctx.S.per = 6; ctx.openSheet('bbal'); }, bchq: () => { ctx.S.acct = 'all'; ctx.S.per = 6; ctx.openSheet('bchq'); }, bmoney: () => { ctx.S.acct = 'all'; ctx.S.per = 6; ctx.openSheet('bmoney'); },
+  bs: () => { ctx.S.fy = ctx.YEARS[0]; ctx.openSheet('bs'); }, pnl: () => { ctx.S.fy = ctx.YEARS[0]; ctx.openSheet('pnl'); }, lcr: () => ctx.openSheet('lcr'),
+  itc: () => { ctx.S.gnext = 'itc'; ctx.go('gst'); }, find: () => { location.href = ctx.asset('../discovery-desktop/#repeat'); },
+};
+
 /* BMR insights: quick links to each section (20 Dec demo call, Jinand: "you can go to that segment directly or in scrolling
    also it comes ... just like how you have done in the homepage"). The page stays one scroll; a tab glides to its section,
    and scrolling moves the selected tab. The header stays pinned under the top bar. */
@@ -289,7 +420,7 @@ const bmrTabs = () => tabs('BMR insights', BMR_TABS, ctx.S.btab || 'top');
 const bmrScroller = () => ctx.app.querySelector('.dsk-main');
 const pinBottom = () => { const h = ctx.app.querySelector('.bizd-head.is-pinned'); return h ? h.getBoundingClientRect().bottom : 0; };
 // Income tax returns on Clearer sizes works the same way: its tabs name the heading they glide to
-const spyTabs = () => (ctx.S.route === 'bmr' ? BMR_TABS : GX && ctx.S.route === 'itr' && ctx.S.has ? ITR_TABS : null);
+const spyTabs = () => (ctx.S.route === 'bmr' ? (GX ? null : BMR_TABS) : GX && ctx.S.route === 'itr' && ctx.S.has ? ITR_TABS : null);
 const stopOf = (id) => { const T = spyTabs() || []; return id === T[0]?.[0] ? '' : T.find((t) => t[0] === id)?.[3] || id; };
 function bmrSel(id) {
   if (ctx.S.route === 'itr') ctx.S.tab = id; else ctx.S.btab = id;
@@ -845,9 +976,9 @@ function screen() {
   if (S.gtoast && (S.route !== 'gst' || S.sheet)) dueSeen(); // it has done its job: opened, or left behind
   // a picker step from the presenter panel (a sheet on mobile) opens as its popover here
   if (POPSHEETS.has(S.sheet)) { S.dpop = S.sheet; S.sheet = null; }
-  if (S.route === 'swot') { S.route = 'bmr'; S.scrollTo = 'bizd-swot-t'; } // Where you stand is a section on BMR insights
+  if (S.route === 'swot') { S.route = 'bmr'; if (GX) S.swotAll = true; else S.scrollTo = 'bizd-swot-t'; } // Where you stand is a section on BMR insights
   const PAGE = { gst: gstPage, itr: itrPage, bank: bankPage, analytics: analyticsPage };
-  return `<section class="screen dsk biz bizd ${S.dskNav ? 'is-collapsed' : ''} ${GX && S.route === 'gst' ? 'is-gstx' : GX && S.route === 'itr' && S.has ? 'is-gstx is-itrx' : GX && S.route === 'bank' ? 'is-gstx is-bankx' : ''}">
+  return `<section class="screen dsk biz bizd ${S.dskNav ? 'is-collapsed' : ''} ${GX && S.route === 'gst' ? 'is-gstx' : GX && S.route === 'itr' && S.has ? 'is-gstx is-itrx' : GX && S.route === 'bank' ? 'is-gstx is-bankx' : GX && S.route === 'bmr' ? 'is-gstx is-bmrx' : ''}">
     ${sidebar()}
     <div class="dsk-main body">
       ${topbar()}
@@ -882,9 +1013,15 @@ function shareSheet(who) {
     ${shareCard(`Top 5 ${who}`, `${add(top)}% of ${of}`, top.map((r) => li(r, true)).join(''), tone)}
     ${shareCard(`${SHARE_N[who] - 5} others`, `${100 - add(top)}% of ${of}`, [...list.slice(5), [`${n} more, under 3% each`, 100 - add(list)]].map((r) => li(r)).join(''), tone)}`;
 }
+// The credit report: the three things lenders read first, each in the page's own grey box
+const reportSheet = () => { const C = ctx.REPORT; return `<div class="sheet__head"><h2 class="sheet__title">Credit report</h2><p>Credit bureau report from ${C.on}</p></div>
+  ${[['Payment history', 'Excellent', `${C.onTime}% paid on time`, 'ok', 'You paid all 24 EMIs on time in the last 2 years.'],
+    ['Credit age', 'Good', `${C.years} years`, 'ok', 'How long you’ve been using credit. A longer record gives lenders more to go on.'],
+    ['Enquiries', 'Needs a look', `${C.enquiries} in the last 2 years`, 'watch', 'A lender checks your report each time you apply. Too many checks can look like you’re short of cash, so apply only where you mean to borrow.'],
+  ].map(([t, word, fig, tone, say], k) => `<section class="bizd-swx" aria-labelledby="bizd-rp-${k}"><h3 class="bizd-g__t" id="bizd-rp-${k}">${t}</h3><p class="bizd-recx__s">${word}</p><div class="bizd-pair__i"><p class="bizd-pair__h is-${tone}">${fig}</p><p>${say}</p></div></section>`).join('')}`; };
 let shownSheet = null; const isTask = (id) => id === 'gadd' || (GX && ['add', 'bup'].includes(id)); // a short task: a dialog, not a drawer
 function overlay(id) {
-  const t = document.createElement('template'); t.innerHTML = id === 'swot' ? SWOT_SHEET() : GX && SHARE_N[id] ? shareSheet(id) : GX && id === 'trade' ? tradeSheet() : GX && id === 'rall' ? ratiosSheet() : GX && STM[id] ? stmSheet(id) : GX && LEDN[id] ? ledSheet(id) : GX && id === 'pay' ? paySheet() : GX && ctx.BTAB[id] ? bankTabs(id) : ctx.SHEETS[id]();
+  const t = document.createElement('template'); t.innerHTML = id === 'swot' ? SWOT_SHEET() : id === 'report' ? reportSheet() : GX && SHARE_N[id] ? shareSheet(id) : GX && id === 'trade' ? tradeSheet() : GX && id === 'rall' ? ratiosSheet() : GX && STM[id] ? stmSheet(id) : GX && LEDN[id] ? ledSheet(id) : GX && id === 'pay' ? paySheet() : GX && ctx.BTAB[id] ? bankTabs(id) : ctx.SHEETS[id]();
   const f = t.content; f.querySelector('.sheet__grab')?.remove(); f.querySelectorAll('.biz-x').forEach((x) => x.remove());
   const h = f.querySelector('.sheet__title'); let hd = '';
   if (h) { const box = h.closest('.sheet__head') || h; h.id = 'dsk-modal-t'; h.classList.add('dsk-modal__title'); hd = `<div class="dsk-modal__titles">${[...box.children].map((n) => n.outerHTML).join('')}</div>`; box.remove(); }
@@ -923,6 +1060,7 @@ function moveSheets(m) {
 let modalFor = null; let popByKey = false; // a popover opened from the keyboard takes focus; one opened by mouse doesn't
 function after(fresh) {
   if (fresh && GX && ctx.S.route === 'itr' && ctx.S.tab !== 'overview') bmrJump(ctx.S.tab, false); // a link or a new year lands on the part you were in
+  if (fresh && GX && ctx.S.route === 'bmr' && (ctx.S.swotAll || ctx.S.swJump)) ctx.app.querySelector('#bizd-sw-t')?.closest('section').scrollIntoView({ block: 'start' }); // a link to SWOT lands on it, open
   const m = ctx.app.querySelector('.dsk-modal');
   if (!m) modalFor = null; else if (modalFor !== ctx.S.sheet) { modalFor = ctx.S.sheet; (m.querySelector('[data-gufocus]') || m).focus({ preventScroll: true }); }
   shownSheet = ctx.S.sheet || null; moveSheets(m);
@@ -961,6 +1099,11 @@ function onClick(e) {
     popStill = true; ctx.render(false); popStill = false; ctx.app.querySelector(`[data-dact="metric"][data-id="${k}"]`)?.focus({ preventScroll: true });
   }
   else if (act === 'stm') ctx.openSheet(el.dataset.id);
+  else if (act === 'rec') REC_GO[el.dataset.id]();
+  else if (act === 'swotall') swotAll();
+  else if (act === 'swgo') swGo(el);
+  else if (act === 'swpick') { S.swOn = el.dataset.id; ctx.render(false); ctx.app.querySelector(`.bizd-one__p[data-id="${S.swOn}"]`)?.focus({ preventScroll: true }); swIn('.bizd-one__f', 1); }
+  else if (act === 'swturn') swTurn(el.dataset.id);
   else if (act === 'swot') { S.swotAt = +el.dataset.i; ctx.openSheet('swot'); }
   else if (act === 'side') {
     const to = el.dataset.to;
