@@ -152,16 +152,17 @@
 /* the credit report's side panel: each part headed like the card, its figure in the same grey box */
 .bizd-swx + .bizd-swx { margin-top: var(--spacing-s16); }
 .bizd-swx .bizd-pair__i { margin-top: var(--spacing-s12); gap: var(--spacing-s4); font: var(--textTheme-bodyMedium); font-weight: 400; color: var(--colorScheme-onSurfaceVariant); }
-/* View all: three more insights in each part, one grey box of rows */
+/* View all: three more insights in each part, rows on the card's own white with a line between them (Sanchari's Figma edit, 24 Dec) */
 .is-bmrx .dsk-sec:has(> .bizd-nxhead) { scroll-margin-top: calc(64px + var(--spacing-s16)); } /* clear of the top bar */
 .bizd-swall .icon { transition: transform var(--motion-slow) var(--motion-ease); }
 .bizd-swall[aria-expanded="true"] .icon { transform: rotate(180deg); }
 .is-all > .bizd-recx { display: grid; grid-row: span 3; grid-template-rows: subgrid; row-gap: var(--spacing-s16); } /* heads, boxes and rows line up across two cards */
 .bizd-more span { text-wrap: pretty; }
-.bizd-more { list-style: none; margin: 0; padding: var(--spacing-s4) 0; border-radius: var(--radius-md); background: var(--colorScheme-surfaceContainerLow); overflow: hidden; }
-.bizd-more button { display: flex; align-items: center; justify-content: space-between; gap: var(--spacing-s12); width: 100%; min-height: 44px; padding: var(--spacing-s8) var(--spacing-s16); text-align: left; font: var(--textTheme-bodyMedium); font-weight: 400; color: var(--colorScheme-onSurface); }
-.bizd-more button:hover { background: var(--colorScheme-surfaceContainer); }
-.bizd-more button:focus-visible { box-shadow: inset 0 0 0 2px var(--colorScheme-primary); }
+.bizd-more { list-style: none; margin: 0; padding: var(--spacing-s4) 0; }
+.bizd-more li + li { box-shadow: inset 0 1px 0 var(--appColors-outlineSubtle); }
+.bizd-more button { display: flex; align-items: center; justify-content: space-between; gap: var(--spacing-s12); width: 100%; padding: var(--spacing-s16) 0; border-radius: var(--radius-sm); text-align: left; font: var(--textTheme-bodyMedium); font-weight: 400; color: var(--colorScheme-onSurface); }
+.bizd-more button:hover, .bizd-more button:hover .icon { color: var(--colorScheme-onPrimaryContainer); }
+.bizd-more button:focus-visible { box-shadow: 0 0 0 2px var(--colorScheme-primary); }
 .bizd-more .icon { flex: none; color: var(--colorScheme-onSurfaceVariant); }
 /* SWOT as flashcards: decks, one card at a time, cards that turn over (presenter panel) */
 .bizd-swfs { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: var(--spacing-s24); }
