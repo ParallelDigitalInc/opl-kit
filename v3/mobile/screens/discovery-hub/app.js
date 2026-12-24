@@ -120,8 +120,8 @@ const PEOPLE = {
   nandini: { name: 'Nandini Kurtis', logo: 11 }, desai: { name: 'Desai & Co.', logo: 3 },
   patil: { name: 'Patil Transport Co.', initials: 'PT' }, ambicadye: { name: 'Ambica Dyeing Works', logo: 15 },
   shreeji: { name: 'Shreeji Uniforms', logo: 26, online: true }, anand: { name: 'Anand Exports', logo: 27 },
-  gupta: { name: 'Gupta Buttons & Zips', initials: 'GB' }, ganpati: { name: 'Ganpati Yarn Traders', initials: 'GY' }, sangam: { name: 'Sangam Cotspin', initials: 'SC', online: true },
-  laxmi: { name: 'Shree Laxmi Weaving', initials: 'SL' }, kiran: { name: 'Kiran Dye House', initials: 'KD' }, navrang: { name: 'Navrang Fibres', initials: 'NF' },
+  gupta: { name: 'Gupta Buttons & Zips', initials: 'GB' }, ganpati: { name: 'Ganpati Yarn Traders', initials: 'GY', loc: 'Coimbatore, Tamil Nadu', sector: 'Yarn' }, sangam: { name: 'Sangam Cotspin', initials: 'SC', online: true },
+  laxmi: { name: 'Shree Laxmi Weaving', initials: 'SL', loc: 'Surat, Gujarat', sector: 'Weaving' }, kiran: { name: 'Kiran Dye House', initials: 'KD', loc: 'Surat, Gujarat', sector: 'Job-work dyeing' }, navrang: { name: 'Navrang Fibres', initials: 'NF' },
   bharat: { name: 'Bharat Uniforms', logo: 21 }, zenith: { name: 'Zenith Threads', logo: 28 },
 };
 const NETWORK = [['krishna', 'Fabric printer · Surat'], ['nandini', 'Kurti maker · Ahmedabad'], ['patil', 'Transporter · Surat'], ['ambicadye', 'Job-work dyeing · Surat'], ['shreeji', 'School uniforms · Vadodara'], ['anand', 'Garment exporter · Tiruppur'], ['gupta', 'Trims and buttons · Delhi'], ['desai', 'Chartered accountants · Surat']];
@@ -763,11 +763,13 @@ SHEETS.chatMore = () => { const p = PEOPLE[S.chat] || PEOPLE.aarav; return `<div
     ${menuItem('document-text', 'Ask for quote', 'cm-quote')}${menuItem('user-rounded', 'View profile', 'cm-profile')}${menuItem('magnifer', 'Search in chat', 'cm-search')}${menuItem('bell', S.muted ? 'Unmute notifications' : 'Mute notifications', 'cm-mute')}<hr class="dh-div dh-div--menu">${menuItem('trash-bin-minimalistic', 'Delete chat', 'cm-delete', { danger: true })}${menuItem('forbidden-circle', 'Block business', 'cm-block', { danger: true })}${menuItem('danger-triangle', 'Report business', 'cm-report', { danger: true })}`; };
 SHEETS.mbMore = () => `<div class="dh-grab dh-grab--menu"><i></i></div><div class="dh-mhead"><img src="${P(ME.logo)}" alt=""><span><b>${esc(ME.name)}</b><span class="dh-mhead__ok">${icon('check-circle', 14)}Live on MSME47</span></span></div>
     ${menuItem('eye', 'Preview my profile', 'mb-preview')}${menuItem('share', 'Share profile', 'menu-share')}${menuItem('pen', 'Edit profile', 'mb-edit')}${menuItem('shield-keyhole-minimalistic', 'Privacy & visibility', 'mb-privacy')}${menuItem('headphones-round', 'Help & support', 'mb-soon')}`;
-SHEETS.contact = () => { const b = B[S.chat] || B.aarav; return `${grab()}<div class="dh-snip">
-    <div class="dh-snip__cover"><img src="${P(b.covers[0])}" alt=""><img src="${P(b.covers[1])}" alt=""><img src="${P(b.covers[2])}" alt=""></div>
-    <div class="dh-snip__body"><div class="dh-snip__id"><div class="dh-snip__top">${avatarRank(b, 48).replace('dh-ar ', 'dh-ar dh-ar--inline ')}${bmr(b.tier)}</div><div class="dh-snip__name"><b>${esc(b.name)}</b><span>${esc(b.loc)}</span></div></div>
-      <div class="dh-snip__facts"><div><span>Industry</span><b>${b.sector}</b></div><div><span>Experience</span><b>${b.exp}</b></div></div>
-      ${btn('View Full Profile', 'contact-profile', { size: 'sm', variant: 'secondary', block: true })}</div></div>`; };
+// Who you're chatting with. Photos, rank and experience show when the business has them; a contact without a page has no profile button.
+SHEETS.contact = () => { const page = B[S.chat]; const b = page || PEOPLE[S.chat] || B.aarav; const logo = avatarRank(b, 48).replace('dh-ar ', 'dh-ar dh-ar--inline ');
+  return `${grab()}<div class="dh-snip">
+    ${b.covers?.length === 3 ? `<div class="dh-snip__cover">${b.covers.map((c) => `<img src="${P(c)}" alt="">`).join('')}</div>` : ''}
+    <div class="dh-snip__body"><div class="dh-snip__id"><div class="dh-snip__top">${b.tier ? logo : logo.replace(/<img class="dh-ar__rank"[^>]*>/, '')}${b.tier ? bmr(b.tier) : ''}</div><div class="dh-snip__name"><b>${esc(b.name)}</b><span>${esc(b.loc)}</span></div></div>
+      <div class="dh-snip__facts"><div><span>Industry</span><b>${b.sector}</b></div>${b.exp ? `<div><span>Experience</span><b>${b.exp}</b></div>` : ''}</div>
+      ${page ? btn('View Full Profile', 'contact-profile', { size: 'sm', variant: 'secondary', block: true }) : ''}</div></div>`; };
 const NOTIF_VERB = { connect: 'wants to connect', message: 'sent you a message', catalogue: 'asked for your catalogue', bmr: 'asked to see your BMR score' };
 SHEETS.notif = () => { const rows = [...S.reqs.slice(0, 4).map((r) => [r.who, NOTIF_VERB[r.type], r.meta.split(' · ').pop(), 'notif-req']), ['aarav', 'replied in Messages', 'Now', 'notif-msg']];
   return `${grab()}${sheetHead('Notifications')}<div class="dh-list dh-list--rows">${rows.map(([id, what, when, act], i) => `${i ? '<hr class="dh-div">' : ''}<button type="button" class="dh-nrow dh-nrow--btn" style="--i:${i}" data-act="${act}">${av40(id)}<div class="dh-nrow__t"><b>${esc(nameOf(id))}</b><span>${what} · ${when}</span></div>${icon('alt-arrow-right', 18)}</button>`).join('')}</div>`; };
@@ -964,7 +966,7 @@ const ACT = {
   'cm-block': () => closeSheet(() => { toastFor(`${(PEOPLE[S.chat] || PEOPLE.aarav).name} blocked`); go('messages'); }),
   'cm-report': () => closeSheet(() => toastFor('Thanks. We’ll review this chat')),
   'cat-request': (el) => { S.catReq.add(el.dataset.id); render(false); toastFor('Catalogue requested'); },
-  contact: () => openSheet('contact'), 'contact-profile': () => closeSheet(() => { S.profile = 'aarav'; go('profile'); }),
+  contact: () => openSheet('contact'), 'contact-profile': () => closeSheet(() => { S.profile = S.chat; go('profile'); }),
   quote: () => { S.quote = { product: null, qty: '', rate: '', gst: '', pick: false }; S.revising = false; if (S.sheet) swapSheet('quote'); else openSheet('quote'); },
   'quote-revise': () => { const last = (S.msgs[S.chat] || []).filter((m) => m.q).pop(); S.quote = { ...last.q, qty: String(last.q.qty), rate: String(last.q.rate), pick: false }; S.revising = true; openSheet('quote'); },
   'q-open': () => { S.quote.pick = !S.quote.pick; render(false); }, 'q-pick': (el) => { S.quote.product = +el.dataset.i; S.quote.pick = false; if (!S.quote.gst) S.quote.gst = '5%'; render(false); },
