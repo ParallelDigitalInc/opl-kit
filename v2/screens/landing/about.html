@@ -5,7 +5,7 @@
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <title>About MSME47 · A digital growth partner for India’s MSMEs</title>
 <meta name="description" content="MSME47 is a digital growth partner for India’s MSMEs, built on the lending infrastructure of Online PSB Loans Limited (OPL).">
-<meta name="theme-color" content="#98C0FB">
+<meta name="theme-color" content="#1F63BE">
 <meta property="og:title" content="MSME47 · Grow your business. Be part of India’s growth story.">
 <meta property="og:description" content="Check your business health, get capital and government support, and find trusted networks, in one place.">
 <link rel="preload" href="../../assets/fonts/stack-sans-text-latin.woff2" as="font" type="font/woff2" crossorigin>
@@ -13,21 +13,24 @@
 <link rel="stylesheet" href="../../css/base.css">
 <link rel="stylesheet" href="../../css/components.css">
 <link rel="stylesheet" href="landing.css">
-<link rel="stylesheet" href="cards.css">
-<link rel="stylesheet" href="bmr.css">
 <link rel="stylesheet" href="sections.css">
 <link rel="stylesheet" href="hero.css">
+<link rel="stylesheet" href="hierarchy.css">
+<link rel="stylesheet" href="hero-sky.css">
+<link rel="stylesheet" href="end.css">
+<link rel="stylesheet" href="chapters.css">
+<link rel="stylesheet" href="micro.css">
 <link rel="stylesheet" href="about.css">
 </head>
 <body class="lp lp--about">
 <a class="lp-skip" href="#main">Skip to content</a>
 
-<!-- ============ Nav ============ -->
+<!-- ============ Nav (the landing's) ============ -->
 <header class="lp-nav" id="nav">
   <div class="lp-nav__bar glass-nav">
-    <a class="lp-logo" href="./" aria-label="MSME47 home"><span class="lp-logo__mark" aria-hidden="true">47</span><span>MSME47</span></a>
+    <a class="lp-logo" href="./" aria-label="MSME47 home"><span aria-hidden="true">MSME</span><span class="lp-logo__mark" aria-hidden="true">47</span></a>
     <nav class="lp-nav__links" aria-label="Main">
-      <a href="./#bmr">BMR</a>
+      <a href="./#bmr">Bharat MSME Rank</a>
       <a href="./#loans">Loans</a>
       <a href="./#schemes">Subsidies</a>
       <a href="./#market">Buyers and suppliers</a>
@@ -35,73 +38,54 @@
       <a href="./#faq">FAQ</a>
     </nav>
     <div class="lp-nav__end">
-      <a class="btn btn--ghost btn--sm lp-nav__login" href="../onboarding/?view=desktop#signin">Log in</a>
-      <a class="btn btn--primary btn--sm" href="../onboarding/?view=desktop">Get early access</a>
+      <a class="btn btn--ghost btn--sm lp-nav__login" href="../onboarding/?view=desktop#signin">Sign In</a>
+      <a class="btn btn--primary btn--sm" href="../onboarding/?view=desktop">Get early access<i data-icon="alt-arrow-right" data-size="16"></i></a>
       <button type="button" class="lp-nav__menu" aria-expanded="false" aria-controls="menu" aria-label="Open menu"><i data-icon="hamburger"></i></button>
     </div>
   </div>
   <div class="lp-menu" id="menu" hidden>
-    <a href="./#bmr">BMR</a><a href="./#loans">Loans</a><a href="./#schemes">Subsidies</a><a href="./#market">Buyers and suppliers</a><a href="about.html" aria-current="page">About</a><a href="./#faq">FAQ</a>
+    <a href="./#bmr">Bharat MSME Rank</a><a href="./#loans">Loans</a><a href="./#schemes">Subsidies</a><a href="./#market">Buyers and suppliers</a><a href="about.html" aria-current="page">About</a><a href="./#faq">FAQ</a>
     <a class="btn btn--primary btn--md btn--block" href="../onboarding/?view=desktop">Get early access</a>
-    <a class="btn btn--outline btn--md btn--block" href="../onboarding/?view=desktop#signin">Log in</a>
+    <a class="btn btn--outline btn--md btn--block" href="../onboarding/?view=desktop#signin">Sign In</a>
   </div>
 </header>
 
-<!-- About page (18 Dec). Every line is OPL's About Us copy (content doc 1uQPtPJy…, Tab 1, 15 Dec), in its order.
-     Headings that were labels in the doc ("Introduction", "About MSME47") became the page's h1 and section heads. -->
+<!-- About page (24 Dec). The landing's sky, type steps, grounds and ending. One statement, one picture (the 2047 city), one short stack about OPL.
+     Words are OPL's About Us copy (15 Dec), shortened. -->
 <main id="main">
 
-<section class="ab-hero" aria-labelledby="ab-h">
-  <div class="lp-wrap ab-hero__in">
-    <p class="ab-hero__label">About us</p>
-    <h1 class="lp-h1 ab-hero__h" id="ab-h">MSME47 takes the MSME growth journey a step further.</h1>
-    <div class="ab-hero__copy">
-      <p class="lp-lead">MSMEs are the backbone of India’s economy, serving as the nation’s second-largest source of employment, supporting over 38.9 crore livelihoods, and driving entrepreneurial growth with more than 10 crore enterprises registered on the Udyam portal.</p>
-      <p class="lp-lead">For over a decade, OPL has worked alongside MSMEs across industries, from manufacturing and trade to services, simplifying access to credit through faster, digital, data-backed lending. Credit, though, is only one part of a business’s growth.</p>
-    </div>
+<section class="lp-hero ab-hero" id="top" data-enter aria-labelledby="ab-h">
+  <div class="hs" aria-hidden="true">
+    <img class="hs-sky" data-depth="0.12" src="img/hero2/sky.jpg" width="1024" height="683" alt="" fetchpriority="high">
+    <i class="hs-deep"></i><i class="hs-fade"></i><i class="ab-skyend" data-sky-end></i>
+  </div>
+  <div class="lp-wrap lp-hero__center">
+    <h1 class="lp-h1 hx-h1" id="ab-h">MSME47 takes the MSME growth journey a step further.</h1>
+    <p class="lp-lead hx-lead">A digital growth partner for India’s MSMEs, at every stage of their business journey.</p>
   </div>
 </section>
 
-<section class="lp-sec ab-sec" aria-labelledby="ab-what">
-  <div class="lp-wrap ab-split">
-    <h2 class="lp-h2" id="ab-what">About MSME47</h2>
-    <div class="ab-copy">
-      <p class="lp-lead">MSME47 is a digital growth partner dedicated to empowering India’s MSMEs at every stage of their business journey. The platform connects enterprises with the essential building blocks of growth, including capital, capabilities, markets, and new opportunities.</p>
-      <p class="lp-body">By bringing together business health checks, financial analysis, government subsidies, market access, business networks, and digital tools in a single ecosystem, MSME47 simplifies business growth. It enables entrepreneurs to spend less time navigating challenges and more time focusing on building and scaling their businesses.</p>
-    </div>
-  </div>
-  <div class="lp-wrap">
-    <p class="ab-name__intro lp-body">The name MSME47 reflects the businesses it supports and the future it hopes to build with them:</p>
-    <div class="ab-name">
-      <div class="ab-name__part"><b>MSME</b><p class="lp-body">The millions of Micro, Small and Medium Enterprises that create jobs, bring new ideas to life, strengthen local communities and play a vital part in India’s growth.</p></div>
-      <div class="ab-name__part"><b>47</b><p class="lp-body">A reference to 2047, the centenary of India’s independence and the year India hopes to become a developed nation.</p></div>
-    </div>
-    <p class="ab-name__close lp-lead">As India moves towards 2047, MSME47 hopes to be a steady source of support for MSMEs, helping them grow with confidence and take their place in India’s growth story.</p>
+<section class="ab-sec" aria-label="About OPL">
+  <div class="lp-wrap"><p class="ab-say" data-say>For over a decade, OPL has worked alongside MSMEs across industries, making lending faster, simpler and more reliable.</p></div>
+</section>
+
+<section class="ab-band" aria-label="What the name MSME47 means">
+  <dl class="lp-wrap ab-name">
+    <div><dt>MSME</dt><dd>The businesses that create jobs and strengthen local communities.</dd></div>
+    <div><dt class="is-47">47</dt><dd>2047, the centenary of India’s independence.</dd></div>
+  </dl>
+  <div class="v47__scene" data-river>
+    <div class="v47__crop"><canvas role="img" aria-label="India in 2047, by the river: a passenger train crosses in front of small factories, homes, solar fields, wind turbines and a stadium, with a port, a long bridge and a tall city behind."></canvas></div>
+    <button type="button" class="v47__toggle" data-river-toggle aria-pressed="false" aria-label="Pause the riverfront animation"><i data-icon="pause" data-size="16"></i><i data-icon="play" data-size="16"></i></button>
   </div>
 </section>
 
-<section class="lp-trust ab-opl" aria-labelledby="ab-opl">
-  <div class="lp-wrap ab-split">
-    <h2 class="lp-h2" id="ab-opl">Built on India’s largest AI-driven digital lending infrastructure</h2>
-    <div class="ab-copy">
-      <p class="lp-lead">MSME47 is built on the foundation created by Online PSB Loans Limited (OPL). Founded in 2015 and headquartered in Ahmedabad, OPL builds digital infrastructure that makes lending faster, simpler, and more reliable.</p>
-      <p class="lp-body">Using verified data, AI/ML-led credit assessment and end-to-end automation, OPL helps financial institutions make credit decisions with greater speed and accuracy. Over the last decade, OPL has reached more than 60 lakh MSMEs through a network of 230+ partner banks and financial institutions.</p>
-    </div>
-  </div>
-</section>
-
-<section class="lp-sec ab-sec" aria-labelledby="ab-minds">
-  <div class="lp-wrap ab-split">
-    <h2 class="lp-h2" id="ab-minds">The minds behind OPL</h2>
-    <div class="ab-copy">
-      <p class="lp-lead">OPL has a strong institutional foundation. It is led by professionals who have spent decades understanding what MSMEs need to grow, bringing their proven experience in MSME credit, banking, data and technology infrastructure beyond lending, to meet the wider needs of growing businesses.</p>
-      <p class="lp-body">MSME47 gives businesses the support of people who know the MSME journey well.</p>
-    </div>
-  </div>
-  <div class="lp-wrap">
-    <div class="shw">
-      <p class="shw__h">Shareholders</p>
-      <ul class="shw__logos" data-shw>
+<section class="ab-sec" aria-labelledby="ab-opl">
+  <div class="lp-wrap ab-opl">
+    <h2 class="lp-h2" id="ab-opl">Built by OPL</h2>
+    <p class="lp-lead ab-opl__lead">Founded in Ahmedabad in 2015, OPL runs India’s largest AI-driven digital lending infrastructure. Its people have spent decades understanding what MSMEs need to grow.</p>
+    <h3 class="ab-opl__sub">OPL’s shareholders</h3>
+    <ul class="shw__logos ab-logos" data-shw>
         <li><img src="img/sh/sbi.svg" width="659" height="252" alt="State Bank of India"></li>
         <li><img src="img/sh/sidbi.svg" width="666" height="252" alt="SIDBI"></li>
         <li><img src="img/sh/bob.svg" width="721" height="252" alt="Bank of Baroda"></li>
@@ -117,37 +101,54 @@
         <li><img src="img/sh/transunion.svg" width="691" height="252" alt="TransUnion"></li>
         <li><img src="img/sh/avenuesai.svg" width="1000" height="252" alt="AvenuesAI"></li>
       </ul>
-    </div>
-  </div>
-  <div class="lp-wrap ab-cta">
-    <a class="btn btn--primary btn--lg lp-btn-xl" href="../onboarding/?view=desktop"><span>Get early access</span><i data-icon="arrow-right" data-size="20"></i></a>
   </div>
 </section>
 
 </main>
 
+<!-- ============ The ending (the landing's: end.css, end.js) ============ -->
+<div class="end">
+<img class="end__sky" src="img/hero2/sky.jpg" width="1024" height="683" alt="" loading="lazy" decoding="async"><i class="end__deep"></i><i class="end__dawn"></i>
+<section class="lp-close" id="start">
+  <div class="lp-wrap cfan">
+    <div class="cfan__copy">
+      <h2 class="lp-h2">Viksit MSME drives Viksit Bharat.</h2>
+      <p class="lp-lead">Everything your business needs. In one place. Join the growth engine for MSMEs for Viksit Bharat 2047.</p>
+      <div class="lp-actions">
+        <a class="btn btn--primary btn--lg lp-btn-xl" href="../onboarding/?view=desktop"><span>Get early access</span><i data-icon="arrow-right" data-size="20"></i></a>
+      </div>
+    </div>
+  </div>
+</section>
+
 <footer class="lp-foot">
   <div class="lp-wrap">
     <div class="lp-foot__top">
       <div class="lp-foot__brand">
-        <a class="lp-logo" href="./"><span class="lp-logo__mark" aria-hidden="true">47</span><span>MSME47</span></a>
         <p class="lp-body">A digital growth partner for India’s MSMEs. Built by OPL.</p>
       </div>
       <nav class="lp-foot__cols" aria-label="Footer">
-        <div><p class="lp-foot__h">Product</p><a href="./#bmr">Bharat MSME Rank</a><a href="./#loans">Loans</a><a href="./#schemes">Government subsidies</a><a href="./#dashboard">Dashboard</a><a href="./#market">Buyers and suppliers</a></div>
+        <div><p class="lp-foot__h">Product</p><a href="./#bmr">Bharat MSME Rank</a><a href="./#loans">Loans</a><a href="./#schemes">Government subsidies</a><a href="./#dashboard">Dashboard</a><a href="./#market">Buyers and suppliers</a><a href="../dashboard/?view=desktop" class="lp-foot__demo">Dashboard demo</a></div>
         <div><p class="lp-foot__h">Company</p><a href="about.html" aria-current="page">About us</a><a href="./#faq">FAQ</a></div>
-        <div><p class="lp-foot__h">Help</p><a href="./#faq">Help centre</a><a href="./#start">Contact us</a><a href="./#start">Grievance officer</a></div>
+        <div><p class="lp-foot__h">Help</p><a href="./#faq">Help centre</a><a href="#start">Contact us</a><a href="#start">Grievance officer</a></div>
       </nav>
     </div>
     <div class="lp-foot__legal">
       <p>© 2026 Online PSB Loans Limited · Ambawadi, Ahmedabad, Gujarat</p>
-      <p class="lp-foot__certs"><span><i data-icon="diploma-verified" data-size="16"></i>ISO 27001 certified</span><span><i data-icon="shield-keyhole-minimalistic" data-size="16"></i>DPDP compliant</span></p>
-      <p><a href="./#start">Privacy policy</a> · <a href="./#start">Terms of use</a></p>
+      <p><a href="#start">Privacy policy</a> · <a href="#start">Terms of use</a></p>
     </div>
   </div>
+  <div class="end__scene">
+    <a class="end__word" href="#top" aria-label="MSME47, back to the top">MSME47</a>
+    <span class="end__c end__c--1" aria-hidden="true"><img src="img/intro/cloud-a.webp" width="1352" height="672" alt="" loading="lazy" decoding="async"></span>
+    <span class="end__c end__c--2" aria-hidden="true"><img src="img/intro/cloud-b.webp" width="1350" height="624" alt="" loading="lazy" decoding="async"></span>
+    <span class="end__c end__c--3" aria-hidden="true"><img src="img/intro/cloud-c.webp" width="1352" height="396" alt="" loading="lazy" decoding="async"></span>
+    <i class="end__mist" aria-hidden="true"></i>
+  </div>
 </footer>
+</div>
 
-<!-- Ask AI Mitra, floating on every page (Shreya, 18 Dec): the glass is the pill itself, the mark sits bare inside it -->
+<!-- Ask AI Mitra, floating on every page: the glass is the pill itself, the mark sits bare inside it -->
 <button type="button" class="lp-mitra-fab"><img src="../../assets/img/ai-mitra.svg" width="22" height="22" alt=""><span>Ask AI Mitra</span></button>
 
 <div class="lp-dock" id="dock" aria-hidden="true">
@@ -155,5 +156,21 @@
 </div>
 
 <script type="module" src="landing.js"></script>
+<script type="module" src="micro.js"></script>
+<script type="module" src="end.js"></script>
+<script type="module">
+import { mountRiverfront } from './riverfront.js';
+document.querySelectorAll('[data-river]').forEach(mountRiverfront);
+
+// The statement's words darken one after another, once, when it comes into view; it shows on the first screen, so it never rests half grey. Without motion it is simply dark.
+const say = document.querySelector('[data-say]');
+if (say && !matchMedia('(prefers-reduced-motion: reduce)').matches) {
+  const words = say.textContent.trim().split(/\s+/).map((w, i) => { const s = Object.assign(document.createElement('span'), { textContent: w }); s.style.setProperty('--i', i); return s; });
+  say.replaceChildren(...words.flatMap((w, i) => (i ? [' ', w] : [w])));
+  say.classList.add('is-pale');
+  const seen = new IntersectionObserver(([e]) => { if (e.isIntersecting) { seen.disconnect(); say.classList.remove('is-pale'); } }, { threshold: .4 });
+  setTimeout(() => seen.observe(say), 500); // after the title has settled
+}
+</script>
 </body>
 </html>

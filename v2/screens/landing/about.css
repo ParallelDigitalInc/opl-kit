@@ -1,36 +1,48 @@
-/* About page (18 Dec): OPL's About Us copy as its own page. Same nav, footer, type and tokens as the landing.
-   Rhythm: sky hero, white, teal (the landing's trust section, teal for the trust markers), white with the shareholders. */
-.ab-hero { padding: calc(var(--spacing-s48) * 3) 0 calc(var(--spacing-s48) * 2);
-  background: linear-gradient(180deg, var(--appColors-infoContainer) 0%, var(--colorScheme-surface) 100%); }
-.ab-hero__in { display: grid; gap: var(--spacing-s24); }
-.ab-hero__label { font: var(--textTheme-bodyMedium); font-weight: 500; color: var(--colorScheme-onSurfaceVariant); }
-.ab-hero__h { max-width: 18ch; }
-.ab-hero__copy { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: var(--spacing-s24) var(--spacing-s48); max-width: 1040px; margin-top: var(--spacing-s16); }
+/* About page (24 Dec): the landing's hero sky, type steps, grounds and ending. One statement, one picture, one short stack about OPL. Loaded last.
+   Grounds: sky, white, grey into the 2047 city, white, then the landing's sky ending. */
 
-.ab-sec { padding-block: clamp(64px, 8vw, 112px); } /* lint-ignore */
-.ab-split { display: grid; grid-template-columns: minmax(0, 5fr) minmax(0, 7fr); gap: var(--spacing-s32) clamp(40px, 6vw, 96px); align-items: start; }
-.ab-split .lp-h2 { max-width: 16ch; }
-.ab-copy { display: grid; gap: var(--spacing-s20); max-width: 62ch; }
-.ab-copy .lp-body { color: var(--colorScheme-onSurfaceVariant); }
+/* ---------- which page you are on ---------- */
+.lp .lp-nav .lp-nav__links a[aria-current="page"], .lp .lp-menu > a[aria-current="page"] { background: var(--colorScheme-surfaceContainerHigh); color: var(--colorScheme-onSurface); }
+.lp .lp-nav:is(.is-sky, :not(.is-scrolled)) .lp-nav__links a[aria-current="page"] { background: color-mix(in srgb, var(--colorScheme-secondary) 36%, transparent); color: var(--colorScheme-onPrimary); } /* darker, not lighter: white words stay readable, and it is not the hover */
 
-/* what the name means: two solid tiles, the part of the name set large */
-.ab-name__intro { margin-top: clamp(48px, 6vw, 80px); color: var(--colorScheme-onSurfaceVariant); }
-.ab-name { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: var(--spacing-s16); margin-top: var(--spacing-s20); }
-.ab-name__part { display: grid; align-content: space-between; gap: var(--spacing-s40); min-height: 280px; padding: var(--spacing-s32); border-radius: var(--radius-xxl); background: var(--appColors-infoContainer); }
-.ab-name__part + .ab-name__part { background: var(--colorScheme-tertiaryContainer); }
-.ab-name__part b { font: 300 clamp(64px, 8vw, 112px)/1 var(--font-display); letter-spacing: -0.03em; color: var(--colorScheme-onSurface); } /* lint-ignore */
-.ab-name__part p { max-width: 40ch; color: var(--colorScheme-onSurface); }
-.ab-name__close { max-width: 56ch; margin-top: clamp(32px, 4vw, 48px); }
+/* ---------- hero: the landing's sky and white words, clouds thinning into the page ---------- */
+/* about two thirds of the first screen, so the statement below shows with it */
+.lp .ab-hero { --foot: clamp(160px, 22svh, 220px); box-sizing: border-box; display: grid; align-items: center; min-height: clamp(520px, 66svh, 700px); padding-block: 96px calc(var(--foot) * .8); }
+.ab-hero .hs { overflow: hidden; }
+.lp .ab-hero .hs-sky { height: 120%; object-fit: cover; object-position: 50% 0; } /* the photo ends in a white strip; keep it below the hero */
+.ab-hero .hs-deep { background: linear-gradient(180deg, #9CC6E4 0, #7FA9D3 150px, #6189B8 260px, #5C82B0 calc(100% - var(--foot)), #C4DAEE calc(100% - var(--foot) * .35), #FFFFFF 100%); } /* lint-ignore */ /* deep enough for white words down to the last line, then the photo's own clouds */
+.ab-hero .hs-fade { background: linear-gradient(180deg, transparent calc(100% - var(--foot)), color-mix(in srgb, var(--colorScheme-surface) 12%, transparent) calc(100% - var(--foot) * .78), color-mix(in srgb, var(--colorScheme-surface) 42%, transparent) calc(100% - var(--foot) * .5), color-mix(in srgb, var(--colorScheme-surface) 80%, transparent) calc(100% - var(--foot) * .24), var(--colorScheme-surface) 97%); }
+.ab-skyend { position: absolute; bottom: calc(var(--foot) * .46); } /* the header turns dark here, before the clouds are too pale for white words */
+.ab-hero .hx-h1 { max-width: 15em; }
+.lp .ab-hero .hx-lead { max-width: 480px; text-wrap: balance; }
 
-/* OPL, on the landing's teal trust band */
-.ab-opl .lp-h2 { color: var(--colorScheme-onTertiary); }
-.ab-opl .lp-lead, .ab-opl .lp-body { color: color-mix(in srgb, var(--colorScheme-onTertiary) 82%, transparent); }
+/* ---------- the statement: its words darken one after another as it appears ---------- */
+.ab-sec { padding-block: clamp(80px, 9vw, 120px); }
+.ab-say { max-width: 22em; margin-inline: auto; font: var(--mkt-h2); letter-spacing: -0.02em; text-align: center; text-wrap: balance; color: var(--colorScheme-onSurface); } /* lint-ignore */
+.ab-say span { transition: opacity 500ms ease calc(var(--i) * 55ms); }
+.ab-say.is-pale span { opacity: .3; transition: none; }
 
-.ab-sec .shw { margin-top: clamp(40px, 5vw, 64px); box-shadow: var(--stroke-card); }
-.ab-cta { display: flex; justify-content: center; margin-top: clamp(40px, 5vw, 64px); }
+/* ---------- what the name means, over the landing's 2047 city: grey at the top, the city's foot melts into white ---------- */
+.ab-band { padding-top: clamp(80px, 9vw, 120px); background: var(--colorScheme-surfaceContainer); overflow-x: clip; }
+.ab-name { display: grid; grid-template-columns: repeat(2, minmax(0, 320px)); justify-content: center; gap: clamp(40px, 6vw, 96px); text-align: center; }
+.ab-name dt { font: var(--mkt-hero); letter-spacing: -0.025em; color: var(--colorScheme-onSurface); } /* lint-ignore */
+.ab-name dt.is-47 { color: var(--colorScheme-primary); }
+.ab-name dd { margin: var(--spacing-s12) 0 0; font: var(--mkt-lead); text-wrap: balance; color: var(--colorScheme-onSurfaceVariant); } /* lint-ignore */
+.ab-band .v47__scene { margin-top: 0; }
+.ab-band .v47__crop::after { --g: var(--colorScheme-surface); }
 
+/* ---------- OPL: one centred stack like the rest of the page, then the shareholders in two even rows ---------- */
+.ab-opl { display: grid; justify-items: center; text-align: center; }
+.ab-opl__lead { max-width: 34em; margin: var(--spacing-s20) 0 0; text-wrap: balance; }
+.ab-opl__sub { margin: clamp(56px, 6vw, 80px) 0 var(--spacing-s24); font: var(--mkt-h3); letter-spacing: -0.012em; color: var(--colorScheme-onSurface); } /* lint-ignore */
+.shw__logos.ab-logos { --n: 7; --g: var(--spacing-s24); display: flex; flex-wrap: wrap; justify-content: center; gap: var(--spacing-s32) var(--g); width: 100%; } /* a short last row stays in the middle */
+.ab-logos li { flex: none; width: calc((100% - (var(--n) - 1) * var(--g)) / var(--n) - .1px); }
+
+@media (max-width: 1080px) { .shw__logos.ab-logos { --n: 5; } }
 @media (max-width: 860px) {
-  .ab-hero { padding: calc(var(--spacing-s48) * 2 + var(--spacing-s16)) 0 var(--spacing-s48); }
-  .ab-hero__copy, .ab-split, .ab-name { grid-template-columns: minmax(0, 1fr); }
-  .ab-name__part { min-height: 0; gap: var(--spacing-s24); padding: var(--spacing-s24); }
+  .ab-hero .hs-deep { background: linear-gradient(180deg, #8AB4DA 0, #6C96C5 110px, #557CAB 230px, #5078A6 calc(100% - var(--foot)), #C4DAEE calc(100% - var(--foot) * .35), #FFFFFF 100%); } /* lint-ignore */
+}
+@media (max-width: 720px) {
+  .ab-name { gap: var(--spacing-s20); }
+  .shw__logos.ab-logos { --n: 3; --g: var(--spacing-s16); gap: var(--spacing-s20) var(--g); }
 }

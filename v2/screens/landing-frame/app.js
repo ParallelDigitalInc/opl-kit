@@ -10,6 +10,7 @@ document.getElementById('app').classList.toggle('device--desktop', DESK);
 const IDS = [...document.querySelectorAll('.pres [data-jump]')].map((a) => a.dataset.jump);
 // the section on screen: the last one whose top has passed a third of the way down the frame
 const current = (w, doc) => {
+  if (away(w)) return null;
   const line = w.innerHeight / 3; let on = IDS[0];
   IDS.forEach((id) => { const s = doc.getElementById(id); if (s && !s.hidden && s.getBoundingClientRect().top <= line) on = id; });
   if (w.innerHeight + w.scrollY >= doc.documentElement.scrollHeight - 2) on = IDS[IDS.length - 1]; // the last section can't reach the line
@@ -49,17 +50,21 @@ const go = (doc, id, smooth) => {
   raf = w.requestAnimationFrame(step); glide = { stop }; return true;
 };
 let t = 0;
+let opening = false; // true only while a page is loading into the frame
+const away = (w) => /about\.html$/.test(w.location.pathname); // the About page, which has none of the panel's sections
+let arrive = ''; // a section link followed from the About page: the page opens on it, not on the panel's first step
 const port = mountPort({
   src: 'screens/landing/index.html',
   desktop: DESK,
   current,
-  jump: (w, doc, id) => go(doc, id, !matchMedia('(prefers-reduced-motion: reduce)').matches),
+  jump: (w, doc, id) => (away(w) ? !opening && w.location.assign(new URL(`./#${id}`, w.location.href).href) : arrive && doc.getElementById(arrive) ? go(doc, arrive, false) : go(doc, id, !matchMedia('(prefers-reduced-motion: reduce)').matches)),
   watch: (doc) => doc.querySelector('.lp-nav') || doc.body,
   ready: (w, doc) => {
+    arrive = w.location.hash.slice(1); opening = true; setTimeout(() => { arrive = ''; opening = false; });
     w.addEventListener('scroll', () => { clearTimeout(t); t = setTimeout(() => port.sync(), 80); }, { passive: true });
     // the section you were on: the shell puts it back in the address once the page is up (a switch of view, or coming
     // back from another hub), which is after this page read it, so pick it up here, without the scroll animation
-    const at = location.hash.slice(1); if (at && at !== 'top' && IDS.includes(at)) go(doc, at, false);
+    const at = location.hash.slice(1); if (arrive && doc.getElementById(arrive)) go(doc, arrive, false); else if (at && at !== 'top' && IDS.includes(at)) go(doc, at, false);
     // a question tapped on the landing page opened by itself (?ask=…, landing.js): open AI Mitra on it, once
     const url = new URL(location.href);
     if (url.searchParams.has('ask')) {

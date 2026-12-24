@@ -45,7 +45,7 @@ fitHero(); addEventListener('resize', fitHero, { passive: true });
 // ---------- Nav: clear over the hero sky, a soft lift once the page scrolls under it ----------
 const nav = $('#nav');
 // over the hero's blue sky the menu stays white; it turns dark as the first light thing, the hero button, reaches it
-const skyEnd = $('.hs-sky') && $('.hx-pill');
+const skyEnd = $('.hs-sky') && $('.hx-pill, [data-sky-end]'); // About has no button there, so a marker in the paling clouds does it
 const endSky = $('.end__dawn'); // the ending fades from white; past it the sky is blue
 const midSky = $('.dsec'); // the Dashboard sits on the same sky, mid-page (chapters.css)
 const midCards = midSky?.querySelector('.dsec__cards');
